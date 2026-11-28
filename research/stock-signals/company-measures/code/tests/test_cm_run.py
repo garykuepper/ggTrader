@@ -185,7 +185,14 @@ def test_screen_writes_six_results_for_every_measure(
         "simulate_measure",
         lambda inputs, measure, high: (
             [
-                {"measure": measure, "cost": c, "dead_stock_loss": loss}
+                {
+                    "measure": measure,
+                    "cost": c,
+                    "dead_stock_loss": loss,
+                    "trades": [{"symbol": "a"}],
+                    "account_value_daily": [["2001-02-01", 100]],
+                    "after_tax_final": 100,
+                }
                 for c in cm_run.COSTS
                 for loss in cm_run.LOSSES
             ],
@@ -199,3 +206,22 @@ def test_screen_writes_six_results_for_every_measure(
     assert result["status"] == "complete"
     assert len(result["cells"]) == 66
     assert all(sum(c["measure"] == m for c in result["cells"]) == 6 for m in cm_run.MEASURES)
+
+    assert all("trades" not in c and "account_value_daily" not in c for c in result["cells"])
+    for measure in cm_run.MEASURES:
+        detail = json.loads((tmp_path / f"_screen_detail_{measure}.json").read_text())
+        assert detail["measure"] == measure
+        assert len(detail["cells"]) == 6
+        assert all(c["trades"] and c["account_value_daily"] for c in detail["cells"])
+        assert all(c["after_tax_final"] == 100 for c in detail["cells"])
+
+
+def test_refuses_existing_detail_before_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import cm_run
+
+    monkeypatch.setattr(cm_run, "git_dirty", lambda: False)
+    (tmp_path / "_screen_detail_ret_12_1.json").write_text("existing")
+    with pytest.raises(SystemExit, match="detail"):
+        cm_run.validate_screen(args(tmp_path / "screen.json"))

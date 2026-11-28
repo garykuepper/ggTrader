@@ -46,6 +46,8 @@ def validate_screen(args: argparse.Namespace) -> None:
         raise SystemExit("dates differ from registration")
     if args.out.exists():
         raise SystemExit("output already exists")
+    if any(args.out.parent.glob("_screen_detail_*.json")):
+        raise SystemExit("detail output already exists")
     if git_dirty():
         raise SystemExit("dirty git tree")
 
@@ -390,7 +392,19 @@ def run_screen(args: argparse.Namespace) -> None:
     result["provenance"]["spy"] = inputs["spy_provenance"]
     for measure, high in MEASURES.items():
         cells, coverage = simulate_measure(inputs, measure, high)
-        result["cells"].extend(cells)
+        detail_path = args.out.parent / f"_screen_detail_{measure}.json"
+        write_json(
+            detail_path, {"measure": measure, "provenance": result["provenance"], "cells": cells}
+        )
+        result["cells"].extend(
+            {
+                key: value
+                for key, value in cell.items()
+                if key not in {"trades", "account_value_daily"}
+            }
+            for cell in cells
+        )
+        del cells
         result["coverage"][measure] = coverage
         result["status"] = "scoring"
         write_json(args.out, result)
