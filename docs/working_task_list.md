@@ -10,7 +10,7 @@ Development and research are paused as of 2026-11-12 with a clean slate; the 202
 | Done | Eight stock screens, the verdict register and the [category report](../research/programme/research-summary/2026-11-12-strategy-categories-alpha-range.md) are merged on main (2026-11-12). |
 | Done | The exits-only halt policy was approved on 2026-11-12 ([design note](../research/paper-system/observation-readiness/2026-11-11-unresolved-order-exit-design.md)). The branch `feature/verdict-register` was merged and pushed to `main` the same day. The code is not deployed and the trader stays stopped. |
 | Waiting on you | Two unsent drafts: an [AVB broker inquiry](../research/paper-system/observation-readiness/2026-11-11-avb-broker-inquiry-draft.md) and a [data-permission request](../research/stock-signals/feasibility/2026-11-11-listing-data-permission-draft.md). |
-| Waiting on you | One open ruling on factor-scope wording ([details](#open-decisions)). |
+| Decided | Factor-scope wording ruled 2026-11-28: narrow reading ([details](#open-decisions)). |
 | Done | The paper-trader order-recovery and halt changes (including `783c7267`) were reviewed by Sol and Opus on 2026-11-12 with no open findings and are on `main`, not deployed ([details](archive/where-we-left-it-2026-11-12.md)). |
 | Running alone | Weekly membership check, Saturdays 06:00 Pacific, with a heartbeat message. |
 | Running alone | Four intraday observer recording timers. |
@@ -66,12 +66,12 @@ These are evidence and planning drafts. None approves a new study or a productio
 
 ## Open decisions
 
-- **Factor-scope wording (A1):** the previous report left "alternate factor definitions" undefined.
+- **Factor-scope wording (A1) — ruled 2026-11-28: narrow reading (only the tested versions are closed).** The previous report left "alternate factor definitions" undefined.
   - The [recommendation](../research/stock-signals/feasibility/2026-11-02-family-scope-review.md#7-wording-only-recommendation-2026-11-02) favors a narrow reading; the owner ruling is open.
   - It touches valuation, quality and q-factor variants, not the separate momentum closure; the variants are not yet defined or test-ready.
 - **Insider timestamp amendment (A1):** still a [draft](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md). Leaving it unapproved blocks neither priority plan.
 - **Paper halt policy:** owner chose the cautious exits-only design on 2026-11-11 and approved it on 2026-11-12. It takes effect only after merge, deploy and a trader restart, each a separate owner decision. See the [design note](../research/paper-system/observation-readiness/2026-11-11-unresolved-order-exit-design.md).
-- **Unsent drafts:** an [AVB broker inquiry](../research/paper-system/observation-readiness/2026-11-11-avb-broker-inquiry-draft.md) and a [listing-data permission request](../research/stock-signals/feasibility/2026-11-11-listing-data-permission-draft.md).
+- **Unsent drafts (2026-11-28: the listing-data request is parked and will not be sent; the AVB inquiry stays unsent while the owner considers replacing the paper account):** an [AVB broker inquiry](../research/paper-system/observation-readiness/2026-11-11-avb-broker-inquiry-draft.md) and a [listing-data permission request](../research/stock-signals/feasibility/2026-11-11-listing-data-permission-draft.md).
 - These are decision records, not full plans. None changes a historical closure.
 
 ## Conditional and later work
