@@ -1,6 +1,6 @@
 # company-measures
 
-**Question:** TODO: state the one question this study answers, in one sentence.
+**Question:** Does any of 11 price-based measures beat SPY after costs and taxes?
 
 **Kind:** screen. **Status:** open. **Category:** stock-signals (placement row 9).
 

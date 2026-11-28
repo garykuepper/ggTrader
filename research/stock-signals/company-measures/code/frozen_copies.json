@@ -32,8 +32,9 @@
   "ed_ledger_run.py": {
     "copy": "cm_ledger_run.py",
     "source_sha256": "a7b3a7ddbd71a7b90db4e06c0fd0184aca0c851706e1e84a4e047714b7e3cbf0",
-    "copy_sha256": "36d0f8b2b71c4d549894fc8695bcfa5bc6838bfba36d5a0895b8b2aa90b1d617",
-    "substitution": "\\bed_ -> cm_"
+    "copy_sha256": "93535fc0aea436d8974b12f39a007d45c5c6a1d5adfd831b4d0e3683eacc2dea",
+    "substitution": "\\bed_ -> cm_",
+    "local_tax_copy": true
   },
   "ed_replay.py": {
     "copy": "cm_replay.py",
@@ -52,5 +53,11 @@
     "source_sha256": "d72357700170500f004354778e90130b06db7df3edafca48be661becdb9b92bc",
     "copy_sha256": "d72357700170500f004354778e90130b06db7df3edafca48be661becdb9b92bc",
     "substitution": "\\bed_ -> cm_"
+  },
+  "tax_lots.py": {
+    "source": "research/paper-system/tax-lots/code/tax_lots.py",
+    "copy": "cm_tax_lots.py",
+    "source_sha256": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3",
+    "copy_sha256": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3"
   }
 }

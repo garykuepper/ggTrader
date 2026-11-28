@@ -2,7 +2,7 @@
 id = "company-measures"
 category = "stock-signals"
 placement_rule = 9
-question = "TODO: state the one question this study answers, in one sentence."
+question = "Does any of 11 price-based measures beat SPY after costs and taxes?"
 kind = "screen"
 status = "open"
 verdict = ""

@@ -3,10 +3,7 @@
 The planner (``replay.plan_trades``) says what to hold; this module trades it in a real
 tax-lot book with costs, year-end tax and dead-stock exits, and reports the result.
 
-``TaxLotBook`` is loaded by file path from ``research/paper-system/tax-lots/code`` (never
-copied, never imported as a package): the study conventions forbid importing another study's
-``code/`` by name, and the book needs its module registered in ``sys.modules`` for its
-dataclasses.
+``TaxLotBook`` is loaded from this study's frozen copy and registered for dataclasses.
 
 Order of events on each trading day of the window:
 
@@ -73,9 +70,9 @@ from cm_replay import (
     Trade,
 )
 
-from ggTrader.utils.study import repo_root
+from ggTrader.utils.study import study_dir
 
-TAX_LOTS_PATH = Path("research/paper-system/tax-lots/code/tax_lots.py")
+TAX_LOTS_PATH = Path("code/cm_tax_lots.py")
 TAX_LOTS_MODULE = "tax_lots_dead_stock_first_test"
 MAX_TAX_SALE_ROUNDS = 3  # a pro-rata sale can change the assessment, so repeat a few times
 MIN_TRADE_DOLLARS = 1e-6  # smaller trades are float dust, not decisions
@@ -91,7 +88,7 @@ def _load_tax_lots() -> ModuleType:
     """Load ``tax_lots.py`` by file path and register it under a private module name."""
     if TAX_LOTS_MODULE in sys.modules:
         return sys.modules[TAX_LOTS_MODULE]
-    path = repo_root(__file__) / TAX_LOTS_PATH
+    path = study_dir(__file__) / TAX_LOTS_PATH
     spec = importlib.util.spec_from_file_location(TAX_LOTS_MODULE, path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load the tax-lot library from {path}")
