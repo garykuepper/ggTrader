@@ -1,0 +1,211 @@
+{
+  "provenance": {
+    "eval_start": "2000-01-01",
+    "eval_end": "2022-12-31",
+    "stock_release": 1,
+    "mcgill_load": 2,
+    "bankruptcy_manifest": "_manifest.json"
+  },
+  "named_stocks": 1589,
+  "case_count": 1218,
+  "candidates": [
+    {
+      "permno": 10180,
+      "symbol": "PERMNO-10180",
+      "last_date": "2020-05-29",
+      "company_name": "AKORN INC",
+      "case_name": "Akorn, Inc.",
+      "case_id": "1186",
+      "filing_year": 2020
+    },
+    {
+      "permno": 11999,
+      "symbol": "PERMNO-11999",
+      "last_date": "2015-06-24",
+      "company_name": "MOLYCORP INC",
+      "case_name": "Molycorp, Inc.",
+      "case_id": "1035",
+      "filing_year": 2015
+    },
+    {
+      "permno": 75326,
+      "symbol": "PERMNO-75326",
+      "last_date": "2016-01-08",
+      "company_name": "ARCH COAL INC",
+      "case_name": "Arch Coal, Inc.",
+      "case_id": "1050",
+      "filing_year": 2016
+    },
+    {
+      "permno": 75527,
+      "symbol": "PERMNO-75527",
+      "last_date": "2015-09-08",
+      "company_name": "QUIKSILVER INC",
+      "case_name": "Quiksilver, Inc.",
+      "case_id": "1042",
+      "filing_year": 2015
+    },
+    {
+      "permno": 76209,
+      "symbol": "PERMNO-76209",
+      "last_date": "2009-04-17",
+      "company_name": "SIX FLAGS INC",
+      "case_name": "Six Flags, Inc.",
+      "case_id": "858",
+      "filing_year": 2009
+    },
+    {
+      "permno": 76977,
+      "symbol": "PERMNO-76977",
+      "last_date": "2001-04-23",
+      "company_name": "WORLD ACCESS INC",
+      "case_name": "World Access, Inc.",
+      "case_id": "441",
+      "filing_year": 2001
+    },
+    {
+      "permno": 76999,
+      "symbol": "PERMNO-76999",
+      "last_date": "2012-12-27",
+      "company_name": "THQ INC",
+      "case_name": "THQ Inc.",
+      "case_id": "972",
+      "filing_year": 2012
+    },
+    {
+      "permno": 77039,
+      "symbol": "PERMNO-77039",
+      "last_date": "2003-06-23",
+      "company_name": "READ-RITE CORP",
+      "case_name": "Read-Rite Corp.",
+      "case_id": "160",
+      "filing_year": 2003
+    },
+    {
+      "permno": 77572,
+      "symbol": "PERMNO-77572",
+      "last_date": "2001-07-02",
+      "company_name": "METRICOM INC",
+      "case_name": "Metricom, Inc.",
+      "case_id": "471",
+      "filing_year": 2001
+    },
+    {
+      "permno": 80316,
+      "symbol": "PERMNO-80316",
+      "last_date": "2017-04-07",
+      "company_name": "CIBER INC",
+      "case_name": "Ciber, Inc.",
+      "case_id": "1100",
+      "filing_year": 2017
+    },
+    {
+      "permno": 80422,
+      "symbol": "PERMNO-80422",
+      "last_date": "2009-07-01",
+      "company_name": "LEAR CORPORATION",
+      "case_name": "Lear Corporation",
+      "case_id": "359",
+      "filing_year": 2009
+    },
+    {
+      "permno": 81639,
+      "symbol": "PERMNO-81639",
+      "last_date": "2001-04-02",
+      "company_name": "PSINET INC",
+      "case_name": "PSINet Inc.",
+      "case_id": "738",
+      "filing_year": 2001
+    },
+    {
+      "permno": 83141,
+      "symbol": "PERMNO-83141",
+      "last_date": "2003-07-29",
+      "company_name": "IMPATH INC",
+      "case_name": "Impath Inc.",
+      "case_id": "883",
+      "filing_year": 2003
+    },
+    {
+      "permno": 83580,
+      "symbol": "PERMNO-83580",
+      "last_date": "2001-04-12",
+      "company_name": "MARCHFIRST INC",
+      "case_name": "marchFIRST, Inc.",
+      "case_id": "823",
+      "filing_year": 2001
+    },
+    {
+      "permno": 83981,
+      "symbol": "PERMNO-83981",
+      "last_date": "2005-12-05",
+      "company_name": "CALPINE CORP",
+      "case_name": "Calpine Corp.",
+      "case_id": "507",
+      "filing_year": 2005
+    },
+    {
+      "permno": 84147,
+      "symbol": "PERMNO-84147",
+      "last_date": "2001-05-01",
+      "company_name": "VIATEL INC",
+      "case_name": "Viatel Inc.",
+      "case_id": "429",
+      "filing_year": 2001
+    },
+    {
+      "permno": 85266,
+      "symbol": "PERMNO-85266",
+      "last_date": "2003-12-16",
+      "company_name": "SOLUTIA INC",
+      "case_name": "Solutia, Inc.",
+      "case_id": "23",
+      "filing_year": 2003
+    },
+    {
+      "permno": 85396,
+      "symbol": "PERMNO-85396",
+      "last_date": "2004-05-11",
+      "company_name": "RCN CORPORATION",
+      "case_name": "RCN Corporation",
+      "case_id": "468",
+      "filing_year": 2004
+    },
+    {
+      "permno": 85473,
+      "symbol": "PERMNO-85473",
+      "last_date": "2002-08-27",
+      "company_name": "ITC DELTACOM INC",
+      "case_name": "ITC DeltaCom, Inc.",
+      "case_id": "458",
+      "filing_year": 2002
+    },
+    {
+      "permno": 86976,
+      "symbol": "PERMNO-86976",
+      "last_date": "2002-08-08",
+      "company_name": "CONSECO INC",
+      "case_name": "Conseco, Inc.",
+      "case_id": "766",
+      "filing_year": 2002
+    },
+    {
+      "permno": 88601,
+      "symbol": "PERMNO-88601",
+      "last_date": "2003-07-14",
+      "company_name": "MIRANT CORP.",
+      "case_name": "Mirant Corp.",
+      "case_id": "503",
+      "filing_year": 2003
+    },
+    {
+      "permno": 89399,
+      "symbol": "PERMNO-89399",
+      "last_date": "2016-04-21",
+      "company_name": "AEROPOSTALE INC",
+      "case_name": "Aeropostale, Inc.",
+      "case_id": "1066",
+      "filing_year": 2016
+    }
+  ]
+}
