@@ -1,0 +1,3677 @@
+{
+  "requests": [
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "XLNX",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "01-XLNX.json",
+      "sha256": "3146329134e15cfa504a1b4262464163300798335f3cbbf62897027d998a67b8",
+      "first_observed_at": "2026-11-28T22:46:20.115650+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "AET",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "02-AET.json",
+      "sha256": "9c9d99f51c54063a80dde741d2bab7ed8237cdc807231490f484dd44135ad8ea",
+      "first_observed_at": "2026-11-28T22:46:20.749309+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "MON",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "03-MON.json",
+      "sha256": "1e6a6b8222f4516c85929c53c377cc81400ff2076b4daf0657fb9ee04e332863",
+      "first_observed_at": "2026-11-28T22:46:21.388054+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "CELG",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "04-CELG.json",
+      "sha256": "fea17f17380b7eb24c760478974fddd2b3525612ac6076eb0b5bc5ab078d3b08",
+      "first_observed_at": "2026-11-28T22:46:22.031540+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "CTL",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "05-CTL.json",
+      "sha256": "9b3ce8324179756d3607484153aa3859b6ed210a2a4d5fe10e69c507bb96ee1f",
+      "first_observed_at": "2026-11-28T22:46:22.661279+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "ETFC",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "06-ETFC.json",
+      "sha256": "ac09ceb452d511e4bb0aef1cf3f310baf153366fefae9a826457a5d31cae67e5",
+      "first_observed_at": "2026-11-28T22:46:23.292961+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "TIF",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "07-TIF.json",
+      "sha256": "0437d69b34f74da9176b2cb6957e589330d05d4bb7cfef2e5f4f236fec283081",
+      "first_observed_at": "2026-11-28T22:46:23.928576+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "RTN",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "08-RTN.json",
+      "sha256": "170a87c8d8d3f07704b72b3ee36ffab08f43006be9a67a6634e29a83ac8b4247",
+      "first_observed_at": "2026-11-28T22:46:24.566810+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "VIAB",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "09-VIAB.json",
+      "sha256": "f4cf8e41845f8f95cfc5fe95291730a1bd279f818d1b09b257b8800cd06251c3",
+      "first_observed_at": "2026-11-28T22:46:25.198512+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "DPS",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "10-DPS.json",
+      "sha256": "c4790bf5692acb14b7ceb32db2b79290af51e0c804698253c97f49d17b3d0e28",
+      "first_observed_at": "2026-11-28T22:46:25.846620+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SIVB",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "11-SIVB.json",
+      "sha256": "dff01217dc915b8e74883cc3340719fd3bb8814cfe07dde4038e2c348f312236",
+      "first_observed_at": "2026-11-28T22:46:26.480526+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "FRC",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "12-FRC.json",
+      "sha256": "b3663d2e6999ef5824e7178a35c9d5abc441755071c82633bb4bb033008be4b8",
+      "first_observed_at": "2026-11-28T22:46:27.120830+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "BBBY",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "13-BBBY.json",
+      "sha256": "203140f39687a1caace3ae34fab1282d595f8d321706bc762ba7bc1d3f59c2c3",
+      "first_observed_at": "2026-11-28T22:46:27.759112+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "TWTR",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "14-TWTR.json",
+      "sha256": "f3add5d24e2138fae9ff27f0d0466725c31be14e23a0d73c9e6f693debd5b312",
+      "first_observed_at": "2026-11-28T22:46:28.389896+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "ATVI",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "15-ATVI.json",
+      "sha256": "11e17767179c159aea90861ae54de8dca632422f6dba71d0c17c7a2b326c5060",
+      "first_observed_at": "2026-11-28T22:46:29.027393+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SAVE",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "16-SAVE.json",
+      "sha256": "b622b27c653f9cfba426bc96cfdc963a4a360b831266e3c0b1c47ff5bb057818",
+      "first_observed_at": "2026-11-28T22:46:29.670885+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SBNY",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "17-SBNY.json",
+      "sha256": "961e55e17c03ac4987562dc1a055263d6b5a2d9d9b5b1f218a35d758dfcd2907",
+      "first_observed_at": "2026-11-28T22:46:30.307731+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "PXD",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "18-PXD.json",
+      "sha256": "4b53950069376140781450efe2849d1c0e1586b6708fcf5a0274c6e9e39be0f2",
+      "first_observed_at": "2026-11-28T22:46:30.940663+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "NLSN",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "19-NLSN.json",
+      "sha256": "92d637ac16dc08da943b734949726dd7f830d510a2fb8aa8fe86846f429fcfb0",
+      "first_observed_at": "2026-11-28T22:46:31.586572+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "CERN",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "20-CERN.json",
+      "sha256": "660363465b65ece70fecd6d0f1e833657baca673681564b592c2265c9fd9265f",
+      "first_observed_at": "2026-11-28T22:46:32.241645+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SIVBQ",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "21-SIVBQ.json",
+      "sha256": "5d2eb319fcb57afc11707ed69649a3153309857a519a61699cd165daa1dff407",
+      "first_observed_at": "2026-11-28T22:46:32.879684+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SAVEQ",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "22-SAVEQ.json",
+      "sha256": "8599c430f06cbbe47a5aba92128d85c5b106c4d2efc4f9642040fab338b848a0",
+      "first_observed_at": "2026-11-28T22:46:33.524223+00:00"
+    }
+  ],
+  "symbols": {
+    "XLNX": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-02-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.31
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "da32a4cb-e21a-41ac-931e-a7fc0450c5fa"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-05-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.33
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "7448babc-304f-4ab8-9257-a11e711c75ea"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-08-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.33
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "155f669b-dea9-4c58-a719-ab5cbb07a2ff"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-11-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.33
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "99acbe91-6769-4130-9c1f-c25ebe8b57f9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-02-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.33
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "cc6113d9-3dfe-4c18-9770-6196b29f74c9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-05-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "a4a893dd-b199-458c-b705-d7de86e42fe7"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-08-08",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "7285ad01-a248-480a-b3bf-34f4e3066c9d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-11-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "4fb7504b-171d-47ce-a8dc-0168b3b53eb0"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-02-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "7bcefe33-aeaf-4884-bb0a-5638a13250c2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-05-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.36
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "a30378ec-4dcf-4574-a41d-92ce68f1ef8f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-08-07",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.36
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "bbad94c8-9e29-489e-89e3-66a634faf110"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-11-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.36
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "20395a42-7486-46c5-9b96-1e2e5908bd1f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-02-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.36
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "b140bd69-0a89-4967-bf79-a7ba5542c5d6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-05-15",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "9de37608-9c5b-4235-8a6d-3873b9f96f73"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-08-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "7efc84a3-173e-4855-aa55-457bb8311cb1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-11-08",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "a7c4463a-40bb-44c3-b0fb-9139b4d535e7"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-02-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "cbe732dc-7c9d-4a34-b12d-d112e6bd6dda"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-05-12",
+        "security_identifier": "983919101",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.38
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "e74f8b15-f0cd-4478-98c2-f6fe6ceb98dc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-08-12",
+        "security_identifier": "983919101",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.38
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "632995b1-6c6b-4e2b-a18c-c12b8e582152"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-11-09",
+        "security_identifier": "983919101",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.38
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "c0f41017-bb32-49cf-bfe6-bef8c9d0793a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-11-05",
+        "security_identifier": "983919101",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "24a97904-cae1-4ba6-9dfc-c45731da27fb"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-02-04",
+        "security_identifier": "983919101",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "dac35f07-7bb1-434d-9559-eeb637fd7ca1"
+      },
+      {
+        "record_type": "stock_mergers",
+        "effective_date": "2022-02-14",
+        "security_identifier": "983919101",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "acquiree_rate": 1,
+          "acquirer_rate": 1.7234
+        },
+        "first_observed_at": "2026-11-28T22:46:20.115650+00:00",
+        "record_id": "15459aa5-b297-4e33-9624-c9d59b75ba46"
+      }
+    ],
+    "AET": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-01-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "fca423e1-544f-49a7-bae4-5be49e585a1f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-04-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "c84fbaa5-41af-4baa-8389-e9be2b91fa10"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-07-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "0558fec1-8f3f-4aef-8806-5f1ec9a8e782"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-10-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "ff19b679-5090-4eff-b29c-636c3ab1a8cd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-01-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "0ef0d1f4-a4fb-4d5d-b773-7f17adae5aae"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-04-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "8305bafb-559c-452b-91f3-e74fd67e8ced"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-07-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "254df07c-9f14-4ccd-af00-4142d6e9d899"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-10-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "3f655b6c-b7e1-4150-95cd-8dd0f9f63b38"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-01-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "4217acbf-16eb-4f62-8705-a14e6923e557"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-04-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "ba3ed245-1272-45d3-ad2e-55849ea928e2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-07-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "c7000a63-208a-4929-8a00-b0cccfda9d5c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-10-23",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:20.749309+00:00",
+        "record_id": "a2045813-11df-48fb-825e-aaeb1f7d2785"
+      }
+    ],
+    "MON": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-01-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "70c39968-36e5-417d-a358-bdb39140ddc1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-04-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "b5968765-674a-4bf6-adf2-9fd5e4e2d3bb"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-07-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "31ce2f38-1f49-4d9a-8ed2-70bf4cef4ec6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-10-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "98bcc19c-7fed-4026-b728-6f8e9ed8f83e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-01-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "2fc01bbc-9098-4acc-be8b-f7c6c69c8cd5"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-04-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "2837829b-6afc-4adf-91ff-baced5064aa8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-07-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "e5038ed7-e56d-437e-862d-1ef750753c88"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-10-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "2d28032d-ed49-48cd-9464-5bacb5d398f3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-01-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "f62ce535-730b-414f-bacf-b5ac48b95f6b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-04-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:21.388054+00:00",
+        "record_id": "9d1ad734-f099-44c6-8151-0a0f38e400ee"
+      }
+    ],
+    "CELG": [],
+    "CTL": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-02",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "1b31ba71-be64-4579-89ac-b507f137741c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-05-26",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "ab69598a-50be-42de-9942-9ca58d05f117"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-08-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "2d2a017a-47ad-4924-a8a3-8e4aeed2a001"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-11-23",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "8cff45ce-9734-451f-aaec-e8c0edf313dc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-01",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "bb7e8399-84c7-44ca-b57d-db4f1f77c32b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-06-01",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "e3ffc9ca-7240-49ad-a1f6-150a7cf92455"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-08-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "5728bf08-6c61-45f5-bf8c-1dc77a8a9b67"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-11-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "1c3ab0f9-d4a7-4a03-85cc-9238b40d92d9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-02",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "e56b994c-4ad0-4e3f-86da-f531b1df6e8d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-06-01",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "178c04b8-a3c2-49b5-b408-90e5eff5ac76"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-08-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "c832407e-7572-45ce-90fc-ff407c390fe5"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-11-23",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.54
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "93b6ce5e-7ec7-424c-90cb-5cd75b4cb7fe"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "5eddede7-18fa-41a3-8b92-5360e81673da"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-05-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "1b844ea4-39a2-4416-b440-1c742e1d3c03"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-08-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "c48456e5-5b42-4278-9037-282a6c727986"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-11-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "2ccc2bd9-b3df-41ee-9e35-60201341f387"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-03-06",
+        "security_identifier": "156700106",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "b4ba9068-6940-4b02-a50d-c6caca3db135"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-05-29",
+        "security_identifier": "156700106",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.25
+        },
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "384f639b-25d3-4849-adc0-db40ae207e52"
+      },
+      {
+        "record_type": "name_changes",
+        "effective_date": "2020-09-18",
+        "security_identifier": "550241103",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:22.661279+00:00",
+        "record_id": "342e093c-84c1-493f-a79c-30a042b62c6e"
+      }
+    ],
+    "ETFC": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-10-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "e0c2d35f-4dbd-4bbf-bd68-6da70da31e1b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-01-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "9638718e-78e3-4439-a35d-a9fc1bbdeee4"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-05-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "855486ff-4cfb-4d55-9abd-70caa8453699"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-08-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "04e254d8-ca28-47e8-aeec-6fb514d9b2bd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-11-07",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "749b1499-a827-44e0-a4d3-aa935e1db48c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-02-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "3980b54e-fff9-4632-a413-8e6deb4f5de7"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-05-12",
+        "security_identifier": "269246401",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "9a2fa1db-e3b9-4f39-8fcd-d3880f61818e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-08-18",
+        "security_identifier": "269246401",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.14
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "5784dbcf-ba5b-411c-b408-f3b6a4abb1f0"
+      },
+      {
+        "record_type": "stock_mergers",
+        "effective_date": "2020-10-02",
+        "security_identifier": "269246401",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "acquiree_rate": 1,
+          "acquirer_rate": 1.0432
+        },
+        "first_observed_at": "2026-11-28T22:46:23.292961+00:00",
+        "record_id": "8950d3c8-33a7-46a9-95cb-2dcdff516642"
+      }
+    ],
+    "TIF": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-17",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.4
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "da6c037e-b60f-4fd2-86b5-1a71d9a92b98"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-06-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.45
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "6dcf3ada-22c2-47ac-ae78-5f3a53c3dbc1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-09-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.45
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "fff991e6-9089-431e-958a-539276857dd6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-12-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.45
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "3df2ae32-2616-4fef-a727-43daf94ac8f6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.45
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "be7651fa-31df-46dc-bb21-c4a21f1ab357"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-06-16",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "a3effd67-166a-441e-8a59-8e17d6f1f205"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-09-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "edffa037-04bb-4550-bdf0-09cde5a070d5"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-12-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "7bdb6a23-e04b-4a00-a4f4-88a2df3e00d1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.5
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "616928f6-748e-47bd-9aa9-04158046a8f7"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-06-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "945f0ba9-ed82-491d-a96e-499da5a6d72c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-09-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "5186a729-fd81-4112-a745-bae0b56101e4"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-12-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "b8264e3e-5de6-4985-9792-74672d10f3f9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "4bf27256-e801-4a92-908a-1ea9b09e9e3b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-06-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "1904a18f-a6e7-4ce6-9fb6-e6b391f7b3bc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-09-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "f2fd8bba-f1e7-4c74-b876-f415ce116b7a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-12-19",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "93ae2da3-31be-4086-af7e-24c6ed88de26"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-03-19",
+        "security_identifier": "886547108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "d51f859a-0527-4909-a662-f4406355834b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-06-19",
+        "security_identifier": "886547108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "38f8a307-cc75-4502-84b2-6db8ae6a5c5c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-09-18",
+        "security_identifier": "886547108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "d352fc73-afb0-49ae-a99b-6a37dc5d72fd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-11-30",
+        "security_identifier": "886547108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "dc3f7053-0b09-43be-bdd9-0e1626055baf"
+      },
+      {
+        "record_type": "cash_mergers",
+        "effective_date": "2021-01-07",
+        "security_identifier": "886547108",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "rate": 131.5
+        },
+        "first_observed_at": "2026-11-28T22:46:23.928576+00:00",
+        "record_id": "ac4d2c9f-21b3-4497-af86-59f2e8fab16c"
+      }
+    ],
+    "RTN": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-01-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.67
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "6024ccf9-16f0-41ba-809a-ca3fb12342c2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-04-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7325
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "93490b0c-47ac-407f-a947-81effe6d5155"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-07-01",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7325
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "2cbf1b7a-b9ba-4f2d-82ae-acba6cbb7a71"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-10-03",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7325
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "7f6ea628-ccb1-44fa-889f-e28f27517246"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-12-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7325
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "3973626c-bedc-47d3-8b2b-1ebed8b178dc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-04-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7975
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "7396b72f-4568-4424-93b8-53752e10197e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-06-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7975
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "0b3e2175-a416-4db8-8d1c-cc4bfc6bbbd5"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-10-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7975
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "2bf74737-80ad-41f9-85e0-c0db179508bd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-01-02",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7975
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "5b09af54-8d18-4d3d-a729-f70641859cfd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-04-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.8675
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "371d4ae8-0ddc-4f2e-8538-b8ffcb7fdd4b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-07-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.8675
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "5166ae88-f31b-407a-bc2d-3a59793c8d42"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-10-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.8675
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "348c274c-f25a-4f49-85e1-0141e5bedf15"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-12-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.8675
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "aacca8c4-1f7e-43c4-9bee-d1d86d274f99"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-04-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.9425
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "53c2263c-1570-4a47-9ee4-8b8923ce1d85"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-07-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.9425
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "c529b099-e10c-4702-aff5-b0e82727a558"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-10-08",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.9425
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "5bd02cf8-41ee-4aae-991a-5722a6994458"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-01-07",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.9425
+        },
+        "first_observed_at": "2026-11-28T22:46:24.566810+00:00",
+        "record_id": "ac2f38a6-4c18-44dc-bd8f-49887a789deb"
+      }
+    ],
+    "VIAB": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.4
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "0b88731e-da65-4b29-bd78-6e2fbd0063e9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-06-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.4
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "c8dff73d-c1c3-4f7b-9674-c5eac771366c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-09-22",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "083e4b4f-ad36-45ac-a552-2bccd97882c2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-12-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "c4af8ceb-ff16-482a-9108-ae458d9203b6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "5e8176e0-397b-4510-b1ef-eff6a6bebfa8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-06-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "8c0dfb02-395a-4bee-b4b0-99bb98d439e9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-09-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "0e4c6104-4870-4163-8380-15e15d8bc2ff"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-12-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "49c939ab-2bd5-400a-bdda-9d56c0cb97ff"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "d61d8ef0-ddab-4736-ab36-401f0fb86d0f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-06-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "86330a33-7ef3-41c6-9d3c-5e4a2e25a706"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-09-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "942561f2-0222-4445-abd2-090812d7bd71"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-12-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "b2500266-4056-4600-92be-b53d69bf3a99"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "4d8d8a28-5b40-4e47-b3c1-0b0b625779a4"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-06-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "e654caef-fd31-4d19-86bd-79ad131fc150"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-09-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:25.198512+00:00",
+        "record_id": "f560bf50-bc31-4654-b53d-e0e854199e07"
+      }
+    ],
+    "DPS": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-11",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.53
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "1697ff71-3bb6-43cf-b726-ce1c621de46a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-06-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.53
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "00730796-128c-4aa0-950c-5bcc3f33fb9a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-09-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.53
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "6096c600-af28-4177-ade2-c222ad368933"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-12-09",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.53
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "fb252479-11f5-44b1-98da-a09c27aea149"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "bd0d2e97-2e98-4fe4-9784-6fbc2674ea80"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-06-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "76f2ee1f-9d7f-4e9a-8740-56bb9c9a100a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-09-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "6a50b4d6-eaa3-42d3-bccc-59f59b49efc4"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-12-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "e6058b57-ba80-473b-aea0-329cef2fa649"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-20",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.58
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "f4a121d3-5761-4a8e-abdd-b4296f57ddd0"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-07-10",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 103.75
+        },
+        "first_observed_at": "2026-11-28T22:46:25.846620+00:00",
+        "record_id": "eb761847-27e5-4de9-9454-d8a3bdf75d85"
+      }
+    ],
+    "SIVB": [
+      {
+        "record_type": "stock_and_cash_mergers",
+        "effective_date": "2021-07-01",
+        "security_identifier": "78486Q101",
+        "deal_role": "acquirer",
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:26.480526+00:00",
+        "record_id": "69dbd57d-28b8-41bb-bb0b-c34e9409ba62"
+      }
+    ],
+    "FRC": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-01-26",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.15
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "aee7b6d6-9d4a-443b-bbdf-10e75629b990"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-04-26",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "a49a565c-b98c-4dad-b57c-a57f5dd0e9fd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-07-26",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "5c9759c3-5103-40f6-9329-bb3447eb068b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-10-25",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "3a89bb53-b7fe-42af-a024-596902584d21"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-01-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "1a26a104-7ee5-478d-8168-aec447f1e815"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-04-25",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "e66a3d81-d83e-41c9-b7c1-661eed5755f3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-07-25",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "dd206e74-d0ca-4bb0-9535-a9a7d92f8df4"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-10-25",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "7bad3d66-1ffb-4bf5-a405-8f600e148119"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-01-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "c55ca958-1aaf-4dcd-acd7-5e8b2e89d20f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-04-25",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "e4cac5fe-f1a9-4e9c-aa71-25c7ddb9559e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-07-25",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "a8a98b4d-7011-479e-9e2b-4075e45be867"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-10-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "6e1999ce-f11f-4152-ac63-90e94b247004"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-01-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "a1866cdc-3ddf-45fd-94ab-00c50edb61eb"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-04-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.19
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "71556d6e-c2fa-4538-ab0b-2d0a49125ee8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-07-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.19
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "1691b130-2dfd-430b-9dab-17d854c3dac3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-10-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.19
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "9076e191-ff02-4897-8ec4-dd43559d8ec0"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-01-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.19
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "3f89d71f-5437-427c-8e11-705660d64b5f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-04-29",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "00741f85-0665-4a2d-ba97-f9f4e10fde94"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-07-29",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "3831211e-1dff-435c-b756-441a6dbc75b1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-10-28",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "71fb5927-e786-484e-9d5a-b6ea0f007a9f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-01-27",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.2
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "673848de-778c-4816-8f29-7954051c5c70"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-04-28",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "73cb7785-8013-440f-b4e0-222f97c420e9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-07-28",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "8c8d9e4b-6d55-4f3c-85d8-9cf3de97320f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-10-27",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "68afb856-42f0-49f7-994c-116cf268e235"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-01-26",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "8ec67129-2980-481b-a489-40a31037ec6f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-04-27",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.27
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "a3881b80-25cd-4065-b06e-90ad4e933e16"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-07-27",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.27
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "409806d5-738c-4417-bfc6-dc303ef0fc6e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-10-26",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.27
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "26623309-3a31-4407-a3e4-1868b8e7e5f3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-01-25",
+        "security_identifier": "33616C100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.27
+        },
+        "first_observed_at": "2026-11-28T22:46:27.120830+00:00",
+        "record_id": "359922a9-bbf5-476d-945a-532a4c4e5ae9"
+      }
+    ],
+    "BBBY": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-06-15",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.125
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "458365da-d2e9-4a82-b421-3a790da908e9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-09-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.125
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "2c691bde-c40c-48cd-bc9e-441eb62e5ef0"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-12-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.125
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "c7a55326-12c3-4cbd-adee-372576a19d4f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-15",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.125
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "09c15e8e-7673-45f1-9320-44b72863b552"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-06-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.15
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "6968e0fb-3f17-4ec1-99fa-2772db5a25d3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-09-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.15
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "d2795153-d0d2-4fc3-a5ff-6c8c13950254"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-12-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.15
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "27925c06-683d-4e6e-8468-ead512755bff"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-15",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.15
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "c699fe98-71b1-4845-b29a-20867e2ad7e7"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-06-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "1a62a634-2faf-4b10-b69a-abfb186ec6e1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-09-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "66d93cab-f9ea-48f6-9b97-0c1e0d4fb0d3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-12-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "e1baa327-bb98-4231-9194-1205b2b74ed9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-14",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "92c08fbe-7f99-4ef1-b9e7-437d071a2ac9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-06-13",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "154de221-c4a5-42c7-a319-4083fc4a4a97"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-09-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "db17c4c1-0014-41c2-881c-268cb1a760c6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-12-12",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "76b7429f-77bb-4fe2-a0e2-4ec4babe87be"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-03-12",
+        "security_identifier": "075896100",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.17
+        },
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "1c6a0556-4fe3-4f29-96ce-d83a346df16d"
+      },
+      {
+        "record_type": "name_changes",
+        "effective_date": "2026-08-17",
+        "security_identifier": "690370101",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "6897e3b8-61a9-4097-a66a-ae0818171bff"
+      },
+      {
+        "record_type": "name_changes",
+        "effective_date": "2025-08-29",
+        "security_identifier": "690370101",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "bfd38d6e-fde6-4bc2-aa2b-e95ee6b9a154"
+      },
+      {
+        "record_type": "stock_mergers",
+        "effective_date": "2026-04-02",
+        "security_identifier": "690370101",
+        "deal_role": "acquirer",
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "4e8d712d-bdb6-44b6-b23a-9ec502ff73b3"
+      },
+      {
+        "record_type": "stock_mergers",
+        "effective_date": "2026-04-02",
+        "security_identifier": "690370101",
+        "deal_role": "acquirer",
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:27.759112+00:00",
+        "record_id": "c9c97a1d-c472-4fb5-89c1-6f871cc12c67"
+      }
+    ],
+    "TWTR": [
+      {
+        "record_type": "cash_mergers",
+        "effective_date": "2022-10-28",
+        "security_identifier": "90184L102",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "rate": 54.2
+        },
+        "first_observed_at": "2026-11-28T22:46:28.389896+00:00",
+        "record_id": "0cfca8cd-6187-47d5-8ee0-45fde44d03e5"
+      }
+    ],
+    "ATVI": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.26
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "f6287c95-a528-42b3-a0df-a8182c5dee91"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.3
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "18ffab07-6bc6-49f6-926a-c88af8e5e4dd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.34
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "4a12623d-fa26-4cba-b8ea-21b79380e44e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-27",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.37
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "d9e1fb81-7871-4da1-b0c8-4b97d7430620"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-04-14",
+        "security_identifier": "00507V109",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.41
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "66fee698-7f6b-43c7-9d29-050a63a3dd28"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-04-14",
+        "security_identifier": "00507V109",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.47
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "82643922-7f73-48ea-8fff-1e6b06d445f5"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-04-13",
+        "security_identifier": "00507V109",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.47
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "ddf9b410-d385-4483-930d-9e781b9f0d9d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-08-01",
+        "security_identifier": "00507V109",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.99
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "b7fae243-765d-4f85-ab7a-3428b1423725"
+      },
+      {
+        "record_type": "cash_mergers",
+        "effective_date": "2023-10-13",
+        "security_identifier": "00507V109",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "rate": 95
+        },
+        "first_observed_at": "2026-11-28T22:46:29.027393+00:00",
+        "record_id": "eca55553-3794-4802-9a86-5541ffc6aeb9"
+      }
+    ],
+    "SAVE": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-01-24",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "40d5c009-5828-48f0-8aa9-08a9f1bede3d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-02-21",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "34bea0a7-98d0-4ce0-810d-3716079321a1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-03-24",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "bc65d7dc-6b49-44fb-a768-fc5890ec28fb"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-04-21",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "41c3d34a-493b-4577-a549-fcb225b3bab8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-05-23",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "a1bf6369-aade-4148-92cf-b172ea7f5bdc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-06-23",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "41487184-d9bc-4bb7-b2c8-0c3b9c12c701"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-07-24",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "4e2a65fc-c3b8-4945-830c-d8321baf32ea"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-08-24",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "ebe5339a-abd5-4f86-a469-5302fd15867d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-09-22",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "c4fbcc12-fc42-4850-8b6b-6864f08fe541"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-10-24",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "6200de2f-0709-403c-adca-3ed4a7b15a51"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-11-22",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "59c62bcf-1e3a-4959-ba54-98c328c70846"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-12-21",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "9cd79372-3b95-4e5e-9599-fd6c544c5ca9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2024-01-24",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "89d4160d-6116-445d-83b9-c5c5041925ba"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2024-02-22",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.1
+        },
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "e650d851-e711-4efa-95d7-4b7b1d5df470"
+      },
+      {
+        "record_type": "name_changes",
+        "effective_date": "2024-11-19",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:29.670885+00:00",
+        "record_id": "cc9cb6f1-6020-4d05-9cc7-ac53f1315764"
+      }
+    ],
+    "SBNY": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-07-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "957e890d-e794-4e9c-9a4c-75a5df0b3636"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-10-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "106f3d4d-3301-4d3d-9bab-366969b29340"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-01-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "c485b582-80f6-494b-9f88-b65eb42e7806"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-04-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "57c77e79-dd28-477d-adf4-d6f2b0cfd10e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-07-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "b69d71a0-a25f-4b4c-9f63-1772495a5dd2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-10-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "640660a5-3e92-4a6c-8b19-0f30a8597a3c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-01-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "ce8ef0c5-e1ee-4094-b069-4fd0b3b6d9c4"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-05-01",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "65941e8a-7a7d-4de4-990c-f413ba13a2fd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-07-30",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "fad30d22-1d4d-4a6a-809d-674a0a70a671"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-10-30",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "3b080c5b-c4de-4e73-b6c1-01a5736d3d6d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-01-29",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "033cf062-041e-4729-95d5-861ecaf3ea8b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-04-30",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "0c520bc0-454c-4ce6-9482-a4fde48634d2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-07-29",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "74981f8e-732a-4acb-b116-80604eb2609f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-10-28",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "0e6706c2-b6e3-4448-a191-3bbf12decb66"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-01-27",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "e4f75883-5377-4602-98ad-4f2588d7d9fd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-04-28",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "17e5969d-a8b0-44ff-a441-92d758df4a5b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-07-28",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "ebe50c67-1941-41b9-bdd3-3f137d256318"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-10-27",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "3328db0d-0588-402b-b70d-da8b51b32329"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-01-26",
+        "security_identifier": "82669G104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.7
+        },
+        "first_observed_at": "2026-11-28T22:46:30.307731+00:00",
+        "record_id": "f926413c-34a3-428e-b803-16dfb03b5f99"
+      }
+    ],
+    "PXD": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.04
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "ebffcd52-06b9-4a78-9a85-d47ca6fd8534"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-09-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.04
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "3a0c610d-1a86-4338-97e9-e4565369de55"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-03-29",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.04
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "1e57dc8a-ec50-4fbf-a9c5-f44e9b785324"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-09-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.04
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "97afecc7-9f87-41c9-84ff-1e0042dd9ae6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "ec3abed4-e319-4674-9688-1e3f51d263ee"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-09-27",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.16
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "c4d1ae22-cb3d-40a0-88dd-14722b46dd9f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.32
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "e87a812f-1514-4313-8824-c6343d0e00b1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-09-26",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.44
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "474570f1-fdc2-4b72-bf3e-a720c9c42f48"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-12-30",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.44
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "2e9c5640-0aeb-408b-9c64-a6e840b7413c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-03-30",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "a2070778-f902-4522-bdf0-cb4976df01a2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-06-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "69749a4b-09bf-4489-a53d-c3e3ef314968"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-09-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "ef533ca1-1f1c-4149-8e30-c8d0eb5485a8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-12-30",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.55
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "c479c557-44f1-4504-8c54-b54c0d28168c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-03-30",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "e7932fdd-f1a0-4cc5-8719-6f1966490cf2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-06-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "ccb1124d-d8dc-4d99-9a29-e297baf645a8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-09-02",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 1.51
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "86871668-cbc2-424f-bb5f-0eec544cdb64"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-09-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "cdc02f30-5a80-4907-8466-46ee804ecfb3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-11-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 3.02
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "63d865f3-0619-4851-ac73-0ee2f0cf2d26"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-12-30",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.62
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "5f2feb53-dd91-4bb0-b707-825768b518ed"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-02-25",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 3
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "a971b72e-858f-4f32-9815-2f2959db9bd3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-02-25",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.78
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "e923d938-295a-41f3-bcd0-158d0aedd4bb"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-05-27",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 7.38
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "33df8e83-bdf2-4667-98d1-21d897319d23"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-09-02",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 8.57
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "363fdabe-8480-43b2-8a2e-8396912116a1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-11-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 5.71
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "195df2a6-2124-41b0-b749-0364cc3bac1d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-03-03",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 5.58
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "c9cddbd9-6df2-4cc0-b976-cda90ed638cd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-05-31",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 3.34
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "c4f1627a-4c2d-42d5-85f5-1cc9dcdf90ed"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-09-05",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 1.84
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "f81d87ff-ce99-4010-9561-ace924c00611"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2023-11-29",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 3.2
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "e32c6a34-2141-42d4-a2ff-df36153e0292"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2024-03-01",
+        "security_identifier": "723787107",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 2.56
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "e171d36b-ba59-490e-a518-079bdf7a5e66"
+      },
+      {
+        "record_type": "stock_mergers",
+        "effective_date": "2021-01-12",
+        "security_identifier": "723787107",
+        "deal_role": "acquirer",
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "df50faaa-b52d-484d-9962-20017740c3f8"
+      },
+      {
+        "record_type": "stock_mergers",
+        "effective_date": "2024-05-03",
+        "security_identifier": "723787107",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "acquiree_rate": 1,
+          "acquirer_rate": 2.3234
+        },
+        "first_observed_at": "2026-11-28T22:46:30.940663+00:00",
+        "record_id": "db28e8a7-66f6-4c76-ba9c-e87b3060edcd"
+      }
+    ],
+    "NLSN": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-03-01",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.28
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "ecbb2703-d908-488a-97ea-ca45eaefa3de"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-05-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.31
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "cd030459-2ca7-4bfc-975b-46c2556d508f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-08-23",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.31
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "be7020ce-8769-43c0-866b-7945bcce724e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2016-11-18",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.31
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "3200c260-d191-4ece-ba54-4d24097b864f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-02-28",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.31
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "61e07820-c3a6-42ab-a68d-ee5db6e7048f"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-05-31",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.34
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "00cd0340-8c5b-452e-a8dc-701f6ea77733"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-08-22",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.34
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "56947a1b-e732-480d-8b22-f778a422327a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2017-11-20",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.34
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "462ef846-f711-43cd-905f-e52e6d12ad3a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-03-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.34
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "528413de-968e-4e21-8af7-9d24915deae9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-06-05",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "dc556d3c-3578-4fa3-8811-8c176eff9135"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-08-21",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "8bda2e3b-13aa-40c0-938a-83dd29955d93"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2018-11-20",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "0684f81d-6cab-43bd-bd6d-83ebcb2df80d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-03-06",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "9e53bcb4-b801-43f9-abf0-9cac4ed932ff"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-06-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "0ecaa987-29ff-4d8d-940f-6d2150ac91cc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-08-21",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.35
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "56918ecb-9f88-493f-9445-69140a36c0a6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-11-20",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "7937e55a-cbea-4a73-9ee0-db553f27018b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-03-04",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "f6e77e78-1885-45a5-bbfd-e150341df993"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-06-03",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "8355c8f5-88e8-4dd8-ba73-549e5c3917b6"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-08-19",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "dfae5d4a-28ce-4ac5-8972-56759880f7e2"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-11-18",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "1fbfecd1-8392-4ebd-8856-f6fc8a31db9e"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-03-03",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "7978d473-7642-4260-9115-3448d41655f1"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-06-02",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "aba8a178-47fb-4b65-a5af-17ef1cb40fcb"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-08-18",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "9e47e23b-1720-4861-bfb8-f623c2aea908"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-11-17",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "0be626e0-1778-44d2-b606-5ce3599cd466"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-03-02",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "9f712685-d791-40fe-b0eb-be29589f7ec9"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-06-01",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "98565c2f-72a1-4650-90b7-b47749bf2f0d"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-08-17",
+        "security_identifier": "G6518L108",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.06
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "6cf77bde-b1e6-4dd3-abbe-dbaf06c0dda8"
+      },
+      {
+        "record_type": "cash_mergers",
+        "effective_date": "2022-10-11",
+        "security_identifier": "G6518L108",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "rate": 28
+        },
+        "first_observed_at": "2026-11-28T22:46:31.586572+00:00",
+        "record_id": "90b61614-a996-4832-8ec9-f1253a3c12a8"
+      }
+    ],
+    "CERN": [
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-06-17",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "dd056a5f-63ea-4fef-b4cb-6870072ba266"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-09-24",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "4e8ac628-0dd2-4548-ab98-ef8c6427071a"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2019-12-26",
+        "security_identifier": "",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "06b25d4b-7a83-4687-8dd1-3b6e19d41473"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-04-02",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "24fb97fb-be0f-4138-a2a5-c2dc1e148dd3"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-06-04",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "2e5471a0-0950-4e4a-8797-801be713efda"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-09-24",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.18
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "a57c3c12-fcf6-4344-b436-c175de3b44c8"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2020-12-24",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "8dd57e0f-3f06-487b-a623-cf9b5ff3db7c"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-04-05",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "387d0062-4241-4cbf-929e-84fbaafd69dc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-06-25",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "b89b5195-6158-490c-864c-2c98772ceddd"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-09-24",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.22
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "6598857c-8ea3-469c-a596-d1fd25b29c3b"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2021-12-23",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.27
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "0522c65e-9aae-417e-ba3e-e7017a1d6bbc"
+      },
+      {
+        "record_type": "cash_dividends",
+        "effective_date": "2022-03-25",
+        "security_identifier": "156782104",
+        "deal_role": null,
+        "payment_terms": {
+          "rate": 0.27
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "8e311c5e-5d72-492a-8c2e-74224c19af8d"
+      },
+      {
+        "record_type": "cash_mergers",
+        "effective_date": "2022-06-08",
+        "security_identifier": "156782104",
+        "deal_role": "acquiree",
+        "payment_terms": {
+          "rate": 95
+        },
+        "first_observed_at": "2026-11-28T22:46:32.241645+00:00",
+        "record_id": "ffe432a4-ed2b-4753-8242-4f6cdef34f73"
+      }
+    ],
+    "SIVBQ": [
+      {
+        "record_type": "worthless_removals",
+        "effective_date": "2024-11-08",
+        "security_identifier": "78486Q101",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:32.879684+00:00",
+        "record_id": "70d10d5c-037a-425f-a8d5-f8785a9bfbf4"
+      }
+    ],
+    "SAVEQ": [
+      {
+        "record_type": "name_changes",
+        "effective_date": "2024-11-19",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:33.524223+00:00",
+        "record_id": "cc9cb6f1-6020-4d05-9cc7-ac53f1315764"
+      },
+      {
+        "record_type": "worthless_removals",
+        "effective_date": "2025-03-18",
+        "security_identifier": "848577102",
+        "deal_role": null,
+        "payment_terms": {},
+        "first_observed_at": "2026-11-28T22:46:33.524223+00:00",
+        "record_id": "8176f14d-eda2-483a-8420-024e35f493db"
+      }
+    ]
+  },
+  "provenance": {
+    "source": "Alpaca corporate actions data API",
+    "eval_start": "2016-01-01",
+    "eval_end": "2026-11-28",
+    "note": "Small selected sample, not a coverage estimate."
+  }
+}
