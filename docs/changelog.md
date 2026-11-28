@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-28 (forward data collection and company-measure registration)
+
+- New append-only `forward` schema in the live database (six empty tables, created with the owner's approval and before a fresh backup; the Sunday dump covers it) and a daily collector, `scripts/forward_collect.py`, that saves the Nasdaq listing and raw Alpaca consolidated daily bars (weekly Yahoo share counts, a weekly health report) so a later rule can be scored on data that arrived after it was registered. Three user timers are enabled (daily 14:00 Pacific, shares 15:30 Pacific, health Saturdays 09:00 Pacific); the first real run is 2026-11-30. Built by Codex Terra, reviewed in four rounds by Gemini 4 Neon and Claude Opus, with a pilot of the free sources first (Alpaca's consolidated feed beat its single-exchange feed and Yahoo for coverage and delisted stocks). Known limits are in `docs/cli_reference.md`. No rule is attached to the collection.
+- Registered the company-measure screen (11 price-based McGill measures, top 50 monthly, 2001-02-01 to 2023-12-29, 66 settings, exploratory) on a builder branch; its overnight run is scheduled for 2026-11-28 23:00 and its report is pending.
+
 ## 2026-11-28 (forward shares reliability)
 
 - Surface Yahoo request failures, stop sustained rate limits early, allow empty runs to retry, and report previously never-traded listings separately from daily coverage.
