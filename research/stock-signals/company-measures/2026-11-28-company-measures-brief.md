@@ -1,69 +1,55 @@
-<!--
-TEMPLATE NOTES (delete before registering the brief):
-- scripts/study.py new copies this file into a new study folder and fills the placeholders.
-- The skeleton follows the October 2026 briefs (century leverage, static leverage, cross-asset
-  sleeve): a fixed question, frozen data, a fixed model, the accounting, the output plan and the
-  decision rule are all written down BEFORE anything is computed.
-- Section 0 is read by the checker. Keep its seven "key: value" lines, one per line. The values
-  filled in are the project defaults (the pinned 17-fold window, production leverage 1.0, SPY as
-  the benchmark): change one only on purpose, and say why in section 4.
-- Anything computed after registration that changes a number here needs a new dated brief or a
-  dated amendment, never a silent edit.
--->
+# Brief: Company measures
 
-# Brief: Company Measures
-
-**Status:** DRAFT. Not registered: nothing below is fixed until the owner approves this brief.
-**Study:** stock-signals/company-measures (kind: screen), written 2026-11-28.
-**Decision fed:** TODO: name the one decision this study informs, and who makes it.
+**Status:** Registered 2026-11-28, with the owner's approval before scoring.
+**Decision:** The owner will decide whether any measure merits a later-data check.
 
 ## 0. Registered parameters
 
-These lines are checked by the study tool. Every cited figure in the report must use these
-values or say which line it departs from.
-
-- eval_start: 2021-01-31
-- eval_end: 2026-04-30
+- eval_start: 2001-02-01
+- eval_end: 2023-12-29
 - max_leverage: 1.0
-- benchmark: SPY buy-and-hold, same window and same costs
-- costs: 5 bps per side fees plus 5 bps per side slippage (confirm against the lab config)
-- family_size: 1
-- seed: none (state a fixed seed here if any step is random)
+- benchmark: SPY buy and hold, same dates, no costs, 15% tax on final sale
+- costs: 0.183% per purchase or sale; 0.5% per purchase or sale as a second reading
+- family_size: 66
+- seed: none; selection is deterministic
 
-## 1. Question and fixed arms
+## 1. Question and measures
 
-TODO: one sentence for the question. Then list every arm (variant) that will be run. The number
-of arms is the family size above; every arm counts toward the multiple-testing correction, run
-or not.
+Does any one of 11 price-based McGill measures, used to pick the top 50 stocks each month,
+beat SPY after costs and taxes? A measure is a number used to rank stocks. Buy the highest
+values for `ret_12_1`, `ret_6_1`, `resff3_12_1`, and `prc_highprc_252d`. Buy the lowest
+values for `ret_1_0`, `market_equity`, `rvol_21d`, `ivol_capm_252d`, `beta_60m`,
+`rmax1_21d`, and `dolvol_126d`. Each measure has two cost and three loss readings: 66
+results. No settings will be tuned. All 66 results and the count of 11 measures will be shown.
+`ret_60_12` is excluded because coverage was below 90% until 2004; no accounting measures
+are included.
 
-## 2. Data and freeze before calculation
+## 2. Data and dates
 
-TODO: the exact data (tape file and its hash, or the free source and download date), the
-universe rule (point in time, no survivorship), and the date the inputs are frozen. Inputs that
-cannot be frozen need a stated reason.
+Use McGill load 2 and combined CRSP plus Yahoo release 1 for trading prices. Use database
+SPY daily Yahoo prices from 2000-01-03 for comparison. The first decision is 2001-01-31,
+the first trade is at the next session's close, and the last decision is 2023-11-30. Liquidate
+at the 2023-12-29 close. This is exploratory: these dates overlap windows already used by
+other rules. McGill covers large stocks only. No Gu–Kelly–Xiu import is authorized here.
 
-## 3. Registered model
+## 3. Selection and execution
 
-TODO: the signal or allocation rule with every parameter fixed. Define each term. Say which
-lookahead guard applies (signals use data through the prior close only).
+At each McGill month-end, use only information dated on or before the decision. Eligible rows
+have share code 10 or 11, exchange code 1 or 3, absolute price at least $5, and a present
+measure. Skip a stock whose latest row is older than 35 days or whose measure is missing;
+never fill missing values. Rank eligible stocks in the registered direction, select up to 50,
+and weight them equally. Trade at the next session's close.
 
-## 4. Portfolio and accounting
+## 4. Accounting
 
-TODO: sizing, leverage cap, rebalance rule, costs and, for a taxable account, the tax treatment.
-Explain any departure from the defaults in section 0.
+Use no leverage above 1.0. Apply the two per-side cost readings above. Tax gains held a year
+or less at 24% and longer gains at 15%. For stocks that stop trading, test loss assumptions
+of 0.0, 0.5, and 1.0, meaning the fraction of the last price lost. Compare SPY over the same
+dates with no costs and 15% tax on its final sale.
 
-## 5. Frozen output plan
+## 5. Output and decision
 
-TODO: the tables and charts the report will contain, the results JSON it will write, and the
-metrics reported for the study and for SPY on the same window (CAGR, Sharpe, maximum drawdown,
-gate pass rate).
-
-## 6. Pre-registered decision rule
-
-TODO: the pass bar, written as numbers, that turns the result into GO or NO-GO. A NO-GO is a
-successful outcome of a well-run study. State what a failed bar means and what it does not.
-
-## 7. Calls for the owner to check and execution boundary
-
-TODO: the judgment calls the owner should confirm before the run. State what this task may
-touch: new study code only, no engine, no paper-trading code, no database writes.
+Save raw JSON with provenance and all 66 results. Report every measure and setting against
+SPY on the same dates, including the number of measures tried, and explain the data limits.
+Any apparent winner is a lead for a later-data check, not an instruction to trade. The owner
+makes the next decision. This work reads the database and does not write to it or trade.
