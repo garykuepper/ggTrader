@@ -47,16 +47,27 @@ def change_month_profile(frame: pd.DataFrame, measure: str) -> pd.Series:
 
 
 def timing_check(frame: pd.DataFrame) -> dict:
-    """Compare decision and target month for rows with target dates and returns."""
-    rows = frame.dropna(subset=["date", "ret_eom", "stock_exret"])
-    dates = pd.to_datetime(rows["date"])
-    targets = pd.to_datetime(rows["ret_eom"])
+    """Compare each target with the next consecutive month's observed return."""
+    rows = frame.dropna(subset=["permno", "date"]).sort_values(["permno", "date"]).copy()
+    rows["month"] = pd.to_datetime(rows["date"]).dt.to_period("M")
+    grouped = rows.groupby("permno")
+    next_month = grouped["month"].shift(-1)
+    next_return = grouped["ret_1_0"].shift(-1)
+    valid = (
+        (next_month == rows["month"] + 1)
+        & next_return.notna()
+        & rows["rf"].notna()
+        & rows["stock_exret"].notna()
+    )
+    difference = (
+        rows.loc[valid, "stock_exret"] - (next_return[valid] - rows.loc[valid, "rf"])
+    ).abs()
     return {
-        "rows": len(rows),
-        "ret_eom_after_date_share": float((targets > dates).mean()),
-        "target_is_next_month_share": float(
-            (targets.dt.to_period("M") == dates.dt.to_period("M") + 1).mean()
-        ),
+        "rows": len(frame),
+        "pairs": int(valid.sum()),
+        "target_is_next_month_share": float((difference <= 0.002).mean())
+        if len(difference)
+        else None,
     }
 
 
@@ -69,7 +80,7 @@ def main() -> None:
     """Write availability evidence from the two pinned, read-only loads."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
-    frame = load_mcgill_frame(2, ["date", "ret_eom", "permno", "stock_exret", *MEASURES])
+    frame = load_mcgill_frame(2, ["date", "ret_eom", "permno", "stock_exret", "rf", *MEASURES])
     frame["date"] = pd.to_datetime(frame["date"])
     coverage = measure_coverage(frame, MEASURES)
     first = {

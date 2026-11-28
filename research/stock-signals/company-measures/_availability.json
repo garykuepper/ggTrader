@@ -2,8 +2,8 @@
   "provenance": {
     "mcgill_load_id": 2,
     "crsp_load_id": 1,
-    "git_sha": "2fa0e8371cf9c9774a5a2156e0ce52f8f7227e8f",
-    "generated_utc": "2026-11-28T15:45:36.257251+00:00"
+    "git_sha": "3476d498ab24c2a5ce75023bfad7ffcd1cde756c",
+    "generated_utc": "2026-11-28T17:03:46.582375+00:00"
   },
   "first_year_90_percent": {
     "eps_medest": 2000,
@@ -5406,8 +5406,8 @@
   },
   "timing": {
     "rows": 273373,
-    "ret_eom_after_date_share": 0.29044199683216704,
-    "target_is_next_month_share": 0.0
+    "pairs": 264392,
+    "target_is_next_month_share": 1.0
   },
   "link_rate": 1.0,
   "dead_stock_count": 1809,

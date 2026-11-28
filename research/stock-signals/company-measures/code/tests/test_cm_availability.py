@@ -26,12 +26,16 @@ def test_change_month_profile_flags_june_clustering() -> None:
 def test_timing_check_flags_same_month_target() -> None:
     frame = pd.DataFrame(
         {
-            "date": pd.to_datetime(["2020-01-01"]),
-            "ret_eom": pd.to_datetime(["2020-01-31"]),
-            "stock_exret": [0.1],
+            "permno": [1, 1, 1],
+            "date": pd.to_datetime(["2020-01-31", "2020-02-29", "2020-03-31"]),
+            "ret_1_0": [0.1, 0.2, 0.3],
+            "stock_exret": [0.19, 0.19, 0.0],
+            "rf": [0.01, 0.01, 0.01],
         }
     )
-    assert timing_check(frame)["target_is_next_month_share"] < 1.0
+    result = timing_check(frame)
+    assert result["pairs"] == 2
+    assert result["target_is_next_month_share"] == 0.5
 
 
 def test_link_rate_counts_unmatched() -> None:
