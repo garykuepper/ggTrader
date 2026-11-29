@@ -293,6 +293,20 @@
         "cash_dividends": 22,
         "stock_mergers": 1
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4,
+          "2021": 1,
+          "2022": 1
+        },
+        "stock_mergers": {
+          "2022": 1
+        }
+      },
       "records": [
         {
           "record_type": "stock_mergers",
@@ -312,22 +326,49 @@
       "counts": {
         "cash_dividends": 12
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4
+        }
+      },
       "records": []
     },
     "MON": {
       "counts": {
         "cash_dividends": 10
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 2
+        }
+      },
       "records": []
     },
     "CELG": {
       "counts": {},
+      "counts_by_year": {},
       "records": []
     },
     "CTL": {
       "counts": {
         "cash_dividends": 18,
         "name_changes": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 2
+        },
+        "name_changes": {
+          "2020": 1
+        }
       },
       "records": [
         {
@@ -345,6 +386,16 @@
       "counts": {
         "cash_dividends": 8,
         "stock_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2018": 1,
+          "2019": 4,
+          "2020": 3
+        },
+        "stock_mergers": {
+          "2020": 1
+        }
       },
       "records": [
         {
@@ -366,6 +417,18 @@
         "cash_dividends": 20,
         "cash_mergers": 1
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4
+        },
+        "cash_mergers": {
+          "2021": 1
+        }
+      },
       "records": [
         {
           "record_type": "cash_mergers",
@@ -384,11 +447,28 @@
       "counts": {
         "cash_dividends": 17
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 5,
+          "2017": 3,
+          "2018": 5,
+          "2019": 3,
+          "2020": 1
+        }
+      },
       "records": []
     },
     "VIAB": {
       "counts": {
         "cash_dividends": 15
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 3
+        }
       },
       "records": []
     },
@@ -396,11 +476,23 @@
       "counts": {
         "cash_dividends": 10
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 2
+        }
+      },
       "records": []
     },
     "SIVB": {
       "counts": {
         "stock_and_cash_mergers": 1
+      },
+      "counts_by_year": {
+        "stock_and_cash_mergers": {
+          "2021": 1
+        }
       },
       "records": [
         {
@@ -418,6 +510,18 @@
       "counts": {
         "cash_dividends": 29
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4,
+          "2021": 4,
+          "2022": 4,
+          "2023": 1
+        }
+      },
       "records": []
     },
     "BBBY": {
@@ -425,6 +529,22 @@
         "cash_dividends": 16,
         "name_changes": 2,
         "stock_mergers": 2
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 3,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 1
+        },
+        "name_changes": {
+          "2026": 1,
+          "2025": 1
+        },
+        "stock_mergers": {
+          "2026": 2
+        }
       },
       "records": [
         {
@@ -469,6 +589,11 @@
       "counts": {
         "cash_mergers": 1
       },
+      "counts_by_year": {
+        "cash_mergers": {
+          "2022": 1
+        }
+      },
       "records": [
         {
           "record_type": "cash_mergers",
@@ -487,6 +612,21 @@
       "counts": {
         "cash_dividends": 8,
         "cash_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 1,
+          "2017": 1,
+          "2018": 1,
+          "2019": 1,
+          "2020": 1,
+          "2021": 1,
+          "2022": 1,
+          "2023": 1
+        },
+        "cash_mergers": {
+          "2023": 1
+        }
       },
       "records": [
         {
@@ -507,6 +647,15 @@
         "cash_dividends": 14,
         "name_changes": 1
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2023": 12,
+          "2024": 2
+        },
+        "name_changes": {
+          "2024": 1
+        }
+      },
       "records": [
         {
           "record_type": "name_changes",
@@ -523,12 +672,39 @@
       "counts": {
         "cash_dividends": 19
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2018": 2,
+          "2019": 4,
+          "2020": 4,
+          "2021": 4,
+          "2022": 4,
+          "2023": 1
+        }
+      },
       "records": []
     },
     "PXD": {
       "counts": {
         "cash_dividends": 29,
         "stock_mergers": 2
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 2,
+          "2017": 2,
+          "2018": 2,
+          "2019": 3,
+          "2020": 4,
+          "2021": 6,
+          "2022": 5,
+          "2023": 4,
+          "2024": 1
+        },
+        "stock_mergers": {
+          "2021": 1,
+          "2024": 1
+        }
       },
       "records": [
         {
@@ -559,6 +735,20 @@
         "cash_dividends": 27,
         "cash_mergers": 1
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4,
+          "2021": 4,
+          "2022": 3
+        },
+        "cash_mergers": {
+          "2022": 1
+        }
+      },
       "records": [
         {
           "record_type": "cash_mergers",
@@ -578,6 +768,17 @@
         "cash_dividends": 12,
         "cash_mergers": 1
       },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2019": 3,
+          "2020": 4,
+          "2021": 4,
+          "2022": 1
+        },
+        "cash_mergers": {
+          "2022": 1
+        }
+      },
       "records": [
         {
           "record_type": "cash_mergers",
@@ -596,6 +797,11 @@
       "counts": {
         "worthless_removals": 1
       },
+      "counts_by_year": {
+        "worthless_removals": {
+          "2024": 1
+        }
+      },
       "records": [
         {
           "record_type": "worthless_removals",
@@ -612,6 +818,14 @@
       "counts": {
         "name_changes": 1,
         "worthless_removals": 1
+      },
+      "counts_by_year": {
+        "name_changes": {
+          "2024": 1
+        },
+        "worthless_removals": {
+          "2025": 1
+        }
       },
       "records": [
         {

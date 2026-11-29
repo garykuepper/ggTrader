@@ -53,10 +53,15 @@ def summarize(actions: dict[str, list[dict[str, Any]]], symbols: list[str], obse
 def compact(records: list[dict]) -> dict:
     """Keep counts and ending or name-change records needed for the findings."""
     counts = {}
+    counts_by_year = {}
     endings = []
     for record in records:
         kind = record["record_type"]
         counts[kind] = counts.get(kind, 0) + 1
+        year = (record.get("effective_date") or "unknown")[:4]
+        counts_by_year.setdefault(kind, {})[year] = (
+            counts_by_year.setdefault(kind, {}).get(year, 0) + 1
+        )
         if "merger" in kind or "worthless" in kind or "name_change" in kind:
             endings.append(
                 {
@@ -65,4 +70,4 @@ def compact(records: list[dict]) -> dict:
                     if key not in {"record_id", "first_observed_at"}
                 }
             )
-    return {"counts": counts, "records": endings}
+    return {"counts": counts, "counts_by_year": counts_by_year, "records": endings}
