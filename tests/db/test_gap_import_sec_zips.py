@@ -236,3 +236,38 @@ def test_scratch_import_can_skip_backup_check(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
         assert cur.fetchone()[0] == "complete"
+
+
+def test_copy_rowcount_mismatch_marks_failed(conn: connection, tmp_path: Path) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    with conn.cursor() as cur:
+        cur.execute(
+            "CREATE FUNCTION sec.skip_gap() RETURNS trigger LANGUAGE plpgsql "
+            "AS $$ BEGIN RETURN NULL; END $$"
+        )
+        cur.execute(
+            "CREATE TRIGGER skip_gap BEFORE INSERT ON sec.index_entries "
+            "FOR EACH ROW EXECUTE FUNCTION sec.skip_gap()"
+        )
+    conn.commit()
+    with pytest.raises(LoadFailed, match="unexpected row count"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='sec-index'")
+        assert cur.fetchone()[0] == "failed"
+
+
+def test_backup_bypass_refused_for_ggtrader() -> None:
+    from unittest.mock import MagicMock
+
+    conn = MagicMock()
+    conn.cursor.return_value.__enter__.return_value.fetchone.return_value = ("ggtrader",)
+    with pytest.raises(LoadFailed, match="cannot be disabled"):
+        index.load_index(conn, [], backup_dir=None, db_free_path=Path("/"))

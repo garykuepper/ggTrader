@@ -172,7 +172,7 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
                 "form_type, date_filed, filename) FROM STDIN",
                 buffer,
             )
-            return len(batch)
+            return cur.rowcount
 
         try:
             commit_chunk(conn, load_id, quarter, len(rows), write, quarantine=bad)
