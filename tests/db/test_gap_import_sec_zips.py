@@ -218,3 +218,21 @@ def test_rejects_symlink_zip_member(tmp_path: Path) -> None:
     manifest_path.write_text(json.dumps(manifest))
     with pytest.raises(LoadFailed, match="Unsafe"):
         sec_zips.entries_from_zips(tmp_path)
+
+
+def test_scratch_import_can_skip_backup_check(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+
+    def unexpected(*args: object, **kwargs: object) -> None:
+        pytest.fail("backup check should be skipped for scratch")
+
+    monkeypatch.setattr(index, "backup_fresh", unexpected)
+    load = index.load_index(
+        conn, entries, backup_dir=None, db_free_path=tmp_path, only_quarters=sec_zips.QUARTERS
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == "complete"

@@ -86,17 +86,25 @@ def _copy_escape(value: str) -> str:
     )
 
 
-def load_index(  # noqa: C901, PLR0912
+def load_index(  # noqa: C901, PLR0912, PLR0915
     conn: connection,
     entries: Sequence[CacheEntry],
     *,
-    backup_dir: Path,
+    backup_dir: Path | None,
     db_free_path: Path,
     only_quarters: Sequence[str] | None = None,
     margin_bytes: int | None = None,
 ) -> int:
     """Load selected verified quarterly indexes in resumable transactions."""
-    backup_fresh(backup_dir)
+    if backup_dir is None:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            database = cur.fetchone()[0]
+        conn.rollback()
+        if database == "ggtrader":
+            raise LoadFailed("Backup check cannot be disabled for ggtrader")
+    else:
+        backup_fresh(backup_dir)
     selected: dict[str, CacheEntry] = {}
     for entry in entries:
         if entry.kind != "quarterly_index":
