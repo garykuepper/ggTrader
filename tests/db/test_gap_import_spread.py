@@ -79,3 +79,29 @@ def test_spread_help() -> None:
         check=False,
     )
     assert result.returncode == 0
+
+
+def test_resume_after_interrupt(conn, tmp_path, monkeypatch):
+    """Committed chunks are not duplicated when a load resumes."""
+    path, sums = make_file(tmp_path)
+    path.write_text(path.read_text() + "e" * 32 + ",202003,1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    original = spread.commit_chunk
+
+    def interrupted(*args, **kwargs):
+        if args[2] == "batch-001":
+            raise RuntimeError("interrupted")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(spread, "commit_chunk", interrupted)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+    monkeypatch.setattr(spread, "commit_chunk", original)
+    load = spread.load_spread(
+        conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM market.spread_monthly WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == 2
+        cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0]["unmatched_rows"] == 2
