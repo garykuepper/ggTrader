@@ -39,12 +39,17 @@ def main() -> None:
         filename = next(name for name in archive.namelist() if name.endswith(".csv"))
         with archive.open(filename) as data:
             cases = list(csv.DictReader(io.TextIOWrapper(data, encoding="cp1252")))
-    common = Path(
-        subprocess.check_output(
-            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, text=True
-        ).strip()
-    )
-    load_dotenv(ROOT / ".env" if (ROOT / ".env").exists() else common.parent / ".env")
+    env_path = ROOT / ".env"
+    if not env_path.exists():
+        common = Path(
+            subprocess.check_output(
+                ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                cwd=ROOT,
+                text=True,
+            ).strip()
+        )
+        env_path = common.parent / ".env"
+    load_dotenv(env_path)
     conn = connect_readonly()
     try:
         with conn.cursor() as cur:

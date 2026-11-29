@@ -1263,7 +1263,8 @@
       "case_name": "Real Industry, Inc.",
       "case_id": "1114",
       "filing_year": 2017,
-      "route": "cusip6"
+      "route": "cusip6",
+      "known_false_match": "LoPucki swapped Cusip6 between cases 1114 and 1115; Cumulus is case 1115, not Real Industry."
     },
     {
       "permno": 86238,

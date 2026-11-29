@@ -46,13 +46,17 @@ def match_candidates(cases: list[dict], stocks: list[dict]) -> list[dict[str, An
                 case.get("Cusip6", "").strip().upper() == cusip
                 and abs(year - int(stock["last_date"][:4])) <= 1
             ):
-                result.append(
-                    {
-                        **stock,
-                        "case_name": case["NameCorp"],
-                        "case_id": case["PrimaryKey"],
-                        "filing_year": year,
-                        "route": "cusip6",
-                    }
-                )
+                candidate = {
+                    **stock,
+                    "case_name": case["NameCorp"],
+                    "case_id": case["PrimaryKey"],
+                    "filing_year": year,
+                    "route": "cusip6",
+                }
+                if stock.get("permno") == 86155 and str(case["PrimaryKey"]) == "1114":
+                    candidate["known_false_match"] = (
+                        "LoPucki swapped Cusip6 between cases 1114 and 1115; "
+                        "Cumulus is case 1115, not Real Industry."
+                    )
+                result.append(candidate)
     return result

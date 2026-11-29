@@ -20,6 +20,13 @@ on or before the last bar come from McGill's company-characteristics dataset, lo
 in 2000, joined by CRSP stock number. Release 1 is the selected published data version; this is not a complete
 list of all dead stocks. This result was self-reviewed.
 
+Twenty pairs appear in both routes, giving 135 distinct stock-and-case pairs. The 133 identifier
+matches involve 131 distinct stocks because NRG and Hercules Offshore each match two cases.
+Identifier matches inherit errors in the source file: stock number 86155, CUMULUS MEDIA A,
+incorrectly matches case 1114, Real Industry. LoPucki swapped the CUSIP-6 values for cases
+1114 and 1115; Cumulus's actual case is 1115, which both routes miss. The false pair remains in
+the results with a warning.
+
 `DistribEquity` is the total dollars for common and preferred holders combined, is only partially
 complete, and blank means unknown. No field here is treated as a common-stock loss. Check the
 actual plan and the share class before drawing conclusions. Run `code/run.py --help` for options;
