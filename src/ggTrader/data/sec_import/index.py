@@ -3,6 +3,7 @@
 import hashlib
 import io
 import re
+import zlib
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -155,7 +156,7 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
             raise LoadFailed(f"Insufficient free space on database drive before {quarter}")
         try:
             rows, bad = parse_master_idx(read_master_zip(entry.body_path), quarter)
-        except (ValueError, KeyError, BadZipFile) as exc:
+        except (ValueError, KeyError, BadZipFile, EOFError, zlib.error) as exc:
             conn.rollback()
             fail_load(conn, load_id, f"Invalid SEC index {quarter}: {exc}")
             raise LoadFailed(f"Invalid SEC index {quarter}: {exc}") from exc

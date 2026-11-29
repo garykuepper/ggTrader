@@ -275,3 +275,28 @@ def test_backup_bypass_refused_for_ggtrader() -> None:
     conn.cursor.return_value.__enter__.return_value.fetchone.return_value = ("ggtrader",)
     with pytest.raises(LoadFailed, match="cannot be disabled"):
         index.load_index(conn, [], backup_dir=None, db_free_path=Path("/"))
+
+
+def test_corrupt_compressed_data_marks_failed(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import zlib
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+
+    def broken(path: Path) -> str:
+        raise zlib.error("corrupt compressed stream")
+
+    monkeypatch.setattr(index, "read_master_zip", broken)
+    with pytest.raises(LoadFailed, match="Invalid SEC index"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='sec-index'")
+        assert cur.fetchone()[0] == "failed"
