@@ -222,3 +222,54 @@ def test_duplicate_observation_fails_copy(conn: connection, tmp_path: Path) -> N
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
         assert cur.fetchone()[0] == "failed"
+
+
+def test_matched_complete_crsp_and_ignores_running(conn: connection, tmp_path: Path) -> None:
+    load_id = seed_crsp(conn, 10001)
+    seed_crsp(conn, 10002, "running")
+    path, sums = make_file(tmp_path)
+    path.write_text(path.read_text().replace("f" * 32, hashlib.md5(b"10001").hexdigest()))
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    load = spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT permno FROM market.spread_monthly WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == 10001
+        cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0]["crsp_load_ids"] == [load_id]
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "UPDATE market.spread_monthly SET permno=1",
+        "DELETE FROM market.spread_monthly",
+        "TRUNCATE market.spread_monthly",
+    ],
+)
+def test_append_only(conn: connection, tmp_path: Path, action: str) -> None:
+    path, sums = make_file(tmp_path)
+    spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with pytest.raises(psycopg2.Error), conn.cursor() as cur:
+        cur.execute(action)
+    conn.rollback()
+
+
+def test_changed_batch_size_refuses_resume(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    path.write_text(path.read_text() + "e" * 32 + ",202003,1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    original = spread.commit_chunk
+
+    def interrupt(*args: Any, **kwargs: Any) -> bool:
+        if args[2] == "batch-001":
+            raise RuntimeError("interrupted")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(spread, "commit_chunk", interrupt)
+    with pytest.raises(RuntimeError):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+    monkeypatch.setattr(spread, "commit_chunk", original)
+    with pytest.raises(LoadFailed, match="batch size"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=2)
