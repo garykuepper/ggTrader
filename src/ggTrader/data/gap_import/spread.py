@@ -110,7 +110,14 @@ def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915
                 if not is_new and (
                     "crsp_load_ids" not in stored or "crsp_permno_sha256" not in stored
                 ):
-                    raise LoadFailed("Running load has no CRSP fingerprint")
+                    cur.execute(
+                        "SELECT 1 FROM ref.load_chunks WHERE load_id=%s LIMIT 1", (load_id,)
+                    )
+                    if cur.fetchone():
+                        raise LoadFailed("Running load has no CRSP fingerprint")
+                    is_new = True
+                    stored.pop("crsp_load_ids", None)
+                    stored.pop("crsp_permno_sha256", None)
                 load_ids = stored.get("crsp_load_ids")
                 if load_ids is None:
                     cur.execute(

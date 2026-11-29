@@ -40,7 +40,7 @@ def predictor_columns(schema: pa.Schema) -> list[str]:
     for field in schema:
         name = field.name.lower()
         if name in {"load_id", "month_end"}:
-            raise LoadFailed(f"Reserved predictor column: {field.name}")
+            raise LoadFailed(f"reserved predictor column: {field.name}")
         if name in seen:
             raise LoadFailed(f"Column collision: {seen[name]} and {field.name}")
         if not re.fullmatch(r"[a-z_][a-z0-9_]*", name):
@@ -125,7 +125,7 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
     parquet = pq.ParquetFile(path, pre_buffer=False)
     for name in parquet.schema_arrow.names:
         if name.lower() in {"load_id", "month_end"}:
-            raise LoadFailed(f"Reserved predictor column: {name}")
+            raise LoadFailed(f"reserved predictor column: {name}")
     marker = f"initial-{uuid.uuid4().hex}"
     load_id = begin_load(
         conn,
@@ -169,7 +169,10 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
             checks = cur.fetchone()[0]
             is_new = checks.get("expected_chunks") == [marker]
             if not is_new and "schema_sha256" not in checks:
-                raise LoadFailed("Running load has no schema fingerprint")
+                cur.execute("SELECT 1 FROM ref.load_chunks WHERE load_id=%s LIMIT 1", (load_id,))
+                if cur.fetchone():
+                    raise LoadFailed("Running load has no schema fingerprint")
+                is_new = True
             if not is_new and checks["schema_sha256"] != fingerprint:
                 raise LoadFailed("Predictor schema fingerprint changed")
             if not is_new and (
@@ -185,7 +188,7 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
         conn.commit()
         row_bytes = len(names) * 8 + 128
         remaining = count - sum(committed.values())
-        if remaining and not free_space_ok(db_free_path, remaining * row_bytes):
+        if remaining > 0 and not free_space_ok(db_free_path, remaining * row_bytes):
             raise LoadFailed("Insufficient free space for load")
         try:
             batches = parquet.iter_batches(batch_size=batch_rows)
@@ -233,7 +236,11 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
                     LoadFailed,
                 ) as exc:
                     raise _DataFailure(f"COPY failed: {exc}") from exc
-        except (pa.ArrowException, OSError) as exc:
+        except OSError as exc:
+            if exc.errno is not None:
+                raise
+            raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
+        except pa.ArrowException as exc:
             raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
         with conn.cursor() as cur:
             cur.execute(

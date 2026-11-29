@@ -509,3 +509,23 @@ def test_same_file_concurrent_load_is_refused(
         assert cur.fetchone()[0] == "complete"
         cur.execute("SELECT count(*) FROM ref.loads WHERE status='failed'")
         assert cur.fetchone()[0] == 0
+
+
+def test_initial_interrupt_recovers_same_load(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = spread.begin_load
+
+    def interrupted(*args: Any, **kwargs: Any) -> int:
+        original(*args, **kwargs)
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(spread, "begin_load", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id FROM ref.loads WHERE dataset='spread-monthly'")
+        load_id = cur.fetchone()[0]
+    monkeypatch.setattr(spread, "begin_load", original)
+    assert spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path) == load_id

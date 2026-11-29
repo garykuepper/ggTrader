@@ -399,3 +399,65 @@ def test_parquet_open_disables_prebuffer(
     monkeypatch.setattr(predictors.pq, "ParquetFile", intercept)
     predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
     assert seen and all(value is False for value in seen)
+
+
+def test_eio_after_chunk_remains_resumable(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import errno
+
+    path, sums = make_file(tmp_path)
+    calls = iter([True, True, False])
+
+    def space(*args: object, **kwargs: object) -> bool:
+        if not next(calls):
+            raise OSError(errno.EIO, "I/O failure")
+        return True
+
+    monkeypatch.setattr(predictors, "free_space_ok", space)
+    with pytest.raises(OSError) as exc:
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+    assert exc.value.errno == errno.EIO
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id,status FROM ref.loads WHERE dataset='oap-predictors'")
+        load_id, status = cur.fetchone()
+        assert status == "running"
+        cur.execute("SELECT chunk_key FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+        assert cur.fetchall() == [("batch-000",)]
+    monkeypatch.setattr(predictors, "free_space_ok", lambda *a, **k: True)
+    assert (
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+        == load_id
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT permno,yyyymm,am,aop FROM kaggle_chars.oap_predictors ORDER BY permno")
+        assert cur.fetchall() == [(10001, 199302, None, 1), (10002, 200002, None, None)]
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
+        assert cur.fetchone()[0] == "complete"
+
+
+def test_initial_interrupt_recovers_same_load(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = predictors.begin_load
+
+    def interrupted(*args: object, **kwargs: object) -> int:
+        original(*args, **kwargs)
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(predictors, "begin_load", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id FROM ref.loads WHERE dataset='oap-predictors'")
+        load_id = cur.fetchone()[0]
+    monkeypatch.setattr(predictors, "begin_load", original)
+    assert (
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+        == load_id
+    )
