@@ -96,3 +96,211 @@ def test_resume_after_space_shortage(
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM kaggle_chars.oap_predictors WHERE load_id=%s", (load_id,))
         assert cur.fetchone()[0] == 2
+
+
+def test_resume_rejects_changed_layout_and_schema(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    calls = iter([True, True, False])
+    monkeypatch.setattr(predictors, "free_space_ok", lambda *a, **k: next(calls))
+    with pytest.raises(LoadFailed, match="space"):
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+    monkeypatch.setattr(predictors, "free_space_ok", lambda *a, **k: True)
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id,checks FROM ref.loads WHERE dataset='oap-predictors'")
+        load_id, checks = cur.fetchone()
+    with pytest.raises(LoadFailed, match="batch size"):
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=2
+        )
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE ref.loads SET checks=jsonb_set(checks, '{schema_sha256}', "
+            "'\"changed\"') WHERE load_id=%s",
+            (load_id,),
+        )
+    conn.commit()
+    with pytest.raises(LoadFailed, match="fingerprint changed"):
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE ref.loads SET checks=checks - 'schema_sha256' WHERE load_id=%s", (load_id,)
+        )
+    conn.commit()
+    with pytest.raises(LoadFailed, match="no schema fingerprint"):
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
+        assert cur.fetchone()[0] == "running"
+        cur.execute(
+            "UPDATE ref.loads SET checks=%s WHERE load_id=%s",
+            (psycopg2.extras.Json(checks), load_id),
+        )
+    conn.commit()
+    assert (
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+        == load_id
+    )
+
+
+def test_finalize_without_space(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = predictors.complete_load
+
+    def interrupt(*args: object, **kwargs: object) -> None:
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(predictors, "complete_load", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    monkeypatch.setattr(predictors, "complete_load", original)
+    monkeypatch.setattr(predictors, "free_space_ok", lambda *a, **k: False)
+    predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with pytest.raises(AlreadyLoaded):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "UPDATE kaggle_chars.oap_predictors SET am=1",
+        "DELETE FROM kaggle_chars.oap_predictors",
+        "TRUNCATE kaggle_chars.oap_predictors",
+    ],
+)
+def test_append_only(conn: connection, tmp_path: Path, action: str) -> None:
+    path, sums = make_file(tmp_path)
+    predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with pytest.raises(psycopg2.Error), conn.cursor() as cur:
+        cur.execute(action)
+    conn.rollback()
+
+
+def test_copy_count_failure_is_terminal(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    with conn.cursor() as cur:
+        cur.execute(
+            "CREATE FUNCTION kaggle_chars.skip_oap() RETURNS trigger LANGUAGE plpgsql "
+            "AS $$ BEGIN RETURN NULL; END $$"
+        )
+        cur.execute(
+            "CREATE TRIGGER skip_oap BEFORE INSERT ON kaggle_chars.oap_predictors "
+            "FOR EACH ROW EXECUTE FUNCTION kaggle_chars.skip_oap()"
+        )
+    conn.commit()
+    with pytest.raises(LoadFailed, match="unexpected row count"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == "failed"
+
+
+def test_concurrency_and_lock_release(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    path, sums = make_file(tmp_path)
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    lock = int.from_bytes(
+        hashlib.sha256(f"oap-predictors:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    original = pq.ParquetFile
+    attempted = False
+
+    def intercept(*args: object, **kwargs: object) -> pq.ParquetFile:
+        nonlocal attempted
+        if not attempted:
+            attempted = True
+            with psycopg2.connect(url) as other:
+                with pytest.raises(LoadFailed, match="another predictor load"):
+                    predictors.load_predictors(
+                        other, path, sums, backup_dir=None, db_free_path=tmp_path
+                    )
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(predictors.pq, "ParquetFile", intercept)
+    predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+    bad = tmp_path / "bad.parquet"
+    pq.write_table(pa.table({"permno": [1], "yyyymm": [202013], "AM": [1.0]}), bad)
+    bad_sums = tmp_path / "bad.sums"
+    bad_sums.write_text(f"{hashlib.sha256(bad.read_bytes()).hexdigest()}  {bad.name}\n")
+    with pytest.raises(LoadFailed):
+        predictors.load_predictors(conn, bad, bad_sums, backup_dir=None, db_free_path=tmp_path)
+    digest = hashlib.sha256(bad.read_bytes()).hexdigest()
+    lock = int.from_bytes(
+        hashlib.sha256(f"oap-predictors:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+
+
+def test_table_and_indexes_created(conn: connection) -> None:
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass('kaggle_chars.oap_predictors') IS NOT NULL")
+        assert cur.fetchone()[0]
+        cur.execute(
+            "SELECT indexdef FROM pg_indexes WHERE schemaname='kaggle_chars' "
+            "AND indexname='oap_predictors_permno_month_idx'"
+        )
+        assert "(permno, month_end)" in cur.fetchone()[0]
+
+
+def test_collision_in_file_fails_load(conn: connection, tmp_path: Path) -> None:
+    path = tmp_path / "collision.parquet"
+    table = pa.Table.from_arrays(
+        [pa.array([1]), pa.array([202001]), pa.array([1.0]), pa.array([2.0])],
+        names=["permno", "yyyymm", "AM", "am"],
+    )
+    pq.write_table(table, path)
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="AM.*am"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == "failed"
+
+
+def test_unreadable_row_group_fails_load(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = pq.ParquetFile
+
+    class Broken:
+        def __init__(self, path: Path) -> None:
+            self.inner = original(path)
+            self.schema_arrow = self.inner.schema_arrow
+            self.metadata = self.inner.metadata
+
+        def iter_batches(self, **kwargs: object) -> Iterator[pa.RecordBatch]:
+            raise pa.ArrowInvalid("broken row group")
+            yield
+
+    monkeypatch.setattr(predictors.pq, "ParquetFile", Broken)
+    with pytest.raises(LoadFailed, match="Unreadable parquet"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == "failed"
