@@ -131,6 +131,8 @@ def plan_measure(
 ) -> tuple[list[TargetStep], list[dict]]:
     """Build next-session targets using the latest eligible McGill row for each stock."""
     days = pd.DatetimeIndex(close.index)
+    if days.tz is not None:
+        days = days.tz_convert(None)
     months = pd.Series(days, index=days).groupby(days.to_period("M")).last()
     decisions = [
         d for d in months if pd.Timestamp(first_decision) <= d <= pd.Timestamp(last_decision)
@@ -139,7 +141,7 @@ def plan_measure(
     for day in decisions:
         current = (
             frame.loc[pd.to_datetime(frame["date"]) <= day]
-            .sort_values("date")
+            .sort_values(["date", "permno"], kind="stable")
             .drop_duplicates("permno", keep="last")
         )
         eligible = current[
@@ -151,6 +153,7 @@ def plan_measure(
             scores_by_month(eligible, measure, high, [day])
             .loc[day]
             .dropna()
+            .sort_index()
             .sort_values(ascending=False, kind="stable")
         )
         active = release_spans[
@@ -260,7 +263,7 @@ def run_holdout(args: argparse.Namespace) -> None:
     print("Regression matched exactly")
 
 
-def naive_dates(series: pd.Series) -> pd.Series:
+def naive_dates(series: pd.Series | pd.DataFrame) -> pd.Series | pd.DataFrame:
     """Return a copy indexed by plain dates; the database loader stamps UTC."""
     out = series.copy()
     index = pd.DatetimeIndex(out.index)
@@ -273,18 +276,24 @@ def screen_inputs() -> dict:
     from ggTrader.data.bars import connect_readonly, load_bars
 
     frame = load_mcgill_frame(2, ["date", "permno", "shrcd", "exchcd", "prc", *MEASURES])
-    frame["date"] = pd.to_datetime(frame["date"])
+    frame["date"] = pd.to_datetime(frame["date"], utc=True).dt.tz_convert(None)
     frame = frame[(frame["date"] >= "2000-12-01") & (frame["date"] <= "2023-11-30")]
     conn = connect_readonly()
     try:
         release = cm_inputs.bars_reader.read_release_spans(conn, 1)
     finally:
         conn.close()
-    wanted = release[release["permno"].isin(frame["permno"])]
+    for column in ("first_date", "last_date"):
+        release[column] = pd.to_datetime(release[column], utc=True).dt.tz_convert(None)
+    wanted = release[release["permno"].notna() & release["permno"].isin(frame["permno"].dropna())]
     provenance: dict = {}
     close, spans = cm_inputs.bars_reader.read_close_batched(
         wanted["symbol"].tolist(), "2001-01-31", END, release_id=1, provenance_out=provenance
     )
+    close = naive_dates(close)
+    for column in ("first_date", "last_date"):
+        if column in spans:
+            spans[column] = pd.to_datetime(spans[column], utc=True).dt.tz_convert(None)
     if provenance.get("drift"):
         raise SystemExit("linked Yahoo drift detected; claim retained")
     spy = load_bars(["SPY"], START, END, source="db")

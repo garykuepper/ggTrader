@@ -53,3 +53,5 @@ Save raw JSON with provenance and all 66 results. Report every measure and setti
 SPY on the same dates, including the number of measures tried, and explain the data limits.
 Any apparent winner is a lead for a later-data check, not an instruction to trade. The owner
 makes the next decision. This work reads the database and does not write to it or trade.
+
+**2026-11-29 amendment:** The registration did not specify a cutoff tie-break. Before any scoring result existed (no scoring has completed), ties are fixed to ascending permno.

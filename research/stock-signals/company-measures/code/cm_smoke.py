@@ -1,7 +1,6 @@
 """Exercise the registered screen without consuming its one-shot claim."""
 
 import argparse
-import json
 import math
 import resource
 import tempfile
@@ -14,9 +13,23 @@ bootstrap(__file__)
 
 import cm_run
 
-from ggTrader.utils.json_safe import json_safe
+HEADLINE = (
+    "after_tax_final",
+    "cagr_pretax",
+    "cagr_after_tax",
+    "tax_paid",
+    "cost_paid",
+    "sharpe",
+    "max_drawdown_pct",
+)
 
-HEADLINE = ("after_tax_final", "cagr_pretax", "cagr_after_tax", "tax_paid", "cost_paid")
+
+def check_headline(cell: dict) -> None:
+    """Reject invalid metrics or an unverified transaction chain."""
+    if not all(math.isfinite(cell[key]) for key in HEADLINE):
+        raise ValueError("non-finite headline result")
+    if not cell["chain_verified"]:
+        raise ValueError("unverified transaction chain")
 
 
 def check_cells(measure: str, cells: list[dict]) -> None:
@@ -26,8 +39,7 @@ def check_cells(measure: str, cells: list[dict]) -> None:
     if len(cells) != 6 or actual != expected:
         raise ValueError(f"{measure}: missing or duplicate settings")
     for cell in cells:
-        if not all(math.isfinite(cell[key]) for key in HEADLINE):
-            raise ValueError(f"{measure}: non-finite headline result")
+        check_headline(cell)
         for key in ("trades", "account_value_daily"):
             if key not in cell:
                 raise ValueError(f"{measure}: missing {key}")
@@ -44,22 +56,25 @@ def run_smoke(out: Path, measures: dict[str, bool]) -> Path:
         "coverage": {},
     }
     result["comparison"] = cm_run.screen_comparison(inputs)
-    details = []
+    check_headline(result["comparison"])
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        suffix=".json", prefix="cm-smoke-", dir=out, delete=False
+    ) as handle:
+        path = Path(handle.name)
     for measure, high in measures.items():
         cells, coverage = cm_run.simulate_measure(inputs, measure, high)
         check_cells(measure, cells)
-        details.append({"measure": measure, "provenance": result["provenance"], "cells": cells})
+        cm_run.write_json(
+            path.with_name(f"{path.stem}-{measure}.json"),
+            {"measure": measure, "provenance": result["provenance"], "cells": cells},
+        )
         cm_run.add_measure_result(result, measure, cells, coverage)
+        del cells
     if len(result["cells"]) != 6 * len(measures):
         raise ValueError("incomplete cell count")
     result["status"] = "complete"
-    serialized = json.dumps(json_safe({"result": result, "details": details}), allow_nan=False)
-    out.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".json", prefix="cm-smoke-", dir=out, encoding="utf-8", delete=False
-    ) as handle:
-        handle.write(serialized + "\n")
-        path = Path(handle.name)
+    cm_run.write_json(path, result)
     print(
         f"Passed: input loading, SPY and calendar checks, {len(measures)} measures, "
         f"{len(result['cells'])} cells, assembly and JSON serialization."

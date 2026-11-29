@@ -237,3 +237,129 @@ def test_naive_dates_makes_utc_spy_comparable_to_registration() -> None:
     assert fixed.index.tz is None
     assert fixed.index[0] == pd.Timestamp("2001-02-01")
     assert fixed.index.equals(pd.DatetimeIndex(["2001-02-01", "2001-02-02"]))
+
+
+def test_tied_scores_choose_lowest_permno_independent_of_row_order() -> None:
+    from cm_run import plan_measure
+
+    dates = pd.to_datetime(["2020-01-31", "2020-02-03"])
+    close = pd.DataFrame(10.0, index=dates, columns=["a", "b"])
+    spans = pd.DataFrame(
+        {
+            "symbol": ["a", "b"],
+            "permno": [1, 2],
+            "kind": ["spell"] * 2,
+            "first_date": [dates[0]] * 2,
+            "last_date": [dates[1]] * 2,
+        }
+    )
+    rows = pd.DataFrame(
+        {
+            "permno": [2, 1],
+            "date": [dates[0]] * 2,
+            "shrcd": [10] * 2,
+            "exchcd": [1] * 2,
+            "prc": [10] * 2,
+            "x": [1.0] * 2,
+        }
+    )
+
+    def pick(frame: pd.DataFrame) -> dict:
+        steps, _ = plan_measure(
+            frame,
+            "x",
+            True,
+            close,
+            spans,
+            top_n=1,
+            first_decision="2020-01-31",
+            last_decision="2020-01-31",
+        )
+        return steps[0].targets
+
+    assert pick(rows) == pick(rows.iloc[::-1]) == {"a": 1.0}
+
+
+def test_plan_accepts_utc_stock_index() -> None:
+    from cm_run import plan_measure
+
+    dates = pd.to_datetime(["2020-01-31", "2020-02-03"], utc=True)
+    close = pd.DataFrame({"a": [10.0, 11.0]}, index=dates)
+    rows = pd.DataFrame(
+        {
+            "permno": [1],
+            "date": [pd.Timestamp("2020-01-31")],
+            "shrcd": [10],
+            "exchcd": [1],
+            "prc": [10.0],
+            "x": [1.0],
+        }
+    )
+    spans = pd.DataFrame(
+        {
+            "permno": [1],
+            "symbol": ["a"],
+            "kind": ["spell"],
+            "first_date": [pd.Timestamp("2020-01-01")],
+            "last_date": [pd.Timestamp("2020-12-31")],
+        }
+    )
+    steps, _ = plan_measure(
+        rows, "x", True, close, spans, first_decision="2020-01-31", last_decision="2020-01-31"
+    )
+    assert steps[0].targets == {"a": 1.0}
+
+
+def test_rank_scores_excludes_infinity() -> None:
+    from cm_signals import rank_scores
+
+    frame = pd.DataFrame(
+        {
+            "permno": [1, 2, 3],
+            "date": [pd.Timestamp("2020-01-31")] * 3,
+            "x": [float("inf"), float("-inf"), 1.0],
+        }
+    )
+    assert rank_scores(frame, "x", True, pd.Timestamp("2020-01-31")).to_dict() == {3: 1.0}
+
+
+def test_screen_inputs_normalizes_utc_loader_dates(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    import cm_run
+
+    from ggTrader.data import bars
+
+    utc = pd.Timestamp("2001-01-31", tz="UTC")
+    frame = pd.DataFrame({"date": [utc], "permno": [1]})
+    release = pd.DataFrame(
+        {"permno": [1], "symbol": ["a"], "first_date": [utc], "last_date": [utc]}
+    )
+    close = pd.DataFrame({"a": [10.0]}, index=pd.DatetimeIndex([utc]))
+    spans = pd.DataFrame({"last_date": [utc]})
+    monkeypatch.setattr(cm_run, "load_mcgill_frame", lambda *args: frame.copy())
+    monkeypatch.setattr(bars, "connect_readonly", lambda: SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(
+        cm_run.cm_inputs.bars_reader, "read_release_spans", lambda *args: release.copy()
+    )
+    monkeypatch.setattr(
+        cm_run.cm_inputs.bars_reader,
+        "read_close_batched",
+        lambda *args, **kwargs: (close.copy(), spans.copy()),
+    )
+    monkeypatch.setattr(
+        bars,
+        "load_bars",
+        lambda *args, **kwargs: SimpleNamespace(
+            close=close.rename(columns={"a": "SPY"}), provenance={}
+        ),
+    )
+    inputs = cm_run.screen_inputs()
+    assert inputs["close"].index.tz is None
+    for key, column in [
+        ("frame", "date"),
+        ("release", "first_date"),
+        ("release", "last_date"),
+        ("spans", "last_date"),
+    ]:
+        assert inputs[key][column].dt.tz is None
