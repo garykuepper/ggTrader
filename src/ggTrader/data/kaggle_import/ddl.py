@@ -180,4 +180,5 @@ def apply_ddl(conn: PgConnection) -> None:
         # Give up instead of queueing behind (and blocking) an open reader of these tables.
         cur.execute("SET LOCAL lock_timeout = '15s'")
         cur.execute(sql)
+        cur.execute((REPO_ROOT / "sql" / "gap_data_schema.sql").read_text(encoding="utf-8"))
     conn.commit()
