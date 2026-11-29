@@ -423,3 +423,33 @@ def test_gap_import_uses_verified_bytes(
             "SELECT cik FROM sec.index_entries WHERE load_id=%s AND quarter='1994Q3'", (load,)
         )
         assert cur.fetchone()[0] == 1
+
+
+def test_gap_refuses_running_overlap_without_writing(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    checks = iter([True, True, False])
+    monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: next(checks))
+    with pytest.raises(LoadFailed, match="space"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: True)
+    with pytest.raises(LoadFailed, match="overlap"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+            dataset="sec-index-1994-98",
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT dataset,status FROM ref.loads")
+        assert cur.fetchall() == [("sec-index", "running")]
