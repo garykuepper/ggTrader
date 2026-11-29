@@ -344,6 +344,10 @@ def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path:
     with conn.cursor() as cur:
         cur.execute("SELECT quarter FROM sec.index_entries_complete ORDER BY quarter")
         assert len(cur.fetchall()) == 20
+        cur.execute("SELECT count(*) FROM sec.index_entries_of(%s)", (load,))
+        assert cur.fetchone()[0] == 18
+        cur.execute("SELECT count(*) FROM sec.index_entries_of(%s)", (first_id,))
+        assert cur.fetchone()[0] == 1
     with pytest.raises(LoadFailed, match="overlap"):
         index.load_index(
             conn, [second], backup_dir=tmp_path, db_free_path=tmp_path, dataset="sec-index-1994-98"
