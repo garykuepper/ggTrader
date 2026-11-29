@@ -260,6 +260,14 @@ def run_holdout(args: argparse.Namespace) -> None:
     print("Regression matched exactly")
 
 
+def naive_dates(series: pd.Series) -> pd.Series:
+    """Return a copy indexed by plain dates; the database loader stamps UTC."""
+    out = series.copy()
+    index = pd.DatetimeIndex(out.index)
+    out.index = index.tz_convert(None) if index.tz is not None else index
+    return out
+
+
 def screen_inputs() -> dict:
     """Read the registered rows, release series and database SPY prices."""
     from ggTrader.data.bars import connect_readonly, load_bars
@@ -285,7 +293,7 @@ def screen_inputs() -> dict:
         "release": wanted,
         "close": close,
         "spans": spans,
-        "spy": spy.close["SPY"],
+        "spy": naive_dates(spy.close["SPY"]),
         "provenance": provenance,
         "spy_provenance": spy.provenance,
     }

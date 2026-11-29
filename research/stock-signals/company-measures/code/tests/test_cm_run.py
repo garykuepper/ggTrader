@@ -3,8 +3,9 @@
 import argparse
 from pathlib import Path
 
+import pandas as pd
 import pytest
-from cm_run import claim_screen, validate_screen
+from cm_run import claim_screen, naive_dates, validate_screen
 
 pytestmark = pytest.mark.study
 
@@ -225,3 +226,14 @@ def test_refuses_existing_detail_before_claim(
     (tmp_path / "_screen_detail_ret_12_1.json").write_text("existing")
     with pytest.raises(SystemExit, match="detail"):
         cm_run.validate_screen(args(tmp_path / "screen.json"))
+
+
+def test_naive_dates_makes_utc_spy_comparable_to_registration() -> None:
+    """A UTC-stamped SPY series must pass the registered start and end date checks."""
+    index = pd.DatetimeIndex(["2001-02-01", "2001-02-02"], tz="UTC")
+    series = pd.Series([1.0, 2.0], index=index)
+    assert series.index[0] != pd.Timestamp("2001-02-01")
+    fixed = naive_dates(series)
+    assert fixed.index.tz is None
+    assert fixed.index[0] == pd.Timestamp("2001-02-01")
+    assert fixed.index.equals(pd.DatetimeIndex(["2001-02-01", "2001-02-02"]))
