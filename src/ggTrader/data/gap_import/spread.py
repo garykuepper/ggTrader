@@ -5,10 +5,12 @@ import csv
 import hashlib
 import io
 import math
+import re
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
+import psycopg2
 from psycopg2.extensions import connection, cursor
 
 from ggTrader.data.kaggle_import.guards import backup_fresh, free_space_ok, verify_sha256
@@ -128,7 +130,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
     with csv_path.open(newline="", encoding="utf-8") as source:
         reader = csv.reader(source)
         next(reader)
-        for chunk in expected:
+        for index, chunk in enumerate(expected):
             if chunk not in committed and not free_space_ok(
                 db_free_path, min(batch_rows, remaining) * BYTES_PER_ROW
             ):
@@ -136,6 +138,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
             buffer = io.StringIO(newline="")
             writer = csv.writer(buffer)
             rows = 0
+            nulled = 0
             try:
                 for _ in range(batch_rows):
                     row = next(reader, None)
@@ -144,27 +147,46 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
                     if len(row) != len(HEADER):
                         raise ValueError("invalid column count")
                     key, ym = row[:2]
+                    if not re.fullmatch(r"[0-9a-f]{32}", key):
+                        raise ValueError("invalid md5_key")
+                    if not re.fullmatch(r"[0-9]{6}", ym) or not 1 <= int(ym[4:]) <= 12:
+                        raise ValueError("invalid YYYYMM")
                     year, month = divmod(int(ym), 100)
                     end = date(year, month, calendar.monthrange(year, month)[1])
                     values = [float(x) if x else None for x in row[2:]]
+                    nulled += sum(x is not None and not math.isfinite(x) for x in values)
                     values = [x if x is not None and math.isfinite(x) else None for x in values]
                     writer.writerow([load_id, key, keys.get(key), int(ym), end, *values])
                     rows += 1
             except (ValueError, OverflowError) as exc:
-                fail_load(conn, load_id, f"Invalid spread row: {exc}")
-                raise LoadFailed(f"Invalid spread row: {exc}") from exc
+                reason = f"Invalid spread row {index * batch_rows + rows + 2}: {exc}"
+                conn.rollback()
+                fail_load(conn, load_id, reason)
+                raise LoadFailed(reason) from exc
             buffer.seek(0)
 
-            def write(cur: cursor, buffer: io.StringIO = buffer) -> int:
+            def write(cur: cursor, buffer: io.StringIO = buffer, nulled: int = nulled) -> int:
                 cur.copy_expert(
                     "COPY market.spread_monthly "
                     "(load_id, md5_key, permno, yyyymm, month_end, spread, edgems, edges, "
                     "edge, chl, hj, qm, qw) FROM STDIN WITH (FORMAT CSV, NULL '')",
                     buffer,
                 )
-                return cur.rowcount
+                copied = cur.rowcount
+                cur.execute(
+                    "UPDATE ref.loads SET checks=jsonb_set(checks, '{nulled_values}', "
+                    "to_jsonb(COALESCE((checks->>'nulled_values')::bigint,0)+%s)) "
+                    "WHERE load_id=%s",
+                    (nulled, load_id),
+                )
+                return copied
 
-            commit_chunk(conn, load_id, chunk, rows, write)
+            try:
+                commit_chunk(conn, load_id, chunk, rows, write)
+            except psycopg2.Error as exc:
+                conn.rollback()
+                fail_load(conn, load_id, f"COPY failed: {type(exc).__name__}")
+                raise LoadFailed(f"COPY failed: {type(exc).__name__}") from exc
     with conn.cursor() as cur:
         cur.execute(
             "SELECT count(*), count(*) FILTER (WHERE permno IS NULL), "
@@ -174,6 +196,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
         )
         actual, unmatched, distinct = cur.fetchone()
     if actual != count:
+        conn.rollback()
         fail_load(conn, load_id, "Parsed row count differs from counting pass")
         raise LoadFailed("Parsed row count differs from counting pass")
     complete_load(

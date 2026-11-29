@@ -184,3 +184,30 @@ def test_copy_names_columns_and_uses_database_rowcount(
     monkeypatch.setattr(spread, "commit_chunk", capture)
     with pytest.raises(RuntimeError, match="captured"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+@pytest.mark.parametrize(
+    "key,ym",
+    [("F" * 32, "202001"), ("f" * 31, "202001"), ("f" * 32, "20201"), ("f" * 32, "202013")],
+)
+def test_invalid_row_fails_load(conn: connection, tmp_path: Path, key: str, ym: str) -> None:
+    path, sums = make_file(tmp_path)
+    path.write_text(",".join(spread.HEADER) + f"\n{key},{ym},1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="row 2"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
+        assert cur.fetchone()[0] == "failed"
+
+
+def test_nonfinite_values_are_counted(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    path.write_text(path.read_text().replace(",1,,2,", ",NaN,inf,2,"))
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    load = spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT spread,edgems FROM market.spread_monthly")
+        assert cur.fetchone() == (None, None)
+        cur.execute("SELECT checks->>'nulled_values' FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == "2"
