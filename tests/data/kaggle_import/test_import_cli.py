@@ -7,7 +7,7 @@ import pytest
 from ggTrader.cli.cmd_db import register_db_parser, run_db
 
 
-@pytest.mark.parametrize("dataset", ["crsp", "mcgill", "spread", "oap"])
+@pytest.mark.parametrize("dataset", ["crsp", "mcgill", "spread", "oap", "sec-gap-index"])
 def test_backup_choice_required(dataset):
     parser = argparse.ArgumentParser()
     register_db_parser(parser.add_subparsers(dest="command"))
@@ -17,10 +17,11 @@ def test_backup_choice_required(dataset):
                 "db",
                 "import",
                 dataset,
-                "--file",
-                "x",
-                "--sums",
-                "x",
+                *(
+                    ["--folder", "x"]
+                    if dataset == "sec-gap-index"
+                    else ["--file", "x", "--sums", "x"]
+                ),
                 "--db-url-env",
                 "TEST_IMPORT_URL",
             ]
@@ -28,7 +29,7 @@ def test_backup_choice_required(dataset):
     assert exc.value.code == 2
 
 
-@pytest.mark.parametrize("dataset", ["crsp", "mcgill", "spread", "oap"])
+@pytest.mark.parametrize("dataset", ["crsp", "mcgill", "spread", "oap", "sec-gap-index"])
 def test_no_backup_refused_for_ggtrader(dataset, monkeypatch):
     monkeypatch.setenv("TEST_IMPORT_URL", "postgresql://localhost/ggtrader")
     parser = argparse.ArgumentParser()
@@ -38,10 +39,7 @@ def test_no_backup_refused_for_ggtrader(dataset, monkeypatch):
             "db",
             "import",
             dataset,
-            "--file",
-            "x",
-            "--sums",
-            "x",
+            *(["--folder", "x"] if dataset == "sec-gap-index" else ["--file", "x", "--sums", "x"]),
             "--db-url-env",
             "TEST_IMPORT_URL",
             "--no-backup-check",

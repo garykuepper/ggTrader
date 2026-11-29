@@ -41,7 +41,7 @@ def _add_db_target(command: argparse.ArgumentParser) -> None:
 
 
 #: Import subcommands that need a recent backup (or an explicit opt-out on a scratch database).
-BACKUP_CHECKED = ("apply-ddl", "crsp", "mcgill", "spread", "oap", "derive-bars")
+BACKUP_CHECKED = ("apply-ddl", "crsp", "mcgill", "spread", "oap", "sec-gap-index", "derive-bars")
 
 
 def register_db_parser(subparsers: argparse._SubParsersAction) -> None:  # noqa: PLR0915

@@ -48,11 +48,24 @@ def register_sec_parsers(subs: argparse._SubParsersAction) -> list[argparse.Argu
         command.add_argument("--backup-dir", type=Path, required=True)
         command.add_argument("--db-free-path", type=Path, default=Path("/"))
         commands.append(command)
+    gap = subs.add_parser("sec-gap-index", help="Import SEC indexes for 1994-1998")
+    gap.add_argument("--folder", type=Path, required=True)
+    backup = gap.add_mutually_exclusive_group(required=True)
+    backup.add_argument("--backup-dir", type=Path)
+    backup.add_argument("--no-backup-check", action="store_true")
+    gap.add_argument("--db-free-path", type=Path, default=Path("/"))
+    commands.append(gap)
     return commands
 
 
 def _inspect(args: argparse.Namespace) -> Any:
     """Inspect the inputs without writing or opening a database."""
+    if args.import_command == "sec-gap-index":
+        from ggTrader.data.gap_import.sec_zips import entries_from_zips
+
+        entries = entries_from_zips(args.folder.resolve())
+        print(f"{len(entries)} verified quarterly indexes")
+        return entries
     if args.import_command == "sec-labels":
         reader = read_early_labels if args.study == "early" else read_payout_labels
         rows = reader(args.file)
@@ -84,6 +97,12 @@ def _inspect(args: argparse.Namespace) -> Any:
 def _load(conn: Any, args: argparse.Namespace, source: Any) -> int:
     """Call the appropriate loader with the inspected source."""
     options = {"backup_dir": args.backup_dir, "db_free_path": args.db_free_path}
+    if args.import_command == "sec-gap-index":
+        from ggTrader.data.gap_import.sec_zips import QUARTERS
+
+        if args.no_backup_check:
+            raise LoadFailed("SEC index import requires a backup directory")
+        return load_index(conn, source, only_quarters=QUARTERS, **options)
     if args.import_command == "sec-cache":
         return load_cache(conn, args.folder, **options)
     if args.import_command == "sec-index":

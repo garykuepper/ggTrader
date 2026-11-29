@@ -162,3 +162,15 @@ def test_space_failure_resumes(
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM sec.index_entries WHERE load_id=%s", (load_id,))
         assert cur.fetchone()[0] == 18
+
+
+def test_cli_help() -> None:
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "ggt.py", "db", "import", "sec-gap-index", "--help"],
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0
