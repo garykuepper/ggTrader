@@ -457,7 +457,8 @@ def test_precondition_retry_preserves_committed_chunks(
         )
         assert cur.fetchall() == [("batch-000", 3), ("batch-001", 2)]
         cur.execute(
-            "SELECT md5_key, yyyymm, spread FROM market.spread_monthly "
+            "SELECT md5_key, permno, yyyymm, month_end, spread, edgems, edges, "
+            "edge, chl, hj, qm, qw FROM market.spread_monthly "
             "WHERE load_id=%s ORDER BY yyyymm",
             (load_id,),
         )
@@ -471,7 +472,8 @@ def test_precondition_retry_preserves_committed_chunks(
     )
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT md5_key, yyyymm, spread FROM market.spread_monthly "
+            "SELECT md5_key, permno, yyyymm, month_end, spread, edgems, edges, "
+            "edge, chl, hj, qm, qw FROM market.spread_monthly "
             "WHERE load_id=%s ORDER BY yyyymm",
             (clean_id,),
         )
