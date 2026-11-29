@@ -595,10 +595,10 @@ def test_schema_matches_parquet(conn: connection) -> None:
 
 
 def test_closed_connection_does_not_mask_error(tmp_path: Path) -> None:
-    from unittest.mock import Mock
+    from unittest.mock import MagicMock
 
     path, sums = make_file(tmp_path)
-    conn = Mock()
+    conn = MagicMock()
     cur = conn.cursor.return_value.__enter__.return_value
     cur.fetchone.return_value = [True]
     conn.closed = False
