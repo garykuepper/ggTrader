@@ -4,11 +4,25 @@
 
 From 2001-02-01 to 2023-12-29, we tried 11 measures: numbers used to rank companies. Each month the rule selected up to 50 of the loaded large stocks, gave each an equal weight and traded at the next session's close. Gains on shares held a year or less were taxed at 24%; longer-held gains were taxed at 15%. SPY, a fund tracking the S&P 500, earned 6.92% a year after tax over the same dates. With 11 measures and 66 settings, a lucky apparent winner is likely. A measure ahead of SPY is a lead for a later-data check, not a result to trade.
 
-At the 0.183% cost per purchase or sale, low dollar trading volume (`dolvol_126d`) returned 9.01%, 8.50%, and 7.99% per year for the three loss readings, above SPY over the full window. At 0.5% cost these became 7.88%, 7.37%, and 6.86%: the last falls below SPY. Low stock-specific volatility (`ivol_capm_252d`, the portion of price movement not explained by the market) returned 8.69%, 7.80%, and 6.89% at the lower cost; the last is just below SPY. At the higher cost it returned 7.80%, 6.91%, and 6.01%, with only the first ahead.
+At the 0.183% cost per purchase or sale, low dollar trading volume (`dolvol_126d`) returned 9.01%, 8.50%, and 7.99% per year for the three loss readings, which assume a stock that stops trading loses 0%, 50%, or 100% of its last price; all were above SPY over the full window. At 0.5% cost these became 7.88%, 7.37%, and 6.86%: the last falls below SPY. Low stock-specific volatility (`ivol_capm_252d`, the portion of price movement not explained by the market) returned 8.69%, 7.80%, and 6.89% at the lower cost; the last is just below SPY. At the higher cost it returned 7.80%, 6.91%, and 6.01%, with only the first ahead. Both apparent leads came entirely from 2001–2002: from 2003 through 2023 both trailed SPY, which earned 9.73% a year, versus 8.57%–9.44% for low dollar volume and 7.29%–9.00% for low stock-specific volatility at 0.183% cost across the three loss readings.
 
-The remaining measures are shown below in full. At the lower cost and total dead-stock loss, several fell far behind SPY: low recent one-day maximum return (`rmax1_21d`) returned -21.07% a year, low recent volatility (`rvol_21d`) -24.56%, and high price relative to its one-year high (`prc_highprc_252d`) -12.41%. These are exploratory comparisons, not estimates of future performance.
+The remaining measures are shown below in full. At the lower cost and total dead-stock loss, several fell far behind SPY: low recent one-day maximum return (`rmax1_21d`) returned -21.07% a year, low recent volatility (`rvol_21d`) -24.56%, and high price relative to its one-year high (`prc_highprc_252d`) -12.41%. The 100% loss assumption may be too harsh for these measures if some endings were cash buyouts; the saved detail does not establish their payouts. These are exploratory comparisons, not estimates of future performance.
 
 ## When the lead came from
+
+The following table uses the 0.183% cost reading and the same continuing account, with taxes when paid. Each year's tax is assessed on the first trading day of the following year, so 2002 tax lands in January 2003; the final year is assessed at liquidation. The later periods include final liquidation tax, including tax on gains from earlier years; they are not stand-alone backtests. The 2001–2002 figures exclude that later tax. The saved data do not isolate final stock-portfolio tax, so equivalent before-final-tax figures cannot be reconstructed. SPY's 2023 return was 26.18% before final tax and 10.84% after, as tax deferred over the holding period was paid in 2023. Before that final tax, SPY's 2003–2023 and 2014–2023 rates were 10.41% and 11.92% per year respectively.
+
+| Measure | Loss % | 2001–2002 total | 2003–2023 per year | 2014–2023 per year | Years ahead of SPY (of 23) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SPY | — | -34.19% | 9.73% | 10.48% | — |
+| ivol_capm_252d | 0 | 10.47% | 9.00% | 9.20% | 8 |
+| ivol_capm_252d | 50 | 7.73% | 8.15% | 7.94% | 7 |
+| ivol_capm_252d | 100 | 4.93% | 7.29% | 6.66% | 7 |
+| dolvol_126d | 0 | 8.66% | 9.44% | 7.18% | 11 |
+| dolvol_126d | 50 | 6.12% | 9.00% | 6.62% | 10 |
+| dolvol_126d | 100 | 3.41% | 8.57% | 6.05% | 10 |
+
+At zero loss, low volume's 2023 return of 11.12% exceeds SPY's 10.84% only because SPY's deferred tax is paid in 2023. Replacing SPY's 2023 return with its 26.18% before-final-tax figure reduces low volume's count from 11 to 10 years. This adjustment treats the final year more comparably but is not a separate, fully tax-matched annual comparison.
 
 At the lower cost, both measures built their full-window lead in the 2001–2002 technology-stock crash: SPY lost 34.19% while low volume gained 3.41%–8.66% and low stock-specific volatility gained 4.93%–10.47%, depending on assumed losses. From 2003 through 2023 SPY earned 9.73% a year, while low volume earned 8.57%–9.44% and low stock-specific volatility 7.29%–9.00%. They also trailed SPY in 2014–2023 (SPY 10.48%; low volume 6.05%–7.18%; low stock-specific volatility 6.66%–9.20%). A lead concentrated in those early years is weak evidence. These figures come from 11 measures and 66 settings on previously used dates.
 
@@ -93,7 +107,7 @@ Annual return is the compounded annual growth rate after tax; difference is perc
 
 McGill University's company-measure dataset covers large stocks only. The scored period, 2001-02-01 through 2023-12-29, overlaps windows already used by other tests and is exploratory. The Gu–Kelly–Xiu academic company-characteristics file was not used. Prices combine the Center for Research in Security Prices (CRSP) historical stock data and Yahoo release 1, with McGill load 2. Eligible securities used CRSP share codes 10 or 11 (ordinary common shares) and exchange codes 1 or 3 (NYSE or Nasdaq), were priced at least $5, had a present measure and a row no more than 35 days old. Missing values were not filled. Leverage, the amount invested relative to account value, was capped at 1.0. SPY was bought and held with no trading costs and 15% tax on final sale. The first decision was 2001-01-31; the final decision was 2023-11-30, with liquidation on 2023-12-29. The registered directions are in the [brief](2026-11-28-company-measures-brief.md).
 
-Total loss may be especially pessimistic for the recent-volatility, largest-daily-rise and one-year-high measures if their many stock endings include cash buyouts. The saved detail files contain trade prices and account values, not each stock's daily prices or verified buyout payments, so they do not establish the cause of those endings or the reported typical daily moves. The dead-exit counts below are reproducible from the saved results.
+Total loss may be especially pessimistic for the recent-volatility, largest-daily-rise and one-year-high measures if their many stock endings include cash buyouts. The saved detail files contain trade prices and account values, not each stock's daily prices or verified buyout payments, so they do not establish the cause of those endings. The dead-exit counts below are reproducible from the saved results.
 
 The table below covers both leading measures under every cost and loss assumption. Each stock's cash gain is its sale proceeds less purchase amounts and trading costs. Because the simulator calculates tax for the whole account, the table allocates the total tax among stocks with positive cash gains in proportion to those gains. This is a convention, not tax individually assessed to each stock. The allocated stock gains sum to the saved after-tax account gain; the top 10 share divides the sum of the 10 largest allocated gains by that total gain. Losses from other stocks can make the share exceed 100%.
 
@@ -101,25 +115,8 @@ The best three years share uses each year's logarithmic return, a way to add com
 
 The appendix gives calendar-year account changes for all 11 measures and SPY for every setting. The first year begins 2001-02-01 and the last includes final liquidation and tax. Annual changes reflect taxes actually paid during each year, not a separate year-end tax assessment. SPY uses the saved comparison series from the screen. Generate these tables with `.venv/bin/python research/stock-signals/company-measures/code/cm_report_tables.py research/stock-signals/company-measures/_screen.json --detail`.
 
-The period figures use the same continuing account, with taxes when paid. The later periods include final liquidation tax, including tax on gains from earlier years; they are not stand-alone backtests. The 2001–2002 figures exclude that later tax. The saved data do not isolate final stock-portfolio tax, so equivalent before-final-tax figures cannot be reconstructed. SPY's 2023 return was 26.18% before final tax and 10.84% after: tax deferred over the holding period was paid in 2023.
-
-| Measure | Loss % | 2001–2002 total | 2003–2023 per year | 2014–2023 per year | Years ahead of SPY |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| SPY | — | -34.19% | 9.73% | 10.48% | — |
-| ivol_capm_252d | 0 | 10.47% | 9.00% | 9.20% | 8 |
-| ivol_capm_252d | 50 | 7.73% | 8.15% | 7.94% | 7 |
-| ivol_capm_252d | 100 | 4.93% | 7.29% | 6.66% | 7 |
-| dolvol_126d | 0 | 8.66% | 9.44% | 7.18% | 11 |
-| dolvol_126d | 50 | 6.12% | 9.00% | 6.62% | 10 |
-| dolvol_126d | 100 | 3.41% | 8.57% | 6.05% | 10 |
-
-SPY best three years' share: 52.3%. SPY 2023 before final tax: 26.18%; after final tax: 10.84%.
-
-SPY before final tax: 2003–2023 10.41% per year; 2014–2023 11.92% per year.
-
 Dead exits (lower cost, zero loss): prc_highprc_252d: 203, rvol_21d: 387, ivol_capm_252d: 23, rmax1_21d: 340, dolvol_126d: 13.
 
-Low volume (lower cost, zero loss): 16,831 trades; mean yearly turnover 3.50 times.
 
 | Measure | Cost % | Loss % | Stocks | Top three allocated gains ($) | Top 10 share | Best 3 years share | Dead exits | Loss impact ($) | Share of zero-loss gain |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -313,10 +310,10 @@ PERMNO-47626 is a CRSP permanent stock identifier; no ticker is available in the
 
 The first overnight attempt on 2026-11-28 failed after creating a one-shot claim, a file meant to prevent a second scoring run, before scoring any cells. No traceback file was saved. The journal now retains only the exit-status line at 23:09:29, saved in `/home/flynn/logs/cm_failed_attempt_1/journal_excerpt.txt`. The contemporaneous account recorded `ValueError: SPY does not cover the registered window` at `cm_run.py` line 380. The date and time-zone mismatch is inferred from that account and fixes in commits `a4f6ec6b` and `b8b01600`, not from a surviving traceback.
 
-A smoke test, a trial run using real data, scored all six settings for `ret_12_1` on the registered dates in `/tmp/cm-smoke-raa_lk25.json`, last written at 00:37:00 on 2026-11-29, about 20 seconds before the 00:37:20 amendment commit. A further one-measure smoke finished at 00:44. The amendment's statement that no scoring result existed was therefore incorrect; its ascending permanent-stock-number tie-break is mechanical and independent of that result. Two independent reviews and real-data tests found the monthly planner's date mismatch and the unspecified cutoff tie-break.
+A smoke test, a trial run using real data, scored all six settings for `ret_12_1` on the registered dates in `/home/flynn/logs/cm_failed_attempt_1/smoke_runs/cm-smoke-raa_lk25.json`, last written at 00:37:00 on 2026-11-29, about 20 seconds before the 00:37:20 amendment commit. A further one-measure smoke finished at 00:44. The amendment's statement that no scoring result existed was therefore incorrect; its ascending permanent-stock-number tie-break is mechanical and independent of that result. Two independent reviews and real-data tests found the monthly planner's date mismatch and the unspecified cutoff tie-break.
 
-A complete real-data smoke scored all 66 cells on the registered dates from about 00:49 to 01:15, before the official claim at 01:24. Its saved cells, comparison and coverage match the claimed run exactly; the run log states that the smoke passed on commit `b8b01600`. The official run reproduced results that already existed; there was no selection between differing runs. The owner explicitly approved clearing the failed first claim, archived under `/home/flynn/logs/cm_failed_attempt_1/`; the later claim remains.
+A complete real-data smoke scored all 66 cells on the registered dates from about 00:49 to 01:15, before the official claim at 01:24. Its saved output, `/home/flynn/logs/cm_failed_attempt_1/smoke_runs/cm-smoke-45lj4ehp.json`, has cells, comparison and coverage matching the claimed `_screen.json` exactly. The official run reproduced results that already existed; there was no selection between differing runs. All times here are Pacific; the claim file records UTC. The owner explicitly approved clearing the failed first claim, archived under `/home/flynn/logs/cm_failed_attempt_1/`; the later claim remains.
 
 A regression guard, a check that the same code reproduces saved earlier results, matched exactly on `b8b01600`: the run log records a clean checkout and success at 01:19:02. The original proof had no provenance block, a section recording its origin. A backup was made at `/home/flynn/logs/cm_failed_attempt_1/_regression_final_backup.json` before adding reconstructed provenance. The regression command was recovered from `/home/flynn/logs/cm_run_now.sh` and `cm_run_now.log`; before correcting only its command field, a second backup was saved as `_regression_before_command_correction.json`. The first attempt's earlier proof is `_regression_before_fix.json` in the same archive. Saved cell values were unchanged.
 
-A later-data check would require the owner's choice of [agenda item 5, a forward check](../../programme/next-research-agenda-2026-11-26.md#5-forward-check), collection beginning 2026-11-30, and work on corporate-action and payout gaps. The detailed data-gap report is on the data-gap branch, not yet merged. No trading action follows from this screen. Builder and author: Codex Terra. Gemini and Claude Opus reviewed the figures and supplied these corrections; further review is pending.
+A later-data check would require the owner's choice of [agenda item 5, a forward check](../../programme/next-research-agenda-2026-11-26.md#5-forward-check), collection beginning 2026-11-30, and work on gaps in corporate actions, such as mergers, buyouts and stock splits, and payouts. The detailed data-gap report is on the data-gap branch, not yet merged. No trading action follows from this screen. Builder and author: Codex Terra. Gemini and Claude Opus reviewed the figures and supplied these corrections; further review is pending.

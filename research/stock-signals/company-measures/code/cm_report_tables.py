@@ -81,7 +81,7 @@ def render_periods(screen: dict) -> str:
     spy_years = annual_values(spy)
     lines = [
         "| Measure | Loss % | 2001–2002 total | 2003–2023 per year | "
-        "2014–2023 per year | Years ahead of SPY |",
+        "2014–2023 per year | Years ahead of SPY (of 23) |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     selected = [spy] + [
@@ -129,6 +129,11 @@ def render_context(screen: dict) -> str:
         for c in screen["cells"]
         if c["measure"] == "dolvol_126d" and c["cost"] == 0.00183 and not c["dead_stock_loss"]
     )
+    volume_years = annual_values(volume)
+    ahead = sum(volume_years[y] > years[y] for y in years)
+    adjusted = (
+        ahead - int(volume_years["2023"] > years["2023"]) + int(volume_years["2023"] > pretax)
+    )
     return (
         f"SPY best three years' share: {share * 100:.1f}%. "
         f"SPY 2023 before final tax: {pretax * 100:.2f}%; "
@@ -137,7 +142,10 @@ def render_context(screen: dict) -> str:
         f"2014–2023 {before_2014 * 100:.2f}% per year.\n\n"
         f"Dead exits (lower cost, zero loss): {', '.join(counts)}.\n\n"
         f"Low volume (lower cost, zero loss): {volume['n_trades']:,} trades; "
-        f"mean yearly turnover {volume['mean_yearly_turnover']:.2f} times."
+        f"mean yearly turnover {volume['mean_yearly_turnover']:.2f} times.\n\n"
+        f"Low volume 2023: {volume_years['2023'] * 100:.2f}%; "
+        f"years ahead: {ahead}; replacing only SPY's 2023 with its pre-final-tax return: "
+        f"{adjusted}."
     )
 
 
