@@ -348,3 +348,28 @@ def test_unreadable_csv_never_strands_load(conn: connection, tmp_path: Path, bad
         cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
         row = cur.fetchone()
         assert row is None or row[0] == "failed"
+
+
+def test_resume_without_fingerprint_refused(conn: connection, tmp_path: Path) -> None:
+    from ggTrader.data.kaggle_import.loadlog import begin_load
+
+    path, sums = make_file(tmp_path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    load_id = begin_load(
+        conn,
+        dataset="spread-monthly",
+        kaggle_slug="spread-monthly",
+        file_path=path,
+        file_sha256=digest,
+        parser_version=spread.PARSER_VERSION,
+        content_sha256=digest,
+        expected_chunks=["batch-000"],
+    )
+    with conn.cursor() as cur:
+        cur.execute("INSERT INTO ref.load_chunks VALUES (%s,'batch-000',1,now())", (load_id,))
+    conn.commit()
+    with pytest.raises(LoadFailed, match="fingerprint"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
+        assert cur.fetchone()[0] == "failed"

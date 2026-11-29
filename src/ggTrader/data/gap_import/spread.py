@@ -6,6 +6,7 @@ import hashlib
 import io
 import math
 import re
+import uuid
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -55,6 +56,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
     if backup_dir is not None:
         backup_fresh(backup_dir)
     digest = verify_sha256(csv_path, sums_file)
+    initial_marker = f"initial-{uuid.uuid4().hex}"
     load_id = begin_load(
         conn,
         dataset="spread-monthly",
@@ -63,6 +65,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
         file_sha256=digest,
         parser_version=PARSER_VERSION,
         content_sha256=digest,
+        expected_chunks=[initial_marker],
     )
     try:
         with csv_path.open(newline="", encoding="utf-8") as source:
@@ -77,6 +80,11 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
             with conn.cursor() as cur:
                 cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
                 stored = cur.fetchone()[0]
+                is_new = stored.get("expected_chunks") == [initial_marker]
+                if not is_new and (
+                    "crsp_load_ids" not in stored or "crsp_permno_sha256" not in stored
+                ):
+                    raise LoadFailed("Running load has no CRSP fingerprint")
                 load_ids = stored.get("crsp_load_ids")
                 if load_ids is None:
                     cur.execute(
@@ -113,7 +121,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
             cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
             checks = cur.fetchone()[0]
             if (
-                checks.get("expected_chunks") not in ([], expected)
+                checks.get("expected_chunks") not in ([initial_marker], expected)
                 or checks.get("batch_rows", batch_rows) != batch_rows
             ):
                 conn.rollback()
