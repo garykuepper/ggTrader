@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import psycopg2
 import pytest
-from ggTrader.data.gap_import import spread
 
+from ggTrader.data.gap_import import spread
 from ggTrader.data.kaggle_import.ddl import apply_ddl
 from ggTrader.data.kaggle_import.loadlog import AlreadyLoaded, LoadFailed
 from tests.data.scratch_db import scratch_database
@@ -66,3 +66,16 @@ def test_rejects_bad_header(conn, tmp_path):
     path, sums = make_file(tmp_path, ["wrong"])
     with pytest.raises(LoadFailed, match="header"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+def test_spread_help() -> None:
+    """The spread importer is discoverable through the CLI."""
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "ggt.py", "db", "import", "spread", "--help"],
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0
