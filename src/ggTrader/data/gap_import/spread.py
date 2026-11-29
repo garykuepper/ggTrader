@@ -155,11 +155,14 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
                 raise LoadFailed(f"Invalid spread row: {exc}") from exc
             buffer.seek(0)
 
-            def write(cur: cursor, buffer: io.StringIO = buffer, rows: int = rows) -> int:
+            def write(cur: cursor, buffer: io.StringIO = buffer) -> int:
                 cur.copy_expert(
-                    "COPY market.spread_monthly FROM STDIN WITH (FORMAT CSV, NULL '')", buffer
+                    "COPY market.spread_monthly "
+                    "(load_id, md5_key, permno, yyyymm, month_end, spread, edgems, edges, "
+                    "edge, chl, hj, qm, qw) FROM STDIN WITH (FORMAT CSV, NULL '')",
+                    buffer,
                 )
-                return rows
+                return cur.rowcount
 
             commit_chunk(conn, load_id, chunk, rows, write)
     with conn.cursor() as cur:

@@ -165,3 +165,22 @@ def test_already_loaded_precedes_space_check(
     monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: False)
     with pytest.raises(AlreadyLoaded):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+def test_copy_names_columns_and_uses_database_rowcount(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import Mock
+
+    path, sums = make_file(tmp_path)
+    cur = Mock()
+    cur.rowcount = 0
+
+    def capture(*args: Any, **kwargs: Any) -> bool:
+        assert args[4](cur) == 0
+        assert "(load_id, md5_key, permno, yyyymm, month_end," in cur.copy_expert.call_args.args[0]
+        raise RuntimeError("captured")
+
+    monkeypatch.setattr(spread, "commit_chunk", capture)
+    with pytest.raises(RuntimeError, match="captured"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
