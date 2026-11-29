@@ -23,6 +23,7 @@ from ggTrader.data.kaggle_import.loadlog import (
     commit_chunk,
     complete_load,
     fail_load,
+    record_files,
 )
 
 PARSER_VERSION = "spread-v1"
@@ -105,6 +106,7 @@ def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915
         content_sha256=digest,
         expected_chunks=[initial_marker],
     )
+    record_files(conn, load_id, [(str(csv_path.resolve()), digest, csv_path.stat().st_size)])
     try:
         with csv_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)

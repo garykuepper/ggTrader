@@ -769,3 +769,20 @@ def test_multiple_row_groups_record_all_chunks(conn: connection, tmp_path: Path)
         )
         actual = [row[0] for row in cur.fetchall()]
     assert expected == actual == ["batch-000", "batch-001", "batch-002", "batch-003"]
+
+
+def test_deep_verification_checks_source(conn: connection, tmp_path: Path) -> None:
+    from ggTrader.data.sec_import.verify import run_checks
+
+    path, sums = make_file(tmp_path)
+    predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    report = run_checks(conn, deep=True)
+    assert report["ok"], report
+    assert "1 file records" in report["checks"]["load_files_rehash"]["detail"]
+    assert "1 recorded files" in report["checks"]["load_files_exist_with_recorded_size"]["detail"]
+    with conn.cursor() as cur:
+        cur.execute("ALTER TABLE ref.load_files DISABLE TRIGGER USER")
+        cur.execute("UPDATE ref.load_files SET sha256=%s", ("0" * 64,))
+        cur.execute("ALTER TABLE ref.load_files ENABLE ALWAYS TRIGGER ALL")
+    conn.commit()
+    assert not run_checks(conn, deep=True)["checks"]["load_files_rehash"]["ok"]

@@ -529,3 +529,14 @@ def test_initial_interrupt_recovers_same_load(
         load_id = cur.fetchone()[0]
     monkeypatch.setattr(spread, "begin_load", original)
     assert spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path) == load_id
+
+
+def test_deep_verification_checks_source(conn: connection, tmp_path: Path) -> None:
+    from ggTrader.data.sec_import.verify import run_checks
+
+    path, sums = make_file(tmp_path)
+    spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    report = run_checks(conn, deep=True)
+    assert report["ok"], report
+    assert "1 file records" in report["checks"]["load_files_rehash"]["detail"]
+    assert "1 recorded files" in report["checks"]["load_files_exist_with_recorded_size"]["detail"]

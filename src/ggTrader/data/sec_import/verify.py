@@ -20,6 +20,8 @@ LEGACY_DATASETS = (*CRSP_SOURCES, "mcgill-fiam", "crsp-derived-bars")
 STORED_TABLES = {
     **dict.fromkeys(CRSP_SOURCES, "kaggle_crsp.daily"),
     "mcgill-fiam": "kaggle_chars.mcgill",
+    "spread-monthly": "market.spread_monthly",
+    "oap-predictors": "kaggle_chars.oap_predictors",
     "crsp-derived-bars": "market.daily_bars",
     "sec-cache": "sec.fetched_files",
     "sec-headers": "sec.filing_headers",

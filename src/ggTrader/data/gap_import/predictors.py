@@ -27,6 +27,7 @@ from ggTrader.data.kaggle_import.loadlog import (
     commit_chunk,
     complete_load,
     fail_load,
+    record_files,
 )
 
 PARSER_VERSION = "oap-v1"
@@ -179,6 +180,7 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
         content_sha256=digest,
         expected_chunks=[marker],
     )
+    record_files(conn, load_id, [(str(path.resolve()), digest, path.stat().st_size)])
     try:
         try:
             schema = parquet.schema_arrow
