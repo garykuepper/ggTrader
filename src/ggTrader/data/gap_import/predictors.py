@@ -39,6 +39,8 @@ def predictor_columns(schema: pa.Schema) -> list[str]:
     seen: dict[str, str] = {}
     for field in schema:
         name = field.name.lower()
+        if name in {"load_id", "month_end"}:
+            raise LoadFailed(f"Reserved predictor column: {field.name}")
         if name in seen:
             raise LoadFailed(f"Column collision: {seen[name]} and {field.name}")
         if not re.fullmatch(r"[a-z_][a-z0-9_]*", name):
@@ -120,6 +122,10 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
     conn: connection, path: Path, digest: str, db_free_path: Path, batch_rows: int
 ) -> int:
     """Load chunks while distinguishing data errors from resumable conditions."""
+    parquet = pq.ParquetFile(path, pre_buffer=False)
+    for name in parquet.schema_arrow.names:
+        if name.lower() in {"load_id", "month_end"}:
+            raise LoadFailed(f"Reserved predictor column: {name}")
     marker = f"initial-{uuid.uuid4().hex}"
     load_id = begin_load(
         conn,
@@ -133,7 +139,6 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
     )
     try:
         try:
-            parquet = pq.ParquetFile(path)
             schema = parquet.schema_arrow
             names = predictor_columns(schema)
             if "permno" not in names or "yyyymm" not in names:
@@ -152,6 +157,14 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
             raise _DataFailure(str(exc)) from exc
         expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
         with conn.cursor() as cur:
+            cur.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema='kaggle_chars' AND table_name='oap_predictors'"
+            )
+            destination = {row[0] for row in cur.fetchall()}
+            unknown = set(names) - destination
+            if unknown:
+                raise _DataFailure(f"Unknown predictor columns: {', '.join(sorted(unknown))}")
             cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
             checks = cur.fetchone()[0]
             is_new = checks.get("expected_chunks") == [marker]
@@ -213,7 +226,12 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
 
                 try:
                     commit_chunk(conn, load_id, chunk, batch.num_rows, write)
-                except (psycopg2.DataError, psycopg2.IntegrityError, LoadFailed) as exc:
+                except (
+                    psycopg2.DataError,
+                    psycopg2.IntegrityError,
+                    psycopg2.errors.UndefinedColumn,
+                    LoadFailed,
+                ) as exc:
                     raise _DataFailure(f"COPY failed: {exc}") from exc
         except (pa.ArrowException, OSError) as exc:
             raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc

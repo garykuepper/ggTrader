@@ -289,8 +289,8 @@ def test_unreadable_row_group_fails_load(
     original = pq.ParquetFile
 
     class Broken:
-        def __init__(self, path: Path) -> None:
-            self.inner = original(path)
+        def __init__(self, path: Path, **kwargs: object) -> None:
+            self.inner = original(path, **kwargs)
             self.schema_arrow = self.inner.schema_arrow
             self.metadata = self.inner.metadata
 
@@ -364,3 +364,38 @@ def test_unreconciled_count_fails_load(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
         assert cur.fetchone()[0] == "failed"
+
+
+@pytest.mark.parametrize("name", ["load_id", "MONTH_END"])
+def test_reserved_generated_column_refused(name: str) -> None:
+    with pytest.raises(LoadFailed, match="reserved"):
+        predictors.predictor_columns(pa.schema([(name, pa.float64())]))
+
+
+def test_unknown_column_fails_load(conn: connection, tmp_path: Path) -> None:
+    path = tmp_path / "unknown.parquet"
+    pq.write_table(pa.table({"permno": [1], "yyyymm": [202001], "UNKNOWN": [1.0]}), path)
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="unknown"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
+        row = cur.fetchone()
+        assert row is None or row[0] == "failed"
+
+
+def test_parquet_open_disables_prebuffer(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = pq.ParquetFile
+    seen = []
+
+    def intercept(*args: object, **kwargs: object) -> pq.ParquetFile:
+        seen.append(kwargs.get("pre_buffer"))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(predictors.pq, "ParquetFile", intercept)
+    predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    assert seen and all(value is False for value in seen)
