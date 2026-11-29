@@ -75,6 +75,72 @@ def concentration(cell: dict) -> tuple[int, list[tuple[str, float]], float, floa
     )
 
 
+def render_periods(screen: dict) -> str:
+    """Compare saved account values in three calendar periods."""
+    spy = screen["comparison"]
+    spy_years = annual_values(spy)
+    lines = [
+        "| Measure | Loss % | 2001–2002 total | 2003–2023 per year | "
+        "2014–2023 per year | Years ahead of SPY |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    selected = [spy] + [
+        c
+        for c in screen["cells"]
+        if c["measure"] in ("dolvol_126d", "ivol_capm_252d") and c["cost"] == 0.00183
+    ]
+    for cell in selected:
+        ends = {date[:4]: value for date, value in cell["account_value_month_end"]}
+        years = annual_values(cell)
+        ahead = sum(years[y] > spy_years[y] for y in spy_years)
+        name = cell.get("measure", "SPY")
+        loss = f"{cell['dead_stock_loss'] * 100:.0f}" if "measure" in cell else "—"
+        first = ends["2002"] / 100_000 - 1
+        later = (ends["2023"] / ends["2002"]) ** (1 / 21) - 1
+        recent = (ends["2023"] / ends["2013"]) ** (1 / 10) - 1
+        lines.append(
+            f"| {name} | {loss} | {first * 100:.2f}% | {later * 100:.2f}% | "
+            f"{recent * 100:.2f}% | {ahead if name != 'SPY' else '—'} |"
+        )
+    return "\n".join(lines)
+
+
+def render_context(screen: dict) -> str:
+    """Show comparator concentration and dead-exit counts from saved results."""
+    spy = screen["comparison"]
+    years = annual_values(spy)
+    logs = [math.log1p(value) for value in years.values()]
+    share = sum(sorted(logs, reverse=True)[:3]) / sum(logs)
+    ends = {date[:4]: value for date, value in spy["account_value_month_end"]}
+    pretax = (ends["2023"] + spy["tax_paid"]) / ends["2022"] - 1
+    before_final = ends["2023"] + spy["tax_paid"]
+    before_2003 = (before_final / ends["2002"]) ** (1 / 21) - 1
+    before_2014 = (before_final / ends["2013"]) ** (1 / 10) - 1
+    counts = [
+        f"{cell['measure']}: {cell['n_dead_exits']}"
+        for cell in screen["cells"]
+        if cell["cost"] == 0.00183
+        and cell["dead_stock_loss"] == 0
+        and cell["measure"]
+        in ("rvol_21d", "rmax1_21d", "prc_highprc_252d", "dolvol_126d", "ivol_capm_252d")
+    ]
+    volume = next(
+        c
+        for c in screen["cells"]
+        if c["measure"] == "dolvol_126d" and c["cost"] == 0.00183 and not c["dead_stock_loss"]
+    )
+    return (
+        f"SPY best three years' share: {share * 100:.1f}%. "
+        f"SPY 2023 before final tax: {pretax * 100:.2f}%; "
+        f"after final tax: {years['2023'] * 100:.2f}%.\n\n"
+        f"SPY before final tax: 2003–2023 {before_2003 * 100:.2f}% per year; "
+        f"2014–2023 {before_2014 * 100:.2f}% per year.\n\n"
+        f"Dead exits (lower cost, zero loss): {', '.join(counts)}.\n\n"
+        f"Low volume (lower cost, zero loss): {volume['n_trades']:,} trades; "
+        f"mean yearly turnover {volume['mean_yearly_turnover']:.2f} times."
+    )
+
+
 def render_detail(screen: dict, details: dict[str, dict]) -> str:
     """Render concentration and calendar-year results for all settings."""
     lines = [
@@ -115,7 +181,7 @@ def render_detail(screen: dict, details: dict[str, dict]) -> str:
             lines.extend(
                 [
                     "",
-                    f"### Cost {cost * 100:.3f}%, loss {loss * 100:.0f}% (11 measures, 66 cells)",
+                    f"### Cost {cost * 100:.3f}%, loss {loss * 100:.0f}%",
                     "",
                     "| Year | SPY | " + " | ".join(names) + " |",
                     "| --- | " + " | ".join(["---:"] * (len(names) + 1)) + " |",
@@ -142,6 +208,10 @@ def main() -> None:
             name: json.loads((args.screen.parent / f"_screen_detail_{name}.json").read_text())
             for name in names
         }
+        print(render_periods(screen))
+        print()
+        print(render_context(screen))
+        print()
         print(render_detail(screen, details))
     else:
         print(render(screen))

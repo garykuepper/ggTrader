@@ -2,10 +2,11 @@
 
 ## Status at a glance
 
-Status as of 2026-11-28: database consolidation, the dead-stock studies and the early-decades test are complete. The paper trader remains stopped; the next research runs await the owner’s choices.
+Status as of 2026-11-29: database consolidation, the dead-stock studies, the early-decades test and the exploratory company-measure screen are complete. The paper trader remains stopped; the next research runs await the owner’s choices.
 
 | Status | What |
 |---|---|
+| Reported | [Company-measure screen](../research/stock-signals/company-measures/2026-11-29-company-measures.md): 11 measures, 66 settings, 2001-02-01 to 2023-12-29. Nine measures trailed SPY in every setting. The low-volume and low stock-specific volatility measures gained their full-window leads in 2001–2002 and both trailed SPY from 2003 onward. At 0.5% cost and 100% assumed dead-stock loss both fell below SPY. Results are exploratory and independent review corrections are being addressed. |
 | Done | Membership database, weekly check, press-release source and price backfill are merged on main. All 503 members have bars. |
 | Done | Eight stock screens, the verdict register and the [category report](../research/programme/research-summary/2026-11-12-strategy-categories-alpha-range.md) are merged on main (2026-11-12). |
 | Done | The exits-only halt policy was approved on 2026-11-12 ([design note](../research/paper-system/observation-readiness/2026-11-11-unresolved-order-exit-design.md)). The branch `feature/verdict-register` was merged and pushed to `main` the same day. The code is not deployed and the trader stays stopped. |
@@ -120,7 +121,4 @@ Prior sequences, superseded decisions and resolved investigations are in the [ar
 - The intraday journal is activated: installed-service no-op checks and ledger integrity were clean. Historical r8 remains UNRESOLVED (data); the dividend comparison stays provisional.
 - Hermes supervision had a configured weekday 14:00 Pacific schedule; its [schedule record](../research/intraday/spy-momentum-prospective-observer/_intraday_observer_agent_schedule.json) is an activation-time record and the T3 schedule is disabled.
 - The insider timestamp amendment does not block the current plans.
-# Company-measure screen update (2026-11-29)
-
-The exploratory screen of 11 measures and 66 settings is reported for 2001-02-01 through 2023-12-29. SPY returned 6.92% a year after tax; the low-volume measure ranged from 7.99% to 9.01% at the lower cost, depending on assumed dead-stock losses. This is a lead for later-data checking, not a trading instruction. See the [report](../research/stock-signals/company-measures/2026-11-29-company-measures.md); independent reviews remain pending.
 

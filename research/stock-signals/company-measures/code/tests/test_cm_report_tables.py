@@ -1,7 +1,7 @@
 """Check the screen table uses the stored comparison and cell values."""
 
 import pytest
-from cm_report_tables import annual_values, concentration, contributions, render
+from cm_report_tables import annual_values, concentration, contributions, render, render_periods
 
 pytestmark = pytest.mark.study
 
@@ -52,3 +52,16 @@ def test_allocation_reconciles_after_tax_and_costs() -> None:
     cell["after_tax_final"] += 1
     with pytest.raises(ValueError, match="reconcile"):
         concentration(cell)
+
+
+def test_periods_compare_saved_account_endpoints() -> None:
+    """Period growth uses prior year-end values and the final saved account value."""
+    spy = {
+        "account_value_month_end": [
+            ["2002-12-31", 100_000],
+            ["2013-12-31", 110_000],
+            ["2023-12-29", 121_000],
+        ]
+    }
+    table = render_periods({"comparison": spy, "cells": []})
+    assert "| SPY | — | 0.00% | 0.91% | 0.96% | — |" in table

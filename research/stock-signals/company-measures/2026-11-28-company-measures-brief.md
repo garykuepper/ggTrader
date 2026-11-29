@@ -55,3 +55,5 @@ Any apparent winner is a lead for a later-data check, not an instruction to trad
 makes the next decision. This work reads the database and does not write to it or trade.
 
 **2026-11-29 amendment:** The registration did not specify a cutoff tie-break. Before any scoring result existed (no scoring has completed), ties are fixed to ascending permno.
+
+**2026-11-29 correction:** The statement that no scoring result existed was not strictly true: a smoke run had already scored `ret_12_1` on these dates before the amendment commit. The lowest-permno-first tie-break is mechanical and independent of that result. See the [report](2026-11-29-company-measures.md).
