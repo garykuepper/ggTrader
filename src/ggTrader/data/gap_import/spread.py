@@ -218,7 +218,7 @@ def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915
 
                 try:
                     commit_chunk(conn, load_id, chunk, rows, write)
-                except psycopg2.Error as exc:
+                except (psycopg2.DataError, psycopg2.IntegrityError) as exc:
                     raise _DataFailure(f"COPY failed: {type(exc).__name__}") from exc
                 except LoadFailed as exc:
                     raise _DataFailure(str(exc)) from exc
