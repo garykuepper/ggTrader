@@ -673,11 +673,17 @@ def test_corrupt_footer_on_resume_marks_failed(
         assert cur.fetchone()[0] == "failed"
 
 
+@pytest.mark.parametrize("cancelled", [False, True])
 @pytest.mark.parametrize(
     "module,earlier", [(predictors, False), (predictors, True), ("spread", False), ("spread", True)]
 )
 def test_unlock_failure_closes_session(
-    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: object, earlier: bool
+    conn: connection,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    module: object,
+    earlier: bool,
+    cancelled: bool,
 ) -> None:
     import os
     from urllib.parse import urlsplit, urlunsplit
@@ -708,6 +714,8 @@ def test_unlock_failure_closes_session(
 
         def execute(self, sql: str, params: object = None) -> None:
             if "pg_advisory_unlock" in sql:
+                if cancelled:
+                    raise KeyboardInterrupt("unlock failure")
                 raise psycopg2.OperationalError("unlock failure")
             self.cur.execute(sql, params)
 
@@ -728,7 +736,7 @@ def test_unlock_failure_closes_session(
 
     monkeypatch.setattr(module, "_load_spread_locked" if module is spread else "_load_locked", load)
     with pytest.raises(
-        ValueError if earlier else psycopg2.OperationalError,
+        ValueError if earlier else KeyboardInterrupt if cancelled else psycopg2.OperationalError,
         match="original failure" if earlier else "unlock failure",
     ):
         (module.load_spread if module is spread else module.load_predictors)(
