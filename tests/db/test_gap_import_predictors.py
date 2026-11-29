@@ -235,6 +235,7 @@ def test_concurrency_and_lock_release(
 
     monkeypatch.setattr(predictors.pq, "ParquetFile", intercept)
     predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    assert attempted
     with psycopg2.connect(url) as other, other.cursor() as cur:
         cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
         assert cur.fetchone()[0] is True
@@ -261,9 +262,9 @@ def test_table_and_indexes_created(conn: connection) -> None:
         assert cur.fetchone()[0]
         cur.execute(
             "SELECT indexdef FROM pg_indexes WHERE schemaname='kaggle_chars' "
-            "AND indexname='oap_predictors_permno_month_idx'"
+            "AND indexname='oap_predictors_load_permno_month_idx'"
         )
-        assert "(permno, month_end)" in cur.fetchone()[0]
+        assert "(load_id, permno, month_end)" in cur.fetchone()[0]
 
 
 def test_collision_in_file_fails_load(conn: connection, tmp_path: Path) -> None:
