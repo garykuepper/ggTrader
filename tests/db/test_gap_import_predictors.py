@@ -623,15 +623,17 @@ def test_closed_connection_does_not_mask_error(tmp_path: Path) -> None:
     cur = conn.cursor.return_value.__enter__.return_value
     cur.fetchone.return_value = [True]
     conn.closed = False
+    rollback_count = []
 
     def fail() -> None:
+        rollback_count.append(conn.rollback.call_count)
         conn.closed = True
         raise psycopg2.OperationalError("original")
 
     conn.commit.side_effect = fail
     with pytest.raises(psycopg2.OperationalError, match="original"):
         predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
-    conn.rollback.assert_not_called()
+    assert conn.rollback.call_count == rollback_count[0]
 
 
 def test_reserved_file_refused_before_begin(conn: connection, tmp_path: Path) -> None:
