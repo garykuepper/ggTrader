@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import re
+import sys
 import uuid
 from collections.abc import Iterator
 from contextlib import suppress
@@ -79,13 +80,19 @@ def load_predictors(
             raise LoadFailed("another predictor load of this file is running")
         return _load_locked(conn, parquet_path, digest, db_free_path, batch_rows)
     finally:
+        earlier_error = sys.exc_info()[0] is not None
         if not conn.closed:
-            with suppress(psycopg2.Error):
+            try:
                 conn.rollback()
                 if acquired:
                     with conn.cursor() as cur:
                         cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
                     conn.commit()
+            except BaseException:
+                with suppress(BaseException):
+                    conn.close()
+                if not earlier_error:
+                    raise
 
 
 def _batches(parquet: pq.ParquetFile, batch_rows: int) -> Iterator[pa.RecordBatch]:

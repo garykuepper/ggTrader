@@ -6,8 +6,10 @@ import hashlib
 import io
 import math
 import re
+import sys
 import uuid
 from collections.abc import Sequence
+from contextlib import suppress
 from datetime import date
 from pathlib import Path
 
@@ -63,19 +65,29 @@ def load_spread(
     lock_key = int.from_bytes(
         hashlib.sha256(f"spread-monthly:{digest}".encode()).digest()[:8], "big", signed=True
     )
-    with conn.cursor() as cur:
-        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
-        acquired = cur.fetchone()[0]
-    conn.commit()
-    if not acquired:
-        raise LoadFailed("another spread load of this file is running")
+    acquired = False
     try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
+            acquired = cur.fetchone()[0]
+        conn.commit()
+        if not acquired:
+            raise LoadFailed("another spread load of this file is running")
         return _load_spread_locked(conn, csv_path, digest, db_free_path, batch_rows)
     finally:
-        conn.rollback()
-        with conn.cursor() as cur:
-            cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
-        conn.commit()
+        earlier_error = sys.exc_info()[0] is not None
+        if not conn.closed:
+            try:
+                conn.rollback()
+                if acquired:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
+                    conn.commit()
+            except BaseException:
+                with suppress(BaseException):
+                    conn.close()
+                if not earlier_error:
+                    raise
 
 
 def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915

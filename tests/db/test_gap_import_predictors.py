@@ -650,3 +650,71 @@ def test_corrupt_footer_on_resume_marks_failed(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
         assert cur.fetchone()[0] == "failed"
+
+
+@pytest.mark.parametrize(
+    "module,earlier", [(predictors, False), (predictors, True), ("spread", False), ("spread", True)]
+)
+def test_unlock_failure_closes_session(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: object, earlier: bool
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    from ggTrader.data.gap_import import spread
+
+    module = spread if module == "spread" else module
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    path, sums = make_file(tmp_path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    dataset = "spread-monthly" if module is spread else "oap-predictors"
+    lock = int.from_bytes(
+        hashlib.sha256(f"{dataset}:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    real = psycopg2.connect(url)
+
+    class CursorProxy:
+        def __init__(self, cur: object) -> None:
+            self.cur = cur
+
+        def __enter__(self) -> object:
+            self.cur.__enter__()
+            return self
+
+        def __exit__(self, *args: object) -> object:
+            return self.cur.__exit__(*args)
+
+        def execute(self, sql: str, params: object = None) -> None:
+            if "pg_advisory_unlock" in sql:
+                raise psycopg2.OperationalError("unlock failure")
+            self.cur.execute(sql, params)
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self.cur, name)
+
+    class Proxy:
+        def __getattr__(self, name: str) -> object:
+            return getattr(real, name)
+
+        def cursor(self) -> CursorProxy:
+            return CursorProxy(real.cursor())
+
+    def load(*args: object, **kwargs: object) -> int:
+        if earlier:
+            raise ValueError("original failure")
+        return 1
+
+    monkeypatch.setattr(module, "_load_spread_locked" if module is spread else "_load_locked", load)
+    with pytest.raises(
+        ValueError if earlier else psycopg2.OperationalError,
+        match="original failure" if earlier else "unlock failure",
+    ):
+        (module.load_spread if module is spread else module.load_predictors)(
+            Proxy(), path, sums, backup_dir=None, db_free_path=tmp_path
+        )
+    assert real.closed
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
