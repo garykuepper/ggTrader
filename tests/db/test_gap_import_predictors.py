@@ -747,3 +747,25 @@ def test_unlock_failure_closes_session(
         cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
         assert cur.fetchone()[0] is True
         cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+
+
+def test_multiple_row_groups_record_all_chunks(conn: connection, tmp_path: Path) -> None:
+    path = tmp_path / "groups.parquet"
+    pq.write_table(
+        pa.table({"permno": list(range(8)), "yyyymm": [202001] * 8, "AM": [1.0] * 8}),
+        path,
+        row_group_size=4,
+    )
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    load = predictors.load_predictors(
+        conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT checks->'expected_chunks' FROM ref.loads WHERE load_id=%s", (load,))
+        expected = cur.fetchone()[0]
+        cur.execute(
+            "SELECT chunk_key FROM ref.load_chunks WHERE load_id=%s ORDER BY chunk_key", (load,)
+        )
+        actual = [row[0] for row in cur.fetchall()]
+    assert expected == actual == ["batch-000", "batch-001", "batch-002", "batch-003"]

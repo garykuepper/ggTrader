@@ -98,7 +98,8 @@ def load_predictors(
 def _batches(parquet: pq.ParquetFile, batch_rows: int) -> Iterator[pa.RecordBatch]:
     """Classify only errors raised while reading parquet data."""
     try:
-        yield from parquet.iter_batches(batch_size=batch_rows)
+        for group in range(parquet.metadata.num_row_groups):
+            yield from parquet.iter_batches(batch_size=batch_rows, row_groups=[group])
     except OSError as exc:
         if exc.errno is not None:
             raise
@@ -200,7 +201,11 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
             raise _DataFailure(str(exc)) from exc
         except (LoadFailed, pa.ArrowException) as exc:
             raise _DataFailure(str(exc)) from exc
-        expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
+        chunk_count = sum(
+            (parquet.metadata.row_group(group).num_rows + batch_rows - 1) // batch_rows
+            for group in range(parquet.metadata.num_row_groups)
+        )
+        expected = [f"batch-{i:03d}" for i in range(chunk_count)]
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT column_name FROM information_schema.columns "
