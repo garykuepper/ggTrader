@@ -36,7 +36,7 @@ def make_file(tmp_path: Path) -> tuple[Path, Path]:
                 "permno": [10001, 10002],
                 "yyyymm": [199302, 200002],
                 "AM": [float("nan"), float("inf")],
-                "AOP": [1.0, None],
+                "AOP": [1.0, float("-inf")],
             }
         ),
         path,
@@ -63,9 +63,11 @@ def test_load_nulls_dates_and_coverage(conn: connection, tmp_path: Path) -> None
         assert cur.fetchall() == [(date(1993, 2, 28), None), (date(2000, 2, 29), None)]
         cur.execute("SELECT status,checks FROM ref.loads WHERE load_id=%s", (load,))
         status, checks = cur.fetchone()
-        assert status == "complete" and checks["nulled_values"] == 2
+        assert status == "complete" and checks["nulled_values"] == 3
         cur.execute("SELECT coverage FROM ref.load_coverage WHERE load_id=%s", (load,))
-        assert cur.fetchone() is not None
+        assert cur.fetchone()[0] == "unaudited_sample"
+        cur.execute("SELECT aop FROM kaggle_chars.oap_predictors ORDER BY permno")
+        assert cur.fetchall() == [(1.0,), (None,)]
     with pytest.raises(AlreadyLoaded):
         predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
 
@@ -96,6 +98,9 @@ def test_resume_after_space_shortage(
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM kaggle_chars.oap_predictors WHERE load_id=%s", (load_id,))
         assert cur.fetchone()[0] == 2
+        cur.execute("SELECT status,checks FROM ref.loads WHERE load_id=%s", (load_id,))
+        status, checks = cur.fetchone()
+        assert status == "complete" and checks["nulled_values"] == 3
 
 
 def test_resume_rejects_changed_layout_and_schema(
@@ -498,3 +503,62 @@ def test_lock_released_when_first_commit_fails(conn: connection, tmp_path: Path)
         cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
         assert cur.fetchone()[0] is True
         cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+
+
+def test_duplicate_identifiers_fail(conn: connection, tmp_path: Path) -> None:
+    path = tmp_path / "duplicate.parquet"
+    pq.write_table(pa.table({"permno": [1, 1], "yyyymm": [202001, 202001], "AM": [1.0, 2.0]}), path)
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="COPY failed"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == "failed"
+
+
+def test_oap_help() -> None:
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "ggt.py", "db", "import", "oap", "--help"],
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0
+
+
+def test_schema_matches_parquet(conn: connection) -> None:
+    schema = pq.read_schema(
+        "/media/thesix/ggTrader-data/open-source-asset-pricing/Predictors.parquet"
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema='kaggle_chars' AND table_name='oap_predictors' "
+            "ORDER BY ordinal_position"
+        )
+        names = [row[0] for row in cur.fetchall()]
+    assert names == ["load_id", "permno", "yyyymm", "month_end"] + [
+        f.name.lower() for f in list(schema)[2:]
+    ]
+
+
+def test_closed_connection_does_not_mask_error(tmp_path: Path) -> None:
+    from unittest.mock import Mock
+
+    path, sums = make_file(tmp_path)
+    conn = Mock()
+    cur = conn.cursor.return_value.__enter__.return_value
+    cur.fetchone.return_value = [True]
+    conn.closed = False
+
+    def fail() -> None:
+        conn.closed = True
+        raise psycopg2.OperationalError("original")
+
+    conn.commit.side_effect = fail
+    with pytest.raises(psycopg2.OperationalError, match="original"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    conn.rollback.assert_not_called()
