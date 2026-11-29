@@ -40,12 +40,17 @@ def main() -> None:
         date = f"{d[:4]}-{d[4:6]}-{d[6:]}"
         if args.eval_start <= date <= args.eval_end:
             french[date] = (float(row[1]), float(row[4]))
-    common = Path(
-        subprocess.check_output(
-            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, text=True
-        ).strip()
-    )
-    load_dotenv(ROOT / ".env" if (ROOT / ".env").exists() else common.parent / ".env")
+    env_path = ROOT / ".env"
+    if not env_path.exists():
+        common = Path(
+            subprocess.check_output(
+                ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                cwd=ROOT,
+                text=True,
+            ).strip()
+        )
+        env_path = common.parent / ".env"
+    load_dotenv(env_path)
     conn = connect_readonly()
     try:
         with conn.cursor() as cur:
