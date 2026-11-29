@@ -375,7 +375,8 @@ def test_apply_ddl_cannot_skip_the_backup_check_on_ggtrader(monkeypatch):
         cmd_db.run_db(args)
 
 
-def test_spread_requires_yes(monkeypatch, capsys):
+@pytest.mark.parametrize("dataset", ["spread", "oap"])
+def test_gap_import_requires_yes(monkeypatch, capsys, dataset):
     parser = argparse.ArgumentParser()
     register_db_parser(parser.add_subparsers(dest="command"))
     monkeypatch.setenv("TEST_IMPORT_URL", "postgresql://localhost/scratch")
@@ -383,7 +384,7 @@ def test_spread_requires_yes(monkeypatch, capsys):
         [
             "db",
             "import",
-            "spread",
+            dataset,
             "--file",
             "x",
             "--sums",
