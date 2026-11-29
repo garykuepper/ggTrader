@@ -139,8 +139,25 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
     conn: connection, path: Path, digest: str, db_free_path: Path, batch_rows: int
 ) -> int:
     """Load chunks while distinguishing data errors from resumable conditions."""
-    parquet = pq.ParquetFile(path, pre_buffer=False)
-    for name in parquet.schema_arrow.names:
+    try:
+        parquet = pq.ParquetFile(path, pre_buffer=False)
+        source_names = parquet.schema_arrow.names
+    except (pa.ArrowException, OSError) as exc:
+        if isinstance(exc, OSError) and exc.errno is not None:
+            raise
+        conn.rollback()
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT load_id FROM ref.loads WHERE file_sha256=%s AND parser_version=%s "
+                "AND status='running'",
+                (digest, PARSER_VERSION),
+            )
+            row = cur.fetchone()
+        conn.rollback()
+        if row:
+            fail_load(conn, row[0], f"Unreadable parquet footer: {exc}")
+        raise LoadFailed(f"Unreadable parquet footer: {exc}") from exc
+    for name in source_names:
         if name.lower() in {"load_id", "month_end"}:
             raise LoadFailed(f"reserved predictor column: {name}")
     marker = f"initial-{uuid.uuid4().hex}"

@@ -623,3 +623,30 @@ def test_reserved_file_refused_before_begin(conn: connection, tmp_path: Path) ->
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM ref.loads WHERE dataset='oap-predictors'")
         assert cur.fetchone()[0] == 0
+
+
+def test_corrupt_footer_on_resume_marks_failed(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    calls = iter([True, True, False])
+    monkeypatch.setattr(predictors, "free_space_ok", lambda *a, **k: next(calls))
+    with pytest.raises(LoadFailed, match="space"):
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id FROM ref.loads WHERE dataset='oap-predictors'")
+        load_id = cur.fetchone()[0]
+
+    def corrupt(*args: object, **kwargs: object) -> object:
+        raise pa.ArrowInvalid("corrupt footer")
+
+    monkeypatch.setattr(predictors.pq, "ParquetFile", corrupt)
+    with pytest.raises(LoadFailed, match="footer"):
+        predictors.load_predictors(
+            conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
+        assert cur.fetchone()[0] == "failed"
