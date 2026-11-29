@@ -151,65 +151,70 @@
   "seed": null,
   "results": [
     {
-      "path": "research/stock-signals/company-measures/_screen.json",
-      "sha256": "22eb7d342a0719c262b273adeefb8bf3316ed2356e570020723e0c9dea6437ac"
-    },
-    {
       "path": "research/stock-signals/company-measures/_availability.json",
       "sha256": "2105a87c2f227f62d54e4eba583264ff3657a805ba28d16efe8602c27e71c28c"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_regression.json",
-      "sha256": "18b4250de8d24db65a1039683d816ac5d3d0ede764697633701196b1f2d52abb"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_beta_60m.json",
-      "sha256": "1caebe0229164edbc3ba69f88976736d4770a91dda08b91eb5f7cdc82f8e6646"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_dolvol_126d.json",
-      "sha256": "a6d8f03e6ac2c6668cbdb486137a959c8c69dc38c0dad087630d0343a781ca66"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_ivol_capm_252d.json",
-      "sha256": "68c71b04b0c1daa5b055756b260d3796a9385eb234491c2fe325ebb296b4b621"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_market_equity.json",
-      "sha256": "e3a9b3b220279760df2c92fb9cfb5fe0fe68ac744c4092bf9f97f50421717806"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_prc_highprc_252d.json",
-      "sha256": "99634c333ea650e5fe8a085554b02e8e9fdd81bd2fb86c9ed0e51a6799b2c31f"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_resff3_12_1.json",
-      "sha256": "36cd6e4f35b8371aa7077181120261890e38514278305df2a8322d1d1ef19754"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_ret_12_1.json",
-      "sha256": "30758588e321ebab224bff624c08e8a85ef6629ea2cc406a13d51e62045cda06"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_ret_1_0.json",
-      "sha256": "79d2f3d34bf1d4083cfd7de794aeb23e15d4c31596f5fbab96c75927ce0cc2c0"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_ret_6_1.json",
-      "sha256": "faa741fa7eee60c62edc1a88d833922de9a6b80efc98e3ddeeb7c560ef55ee2a"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_rmax1_21d.json",
-      "sha256": "ab3983459832cbb6d3f2461195303c84c41a5f58d05961c1565d7e655a258691"
-    },
-    {
-      "path": "research/stock-signals/company-measures/_screen_detail_rvol_21d.json",
-      "sha256": "1fc91c93045fb6cb6f0afdfbde0c767e5030c13326df0128273f6b94df0b8d22"
     }
   ],
   "reproducible": {
     "status": "PARTLY",
-    "note": "Scored code commit b8b01600 is recorded in the raw results; current report code is later. Database releases and ignored result files must be available to reproduce; the existing claim prevents another scoring run. The registered dates are spent and smoke-tested before the claimed run. The regression provenance was reconstructed after scoring."
+    "note": "Scored code commit b8b01600 is recorded in the raw results; current report code is later. Database releases and ignored result files must be available to reproduce; the existing claim prevents another scoring run. The registered dates are spent and smoke-tested before the claimed run. The regression provenance was reconstructed after scoring. The ignored result files were later lost (see lost_results), so the pin now covers only the files that survive."
   },
-  "created_utc": "2026-11-29T10:24:36Z"
+  "created_utc": "2026-11-29T10:24:36Z",
+  "lost_results": {
+    "note": "Deleted by mistake on 2026-11-29 when the working copy was removed after the merge. Hashes kept as history. The smoke output /home/flynn/logs/cm_failed_attempt_1/smoke_runs/cm-smoke-45lj4ehp.json matched the scored file before deletion.",
+    "files": [
+      {
+        "path": "research/stock-signals/company-measures/_screen.json",
+        "sha256": "22eb7d342a0719c262b273adeefb8bf3316ed2356e570020723e0c9dea6437ac"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_regression.json",
+        "sha256": "18b4250de8d24db65a1039683d816ac5d3d0ede764697633701196b1f2d52abb"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_beta_60m.json",
+        "sha256": "1caebe0229164edbc3ba69f88976736d4770a91dda08b91eb5f7cdc82f8e6646"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_dolvol_126d.json",
+        "sha256": "a6d8f03e6ac2c6668cbdb486137a959c8c69dc38c0dad087630d0343a781ca66"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_ivol_capm_252d.json",
+        "sha256": "68c71b04b0c1daa5b055756b260d3796a9385eb234491c2fe325ebb296b4b621"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_market_equity.json",
+        "sha256": "e3a9b3b220279760df2c92fb9cfb5fe0fe68ac744c4092bf9f97f50421717806"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_prc_highprc_252d.json",
+        "sha256": "99634c333ea650e5fe8a085554b02e8e9fdd81bd2fb86c9ed0e51a6799b2c31f"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_resff3_12_1.json",
+        "sha256": "36cd6e4f35b8371aa7077181120261890e38514278305df2a8322d1d1ef19754"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_ret_12_1.json",
+        "sha256": "30758588e321ebab224bff624c08e8a85ef6629ea2cc406a13d51e62045cda06"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_ret_1_0.json",
+        "sha256": "79d2f3d34bf1d4083cfd7de794aeb23e15d4c31596f5fbab96c75927ce0cc2c0"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_ret_6_1.json",
+        "sha256": "faa741fa7eee60c62edc1a88d833922de9a6b80efc98e3ddeeb7c560ef55ee2a"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_rmax1_21d.json",
+        "sha256": "ab3983459832cbb6d3f2461195303c84c41a5f58d05961c1565d7e655a258691"
+      },
+      {
+        "path": "research/stock-signals/company-measures/_screen_detail_rvol_21d.json",
+        "sha256": "1fc91c93045fb6cb6f0afdfbde0c767e5030c13326df0128273f6b94df0b8d22"
+      }
+    ]
+  }
 }
