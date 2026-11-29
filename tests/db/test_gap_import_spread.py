@@ -1,0 +1,68 @@
+"""Spread import tests against a scratch database."""
+
+import hashlib
+from pathlib import Path
+from unittest.mock import patch
+
+import psycopg2
+import pytest
+from ggTrader.data.gap_import import spread
+
+from ggTrader.data.kaggle_import.ddl import apply_ddl
+from ggTrader.data.kaggle_import.loadlog import AlreadyLoaded, LoadFailed
+from tests.data.scratch_db import scratch_database
+
+pytestmark = [pytest.mark.integration, pytest.mark.db]
+
+
+@pytest.fixture
+def conn(monkeypatch):
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: True)
+    with scratch_database() as url, psycopg2.connect(url) as db:
+        apply_ddl(db)
+        with db.cursor() as cur:
+            cur.execute(Path("sql/gap_data_schema.sql").read_text())
+        db.commit()
+        yield db
+
+
+def make_file(tmp_path, header=spread.HEADER):
+    path = tmp_path / "sample.csv"
+    path.write_text(",".join(header) + "\n" + "f" * 32 + ",202002,1,,2,3,4,5,6,7\n")
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    return path, sums
+
+
+def test_permno_key_map_uses_discovered_encoding():
+    assert spread.permno_key_map([10001, 10002]) == {
+        hashlib.md5(str(n).encode()).hexdigest(): n for n in (10001, 10002)
+    }
+
+
+def test_duplicate_mapping_fails():
+    with patch.object(spread.hashlib, "md5") as md5:
+        md5.return_value.hexdigest.return_value = "same"
+        with pytest.raises(LoadFailed, match="collision"):
+            spread.permno_key_map([10001, 10002])
+
+
+def test_unmatched_key_loads_with_null_permno(conn, tmp_path):
+    path, sums = make_file(tmp_path)
+    load = spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT permno, edgems, month_end FROM market.spread_monthly")
+        from datetime import date
+
+        assert cur.fetchone() == (None, None, date(2020, 2, 29))
+        cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
+        checks = cur.fetchone()[0]
+        assert checks["unmatched_rows"] == checks["distinct_unmatched_keys"] == 1
+    with pytest.raises(AlreadyLoaded):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+def test_rejects_bad_header(conn, tmp_path):
+    path, sums = make_file(tmp_path, ["wrong"])
+    with pytest.raises(LoadFailed, match="header"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
