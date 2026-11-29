@@ -6,7 +6,7 @@
 
 ## 2026-11-28 (data-gap source pilots)
 
-- Added a read-only Alpaca corporate-actions sample, bankruptcy candidate screen, and January 1998 market-return consistency check. Prepared a resumable downloader for the spread, Open Source Asset Pricing, and SEC index files; the large downloads remain pending. See the study READMEs for results and limitations.
+- Added a read-only Alpaca corporate-actions sample, bankruptcy candidate screen, and January 1998 market-return consistency check. Prepared a resumable downloader for the spread, Open Source Asset Pricing, and SEC index files; the large downloads then completed on 2026-11-29 (spread file, Open Source Asset Pricing predictors, 18 SEC index zips; not yet loaded into the database). See the study READMEs for results and limitations.
 
 ## 2026-11-28 (forward data collection and company-measure registration)
 
