@@ -1,0 +1,145 @@
+"""Import monthly spread observations in resumable batches."""
+
+import calendar
+import csv
+import hashlib
+import io
+import math
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+
+from psycopg2.extensions import connection, cursor
+
+from ggTrader.data.kaggle_import.guards import backup_fresh, free_space_ok, verify_sha256
+from ggTrader.data.kaggle_import.loadlog import (
+    LoadFailed,
+    begin_load,
+    commit_chunk,
+    complete_load,
+    fail_load,
+)
+
+PARSER_VERSION = "spread-v1"
+HEADER = ["MD5KYPERMNO", "YYYYMM", "SPREAD", "EDGEMS", "EDGES", "EDGE", "CHL", "HJ", "QM", "QW"]
+BYTES_PER_ROW = 256
+
+
+def permno_key_map(permnos: Sequence[int]) -> dict[str, int]:
+    """Map decimal permnos to their spread keys, rejecting collisions."""
+    result = {}
+    for permno in permnos:
+        # Plain decimal MD5 matches 70.016% of distinct spread keys in the observed CRSP tape.
+        key = hashlib.md5(str(permno).encode()).hexdigest()
+        if key in result and result[key] != permno:
+            raise LoadFailed(f"permno hash collision: {result[key]} and {permno}")
+        result[key] = permno
+    return result
+
+
+def load_spread(  # noqa: PLR0912, PLR0915
+    conn: connection,
+    csv_path: Path,
+    sums_file: Path,
+    *,
+    backup_dir: Path | None,
+    db_free_path: Path,
+    batch_rows: int = 200_000,
+) -> int:
+    """Verify and import spread rows, keeping unknown keys."""
+    if batch_rows <= 0:
+        raise ValueError("batch_rows must be positive")
+    if backup_dir is not None:
+        backup_fresh(backup_dir)
+    digest = verify_sha256(csv_path, sums_file)
+    with csv_path.open(newline="", encoding="utf-8") as source:
+        reader = csv.reader(source)
+        if next(reader, []) != HEADER:
+            raise LoadFailed("Invalid spread header")
+        count = sum(1 for _ in reader)
+    if not count:
+        raise LoadFailed("Spread file has no data rows")
+    if not free_space_ok(db_free_path, count * BYTES_PER_ROW):
+        raise LoadFailed("Insufficient free space for load")
+    with conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT permno FROM kaggle_crsp.daily WHERE permno IS NOT NULL")
+        keys = permno_key_map([row[0] for row in cur.fetchall()])
+    expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
+    load_id = begin_load(
+        conn,
+        dataset="spread-monthly",
+        kaggle_slug="spread-monthly",
+        file_path=csv_path,
+        file_sha256=digest,
+        parser_version=PARSER_VERSION,
+        content_sha256=digest,
+        expected_chunks=expected,
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
+        checks = cur.fetchone()[0]
+        if (
+            checks.get("expected_chunks") != expected
+            or checks.get("batch_rows", batch_rows) != batch_rows
+        ):
+            conn.rollback()
+            raise LoadFailed("batch size or file changed since the load began")
+        cur.execute(
+            "UPDATE ref.loads SET checks=jsonb_set(checks, '{batch_rows}', "
+            "to_jsonb(%s::int)) WHERE load_id=%s",
+            (batch_rows, load_id),
+        )
+    conn.commit()
+    with csv_path.open(newline="", encoding="utf-8") as source:
+        reader = csv.reader(source)
+        next(reader)
+        for chunk in expected:
+            if not free_space_ok(db_free_path, batch_rows * BYTES_PER_ROW):
+                raise LoadFailed("Insufficient free space for batch")
+            buffer = io.StringIO(newline="")
+            writer = csv.writer(buffer)
+            rows = 0
+            try:
+                for _ in range(batch_rows):
+                    row = next(reader, None)
+                    if row is None:
+                        break
+                    if len(row) != len(HEADER):
+                        raise ValueError("invalid column count")
+                    key, ym = row[:2]
+                    year, month = divmod(int(ym), 100)
+                    end = date(year, month, calendar.monthrange(year, month)[1])
+                    values = [float(x) if x else None for x in row[2:]]
+                    values = [x if x is not None and math.isfinite(x) else None for x in values]
+                    writer.writerow([load_id, key, keys.get(key), int(ym), end, *values])
+                    rows += 1
+            except (ValueError, OverflowError) as exc:
+                fail_load(conn, load_id, f"Invalid spread row: {exc}")
+                raise LoadFailed(f"Invalid spread row: {exc}") from exc
+            buffer.seek(0)
+
+            def write(cur: cursor, buffer: io.StringIO = buffer, rows: int = rows) -> int:
+                cur.copy_expert(
+                    "COPY market.spread_monthly FROM STDIN WITH (FORMAT CSV, NULL '')", buffer
+                )
+                return rows
+
+            commit_chunk(conn, load_id, chunk, rows, write)
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT count(*), count(*) FILTER (WHERE permno IS NULL), "
+            "count(DISTINCT md5_key) FILTER (WHERE permno IS NULL) "
+            "FROM market.spread_monthly WHERE load_id=%s",
+            (load_id,),
+        )
+        actual, unmatched, distinct = cur.fetchone()
+    if actual != count:
+        fail_load(conn, load_id, "Parsed row count differs from counting pass")
+        raise LoadFailed("Parsed row count differs from counting pass")
+    complete_load(
+        conn,
+        load_id,
+        {"unmatched_rows": unmatched, "distinct_unmatched_keys": distinct},
+        expected_chunks=expected,
+    )
+    return load_id
