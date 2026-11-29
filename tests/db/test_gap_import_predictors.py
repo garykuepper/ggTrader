@@ -468,7 +468,7 @@ def test_eio_after_chunk_remains_resumable(
         )
         == load_id
     )
-    assert estimates == [160, 160]
+    assert estimates == [4096, 4096]
     with conn.cursor() as cur:
         cur.execute(
             "SELECT permno,yyyymm,am,aop FROM kaggle_chars.oap_predictors "
@@ -786,3 +786,25 @@ def test_deep_verification_checks_source(conn: connection, tmp_path: Path) -> No
         cur.execute("ALTER TABLE ref.load_files ENABLE ALWAYS TRIGGER ALL")
     conn.commit()
     assert not run_checks(conn, deep=True)["checks"]["load_files_rehash"]["ok"]
+
+
+def test_missing_destination_is_precondition(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("DROP TABLE kaggle_chars.oap_predictors")
+    conn.commit()
+    with pytest.raises(LoadFailed, match="destination table missing, run apply-ddl"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == 0
+
+
+def test_backup_opt_out_refused_for_ggtrader(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+
+    path, sums = make_file(tmp_path)
+    conn = MagicMock()
+    conn.cursor.return_value.__enter__.return_value.fetchone.return_value = ("ggtrader",)
+    with pytest.raises(LoadFailed, match="Backup check cannot be disabled"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)

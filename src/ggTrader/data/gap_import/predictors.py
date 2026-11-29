@@ -67,6 +67,19 @@ def load_predictors(
         raise ValueError("batch_rows must be positive")
     if backup_dir is not None:
         backup_fresh(backup_dir)
+    else:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            database = cur.fetchone()[0]
+        conn.rollback()
+        if database == "ggtrader":
+            raise LoadFailed("Backup check cannot be disabled for ggtrader")
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass(%s)", ("kaggle_chars.oap_predictors",))
+        exists = cur.fetchone()[0] is not None
+    conn.rollback()
+    if not exists:
+        raise LoadFailed("destination table missing, run apply-ddl")
     digest = verify_sha256(parquet_path, sums_file)
     lock_key = int.from_bytes(
         hashlib.sha256(f"oap-predictors:{digest}".encode()).digest()[:8], "big", signed=True
@@ -238,7 +251,7 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
             cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))
             committed = dict(cur.fetchall())
         conn.commit()
-        row_bytes = len(names) * 8 + 128
+        row_bytes = 4096
         remaining = count - sum(committed.values())
         if remaining > 0 and not free_space_ok(db_free_path, remaining * row_bytes):
             raise LoadFailed("Insufficient free space for load")

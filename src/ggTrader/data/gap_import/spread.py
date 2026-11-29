@@ -62,6 +62,19 @@ def load_spread(
         raise ValueError("batch_rows must be positive")
     if backup_dir is not None:
         backup_fresh(backup_dir)
+    else:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            database = cur.fetchone()[0]
+        conn.rollback()
+        if database == "ggtrader":
+            raise LoadFailed("Backup check cannot be disabled for ggtrader")
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass(%s)", ("market.spread_monthly",))
+        exists = cur.fetchone()[0] is not None
+    conn.rollback()
+    if not exists:
+        raise LoadFailed("destination table missing, run apply-ddl")
     digest = verify_sha256(csv_path, sums_file)
     lock_key = int.from_bytes(
         hashlib.sha256(f"spread-monthly:{digest}".encode()).digest()[:8], "big", signed=True

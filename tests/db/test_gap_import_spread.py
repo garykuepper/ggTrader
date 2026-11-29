@@ -540,3 +540,25 @@ def test_deep_verification_checks_source(conn: connection, tmp_path: Path) -> No
     assert report["ok"], report
     assert "1 file records" in report["checks"]["load_files_rehash"]["detail"]
     assert "1 recorded files" in report["checks"]["load_files_exist_with_recorded_size"]["detail"]
+
+
+def test_missing_destination_is_precondition(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("DROP TABLE market.spread_monthly")
+    conn.commit()
+    with pytest.raises(LoadFailed, match="destination table missing, run apply-ddl"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM ref.loads WHERE dataset='spread-monthly'")
+        assert cur.fetchone()[0] == 0
+
+
+def test_backup_opt_out_refused_for_ggtrader(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+
+    path, sums = make_file(tmp_path)
+    conn = MagicMock()
+    conn.cursor.return_value.__enter__.return_value.fetchone.return_value = ("ggtrader",)
+    with pytest.raises(LoadFailed, match="Backup check cannot be disabled"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
