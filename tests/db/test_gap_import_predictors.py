@@ -591,3 +591,15 @@ def test_closed_connection_does_not_mask_error(tmp_path: Path) -> None:
     with pytest.raises(psycopg2.OperationalError, match="original"):
         predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
     conn.rollback.assert_not_called()
+
+
+def test_reserved_file_refused_before_begin(conn: connection, tmp_path: Path) -> None:
+    path = tmp_path / "reserved.parquet"
+    pq.write_table(pa.table({"permno": [1], "yyyymm": [202001], "load_id": [9]}), path)
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="reserved"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == 0
