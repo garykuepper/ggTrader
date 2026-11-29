@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import zipfile
@@ -26,6 +27,13 @@ def main() -> None:
     parser.add_argument("--eval-start", default="2000-01-01")
     parser.add_argument("--eval-end", default="2022-12-31")
     args = parser.parse_args()
+    manifest = json.loads((STUDY / "_manifest.json").read_text())
+    if ARCHIVE.stat().st_size != manifest["size"]:
+        raise ValueError("Bankruptcy archive size does not match manifest")
+    with ARCHIVE.open("rb") as source:
+        actual_hash = hashlib.file_digest(source, "sha256").hexdigest()
+    if actual_hash != manifest["sha256"]:
+        raise ValueError("Bankruptcy archive SHA-256 does not match manifest")
     with zipfile.ZipFile(ARCHIVE) as archive:
         filename = next(name for name in archive.namelist() if name.endswith(".csv"))
         with archive.open(filename) as data:
@@ -36,10 +44,10 @@ def main() -> None:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT DISTINCT ON (s.permno) s.permno, s.symbol, s.last_date, m.comp_name
+                SELECT DISTINCT ON (s.permno) s.permno, s.symbol, s.last_date, m.comp_name, m.cusip
                 FROM market.stock_spans s
-                JOIN kaggle_chars.mcgill_of(2) m ON m.permno = s.permno
-                    AND m.date <= s.last_date AND m.comp_name IS NOT NULL
+                LEFT JOIN kaggle_chars.mcgill_of(2) m ON m.permno = s.permno
+                    AND m.date <= s.last_date
                 WHERE s.release_id = 1 AND s.kind IN ('placeholder', 'spell')
                   AND s.last_date BETWEEN %s AND %s
                   AND NOT EXISTS (SELECT 1 FROM market.stock_spans later
@@ -50,8 +58,14 @@ def main() -> None:
                 (args.eval_start, args.eval_end),
             )
             stocks = [
-                {"permno": p, "symbol": s, "last_date": d.isoformat(), "company_name": n}
-                for p, s, d, n in cur.fetchall()
+                {
+                    "permno": p,
+                    "symbol": s,
+                    "last_date": d.isoformat(),
+                    "company_name": n,
+                    "cusip": c,
+                }
+                for p, s, d, n, c in cur.fetchall()
             ]
     finally:
         conn.close()
@@ -64,8 +78,12 @@ def main() -> None:
             "mcgill_load": 2,
             "bankruptcy_manifest": "_manifest.json",
         },
-        "named_stocks": len(stocks),
+        "ended_stocks": len(stocks),
+        "named_stocks": sum(bool(stock["company_name"]) for stock in stocks),
         "case_count": len(cases),
+        "cases_in_period": sum(
+            args.eval_start[:4] <= case.get("YearFiled", "") <= args.eval_end[:4] for case in cases
+        ),
         "candidates": candidates,
     }
     (STUDY / "_candidates.json").write_text(json.dumps(output, indent=2) + "\n")
