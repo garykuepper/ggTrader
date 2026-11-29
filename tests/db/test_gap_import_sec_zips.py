@@ -174,3 +174,29 @@ def test_cli_help() -> None:
         check=False,
     )
     assert result.returncode == 0
+
+
+def test_copy_data_error_marks_failed(conn: connection, tmp_path: Path) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    with conn.cursor() as cur:
+        cur.execute(
+            "CREATE FUNCTION sec.reject_gap() RETURNS trigger LANGUAGE plpgsql "
+            "AS $$ BEGIN RAISE EXCEPTION 'bad data' USING ERRCODE='23514'; END $$"
+        )
+        cur.execute(
+            "CREATE TRIGGER reject_gap BEFORE INSERT ON sec.index_entries "
+            "FOR EACH ROW EXECUTE FUNCTION sec.reject_gap()"
+        )
+    conn.commit()
+    with pytest.raises(LoadFailed):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='sec-index'")
+        assert cur.fetchone()[0] == "failed"

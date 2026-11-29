@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import BadZipFile, ZipFile
 
+from psycopg2 import DataError, IntegrityError
 from psycopg2.extensions import connection, cursor
 
 from ggTrader.data.kaggle_import.guards import backup_fresh, free_space_ok
@@ -165,7 +166,12 @@ def load_index(  # noqa: C901, PLR0912
             )
             return len(batch)
 
-        commit_chunk(conn, load_id, quarter, len(rows), write, quarantine=bad)
+        try:
+            commit_chunk(conn, load_id, quarter, len(rows), write, quarantine=bad)
+        except (DataError, IntegrityError, LoadFailed) as exc:
+            conn.rollback()
+            fail_load(conn, load_id, f"Invalid SEC index data {quarter}: {exc}")
+            raise LoadFailed(f"Invalid SEC index data {quarter}: {exc}") from exc
     complete_load(
         conn,
         load_id,
