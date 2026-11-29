@@ -578,19 +578,40 @@ def test_oap_help() -> None:
     assert result.returncode == 0
 
 
-def test_schema_matches_parquet(conn: connection) -> None:
-    schema = pq.read_schema(
-        "/media/thesix/ggTrader-data/open-source-asset-pricing/Predictors.parquet"
-    )
+def test_schema_matches_fixture(conn: connection) -> None:
+    import json
+
+    fixture = json.loads(Path(__file__).with_name("oap_schema.json").read_text())
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT column_name FROM information_schema.columns "
+            "SELECT column_name, data_type FROM information_schema.columns "
             "WHERE table_schema='kaggle_chars' AND table_name='oap_predictors' "
             "ORDER BY ordinal_position"
         )
-        names = [row[0] for row in cur.fetchall()]
-    assert names == ["load_id", "permno", "yyyymm", "month_end"] + [
-        f.name.lower() for f in list(schema)[2:]
+        actual = cur.fetchall()
+    expected = [
+        ("load_id", "bigint"),
+        ("permno", "bigint"),
+        ("yyyymm", "integer"),
+        ("month_end", "date"),
+    ] + [(f["name"].lower(), f["database_type"]) for f in fixture[2:]]
+    assert len(fixture) == 211
+    assert [(f["name"], f["database_type"]) for f in fixture[:2]] == [
+        ("permno", "bigint"),
+        ("yyyymm", "integer"),
+    ]
+    assert actual == expected
+
+
+def test_optional_real_schema_matches_fixture() -> None:
+    import json
+
+    path = Path("/media/thesix/ggTrader-data/open-source-asset-pricing/Predictors.parquet")
+    if not path.exists():
+        pytest.skip("real predictor parquet is unavailable on this host")
+    fixture = json.loads(Path(__file__).with_name("oap_schema.json").read_text())
+    assert [(f.name, str(f.type)) for f in pq.read_schema(path)] == [
+        (f["name"], f["parquet_type"]) for f in fixture
     ]
 
 
