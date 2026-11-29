@@ -112,6 +112,8 @@ def test_reject_bad_headers(monkeypatch, tmp_path, headers, expected, error):
         (b"", None),
         (b"", "bad"),
         (b"x", "bad"),
+        (b"x", "[]"),
+        (b"x", '{"url":"https://example.test/file","validator":42,"total":5}'),
         (b"x", '{"url":"wrong"}'),
         (b"x", '{"url":"https://example.test/file","validator":"W/weak","total":5}'),
         (b"hello", '{"url":"https://example.test/file","validator":"tag","total":2}'),
@@ -207,6 +209,63 @@ def test_weak_etag_not_saved(monkeypatch, tmp_path):
     assert json.loads((tmp_path / "file.part.json").read_text())["validator"] is None
 
 
+def test_weak_etag_uses_last_modified(monkeypatch, tmp_path):
+    """A date validator replaces a weak ETag on an interrupted download."""
+    monkeypatch.setattr(
+        "scripts.fetch_gap_data.requests.get",
+        lambda *a, **kw: Response(
+            b"x",
+            {
+                "Content-Length": "2",
+                "ETag": 'W/"x"',
+                "Last-Modified": "Wed, 21 Oct 2015 07:28:00 GMT",
+            },
+        ),
+    )
+    with pytest.raises(RuntimeError, match="Incomplete"):
+        download(tmp_path / "file", "https://example.test/file", {})
+    assert (
+        json.loads((tmp_path / "file.part.json").read_text())["validator"]
+        == "Wed, 21 Oct 2015 07:28:00 GMT"
+    )
+
+
+def test_bad_restart_length_preserves_partial(monkeypatch, tmp_path):
+    """A bad full response cannot destroy a valid partial file."""
+    part = tmp_path / "file.part"
+    meta = tmp_path / "file.part.json"
+    part.write_bytes(b"hel")
+    original = json.dumps({"url": "https://example.test/file", "validator": "tag", "total": 5})
+    meta.write_text(original)
+    monkeypatch.setattr(
+        "scripts.fetch_gap_data.requests.get",
+        lambda *a, **kw: Response(b"bad", {"Content-Length": "3"}),
+    )
+    with pytest.raises(RuntimeError, match="Content-Length"):
+        download(tmp_path / "file", "https://example.test/file", {}, 5)
+    assert part.read_bytes() == b"hel"
+    assert meta.read_text() == original
+
+
+def test_unsupported_zip_clears_partial(monkeypatch, tmp_path):
+    """An unsupported compression method is handled as an invalid ZIP."""
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        archive.writestr("file", "data")
+    monkeypatch.setattr(
+        "scripts.fetch_gap_data.requests.get", lambda *a, **kw: Response(data.getvalue(), {})
+    )
+
+    def fail(self):
+        raise NotImplementedError("unsupported compression")
+
+    monkeypatch.setattr(zipfile.ZipFile, "testzip", fail)
+    with pytest.raises(ValueError, match="Corrupt"):
+        download(tmp_path / "file", "https://www.sec.gov/file", {})
+    assert not (tmp_path / "file.part").exists()
+    assert not (tmp_path / "file.part.json").exists()
+
+
 def test_unsafe_zip(monkeypatch, tmp_path):
     """Reject archive path traversal without extracting anything."""
     buffer = io.BytesIO()
@@ -297,6 +356,19 @@ def test_retry_after_and_exhaustion(monkeypatch, tmp_path):
     assert delays == [1, 60]
 
 
+@pytest.mark.parametrize("retry_after", ["-2", "nan", "Wed, 21 Oct 2015 07:28:00 GMT"])
+def test_retry_after_never_shortens_backoff(monkeypatch, tmp_path, retry_after):
+    """An invalid or past retry time cannot shorten the normal wait."""
+    responses = [Response(b"", {"Retry-After": retry_after}), Response(b"ok", {})]
+    responses[0].status_code = 429
+    responses[0].close = lambda: None
+    delays = []
+    monkeypatch.setattr("scripts.fetch_gap_data.requests.get", lambda *a, **kw: responses.pop(0))
+    monkeypatch.setattr("scripts.fetch_gap_data.time.sleep", delays.append)
+    download(tmp_path / "file", "https://example.test/file", {})
+    assert delays == [1]
+
+
 def test_mount_check(monkeypatch):
     """Do not create output when the destination is not mounted."""
     import scripts.fetch_gap_data as script
@@ -362,8 +434,48 @@ def test_main_continues_after_quarter_failure(monkeypatch, tmp_path, capsys):
     with pytest.raises(SystemExit, match="Failed downloads") as failure:
         script.main()
     assert len(calls) == 20
+    sec = tmp_path / "sec-index"
+    assert not (sec / "1994-Q3-master.zip.part").exists()
+    assert not (sec / "1994-Q3-master.zip.part.json").exists()
+    assert len(list(sec.glob("*.zip"))) == 17
     captured = capsys.readouterr()
     assert contact not in captured.out + captured.err + str(failure.value)
+
+
+def test_big_file_failure_does_not_skip_other_items(monkeypatch, tmp_path, capsys):
+    """An academic download failure leaves later files and SEC quarters runnable."""
+    import scripts.fetch_gap_data as script
+
+    contact = "secret contact example@test.invalid"
+    contact_file = tmp_path / "contact"
+    contact_file.write_text(contact)
+    monkeypatch.setattr(script, "CONTACT", contact_file)
+    monkeypatch.setattr(script, "ROOT", tmp_path)
+    monkeypatch.setattr(script.os.path, "ismount", lambda path: True)
+    monkeypatch.setattr(script.time, "sleep", lambda delay: None)
+    monkeypatch.setattr("sys.argv", ["fetch_gap_data.py"])
+    monkeypatch.setattr(script, "CHECKSUMS", {})
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        archive.writestr("master.idx", "ok")
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        if url == script.SPREAD_URL:
+            raise ValueError(f"bad academic file {contact}")
+        if url == script.PREDICTORS_URL:
+            return Response(b"bad size", {"Content-Length": "8"})
+        return Response(data.getvalue(), {})
+
+    monkeypatch.setattr(script.requests, "get", get)
+    with pytest.raises(SystemExit) as failure:
+        script.main()
+    assert len(calls) == 20
+    assert len(list((tmp_path / "sec-index").glob("*.zip"))) == 18
+    assert "ValueError" in str(failure.value)
+    captured = capsys.readouterr()
+    assert contact not in str(failure.value) + captured.out + captured.err
 
 
 def test_destination_rejects_paths_outside_folder(tmp_path):

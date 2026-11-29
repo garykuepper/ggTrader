@@ -5,11 +5,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import time
 import zipfile
-import zlib
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path, PureWindowsPath
@@ -104,9 +104,9 @@ def validate(path: Path, url: str, hashes: dict[str, str] | None = None) -> None
         if (hashes[algorithm] if hashes is not None else checksum(path, algorithm)) != expected:
             raise ValueError(f"Publisher checksum mismatch for {path}")
     if url.startswith("https://www.sec.gov/"):
-        if not zipfile.is_zipfile(path):
-            raise ValueError(f"Invalid SEC zip: {path}")
         try:
+            if not zipfile.is_zipfile(path):
+                raise ValueError(f"Invalid SEC zip: {path}")
             with zipfile.ZipFile(path) as archive:
                 names = archive.namelist()
                 if (
@@ -120,7 +120,9 @@ def validate(path: Path, url: str, hashes: dict[str, str] | None = None) -> None
                     or archive.testzip() is not None
                 ):
                     raise ValueError(f"Unsafe or corrupt SEC zip: {path}")
-        except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
+        except ValueError:
+            raise
+        except Exception as exc:
             raise ValueError(f"Corrupt SEC zip: {path}") from exc
 
 
@@ -159,7 +161,9 @@ def get_with_retry(url: str, headers: dict[str, str]) -> requests.Response:
                     pass
         response.close()
         print(f"Temporary HTTP error; retrying {url}", flush=True)
-        time.sleep(max(0, min(delay, 60)))
+        if not math.isfinite(delay):
+            delay = 2**attempt
+        time.sleep(min(60, max(2**attempt, delay)))
     raise RuntimeError("Retry loop exhausted")
 
 
@@ -194,6 +198,10 @@ def download(
             saved = json.loads(meta.read_text())
         except (OSError, ValueError):
             saved = {}
+        if not isinstance(saved, dict):
+            saved = {}
+        if "validator" in saved and not isinstance(saved["validator"], str):
+            saved = {}
         if (
             saved.get("url") == url
             and saved.get("total") == offset
@@ -212,11 +220,12 @@ def download(
             return
         if (
             saved.get("url") != url
-            or not saved.get("validator")
+            or not isinstance(saved.get("validator"), str)
+            or not saved["validator"]
             or saved["validator"].startswith("W/")
             or not saved.get("total")
             or not isinstance(saved.get("total"), int)
-            or offset > saved["total"]
+            or offset >= saved["total"]
         ):
             print(f"Clearing unusable partial download: {part}", flush=True)
             part.unlink(missing_ok=True)
@@ -237,6 +246,9 @@ def download(
         if response.headers.get("Content-Encoding", "identity").lower() != "identity":
             raise RuntimeError(f"Unexpected content encoding for {path.name}")
         if offset and response.status_code == 200:
+            length = response.headers.get("Content-Length")
+            if length is not None and expected_size is not None and int(length) != expected_size:
+                raise RuntimeError(f"Unexpected Content-Length for {path.name}: {length}")
             print(f"Server restarted download: {path.name}", flush=True)
             part.unlink(missing_ok=True)
             meta.unlink(missing_ok=True)
@@ -306,14 +318,17 @@ def main() -> None:
     contact = CONTACT.read_text().strip()
     if not contact or "\n" in contact or "\r" in contact:
         raise ValueError("SEC contact file must contain one nonempty line")
-    download(destination(ROOT / "spread", "data.csv"), SPREAD_URL, {}, 575232124)
-    download(
-        destination(ROOT / "open-source-asset-pricing", "Predictors.parquet"),
-        PREDICTORS_URL,
-        {},
-        1934347395,
-    )
     failures = []
+    for folder, name, url, size in (
+        ("spread", "data.csv", SPREAD_URL, 575232124),
+        ("open-source-asset-pricing", "Predictors.parquet", PREDICTORS_URL, 1934347395),
+    ):
+        try:
+            download(destination(ROOT / folder, name), url, {}, size)
+        except Exception as exc:
+            failures.append(
+                f"{url}: {type(exc).__name__}: {str(exc).replace(contact, '[redacted]')}"
+            )
     for year in range(1994, 1999):
         for quarter in range(1, 5):
             if year == 1994 and quarter < 3:
@@ -325,8 +340,10 @@ def main() -> None:
                     url,
                     {"User-Agent": contact},
                 )
-            except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
-                failures.append(f"{url}: {exc}")
+            except Exception as exc:
+                failures.append(
+                    f"{url}: {type(exc).__name__}: {str(exc).replace(contact, '[redacted]')}"
+                )
             time.sleep(0.25)
     if failures:
         raise SystemExit("Failed downloads:\n" + "\n".join(failures))
