@@ -170,7 +170,11 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
             count = parquet.metadata.num_rows
             if not count:
                 raise LoadFailed("Predictor file has no data rows")
-        except (LoadFailed, pa.ArrowException, OSError) as exc:
+        except OSError as exc:
+            if exc.errno is not None:
+                raise
+            raise _DataFailure(str(exc)) from exc
+        except (LoadFailed, pa.ArrowException) as exc:
             raise _DataFailure(str(exc)) from exc
         expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
         with conn.cursor() as cur:
