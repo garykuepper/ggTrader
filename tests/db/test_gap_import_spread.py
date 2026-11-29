@@ -60,8 +60,21 @@ def test_unmatched_key_loads_with_null_permno(conn: connection, tmp_path: Path) 
         cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
         checks = cur.fetchone()[0]
         assert checks["unmatched_rows"] == checks["distinct_unmatched_keys"] == 1
+
+
+def test_second_load_raises_already_loaded(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
     with pytest.raises(AlreadyLoaded):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+def test_blank_numeric_is_null(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT edgems FROM market.spread_monthly")
+        assert cur.fetchone()[0] is None
 
 
 def test_rejects_bad_header(conn: connection, tmp_path: Path) -> None:
@@ -100,15 +113,25 @@ def test_resume_after_interrupt(
     monkeypatch.setattr(spread, "commit_chunk", interrupted)
     with pytest.raises(RuntimeError, match="interrupted"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id FROM ref.loads WHERE dataset='spread-monthly'")
+        initial = cur.fetchone()[0]
+        cur.execute("SELECT chunk_key FROM ref.load_chunks WHERE load_id=%s", (initial,))
+        assert cur.fetchall() == [("batch-000",)]
     monkeypatch.setattr(spread, "commit_chunk", original)
     load = spread.load_spread(
         conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
     )
+    assert load == initial
     with conn.cursor() as cur:
-        cur.execute("SELECT count(*) FROM market.spread_monthly WHERE load_id=%s", (load,))
-        assert cur.fetchone()[0] == 2
-        cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
-        assert cur.fetchone()[0]["unmatched_rows"] == 2
+        cur.execute(
+            "SELECT md5_key, yyyymm FROM market.spread_monthly WHERE load_id=%s ORDER BY yyyymm",
+            (load,),
+        )
+        assert cur.fetchall() == [("f" * 32, 202002), ("e" * 32, 202003)]
+        cur.execute("SELECT status, checks FROM ref.loads WHERE load_id=%s", (load,))
+        status, checks = cur.fetchone()
+        assert status == "complete" and checks["unmatched_rows"] == 2
 
 
 def seed_crsp(conn: connection, permno: int, status: str = "complete") -> int:
