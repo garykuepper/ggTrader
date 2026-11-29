@@ -232,6 +232,9 @@ def test_concurrency_and_lock_release(
         if not attempted:
             attempted = True
             with psycopg2.connect(url) as other:
+                with other.cursor() as cur:
+                    cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+                    assert cur.fetchone()[0] is False
                 with pytest.raises(LoadFailed, match="another predictor load"):
                     predictors.load_predictors(
                         other, path, sums, backup_dir=None, db_free_path=tmp_path
@@ -432,18 +435,44 @@ def test_eio_after_chunk_remains_resumable(
         assert status == "running"
         cur.execute("SELECT chunk_key FROM ref.load_chunks WHERE load_id=%s", (load_id,))
         assert cur.fetchall() == [("batch-000",)]
-    monkeypatch.setattr(predictors, "free_space_ok", lambda *a, **k: True)
+    estimates: list[int] = []
+
+    def record_space(path: Path, needed_bytes: int) -> bool:
+        estimates.append(needed_bytes)
+        return True
+
+    monkeypatch.setattr(predictors, "free_space_ok", record_space)
     assert (
         predictors.load_predictors(
             conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
         )
         == load_id
     )
+    assert estimates == [160, 160]
     with conn.cursor() as cur:
-        cur.execute("SELECT permno,yyyymm,am,aop FROM kaggle_chars.oap_predictors ORDER BY permno")
-        assert cur.fetchall() == [(10001, 199302, None, 1), (10002, 200002, None, None)]
+        cur.execute(
+            "SELECT permno,yyyymm,am,aop FROM kaggle_chars.oap_predictors "
+            "WHERE load_id=%s ORDER BY permno",
+            (load_id,),
+        )
+        resumed = cur.fetchall()
+        assert resumed == [(10001, 199302, None, 1), (10002, 200002, None, None)]
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
         assert cur.fetchone()[0] == "complete"
+    clean = tmp_path / "clean.parquet"
+    pq.write_table(pq.read_table(path), clean, compression="gzip")
+    clean_sums = tmp_path / "clean.sums"
+    clean_sums.write_text(f"{hashlib.sha256(clean.read_bytes()).hexdigest()}  {clean.name}\n")
+    clean_id = predictors.load_predictors(
+        conn, clean, clean_sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT permno,yyyymm,am,aop FROM kaggle_chars.oap_predictors "
+            "WHERE load_id=%s ORDER BY permno",
+            (clean_id,),
+        )
+        assert cur.fetchall() == resumed
 
 
 def test_initial_interrupt_recovers_same_load(
