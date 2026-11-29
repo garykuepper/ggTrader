@@ -5,7 +5,9 @@ import csv
 import hashlib
 import io
 import json
+import subprocess
 import zipfile
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -21,7 +23,7 @@ URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_
 
 
 def main() -> None:
-    """Read the pinned month from the local French archive and CRSP release 1."""
+    """Read the pinned month from the local French archive and CRSP load 1."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eval-start", default="1998-01-01")
     parser.add_argument("--eval-end", default="1998-01-31")
@@ -38,7 +40,12 @@ def main() -> None:
         date = f"{d[:4]}-{d[4:6]}-{d[6:]}"
         if args.eval_start <= date <= args.eval_end:
             french[date] = (float(row[1]), float(row[4]))
-    load_dotenv(ROOT / ".env" if (ROOT / ".env").exists() else "/home/flynn/ggTrader/.env")
+    common = Path(
+        subprocess.check_output(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, text=True
+        ).strip()
+    )
+    load_dotenv(ROOT / ".env" if (ROOT / ".env").exists() else common.parent / ".env")
     conn = connect_readonly()
     try:
         with conn.cursor() as cur:
@@ -61,6 +68,7 @@ def main() -> None:
             "eval_end": args.eval_end,
             "crsp_load": 1,
             "french_url": URL,
+            "french_version_header": lines[0][0],
             "french_size": path.stat().st_size,
             "french_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         },

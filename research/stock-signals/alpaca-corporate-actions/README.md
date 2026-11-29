@@ -23,4 +23,4 @@ out of git until rights to keep and share them are settled. The summary was self
 
 Run `code/run.py --help` for the pinned date options and `--saved` to rebuild from saved responses.
 Requests are read-only and need credentials
-from the repository owner's `.env`; the script falls back to `/home/flynn/ggTrader/.env`.
+from the repository owner's `.env`; worktrees fall back to the main checkout's `.env`.

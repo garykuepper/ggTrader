@@ -4,6 +4,7 @@
     "eval_end": "1998-01-31",
     "crsp_load": 1,
     "french_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip",
+    "french_version_header": "This file was created by using the 202609 CRSP database.",
     "french_size": 178326,
     "french_sha256": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89"
   },

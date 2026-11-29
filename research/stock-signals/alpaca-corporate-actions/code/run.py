@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,7 +54,14 @@ def main() -> None:
         return
     env_path = ROOT / ".env"
     if not env_path.is_file():
-        env_path = Path("/home/flynn/ggTrader/.env")
+        common = Path(
+            subprocess.check_output(
+                ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                cwd=ROOT,
+                text=True,
+            ).strip()
+        )
+        env_path = common.parent / ".env"
     env = dotenv_values(env_path)
     headers = {
         "APCA-API-KEY-ID": env["APCA_API_KEY_ID"],

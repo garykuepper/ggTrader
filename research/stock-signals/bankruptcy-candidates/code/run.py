@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -38,7 +39,12 @@ def main() -> None:
         filename = next(name for name in archive.namelist() if name.endswith(".csv"))
         with archive.open(filename) as data:
             cases = list(csv.DictReader(io.TextIOWrapper(data, encoding="cp1252")))
-    load_dotenv(ROOT / ".env" if (ROOT / ".env").exists() else "/home/flynn/ggTrader/.env")
+    common = Path(
+        subprocess.check_output(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, text=True
+        ).strip()
+    )
+    load_dotenv(ROOT / ".env" if (ROOT / ".env").exists() else common.parent / ".env")
     conn = connect_readonly()
     try:
         with conn.cursor() as cur:
