@@ -482,6 +482,11 @@ def test_same_file_concurrent_load_is_refused(
     conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path, sums = make_file(tmp_path)
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    scratch_url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
     original = Path.open
     attempted = False
 
@@ -489,7 +494,7 @@ def test_same_file_concurrent_load_is_refused(
         nonlocal attempted
         if self == path and kwargs.get("encoding") == "utf-8" and not attempted:
             attempted = True
-            with psycopg2.connect(conn.dsn) as other:
+            with psycopg2.connect(scratch_url) as other:
                 with pytest.raises(LoadFailed, match="another spread load of this file is running"):
                     spread.load_spread(other, path, sums, backup_dir=None, db_free_path=tmp_path)
         return original(self, *args, **kwargs)
