@@ -272,11 +272,15 @@ def test_matched_complete_crsp_and_ignores_running(conn: connection, tmp_path: P
     seed_crsp(conn, 10002, "running")
     path, sums = make_file(tmp_path)
     path.write_text(path.read_text().replace("f" * 32, hashlib.md5(b"10001").hexdigest()))
+    with path.open("a") as source:
+        source.write(hashlib.md5(b"10002").hexdigest() + ",202003,1,,2,3,4,5,6,7\n")
     sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
     load = spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
     with conn.cursor() as cur:
-        cur.execute("SELECT permno FROM market.spread_monthly WHERE load_id=%s", (load,))
-        assert cur.fetchone()[0] == 10001
+        cur.execute(
+            "SELECT permno FROM market.spread_monthly WHERE load_id=%s ORDER BY yyyymm", (load,)
+        )
+        assert cur.fetchall() == [(10001,), (None,)]
         cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
         assert cur.fetchone()[0]["crsp_load_ids"] == [load_id]
 
@@ -301,7 +305,9 @@ def test_changed_batch_size_refuses_resume(
     conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path, sums = make_file(tmp_path)
-    path.write_text(path.read_text() + "e" * 32 + ",202003,1,,2,3,4,5,6,7\n")
+    for month in range(3, 7):
+        with path.open("a") as source:
+            source.write("e" * 32 + f",2020{month:02d},1,,2,3,4,5,6,7\n")
     sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
     original = spread.commit_chunk
 
@@ -312,10 +318,10 @@ def test_changed_batch_size_refuses_resume(
 
     monkeypatch.setattr(spread, "commit_chunk", interrupt)
     with pytest.raises(KeyboardInterrupt):
-        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3)
     monkeypatch.setattr(spread, "commit_chunk", original)
     with pytest.raises(LoadFailed, match="batch size"):
-        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=2)
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=4)
 
 
 def test_copy_rowcount_mismatch_fails_load(conn: connection, tmp_path: Path) -> None:
@@ -373,3 +379,32 @@ def test_resume_without_fingerprint_refused(conn: connection, tmp_path: Path) ->
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
         assert cur.fetchone()[0] == "failed"
+
+
+def test_lookup_index_exists(conn: connection) -> None:
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT indexdef FROM pg_indexes WHERE schemaname='market' "
+            "AND indexname='spread_monthly_load_permno_month_idx'"
+        )
+        assert "(load_id, permno, month_end)" in cur.fetchone()[0]
+
+
+def test_finalize_without_free_space(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = spread.complete_load
+
+    def interrupt(*args: Any, **kwargs: Any) -> None:
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(spread, "complete_load", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    monkeypatch.setattr(spread, "complete_load", original)
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: False)
+    load = spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == "complete"

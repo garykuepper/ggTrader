@@ -136,14 +136,14 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
             committed = dict(cur.fetchall())
         conn.commit()
         remaining = count - sum(committed.values())
-        if not free_space_ok(db_free_path, remaining * BYTES_PER_ROW):
+        if remaining > 0 and not free_space_ok(db_free_path, remaining * BYTES_PER_ROW):
             raise LoadFailed("Insufficient free space for load")
         with csv_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)
             next(reader)
             for index, chunk in enumerate(expected):
                 if chunk not in committed and not free_space_ok(
-                    db_free_path, min(batch_rows, remaining) * BYTES_PER_ROW
+                    db_free_path, min(batch_rows, count - index * batch_rows) * BYTES_PER_ROW
                 ):
                     raise LoadFailed("Insufficient free space for batch")
                 buffer = io.StringIO(newline="")
