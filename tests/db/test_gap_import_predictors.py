@@ -461,3 +461,39 @@ def test_initial_interrupt_recovers_same_load(
         predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
         == load_id
     )
+
+
+def test_lock_released_when_first_commit_fails(conn: connection, tmp_path: Path) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    path, sums = make_file(tmp_path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    lock = int.from_bytes(
+        hashlib.sha256(f"oap-predictors:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+
+    class CommitFailure:
+        def __init__(self, db: connection) -> None:
+            self.db = db
+            self.first = True
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self.db, name)
+
+        def commit(self) -> None:
+            if self.first:
+                self.first = False
+                raise psycopg2.OperationalError("commit failure")
+            self.db.commit()
+
+    with pytest.raises(psycopg2.OperationalError, match="commit failure"):
+        predictors.load_predictors(
+            CommitFailure(conn), path, sums, backup_dir=None, db_free_path=tmp_path
+        )
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))

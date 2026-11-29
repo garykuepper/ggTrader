@@ -6,6 +6,8 @@ import io
 import json
 import re
 import uuid
+from collections.abc import Iterator
+from contextlib import suppress
 from datetime import date
 from pathlib import Path
 
@@ -67,20 +69,35 @@ def load_predictors(
     lock_key = int.from_bytes(
         hashlib.sha256(f"oap-predictors:{digest}".encode()).digest()[:8], "big", signed=True
     )
-    with conn.cursor() as cur:
-        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
-        acquired = cur.fetchone()[0]
-    conn.commit()
-    if not acquired:
-        raise LoadFailed("another predictor load of this file is running")
+    acquired = False
     try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
+            acquired = cur.fetchone()[0]
+        conn.commit()
+        if not acquired:
+            raise LoadFailed("another predictor load of this file is running")
         return _load_locked(conn, parquet_path, digest, db_free_path, batch_rows)
     finally:
         if not conn.closed:
-            conn.rollback()
-            with conn.cursor() as cur:
-                cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
-            conn.commit()
+            with suppress(psycopg2.Error):
+                conn.rollback()
+                if acquired:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
+                    conn.commit()
+
+
+def _batches(parquet: pq.ParquetFile, batch_rows: int) -> Iterator[pa.RecordBatch]:
+    """Classify only errors raised while reading parquet data."""
+    try:
+        yield from parquet.iter_batches(batch_size=batch_rows)
+    except OSError as exc:
+        if exc.errno is not None:
+            raise
+        raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
+    except pa.ArrowException as exc:
+        raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
 
 
 def _prepare(batch: pa.RecordBatch, names: list[str], load_id: int) -> tuple[pa.Table, int]:
@@ -190,58 +207,50 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
         remaining = count - sum(committed.values())
         if remaining > 0 and not free_space_ok(db_free_path, remaining * row_bytes):
             raise LoadFailed("Insufficient free space for load")
-        try:
-            batches = parquet.iter_batches(batch_size=batch_rows)
-            for index, batch in enumerate(batches):
-                chunk = f"batch-{index:03d}"
-                if chunk in committed:
-                    continue
-                if not free_space_ok(db_free_path, batch.num_rows * row_bytes):
-                    raise LoadFailed("Insufficient free space for batch")
-                output, nulled = _prepare(batch, names, load_id)
-                buffer = io.BytesIO()
-                arrow_csv.write_csv(
-                    output, buffer, write_options=arrow_csv.WriteOptions(include_header=False)
+        for index, batch in enumerate(_batches(parquet, batch_rows)):
+            chunk = f"batch-{index:03d}"
+            if chunk in committed:
+                continue
+            if not free_space_ok(db_free_path, batch.num_rows * row_bytes):
+                raise LoadFailed("Insufficient free space for batch")
+            output, nulled = _prepare(batch, names, load_id)
+            buffer = io.BytesIO()
+            arrow_csv.write_csv(
+                output, buffer, write_options=arrow_csv.WriteOptions(include_header=False)
+            )
+            buffer.seek(0)
+
+            columns = ", ".join(f'"{name}"' for name in output.column_names)
+
+            def write(
+                cur: cursor,
+                buffer: io.BytesIO = buffer,
+                nulled: int = nulled,
+                columns: str = columns,
+            ) -> int:
+                cur.copy_expert(
+                    f"COPY kaggle_chars.oap_predictors ({columns}) "
+                    "FROM STDIN WITH (FORMAT CSV, NULL '')",
+                    buffer,
                 )
-                buffer.seek(0)
+                copied = cur.rowcount
+                cur.execute(
+                    "UPDATE ref.loads SET checks=jsonb_set(checks, '{nulled_values}', "
+                    "to_jsonb(COALESCE((checks->>'nulled_values')::bigint,0)+%s)) "
+                    "WHERE load_id=%s",
+                    (nulled, load_id),
+                )
+                return copied
 
-                columns = ", ".join(f'"{name}"' for name in output.column_names)
-
-                def write(
-                    cur: cursor,
-                    buffer: io.BytesIO = buffer,
-                    nulled: int = nulled,
-                    columns: str = columns,
-                ) -> int:
-                    cur.copy_expert(
-                        f"COPY kaggle_chars.oap_predictors ({columns}) "
-                        "FROM STDIN WITH (FORMAT CSV, NULL '')",
-                        buffer,
-                    )
-                    copied = cur.rowcount
-                    cur.execute(
-                        "UPDATE ref.loads SET checks=jsonb_set(checks, '{nulled_values}', "
-                        "to_jsonb(COALESCE((checks->>'nulled_values')::bigint,0)+%s)) "
-                        "WHERE load_id=%s",
-                        (nulled, load_id),
-                    )
-                    return copied
-
-                try:
-                    commit_chunk(conn, load_id, chunk, batch.num_rows, write)
-                except (
-                    psycopg2.DataError,
-                    psycopg2.IntegrityError,
-                    psycopg2.errors.UndefinedColumn,
-                    LoadFailed,
-                ) as exc:
-                    raise _DataFailure(f"COPY failed: {exc}") from exc
-        except OSError as exc:
-            if exc.errno is not None:
-                raise
-            raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
-        except pa.ArrowException as exc:
-            raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
+            try:
+                commit_chunk(conn, load_id, chunk, batch.num_rows, write)
+            except (
+                psycopg2.DataError,
+                psycopg2.IntegrityError,
+                psycopg2.errors.UndefinedColumn,
+                LoadFailed,
+            ) as exc:
+                raise _DataFailure(f"COPY failed: {exc}") from exc
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT count(*) FROM kaggle_chars.oap_predictors WHERE load_id=%s", (load_id,)
