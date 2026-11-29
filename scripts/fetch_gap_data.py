@@ -9,7 +9,9 @@ import os
 import re
 import time
 import zipfile
+import zlib
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path, PureWindowsPath
 
 import requests
@@ -104,30 +106,60 @@ def validate(path: Path, url: str, hashes: dict[str, str] | None = None) -> None
     if url.startswith("https://www.sec.gov/"):
         if not zipfile.is_zipfile(path):
             raise ValueError(f"Invalid SEC zip: {path}")
-        with zipfile.ZipFile(path) as archive:
-            if (
-                any(
-                    name.startswith(("/", "\\"))
-                    or PureWindowsPath(name).is_absolute()
-                    or ".." in name.replace("\\", "/").split("/")
-                    for name in archive.namelist()
-                )
-                or archive.testzip() is not None
-            ):
-                raise ValueError(f"Unsafe or corrupt SEC zip: {path}")
+        try:
+            with zipfile.ZipFile(path) as archive:
+                names = archive.namelist()
+                if (
+                    not names
+                    or any(
+                        name.startswith(("/", "\\"))
+                        or bool(PureWindowsPath(name).drive)
+                        or ".." in name.replace("\\", "/").split("/")
+                        for name in names
+                    )
+                    or archive.testzip() is not None
+                ):
+                    raise ValueError(f"Unsafe or corrupt SEC zip: {path}")
+        except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
+            raise ValueError(f"Corrupt SEC zip: {path}") from exc
 
 
 def get_with_retry(url: str, headers: dict[str, str]) -> requests.Response:
     """Retry temporary HTTP errors at most three times."""
     for attempt in range(3):
-        response = requests.get(url, headers=headers, stream=True, timeout=(30, 180))
+        try:
+            response = requests.get(
+                url,
+                headers=headers,
+                stream=True,
+                timeout=(30, 180),
+                allow_redirects=not url.startswith("https://www.sec.gov/"),
+            )
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == 2:
+                raise
+            print(f"Connection failed; retrying {url}", flush=True)
+            time.sleep(2**attempt)
+            continue
         if response.status_code != 429 and response.status_code < 500:
             return response
         if attempt == 2:
             return response
+        retry_after = response.headers.get("Retry-After")
+        delay = float(2**attempt)
+        if retry_after:
+            try:
+                delay = float(retry_after)
+            except ValueError:
+                try:
+                    delay = (
+                        parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)
+                    ).total_seconds()
+                except (ValueError, TypeError, OverflowError):
+                    pass
         response.close()
         print(f"Temporary HTTP error; retrying {url}", flush=True)
-        time.sleep(2**attempt)
+        time.sleep(max(0, min(delay, 60)))
     raise RuntimeError("Retry loop exhausted")
 
 
@@ -152,9 +184,9 @@ def download(
     if verify_existing(path, url, expected_size):
         return
     if part.exists() and not part.stat().st_size:
-        if not meta.exists() or json.loads(meta.read_text()).get("url") != url:
-            raise RuntimeError(f"Cannot safely restart {part}")
+        print(f"Clearing empty partial download: {part}", flush=True)
         part.unlink()
+        meta.unlink(missing_ok=True)
     offset = part.stat().st_size if part.exists() else 0
     request_headers = dict(headers)
     if offset:
@@ -183,6 +215,8 @@ def download(
             or not saved.get("validator")
             or saved["validator"].startswith("W/")
             or not saved.get("total")
+            or not isinstance(saved.get("total"), int)
+            or offset > saved["total"]
         ):
             print(f"Clearing unusable partial download: {part}", flush=True)
             part.unlink(missing_ok=True)
@@ -198,8 +232,15 @@ def download(
             meta.unlink(missing_ok=True)
             raise RuntimeError(f"Range rejected; cleared stale partial download {part}")
         response.raise_for_status()
+        if 300 <= response.status_code < 400:
+            raise RuntimeError(f"Unexpected redirect for {path.name}")
         if response.headers.get("Content-Encoding", "identity").lower() != "identity":
             raise RuntimeError(f"Unexpected content encoding for {path.name}")
+        if offset and response.status_code == 200:
+            print(f"Server restarted download: {path.name}", flush=True)
+            part.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+            offset = 0
         if offset:
             match = re.fullmatch(
                 r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", "")
