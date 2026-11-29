@@ -41,7 +41,7 @@ def _add_db_target(command: argparse.ArgumentParser) -> None:
 
 
 #: Import subcommands that need a recent backup (or an explicit opt-out on a scratch database).
-BACKUP_CHECKED = ("apply-ddl", "crsp", "mcgill", "spread", "derive-bars")
+BACKUP_CHECKED = ("apply-ddl", "crsp", "mcgill", "spread", "oap", "derive-bars")
 
 
 def register_db_parser(subparsers: argparse._SubParsersAction) -> None:  # noqa: PLR0915
@@ -92,6 +92,13 @@ def register_db_parser(subparsers: argparse._SubParsersAction) -> None:  # noqa:
     spread_backup.add_argument("--backup-dir", type=Path)
     spread_backup.add_argument("--no-backup-check", action="store_true")
     spread.add_argument("--db-free-path", type=Path, default=Path("/"))
+    oap = import_subs.add_parser("oap", help="Load Open Source Asset Pricing predictors")
+    oap.add_argument("--file", type=Path, required=True)
+    oap.add_argument("--sums", type=Path, required=True)
+    oap_backup = oap.add_mutually_exclusive_group(required=True)
+    oap_backup.add_argument("--backup-dir", type=Path)
+    oap_backup.add_argument("--no-backup-check", action="store_true")
+    oap.add_argument("--db-free-path", type=Path, default=Path("/"))
     crsp = import_subs.add_parser("crsp", help="Load CRSP parquet")
     crsp.add_argument("--file", type=Path, required=True)
     crsp.add_argument("--sums", type=Path, required=True)
@@ -132,6 +139,7 @@ def register_db_parser(subparsers: argparse._SubParsersAction) -> None:  # noqa:
         crsp,
         mcgill,
         spread,
+        oap,
         derive,
         release_build,
         release_withdraw,
@@ -256,6 +264,17 @@ def run_db(args: argparse.Namespace) -> None:  # noqa: PLR0912, PLR0915, C901 â€
                         sys.exit(f"Backup check failed: {exc}")
                 apply_kaggle_ddl(conn)
                 apply_consolidation_ddl(conn)
+            elif args.import_command == "oap":
+                from ggTrader.data.gap_import.predictors import load_predictors
+
+                load_id = load_predictors(
+                    conn,
+                    args.file,
+                    args.sums,
+                    backup_dir=args.backup_dir,
+                    db_free_path=args.db_free_path,
+                )
+                print(f"Load {load_id}")
             elif args.import_command == "spread":
                 from ggTrader.data.gap_import.spread import load_spread
 
