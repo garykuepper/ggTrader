@@ -40,9 +40,29 @@ def summarize(actions: dict[str, list[dict[str, Any]]], symbols: list[str], obse
                         or record.get("process_date"),
                         "security_identifier": identifier,
                         "deal_role": role,
+                        "acquirer_symbol": record.get("acquirer_symbol"),
+                        "acquirer_cusip": record.get("acquirer_cusip"),
                         "payment_terms": {} if role == "acquirer" else terms,
                         "first_observed_at": observed,
                         "record_id": record.get("id"),
                     }
                 )
     return result
+
+
+def compact(records: list[dict]) -> dict:
+    """Keep counts and ending or name-change records needed for the findings."""
+    counts = {}
+    endings = []
+    for record in records:
+        kind = record["record_type"]
+        counts[kind] = counts.get(kind, 0) + 1
+        if "merger" in kind or "worthless" in kind or "name_change" in kind:
+            endings.append(
+                {
+                    key: value
+                    for key, value in record.items()
+                    if key not in {"record_id", "first_observed_at"}
+                }
+            )
+    return {"counts": counts, "records": endings}

@@ -14,7 +14,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
-from alpaca_corporate_actions import summarize  # noqa: E402
+from alpaca_corporate_actions import compact, summarize  # noqa: E402
 
 STUDY = study_dir(__file__)
 URL = "https://data.alpaca.markets/v1/corporate-actions"
@@ -29,7 +29,28 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eval-start", default="2016-01-01")
     parser.add_argument("--eval-end", default="2026-11-28")
+    parser.add_argument("--saved", action="store_true", help="Rebuild from the saved raw responses")
     args = parser.parse_args()
+    if args.saved:
+        previous = json.loads((STUDY / "_summary.json").read_text())
+        summary = {}
+        for request in previous["requests"]:
+            symbol = request["parameters"]["symbols"]
+            body = (STUDY / "raw" / request["file"]).read_bytes()
+            if hashlib.sha256(body).hexdigest() != request["sha256"]:
+                raise ValueError(f"Raw response hash mismatch: {request['file']}")
+            records = summarize(
+                json.loads(body)["corporate_actions"], [symbol], request["first_observed_at"]
+            )[symbol]
+            summary.setdefault(symbol, []).extend(records)
+        previous["symbols"] = {symbol: compact(records) for symbol, records in summary.items()}
+        previous["provenance"]["note"] = "Small selected sample, not a coverage estimate."
+        previous["provenance"]["probe"] = (
+            "An earlier PXD probe has the same response hash as 18-PXD.json; "
+            "its request parameters and time were not retained."
+        )
+        (STUDY / "_summary.json").write_text(json.dumps(previous, indent=2) + "\n")
+        return
     env_path = ROOT / ".env"
     if not env_path.is_file():
         env_path = Path("/home/flynn/ggTrader/.env")
@@ -91,9 +112,10 @@ def main() -> None:
                     "source": "Alpaca corporate actions data API",
                     "eval_start": args.eval_start,
                     "eval_end": args.eval_end,
+                    "note": "Small selected sample, not a coverage estimate.",
                 },
                 "requests": requests_made,
-                "symbols": summary,
+                "symbols": {symbol: compact(records) for symbol, records in summary.items()},
             },
             indent=2,
         )
