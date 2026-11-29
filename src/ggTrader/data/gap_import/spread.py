@@ -110,6 +110,8 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
                 from psycopg2.extras import Json
 
                 stored.update(crsp_load_ids=load_ids, crsp_permno_sha256=fingerprint)
+                if is_new:
+                    stored.update(expected_chunks=expected, batch_rows=batch_rows)
                 cur.execute(
                     "UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(stored), load_id)
                 )

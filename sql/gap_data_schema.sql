@@ -1,5 +1,6 @@
 CREATE SCHEMA IF NOT EXISTS market;
 CREATE TABLE IF NOT EXISTS market.spread_monthly (
+    -- Bulk import tables intentionally omit a foreign key to ref.loads.
     load_id bigint NOT NULL,
     md5_key text NOT NULL, permno bigint, yyyymm integer NOT NULL, month_end date NOT NULL,
     spread double precision, edgems double precision, edges double precision,
