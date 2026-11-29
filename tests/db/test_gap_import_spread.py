@@ -427,3 +427,49 @@ def test_space_checks_use_actual_batch_size(
     monkeypatch.setattr(spread, "free_space_ok", check)
     spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3)
     assert seen == [5 * spread.BYTES_PER_ROW, 3 * spread.BYTES_PER_ROW, 2 * spread.BYTES_PER_ROW]
+
+
+@pytest.mark.parametrize("wrong_batch", [False, True])
+def test_precondition_retry_preserves_committed_chunks(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wrong_batch: bool
+) -> None:
+    path, sums = make_file(tmp_path)
+    with path.open("a") as source:
+        for month in range(3, 7):
+            source.write("e" * 32 + f",2020{month:02d},1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    checks = iter([True, True, False])
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: next(checks))
+    with pytest.raises(LoadFailed, match="space"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3)
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id, status FROM ref.loads WHERE dataset='spread-monthly'")
+        load_id, status = cur.fetchone()
+        assert status == "running"
+        cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+        assert cur.fetchall() == [("batch-000", 3)]
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: True)
+    if wrong_batch:
+        with pytest.raises(LoadFailed, match="batch size"):
+            spread.load_spread(
+                conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=4
+            )
+        with conn.cursor() as cur:
+            cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
+            assert cur.fetchone()[0] == "running"
+    result = spread.load_spread(
+        conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3
+    )
+    assert result == load_id
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT count(*), count(DISTINCT (md5_key,yyyymm)) "
+            "FROM market.spread_monthly WHERE load_id=%s",
+            (load_id,),
+        )
+        assert cur.fetchone() == (5, 5)
+        cur.execute(
+            "SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s ORDER BY chunk_key",
+            (load_id,),
+        )
+        assert cur.fetchall() == [("batch-000", 3), ("batch-001", 2)]

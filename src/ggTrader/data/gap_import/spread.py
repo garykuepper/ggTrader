@@ -29,6 +29,10 @@ BYTES_PER_ROW = 256
 SPREAD_COVERAGE = ("unaudited_sample", "Monthly spread file; stock coverage not audited")
 
 
+class _DataFailure(LoadFailed):
+    """A data error makes the current load terminal."""
+
+
 def permno_key_map(permnos: Sequence[int]) -> dict[str, int]:
     """Map decimal permnos to their spread keys, rejecting collisions."""
     result = {}
@@ -71,10 +75,10 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
         with csv_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)
             if next(reader, []) != HEADER:
-                raise LoadFailed("Invalid spread header")
+                raise _DataFailure("Invalid spread header")
             count = sum(1 for _ in reader)
         if not count:
-            raise LoadFailed("Spread file has no data rows")
+            raise _DataFailure("Spread file has no data rows")
         expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
         try:
             with conn.cursor() as cur:
@@ -171,7 +175,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
                         rows += 1
                 except (ValueError, OverflowError) as exc:
                     reason = f"Invalid spread row {index * batch_rows + rows + 2}: {exc}"
-                    raise LoadFailed(reason) from exc
+                    raise _DataFailure(reason) from exc
                 buffer.seek(0)
 
                 def write(cur: cursor, buffer: io.StringIO = buffer, nulled: int = nulled) -> int:
@@ -193,7 +197,9 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
                 try:
                     commit_chunk(conn, load_id, chunk, rows, write)
                 except psycopg2.Error as exc:
-                    raise LoadFailed(f"COPY failed: {type(exc).__name__}") from exc
+                    raise _DataFailure(f"COPY failed: {type(exc).__name__}") from exc
+                except LoadFailed as exc:
+                    raise _DataFailure(str(exc)) from exc
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT count(*), count(*) FILTER (WHERE permno IS NULL), "
@@ -203,7 +209,7 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
             )
             actual, unmatched, distinct = cur.fetchone()
         if actual != count:
-            raise LoadFailed("Parsed row count differs from counting pass")
+            raise _DataFailure("Parsed row count differs from counting pass")
         complete_load(
             conn,
             load_id,
@@ -211,8 +217,11 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
             expected_chunks=expected,
             coverage=SPREAD_COVERAGE,
         )
-    except Exception as exc:
+    except (_DataFailure, UnicodeDecodeError, csv.Error) as exc:
         conn.rollback()
         fail_load(conn, load_id, f"{type(exc).__name__}: {exc}")
+        raise
+    except Exception:
+        conn.rollback()
         raise
     return load_id
