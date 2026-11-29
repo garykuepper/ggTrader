@@ -61,7 +61,9 @@ def test_entries_cover_18_quarters_and_hashes(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize("case", ["missing", "hash", "unlisted", "extra", "unsafe"])
+@pytest.mark.parametrize(
+    "case", ["missing", "hash", "unlisted", "extra", "uppercase_extra", "unsafe"]
+)
 def test_rejects_bad_sources(tmp_path: Path, case: str) -> None:
     create_files(tmp_path)
     path = tmp_path / "1994-Q3-master.zip"
@@ -75,6 +77,8 @@ def test_rejects_bad_sources(tmp_path: Path, case: str) -> None:
         manifest["files"] = manifest["files"][1:]
     elif case == "extra":
         (tmp_path / "1999-Q1-master.zip").write_bytes(b"extra")
+    elif case == "uppercase_extra":
+        (tmp_path / "1999-Q1-master.ZIP").write_bytes(b"extra")
     else:
         with ZipFile(path, "w") as archive:
             archive.writestr("master.idx", "header\n---\n")

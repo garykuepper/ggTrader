@@ -31,7 +31,7 @@ def entries_from_zips(folder: Path) -> list[CacheEntry]:
                 raise ValueError(f"Duplicate manifest entry: {name}")
             named[name] = record
         wanted = {f"{q[:4]}-Q{q[-1]}-master.zip" for q in QUARTERS}
-        actual = {p.name for p in folder.glob("*.zip")}
+        actual = {p.name for p in folder.iterdir() if p.suffix.lower() == ".zip"}
         if actual != wanted or set(named) != wanted:
             raise ValueError(
                 f"Archive or manifest mismatch: missing {sorted(wanted - actual)}; "
