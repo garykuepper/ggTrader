@@ -10,7 +10,7 @@ import re
 import time
 import zipfile
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import requests
 
@@ -107,7 +107,9 @@ def validate(path: Path, url: str, hashes: dict[str, str] | None = None) -> None
         with zipfile.ZipFile(path) as archive:
             if (
                 any(
-                    name.startswith(("/", "\\")) or ".." in name.replace("\\", "/").split("/")
+                    name.startswith(("/", "\\"))
+                    or PureWindowsPath(name).is_absolute()
+                    or ".." in name.replace("\\", "/").split("/")
                     for name in archive.namelist()
                 )
                 or archive.testzip() is not None
@@ -176,7 +178,12 @@ def download(
             part.unlink()
             meta.unlink()
             return
-        if saved.get("url") != url or not saved.get("validator") or not saved.get("total"):
+        if (
+            saved.get("url") != url
+            or not saved.get("validator")
+            or saved["validator"].startswith("W/")
+            or not saved.get("total")
+        ):
             print(f"Clearing unusable partial download: {part}", flush=True)
             part.unlink(missing_ok=True)
             meta.unlink(missing_ok=True)
