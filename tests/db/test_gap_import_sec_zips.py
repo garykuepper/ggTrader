@@ -306,7 +306,26 @@ def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path:
     from datetime import datetime, timezone
 
     from ggTrader.data.sec_import.cache import CacheEntry
+    from ggTrader.data.sec_import.verify import run_checks
 
+    def ordinary_entry(quarter: int) -> CacheEntry:
+        path = tmp_path / f"ordinary-{quarter}.zip"
+        with ZipFile(path, "w") as archive:
+            archive.writestr("master.idx", f"header\n---\n5|Later|10-K|1999-0{quarter}-04|later\n")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        return CacheEntry(
+            f"ordinary-{quarter}",
+            f"https://x/full-index/1999/QTR{quarter}/master.zip",
+            digest,
+            datetime.now(timezone.utc),
+            200,
+            path.stat().st_size,
+            path,
+            "quarterly_index",
+        )
+
+    first = ordinary_entry(1)
+    first_id = index.load_index(conn, [first], backup_dir=tmp_path, db_free_path=tmp_path)
     create_files(tmp_path)
     entries = sec_zips.entries_from_zips(tmp_path)
     load = index.load_index(
@@ -317,42 +336,24 @@ def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path:
         only_quarters=sec_zips.QUARTERS,
         dataset="sec-index-1994-98",
     )
-    with conn.cursor() as cur:
-        cur.execute("SELECT count(*) FROM sec.index_entries_complete WHERE load_id=%s", (load,))
-        assert cur.fetchone()[0] == 18
-    other = tmp_path / "later.zip"
-    with ZipFile(other, "w") as z:
-        z.writestr("master.idx", "header\n---\n5|Later|10-K|1999-01-04|later\n")
-    digest = hashlib.sha256(other.read_bytes()).hexdigest()
-    entry = CacheEntry(
-        "later",
-        "https://x/full-index/1999/QTR1/master.zip",
-        digest,
-        datetime.now(timezone.utc),
-        200,
-        other.stat().st_size,
-        other,
-        "quarterly_index",
-    )
-    ordinary = index.load_index(conn, [entry], backup_dir=tmp_path, db_free_path=tmp_path)
+    second = ordinary_entry(2)
+    ordinary = index.load_index(conn, [second], backup_dir=tmp_path, db_free_path=tmp_path)
     with conn.cursor() as cur:
         cur.execute("SELECT quarter FROM sec.index_entries_complete ORDER BY quarter")
-        assert len(cur.fetchall()) == 19
+        assert len(cur.fetchall()) == 20
     with pytest.raises(LoadFailed, match="overlap"):
         index.load_index(
-            conn, [entry], backup_dir=tmp_path, db_free_path=tmp_path, dataset="sec-index-1994-98"
+            conn, [second], backup_dir=tmp_path, db_free_path=tmp_path, dataset="sec-index-1994-98"
         )
-    from ggTrader.data.sec_import.verify import run_checks
-
     report = run_checks(conn, deep=True)
     assert report["ok"], report
-    assert "19 file records" in report["checks"]["load_files_rehash"]["detail"]
+    assert "20 file records" in report["checks"]["load_files_rehash"]["detail"]
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT dataset FROM ref.loads WHERE load_id IN (%s,%s) ORDER BY load_id",
-            (load, ordinary),
+            "SELECT dataset FROM ref.loads WHERE load_id IN (%s,%s,%s) ORDER BY load_id",
+            (first_id, load, ordinary),
         )
-        assert cur.fetchall() == [("sec-index-1994-98",), ("sec-index",)]
+        assert cur.fetchall() == [("sec-index",), ("sec-index-1994-98",), ("sec-index",)]
 
 
 def test_external_fail_propagates_without_double_wrap(
