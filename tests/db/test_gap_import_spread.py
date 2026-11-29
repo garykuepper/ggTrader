@@ -155,3 +155,13 @@ def test_changed_crsp_map_refuses_resume(
     monkeypatch.setattr(spread, "commit_chunk", original)
     with pytest.raises(LoadFailed, match="CRSP"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+
+
+def test_already_loaded_precedes_space_check(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: False)
+    with pytest.raises(AlreadyLoaded):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)

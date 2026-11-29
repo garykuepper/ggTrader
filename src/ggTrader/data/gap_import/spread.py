@@ -53,16 +53,6 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
     if backup_dir is not None:
         backup_fresh(backup_dir)
     digest = verify_sha256(csv_path, sums_file)
-    with csv_path.open(newline="", encoding="utf-8") as source:
-        reader = csv.reader(source)
-        if next(reader, []) != HEADER:
-            raise LoadFailed("Invalid spread header")
-        count = sum(1 for _ in reader)
-    if not count:
-        raise LoadFailed("Spread file has no data rows")
-    if not free_space_ok(db_free_path, count * BYTES_PER_ROW):
-        raise LoadFailed("Insufficient free space for load")
-    expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
     load_id = begin_load(
         conn,
         dataset="spread-monthly",
@@ -71,8 +61,17 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
         file_sha256=digest,
         parser_version=PARSER_VERSION,
         content_sha256=digest,
-        expected_chunks=expected,
     )
+    with csv_path.open(newline="", encoding="utf-8") as source:
+        reader = csv.reader(source)
+        if next(reader, []) != HEADER:
+            fail_load(conn, load_id, "Invalid spread header")
+            raise LoadFailed("Invalid spread header")
+        count = sum(1 for _ in reader)
+    if not count:
+        fail_load(conn, load_id, "Spread file has no data rows")
+        raise LoadFailed("Spread file has no data rows")
+    expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
@@ -111,22 +110,28 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
         cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
         checks = cur.fetchone()[0]
         if (
-            checks.get("expected_chunks") != expected
+            checks.get("expected_chunks") not in ([], expected)
             or checks.get("batch_rows", batch_rows) != batch_rows
         ):
             conn.rollback()
             raise LoadFailed("batch size or file changed since the load began")
-        cur.execute(
-            "UPDATE ref.loads SET checks=jsonb_set(checks, '{batch_rows}', "
-            "to_jsonb(%s::int)) WHERE load_id=%s",
-            (batch_rows, load_id),
-        )
+        from psycopg2.extras import Json
+
+        checks.update(batch_rows=batch_rows, expected_chunks=expected)
+        cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(checks), load_id))
+        cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+        committed = dict(cur.fetchall())
     conn.commit()
+    remaining = count - sum(committed.values())
+    if not free_space_ok(db_free_path, remaining * BYTES_PER_ROW):
+        raise LoadFailed("Insufficient free space for load")
     with csv_path.open(newline="", encoding="utf-8") as source:
         reader = csv.reader(source)
         next(reader)
         for chunk in expected:
-            if not free_space_ok(db_free_path, batch_rows * BYTES_PER_ROW):
+            if chunk not in committed and not free_space_ok(
+                db_free_path, min(batch_rows, remaining) * BYTES_PER_ROW
+            ):
                 raise LoadFailed("Insufficient free space for batch")
             buffer = io.StringIO(newline="")
             writer = csv.writer(buffer)
