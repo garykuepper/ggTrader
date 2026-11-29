@@ -215,7 +215,7 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
                     commit_chunk(conn, load_id, chunk, batch.num_rows, write)
                 except (psycopg2.DataError, psycopg2.IntegrityError, LoadFailed) as exc:
                     raise _DataFailure(f"COPY failed: {exc}") from exc
-        except pa.ArrowException as exc:
+        except (pa.ArrowException, OSError) as exc:
             raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
         with conn.cursor() as cur:
             cur.execute(
