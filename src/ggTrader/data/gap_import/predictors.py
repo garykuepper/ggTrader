@@ -1,0 +1,235 @@
+"""Import Open Source Asset Pricing predictors in resumable batches."""
+
+import calendar
+import hashlib
+import io
+import json
+import re
+import uuid
+from datetime import date
+from pathlib import Path
+
+import psycopg2
+import pyarrow as pa
+import pyarrow.compute as pc
+import pyarrow.csv as arrow_csv
+import pyarrow.parquet as pq
+from psycopg2.extensions import connection, cursor
+from psycopg2.extras import Json
+
+from ggTrader.data.kaggle_import.guards import backup_fresh, free_space_ok, verify_sha256
+from ggTrader.data.kaggle_import.loadlog import (
+    LoadFailed,
+    begin_load,
+    commit_chunk,
+    complete_load,
+    fail_load,
+)
+
+PARSER_VERSION = "oap-v1"
+OAP_COVERAGE = ("unaudited_sample", "Open Source Asset Pricing predictors; coverage not audited")
+
+
+class _DataFailure(LoadFailed):
+    """A data error makes the current load terminal."""
+
+
+def predictor_columns(schema: pa.Schema) -> list[str]:
+    """Normalize column names and reject ambiguous identifiers."""
+    seen: dict[str, str] = {}
+    for field in schema:
+        name = field.name.lower()
+        if name in seen:
+            raise LoadFailed(f"Column collision: {seen[name]} and {field.name}")
+        if not re.fullmatch(r"[a-z_][a-z0-9_]*", name):
+            raise LoadFailed(f"Invalid predictor column: {field.name}")
+        seen[name] = field.name
+    return list(seen)
+
+
+def load_predictors(
+    conn: connection,
+    parquet_path: Path,
+    sums_file: Path,
+    *,
+    backup_dir: Path | None,
+    db_free_path: Path,
+    batch_rows: int = 50_000,
+) -> int:
+    """Verify and import predictor data under a per-file session lock."""
+    if batch_rows <= 0:
+        raise ValueError("batch_rows must be positive")
+    if backup_dir is not None:
+        backup_fresh(backup_dir)
+    digest = verify_sha256(parquet_path, sums_file)
+    lock_key = int.from_bytes(
+        hashlib.sha256(f"oap-predictors:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
+        acquired = cur.fetchone()[0]
+    conn.commit()
+    if not acquired:
+        raise LoadFailed("another predictor load of this file is running")
+    try:
+        return _load_locked(conn, parquet_path, digest, db_free_path, batch_rows)
+    finally:
+        if not conn.closed:
+            conn.rollback()
+            with conn.cursor() as cur:
+                cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
+            conn.commit()
+
+
+def _prepare(batch: pa.RecordBatch, names: list[str], load_id: int) -> tuple[pa.Table, int]:
+    """Convert a batch to COPY values and count non-finite measures."""
+    table = pa.Table.from_batches([batch]).rename_columns(names)
+    try:
+        permnos = pc.cast(table["permno"], pa.int64(), safe=True)
+        months = pc.cast(table["yyyymm"], pa.int32(), safe=True)
+        if permnos.null_count or months.null_count:
+            raise ValueError("missing identifier")
+        ends = []
+        for ym in months.to_pylist():
+            year, month = divmod(ym, 100)
+            if not 100000 <= ym <= 999999 or not 1 <= month <= 12:
+                raise ValueError(f"invalid yyyymm {ym}")
+            ends.append(date(year, month, calendar.monthrange(year, month)[1]))
+        columns = {
+            "load_id": pa.repeat(load_id, batch.num_rows),
+            "permno": permnos,
+            "yyyymm": months,
+            "month_end": pa.array(ends, type=pa.date32()),
+        }
+        nulled = 0
+        for name in names:
+            if name in ("permno", "yyyymm"):
+                continue
+            values = pc.cast(table[name], pa.float64(), safe=True)
+            invalid = pc.fill_null(
+                pc.and_(pc.is_valid(values), pc.invert(pc.is_finite(values))), False
+            )
+            nulled += pc.sum(pc.cast(invalid, pa.int64())).as_py() or 0
+            columns[name] = pc.if_else(invalid, pa.scalar(None, type=pa.float64()), values)
+        return pa.table(columns), nulled
+    except (ValueError, OverflowError, pa.ArrowException) as exc:
+        raise _DataFailure(f"Invalid predictor value: {exc}") from exc
+
+
+def _load_locked(  # noqa: C901, PLR0912, PLR0915
+    conn: connection, path: Path, digest: str, db_free_path: Path, batch_rows: int
+) -> int:
+    """Load chunks while distinguishing data errors from resumable conditions."""
+    marker = f"initial-{uuid.uuid4().hex}"
+    load_id = begin_load(
+        conn,
+        dataset="oap-predictors",
+        kaggle_slug="oap-predictors",
+        file_path=path,
+        file_sha256=digest,
+        parser_version=PARSER_VERSION,
+        content_sha256=digest,
+        expected_chunks=[marker],
+    )
+    try:
+        try:
+            parquet = pq.ParquetFile(path)
+            schema = parquet.schema_arrow
+            names = predictor_columns(schema)
+            if "permno" not in names or "yyyymm" not in names:
+                raise LoadFailed("Missing permno or yyyymm")
+            if any(
+                not (pa.types.is_integer(f.type) or pa.types.is_floating(f.type)) for f in schema
+            ):
+                raise LoadFailed("Predictor columns must be numeric")
+            fingerprint = hashlib.sha256(
+                json.dumps([(f.name, str(f.type)) for f in schema], separators=(",", ":")).encode()
+            ).hexdigest()
+            count = parquet.metadata.num_rows
+            if not count:
+                raise LoadFailed("Predictor file has no data rows")
+        except (LoadFailed, pa.ArrowException, OSError) as exc:
+            raise _DataFailure(str(exc)) from exc
+        expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
+        with conn.cursor() as cur:
+            cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
+            checks = cur.fetchone()[0]
+            is_new = checks.get("expected_chunks") == [marker]
+            if not is_new and "schema_sha256" not in checks:
+                raise LoadFailed("Running load has no schema fingerprint")
+            if not is_new and checks["schema_sha256"] != fingerprint:
+                raise LoadFailed("Predictor schema fingerprint changed")
+            if not is_new and (
+                checks.get("batch_rows") != batch_rows or checks.get("expected_chunks") != expected
+            ):
+                raise LoadFailed("batch size or file changed since the load began")
+            checks.update(
+                schema_sha256=fingerprint, expected_chunks=expected, batch_rows=batch_rows
+            )
+            cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(checks), load_id))
+            cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+            committed = dict(cur.fetchall())
+        conn.commit()
+        row_bytes = len(names) * 8 + 128
+        remaining = count - sum(committed.values())
+        if remaining and not free_space_ok(db_free_path, remaining * row_bytes):
+            raise LoadFailed("Insufficient free space for load")
+        try:
+            batches = parquet.iter_batches(batch_size=batch_rows)
+            for index, batch in enumerate(batches):
+                chunk = f"batch-{index:03d}"
+                if chunk in committed:
+                    continue
+                if not free_space_ok(db_free_path, batch.num_rows * row_bytes):
+                    raise LoadFailed("Insufficient free space for batch")
+                output, nulled = _prepare(batch, names, load_id)
+                buffer = io.BytesIO()
+                arrow_csv.write_csv(
+                    output, buffer, write_options=arrow_csv.WriteOptions(include_header=False)
+                )
+                buffer.seek(0)
+
+                columns = ", ".join(f'"{name}"' for name in output.column_names)
+
+                def write(
+                    cur: cursor,
+                    buffer: io.BytesIO = buffer,
+                    nulled: int = nulled,
+                    columns: str = columns,
+                ) -> int:
+                    cur.copy_expert(
+                        f"COPY kaggle_chars.oap_predictors ({columns}) "
+                        "FROM STDIN WITH (FORMAT CSV, NULL '')",
+                        buffer,
+                    )
+                    copied = cur.rowcount
+                    cur.execute(
+                        "UPDATE ref.loads SET checks=jsonb_set(checks, '{nulled_values}', "
+                        "to_jsonb(COALESCE((checks->>'nulled_values')::bigint,0)+%s)) "
+                        "WHERE load_id=%s",
+                        (nulled, load_id),
+                    )
+                    return copied
+
+                try:
+                    commit_chunk(conn, load_id, chunk, batch.num_rows, write)
+                except (psycopg2.DataError, psycopg2.IntegrityError, LoadFailed) as exc:
+                    raise _DataFailure(f"COPY failed: {exc}") from exc
+        except pa.ArrowException as exc:
+            raise _DataFailure(f"Unreadable parquet batch: {exc}") from exc
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT count(*) FROM kaggle_chars.oap_predictors WHERE load_id=%s", (load_id,)
+            )
+            actual = cur.fetchone()[0]
+        if actual != count:
+            raise _DataFailure("Parsed row count differs from parquet metadata")
+        complete_load(conn, load_id, {}, expected_chunks=expected, coverage=OAP_COVERAGE)
+    except (_DataFailure, pa.ArrowException) as exc:
+        conn.rollback()
+        fail_load(conn, load_id, f"{type(exc).__name__}: {exc}")
+        raise
+    except Exception:
+        conn.rollback()
+        raise
+    return load_id
