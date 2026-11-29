@@ -24,6 +24,7 @@ STORED_TABLES = {
     "oap-predictors": "kaggle_chars.oap_predictors",
     "crsp-derived-bars": "market.daily_bars",
     "sec-cache": "sec.fetched_files",
+    "sec-index-1994-98": "sec.index_entries",
     "sec-headers": "sec.filing_headers",
     "sec-labels": "sec.death_labels",
 }
