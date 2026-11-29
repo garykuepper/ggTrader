@@ -23,6 +23,7 @@ from ggTrader.data.kaggle_import.loadlog import (
 PARSER_VERSION = "spread-v1"
 HEADER = ["MD5KYPERMNO", "YYYYMM", "SPREAD", "EDGEMS", "EDGES", "EDGE", "CHL", "HJ", "QM", "QW"]
 BYTES_PER_ROW = 256
+SPREAD_COVERAGE = ("unaudited_sample", "Monthly spread file; stock coverage not audited")
 
 
 def permno_key_map(permnos: Sequence[int]) -> dict[str, int]:
@@ -141,5 +142,6 @@ def load_spread(  # noqa: PLR0912, PLR0915
         load_id,
         {"unmatched_rows": unmatched, "distinct_unmatched_keys": distinct},
         expected_chunks=expected,
+        coverage=SPREAD_COVERAGE,
     )
     return load_id

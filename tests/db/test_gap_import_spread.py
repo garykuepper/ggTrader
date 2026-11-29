@@ -13,6 +13,7 @@ from psycopg2.extensions import connection
 from ggTrader.data.gap_import import spread
 from ggTrader.data.kaggle_import.ddl import apply_ddl
 from ggTrader.data.kaggle_import.loadlog import AlreadyLoaded, LoadFailed
+from ggTrader.data.sec_import.ddl import apply_ddl as apply_consolidation
 from tests.data.scratch_db import scratch_database
 
 pytestmark = [pytest.mark.integration, pytest.mark.db]
@@ -23,9 +24,7 @@ def conn(monkeypatch: pytest.MonkeyPatch) -> Iterator[connection]:
     monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: True)
     with scratch_database() as url, psycopg2.connect(url) as db:
         apply_ddl(db)
-        with db.cursor() as cur:
-            cur.execute(Path("sql/gap_data_schema.sql").read_text())
-        db.commit()
+        apply_consolidation(db)
         yield db
 
 
