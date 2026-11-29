@@ -101,6 +101,26 @@ def test_resume_after_space_shortage(
         cur.execute("SELECT status,checks FROM ref.loads WHERE load_id=%s", (load_id,))
         status, checks = cur.fetchone()
         assert status == "complete" and checks["nulled_values"] == 3
+        cur.execute(
+            "SELECT permno,yyyymm,month_end,am,aop FROM kaggle_chars.oap_predictors "
+            "WHERE load_id=%s ORDER BY permno",
+            (load_id,),
+        )
+        resumed = cur.fetchall()
+    clean = tmp_path / "clean.parquet"
+    pq.write_table(pq.read_table(path), clean, compression="gzip")
+    clean_sums = tmp_path / "clean.sums"
+    clean_sums.write_text(f"{hashlib.sha256(clean.read_bytes()).hexdigest()}  {clean.name}\n")
+    clean_id = predictors.load_predictors(
+        conn, clean, clean_sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT permno,yyyymm,month_end,am,aop FROM kaggle_chars.oap_predictors "
+            "WHERE load_id=%s ORDER BY permno",
+            (clean_id,),
+        )
+        assert cur.fetchall() == resumed
 
 
 def test_resume_rejects_changed_layout_and_schema(
