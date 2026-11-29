@@ -100,7 +100,9 @@ def _load(conn: Any, args: argparse.Namespace, source: Any) -> int:
     if args.import_command == "sec-gap-index":
         from ggTrader.data.gap_import.sec_zips import QUARTERS
 
-        return load_index(conn, source, only_quarters=QUARTERS, **options)
+        return load_index(
+            conn, source, only_quarters=QUARTERS, dataset="sec-index-1994-98", **options
+        )
     if args.import_command == "sec-cache":
         return load_cache(conn, args.folder, **options)
     if args.import_command == "sec-index":

@@ -373,7 +373,7 @@ def content_sha256_matches_stored_rows(conn: connection) -> Check:
     compared, fingerprints, skips, failures = [], [], [], []
     for load_id, dataset, expected, digest in loads:
         name = f"load {load_id} ({dataset})"
-        if dataset == "sec-index":
+        if dataset in ("sec-index", "sec-index-1994-98"):
             actual = _index_counts(conn, load_id, failures)
             compared.append(f"{name} in sec.index_entries, also by quarter")
         else:
@@ -402,7 +402,7 @@ def content_sha256_matches_stored_rows(conn: connection) -> Check:
         else:
             reason = (
                 "hash is of the source file list"
-                if dataset in ("sec-index", "sec-headers")
+                if dataset in ("sec-index", "sec-index-1994-98", "sec-headers")
                 else "hash is copied from its source load"
                 if dataset == "crsp-derived-bars"
                 else "hash is of the source file"

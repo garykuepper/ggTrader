@@ -300,3 +300,51 @@ def test_corrupt_compressed_data_marks_failed(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE dataset='sec-index'")
         assert cur.fetchone()[0] == "failed"
+
+
+def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path: Path) -> None:
+    from datetime import datetime, timezone
+
+    from ggTrader.data.sec_import.cache import CacheEntry
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    load = index.load_index(
+        conn,
+        entries,
+        backup_dir=tmp_path,
+        db_free_path=tmp_path,
+        only_quarters=sec_zips.QUARTERS,
+        dataset="sec-index-1994-98",
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM sec.index_entries_complete WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == 18
+    other = tmp_path / "later.zip"
+    with ZipFile(other, "w") as z:
+        z.writestr("master.idx", "header\n---\n5|Later|10-K|1999-01-04|later\n")
+    digest = hashlib.sha256(other.read_bytes()).hexdigest()
+    entry = CacheEntry(
+        "later",
+        "https://x/full-index/1999/QTR1/master.zip",
+        digest,
+        datetime.now(timezone.utc),
+        200,
+        other.stat().st_size,
+        other,
+        "quarterly_index",
+    )
+    ordinary = index.load_index(conn, [entry], backup_dir=tmp_path, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT quarter FROM sec.index_entries_complete ORDER BY quarter")
+        assert len(cur.fetchall()) == 19
+    with pytest.raises(LoadFailed, match="overlap"):
+        index.load_index(
+            conn, [entry], backup_dir=tmp_path, db_free_path=tmp_path, dataset="sec-index-1994-98"
+        )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT dataset FROM ref.loads WHERE load_id IN (%s,%s) ORDER BY load_id",
+            (load, ordinary),
+        )
+        assert cur.fetchall() == [("sec-index-1994-98",), ("sec-index",)]

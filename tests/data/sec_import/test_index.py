@@ -82,6 +82,7 @@ def test_load_index_skips_quarters_not_requested(
 
     monkeypatch.setattr(index, "backup_fresh", lambda _: None)
     monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: True)
+    monkeypatch.setattr(index, "_check_overlap", lambda *a, **k: None)
     monkeypatch.setattr(index, "begin_load", lambda *a, **k: 1)
     monkeypatch.setattr(index, "record_files", lambda *a, **k: None)
     keys = []
@@ -262,6 +263,7 @@ def test_free_space_is_checked_again_before_each_quarter(
 
     monkeypatch.setattr(index, "backup_fresh", lambda _: None)
     monkeypatch.setattr(index, "free_space_ok", space)
+    monkeypatch.setattr(index, "_check_overlap", lambda *a, **k: None)
     monkeypatch.setattr(index, "begin_load", lambda *a, **k: 1)
     monkeypatch.setattr(index, "record_files", lambda *a, **k: None)
     monkeypatch.setattr(index, "commit_chunk", lambda *a, **k: True)

@@ -15,6 +15,7 @@ from psycopg2.extensions import connection, cursor
 
 from ggTrader.data.kaggle_import.guards import backup_fresh, free_space_ok
 from ggTrader.data.kaggle_import.loadlog import (
+    AlreadyLoaded,
     LoadFailed,
     begin_load,
     commit_chunk,
@@ -87,6 +88,23 @@ def _copy_escape(value: str) -> str:
     )
 
 
+def _check_overlap(conn: connection, quarters: list[str], dataset: str, digest: str) -> None:
+    """Reject quarters owned by another complete or running index load."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT DISTINCT e.quarter,l.dataset,l.file_sha256,l.status "
+            "FROM sec.index_entries e JOIN ref.loads l USING (load_id) "
+            "WHERE e.quarter=ANY(%s) AND l.status IN ('complete','running')",
+            (quarters,),
+        )
+        for quarter, owner_dataset, owner_digest, status in cur.fetchall():
+            if owner_dataset == dataset and owner_digest == digest:
+                if status == "complete":
+                    raise AlreadyLoaded(f"SEC index file already loaded: {quarter}")
+                continue
+            raise LoadFailed(f"SEC index quarter overlap: {quarter}")
+
+
 def load_index(  # noqa: C901, PLR0912, PLR0915
     conn: connection,
     entries: Sequence[CacheEntry],
@@ -95,6 +113,7 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
     db_free_path: Path,
     only_quarters: Sequence[str] | None = None,
     margin_bytes: int | None = None,
+    dataset: str = "sec-index",
 ) -> int:
     """Load selected verified quarterly indexes in resumable transactions."""
     if backup_dir is None:
@@ -136,9 +155,13 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         raise LoadFailed("Insufficient free space on database drive")
     digest = manifest_sha256(list(selected.values()))
     keys = list(selected)
+    try:
+        _check_overlap(conn, keys, dataset, digest)
+    finally:
+        conn.rollback()
     load_id = begin_load(
         conn,
-        dataset="sec-index",
+        dataset=dataset,
         kaggle_slug="sec-index",
         file_path=Path("sec-index"),
         file_sha256=digest,
