@@ -1,0 +1,63 @@
+{
+  "ed_arms.py": {
+    "copy": "cm_arms.py",
+    "source_sha256": "fa8c38694a93d414149586a82121d31aa54635641e6933b0ecd4a2502b2ab366",
+    "copy_sha256": "325a62c4a421150bbaf046ae35a8a49b697cb731873e47fbbef261e659796bff",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_bars_reader.py": {
+    "copy": "cm_bars_reader.py",
+    "source_sha256": "da4ef852982e6e4c28b5c44e22d4b7e9af05c0f5d3f5c992100064641834f618",
+    "copy_sha256": "da4ef852982e6e4c28b5c44e22d4b7e9af05c0f5d3f5c992100064641834f618",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_comparison.py": {
+    "copy": "cm_comparison.py",
+    "source_sha256": "6232ad907a0f468f43e11247df0989a37d1cb904e168833b2e68339cde4f359a",
+    "copy_sha256": "6232ad907a0f468f43e11247df0989a37d1cb904e168833b2e68339cde4f359a",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_dead_stock_first_test.py": {
+    "copy": "cm_dead_stock_first_test.py",
+    "source_sha256": "89e6f814cee7bae924cb610d03f62f5a609dd603c35563854ed8a52ac6fd3557",
+    "copy_sha256": "27e93568349b2f6c713d315b917b86b4d27f38f77ccc3dcf8ecba99f0d964b8d",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_inputs.py": {
+    "copy": "cm_inputs.py",
+    "source_sha256": "27fca1979a850d4c6d35a1bc3fe01f6952b2c99f773479ebba10f02906efdda2",
+    "copy_sha256": "676566b62fc45cd6e6a25e5e7fad0808cede7621b593c9d083ce13d271591657",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_ledger_run.py": {
+    "copy": "cm_ledger_run.py",
+    "source_sha256": "a7b3a7ddbd71a7b90db4e06c0fd0184aca0c851706e1e84a4e047714b7e3cbf0",
+    "copy_sha256": "93535fc0aea436d8974b12f39a007d45c5c6a1d5adfd831b4d0e3683eacc2dea",
+    "substitution": "\\bed_ -> cm_",
+    "local_tax_copy": true
+  },
+  "ed_replay.py": {
+    "copy": "cm_replay.py",
+    "source_sha256": "a33b61e59d2506efb861afd36779b7c0a0358c990adff1abadbb3a265cd05c4a",
+    "copy_sha256": "a33b61e59d2506efb861afd36779b7c0a0358c990adff1abadbb3a265cd05c4a",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_simulation.py": {
+    "copy": "cm_simulation.py",
+    "source_sha256": "fb8ddcc3f89c4bacd2e5f24f145c266a0591697f65ba2a7bb99caa134c8aaf1c",
+    "copy_sha256": "164f9a7a1da8c3b9fa5ba53644f024bc5aa147da652922d18f4706d21403f1c0",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "ed_universe_frames.py": {
+    "copy": "cm_universe_frames.py",
+    "source_sha256": "d72357700170500f004354778e90130b06db7df3edafca48be661becdb9b92bc",
+    "copy_sha256": "d72357700170500f004354778e90130b06db7df3edafca48be661becdb9b92bc",
+    "substitution": "\\bed_ -> cm_"
+  },
+  "tax_lots.py": {
+    "source": "research/paper-system/tax-lots/code/tax_lots.py",
+    "copy": "cm_tax_lots.py",
+    "source_sha256": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3",
+    "copy_sha256": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3"
+  }
+}

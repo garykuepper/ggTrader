@@ -1,6 +1,6 @@
 # Window use for stock-selection research
 
-**As of 2026-11-28.** A window is **spent** when it has already shaped or scored a rule
+**As of 2026-11-29.** A window is **spent** when it has already shaped or scored a rule
 and cannot give a clean test of a new rule tuned after seeing it. A **development window**
 is the period used to build a rule or choose settings. A **holdout window** is set aside
 until one final scoring. A **fresh window** is a period whose results for the specified
@@ -21,6 +21,7 @@ Exact provider coverage for each older run is not established. The loader is
 
 | Study and question | Data | Dates used | Role | Spent? | Report and locator |
 | --- | --- | --- | --- | --- | --- |
+| Company-measure screen | McGill load 2 and combined prices release 1 | 2001-02-01 to 2023-12-29; inputs read from 2000-12-01 for a 35-day lookback; regression check 2020-01-02 to 2024-12-31 | Exploratory screen of 11 measures and 66 settings, overlapping earlier work. A `ret_12_1` smoke result existed before the tie-break amendment; a full 66-cell smoke preceded `_screen.claim` and the claimed run reproduced its cells exactly. | Yes | [Report](../stock-signals/company-measures/2026-11-29-company-measures.md) |
 | Dead-stock first test. How does buying recent winners each month compare with SPY when stocks that later stop trading are included? | Combined prices | 2005-01-03 to 2019-12-31 | Development on stock lists A and B. A used the 1,000 largest eligible stocks by market value, priced at least $5. B had no size limit and used a $1 floor. The rule's settings were fixed. | Yes | [First test, §§2, 5 and 7](../stock-signals/dead-stock-first-test/2026-11-24-dead-stock-first-test.md#2-what-was-tested) |
 | Dead-stock first test | Combined prices | 2020-01-02 to 2024-12-31 | Holdout scored once per stock list, A and B. Both claim files exist. | Yes | [First test, §§2, 3, 5 and 7](../stock-signals/dead-stock-first-test/2026-11-24-dead-stock-first-test.md#7-how-the-run-went) |
 | Dead-stock fresh window. How does the same rule fare in the earlier years? | Combined prices | 2000-01-03 to 2004-12-31 | Fresh for this exact rule and stock list A at the time. Scored once. Claim file exists. | Yes | [Fresh window, §§2 and 4](../stock-signals/dead-stock-fresh-window/2026-11-24-dead-stock-fresh-window.md#2-what-was-done) |

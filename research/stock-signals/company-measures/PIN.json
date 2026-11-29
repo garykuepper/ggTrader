@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "study": {
+    "id": "company-measures",
+    "category": "stock-signals",
+    "path": "research/stock-signals/company-measures"
+  },
+  "engine": {
+    "git_sha": "b8b0160091f3641c573b0720d73dd445f0f85978",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "tag": null,
+    "uv_lock_sha256": null,
+    "python": null,
+    "vectorbt": null,
+    "vectorbt_rust": null,
+    "contract_version": null,
+    "baseline_epoch": null
+  },
+  "data": {
+    "tape": null,
+    "inputs": []
+  },
+  "code": [
+    {
+      "path": "research/stock-signals/company-measures/code/cm_arms.py",
+      "sha256": "325a62c4a421150bbaf046ae35a8a49b697cb731873e47fbbef261e659796bff"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_availability.py",
+      "sha256": "289d59e317832a934d2233e98594d9901d768b8e66263ba771bc12b98d9de1fb"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_bars_reader.py",
+      "sha256": "da4ef852982e6e4c28b5c44e22d4b7e9af05c0f5d3f5c992100064641834f618"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_comparison.py",
+      "sha256": "6232ad907a0f468f43e11247df0989a37d1cb904e168833b2e68339cde4f359a"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_dead_stock_first_test.py",
+      "sha256": "27e93568349b2f6c713d315b917b86b4d27f38f77ccc3dcf8ecba99f0d964b8d"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_inputs.py",
+      "sha256": "676566b62fc45cd6e6a25e5e7fad0808cede7621b593c9d083ce13d271591657"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_ledger_run.py",
+      "sha256": "93535fc0aea436d8974b12f39a007d45c5c6a1d5adfd831b4d0e3683eacc2dea"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_replay.py",
+      "sha256": "a33b61e59d2506efb861afd36779b7c0a0358c990adff1abadbb3a265cd05c4a"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_report_tables.py",
+      "sha256": "21ff8939d3d74b820e05e73a97969cfc930303e1eb674130745bc5028d5e6346"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_run.py",
+      "sha256": "658e91dceb46b2eaa61ff95214e6272fb0a321d6ca9300f8cf6163d651284a17"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_signals.py",
+      "sha256": "5b3c0411d89ceb4e037062fd2557b8b3ba8130b780dd76c03bfd9b90adc6d189"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_simulation.py",
+      "sha256": "164f9a7a1da8c3b9fa5ba53644f024bc5aa147da652922d18f4706d21403f1c0"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_smoke.py",
+      "sha256": "14e6a468194e759f53f6effc3f611544539823578f39aeedb17b77957664ffc6"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_tax_lots.py",
+      "sha256": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/cm_universe_frames.py",
+      "sha256": "d72357700170500f004354778e90130b06db7df3edafca48be661becdb9b92bc"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/company_measures.py",
+      "sha256": "43c1f8af8eb80b389a6ff0bb33fd8e01282e74088fa9431a893c2c076ca0fc7a"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/run.py",
+      "sha256": "10740d9b714cc36fb02055ea3b8108db28156e49c650a40de2066e1cf4c84c8c"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/conftest.py",
+      "sha256": "80615f8fbb048a65d8d5199e985b2af2eb8745059ff46e5d8dfbdb6a29342e00"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_cm_availability.py",
+      "sha256": "d573711c44311a08fc1178226b78f07aad7a451deed848e182bf01d600a63ede"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_cm_copies.py",
+      "sha256": "a6533c8a56fb84d1f3b9673eb98b7b0fa289e955d07f8f729cb28a54ddda9949"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_cm_report_tables.py",
+      "sha256": "cb6b225431a4bb419464ec8b897b659225e95d8d136c911a6d088ca9b8dfd01e"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_cm_run.py",
+      "sha256": "2d04a0bd2bd38e4b7dead2647c44a07af40044e0aa1f20fdc1b5f66ae805c75f"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_cm_signals.py",
+      "sha256": "d6b2c54e9276facc629b48e321e6d01dd5e8c37b0875c018318ba9557e038fa7"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_cm_smoke.py",
+      "sha256": "58e05b107e5d2a4b761b3a2ba704a684f959e0ee9fd4190ecb6a0221b91a85be"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_company_measures.py",
+      "sha256": "668bad41fe2232a7a549a06a91c076a0797cc49be1937506a8b06e25326b4b86"
+    },
+    {
+      "path": "research/stock-signals/company-measures/code/tests/test_registration.py",
+      "sha256": "91c233e29d99a147e6b0df2f4c55ee4a09b570092db32c7e7bed12484f1ae8f6"
+    }
+  ],
+  "command": {
+    "argv": [
+      ".venv/bin/python",
+      "research/stock-signals/company-measures/code/cm_run.py",
+      "--window",
+      "screen",
+      "--eval-start",
+      "2001-02-01",
+      "--eval-end",
+      "2023-12-29",
+      "--regression-proof",
+      "research/stock-signals/company-measures/_regression.json",
+      "--out",
+      "research/stock-signals/company-measures/_screen.json"
+    ],
+    "cwd": "."
+  },
+  "windows": {
+    "eval_start": "2001-02-01",
+    "eval_end": "2023-12-29"
+  },
+  "seed": null,
+  "results": [
+    {
+      "path": "research/stock-signals/company-measures/_screen.json",
+      "sha256": "22eb7d342a0719c262b273adeefb8bf3316ed2356e570020723e0c9dea6437ac"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_availability.json",
+      "sha256": "2105a87c2f227f62d54e4eba583264ff3657a805ba28d16efe8602c27e71c28c"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_regression.json",
+      "sha256": "18b4250de8d24db65a1039683d816ac5d3d0ede764697633701196b1f2d52abb"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_beta_60m.json",
+      "sha256": "1caebe0229164edbc3ba69f88976736d4770a91dda08b91eb5f7cdc82f8e6646"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_dolvol_126d.json",
+      "sha256": "a6d8f03e6ac2c6668cbdb486137a959c8c69dc38c0dad087630d0343a781ca66"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_ivol_capm_252d.json",
+      "sha256": "68c71b04b0c1daa5b055756b260d3796a9385eb234491c2fe325ebb296b4b621"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_market_equity.json",
+      "sha256": "e3a9b3b220279760df2c92fb9cfb5fe0fe68ac744c4092bf9f97f50421717806"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_prc_highprc_252d.json",
+      "sha256": "99634c333ea650e5fe8a085554b02e8e9fdd81bd2fb86c9ed0e51a6799b2c31f"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_resff3_12_1.json",
+      "sha256": "36cd6e4f35b8371aa7077181120261890e38514278305df2a8322d1d1ef19754"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_ret_12_1.json",
+      "sha256": "30758588e321ebab224bff624c08e8a85ef6629ea2cc406a13d51e62045cda06"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_ret_1_0.json",
+      "sha256": "79d2f3d34bf1d4083cfd7de794aeb23e15d4c31596f5fbab96c75927ce0cc2c0"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_ret_6_1.json",
+      "sha256": "faa741fa7eee60c62edc1a88d833922de9a6b80efc98e3ddeeb7c560ef55ee2a"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_rmax1_21d.json",
+      "sha256": "ab3983459832cbb6d3f2461195303c84c41a5f58d05961c1565d7e655a258691"
+    },
+    {
+      "path": "research/stock-signals/company-measures/_screen_detail_rvol_21d.json",
+      "sha256": "1fc91c93045fb6cb6f0afdfbde0c767e5030c13326df0128273f6b94df0b8d22"
+    }
+  ],
+  "reproducible": {
+    "status": "PARTLY",
+    "note": "Scored code commit b8b01600 is recorded in the raw results; current report code is later. Database releases and ignored result files must be available to reproduce; the existing claim prevents another scoring run. The registered dates are spent and smoke-tested before the claimed run. The regression provenance was reconstructed after scoring."
+  },
+  "created_utc": "2026-11-29T10:24:36Z"
+}

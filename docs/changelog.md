@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29
+
+- Closed the exploratory company-measure screen with a partial reproducibility pin for 2001-02-01 through 2023-12-29: 11 measures, 66 settings, and SPY at 6.92% annual after-tax return. Both apparent leads came from 2001–2002 and trailed SPY from 2003 onward. The claimed run reproduced an earlier full smoke test; see the report for the timeline and limits.
+
 ## 2026-11-28 (data-gap source pilots)
 
 - Added a read-only Alpaca corporate-actions sample, bankruptcy candidate screen, and January 1998 market-return consistency check. Prepared a resumable downloader for the spread, Open Source Asset Pricing, and SEC index files; the large downloads remain pending. See the study READMEs for results and limitations.
@@ -3926,3 +3930,4 @@ and deep integrity checks passed (6 of 6, 8 of 8). The live check showed the fil
 could still be edited and the reader function took 16 seconds for one company-year, so the table
 now refuses changes like the others and a view `sec.index_entries_complete` answers the same
 question in milliseconds.
+
