@@ -1,0 +1,104 @@
+"""Tests for the downloaded SEC quarterly index adapter."""
+
+import hashlib
+import json
+from collections.abc import Iterator
+from pathlib import Path
+from zipfile import ZipFile
+
+import psycopg2
+import pytest
+from psycopg2.extensions import connection
+
+from ggTrader.data.gap_import import sec_zips
+from ggTrader.data.kaggle_import.ddl import apply_ddl
+from ggTrader.data.kaggle_import.loadlog import AlreadyLoaded, LoadFailed
+from ggTrader.data.sec_import import index
+from ggTrader.data.sec_import.ddl import apply_ddl as apply_consolidation
+from tests.data.scratch_db import scratch_database
+
+pytestmark = [pytest.mark.integration, pytest.mark.db]
+
+
+@pytest.fixture
+def conn(monkeypatch: pytest.MonkeyPatch) -> Iterator[connection]:
+    monkeypatch.setattr(index, "backup_fresh", lambda *a: None)
+    monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: True)
+    with scratch_database() as url, psycopg2.connect(url) as db:
+        apply_ddl(db)
+        apply_consolidation(db)
+        yield db
+
+
+def create_files(folder: Path) -> None:
+    entries = []
+    for year in range(1994, 1999):
+        for quarter in range(1, 5):
+            if year == 1994 and quarter < 3:
+                continue
+            name = f"{year}-Q{quarter}-master.zip"
+            path = folder / name
+            with ZipFile(path, "w") as archive:
+                archive.writestr(
+                    "master.idx", f"header\n-----\n1|Co|10-K|{year}-{quarter * 3 - 2:02d}-01|file\n"
+                )
+            entries.append(
+                {
+                    "name": name,
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "date_read": "2026-11-29T10:00:00+00:00",
+                }
+            )
+    (folder / "MANIFEST.json").write_text(json.dumps({"files": entries}))
+
+
+def test_entries_cover_18_quarters_and_hashes(tmp_path: Path) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    assert [index.quarter_of(e.url) for e in entries] == sec_zips.QUARTERS
+    assert all(
+        e.content_sha256 == hashlib.sha256(e.body_path.read_bytes()).hexdigest() for e in entries
+    )
+
+
+@pytest.mark.parametrize("case", ["missing", "hash", "unlisted", "extra", "unsafe"])
+def test_rejects_bad_sources(tmp_path: Path, case: str) -> None:
+    create_files(tmp_path)
+    path = tmp_path / "1994-Q3-master.zip"
+    manifest_path = tmp_path / "MANIFEST.json"
+    manifest = json.loads(manifest_path.read_text())
+    if case == "missing":
+        path.unlink()
+    elif case == "hash":
+        path.write_bytes(path.read_bytes() + b"x")
+    elif case == "unlisted":
+        manifest["files"] = manifest["files"][1:]
+    elif case == "extra":
+        (tmp_path / "1999-Q1-master.zip").write_bytes(b"extra")
+    else:
+        with ZipFile(path, "w") as archive:
+            archive.writestr("master.idx", "header\n---\n")
+            archive.writestr("../unsafe", "x")
+        manifest["files"][0]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(LoadFailed):
+        sec_zips.entries_from_zips(tmp_path)
+
+
+def test_second_load_raises_already_loaded(conn: connection, tmp_path: Path) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    load = index.load_index(
+        conn, entries, backup_dir=tmp_path, db_free_path=tmp_path, only_quarters=sec_zips.QUARTERS
+    )
+    with pytest.raises(AlreadyLoaded):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM sec.index_entries WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == 18
