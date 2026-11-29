@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 from psycopg2.extensions import connection, cursor
 
@@ -17,6 +17,7 @@ from ggTrader.data.kaggle_import.loadlog import (
     begin_load,
     commit_chunk,
     complete_load,
+    fail_load,
     record_files,
 )
 from ggTrader.data.sec_import.cache import CacheEntry, manifest_sha256
@@ -84,7 +85,7 @@ def _copy_escape(value: str) -> str:
     )
 
 
-def load_index(
+def load_index(  # noqa: C901, PLR0912
     conn: connection,
     entries: Sequence[CacheEntry],
     *,
@@ -143,7 +144,12 @@ def load_index(
         # Checked before every quarter, as the design asks, with that quarter's own estimate.
         if not free_space_ok(db_free_path, EXPANSION * entry.bytes, **options):
             raise LoadFailed(f"Insufficient free space on database drive before {quarter}")
-        rows, bad = parse_master_idx(read_master_zip(entry.body_path), quarter)
+        try:
+            rows, bad = parse_master_idx(read_master_zip(entry.body_path), quarter)
+        except (ValueError, KeyError, BadZipFile) as exc:
+            conn.rollback()
+            fail_load(conn, load_id, f"Invalid SEC index {quarter}: {exc}")
+            raise LoadFailed(f"Invalid SEC index {quarter}: {exc}") from exc
 
         def write(cur: cursor, batch: list[tuple] = rows) -> int:
             buffer = io.StringIO()

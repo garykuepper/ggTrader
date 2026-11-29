@@ -102,3 +102,63 @@ def test_second_load_raises_already_loaded(conn: connection, tmp_path: Path) -> 
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM sec.index_entries WHERE load_id=%s", (load,))
         assert cur.fetchone()[0] == 18
+
+
+def test_bad_index_marks_load_failed(conn: connection, tmp_path: Path) -> None:
+    create_files(tmp_path)
+    path = tmp_path / "1994-Q3-master.zip"
+    with ZipFile(path, "w") as archive:
+        archive.writestr("master.idx", "missing separator")
+    manifest_path = tmp_path / "MANIFEST.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["files"][0]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    entries = sec_zips.entries_from_zips(tmp_path)
+    with pytest.raises(LoadFailed):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='sec-index'")
+        assert cur.fetchone()[0] == "failed"
+
+
+def test_space_failure_resumes(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    checks = iter([True, True, False])
+    monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: next(checks))
+    with pytest.raises(LoadFailed, match="space"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+    with conn.cursor() as cur:
+        cur.execute("SELECT load_id,status FROM ref.loads WHERE dataset='sec-index'")
+        load_id, status = cur.fetchone()
+        assert status == "running"
+        cur.execute("SELECT chunk_key FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+        assert cur.fetchall() == [("1994Q3",)]
+    monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: True)
+    assert (
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
+        == load_id
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM sec.index_entries WHERE load_id=%s", (load_id,))
+        assert cur.fetchone()[0] == 18
