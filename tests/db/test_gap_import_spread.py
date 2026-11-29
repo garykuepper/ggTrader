@@ -408,3 +408,22 @@ def test_finalize_without_free_space(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
         assert cur.fetchone()[0] == "complete"
+
+
+def test_space_checks_use_actual_batch_size(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    with path.open("a") as source:
+        for month in range(3, 7):
+            source.write("e" * 32 + f",2020{month:02d},1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    seen: list[int] = []
+
+    def check(path: Path, needed_bytes: int) -> bool:
+        seen.append(needed_bytes)
+        return True
+
+    monkeypatch.setattr(spread, "free_space_ok", check)
+    spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3)
+    assert seen == [5 * spread.BYTES_PER_ROW, 3 * spread.BYTES_PER_ROW, 2 * spread.BYTES_PER_ROW]
