@@ -46,7 +46,7 @@ CHECKSUMS = {
 }
 
 
-def record_file(path: Path, url: str) -> None:
+def record_file(path: Path, url: str, sha256: str | None = None) -> None:
     """Atomically record the downloaded file and replace its manifest entry."""
     manifest = path.parent / "MANIFEST.json"
     payload = json.loads(manifest.read_text()) if manifest.exists() else {"files": []}
@@ -54,7 +54,7 @@ def record_file(path: Path, url: str) -> None:
         "name": path.name,
         "url": url,
         "size": path.stat().st_size,
-        "sha256": digest(path),
+        "sha256": sha256 or digest(path),
         "date_read": datetime.now(timezone.utc).isoformat(),
     }
     if url in CHECKSUMS:
@@ -95,11 +95,11 @@ def checksum(path: Path, algorithm: str) -> str:
     return h.hexdigest()
 
 
-def validate(path: Path, url: str) -> None:
+def validate(path: Path, url: str, hashes: dict[str, str] | None = None) -> None:
     """Validate publisher checksums and SEC archive structure before promotion."""
     if url in CHECKSUMS:
         algorithm, expected = CHECKSUMS[url]
-        if checksum(path, algorithm) != expected:
+        if (hashes[algorithm] if hashes is not None else checksum(path, algorithm)) != expected:
             raise ValueError(f"Publisher checksum mismatch for {path}")
     if url.startswith("https://www.sec.gov/"):
         if not zipfile.is_zipfile(path):
@@ -113,6 +113,20 @@ def validate(path: Path, url: str) -> None:
                 or archive.testzip() is not None
             ):
                 raise ValueError(f"Unsafe or corrupt SEC zip: {path}")
+
+
+def get_with_retry(url: str, headers: dict[str, str]) -> requests.Response:
+    """Retry temporary HTTP errors at most three times."""
+    for attempt in range(3):
+        response = requests.get(url, headers=headers, stream=True, timeout=(30, 180))
+        if response.status_code != 429 and response.status_code < 500:
+            return response
+        if attempt == 2:
+            return response
+        response.close()
+        print(f"Temporary HTTP error; retrying {url}", flush=True)
+        time.sleep(2**attempt)
+    raise RuntimeError("Retry loop exhausted")
 
 
 def download(
@@ -171,7 +185,7 @@ def download(
             request_headers.update({"Range": f"bytes={offset}-", "If-Range": saved["validator"]})
     request_headers["Accept-Encoding"] = "identity"
     print(f"Downloading {path.name} from byte {offset}", flush=True)
-    with requests.get(url, headers=request_headers, stream=True, timeout=(30, 180)) as response:
+    with get_with_retry(url, request_headers) as response:
         if response.status_code == 416:
             part.unlink(missing_ok=True)
             meta.unlink(missing_ok=True)
@@ -204,24 +218,33 @@ def download(
             part.unlink(missing_ok=True)
             meta.unlink(missing_ok=True)
             raise RuntimeError(f"Unexpected Content-Length for {path.name}: {total}")
+        hashes = {"md5": hashlib.md5(), "sha256": hashlib.sha256()}
+        if offset:
+            with part.open("rb") as existing:
+                for chunk in iter(lambda: existing.read(1024 * 1024), b""):
+                    for hasher in hashes.values():
+                        hasher.update(chunk)
         with part.open("ab" if offset else "xb") as output:
             for chunk in response.iter_content(chunk_size=1024 * 1024):
                 if chunk:
                     output.write(chunk)
+                    for hasher in hashes.values():
+                        hasher.update(chunk)
     size = part.stat().st_size
     if (total is not None and size != total) or (
         expected_size is not None and size != expected_size
     ):
         raise RuntimeError(f"Incomplete or unexpected size for {part}: {size}")
     try:
-        validate(part, url)
+        results = {name: hasher.hexdigest() for name, hasher in hashes.items()}
+        validate(part, url, results)
     except ValueError:
         part.unlink(missing_ok=True)
         meta.unlink(missing_ok=True)
         raise
     # Link is atomic and refuses a destination that appeared during the download.
     os.link(part, path)
-    record_file(path, url)
+    record_file(path, url, results["sha256"])
     part.unlink()
     meta.unlink()
 
@@ -248,27 +271,14 @@ def main() -> None:
             if year == 1994 and quarter < 3:
                 continue
             url = f"https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/master.zip"
-            for attempt in range(3):
-                try:
-                    download(
-                        destination(ROOT / "sec-index", f"{year}-Q{quarter}-master.zip"),
-                        url,
-                        {"User-Agent": contact},
-                    )
-                    break
-                except requests.HTTPError as exc:
-                    if (
-                        exc.response is not None
-                        and (exc.response.status_code == 429 or exc.response.status_code >= 500)
-                        and attempt < 2
-                    ):
-                        time.sleep(2**attempt)
-                        continue
-                    failures.append(f"{url}: {exc}")
-                    break
-                except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
-                    failures.append(f"{url}: {exc}")
-                    break
+            try:
+                download(
+                    destination(ROOT / "sec-index", f"{year}-Q{quarter}-master.zip"),
+                    url,
+                    {"User-Agent": contact},
+                )
+            except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
+                failures.append(f"{url}: {exc}")
             time.sleep(0.25)
     if failures:
         raise SystemExit("Failed downloads:\n" + "\n".join(failures))
