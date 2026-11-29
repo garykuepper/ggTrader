@@ -308,8 +308,11 @@ def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path:
     from ggTrader.data.sec_import.cache import CacheEntry
     from ggTrader.data.sec_import.verify import run_checks
 
+    ordinary_folder = tmp_path / "ordinary"
+    ordinary_folder.mkdir()
+
     def ordinary_entry(quarter: int) -> CacheEntry:
-        path = tmp_path / f"ordinary-{quarter}.zip"
+        path = ordinary_folder / f"ordinary-{quarter}.zip"
         with ZipFile(path, "w") as archive:
             archive.writestr("master.idx", f"header\n---\n5|Later|10-K|1999-0{quarter}-04|later\n")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
