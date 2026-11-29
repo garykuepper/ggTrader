@@ -307,6 +307,20 @@ def test_mount_check(monkeypatch):
         script.main()
 
 
+def test_sec_redirect_is_not_followed(monkeypatch, tmp_path):
+    """A redirect cannot forward the SEC contact to another host."""
+    response = Response(b"", {"Location": "https://other.test/"})
+    response.status_code = 302
+
+    def get(url, *, headers, **kwargs):
+        assert kwargs["allow_redirects"] is False
+        return response
+
+    monkeypatch.setattr("scripts.fetch_gap_data.requests.get", get)
+    with pytest.raises(RuntimeError, match="redirect"):
+        download(tmp_path / "file", "https://www.sec.gov/file", {"User-Agent": "contact"})
+
+
 def test_main_continues_after_quarter_failure(monkeypatch, tmp_path, capsys):
     """One bad quarter does not prevent subsequent SEC requests."""
     import scripts.fetch_gap_data as script
