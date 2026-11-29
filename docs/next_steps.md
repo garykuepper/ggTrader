@@ -6,7 +6,7 @@ Status as of 2026-11-29: database consolidation, the dead-stock studies, the ear
 
 | Status | What |
 |---|---|
-| Reported | [Company-measure screen](../research/stock-signals/company-measures/2026-11-29-company-measures.md): 11 measures, 66 settings, 2001-02-01 to 2023-12-29. Nine measures trailed SPY in every setting. The low-volume and low stock-specific volatility measures gained their full-window leads in 2001–2002 and both trailed SPY from 2003 onward. At 0.5% cost and 100% assumed dead-stock loss both fell below SPY. Results are exploratory and independent review corrections are being addressed. |
+| Closed | [Company-measure screen](../research/stock-signals/company-measures/2026-11-29-company-measures.md): 11 measures, 66 settings, 2001-02-01 to 2023-12-29. Nine measures trailed SPY in every setting. The low-volume and low stock-specific volatility measures gained their full-window leads in 2001–2002 and both trailed SPY from 2003 onward. At 0.5% cost and 100% assumed dead-stock loss both fell below SPY. Results are exploratory. |
 | Done | Membership database, weekly check, press-release source and price backfill are merged on main. All 503 members have bars. |
 | Done | Eight stock screens, the verdict register and the [category report](../research/programme/research-summary/2026-11-12-strategy-categories-alpha-range.md) are merged on main (2026-11-12). |
 | Done | The exits-only halt policy was approved on 2026-11-12 ([design note](../research/paper-system/observation-readiness/2026-11-11-unresolved-order-exit-design.md)). The branch `feature/verdict-register` was merged and pushed to `main` the same day. The code is not deployed and the trader stays stopped. |

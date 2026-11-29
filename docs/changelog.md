@@ -2,7 +2,7 @@
 
 ## 2026-11-29
 
-- Reported the exploratory company-measure screen for 2001-02-01 through 2023-12-29: 11 measures, 66 settings, and SPY at 6.92% annual after-tax return. Both apparent leads came from 2001–2002 and trailed SPY from 2003 onward. The claimed run reproduced an earlier full smoke test; see the report for the timeline and limits.
+- Closed the exploratory company-measure screen with a partial reproducibility pin for 2001-02-01 through 2023-12-29: 11 measures, 66 settings, and SPY at 6.92% annual after-tax return. Both apparent leads came from 2001–2002 and trailed SPY from 2003 onward. The claimed run reproduced an earlier full smoke test; see the report for the timeline and limits.
 
 ## 2026-11-28 (early-decades test)
 
