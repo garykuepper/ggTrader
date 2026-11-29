@@ -473,3 +473,29 @@ def test_precondition_retry_preserves_committed_chunks(
             (load_id,),
         )
         assert cur.fetchall() == [("batch-000", 3), ("batch-001", 2)]
+
+
+def test_same_file_concurrent_load_is_refused(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, sums = make_file(tmp_path)
+    original = Path.open
+    attempted = False
+
+    def intercept(self: Path, *args: Any, **kwargs: Any) -> Any:
+        nonlocal attempted
+        if self == path and kwargs.get("encoding") == "utf-8" and not attempted:
+            attempted = True
+            with psycopg2.connect(conn.dsn) as other:
+                with pytest.raises(LoadFailed, match="another spread load of this file is running"):
+                    spread.load_spread(other, path, sums, backup_dir=None, db_free_path=tmp_path)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", intercept)
+    load_id = spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    assert attempted
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
+        assert cur.fetchone()[0] == "complete"
+        cur.execute("SELECT count(*) FROM ref.loads WHERE status='failed'")
+        assert cur.fetchone()[0] == 0

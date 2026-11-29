@@ -45,7 +45,7 @@ def permno_key_map(permnos: Sequence[int]) -> dict[str, int]:
     return result
 
 
-def load_spread(  # noqa: C901, PLR0912, PLR0915
+def load_spread(
     conn: connection,
     csv_path: Path,
     sums_file: Path,
@@ -60,6 +60,28 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
     if backup_dir is not None:
         backup_fresh(backup_dir)
     digest = verify_sha256(csv_path, sums_file)
+    lock_key = int.from_bytes(
+        hashlib.sha256(f"spread-monthly:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
+        acquired = cur.fetchone()[0]
+    conn.commit()
+    if not acquired:
+        raise LoadFailed("another spread load of this file is running")
+    try:
+        return _load_spread_locked(conn, csv_path, digest, db_free_path, batch_rows)
+    finally:
+        conn.rollback()
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
+        conn.commit()
+
+
+def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915
+    conn: connection, csv_path: Path, digest: str, db_free_path: Path, batch_rows: int
+) -> int:
+    """Load under a session lock shared across all chunk transactions."""
     initial_marker = f"initial-{uuid.uuid4().hex}"
     load_id = begin_load(
         conn,
