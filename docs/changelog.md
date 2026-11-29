@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-28 (data-gap source pilots)
+
+- Added a read-only Alpaca corporate-actions sample, bankruptcy candidate screen, and January 1998 market-return consistency check. Prepared a resumable downloader for the spread, Open Source Asset Pricing, and SEC index files; the large downloads remain pending. See the study READMEs for results and limitations.
+
 ## 2026-11-28 (forward data collection and company-measure registration)
 
 - New append-only `forward` schema in the live database (six empty tables, created with the owner's approval and before a fresh backup; the Sunday dump covers it) and a daily collector, `scripts/forward_collect.py`, that saves the Nasdaq listing and raw Alpaca consolidated daily bars (weekly Yahoo share counts, a weekly health report) so a later rule can be scored on data that arrived after it was registered. Three user timers are enabled (daily 14:00 Pacific, shares 15:30 Pacific, health Saturdays 09:00 Pacific); the first real run is 2026-11-30. Built by Codex Terra, reviewed in four rounds by Gemini 4 Neon and Claude Opus, with a pilot of the free sources first (Alpaca's consolidated feed beat its single-exchange feed and Yahoo for coverage and delisted stocks). Known limits are in `docs/cli_reference.md`. No rule is attached to the collection.

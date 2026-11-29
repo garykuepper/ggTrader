@@ -1,0 +1,859 @@
+{
+  "requests": [
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "XLNX",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "01-XLNX.json",
+      "sha256": "3146329134e15cfa504a1b4262464163300798335f3cbbf62897027d998a67b8",
+      "first_observed_at": "2026-11-28T22:46:20.115650+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "AET",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "02-AET.json",
+      "sha256": "9c9d99f51c54063a80dde741d2bab7ed8237cdc807231490f484dd44135ad8ea",
+      "first_observed_at": "2026-11-28T22:46:20.749309+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "MON",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "03-MON.json",
+      "sha256": "1e6a6b8222f4516c85929c53c377cc81400ff2076b4daf0657fb9ee04e332863",
+      "first_observed_at": "2026-11-28T22:46:21.388054+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "CELG",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "04-CELG.json",
+      "sha256": "fea17f17380b7eb24c760478974fddd2b3525612ac6076eb0b5bc5ab078d3b08",
+      "first_observed_at": "2026-11-28T22:46:22.031540+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "CTL",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "05-CTL.json",
+      "sha256": "9b3ce8324179756d3607484153aa3859b6ed210a2a4d5fe10e69c507bb96ee1f",
+      "first_observed_at": "2026-11-28T22:46:22.661279+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "ETFC",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "06-ETFC.json",
+      "sha256": "ac09ceb452d511e4bb0aef1cf3f310baf153366fefae9a826457a5d31cae67e5",
+      "first_observed_at": "2026-11-28T22:46:23.292961+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "TIF",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "07-TIF.json",
+      "sha256": "0437d69b34f74da9176b2cb6957e589330d05d4bb7cfef2e5f4f236fec283081",
+      "first_observed_at": "2026-11-28T22:46:23.928576+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "RTN",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "08-RTN.json",
+      "sha256": "170a87c8d8d3f07704b72b3ee36ffab08f43006be9a67a6634e29a83ac8b4247",
+      "first_observed_at": "2026-11-28T22:46:24.566810+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "VIAB",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "09-VIAB.json",
+      "sha256": "f4cf8e41845f8f95cfc5fe95291730a1bd279f818d1b09b257b8800cd06251c3",
+      "first_observed_at": "2026-11-28T22:46:25.198512+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "DPS",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "10-DPS.json",
+      "sha256": "c4790bf5692acb14b7ceb32db2b79290af51e0c804698253c97f49d17b3d0e28",
+      "first_observed_at": "2026-11-28T22:46:25.846620+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SIVB",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "11-SIVB.json",
+      "sha256": "dff01217dc915b8e74883cc3340719fd3bb8814cfe07dde4038e2c348f312236",
+      "first_observed_at": "2026-11-28T22:46:26.480526+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "FRC",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "12-FRC.json",
+      "sha256": "b3663d2e6999ef5824e7178a35c9d5abc441755071c82633bb4bb033008be4b8",
+      "first_observed_at": "2026-11-28T22:46:27.120830+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "BBBY",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "13-BBBY.json",
+      "sha256": "203140f39687a1caace3ae34fab1282d595f8d321706bc762ba7bc1d3f59c2c3",
+      "first_observed_at": "2026-11-28T22:46:27.759112+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "TWTR",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "14-TWTR.json",
+      "sha256": "f3add5d24e2138fae9ff27f0d0466725c31be14e23a0d73c9e6f693debd5b312",
+      "first_observed_at": "2026-11-28T22:46:28.389896+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "ATVI",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "15-ATVI.json",
+      "sha256": "11e17767179c159aea90861ae54de8dca632422f6dba71d0c17c7a2b326c5060",
+      "first_observed_at": "2026-11-28T22:46:29.027393+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SAVE",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "16-SAVE.json",
+      "sha256": "b622b27c653f9cfba426bc96cfdc963a4a360b831266e3c0b1c47ff5bb057818",
+      "first_observed_at": "2026-11-28T22:46:29.670885+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SBNY",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "17-SBNY.json",
+      "sha256": "961e55e17c03ac4987562dc1a055263d6b5a2d9d9b5b1f218a35d758dfcd2907",
+      "first_observed_at": "2026-11-28T22:46:30.307731+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "PXD",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "18-PXD.json",
+      "sha256": "4b53950069376140781450efe2849d1c0e1586b6708fcf5a0274c6e9e39be0f2",
+      "first_observed_at": "2026-11-28T22:46:30.940663+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "NLSN",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "19-NLSN.json",
+      "sha256": "92d637ac16dc08da943b734949726dd7f830d510a2fb8aa8fe86846f429fcfb0",
+      "first_observed_at": "2026-11-28T22:46:31.586572+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "CERN",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "20-CERN.json",
+      "sha256": "660363465b65ece70fecd6d0f1e833657baca673681564b592c2265c9fd9265f",
+      "first_observed_at": "2026-11-28T22:46:32.241645+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SIVBQ",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "21-SIVBQ.json",
+      "sha256": "5d2eb319fcb57afc11707ed69649a3153309857a519a61699cd165daa1dff407",
+      "first_observed_at": "2026-11-28T22:46:32.879684+00:00"
+    },
+    {
+      "url": "https://data.alpaca.markets/v1/corporate-actions",
+      "parameters": {
+        "symbols": "SAVEQ",
+        "types": "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,name_change,cash_dividend,stock_dividend",
+        "start": "2016-01-01",
+        "end": "2026-11-28",
+        "limit": 1000
+      },
+      "file": "22-SAVEQ.json",
+      "sha256": "8599c430f06cbbe47a5aba92128d85c5b106c4d2efc4f9642040fab338b848a0",
+      "first_observed_at": "2026-11-28T22:46:33.524223+00:00"
+    }
+  ],
+  "symbols": {
+    "XLNX": {
+      "counts": {
+        "cash_dividends": 22,
+        "stock_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4,
+          "2021": 1,
+          "2022": 1
+        },
+        "stock_mergers": {
+          "2022": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "stock_mergers",
+          "effective_date": "2022-02-14",
+          "security_identifier": "983919101",
+          "deal_role": "acquiree",
+          "acquirer_symbol": "AMD",
+          "acquirer_cusip": "007903107",
+          "payment_terms": {
+            "acquiree_rate": 1,
+            "acquirer_rate": 1.7234
+          }
+        }
+      ]
+    },
+    "AET": {
+      "counts": {
+        "cash_dividends": 12
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4
+        }
+      },
+      "records": []
+    },
+    "MON": {
+      "counts": {
+        "cash_dividends": 10
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 2
+        }
+      },
+      "records": []
+    },
+    "CELG": {
+      "counts": {},
+      "counts_by_year": {},
+      "records": []
+    },
+    "CTL": {
+      "counts": {
+        "cash_dividends": 18,
+        "name_changes": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 2
+        },
+        "name_changes": {
+          "2020": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "name_changes",
+          "effective_date": "2020-09-18",
+          "security_identifier": "550241103",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        }
+      ]
+    },
+    "ETFC": {
+      "counts": {
+        "cash_dividends": 8,
+        "stock_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2018": 1,
+          "2019": 4,
+          "2020": 3
+        },
+        "stock_mergers": {
+          "2020": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "stock_mergers",
+          "effective_date": "2020-10-02",
+          "security_identifier": "269246401",
+          "deal_role": "acquiree",
+          "acquirer_symbol": "MS",
+          "acquirer_cusip": "617446448",
+          "payment_terms": {
+            "acquiree_rate": 1,
+            "acquirer_rate": 1.0432
+          }
+        }
+      ]
+    },
+    "TIF": {
+      "counts": {
+        "cash_dividends": 20,
+        "cash_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4
+        },
+        "cash_mergers": {
+          "2021": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "cash_mergers",
+          "effective_date": "2021-01-07",
+          "security_identifier": "886547108",
+          "deal_role": "acquiree",
+          "acquirer_symbol": "LVMUY",
+          "acquirer_cusip": "502441306",
+          "payment_terms": {
+            "rate": 131.5
+          }
+        }
+      ]
+    },
+    "RTN": {
+      "counts": {
+        "cash_dividends": 17
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 5,
+          "2017": 3,
+          "2018": 5,
+          "2019": 3,
+          "2020": 1
+        }
+      },
+      "records": []
+    },
+    "VIAB": {
+      "counts": {
+        "cash_dividends": 15
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 3
+        }
+      },
+      "records": []
+    },
+    "DPS": {
+      "counts": {
+        "cash_dividends": 10
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 2
+        }
+      },
+      "records": []
+    },
+    "SIVB": {
+      "counts": {
+        "stock_and_cash_mergers": 1
+      },
+      "counts_by_year": {
+        "stock_and_cash_mergers": {
+          "2021": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "stock_and_cash_mergers",
+          "effective_date": "2021-07-01",
+          "security_identifier": "78486Q101",
+          "deal_role": "acquirer",
+          "acquirer_symbol": "SIVB",
+          "acquirer_cusip": "78486Q101",
+          "payment_terms": {}
+        }
+      ]
+    },
+    "FRC": {
+      "counts": {
+        "cash_dividends": 29
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4,
+          "2021": 4,
+          "2022": 4,
+          "2023": 1
+        }
+      },
+      "records": []
+    },
+    "BBBY": {
+      "counts": {
+        "cash_dividends": 16,
+        "name_changes": 2,
+        "stock_mergers": 2
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 3,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 1
+        },
+        "name_changes": {
+          "2026": 1,
+          "2025": 1
+        },
+        "stock_mergers": {
+          "2026": 2
+        }
+      },
+      "records": [
+        {
+          "record_type": "name_changes",
+          "effective_date": "2026-08-17",
+          "security_identifier": "690370101",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        },
+        {
+          "record_type": "name_changes",
+          "effective_date": "2025-08-29",
+          "security_identifier": "690370101",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        },
+        {
+          "record_type": "stock_mergers",
+          "effective_date": "2026-04-02",
+          "security_identifier": "690370101",
+          "deal_role": "acquirer",
+          "acquirer_symbol": "BBBY",
+          "acquirer_cusip": "690370101",
+          "payment_terms": {}
+        },
+        {
+          "record_type": "stock_mergers",
+          "effective_date": "2026-04-02",
+          "security_identifier": "690370101",
+          "deal_role": "acquirer",
+          "acquirer_symbol": "BBBY",
+          "acquirer_cusip": "690370101",
+          "payment_terms": {}
+        }
+      ]
+    },
+    "TWTR": {
+      "counts": {
+        "cash_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_mergers": {
+          "2022": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "cash_mergers",
+          "effective_date": "2022-10-28",
+          "security_identifier": "90184L102",
+          "deal_role": "acquiree",
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {
+            "rate": 54.2
+          }
+        }
+      ]
+    },
+    "ATVI": {
+      "counts": {
+        "cash_dividends": 8,
+        "cash_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 1,
+          "2017": 1,
+          "2018": 1,
+          "2019": 1,
+          "2020": 1,
+          "2021": 1,
+          "2022": 1,
+          "2023": 1
+        },
+        "cash_mergers": {
+          "2023": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "cash_mergers",
+          "effective_date": "2023-10-13",
+          "security_identifier": "00507V109",
+          "deal_role": "acquiree",
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {
+            "rate": 95
+          }
+        }
+      ]
+    },
+    "SAVE": {
+      "counts": {
+        "cash_dividends": 14,
+        "name_changes": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2023": 12,
+          "2024": 2
+        },
+        "name_changes": {
+          "2024": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "name_changes",
+          "effective_date": "2024-11-19",
+          "security_identifier": "848577102",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        }
+      ]
+    },
+    "SBNY": {
+      "counts": {
+        "cash_dividends": 19
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2018": 2,
+          "2019": 4,
+          "2020": 4,
+          "2021": 4,
+          "2022": 4,
+          "2023": 1
+        }
+      },
+      "records": []
+    },
+    "PXD": {
+      "counts": {
+        "cash_dividends": 29,
+        "stock_mergers": 2
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 2,
+          "2017": 2,
+          "2018": 2,
+          "2019": 3,
+          "2020": 4,
+          "2021": 6,
+          "2022": 5,
+          "2023": 4,
+          "2024": 1
+        },
+        "stock_mergers": {
+          "2021": 1,
+          "2024": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "stock_mergers",
+          "effective_date": "2021-01-12",
+          "security_identifier": "723787107",
+          "deal_role": "acquirer",
+          "acquirer_symbol": "PXD",
+          "acquirer_cusip": "723787107",
+          "payment_terms": {}
+        },
+        {
+          "record_type": "stock_mergers",
+          "effective_date": "2024-05-03",
+          "security_identifier": "723787107",
+          "deal_role": "acquiree",
+          "acquirer_symbol": "XOM",
+          "acquirer_cusip": "30231G102",
+          "payment_terms": {
+            "acquiree_rate": 1,
+            "acquirer_rate": 2.3234
+          }
+        }
+      ]
+    },
+    "NLSN": {
+      "counts": {
+        "cash_dividends": 27,
+        "cash_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2016": 4,
+          "2017": 4,
+          "2018": 4,
+          "2019": 4,
+          "2020": 4,
+          "2021": 4,
+          "2022": 3
+        },
+        "cash_mergers": {
+          "2022": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "cash_mergers",
+          "effective_date": "2022-10-11",
+          "security_identifier": "G6518L108",
+          "deal_role": "acquiree",
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {
+            "rate": 28
+          }
+        }
+      ]
+    },
+    "CERN": {
+      "counts": {
+        "cash_dividends": 12,
+        "cash_mergers": 1
+      },
+      "counts_by_year": {
+        "cash_dividends": {
+          "2019": 3,
+          "2020": 4,
+          "2021": 4,
+          "2022": 1
+        },
+        "cash_mergers": {
+          "2022": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "cash_mergers",
+          "effective_date": "2022-06-08",
+          "security_identifier": "156782104",
+          "deal_role": "acquiree",
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {
+            "rate": 95
+          }
+        }
+      ]
+    },
+    "SIVBQ": {
+      "counts": {
+        "worthless_removals": 1
+      },
+      "counts_by_year": {
+        "worthless_removals": {
+          "2024": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "worthless_removals",
+          "effective_date": "2024-11-08",
+          "security_identifier": "78486Q101",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        }
+      ]
+    },
+    "SAVEQ": {
+      "counts": {
+        "name_changes": 1,
+        "worthless_removals": 1
+      },
+      "counts_by_year": {
+        "name_changes": {
+          "2024": 1
+        },
+        "worthless_removals": {
+          "2025": 1
+        }
+      },
+      "records": [
+        {
+          "record_type": "name_changes",
+          "effective_date": "2024-11-19",
+          "security_identifier": "848577102",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        },
+        {
+          "record_type": "worthless_removals",
+          "effective_date": "2025-03-18",
+          "security_identifier": "848577102",
+          "deal_role": null,
+          "acquirer_symbol": null,
+          "acquirer_cusip": null,
+          "payment_terms": {}
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "source": "Alpaca corporate actions data API",
+    "eval_start": "2016-01-01",
+    "eval_end": "2026-11-28",
+    "note": "Small selected sample, not a coverage estimate.",
+    "probe": "An earlier PXD probe has the same response hash as 18-PXD.json; its request parameters and time were not retained."
+  }
+}
