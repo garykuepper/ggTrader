@@ -40,9 +40,9 @@ def quarter_of(url: str) -> str:
     return f"{match[1]}Q{match[2]}"
 
 
-def read_master_zip(path: Path) -> str:
+def read_master_zip(path: Path | bytes) -> str:
     """Read the Latin-1 master index inside a cache body."""
-    with ZipFile(path) as archive:
+    with ZipFile(io.BytesIO(path) if isinstance(path, bytes) else path) as archive:
         return archive.read("master.idx").decode("latin-1")
 
 
@@ -147,9 +147,13 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
     if not selected:
         raise LoadFailed("No quarterly index entries found; check the --folder paths")
     selected = dict(sorted(selected.items()))
-    for entry in selected.values():
-        if hashlib.sha256(entry.body_path.read_bytes()).hexdigest() != entry.content_sha256:
+    verified_bodies: dict[str, bytes] = {}
+    for quarter, entry in selected.items():
+        body = entry.body_path.read_bytes()
+        if hashlib.sha256(body).hexdigest() != entry.content_sha256:
             raise LoadFailed(f"Hash mismatch: {entry.body_path}")
+        if dataset == "sec-index-1994-98":
+            verified_bodies[quarter] = body
     options = {} if margin_bytes is None else {"margin_bytes": margin_bytes}
     # The rows plus their two lookup indexes take roughly 15 times the zip's size (the pilot of
     # 2005Q2 on a copy of the real layout measured about 12 times); 20 leaves room.
@@ -182,7 +186,8 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         if not free_space_ok(db_free_path, EXPANSION * entry.bytes, **options):
             raise LoadFailed(f"Insufficient free space on database drive before {quarter}")
         try:
-            rows, bad = parse_master_idx(read_master_zip(entry.body_path), quarter)
+            source = verified_bodies[quarter] if quarter in verified_bodies else entry.body_path
+            rows, bad = parse_master_idx(read_master_zip(source), quarter)
         except (ValueError, KeyError, BadZipFile, EOFError, zlib.error) as exc:
             conn.rollback()
             fail_load(conn, load_id, f"Invalid SEC index {quarter}: {exc}")

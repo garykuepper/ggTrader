@@ -1,6 +1,7 @@
 """Verify downloaded SEC quarterly index archives for the existing loader."""
 
 import hashlib
+import io
 import json
 import re
 import stat
@@ -44,10 +45,11 @@ def entries_from_zips(folder: Path) -> list[CacheEntry]:
             name = f"{quarter[:4]}-Q{quarter[-1]}-master.zip"
             path = folder / name
             record = named[name]
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            body = path.read_bytes()
+            digest = hashlib.sha256(body).hexdigest()
             if not re.fullmatch(r"[0-9a-f]{64}", record["sha256"]) or digest != record["sha256"]:
                 raise ValueError(f"SHA-256 mismatch: {name}")
-            with ZipFile(path) as archive:
+            with ZipFile(io.BytesIO(body)) as archive:
                 members = archive.infolist()
                 if (
                     len(members) != 1

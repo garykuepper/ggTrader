@@ -390,3 +390,31 @@ def test_external_fail_propagates_without_double_wrap(
             db_free_path=tmp_path,
             only_quarters=sec_zips.QUARTERS,
         )
+
+
+def test_gap_import_uses_verified_bytes(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    original = index._check_overlap
+
+    def replace_after_hash(*args: object, **kwargs: object) -> None:
+        original(*args, **kwargs)
+        with ZipFile(entries[0].body_path, "w") as archive:
+            archive.writestr("master.idx", "header\n---\n9|Altered|10-K|1994-07-01|changed\n")
+
+    monkeypatch.setattr(index, "_check_overlap", replace_after_hash)
+    load = index.load_index(
+        conn,
+        entries,
+        backup_dir=tmp_path,
+        db_free_path=tmp_path,
+        only_quarters=sec_zips.QUARTERS,
+        dataset="sec-index-1994-98",
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT cik FROM sec.index_entries WHERE load_id=%s AND quarter='1994Q3'", (load,)
+        )
+        assert cur.fetchone()[0] == 1
