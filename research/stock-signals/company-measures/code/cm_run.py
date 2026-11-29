@@ -345,6 +345,38 @@ def simulate_measure(inputs: dict, measure: str, high: bool) -> tuple[list[dict]
     return cells, coverage
 
 
+def screen_comparison(inputs: dict) -> dict:
+    """Validate the registered calendar and calculate the SPY comparison."""
+    spy = inputs["spy"]
+    if (
+        spy.index.has_duplicates
+        or spy.isna().any()
+        or spy.empty
+        or spy.index[0] != pd.Timestamp(START)
+        or spy.index[-1] != pd.Timestamp(END)
+    ):
+        raise ValueError("SPY does not cover the registered window")
+    validate_calendar(inputs["close"].index, spy.pct_change().fillna(0), START, END)
+    comparison = run_spy(
+        spy,
+        params=TaxParams(0.24, 0.15),
+        one_way_cost=0,
+        start=START,
+        end=END,
+        start_cash=study.START_CASH,
+    )
+    return {"name": "SPY", **study._cell(comparison)}
+
+
+def add_measure_result(result: dict, measure: str, cells: list[dict], coverage: list[dict]) -> None:
+    """Add compact cells and coverage to the screen result."""
+    result["cells"].extend(
+        {key: value for key, value in cell.items() if key not in {"trades", "account_value_daily"}}
+        for cell in cells
+    )
+    result["coverage"][measure] = coverage
+
+
 def run_screen(args: argparse.Namespace) -> None:
     """Check proof, claim the family once, and checkpoint the registered screen."""
     validate_screen(args)
@@ -377,25 +409,7 @@ def run_screen(args: argparse.Namespace) -> None:
     }
     write_json(args.out, result)
     inputs = screen_inputs()
-    spy = inputs["spy"]
-    if (
-        spy.index.has_duplicates
-        or spy.isna().any()
-        or spy.empty
-        or spy.index[0] != pd.Timestamp(START)
-        or spy.index[-1] != pd.Timestamp(END)
-    ):
-        raise ValueError("SPY does not cover the registered window")
-    validate_calendar(inputs["close"].index, spy.pct_change().fillna(0), START, END)
-    comparison = run_spy(
-        spy,
-        params=TaxParams(0.24, 0.15),
-        one_way_cost=0,
-        start=START,
-        end=END,
-        start_cash=study.START_CASH,
-    )
-    result["comparison"] = {"name": "SPY", **study._cell(comparison)}
+    result["comparison"] = screen_comparison(inputs)
     result["provenance"]["data_release"] = inputs["provenance"]
     result["provenance"]["spy"] = inputs["spy_provenance"]
     for measure, high in MEASURES.items():
@@ -404,16 +418,8 @@ def run_screen(args: argparse.Namespace) -> None:
         write_json(
             detail_path, {"measure": measure, "provenance": result["provenance"], "cells": cells}
         )
-        result["cells"].extend(
-            {
-                key: value
-                for key, value in cell.items()
-                if key not in {"trades", "account_value_daily"}
-            }
-            for cell in cells
-        )
+        add_measure_result(result, measure, cells, coverage)
         del cells
-        result["coverage"][measure] = coverage
         result["status"] = "scoring"
         write_json(args.out, result)
     if (
