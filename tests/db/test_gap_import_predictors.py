@@ -304,3 +304,36 @@ def test_unreadable_row_group_fails_load(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
         assert cur.fetchone()[0] == "failed"
+
+
+def test_copy_column_names_and_reported_rowcount(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from typing import Any
+    from unittest.mock import Mock
+
+    path, sums = make_file(tmp_path)
+    cur = Mock()
+    cur.rowcount = 0
+
+    def capture(*args: Any, **kwargs: Any) -> bool:
+        assert args[4](cur) == 0
+        sql = cur.copy_expert.call_args.args[0]
+        assert '("load_id", "permno", "yyyymm", "month_end", "am", "aop")' in sql
+        raise RuntimeError("captured")
+
+    monkeypatch.setattr(predictors, "commit_chunk", capture)
+    with pytest.raises(RuntimeError, match="captured"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+def test_non_numeric_schema_fails_load(conn: connection, tmp_path: Path) -> None:
+    path = tmp_path / "bad_type.parquet"
+    pq.write_table(pa.table({"permno": [1], "yyyymm": [202001], "AM": ["bad"]}), path)
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="numeric"):
+        predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='oap-predictors'")
+        assert cur.fetchone()[0] == "failed"
