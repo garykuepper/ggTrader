@@ -109,3 +109,49 @@ def test_resume_after_interrupt(
         assert cur.fetchone()[0] == 2
         cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s", (load,))
         assert cur.fetchone()[0]["unmatched_rows"] == 2
+
+
+def seed_crsp(conn: connection, permno: int, status: str = "complete") -> int:
+    """Add one CRSP source observation in the scratch database."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO ref.loads(dataset,status,checks) "
+            "VALUES ('crsp',%s,'{}') RETURNING load_id",
+            (status,),
+        )
+        load_id = cur.fetchone()[0]
+        cur.execute(
+            "INSERT INTO kaggle_crsp.daily(load_id,permno,date,year,month) "
+            "VALUES (%s,%s,'2000-01-03',2000,1)",
+            (load_id, permno),
+        )
+    conn.commit()
+    return load_id
+
+
+def test_changed_crsp_map_refuses_resume(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed_crsp(conn, 10001)
+    path, sums = make_file(tmp_path)
+    path.write_text(path.read_text() + "e" * 32 + ",202003,1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    original = spread.commit_chunk
+
+    def interrupt(*args: Any, **kwargs: Any) -> bool:
+        if args[2] == "batch-001":
+            raise RuntimeError("interrupted")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(spread, "commit_chunk", interrupt)
+    with pytest.raises(RuntimeError):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO kaggle_crsp.daily(load_id,permno,date,year,month) "
+            "SELECT load_id,10002,'2000-01-03',2000,1 FROM ref.loads WHERE dataset='crsp'"
+        )
+    conn.commit()
+    monkeypatch.setattr(spread, "commit_chunk", original)
+    with pytest.raises(LoadFailed, match="CRSP"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)

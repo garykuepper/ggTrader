@@ -38,7 +38,7 @@ def permno_key_map(permnos: Sequence[int]) -> dict[str, int]:
     return result
 
 
-def load_spread(  # noqa: PLR0912, PLR0915
+def load_spread(  # noqa: C901, PLR0912, PLR0915
     conn: connection,
     csv_path: Path,
     sums_file: Path,
@@ -62,9 +62,6 @@ def load_spread(  # noqa: PLR0912, PLR0915
         raise LoadFailed("Spread file has no data rows")
     if not free_space_ok(db_free_path, count * BYTES_PER_ROW):
         raise LoadFailed("Insufficient free space for load")
-    with conn.cursor() as cur:
-        cur.execute("SELECT DISTINCT permno FROM kaggle_crsp.daily WHERE permno IS NOT NULL")
-        keys = permno_key_map([row[0] for row in cur.fetchall()])
     expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
     load_id = begin_load(
         conn,
@@ -76,6 +73,40 @@ def load_spread(  # noqa: PLR0912, PLR0915
         content_sha256=digest,
         expected_chunks=expected,
     )
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
+            stored = cur.fetchone()[0]
+            load_ids = stored.get("crsp_load_ids")
+            if load_ids is None:
+                cur.execute(
+                    "SELECT DISTINCT d.load_id FROM kaggle_crsp.daily d "
+                    "JOIN ref.loads l ON l.load_id=d.load_id WHERE l.status='complete' "
+                    "ORDER BY d.load_id"
+                )
+                load_ids = [row[0] for row in cur.fetchall()]
+            cur.execute(
+                "SELECT DISTINCT d.permno FROM kaggle_crsp.daily d "
+                "JOIN ref.loads l ON l.load_id=d.load_id "
+                "WHERE d.load_id=ANY(%s) AND l.status='complete' AND d.permno IS NOT NULL "
+                "ORDER BY d.permno",
+                (load_ids,),
+            )
+            permnos = [row[0] for row in cur.fetchall()]
+            fingerprint = hashlib.sha256(
+                "".join(f"{permno}\n" for permno in permnos).encode()
+            ).hexdigest()
+            if stored.get("crsp_permno_sha256", fingerprint) != fingerprint:
+                raise LoadFailed("CRSP permno set changed since load began")
+            keys = permno_key_map(permnos)
+            from psycopg2.extras import Json
+
+            stored.update(crsp_load_ids=load_ids, crsp_permno_sha256=fingerprint)
+            cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(stored), load_id))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     with conn.cursor() as cur:
         cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
         checks = cur.fetchone()[0]
