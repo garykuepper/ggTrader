@@ -211,3 +211,14 @@ def test_nonfinite_values_are_counted(conn: connection, tmp_path: Path) -> None:
         assert cur.fetchone() == (None, None)
         cur.execute("SELECT checks->>'nulled_values' FROM ref.loads WHERE load_id=%s", (load,))
         assert cur.fetchone()[0] == "2"
+
+
+def test_duplicate_observation_fails_copy(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    path.write_text(path.read_text() + "f" * 32 + ",202002,1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises(LoadFailed, match="COPY failed"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
+        assert cur.fetchone()[0] == "failed"
