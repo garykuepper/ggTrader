@@ -64,146 +64,145 @@ def load_spread(  # noqa: C901, PLR0912, PLR0915
         parser_version=PARSER_VERSION,
         content_sha256=digest,
     )
-    with csv_path.open(newline="", encoding="utf-8") as source:
-        reader = csv.reader(source)
-        if next(reader, []) != HEADER:
-            fail_load(conn, load_id, "Invalid spread header")
-            raise LoadFailed("Invalid spread header")
-        count = sum(1 for _ in reader)
-    if not count:
-        fail_load(conn, load_id, "Spread file has no data rows")
-        raise LoadFailed("Spread file has no data rows")
-    expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
     try:
+        with csv_path.open(newline="", encoding="utf-8") as source:
+            reader = csv.reader(source)
+            if next(reader, []) != HEADER:
+                raise LoadFailed("Invalid spread header")
+            count = sum(1 for _ in reader)
+        if not count:
+            raise LoadFailed("Spread file has no data rows")
+        expected = [f"batch-{i:03d}" for i in range((count + batch_rows - 1) // batch_rows)]
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
+                stored = cur.fetchone()[0]
+                load_ids = stored.get("crsp_load_ids")
+                if load_ids is None:
+                    cur.execute(
+                        "SELECT DISTINCT d.load_id FROM kaggle_crsp.daily d "
+                        "JOIN ref.loads l ON l.load_id=d.load_id WHERE l.status='complete' "
+                        "ORDER BY d.load_id"
+                    )
+                    load_ids = [row[0] for row in cur.fetchall()]
+                cur.execute(
+                    "SELECT DISTINCT d.permno FROM kaggle_crsp.daily d "
+                    "JOIN ref.loads l ON l.load_id=d.load_id "
+                    "WHERE d.load_id=ANY(%s) AND l.status='complete' AND d.permno IS NOT NULL "
+                    "ORDER BY d.permno",
+                    (load_ids,),
+                )
+                permnos = [row[0] for row in cur.fetchall()]
+                fingerprint = hashlib.sha256(
+                    "".join(f"{permno}\n" for permno in permnos).encode()
+                ).hexdigest()
+                if stored.get("crsp_permno_sha256", fingerprint) != fingerprint:
+                    raise LoadFailed("CRSP permno set changed since load began")
+                keys = permno_key_map(permnos)
+                from psycopg2.extras import Json
+
+                stored.update(crsp_load_ids=load_ids, crsp_permno_sha256=fingerprint)
+                cur.execute(
+                    "UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(stored), load_id)
+                )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         with conn.cursor() as cur:
             cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
-            stored = cur.fetchone()[0]
-            load_ids = stored.get("crsp_load_ids")
-            if load_ids is None:
-                cur.execute(
-                    "SELECT DISTINCT d.load_id FROM kaggle_crsp.daily d "
-                    "JOIN ref.loads l ON l.load_id=d.load_id WHERE l.status='complete' "
-                    "ORDER BY d.load_id"
-                )
-                load_ids = [row[0] for row in cur.fetchall()]
-            cur.execute(
-                "SELECT DISTINCT d.permno FROM kaggle_crsp.daily d "
-                "JOIN ref.loads l ON l.load_id=d.load_id "
-                "WHERE d.load_id=ANY(%s) AND l.status='complete' AND d.permno IS NOT NULL "
-                "ORDER BY d.permno",
-                (load_ids,),
-            )
-            permnos = [row[0] for row in cur.fetchall()]
-            fingerprint = hashlib.sha256(
-                "".join(f"{permno}\n" for permno in permnos).encode()
-            ).hexdigest()
-            if stored.get("crsp_permno_sha256", fingerprint) != fingerprint:
-                raise LoadFailed("CRSP permno set changed since load began")
-            keys = permno_key_map(permnos)
+            checks = cur.fetchone()[0]
+            if (
+                checks.get("expected_chunks") not in ([], expected)
+                or checks.get("batch_rows", batch_rows) != batch_rows
+            ):
+                conn.rollback()
+                raise LoadFailed("batch size or file changed since the load began")
             from psycopg2.extras import Json
 
-            stored.update(crsp_load_ids=load_ids, crsp_permno_sha256=fingerprint)
-            cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(stored), load_id))
+            checks.update(batch_rows=batch_rows, expected_chunks=expected)
+            cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(checks), load_id))
+            cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+            committed = dict(cur.fetchall())
         conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    with conn.cursor() as cur:
-        cur.execute("SELECT checks FROM ref.loads WHERE load_id=%s FOR UPDATE", (load_id,))
-        checks = cur.fetchone()[0]
-        if (
-            checks.get("expected_chunks") not in ([], expected)
-            or checks.get("batch_rows", batch_rows) != batch_rows
-        ):
-            conn.rollback()
-            raise LoadFailed("batch size or file changed since the load began")
-        from psycopg2.extras import Json
+        remaining = count - sum(committed.values())
+        if not free_space_ok(db_free_path, remaining * BYTES_PER_ROW):
+            raise LoadFailed("Insufficient free space for load")
+        with csv_path.open(newline="", encoding="utf-8") as source:
+            reader = csv.reader(source)
+            next(reader)
+            for index, chunk in enumerate(expected):
+                if chunk not in committed and not free_space_ok(
+                    db_free_path, min(batch_rows, remaining) * BYTES_PER_ROW
+                ):
+                    raise LoadFailed("Insufficient free space for batch")
+                buffer = io.StringIO(newline="")
+                writer = csv.writer(buffer)
+                rows = 0
+                nulled = 0
+                try:
+                    for _ in range(batch_rows):
+                        row = next(reader, None)
+                        if row is None:
+                            break
+                        if len(row) != len(HEADER):
+                            raise ValueError("invalid column count")
+                        key, ym = row[:2]
+                        if not re.fullmatch(r"[0-9a-f]{32}", key):
+                            raise ValueError("invalid md5_key")
+                        if not re.fullmatch(r"[0-9]{6}", ym) or not 1 <= int(ym[4:]) <= 12:
+                            raise ValueError("invalid YYYYMM")
+                        year, month = divmod(int(ym), 100)
+                        end = date(year, month, calendar.monthrange(year, month)[1])
+                        values = [float(x) if x else None for x in row[2:]]
+                        nulled += sum(x is not None and not math.isfinite(x) for x in values)
+                        values = [x if x is not None and math.isfinite(x) else None for x in values]
+                        writer.writerow([load_id, key, keys.get(key), int(ym), end, *values])
+                        rows += 1
+                except (ValueError, OverflowError) as exc:
+                    reason = f"Invalid spread row {index * batch_rows + rows + 2}: {exc}"
+                    raise LoadFailed(reason) from exc
+                buffer.seek(0)
 
-        checks.update(batch_rows=batch_rows, expected_chunks=expected)
-        cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(checks), load_id))
-        cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))
-        committed = dict(cur.fetchall())
-    conn.commit()
-    remaining = count - sum(committed.values())
-    if not free_space_ok(db_free_path, remaining * BYTES_PER_ROW):
-        raise LoadFailed("Insufficient free space for load")
-    with csv_path.open(newline="", encoding="utf-8") as source:
-        reader = csv.reader(source)
-        next(reader)
-        for index, chunk in enumerate(expected):
-            if chunk not in committed and not free_space_ok(
-                db_free_path, min(batch_rows, remaining) * BYTES_PER_ROW
-            ):
-                raise LoadFailed("Insufficient free space for batch")
-            buffer = io.StringIO(newline="")
-            writer = csv.writer(buffer)
-            rows = 0
-            nulled = 0
-            try:
-                for _ in range(batch_rows):
-                    row = next(reader, None)
-                    if row is None:
-                        break
-                    if len(row) != len(HEADER):
-                        raise ValueError("invalid column count")
-                    key, ym = row[:2]
-                    if not re.fullmatch(r"[0-9a-f]{32}", key):
-                        raise ValueError("invalid md5_key")
-                    if not re.fullmatch(r"[0-9]{6}", ym) or not 1 <= int(ym[4:]) <= 12:
-                        raise ValueError("invalid YYYYMM")
-                    year, month = divmod(int(ym), 100)
-                    end = date(year, month, calendar.monthrange(year, month)[1])
-                    values = [float(x) if x else None for x in row[2:]]
-                    nulled += sum(x is not None and not math.isfinite(x) for x in values)
-                    values = [x if x is not None and math.isfinite(x) else None for x in values]
-                    writer.writerow([load_id, key, keys.get(key), int(ym), end, *values])
-                    rows += 1
-            except (ValueError, OverflowError) as exc:
-                reason = f"Invalid spread row {index * batch_rows + rows + 2}: {exc}"
-                conn.rollback()
-                fail_load(conn, load_id, reason)
-                raise LoadFailed(reason) from exc
-            buffer.seek(0)
+                def write(cur: cursor, buffer: io.StringIO = buffer, nulled: int = nulled) -> int:
+                    cur.copy_expert(
+                        "COPY market.spread_monthly "
+                        "(load_id, md5_key, permno, yyyymm, month_end, spread, edgems, edges, "
+                        "edge, chl, hj, qm, qw) FROM STDIN WITH (FORMAT CSV, NULL '')",
+                        buffer,
+                    )
+                    copied = cur.rowcount
+                    cur.execute(
+                        "UPDATE ref.loads SET checks=jsonb_set(checks, '{nulled_values}', "
+                        "to_jsonb(COALESCE((checks->>'nulled_values')::bigint,0)+%s)) "
+                        "WHERE load_id=%s",
+                        (nulled, load_id),
+                    )
+                    return copied
 
-            def write(cur: cursor, buffer: io.StringIO = buffer, nulled: int = nulled) -> int:
-                cur.copy_expert(
-                    "COPY market.spread_monthly "
-                    "(load_id, md5_key, permno, yyyymm, month_end, spread, edgems, edges, "
-                    "edge, chl, hj, qm, qw) FROM STDIN WITH (FORMAT CSV, NULL '')",
-                    buffer,
-                )
-                copied = cur.rowcount
-                cur.execute(
-                    "UPDATE ref.loads SET checks=jsonb_set(checks, '{nulled_values}', "
-                    "to_jsonb(COALESCE((checks->>'nulled_values')::bigint,0)+%s)) "
-                    "WHERE load_id=%s",
-                    (nulled, load_id),
-                )
-                return copied
-
-            try:
-                commit_chunk(conn, load_id, chunk, rows, write)
-            except psycopg2.Error as exc:
-                conn.rollback()
-                fail_load(conn, load_id, f"COPY failed: {type(exc).__name__}")
-                raise LoadFailed(f"COPY failed: {type(exc).__name__}") from exc
-    with conn.cursor() as cur:
-        cur.execute(
-            "SELECT count(*), count(*) FILTER (WHERE permno IS NULL), "
-            "count(DISTINCT md5_key) FILTER (WHERE permno IS NULL) "
-            "FROM market.spread_monthly WHERE load_id=%s",
-            (load_id,),
+                try:
+                    commit_chunk(conn, load_id, chunk, rows, write)
+                except psycopg2.Error as exc:
+                    raise LoadFailed(f"COPY failed: {type(exc).__name__}") from exc
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT count(*), count(*) FILTER (WHERE permno IS NULL), "
+                "count(DISTINCT md5_key) FILTER (WHERE permno IS NULL) "
+                "FROM market.spread_monthly WHERE load_id=%s",
+                (load_id,),
+            )
+            actual, unmatched, distinct = cur.fetchone()
+        if actual != count:
+            raise LoadFailed("Parsed row count differs from counting pass")
+        complete_load(
+            conn,
+            load_id,
+            {"unmatched_rows": unmatched, "distinct_unmatched_keys": distinct},
+            expected_chunks=expected,
+            coverage=SPREAD_COVERAGE,
         )
-        actual, unmatched, distinct = cur.fetchone()
-    if actual != count:
+    except Exception as exc:
         conn.rollback()
-        fail_load(conn, load_id, "Parsed row count differs from counting pass")
-        raise LoadFailed("Parsed row count differs from counting pass")
-    complete_load(
-        conn,
-        load_id,
-        {"unmatched_rows": unmatched, "distinct_unmatched_keys": distinct},
-        expected_chunks=expected,
-        coverage=SPREAD_COVERAGE,
-    )
+        fail_load(conn, load_id, f"{type(exc).__name__}: {exc}")
+        raise
     return load_id

@@ -107,11 +107,11 @@ def test_resume_after_interrupt(
 
     def interrupted(*args: Any, **kwargs: Any) -> bool:
         if args[2] == "batch-001":
-            raise RuntimeError("interrupted")
+            raise KeyboardInterrupt("interrupted")
         return original(*args, **kwargs)
 
     monkeypatch.setattr(spread, "commit_chunk", interrupted)
-    with pytest.raises(RuntimeError, match="interrupted"):
+    with pytest.raises(KeyboardInterrupt, match="interrupted"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
     with conn.cursor() as cur:
         cur.execute("SELECT load_id FROM ref.loads WHERE dataset='spread-monthly'")
@@ -183,11 +183,11 @@ def test_changed_crsp_map_refuses_resume(
 
     def interrupt(*args: Any, **kwargs: Any) -> bool:
         if args[2] == "batch-001":
-            raise RuntimeError("interrupted")
+            raise KeyboardInterrupt("interrupted")
         return original(*args, **kwargs)
 
     monkeypatch.setattr(spread, "commit_chunk", interrupt)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(KeyboardInterrupt):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
     with conn.cursor() as cur:
         cur.execute(
@@ -307,12 +307,44 @@ def test_changed_batch_size_refuses_resume(
 
     def interrupt(*args: Any, **kwargs: Any) -> bool:
         if args[2] == "batch-001":
-            raise RuntimeError("interrupted")
+            raise KeyboardInterrupt("interrupted")
         return original(*args, **kwargs)
 
     monkeypatch.setattr(spread, "commit_chunk", interrupt)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(KeyboardInterrupt):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
     monkeypatch.setattr(spread, "commit_chunk", original)
     with pytest.raises(LoadFailed, match="batch size"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=2)
+
+
+def test_copy_rowcount_mismatch_fails_load(conn: connection, tmp_path: Path) -> None:
+    path, sums = make_file(tmp_path)
+    with conn.cursor() as cur:
+        cur.execute(
+            "CREATE FUNCTION market.skip_row() RETURNS trigger LANGUAGE plpgsql "
+            "AS $$ BEGIN RETURN NULL; END $$"
+        )
+        cur.execute(
+            "CREATE TRIGGER skip_row BEFORE INSERT ON market.spread_monthly "
+            "FOR EACH ROW EXECUTE FUNCTION market.skip_row()"
+        )
+    conn.commit()
+    with pytest.raises(LoadFailed, match="unexpected row count"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
+        assert cur.fetchone()[0] == "failed"
+
+
+@pytest.mark.parametrize("bad", [b"\xff", b"x" * 140000])
+def test_unreadable_csv_never_strands_load(conn: connection, tmp_path: Path, bad: bytes) -> None:
+    path, sums = make_file(tmp_path)
+    path.write_bytes(path.read_bytes() + bad + b"\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    with pytest.raises((UnicodeDecodeError, __import__("csv").Error)):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
+        row = cur.fetchone()
+        assert row is None or row[0] == "failed"
