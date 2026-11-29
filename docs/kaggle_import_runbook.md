@@ -147,3 +147,7 @@ source is added as another branch of the view once it is loaded.
 with compression on, so these triggers are the ordinary kind: they stop every normal statement,
 including on compressed chunks, but a superuser who sets `session_replication_role` to `replica`
 (as a restore does) can step around them. No loader edits or deletes rows in these tables.
+
+The downloaded 1994–1998 SEC gap uses dataset `sec-index-1994-98`; ordinary quarterly
+imports retain dataset `sec-index`. The complete index view and load-specific reader include
+both datasets, and imports reject quarters already present in another running or complete load.

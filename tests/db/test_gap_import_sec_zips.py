@@ -342,6 +342,11 @@ def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path:
         index.load_index(
             conn, [entry], backup_dir=tmp_path, db_free_path=tmp_path, dataset="sec-index-1994-98"
         )
+    from ggTrader.data.sec_import.verify import run_checks
+
+    report = run_checks(conn, deep=True)
+    assert report["ok"], report
+    assert "19 file records" in report["checks"]["load_files_rehash"]["detail"]
     with conn.cursor() as cur:
         cur.execute(
             "SELECT dataset FROM ref.loads WHERE load_id IN (%s,%s) ORDER BY load_id",
