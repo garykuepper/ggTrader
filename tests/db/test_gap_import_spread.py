@@ -198,6 +198,10 @@ def test_changed_crsp_map_refuses_resume(
     monkeypatch.setattr(spread, "commit_chunk", original)
     with pytest.raises(LoadFailed, match="CRSP"):
         spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
+    assert conn.info.transaction_status == psycopg2.extensions.TRANSACTION_STATUS_IDLE
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE dataset='spread-monthly'")
+        assert cur.fetchone()[0] == "running"
 
 
 def test_already_loaded_precedes_space_check(
@@ -452,6 +456,26 @@ def test_precondition_retry_preserves_committed_chunks(
             (load_id,),
         )
         assert cur.fetchall() == [("batch-000", 3), ("batch-001", 2)]
+        cur.execute(
+            "SELECT md5_key, yyyymm, spread FROM market.spread_monthly "
+            "WHERE load_id=%s ORDER BY yyyymm",
+            (load_id,),
+        )
+        resumed = cur.fetchall()
+    clean = tmp_path / "clean.csv"
+    clean.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    clean_sums = tmp_path / "clean.sums"
+    clean_sums.write_text(f"{hashlib.sha256(clean.read_bytes()).hexdigest()}  {clean.name}\n")
+    clean_id = spread.load_spread(
+        conn, clean, clean_sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT md5_key, yyyymm, spread FROM market.spread_monthly "
+            "WHERE load_id=%s ORDER BY yyyymm",
+            (clean_id,),
+        )
+        assert cur.fetchall() == resumed
 
 
 def test_same_file_concurrent_load_is_refused(
