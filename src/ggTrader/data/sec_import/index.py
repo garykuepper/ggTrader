@@ -28,6 +28,10 @@ from ggTrader.data.sec_import.cache import CacheEntry, manifest_sha256
 EXPANSION = 20  # table plus indexes, as a multiple of the compressed index file
 
 
+class _IndexDataFailure(LoadFailed):
+    """SEC COPY rejected input or returned an unexpected row count."""
+
+
 def quarter_of(url: str) -> str:
     """Extract a quarter from a quarterly master index URL."""
     match = re.search(r"/full-index/(\d{4})/QTR([1-4])/master\.zip$", urlsplit(url).path)
@@ -191,16 +195,21 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
                     "\t".join(_copy_escape(str(value)) for value in (load_id, *row)) + "\n"
                 )
             buffer.seek(0)
-            cur.copy_expert(
-                "COPY sec.index_entries (load_id, quarter, cik, company_name, "
-                "form_type, date_filed, filename) FROM STDIN",
-                buffer,
-            )
+            try:
+                cur.copy_expert(
+                    "COPY sec.index_entries (load_id, quarter, cik, company_name, "
+                    "form_type, date_filed, filename) FROM STDIN",
+                    buffer,
+                )
+            except (DataError, IntegrityError) as exc:
+                raise _IndexDataFailure(str(exc)) from exc
+            if cur.rowcount != len(batch):
+                raise _IndexDataFailure("unexpected row count")
             return cur.rowcount
 
         try:
             commit_chunk(conn, load_id, quarter, len(rows), write, quarantine=bad)
-        except (DataError, IntegrityError, LoadFailed) as exc:
+        except _IndexDataFailure as exc:
             conn.rollback()
             fail_load(conn, load_id, f"Invalid SEC index data {quarter}: {exc}")
             raise LoadFailed(f"Invalid SEC index data {quarter}: {exc}") from exc

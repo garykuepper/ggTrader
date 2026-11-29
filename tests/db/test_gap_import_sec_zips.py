@@ -348,3 +348,45 @@ def test_gap_dataset_overlap_and_later_ordinary_load(conn: connection, tmp_path:
             (load, ordinary),
         )
         assert cur.fetchall() == [("sec-index-1994-98",), ("sec-index",)]
+
+
+def test_external_fail_propagates_without_double_wrap(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    from ggTrader.data.kaggle_import.loadlog import fail_load
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    calls = 0
+
+    def space(*args: object, **kwargs: object) -> bool:
+        nonlocal calls
+        calls += 1
+        if calls == 3:
+            with conn.cursor() as cur:
+                cur.execute("SELECT load_id FROM ref.loads WHERE dataset='sec-index'")
+                load_id = cur.fetchone()[0]
+            conn.rollback()
+            with psycopg2.connect(url) as other:
+                fail_load(other, load_id, "external failure")
+        return True
+
+    monkeypatch.setattr(index, "free_space_ok", space)
+
+    def should_not_fail(*args: object, **kwargs: object) -> None:
+        pytest.fail("operational failure must not be marked failed again")
+
+    monkeypatch.setattr(index, "fail_load", should_not_fail)
+    with pytest.raises(LoadFailed, match=r"^Load [0-9]+ is not running$"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+        )
