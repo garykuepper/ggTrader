@@ -132,6 +132,26 @@ def test_resume_after_interrupt(
         cur.execute("SELECT status, checks FROM ref.loads WHERE load_id=%s", (load,))
         status, checks = cur.fetchone()
         assert status == "complete" and checks["unmatched_rows"] == 2
+        cur.execute(
+            "SELECT md5_key, permno, yyyymm, month_end, spread, edgems, edges, edge, "
+            "chl, hj, qm, qw FROM market.spread_monthly WHERE load_id=%s ORDER BY yyyymm",
+            (load,),
+        )
+        resumed = cur.fetchall()
+    clean = tmp_path / "clean.csv"
+    clean.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    clean_sums = tmp_path / "clean.sums"
+    clean_sums.write_text(f"{hashlib.sha256(clean.read_bytes()).hexdigest()}  {clean.name}\n")
+    clean_id = spread.load_spread(
+        conn, clean, clean_sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT md5_key, permno, yyyymm, month_end, spread, edgems, edges, edge, "
+            "chl, hj, qm, qw FROM market.spread_monthly WHERE load_id=%s ORDER BY yyyymm",
+            (clean_id,),
+        )
+        assert cur.fetchall() == resumed
 
 
 def seed_crsp(conn: connection, permno: int, status: str = "complete") -> int:
