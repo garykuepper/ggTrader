@@ -3885,3 +3885,7 @@ and deep integrity checks passed (6 of 6, 8 of 8). The live check showed the fil
 could still be edited and the reader function took 16 seconds for one company-year, so the table
 now refuses changes like the others and a view `sec.index_entries_complete` answers the same
 question in milliseconds.
+# 2026-11-29
+
+- Reported the exploratory company-measure screen for 2001-02-01 through 2023-12-29: 11 measures, 66 settings, and SPY at 6.92% annual after-tax return. The report records sensitivity to costs and dead-stock losses and the remaining review work.
+

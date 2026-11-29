@@ -120,3 +120,7 @@ Prior sequences, superseded decisions and resolved investigations are in the [ar
 - The intraday journal is activated: installed-service no-op checks and ledger integrity were clean. Historical r8 remains UNRESOLVED (data); the dividend comparison stays provisional.
 - Hermes supervision had a configured weekday 14:00 Pacific schedule; its [schedule record](../research/intraday/spy-momentum-prospective-observer/_intraday_observer_agent_schedule.json) is an activation-time record and the T3 schedule is disabled.
 - The insider timestamp amendment does not block the current plans.
+# Company-measure screen update (2026-11-29)
+
+The exploratory screen of 11 measures and 66 settings is reported for 2001-02-01 through 2023-12-29. SPY returned 6.92% a year after tax; the low-volume measure ranged from 7.99% to 9.01% at the lower cost, depending on assumed dead-stock losses. This is a lead for later-data checking, not a trading instruction. See the [report](../research/stock-signals/company-measures/2026-11-29-company-measures.md); independent reviews remain pending.
+
