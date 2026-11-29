@@ -4,7 +4,54 @@ import json
 
 import pytest
 
-from scripts.fetch_gap_data import destination, record_file, verify_existing
+from scripts.fetch_gap_data import destination, download, record_file, verify_existing
+
+
+class Response:
+    """Small streaming HTTP response for downloader tests."""
+
+    status_code = 200
+
+    def __init__(self, body, headers):
+        self.body = body
+        self.headers = headers
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def raise_for_status(self):
+        pass
+
+    def iter_content(self, chunk_size):
+        yield self.body
+
+
+def test_download_without_length(monkeypatch, tmp_path):
+    """Unknown lengths still permit a complete download."""
+
+    def get(url, *, headers, **kwargs):
+        assert headers["Accept-Encoding"] == "identity"
+        return Response(b"hello", {})
+
+    monkeypatch.setattr("scripts.fetch_gap_data.requests.get", get)
+    path = tmp_path / "file"
+    download(path, "https://example.test/file", {})
+    assert path.read_bytes() == b"hello"
+
+
+def test_download_rejects_html_sec_zip(monkeypatch, tmp_path):
+    """An HTML error page is never promoted as an SEC archive."""
+    monkeypatch.setattr(
+        "scripts.fetch_gap_data.requests.get", lambda *a, **kw: Response(b"<html>", {})
+    )
+    path = tmp_path / "file.zip"
+    with pytest.raises(ValueError, match="Invalid SEC zip"):
+        download(path, "https://www.sec.gov/file.zip", {})
+    assert not path.exists()
+    assert not (tmp_path / "file.zip.part").exists()
 
 
 def test_destination_rejects_paths_outside_folder(tmp_path):

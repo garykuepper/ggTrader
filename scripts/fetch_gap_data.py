@@ -8,6 +8,7 @@ import json
 import os
 import re
 import time
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,7 +18,8 @@ ROOT = Path("/media/thesix/ggTrader-data")
 CONTACT = Path.home() / ".config/ggtrader/sec_contact"
 SPREAD_URL = "https://dataverse.harvard.edu/api/access/datafile/10372527"
 PREDICTORS_URL = (
-    "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/main/"
+    "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/"
+    "ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40/"
     "Firm%20Level%20Characteristics/Predictors.parquet"
 )
 
@@ -38,6 +40,12 @@ def digest(path: Path) -> str:
     return h.hexdigest()
 
 
+CHECKSUMS = {
+    SPREAD_URL: ("md5", "f80b7f8be234f79b9b21d0d9b44f17e0"),
+    PREDICTORS_URL: ("sha256", "8ed1aae86e820bfe0233dcc49d8bee057e087c64afabd3a15dbe016d96171edd"),
+}
+
+
 def record_file(path: Path, url: str) -> None:
     """Atomically record the downloaded file and replace its manifest entry."""
     manifest = path.parent / "MANIFEST.json"
@@ -49,13 +57,16 @@ def record_file(path: Path, url: str) -> None:
         "sha256": digest(path),
         "date_read": datetime.now(timezone.utc).isoformat(),
     }
+    if url in CHECKSUMS:
+        algorithm, expected = CHECKSUMS[url]
+        entry["expected_checksum"] = {"algorithm": algorithm, "value": expected, "verified": True}
     payload["files"] = [item for item in payload["files"] if item["name"] != path.name] + [entry]
     tmp = manifest.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, indent=2) + "\n")
     os.replace(tmp, manifest)
 
 
-def verify_existing(path: Path, url: str) -> bool:
+def verify_existing(path: Path, url: str, expected_size: int | None = None) -> bool:
     """Reuse a verified completed file; refuse all other existing files."""
     if not path.exists():
         return False
@@ -67,10 +78,41 @@ def verify_existing(path: Path, url: str) -> bool:
                 item["name"] == path.name
                 and item["url"] == url
                 and item["size"] == path.stat().st_size
+                and (expected_size is None or item["size"] == expected_size)
                 and item["sha256"] == digest(path)
+                and (url not in CHECKSUMS or checksum(path, CHECKSUMS[url][0]) == CHECKSUMS[url][1])
             ):
                 return True
     raise FileExistsError(f"Refusing to overwrite {path}")
+
+
+def checksum(path: Path, algorithm: str) -> str:
+    """Compute a publisher checksum without loading the file into memory."""
+    h = hashlib.new(algorithm)
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def validate(path: Path, url: str) -> None:
+    """Validate publisher checksums and SEC archive structure before promotion."""
+    if url in CHECKSUMS:
+        algorithm, expected = CHECKSUMS[url]
+        if checksum(path, algorithm) != expected:
+            raise ValueError(f"Publisher checksum mismatch for {path}")
+    if url.startswith("https://www.sec.gov/"):
+        if not zipfile.is_zipfile(path):
+            raise ValueError(f"Invalid SEC zip: {path}")
+        with zipfile.ZipFile(path) as archive:
+            if (
+                any(
+                    name.startswith(("/", "\\")) or ".." in name.replace("\\", "/").split("/")
+                    for name in archive.namelist()
+                )
+                or archive.testzip() is not None
+            ):
+                raise ValueError(f"Unsafe or corrupt SEC zip: {path}")
 
 
 def download(
@@ -84,11 +126,14 @@ def download(
         saved = json.loads(meta.read_text())
         if saved.get("url") != url:
             raise RuntimeError(f"Wrong resume metadata for {part}")
+        if expected_size is not None and path.stat().st_size != expected_size:
+            raise RuntimeError(f"Unexpected size for {path}")
+        validate(path, url)
         record_file(path, url)
         part.unlink()
         meta.unlink()
         return
-    if verify_existing(path, url):
+    if verify_existing(path, url, expected_size):
         return
     if part.exists() and not part.stat().st_size:
         if not meta.exists() or json.loads(meta.read_text()).get("url") != url:
@@ -97,20 +142,43 @@ def download(
     offset = part.stat().st_size if part.exists() else 0
     request_headers = dict(headers)
     if offset:
-        if not meta.exists():
-            raise RuntimeError(f"Missing resume metadata for {part}")
-        saved = json.loads(meta.read_text())
-        if saved["url"] != url or not saved.get("validator"):
-            raise RuntimeError(f"Cannot safely resume {part}")
-        if saved.get("total") == offset and (expected_size is None or offset == expected_size):
+        try:
+            saved = json.loads(meta.read_text())
+        except (OSError, ValueError):
+            saved = {}
+        if (
+            saved.get("url") == url
+            and saved.get("total") == offset
+            and (expected_size is None or offset == expected_size)
+        ):
+            try:
+                validate(part, url)
+            except ValueError:
+                part.unlink(missing_ok=True)
+                meta.unlink(missing_ok=True)
+                raise
             os.link(part, path)
             record_file(path, url)
             part.unlink()
             meta.unlink()
             return
-        request_headers.update({"Range": f"bytes={offset}-", "If-Range": saved["validator"]})
+        if saved.get("url") != url or not saved.get("validator") or not saved.get("total"):
+            print(f"Clearing unusable partial download: {part}", flush=True)
+            part.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+            offset = 0
+        if offset:
+            request_headers.update({"Range": f"bytes={offset}-", "If-Range": saved["validator"]})
+    request_headers["Accept-Encoding"] = "identity"
+    print(f"Downloading {path.name} from byte {offset}", flush=True)
     with requests.get(url, headers=request_headers, stream=True, timeout=(30, 180)) as response:
+        if response.status_code == 416:
+            part.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+            raise RuntimeError(f"Range rejected; cleared stale partial download {part}")
         response.raise_for_status()
+        if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+            raise RuntimeError(f"Unexpected content encoding for {path.name}")
         if offset:
             match = re.fullmatch(
                 r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", "")
@@ -118,6 +186,8 @@ def download(
             if response.status_code != 206 or not match or int(match.group(1)) != offset:
                 raise RuntimeError(f"Server did not safely resume {part}")
             total = int(match.group(3))
+            if total != saved["total"]:
+                raise RuntimeError(f"Content-Range total changed for {part}")
         else:
             if response.status_code != 200:
                 raise RuntimeError(f"Unexpected download status for {path.name}")
@@ -126,8 +196,14 @@ def download(
                 if "Content-Length" in response.headers
                 else None
             )
-            validator = response.headers.get("ETag") or response.headers.get("Last-Modified")
+            validator = response.headers.get("ETag")
+            if not validator or validator.startswith("W/"):
+                validator = response.headers.get("Last-Modified")
             meta.write_text(json.dumps({"url": url, "validator": validator, "total": total}) + "\n")
+        if total is not None and expected_size is not None and total != expected_size:
+            part.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+            raise RuntimeError(f"Unexpected Content-Length for {path.name}: {total}")
         with part.open("ab" if offset else "xb") as output:
             for chunk in response.iter_content(chunk_size=1024 * 1024):
                 if chunk:
@@ -137,6 +213,12 @@ def download(
         expected_size is not None and size != expected_size
     ):
         raise RuntimeError(f"Incomplete or unexpected size for {part}: {size}")
+    try:
+        validate(part, url)
+    except ValueError:
+        part.unlink(missing_ok=True)
+        meta.unlink(missing_ok=True)
+        raise
     # Link is atomic and refuses a destination that appeared during the download.
     os.link(part, path)
     record_file(path, url)
@@ -148,6 +230,8 @@ def main() -> None:
     """Download the two academic files and the 18 SEC quarterly indexes serially."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
+    if not os.path.ismount("/media/thesix"):
+        raise RuntimeError("/media/thesix is not mounted")
     contact = CONTACT.read_text().strip()
     if not contact or "\n" in contact or "\r" in contact:
         raise ValueError("SEC contact file must contain one nonempty line")
@@ -158,17 +242,36 @@ def main() -> None:
         {},
         1934347395,
     )
+    failures = []
     for year in range(1994, 1999):
         for quarter in range(1, 5):
             if year == 1994 and quarter < 3:
                 continue
             url = f"https://www.sec.gov/Archives/edgar/full-index/{year}/QTR{quarter}/master.zip"
-            download(
-                destination(ROOT / "sec-index", f"{year}-Q{quarter}-master.zip"),
-                url,
-                {"User-Agent": contact},
-            )
+            for attempt in range(3):
+                try:
+                    download(
+                        destination(ROOT / "sec-index", f"{year}-Q{quarter}-master.zip"),
+                        url,
+                        {"User-Agent": contact},
+                    )
+                    break
+                except requests.HTTPError as exc:
+                    if (
+                        exc.response is not None
+                        and (exc.response.status_code == 429 or exc.response.status_code >= 500)
+                        and attempt < 2
+                    ):
+                        time.sleep(2**attempt)
+                        continue
+                    failures.append(f"{url}: {exc}")
+                    break
+                except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
+                    failures.append(f"{url}: {exc}")
+                    break
             time.sleep(0.25)
+    if failures:
+        raise SystemExit("Failed downloads:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":
