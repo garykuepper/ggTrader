@@ -23,6 +23,10 @@ TYPES = (
     "cash_merger,stock_merger,stock_and_cash_merger,worthless_removal,"
     "name_change,cash_dividend,stock_dividend"
 )
+PROBE_NOTE = (
+    "An earlier PXD probe has the same response hash as 18-PXD.json; "
+    "its request parameters and time were not retained."
+)
 
 
 def main() -> None:
@@ -46,10 +50,7 @@ def main() -> None:
             summary.setdefault(symbol, []).extend(records)
         previous["symbols"] = {symbol: compact(records) for symbol, records in summary.items()}
         previous["provenance"]["note"] = "Small selected sample, not a coverage estimate."
-        previous["provenance"]["probe"] = (
-            "An earlier PXD probe has the same response hash as 18-PXD.json; "
-            "its request parameters and time were not retained."
-        )
+        previous["provenance"]["probe"] = PROBE_NOTE
         (STUDY / "_summary.json").write_text(json.dumps(previous, indent=2) + "\n")
         return
     env_path = ROOT / ".env"
@@ -121,6 +122,7 @@ def main() -> None:
                     "eval_start": args.eval_start,
                     "eval_end": args.eval_end,
                     "note": "Small selected sample, not a coverage estimate.",
+                    "probe": PROBE_NOTE,
                 },
                 "requests": requests_made,
                 "symbols": {symbol: compact(records) for symbol, records in summary.items()},

@@ -8,6 +8,7 @@ Nine of the 20 sampled symbols (AET, MON, CELG, RTN, VIAB, DPS, FRC, SBNY, and t
 BBBY company) have no ending record. Every merger before 2020 in the sample is missing, as are
 worthless-removal records for the two failed banks. Of 20 BBBY records, 16 are 2016–2020
 dividends of the original company and four are 2025–2026 records from the reused symbol.
+RTN's April 2020 merger is also missing.
 PXD appears as both a buyer and an
 acquired company in different deals. A symbol alone does not prove a security's identity.
 Security identifiers (CUSIPs) may be current codes written onto old records, as the CTL to LUMN
