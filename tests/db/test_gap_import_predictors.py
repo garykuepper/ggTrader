@@ -262,7 +262,7 @@ def test_table_and_indexes_created(conn: connection) -> None:
         assert cur.fetchone()[0]
         cur.execute(
             "SELECT indexdef FROM pg_indexes WHERE schemaname='kaggle_chars' "
-            "AND indexname='oap_predictors_load_permno_month_idx'"
+            "AND indexname='oap_predictors_load_permno_date_idx'"
         )
         assert "(load_id, permno, month_end)" in cur.fetchone()[0]
 

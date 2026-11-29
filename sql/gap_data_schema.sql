@@ -235,7 +235,7 @@ CREATE TABLE IF NOT EXISTS kaggle_chars.oap_predictors (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS oap_predictors_load_permno_month_idx
     ON kaggle_chars.oap_predictors (load_id, permno, yyyymm);
-CREATE INDEX IF NOT EXISTS oap_predictors_load_permno_month_idx
+CREATE INDEX IF NOT EXISTS oap_predictors_load_permno_date_idx
     ON kaggle_chars.oap_predictors (load_id, permno, month_end);
 DROP TRIGGER IF EXISTS frozen ON kaggle_chars.oap_predictors;
 CREATE TRIGGER frozen BEFORE UPDATE OR DELETE ON kaggle_chars.oap_predictors
