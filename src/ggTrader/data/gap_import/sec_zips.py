@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import stat
 from datetime import datetime
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
@@ -48,7 +49,12 @@ def entries_from_zips(folder: Path) -> list[CacheEntry]:
                 raise ValueError(f"SHA-256 mismatch: {name}")
             with ZipFile(path) as archive:
                 members = archive.infolist()
-                if len(members) != 1 or members[0].filename != "master.idx" or members[0].is_dir():
+                if (
+                    len(members) != 1
+                    or members[0].filename != "master.idx"
+                    or members[0].is_dir()
+                    or stat.S_IFMT(members[0].external_attr >> 16) not in (0, stat.S_IFREG)
+                ):
                     raise ValueError(f"Unsafe or unexpected ZIP member: {name}")
             fetched = datetime.fromisoformat(record["date_read"])
             if fetched.utcoffset() is None:

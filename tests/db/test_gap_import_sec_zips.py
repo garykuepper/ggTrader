@@ -200,3 +200,21 @@ def test_copy_data_error_marks_failed(conn: connection, tmp_path: Path) -> None:
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE dataset='sec-index'")
         assert cur.fetchone()[0] == "failed"
+
+
+def test_rejects_symlink_zip_member(tmp_path: Path) -> None:
+    from zipfile import ZipInfo
+
+    create_files(tmp_path)
+    path = tmp_path / "1994-Q3-master.zip"
+    member = ZipInfo("master.idx")
+    member.create_system = 3
+    member.external_attr = 0o120777 << 16
+    with ZipFile(path, "w") as archive:
+        archive.writestr(member, "target")
+    manifest_path = tmp_path / "MANIFEST.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["files"][0]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(LoadFailed, match="Unsafe"):
+        sec_zips.entries_from_zips(tmp_path)
