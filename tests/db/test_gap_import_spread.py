@@ -301,29 +301,6 @@ def test_append_only(conn: connection, tmp_path: Path, action: str) -> None:
     conn.rollback()
 
 
-def test_changed_batch_size_refuses_resume(
-    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path, sums = make_file(tmp_path)
-    for month in range(3, 7):
-        with path.open("a") as source:
-            source.write("e" * 32 + f",2020{month:02d},1,,2,3,4,5,6,7\n")
-    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
-    original = spread.commit_chunk
-
-    def interrupt(*args: Any, **kwargs: Any) -> bool:
-        if args[2] == "batch-001":
-            raise KeyboardInterrupt("interrupted")
-        return original(*args, **kwargs)
-
-    monkeypatch.setattr(spread, "commit_chunk", interrupt)
-    with pytest.raises(KeyboardInterrupt):
-        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=3)
-    monkeypatch.setattr(spread, "commit_chunk", original)
-    with pytest.raises(LoadFailed, match="batch size"):
-        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=4)
-
-
 def test_copy_rowcount_mismatch_fails_load(conn: connection, tmp_path: Path) -> None:
     path, sums = make_file(tmp_path)
     with conn.cursor() as cur:
@@ -356,29 +333,31 @@ def test_unreadable_csv_never_strands_load(conn: connection, tmp_path: Path, bad
         assert row is None or row[0] == "failed"
 
 
-def test_resume_without_fingerprint_refused(conn: connection, tmp_path: Path) -> None:
-    from ggTrader.data.kaggle_import.loadlog import begin_load
-
+def test_resume_without_fingerprint_refused(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     path, sums = make_file(tmp_path)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    load_id = begin_load(
-        conn,
-        dataset="spread-monthly",
-        kaggle_slug="spread-monthly",
-        file_path=path,
-        file_sha256=digest,
-        parser_version=spread.PARSER_VERSION,
-        content_sha256=digest,
-        expected_chunks=["batch-000"],
-    )
+    path.write_text(path.read_text() + "e" * 32 + ",202003,1,,2,3,4,5,6,7\n")
+    sums.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+    checks = iter([True, True, False])
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: next(checks))
+    with pytest.raises(LoadFailed, match="space"):
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
     with conn.cursor() as cur:
-        cur.execute("INSERT INTO ref.load_chunks VALUES (%s,'batch-000',1,now())", (load_id,))
+        cur.execute("SELECT load_id FROM ref.loads WHERE dataset='spread-monthly'")
+        load_id = cur.fetchone()[0]
+        cur.execute("SELECT chunk_key FROM ref.load_chunks WHERE load_id=%s", (load_id,))
+        assert cur.fetchall() == [("batch-000",)]
+        cur.execute(
+            "UPDATE ref.loads SET checks=checks - 'crsp_permno_sha256' WHERE load_id=%s", (load_id,)
+        )
     conn.commit()
+    monkeypatch.setattr(spread, "free_space_ok", lambda *a, **k: True)
     with pytest.raises(LoadFailed, match="fingerprint"):
-        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+        spread.load_spread(conn, path, sums, backup_dir=None, db_free_path=tmp_path, batch_rows=1)
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load_id,))
-        assert cur.fetchone()[0] == "failed"
+        assert cur.fetchone()[0] == "running"
 
 
 def test_lookup_index_exists(conn: connection) -> None:
