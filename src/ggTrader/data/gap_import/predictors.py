@@ -156,7 +156,7 @@ def _load_locked(  # noqa: C901, PLR0912, PLR0915
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT load_id FROM ref.loads WHERE file_sha256=%s AND parser_version=%s "
-                "AND status='running'",
+                "AND dataset='oap-predictors' AND status='running'",
                 (digest, PARSER_VERSION),
             )
             row = cur.fetchone()
