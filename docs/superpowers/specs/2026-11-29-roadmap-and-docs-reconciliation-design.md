@@ -6,14 +6,16 @@ Date: 2026-11-29. Status: waiting for the owner's approval. This is a documentat
 
 The owner has lost track of where the project stands. Since the paper trader stopped on 2026-11-06, the work has changed a lot:
 
-- The code was rebuilt around vectorbt, so backtests are now fast.
-- A parallel study looked at why earlier tries went wrong. The owner reads it as saying that missing data, above all stocks that later died, mattered most.
+- The code was rebuilt around vectorbt (the open-source library that runs the backtests), so backtests are now fast.
+- A parallel study looked at why earlier tries went wrong. The owner reads the later work as saying that missing data, above all stocks that later died, mattered most.
 - Much more data was loaded, and trading books and papers were added to the library.
 - Four fresh studies came out weak or mixed.
 
 The planning documents did not keep up. They disagree with each other, and the roadmap still lists evidence rules the owner has retired.
 
-The owner wants one high-level roadmap. It should show which phase we are in and be built around finding candidate ideas and testing them by fast backtesting. Phases get plain names, not numbers. The roadmap links to detail instead of holding it. The history since the freeze lives in a short, readable page.
+The owner wants one high-level roadmap, built around finding candidate ideas and testing them by fast backtesting. Phases get plain names, not numbers. The roadmap links to detail instead of holding it. The history since the freeze lives in a short, readable page.
+
+The reader gets two short pages. The roadmap is the timeless map of the phases. Next steps is the live page that says which phase we are in and what happens next.
 
 ## What is wrong today (checked 2026-11-29)
 
@@ -31,7 +33,7 @@ The owner wants one high-level roadmap. It should show which phase we are in and
 
 ## Goals
 
-1. After one short page, the owner can say which phase we are in and what happens next.
+1. After reading the roadmap and next steps (a short page each), the owner can say which phase we are in and what happens next.
 2. Each fact has one home. Dated status lives in one place only.
 3. The history since 2026-11-06 is easy to read and links to the detail.
 4. The wording is plain. Each technical term is defined in the sentence where it first appears.
@@ -59,10 +61,10 @@ Fable, Astra and Gemini 4 Neon each gave an independent opinion on 2026-11-29. A
 | File | Holds | Does not hold |
 |---|---|---|
 | `docs/roadmap.md` (rewritten in place) | The goal, the owner's plain rules, the six phases, a pointer to next steps for where we are now, and links out | Dates, results, status tables |
-| `docs/next_steps.md` (rewritten in place, about 50 lines) | A three-sentence "Where are we?", the current phase, active work, owner decisions, running timers | Finished milestones |
+| `docs/next_steps.md` (rewritten in place, as short as it can be, aiming for about 50 lines, without cutting open defects or owner decisions) | A three-sentence "Where are we?", the current phase, active work, owner decisions, running timers | Finished milestones |
 | `docs/history.md` (new) | One short paragraph per period since 2026-11-06, with links. Finished milestones from next steps move here | Detail copied from the changelog |
 | `docs/working_task_list.md` | A three-line pointer to next steps and to its own archive copy, once unique open items have moved | Anything else |
-| `README.md` | What the lab is, a quick start and pointers | Dated status |
+| `README.md` | What the lab is, a quick start and pointers. The dated blocks in the Documentation section (about lines 145 to 167) and the old roadmap blurb go | Dated status |
 | `docs/changelog.md` | Left as it is. One new dated entry corrects the stale one | |
 | `AGENTS.md` | One line: status lives in next steps, keep it short, move finished rows to history | Status |
 | `docs/archive/` | Dated copies of the old roadmap, next steps and task list, each with a "superseded, kept for the record" banner | |
@@ -71,7 +73,7 @@ Fable, Astra and Gemini 4 Neon each gave an independent opinion on 2026-11-29. A
 `CLAUDE.md` is a symlink to `AGENTS.md`. Edit `AGENTS.md` once and keep the link.
 
 Kept in place:
-- `research/WEB_RESEARCH_CANDIDATES.md`, the idea backlog. Its step 5 tells builders to assign verdict labels, so that sentence is reworded. Old entries stay untouched.
+- `research/WEB_RESEARCH_CANDIDATES.md`, the idea backlog. Its step 5 tells builders to assign verdict labels, and its Status legend near line 30 uses them, so both are reworded. Old entries stay untouched.
 - `research/programme/window-use-ledger.md` and `research/RESEARCH_SNAPSHOT.md`.
 - The 2026-11-26 agenda. It gets a banner saying it is a dated shortlist and which choices are done.
 
@@ -84,8 +86,8 @@ The phases have plain names and no numbers.
 1. **Find ideas.** Gather candidate rules from books, papers and the backlog. Give each a plain reason it could beat SPY after costs and tax.
 2. **Check the data.** Confirm that free data exists for the idea and is correct for each date. It must include stocks that later died.
 3. **Fast screen.** Fix the rule, dates, costs and tax first. Then run the quick backtest against SPY on identical dates.
-   - The vectorbt engine does the fast before-tax run.
-   - After-tax figures come from each study's own tax ledger (a record of each purchase and sale, used to work out the tax) in its `code/` folder, because the engine has none. A screen does not go through the before-tax `ggt lab`.
+   - The backtest engine in `src/ggTrader/engine/` has no tax ledger (a record of each purchase and sale, used to work out the tax). Recent after-tax screens ran on each study's own code in its `code/` folder, using the `TaxLotBook` tax-ledger library. The builder states which tools each study used by reading its pin file.
+   - A screen does not go through the before-tax `ggt lab`.
    - Report every version tried.
 4. **Fresh test.** Score each survivor once, on dates or data it has never seen.
    - Read the window-use ledger first. Almost no untouched historical window remains.
@@ -106,14 +108,15 @@ The roadmap explains the difference between collecting prices and testing a rule
 - Use plain words. Define each term in the sentence where it first appears. Name phases by what they do.
 - Draft with the writing skills: plain language first, then a human-voice pass.
 - The roadmap carries no dated status. Next steps is the only live status page (Fable).
-- Before merging, search all newly written prose for the retired terms and the verdict-label words, including banners and changelog additions. None may appear. The search skips preserved quotations, archived copies and link destinations.
+- Before merging, search all newly written prose for the verdict-label words, including banners and changelog additions. None may appear. The search skips preserved quotations, archived copies, link destinations, the `git log` search in the research-snapshot skill (line 90) and the `scripts/study.py` filename rule in `AGENTS.md` (line 74). Those are old words that tools still match.
+- Search the roadmap, next steps, README and `AGENTS.md` for the retired rules. They may not appear there as requirements. `docs/history.md` may name them as retired, because it has to say what changed. The one line in `AGENTS.md` that names them in order to ban them stays.
 
 ### Where the history lives
 
 `docs/history.md` tells the story in short paragraphs:
 - the freeze on 2026-11-06;
 - the engine rebuild and refactor;
-- the "where did we go wrong" work, which the owner reads as putting missing data first. The history cites only what each report says. It does not credit the 2026-11-05 audit with ranking the causes;
+- the "where did we go wrong" work. The 2026-11-05 audit ranked six causes by judgment, without measuring each one's share. Target size came first, the 85% and 9% exposure second, and leaks third. Missing dead stocks did not come first there. The owner reads the later dead-stock and data-gap work as showing that data mattered most. The history reports both and credits each report only with what it says;
 - the data additions: CRSP with dead stocks, SEC filings, McGill measures, spread, predictors, the 1994–98 SEC index and forward collection;
 - the reading library;
 - the four studies and their mixed results.
@@ -152,6 +155,14 @@ The owner can overrule any of these.
    - Stale status in either file is corrected.
    - The owner has said to stop using verdict labels. The builder rewrites the label wording in `AGENTS.md` and the skill into plain description, such as "did not beat SPY after costs and taxes, by this much, on these dates". Old reports keep their original words.
 8. **Changelog.** The stale 2026-11-29 entry stays as written. A new dated entry records the correction. History is never rewritten.
+
+## Terms used in this document
+
+- **SPY**: an exchange-traded fund that tracks the S&P 500 index. It is the comparison for every test.
+- **CRSP**: a university stock-price database that includes stocks that later stopped trading.
+- **McGill measures**: company measures taken from a McGill University data set that we loaded.
+- **Arms A to C**: three variants of the early-decades study that ran in one go.
+- **Symlink**: a file that is only a pointer to another file.
 
 ## Risks
 
