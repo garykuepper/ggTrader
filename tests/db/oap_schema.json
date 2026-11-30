@@ -1,0 +1,1057 @@
+[
+  {
+    "name": "permno",
+    "parquet_type": "int32",
+    "database_type": "bigint"
+  },
+  {
+    "name": "yyyymm",
+    "parquet_type": "int32",
+    "database_type": "integer"
+  },
+  {
+    "name": "AM",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AOP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AbnormalAccruals",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Accruals",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AccrualsBM",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Activism1",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Activism2",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AdExp",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AgeIPO",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AnalystRevision",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AnalystValue",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AnnouncementReturn",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "AssetGrowth",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BM",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BMdec",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BPEBM",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Beta",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BetaFP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BetaLiquidityPS",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BetaTailRisk",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BidAskSpread",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BookLeverage",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "BrandInvest",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CBOperProf",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CF",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CPVolSpread",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Cash",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CashProd",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChAssetTurnover",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChEQ",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChForecastAccrual",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChInv",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChInvIA",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChNAnalyst",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChNNCOA",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChNWC",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChTax",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ChangeInRecommendation",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CitationsRD",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CompEquIss",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CompositeDebtIssuance",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ConsRecomm",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ConvDebt",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CoskewACX",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Coskewness",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CredRatDG",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "CustomerMomentum",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DebtIssuance",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelBreadth",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelCOA",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelCOL",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelDRC",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelEqu",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelFINL",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelLTI",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DelNetFin",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DivInit",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DivOmit",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DivSeason",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DivYieldST",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DolVol",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "DownRecomm",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EBM",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EarnSupBig",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EarningsConsistency",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EarningsForecastDisparity",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EarningsStreak",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EarningsSurprise",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EntMult",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "EquityDuration",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ExchSwitch",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ExclExp",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "FEPS",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "FR",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "FirmAge",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "FirmAgeMom",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ForecastDispersion",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Frontier",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "GP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Governance",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "GrAdExp",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "GrLTNOA",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "GrSaleToGrInv",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "GrSaleToGrOverhead",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Herf",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "HerfAsset",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "HerfBE",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "High52",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IO_ShortInterest",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IdioVol3F",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IdioVolAHT",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Illiquidity",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IndIPO",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IndMom",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IndRetBig",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IntMom",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IntanBM",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IntanCFP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IntanEP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "IntanSP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "InvGrowth",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "InvestPPEInv",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Investment",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "LRreversal",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Leverage",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MRreversal",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MS",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MaxRet",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MeanRankRevGrowth",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Mom12m",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Mom12mOffSeason",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Mom6m",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Mom6mJunk",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomOffSeason",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomOffSeason06YrPlus",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomOffSeason11YrPlus",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomOffSeason16YrPlus",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomRev",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomSeason",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomSeason06YrPlus",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomSeason11YrPlus",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomSeason16YrPlus",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomSeasonShort",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "MomVol",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "NOA",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "NetDebtFinance",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "NetDebtPrice",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "NetEquityFinance",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "NetPayoutYield",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "NumEarnIncrease",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OPLeverage",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OScore",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OperProf",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OperProfRD",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OptionVolume1",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OptionVolume2",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OrderBacklog",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OrderBacklogChg",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "OrgCap",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PS",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PatentsRD",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PayoutYield",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PctAcc",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PctTotAcc",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PredictedFE",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PriceDelayRsq",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PriceDelaySlope",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "PriceDelayTstat",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ProbInformedTrading",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RD",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RDAbility",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RDIPO",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RDS",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RDcap",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "REV6",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RIO_Disp",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RIO_MB",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RIO_Turnover",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RIO_Volatility",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RIVolSpread",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RealizedVol",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Recomm_ShortInterest",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ResidualMomentum",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ReturnSkew",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ReturnSkew3F",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RevenueSurprise",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "RoE",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "SP",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ShareIss1Y",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ShareIss5Y",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ShareRepurchase",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ShareVol",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "ShortInterest",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "SmileSlope",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Spinoff",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "SurpriseRD",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "Tax",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "TotalAccruals",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "TrendFactor",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "UpRecomm",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "VarCF",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "VolMkt",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "VolSD",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "VolumeTrend",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "XFIN",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "betaVIX",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "cfp",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "dCPVolSpread",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "dNoa",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "dVolCall",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "dVolPut",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "fgr5yrLag",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "grcapx",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "grcapx3y",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "hire",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "iomom_cust",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "iomom_supp",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "realestate",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "retConglomerate",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "roaq",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "sfe",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "sinAlgo",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "skew1",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "std_turn",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "tang",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "zerotrade12M",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "zerotrade1M",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  },
+  {
+    "name": "zerotrade6M",
+    "parquet_type": "double",
+    "database_type": "double precision"
+  }
+]

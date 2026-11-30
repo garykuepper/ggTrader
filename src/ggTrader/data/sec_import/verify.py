@@ -20,6 +20,8 @@ LEGACY_DATASETS = (*CRSP_SOURCES, "mcgill-fiam", "crsp-derived-bars")
 STORED_TABLES = {
     **dict.fromkeys(CRSP_SOURCES, "kaggle_crsp.daily"),
     "mcgill-fiam": "kaggle_chars.mcgill",
+    "spread-monthly": "market.spread_monthly",
+    "oap-predictors": "kaggle_chars.oap_predictors",
     "crsp-derived-bars": "market.daily_bars",
     "sec-cache": "sec.fetched_files",
     "sec-headers": "sec.filing_headers",
@@ -159,7 +161,7 @@ def load_files_exist_with_recorded_size(conn: connection) -> Check:
                 failures.append(f"load {load_id} source file check failed ({safe_error(exc)})")
         elif (
             dataset
-            and dataset.startswith("sec-")
+            and (dataset.startswith("sec-") or dataset in ("spread-monthly", "oap-predictors"))
             and (accepted or has_batches)
             and load_id not in loads_with_files
         ):
@@ -371,7 +373,7 @@ def content_sha256_matches_stored_rows(conn: connection) -> Check:
     compared, fingerprints, skips, failures = [], [], [], []
     for load_id, dataset, expected, digest in loads:
         name = f"load {load_id} ({dataset})"
-        if dataset == "sec-index":
+        if dataset in ("sec-index", "sec-index-1994-98"):
             actual = _index_counts(conn, load_id, failures)
             compared.append(f"{name} in sec.index_entries, also by quarter")
         else:
@@ -400,7 +402,7 @@ def content_sha256_matches_stored_rows(conn: connection) -> Check:
         else:
             reason = (
                 "hash is of the source file list"
-                if dataset in ("sec-index", "sec-headers")
+                if dataset in ("sec-index", "sec-index-1994-98", "sec-headers")
                 else "hash is copied from its source load"
                 if dataset == "crsp-derived-bars"
                 else "hash is of the source file"

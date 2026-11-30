@@ -596,3 +596,16 @@ def test_cli_against_a_real_database_reads_without_record_and_writes_one_row_wit
         with conn.cursor() as cur:
             cur.execute("SELECT mode, ok FROM ref.integrity_checks")
             assert cur.fetchall() == [("ordinary", True)]
+
+
+@pytest.mark.parametrize("dataset", ["spread-monthly", "oap-predictors", "sec-index-1994-98"])
+def test_gap_load_requires_recorded_source(dataset: str) -> None:
+    from ggTrader.data.sec_import.verify import load_files_exist_with_recorded_size
+
+    conn = FakeConnection(
+        ("FROM ref.loads", [(1, dataset, "source", "complete", 1, True)]),
+        ("FROM ref.load_files", []),
+    )
+    result = load_files_exist_with_recorded_size(conn)
+    assert not result["ok"]
+    assert "no source file records" in result["detail"]

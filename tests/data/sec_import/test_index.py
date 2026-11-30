@@ -82,13 +82,16 @@ def test_load_index_skips_quarters_not_requested(
 
     monkeypatch.setattr(index, "backup_fresh", lambda _: None)
     monkeypatch.setattr(index, "free_space_ok", lambda *a, **k: True)
+    monkeypatch.setattr(index, "_check_overlap", lambda *a, **k: None)
     monkeypatch.setattr(index, "begin_load", lambda *a, **k: 1)
     monkeypatch.setattr(index, "record_files", lambda *a, **k: None)
     keys = []
     monkeypatch.setattr(index, "commit_chunk", lambda conn, lid, key, *a, **k: keys.append(key))
     monkeypatch.setattr(index, "complete_load", lambda *a, **k: None)
+    from unittest.mock import MagicMock
+
     index.load_index(
-        None,
+        MagicMock(),
         [entry(1), entry(2)],
         backup_dir=tmp_path,
         db_free_path=tmp_path,
@@ -262,10 +265,13 @@ def test_free_space_is_checked_again_before_each_quarter(
 
     monkeypatch.setattr(index, "backup_fresh", lambda _: None)
     monkeypatch.setattr(index, "free_space_ok", space)
+    monkeypatch.setattr(index, "_check_overlap", lambda *a, **k: None)
     monkeypatch.setattr(index, "begin_load", lambda *a, **k: 1)
     monkeypatch.setattr(index, "record_files", lambda *a, **k: None)
     monkeypatch.setattr(index, "commit_chunk", lambda *a, **k: True)
     entries = [_entry_for(tmp_path, "2005Q1"), _entry_for(tmp_path, "2005Q2")]
+    from unittest.mock import MagicMock
+
     with pytest.raises(LoadFailed, match="before 2005Q2"):
-        index.load_index(None, entries, backup_dir=tmp_path, db_free_path=tmp_path)
+        index.load_index(MagicMock(), entries, backup_dir=tmp_path, db_free_path=tmp_path)
     assert len(calls) == 3 and calls[0] == index.EXPANSION * sum(e.bytes for e in entries)

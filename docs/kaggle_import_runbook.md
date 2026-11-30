@@ -59,8 +59,9 @@ trigger the release's drift check.
 A dump is a database backup file. The live volume is treated as unbacked-up until the owner
 confirms otherwise; a recent dump alone does not prove it can be restored. The owner must approve
 live database writes and accept the backup or a successful restore drill before those writes.
-The SEC loaders require a dump at least 1 MiB and at most seven days old in `--backup-dir`,
-including on scratch databases. Confirm sufficient free space on the database drive and pass its
+Among the SEC loaders, only `ggt db import sec-gap-index` accepts `--no-backup-check`, and only on a scratch database.
+`sec-index` and the other SEC loaders require a dump at least 1 MiB and at most seven days old in
+`--backup-dir`. Confirm sufficient free space on the database drive and pass its
 path as `--db-free-path` before loading.
 
 Create a dump with `scripts/run_capped.sh .venv/bin/python scripts/db_dump.py --out-dir /media/thesix/ggTrader-data/db-dumps/`.
@@ -125,7 +126,7 @@ Only a `running` load can be closed this way; a finished load is never changed. 
 
 Each retained load counts toward a limit of two per kind of data. A rerun of an identical cache, index or header load stops with "already loaded"; an identical label file returns the existing load number.
 
-The new SEC tables can be read only through `sec.fetched_files_of(load_id)`, `sec.index_entries_of(load_id)`, `sec.filing_headers_of(load_id)` and `sec.death_labels_of(load_id)`, which refuse a load that is not complete, so a half-finished or failed load never shows up in a study. A direct `SELECT` on the tables is not blocked (the research session logs in as the database owner); the study checker is expected to insist on these readers. For filtered reads of the big filing list (one company, one year) use the view `sec.index_entries_complete` (rows of completed loads only) with a `load_id` filter: it answers in milliseconds, while `index_entries_of(n)` builds the whole load first and takes about 16 seconds. All four SEC tables, the filing list included, refuse `UPDATE`, `DELETE` and `TRUNCATE`.
+SEC complete-load readers are `sec.fetched_files_of(load_id)`, `sec.index_entries_of(load_id)`, `sec.filing_headers_of(load_id)` and `sec.death_labels_of(load_id)`, which refuse a load that is not complete, so a half-finished or failed load never shows up in a study. A direct `SELECT` on the tables is not blocked (the research session logs in as the database owner); the study checker is expected to insist on these readers. For filtered reads of the big filing list (one company, one year) use the view `sec.index_entries_complete` (rows of completed loads only) with a `load_id` filter: it answers in milliseconds, while `index_entries_of(n)` builds the whole load first and takes about 16 seconds. All four SEC tables, the filing list included, refuse `UPDATE`, `DELETE` and `TRUNCATE`.
 
 A command that finds nothing to load (a wrong `--folder`, a label file with no readable rows) stops with an explanation instead of recording an empty load. Rows that cannot be read are set aside with their reason, are counted in the preview, and are reported by `ggt db verify-data`.
 
@@ -147,3 +148,48 @@ source is added as another branch of the view once it is loaded.
 with compression on, so these triggers are the ordinary kind: they stop every normal statement,
 including on compressed chunks, but a superuser who sets `session_replication_role` to `replica`
 (as a restore does) can step around them. No loader edits or deletes rows in these tables.
+
+The downloaded 1994–1998 SEC gap uses dataset `sec-index-1994-98`; ordinary quarterly
+imports retain dataset `sec-index`. The complete index view and load-specific reader include
+both datasets. Only gap imports reject overlapping quarters in another running or complete load;
+ordinary index imports may include previously loaded quarters.
+
+The predictors parser version changed from `oap-v1` to `oap-v2` when chunks were cut at row-group
+boundaries (112 chunks, not 111). A `running` `oap-v1` load is never resumed; close it with
+`ggt db import fail-load` before the first `oap-v2` load, or it keeps counting toward the
+two-load limit and `verify-data` keeps reporting it.
+
+
+## Downloaded gap data: prepared loaders
+
+The spread, Open Source Asset Pricing (OAP) predictor, and 1994Q3–1998Q4 SEC index loaders are
+built and reviewed. Their real files were tested only in disposable scratch databases. **No live
+gap-data load has happened yet**; wait for the owner's yes before writing to `ggtrader`. Treat the
+live volume as unbacked-up beyond the existing dump. The paper trader and its cron stay stopped.
+
+Apply the schemas first using `ggt db import apply-ddl --use-configured-db --backup-dir BACKUP_DIR
+--yes` after authorization. The spread CSV and predictor Parquet commands are `ggt db import
+spread` and `ggt db import oap`; each needs `--file`, `--sums`, `--db-free-path`, a database target,
+a backup choice and `--yes` to write. A sums file records the manifest's SHA-256 fingerprint and
+filename separated by two spaces; keep it outside the source folder if making a scratch copy.
+`ggt db import sec-gap-index --folder PATH` validates all 18 archives against `MANIFEST.json` and
+needs the same target, backup choice, database-volume path and confirmation. See the [CLI
+reference](cli_reference.md#market-data-imports) for the complete flags. Only a scratch target may
+use `--no-backup-check`.
+
+The tables are `market.spread_monthly` for monthly bid-ask spreads (the gap between quoted buy and
+sell prices), `kaggle_chars.oap_predictors` for stock measures, and `sec.index_entries` for filing
+indexes. Each row has a `load_id` identifying its import. For the first two tables, join `ref.loads`
+on `load_id` and filter `status = 'complete'` and the chosen load ID; direct table reads can include
+unfinished loads. For the SEC gap use `sec.index_entries_complete` filtered by the chosen `load_id`,
+or `sec.index_entries_of(load_id)`; the gap dataset is `sec-index-1994-98`. Spread keys without a
+match in completed CRSP stock identifiers remain in the table with NULL `permno` (unknown stock
+identifier), and the load checks count them. The spread and OAP coverage label is
+`unaudited_sample`, meaning their stock coverage has not been audited; SEC indexes are labeled
+`not_a_stock_source`.
+
+Use `scripts/run_capped.sh` for each full import, one heavy job at a time across worktrees. The test
+wrapper and capped runner share a lock and wait for one another; do not bypass it or stop another
+job. The load resumes committed batches after recoverable interruptions. Run `ggt db verify-data
+--deep` with an explicit database target after a load to check stored row counts and rehash recorded
+source files. Research use still needs an evaluation of data coverage and rights.

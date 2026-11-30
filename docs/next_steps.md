@@ -2,6 +2,10 @@
 
 Forward collection is prepared but its timers are not installed or enabled. Daily bars and weekly shares now use separate jobs; catch-up marks days without an original listing. No forward rule is registered: wait until a rule survives choices 1–4 of the research agenda and collection covers its intended scoring period.
 
+The spread, OAP predictor and 1994Q3–1998Q4 SEC index loaders are built and reviewed, with real-file
+trials in scratch databases. No live gap-data load has happened; the owner's yes is required before
+loading it. See the [import runbook](kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
+
 ## Status at a glance
 
 Status as of 2026-11-29: database consolidation, the dead-stock studies, the early-decades test, the forward data collection and the exploratory company-measure screen are complete. The paper trader remains stopped; the next research runs await the owner’s choices.
