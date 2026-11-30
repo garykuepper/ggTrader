@@ -59,8 +59,8 @@ trigger the release's drift check.
 A dump is a database backup file. The live volume is treated as unbacked-up until the owner
 confirms otherwise; a recent dump alone does not prove it can be restored. The owner must approve
 live database writes and accept the backup or a successful restore drill before those writes.
-The SEC loaders require a dump at least 1 MiB and at most seven days old in `--backup-dir`,
-including on scratch databases. Confirm sufficient free space on the database drive and pass its
+SEC index imports allow `--no-backup-check` only on a scratch database. Other SEC loaders require
+a dump at least 1 MiB and at most seven days old in `--backup-dir`. Confirm sufficient free space on the database drive and pass its
 path as `--db-free-path` before loading.
 
 Create a dump with `scripts/run_capped.sh .venv/bin/python scripts/db_dump.py --out-dir /media/thesix/ggTrader-data/db-dumps/`.
@@ -125,7 +125,7 @@ Only a `running` load can be closed this way; a finished load is never changed. 
 
 Each retained load counts toward a limit of two per kind of data. A rerun of an identical cache, index or header load stops with "already loaded"; an identical label file returns the existing load number.
 
-The new SEC tables can be read only through `sec.fetched_files_of(load_id)`, `sec.index_entries_of(load_id)`, `sec.filing_headers_of(load_id)` and `sec.death_labels_of(load_id)`, which refuse a load that is not complete, so a half-finished or failed load never shows up in a study. A direct `SELECT` on the tables is not blocked (the research session logs in as the database owner); the study checker is expected to insist on these readers. For filtered reads of the big filing list (one company, one year) use the view `sec.index_entries_complete` (rows of completed loads only) with a `load_id` filter: it answers in milliseconds, while `index_entries_of(n)` builds the whole load first and takes about 16 seconds. All four SEC tables, the filing list included, refuse `UPDATE`, `DELETE` and `TRUNCATE`.
+SEC complete-load readers are `sec.fetched_files_of(load_id)`, `sec.index_entries_of(load_id)`, `sec.filing_headers_of(load_id)` and `sec.death_labels_of(load_id)`, which refuse a load that is not complete, so a half-finished or failed load never shows up in a study. A direct `SELECT` on the tables is not blocked (the research session logs in as the database owner); the study checker is expected to insist on these readers. For filtered reads of the big filing list (one company, one year) use the view `sec.index_entries_complete` (rows of completed loads only) with a `load_id` filter: it answers in milliseconds, while `index_entries_of(n)` builds the whole load first and takes about 16 seconds. All four SEC tables, the filing list included, refuse `UPDATE`, `DELETE` and `TRUNCATE`.
 
 A command that finds nothing to load (a wrong `--folder`, a label file with no readable rows) stops with an explanation instead of recording an empty load. Rows that cannot be read are set aside with their reason, are counted in the preview, and are reported by `ggt db verify-data`.
 
@@ -150,4 +150,5 @@ including on compressed chunks, but a superuser who sets `session_replication_ro
 
 The downloaded 1994–1998 SEC gap uses dataset `sec-index-1994-98`; ordinary quarterly
 imports retain dataset `sec-index`. The complete index view and load-specific reader include
-both datasets, and imports reject quarters already present in another running or complete load.
+both datasets. Only gap imports reject overlapping quarters in another running or complete load;
+ordinary index imports may include previously loaded quarters.

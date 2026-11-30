@@ -419,3 +419,12 @@ def test_sec_gap_requires_yes(monkeypatch, capsys):
     )
     run_db(args)
     assert "pass --yes" in capsys.readouterr().out
+
+
+def test_runbook_describes_sec_backup_and_readers():
+    from pathlib import Path
+
+    text = Path("docs/kaggle_import_runbook.md").read_text()
+    assert "SEC index imports allow `--no-backup-check` only on a scratch database" in text
+    assert "SEC complete-load readers are" in text
+    assert "Only gap imports reject overlapping quarters" in text
