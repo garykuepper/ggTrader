@@ -3,8 +3,10 @@
 import hashlib
 import io
 import re
+import sys
 import zlib
 from collections.abc import Sequence
+from contextlib import suppress
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -161,6 +163,41 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         db_free_path, EXPANSION * sum(e.bytes for e in selected.values()), **options
     ):
         raise LoadFailed("Insufficient free space on database drive")
+    lock_key = int.from_bytes(hashlib.sha256(b"sec-index-import").digest()[:8], "big", signed=True)
+    acquired = False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
+            acquired = cur.fetchone()[0]
+        conn.commit()
+        if not acquired:
+            raise LoadFailed("another SEC index import is running")
+        return _load_selected(conn, selected, verified_bodies, dataset, db_free_path, options)
+    finally:
+        earlier_error = sys.exc_info()[0] is not None
+        if not conn.closed:
+            try:
+                conn.rollback()
+                if acquired:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
+                    conn.commit()
+            except BaseException:
+                with suppress(BaseException):
+                    conn.close()
+                if not earlier_error:
+                    raise
+
+
+def _load_selected(
+    conn: connection,
+    selected: dict[str, CacheEntry],
+    verified_bodies: dict[str, bytes],
+    dataset: str,
+    db_free_path: Path,
+    options: dict,
+) -> int:
+    """Load selected quarters while the shared SEC import lock is held."""
     digest = manifest_sha256(list(selected.values()))
     keys = list(selected)
     if dataset == "sec-index-1994-98":

@@ -472,3 +472,40 @@ def test_ordinary_index_can_reload_old_quarter_with_new(conn: connection, tmp_pa
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM sec.index_entries WHERE load_id=%s", (second,))
         assert cur.fetchone()[0] == 2
+
+
+def test_sec_import_paths_share_session_lock(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    original = index.read_master_zip
+    attempted = False
+
+    def intercept(path: Path | bytes) -> str:
+        nonlocal attempted
+        if not attempted:
+            attempted = True
+            with psycopg2.connect(url) as other:
+                with pytest.raises(LoadFailed, match="another SEC index import"):
+                    index.load_index(
+                        other,
+                        entries,
+                        backup_dir=tmp_path,
+                        db_free_path=tmp_path,
+                        only_quarters=sec_zips.QUARTERS,
+                        dataset="sec-index-1994-98",
+                    )
+        return original(path)
+
+    monkeypatch.setattr(index, "read_master_zip", intercept)
+    load = index.load_index(conn, entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
+    assert attempted
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == "complete"
