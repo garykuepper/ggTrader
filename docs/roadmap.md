@@ -11,7 +11,7 @@ This page shows where each part of the work stands, in one word per row. The det
 - Test a rule only on data it never saw while it was being built, and let it use only what was known on each date.
 - Include stocks that later stopped trading, so the test does not quietly drop the losers.
 - Subtract trading costs and taxes, and compare with SPY over the same dates.
-- Report a weak result plainly, with the measured numbers.
+- Report a weak result plainly, with the measured numbers. Also report the full result of any run that fails a required check or triggers a trading halt, even one that beat SPY. Name the failed check or halt and give the measured size of any collapse.
 
 ## How a status is read
 
