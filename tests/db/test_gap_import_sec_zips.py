@@ -643,3 +643,50 @@ def test_unknown_lock_result_closes_session(conn: connection, tmp_path: Path) ->
         cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
         assert cur.fetchone()[0] is True
         cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+
+
+def test_unlock_error_not_suppressed_in_callers_except(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    real = psycopg2.connect(url)
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+
+    class CursorProxy:
+        def __init__(self) -> None:
+            self.inner = real.cursor()
+
+        def __enter__(self) -> "CursorProxy":
+            self.inner.__enter__()
+            return self
+
+        def __exit__(self, *args: object) -> object:
+            return self.inner.__exit__(*args)
+
+        def execute(self, sql: str, params: object = None) -> None:
+            if "pg_advisory_unlock" in sql:
+                raise psycopg2.OperationalError("unlock failed")
+            self.inner.execute(sql, params)
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self.inner, name)
+
+    class Proxy:
+        def __getattr__(self, name: str) -> object:
+            return getattr(real, name)
+
+        def cursor(self) -> CursorProxy:
+            return CursorProxy()
+
+    monkeypatch.setattr(index, "_load_selected", lambda *a, **kw: 123)
+    try:
+        raise ValueError("caller error")
+    except ValueError:
+        with pytest.raises(psycopg2.OperationalError, match="unlock failed"):
+            index.load_index(Proxy(), entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
+    assert real.closed

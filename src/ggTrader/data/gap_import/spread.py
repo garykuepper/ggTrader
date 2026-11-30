@@ -6,7 +6,6 @@ import hashlib
 import io
 import math
 import re
-import sys
 import uuid
 from collections.abc import Sequence
 from contextlib import suppress
@@ -80,6 +79,7 @@ def load_spread(
         hashlib.sha256(f"spread-monthly:{digest}".encode()).digest()[:8], "big", signed=True
     )
     acquired = False
+    failed = True
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
@@ -87,9 +87,10 @@ def load_spread(
         conn.commit()
         if not acquired:
             raise LoadFailed("another spread load of this file is running")
-        return _load_spread_locked(conn, csv_path, digest, db_free_path, batch_rows)
+        result = _load_spread_locked(conn, csv_path, digest, db_free_path, batch_rows)
+        failed = False
+        return result
     finally:
-        earlier_error = sys.exc_info()[0] is not None
         if not conn.closed:
             try:
                 conn.rollback()
@@ -100,7 +101,7 @@ def load_spread(
             except BaseException:
                 with suppress(BaseException):
                     conn.close()
-                if not earlier_error:
+                if not failed:
                     raise
 
 

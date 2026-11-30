@@ -3,7 +3,6 @@
 import hashlib
 import io
 import re
-import sys
 import zlib
 from collections.abc import Sequence
 from contextlib import suppress
@@ -171,6 +170,7 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         raise LoadFailed("Insufficient free space on database drive")
     lock_key = int.from_bytes(hashlib.sha256(b"sec-index-import").digest()[:8], "big", signed=True)
     acquired = False
+    failed = True
     attempted = False
     lock_known = False
     try:
@@ -184,9 +184,10 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         conn.rollback()
         if not acquired:
             raise LoadFailed("another SEC index import is running")
-        return _load_selected(conn, selected, verified_bodies, dataset, db_free_path, options)
+        result = _load_selected(conn, selected, verified_bodies, dataset, db_free_path, options)
+        failed = False
+        return result
     finally:
-        earlier_error = sys.exc_info()[0] is not None
         if not conn.closed:
             try:
                 if attempted and not lock_known:
@@ -200,7 +201,7 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
             except BaseException:
                 with suppress(BaseException):
                     conn.close()
-                if not earlier_error:
+                if not failed:
                     raise
 
 
