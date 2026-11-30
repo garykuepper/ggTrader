@@ -365,9 +365,7 @@ def screen_comparison(inputs: dict) -> dict:
         or spy.index[-1] != pd.Timestamp(END)
     ):
         raise ValueError("SPY does not cover the registered window")
-    validate_calendar(
-        inputs["close"].index, spy.ffill().pct_change(fill_method=None).fillna(0), START, END
-    )
+    validate_calendar(inputs["close"].index, spy.pct_change().fillna(0), START, END)
     comparison = run_spy(
         spy,
         params=TaxParams(0.24, 0.15),

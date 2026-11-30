@@ -162,7 +162,7 @@ def period_metrics(curve: pd.Series, start: str, end: str) -> dict[str, float | 
         }
     growth = float(path.iloc[-1] / path.iloc[0])
     days = (path.index[-1] - path.index[0]).days
-    returns = path.ffill().pct_change(fill_method=None).dropna()
+    returns = path.pct_change().dropna()
     sharpe = float(stats.sharpe(returns)) if len(returns) and (path > 0).all() else float("nan")
     drawdown = max(-1.0, float((path / path.cummax() - 1).min()))
     return {

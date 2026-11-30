@@ -89,14 +89,12 @@ def run_smoke(out: Path, measures: dict[str, bool]) -> Path:
 def main() -> None:
     """Parse options and run the smoke check."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--measure", choices=list(cm_run.MEASURES), default=None)
+    parser.add_argument(
+        "--measure", choices=list(cm_run.MEASURES), default=next(iter(cm_run.MEASURES))
+    )
     parser.add_argument("--all-measures", action="store_true")
-    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()))
     args = parser.parse_args()
-    if args.out is None:
-        args.out = Path(tempfile.gettempdir())
-    if args.measure is None:
-        args.measure = next(iter(cm_run.MEASURES))
     measures = (
         cm_run.MEASURES if args.all_measures else {args.measure: cm_run.MEASURES[args.measure]}
     )
