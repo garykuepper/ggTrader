@@ -64,7 +64,7 @@ These are evidence and planning drafts. None approves a new study or a productio
 
 - The paper trader stays stopped. A plan or design does not authorize a return test, installation, schedule, container change or order.
 - A parity incident resets the window; elapsed time alone does not establish readiness.
-- Models: follow the [delegation guidance](../../AGENTS.md#delegation-preference-2026-11-08). Check quota with the owner first; keep private account records out of delegate prompts.
+- Models: follow the [delegation guidance](../../AGENTS.md#delegation-and-financial-privacy). Check quota with the owner first; keep private account records out of delegate prompts.
 
 ## Open decisions
 

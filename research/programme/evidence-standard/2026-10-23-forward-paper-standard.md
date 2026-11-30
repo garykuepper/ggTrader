@@ -252,7 +252,7 @@ does not authorize capital.**
 5. **15% boundary.** B1's supplied “more than 15%” is strict; momentum §8's
    real-money “15% or more” includes equality. Neither is rewritten here.
 6. **Superseded retirement language.** Momentum §1/§8 says to retire ensemble
-   picks at the freeze lift. The [standing owner instructions](../../../AGENTS.md#owner-instructions-2026-10-20)
+   picks at the freeze lift. The [standing owner instructions](../../../AGENTS.md#production-freeze-and-owner-instructions)
    supersede that text. This brief recommends no retirement or shutdown and
    preserves paper observation and the production freeze.
 7. **Tax-model limits.** Momentum §6's general netting paragraph mentions the

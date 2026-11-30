@@ -91,7 +91,7 @@ instructions. No return test or production change follows from this decision.
 
 ### Research context and standing decisions
 
-**Owner correction:** Follow [the standing owner instructions](../../AGENTS.md#owner-instructions-2026-10-20).
+**Owner correction:** Follow [the standing owner instructions](../../AGENTS.md#production-freeze-and-owner-instructions).
 Earlier retirement recommendations and retirement-account suggestions below
 are superseded, not pending decisions. Focus on research, strategy evidence,
 and paper-trading reliability; the account is taxable only.
@@ -232,7 +232,7 @@ money in ~3 months.
   - any parity incident resets the clock.
 - **Month 12: P&L rules.**
   - Historical stock-sleeve retirement advice is superseded by the
-    [standing owner instructions](../../AGENTS.md#owner-instructions-2026-10-20).
+    [standing owner instructions](../../AGENTS.md#production-freeze-and-owner-instructions).
   - The 80/20 sleeve stays only if its 12-month Sharpe on a T-bill-excess
     basis is ≥ SPY's, with drawdown no worse.
 - **Freeze:** once the live book is brought to the tested setup (the
