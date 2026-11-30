@@ -814,3 +814,60 @@ def test_backup_opt_out_refused_for_ggtrader(tmp_path: Path) -> None:
 
 def test_parser_version_distinguishes_row_group_layout() -> None:
     assert predictors.PARSER_VERSION == "oap-v2"
+
+
+@pytest.mark.parametrize("which", ["spread", "predictors"])
+def test_unknown_file_lock_result_closes_session(
+    conn: connection, tmp_path: Path, which: str
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    from ggTrader.data.gap_import import spread
+
+    path, sums = make_file(tmp_path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    dataset = "spread-monthly" if which == "spread" else "oap-predictors"
+    lock = int.from_bytes(
+        hashlib.sha256(f"{dataset}:{digest}".encode()).digest()[:8], "big", signed=True
+    )
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    real = psycopg2.connect(url)
+
+    class CursorProxy:
+        def __init__(self) -> None:
+            self.inner = real.cursor()
+            self.lock_query = False
+
+        def __enter__(self) -> "CursorProxy":
+            self.inner.__enter__()
+            return self
+
+        def __exit__(self, *args: object) -> object:
+            return self.inner.__exit__(*args)
+
+        def execute(self, sql: str, params: object = None) -> None:
+            self.inner.execute(sql, params)
+            self.lock_query = "pg_try_advisory_lock" in sql
+
+        def fetchone(self) -> object:
+            if self.lock_query:
+                raise psycopg2.OperationalError("lost lock result")
+            return self.inner.fetchone()
+
+    class Proxy:
+        def __getattr__(self, name: str) -> object:
+            return getattr(real, name)
+
+        def cursor(self) -> CursorProxy:
+            return CursorProxy()
+
+    loader = spread.load_spread if which == "spread" else predictors.load_predictors
+    with pytest.raises(psycopg2.OperationalError, match="lost lock result"):
+        loader(Proxy(), path, sums, backup_dir=None, db_free_path=tmp_path)
+    assert real.closed
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))

@@ -52,7 +52,7 @@ def predictor_columns(schema: pa.Schema) -> list[str]:
     return list(seen)
 
 
-def load_predictors(
+def load_predictors(  # noqa: PLR0915
     conn: connection,
     parquet_path: Path,
     sums_file: Path,
@@ -85,11 +85,15 @@ def load_predictors(
     )
     acquired = False
     failed = True
+    attempted = False
+    lock_known = False
     try:
+        attempted = True
         with conn.cursor() as cur:
             cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
             acquired = cur.fetchone()[0]
-        conn.commit()
+            lock_known = True
+        conn.rollback()
         if not acquired:
             raise LoadFailed("another predictor load of this file is running")
         result = _load_locked(conn, parquet_path, digest, db_free_path, batch_rows)
@@ -98,6 +102,8 @@ def load_predictors(
     finally:
         if not conn.closed:
             try:
+                if attempted and not lock_known:
+                    raise RuntimeError("lock acquisition result unknown")
                 conn.rollback()
                 if acquired:
                     with conn.cursor() as cur:
