@@ -70,7 +70,7 @@ Fable, Astra and Gemini 4 Neon each gave an independent opinion on 2026-11-29. A
 | `docs/working_task_list.md` | A three-line pointer to next steps and to its own archive copy, once unique open items have moved | Anything else |
 | `README.md` | What the lab is, a quick start and pointers. The dated "Where things stand" block (about lines 14 to 27), the dated parts of the Documentation section (about lines 145 to 163) and the old roadmap blurb go | Dated status |
 | `docs/changelog.md` | Left as it is. One new dated entry corrects the stale one | |
-| `AGENTS.md` | Two lines: whoever finishes a step updates that plan's outline and the milestone's roadmap status word in the same commit, and also the phase status in the plan and on the roadmap whenever the phase rule's result changes; the roadmap keeps a finished milestone as a visible Done row, and only its dated completion note moves from next steps to `docs/history.md`. Its other lines are rewritten only where they use verdict labels | Status |
+| `AGENTS.md` | Two lines: whoever finishes a step updates that plan's outline and the milestone's roadmap status word in the same commit, and also the phase status in the plan, on the roadmap and in next steps' list of Running phases whenever the phase rule's result changes; the roadmap keeps a finished milestone as a visible Done row, and only its dated completion note moves from next steps to `docs/history.md`. Its other lines are rewritten only where they use verdict labels | Status |
 | `docs/archive/` | Dated copies of the old roadmap, next steps and task list, each with a "superseded, kept for the record" banner | |
 | Kept in place | See below | |
 
