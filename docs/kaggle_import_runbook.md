@@ -59,7 +59,7 @@ trigger the release's drift check.
 A dump is a database backup file. The live volume is treated as unbacked-up until the owner
 confirms otherwise; a recent dump alone does not prove it can be restored. The owner must approve
 live database writes and accept the backup or a successful restore drill before those writes.
-Only `ggt db import sec-gap-index` accepts `--no-backup-check`, and only on a scratch database.
+Among the SEC loaders, only `ggt db import sec-gap-index` accepts `--no-backup-check`, and only on a scratch database.
 `sec-index` and the other SEC loaders require a dump at least 1 MiB and at most seven days old in
 `--backup-dir`. Confirm sufficient free space on the database drive and pass its
 path as `--db-free-path` before loading.
