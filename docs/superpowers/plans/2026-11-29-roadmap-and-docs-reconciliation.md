@@ -64,7 +64,7 @@
 - [ ] **Step 6: Write `real-money.md`** with the section `funding` (status Planned): a short placeholder; the decision is the owner's alone.
 - [ ] **Step 7: Write `find-ideas.md`.** `idea-backlog` (status Running): the backlog file, the 2026-11-26 agenda as a dated shortlist and which of its choices are done. `candidates-from-the-new-data` (status Planned): the new predictors and spread data as a source of candidates.
 - [ ] **Step 8: Run the plain-language and human-voice passes** on all seven files, keeping every fact and link.
-- [ ] **Step 9: Verify.** Check every link target and fragment. Search the seven files for the verdict-label words and the retired rules (expected: no matches). Run `rg -n -o --pcre2 '(?i:phase) [0-9](?!: [A-Z])' docs/phases` (expected: no output). Confirm each of the 13 headings above exists and has a `Status:` line with one of the four words, and that each file has a `Phase status:` line that follows the rule.
+- [ ] **Step 9: Verify.** Check every link target and fragment. Search the seven files for the verdict-label words and the retired rules (expected: no matches). Run `rg -n -o --pcre2 '(?i:phase) [0-9](?!: [A-Z])' docs/phases` (expected: no output). Confirm each of the 13 headings above exists and has a `Status:` line with one of the four words. Confirm each of the six main files has exactly one `Phase status:` line and `forward-collection.md` has none. Derive Phase 4's expected status from the milestones in both `fresh-test.md` and `forward-collection.md`, then check the line against it.
 - [ ] **Step 10: Commit** with message "Phase plans with status outlines".
 
 ### Task 3: Write the roadmap and the history page
