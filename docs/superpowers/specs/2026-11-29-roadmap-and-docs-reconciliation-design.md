@@ -156,8 +156,10 @@ true.
 6. **Reviews:** two vendors (Sol and Gemini), per `CLAUDE.md`.
 7. **`AGENTS.md` and the research-snapshot skill:** `AGENTS.md` gets the one-line pointer. Its line
    that names the retired rules in order to ban them stays; the final search ignores that line. Stale
-   status in either file is corrected. The owner's own "report NO-GO plainly" wording in `AGENTS.md`
-   and the skill's label wording are flagged to the owner, not changed by the builder.
+   status in either file is corrected. The owner has said to stop using GO and NO-GO labels, so the
+   builder also rewrites the label wording in `AGENTS.md` and the research-snapshot skill into plain
+   description ("did not beat SPY after costs and taxes, by this much, on these dates"). Old reports
+   keep their original words as history.
 8. **Changelog:** the stale 2026-11-29 entry stays as written and a new dated entry records the
    correction (history is never rewritten).
 
