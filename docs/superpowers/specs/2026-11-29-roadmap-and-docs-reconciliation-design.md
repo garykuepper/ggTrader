@@ -9,7 +9,7 @@ The owner has lost track of where the project stands. Since the paper trader sto
 - The code was rebuilt around vectorbt (the open-source library that runs the backtests), so backtests are now fast.
 - A parallel study looked at why earlier tries went wrong. The owner reads the later work as saying that missing data, above all stocks that later died, mattered most.
 - Much more data was loaded, and trading books and papers were added to the library.
-- Four fresh studies came out weak or mixed.
+- Fresh studies (the dead-stock tests, early decades and company measures) came out weak or mixed.
 
 The planning documents did not keep up. They disagree with each other, and the roadmap still lists evidence rules the owner has retired.
 
@@ -92,7 +92,7 @@ The phases have plain names and no numbers.
 4. **Fresh test.** Score each survivor once, on dates or data it has never seen.
    - Read the window-use ledger first. Almost no untouched historical window remains.
    - Fresh data therefore mostly means newly collected forward data.
-   - Forward scoring starts only after a rule is registered. Fix both evaluation dates at registration, and score only prices collected after that date. Prices collected earlier do not count as forward evidence.
+   - Forward scoring starts only after a rule is registered. Fix both evaluation dates at registration. The first trading session that counts is one that begins after the registration time. A price for an earlier session does not count, even if the collector fetched it after registration (it could fetch Monday's prices on Wednesday). At each simulated decision, the rule may use only inputs that were available at that time.
 5. **Paper trade.** Only when the owner says so.
 6. **Real money.** The owner's decision alone.
 
@@ -119,7 +119,7 @@ The roadmap explains the difference between collecting prices and testing a rule
 - the "where did we go wrong" work. The 2026-11-05 audit ranked six causes by judgment, without measuring each one's share. Target size came first, the 85% and 9% exposure second, and leaks third. Missing dead stocks did not come first there. The owner reads the later dead-stock and data-gap work as showing that data mattered most. The history reports both and credits each report only with what it says;
 - the data additions: CRSP with dead stocks, SEC filings, McGill measures, spread, predictors, the 1994–98 SEC index and forward collection;
 - the reading library;
-- the four studies and their mixed results.
+- the studies and their mixed results. The builder names each report. The ledger also lists reruns and investigations that produced no return score, so "four studies" is not a count to repeat.
 
 Each paragraph links to its report or changelog entry.
 
