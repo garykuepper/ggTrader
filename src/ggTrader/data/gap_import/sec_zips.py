@@ -69,7 +69,7 @@ def entries_from_zips(folder: Path) -> list[CacheEntry]:
                     digest,
                     fetched,
                     200,
-                    path.stat().st_size,
+                    len(body),
                     path.resolve(),
                     "quarterly_index",
                 )

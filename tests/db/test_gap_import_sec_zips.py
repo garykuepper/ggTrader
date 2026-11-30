@@ -509,3 +509,23 @@ def test_sec_import_paths_share_session_lock(
     with conn.cursor() as cur:
         cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
         assert cur.fetchone()[0] == "complete"
+
+
+def test_archive_size_comes_from_verified_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    create_files(tmp_path)
+    target = tmp_path / "1994-Q3-master.zip"
+    actual_size = len(target.read_bytes())
+    original = Path.stat
+
+    def altered(self: Path, *args: object, **kwargs: object) -> object:
+        if self == target:
+            return SimpleNamespace(st_size=actual_size + 1)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", altered)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    assert entries[0].bytes == actual_size
