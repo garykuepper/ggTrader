@@ -127,5 +127,5 @@
 
 ## Self-review notes
 
-- **Spec coverage:** file table (Tasks 1 to 4); phases and fresh-test rule (Task 2); history content (Task 2); calls 1 to 8 (Tasks 1, 3, 4, 5); risks (Task 5 searches and link check).
+- **Spec coverage:** file table (Tasks 1 to 5); phases, status rows and fresh-test rule (Tasks 2 and 3); history content (Task 2); phase plans (Task 3); calls 1 to 9 (Tasks 1 to 6); risks (Task 6 searches and link check).
 - **Proportion:** five tasks for a documentation job; no code bodies.
