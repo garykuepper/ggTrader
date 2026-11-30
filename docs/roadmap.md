@@ -78,7 +78,7 @@ Place pretend orders with the rule that survived. This starts only when the owne
 
 | Milestone | Status | Plan |
 |---|---|---|
-| Before a restart: open engineering follow-ups | Planned | [paper-trade.md](phases/paper-trade.md#before-a-restart) |
+| Before a restart: open readiness and engineering follow-ups | Planned | [paper-trade.md](phases/paper-trade.md#before-a-restart) |
 | Restart the trader (owner decision) | Waiting | [paper-trade.md](phases/paper-trade.md#restart) |
 
 ### Phase 6: Real money — Planned

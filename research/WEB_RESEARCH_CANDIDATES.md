@@ -3,8 +3,8 @@
 This file **accumulates** — unlike `RESEARCH_SNAPSHOT.md` and the prompt
 files (which are fully regenerated/overwritten each run), this is a running
 backlog of externally-sourced ideas that haven't been triaged or tested yet.
-Nothing here gets deleted on a "regenerate" pass; entries only leave this
-file when they're resolved (see Status below).
+Nothing here gets deleted on a "regenerate" pass. A resolved entry stays in
+this file as history, marked with its status (see Status below).
 
 ## How this file gets updated
 

@@ -15,7 +15,7 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 
 ## Decisions for the owner
 
-1. **The paper account.** Keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start.
+1. **The paper account.** Keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.
 2. **The local commits.** Whether to push them to the shared repository. Nothing is pushed without your word.
 3. **Restarting the paper trader.** The trader and its schedule stay stopped until you say so.
 4. **Deploying new code.** Separate from restarting. New code reaches the live container only through the image build, and only if you say so.
@@ -26,16 +26,19 @@ Each decision stands alone. Answering one does not answer the others. The engine
 
 | What | When |
 |---|---|
-| Forward collection of new prices (daily prices, weekly share counts, Saturday health report) | Enabled 2026-11-28. First scheduled run Monday 2026-11-30, 14:00 Pacific. |
+| Forward collection of daily prices and the stock listing | Weekdays, 14:00 Pacific. Enabled 2026-11-28. First scheduled run Monday 2026-11-30. |
+| Forward collection of share counts (a weekly job that retries on each trading day of the week) | Weekdays, 15:30 Pacific. |
+| Forward collection health report (price coverage, gaps and newly ended stocks, written to the system journal) | Saturdays, 09:00 Pacific. |
 | Membership check (is our list of S&P 500 members still current) | Saturdays, 06:00 Pacific. Look for its heartbeat message. |
 | Database dump (a full backup copy) | Sundays, 04:30 Pacific. |
 | Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Checkpoint 2026-11-30: review whether it ran reliably. Its supervision job is paused (since 2026-11-06, reason unknown), so check by hand. Last slot 2027-11-03. |
-| Annual review of the 70/30 SPY and SSO allocation (SSO is a fund that aims for twice SPY's daily move) | 2027-09-30. Rebalance in between only if SSO leaves 22% to 38% of the pair. |
+| Month-end check of the 70/30 SPY and SSO allocation (SSO is a fund that aims for twice SPY's daily move) | After each month's last NYSE close, once the real position is funded. Whether it is funded is unverified. The advisory helper (see the [CLI reference](cli_reference.md#a23-advisory-rebalance-check)) proposes trades and places no orders. Rebalance only if SSO leaves 22% to 38% of the pair. |
+| Annual review of that allocation | 2027-09-30. The owner decides there whether SSO stays at 30% of the pair or drops to 15%. The [century study](../research/allocation/century-leverage/2026-10-23-century-leverage.md) records the trade-off. |
 
 ## Later, only if a rule survives its test
 
 - Check the tax-lot code (it tracks which shares were bought when, for tax) against a hand-checked year before any rule uses it.
-- Review how walk-forward runs fall back when a fold fails, if a study proposes using them.
+- If a study proposes walk-forward runs, review how they fall back when a fold fails. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
 - Design the two-symbol paper sweep (parking idle cash in two funds). Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
 - The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.

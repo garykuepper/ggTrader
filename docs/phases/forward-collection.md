@@ -8,7 +8,7 @@ Purpose: save free daily stock prices and listings as they appear, so a rule reg
 
 Status: Running
 
-Collecting prices is not testing a rule. The collector only keeps data. No rule is attached to it. Whether a rule is registered, the timer schedule and the first run date all live in [next steps](../next_steps.md). They are not repeated here.
+Collecting prices is not testing a rule. The collector only keeps data. For whether a rule is registered, the timer schedule and the first run date, read [next steps](../next_steps.md). They are not repeated here.
 
 1. Done: new tables in the `forward` part of the live database. They refuse updates and deletes, so a stock that stops trading stays in the record. Schema: [forward_schema.sql](../../sql/forward_schema.sql). Changelog: [forward data collection](../changelog.md#2026-11-28-forward-data-collection-and-company-measure-registration).
 2. Running: the daily collector, [forward_collect.py](../../scripts/forward_collect.py). It saves the Nasdaq listing of stocks and the raw daily prices from Alpaca's consolidated feed (all exchanges combined). It records every gap and never deletes a stock that disappears. If a day was missed, it catches up on older missing trading days and marks the days it could not match to an original listing.

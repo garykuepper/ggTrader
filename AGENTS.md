@@ -6,7 +6,7 @@
 - Paper trade first. The owner decides when a strategy has earned real money.
 - Focus recommendations on research, strategy evidence and paper-trading reliability. Discuss retiring the stock-picking sleeve, ending paper trading or shutting down the project only at the owner's explicit request.
 - The account is taxable only. Do not recommend IRAs or other retirement accounts or ask the owner to reconsider the account type.
-- These owner instructions override older worklists, reports, prompts and handoffs. Preserve honest results that did not beat SPY, and the production freeze. Such a result gives no authority to shut down or change the account.
+- These owner instructions override older worklists, reports, prompts and handoffs. Preserve honest results that did not beat SPY or were inconclusive, and preserve the production freeze. Such a result gives no authority to shut down or change the account.
 - For an authorized deployment, read [Architecture](docs/architecture.md) and the [CLI reference](docs/cli_reference.md). The production image bundles the code. Ship from `main` through
   `.github/workflows/docker-build.yml` and pull and recreate the container with the built image before expecting changed code in production.
 
@@ -21,7 +21,7 @@
 - Keep old reports, scores and verdicts, including those that found no edge over SPY, as history. Never delete or rescore them.
 - Talk to the owner in plain words. Define any necessary technical term in the same sentence.
 - Pin both `--eval-start` and `--eval-end` for every result you cite. Compare results over identical dates and save raw JSON next to the report.
-- Report a result that did not beat SPY plainly, for example "did not beat SPY after costs and taxes, by this much, on these dates", with honest held-out results against SPY. Name failed gates and regime halts, and report any collapse at its measured magnitude.
+- Preserve and report plainly every result that did not beat SPY or was inconclusive, for example "did not beat SPY after costs and taxes, by this much, on these dates", with honest held-out results against SPY. Report failed checks and any rule-triggered trading halt too, whatever the return against SPY. A result above SPY can still fail a check. Name failed gates and regime halts, and report any collapse at its measured magnitude.
 - Check leverage against the production value of 1.0 when interpreting blend runs. Label higher-leverage results and do not present them as deployed performance.
 - WFO writes provenance-bearing JSON only. Blends persist a `blend:` run and associated tables through `src/ggTrader/lab/persist.py`. New evidence drivers also write raw JSON.
 - An optional lab summary gives mean monthly return, Sharpe, max drawdown and win rate across folds, the top five assets by risk-adjusted return, passing parameter ranges and equity and drawdown plots if generated.

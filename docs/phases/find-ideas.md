@@ -21,12 +21,19 @@ The backlog is the running list of ideas found outside our own work. It never lo
 7. Conditional: choice 7 (merger documents) is possible but ranked behind the others. The [early-filings report](../../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md) found little in those years.
 8. Planned: a new run of the research prompt, with results merged into the backlog, when the owner asks for one. The [prompt](../../research/prompts/web-strategy-research-prompt.md) and the [research snapshot](../../research/RESEARCH_SNAPSHOT.md) say what has been tried.
 9. Done: the [window-use ledger](../../research/programme/window-use-ledger.md) records which dates earlier studies already read. Read it before picking dates for any new idea.
+10. Planned: the expected-growth stock-input candidate. A published portfolio-level result of this idea looked interesting, but it names no stocks, and no stock picker exists. The [input pilot](../../research/stock-signals/feasibility/2026-11-11-expected-growth-stock-input-pilot.md) and the [portfolio results](../../research/stock-signals/feasibility/2026-11-11-expected-growth-results.md) are the starting points. A return study can be proposed only after these inputs are checked together at the same decision times:
+    - Stock identity: dated security identities, exchange and share classes, delisted stocks included.
+    - Market equity (company size by share price times shares) and accounting inputs, with the date each became available from filings checked.
+    - Enough training history. The pilot asks for at least 30 earlier monthly refits of the forecast, each built only from information known then. None has been verified.
+    - Source rights: whether the data may be kept and shared.
+
+    A new return study needs its own registered question and the owner's approval. See also the [research guide](../../research/programme/RESEARCH_GUIDE.md#stock-selection-research).
 
 ## candidates-from-the-new-data
 
 Status: Planned
 
-The spread, predictor and early SEC filing files loaded on 2026-11-29 can suggest ideas the older data could not support (see [loaded-in-november](check-the-data.md#loaded-in-november)). None of these is chosen or tested.
+The spread, predictor and early filing-list files (filings from the SEC, the US Securities and Exchange Commission) loaded on 2026-11-29 can suggest ideas the older data could not support (see [loaded-in-november](check-the-data.md#loaded-in-november)). None of these is chosen or tested.
 
 1. Planned: list what the 209 predictor measures cover. Group them by what they claim to capture, such as value, profits or trading activity. Mark which ones the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) and earlier screens already covered, so repeats are not presented as new.
 2. Planned: list rules where trading cost is the main question, such as stocks that trade rarely. Use the spread file to judge whether each could be traded at the size we assume.
