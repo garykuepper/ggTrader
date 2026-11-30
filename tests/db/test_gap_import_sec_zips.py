@@ -555,3 +555,91 @@ def test_gap_refuses_quarters_reserved_by_running_load(conn: connection, tmp_pat
             only_quarters=sec_zips.QUARTERS,
             dataset="sec-index-1994-98",
         )
+
+
+def test_refused_import_does_not_commit_callers_pending_insert(
+    conn: connection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    lock = int.from_bytes(hashlib.sha256(b"sec-index-import").digest()[:8], "big", signed=True)
+    with conn.cursor() as cur:
+        cur.execute("CREATE TEMP TABLE caller_pending (value integer)")
+    conn.commit()
+    with psycopg2.connect(url) as holder, holder.cursor() as cur:
+        cur.execute("SELECT pg_advisory_lock(%s)", (lock,))
+        with conn.cursor() as caller:
+            caller.execute("INSERT INTO caller_pending VALUES (1)")
+        with pytest.raises(LoadFailed, match="another SEC index import is running"):
+            index.load_index(conn, entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
+        with conn.cursor() as caller:
+            caller.execute("SELECT count(*) FROM caller_pending")
+            assert caller.fetchone()[0] == 0
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+
+
+def test_completed_import_releases_lock_for_another_connection(
+    conn: connection, tmp_path: Path
+) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    lock = int.from_bytes(hashlib.sha256(b"sec-index-import").digest()[:8], "big", signed=True)
+    index.load_index(conn, entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))
+
+
+def test_unknown_lock_result_closes_session(conn: connection, tmp_path: Path) -> None:
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    parts = urlsplit(os.environ["GGT_TEST_DB_URL"])
+    url = urlunsplit((parts.scheme, parts.netloc, f"/{conn.info.dbname}", parts.query, ""))
+    lock = int.from_bytes(hashlib.sha256(b"sec-index-import").digest()[:8], "big", signed=True)
+    real = psycopg2.connect(url)
+
+    class CursorProxy:
+        def __init__(self) -> None:
+            self.inner = real.cursor()
+
+        def __enter__(self) -> "CursorProxy":
+            self.inner.__enter__()
+            return self
+
+        def __exit__(self, *args: object) -> object:
+            return self.inner.__exit__(*args)
+
+        def execute(self, sql: str, params: object = None) -> None:
+            self.inner.execute(sql, params)
+
+        def fetchone(self) -> object:
+            raise psycopg2.OperationalError("lock result lost")
+
+    class Proxy:
+        def __getattr__(self, name: str) -> object:
+            return getattr(real, name)
+
+        def cursor(self) -> CursorProxy:
+            return CursorProxy()
+
+    with pytest.raises(psycopg2.OperationalError, match="lock result lost"):
+        index.load_index(Proxy(), entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
+    assert real.closed
+    with psycopg2.connect(url) as other, other.cursor() as cur:
+        cur.execute("SELECT pg_try_advisory_lock(%s)", (lock,))
+        assert cur.fetchone()[0] is True
+        cur.execute("SELECT pg_advisory_unlock(%s)", (lock,))

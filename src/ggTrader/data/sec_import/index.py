@@ -171,11 +171,17 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         raise LoadFailed("Insufficient free space on database drive")
     lock_key = int.from_bytes(hashlib.sha256(b"sec-index-import").digest()[:8], "big", signed=True)
     acquired = False
+    attempted = False
+    lock_known = False
     try:
+        attempted = True
         with conn.cursor() as cur:
             cur.execute("SELECT pg_try_advisory_lock(%s)", (lock_key,))
             acquired = cur.fetchone()[0]
-        conn.commit()
+            lock_known = True
+        # Rollback, not commit: a session lock survives it, and the caller's own pending
+        # writes must not become durable just because the import was refused.
+        conn.rollback()
         if not acquired:
             raise LoadFailed("another SEC index import is running")
         return _load_selected(conn, selected, verified_bodies, dataset, db_free_path, options)
@@ -183,6 +189,9 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         earlier_error = sys.exc_info()[0] is not None
         if not conn.closed:
             try:
+                if attempted and not lock_known:
+                    # A lost lock result may hide an acquired session lock.
+                    raise RuntimeError("lock acquisition result unknown")
                 conn.rollback()
                 if acquired:
                     with conn.cursor() as cur:
