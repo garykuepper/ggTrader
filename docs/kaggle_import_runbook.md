@@ -59,8 +59,9 @@ trigger the release's drift check.
 A dump is a database backup file. The live volume is treated as unbacked-up until the owner
 confirms otherwise; a recent dump alone does not prove it can be restored. The owner must approve
 live database writes and accept the backup or a successful restore drill before those writes.
-SEC index imports allow `--no-backup-check` only on a scratch database. Other SEC loaders require
-a dump at least 1 MiB and at most seven days old in `--backup-dir`. Confirm sufficient free space on the database drive and pass its
+Only `ggt db import sec-gap-index` accepts `--no-backup-check`, and only on a scratch database.
+`sec-index` and the other SEC loaders require a dump at least 1 MiB and at most seven days old in
+`--backup-dir`. Confirm sufficient free space on the database drive and pass its
 path as `--db-free-path` before loading.
 
 Create a dump with `scripts/run_capped.sh .venv/bin/python scripts/db_dump.py --out-dir /media/thesix/ggTrader-data/db-dumps/`.
@@ -152,3 +153,8 @@ The downloaded 1994–1998 SEC gap uses dataset `sec-index-1994-98`; ordinary qu
 imports retain dataset `sec-index`. The complete index view and load-specific reader include
 both datasets. Only gap imports reject overlapping quarters in another running or complete load;
 ordinary index imports may include previously loaded quarters.
+
+The predictors parser version changed from `oap-v1` to `oap-v2` when chunks were cut at row-group
+boundaries (112 chunks, not 111). A `running` `oap-v1` load is never resumed; close it with
+`ggt db import fail-load` before the first `oap-v2` load, or it keeps counting toward the
+two-load limit and `verify-data` keeps reporting it.

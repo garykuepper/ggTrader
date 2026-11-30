@@ -425,6 +425,6 @@ def test_runbook_describes_sec_backup_and_readers():
     from pathlib import Path
 
     text = Path("docs/kaggle_import_runbook.md").read_text()
-    assert "SEC index imports allow `--no-backup-check` only on a scratch database" in text
+    assert "Only `ggt db import sec-gap-index` accepts `--no-backup-check`" in text
     assert "SEC complete-load readers are" in text
     assert "Only gap imports reject overlapping quarters" in text
