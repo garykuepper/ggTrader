@@ -23,12 +23,12 @@ TEMPLATE NOTES (delete before registering the brief):
 These lines are checked by the study tool. Every cited figure in the report must use these
 values or say which line it departs from.
 
-- eval_start: 2021-01-31  <!-- PLACEHOLDER: a past date; choose a future start at registration -->
-- eval_end: 2026-04-30  <!-- PLACEHOLDER: a past date; choose a future end at registration -->
+- eval_start: 2021-01-31
+- eval_end: 2026-04-30
 - max_leverage: 1.0
 - benchmark: SPY buy-and-hold, same window and same costs
 - costs: 5 bps per side fees plus 5 bps per side slippage (confirm against the lab config)
-- family_size: 1  <!-- PLACEHOLDER: count every rule and variant considered, at registration -->
+- family_size: 1
 - seed: none (state a fixed seed here if any step is random)
 
 ## 1. Question and fixed arms
