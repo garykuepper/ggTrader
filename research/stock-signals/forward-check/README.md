@@ -6,7 +6,7 @@
 
 ## Where things are
 
-- Brief (registered plan): [2026-11-28-forward-check-brief.md](2026-11-28-forward-check-brief.md)
+- Brief (draft, not yet registered): [2026-11-28-forward-check-brief.md](2026-11-28-forward-check-brief.md)
 - Study card: [study.toml](study.toml)
 - Code: [code/](code/) (driver [code/run.py](code/run.py), module [code/forward_check.py](code/forward_check.py))
 

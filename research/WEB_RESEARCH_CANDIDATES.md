@@ -3,8 +3,8 @@
 This file **accumulates** — unlike `RESEARCH_SNAPSHOT.md` and the prompt
 files (which are fully regenerated/overwritten each run), this is a running
 backlog of externally-sourced ideas that haven't been triaged or tested yet.
-Nothing here gets deleted on a "regenerate" pass; entries only leave this
-file when they're resolved (see Status below).
+Nothing here gets deleted on a "regenerate" pass. A resolved entry stays in
+this file as history, marked with its status (see Status below).
 
 ## How this file gets updated
 
@@ -17,18 +17,21 @@ file when they're resolved (see Status below).
    genuinely new ones below, each with a status.
 4. When a candidate is picked to actually build, copy its entry into
    `research/prompts/local-implementation-prompt-TEMPLATE.md`'s
-   "Candidate Strategy" section, queue a concrete step in
-   `docs/next_steps.md`, and update this entry's status to `queued`.
-5. Once implemented and WFO-tested (GO or NO-GO), mark the entry `resolved`
-   with a link to its `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md` report — the next
+   "Candidate Strategy" section, add a concrete step to
+   the plan in `docs/phases/find-ideas.md` (the Find ideas phase; the
+   [roadmap](../docs/roadmap.md) and [next steps](../docs/next_steps.md) point to it), and update this entry's status to `queued`.
+5. Once implemented and tested on held-out data, mark the entry `resolved`
+   and state the outcome in plain words (for example, did not beat SPY after
+   costs and taxes, by this much, on these dates), with a link to its
+   `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md` report. The next
    `research-snapshot` skill run will pick it up into `RESEARCH_SNAPSHOT.md`'s
-   roster, and it can be removed from this backlog at that point.
+   roster. Leave the resolved entry in this file as history.
 
 ## Status legend
 
 `untriaged` (found, not yet evaluated) · `queued` (picked, implementation
-scheduled) · `testing` (WFO run in progress) · `resolved` (GO/NO-GO landed,
-see linked report — ready to remove from this backlog)
+scheduled) · `testing` (WFO run in progress) · `resolved` (result landed and
+stated in plain words, see linked report; the entry stays as history)
 
 ---
 

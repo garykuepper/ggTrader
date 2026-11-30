@@ -21,6 +21,8 @@ def test_template_requires_pinned_dates_and_comparison() -> None:
         "tax",
         "spy",
         "same dates",
-        "only data dated after the registration commit",
+        "only sessions that begin after that moment are scored",
+        "same calendar day",
+        "registration time and its time zone",
     ):
         assert term in template

@@ -5,8 +5,9 @@ TEMPLATE NOTES (delete before registering the brief):
   sleeve): a fixed question, frozen data, a fixed model, the accounting, the output plan and the
   decision rule are all written down BEFORE anything is computed.
 - Section 0 is read by the checker. Keep its seven "key: value" lines, one per line. The values
-  filled in are the project defaults (the pinned 17-fold window, production leverage 1.0, SPY as
-  the benchmark): change one only on purpose, and say why in section 4.
+  filled in are checker placeholders (the dates are past dates and the family size is not a real
+  count; leverage 1.0 and SPY as the benchmark are the project defaults). Replace the placeholders
+  at registration, and say why in section 4.
 - Anything computed after registration that changes a number here needs a new dated brief or a
   dated amendment, never a silent edit.
 -->
@@ -14,6 +15,7 @@ TEMPLATE NOTES (delete before registering the brief):
 # Brief: Forward Check
 
 **Status:** DRAFT. Not registered: nothing below is fixed until the owner approves this brief.
+**Note (2026-11-29):** the dates and family size shown in section 0 are placeholders kept so the study checker accepts this unregistered draft. The dates are in the past and the family size is not a real count. Choose both evaluation dates (in the future) and count every rule and variant at registration.
 **Study:** stock-signals/forward-check (kind: screen), written 2026-11-28.
 **Decision fed:** TODO: name the one decision this study informs, and who makes it.
 
@@ -32,9 +34,8 @@ values or say which line it departs from.
 
 ## 1. Question and fixed arms
 
-TODO: one sentence for the question. Then list every arm (variant) that will be run. The number
-of arms is the family size above; every arm counts toward the multiple-testing correction, run
-or not.
+TODO: one sentence for the question. Then list every arm (variant) that will be run. The family size above is the count of every arm and variant considered, including any that
+are dropped before running.
 
 ## 2. Data and freeze before calculation
 
@@ -56,12 +57,13 @@ Explain any departure from the defaults in section 0.
 
 TODO: the tables and charts the report will contain, the results JSON it will write, and the
 metrics reported for the study and for SPY on the same window (CAGR, Sharpe, maximum drawdown,
-gate pass rate).
+and the share of required checks passed).
 
 ## 6. Pre-registered decision rule
 
-TODO: the pass bar, written as numbers, that turns the result into GO or NO-GO. A NO-GO is a
-successful outcome of a well-run study. State what a failed bar means and what it does not.
+TODO: the bar, written as numbers, that turns the result into a plain statement of whether the
+rule beat SPY after costs and taxes. A result that did not beat SPY is a successful outcome of a
+well-run study. State what a missed bar means and what it does not.
 
 ## 7. Calls for the owner to check and execution boundary
 
