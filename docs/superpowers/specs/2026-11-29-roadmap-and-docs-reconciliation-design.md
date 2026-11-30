@@ -85,7 +85,7 @@ Filenames stay, because so many files link to them. The builder checks every lin
 
 ### The milestones and their plans
 
-Each phase also has a status, shown beside its name on the roadmap and written on the first line of the phase's main plan file (`Phase status: ...`). A phase is Done when all its milestones are Done, Planned when all are Planned, Waiting when the only milestones not Done are waiting on the owner, and Running otherwise. Each roadmap row is a milestone. Its link points to a section in a plan file, and the roadmap's status word must match that section's status line. Plan files may hold several milestones, each under its own heading.
+Each phase also has a status, shown beside its name on the roadmap and written on the first line of the phase's main plan file (`Phase status: ...`). A phase is Running if any of its milestones is Running. Otherwise it is Done if all its milestones are Done, Waiting if every milestone that is not Done is Waiting, and Planned if none is Done. In any other mix (some Done, others open and not running) it is Running. The phase status lives in the main plan file only, and the roadmap shows a copy. Whenever a milestone change alters the rule's result, the same commit updates both the plan's phase status and the roadmap's. Each roadmap row is a milestone. Its link points to a section in a plan file, and the roadmap's status word must match that section's status line. Plan files may hold several milestones, each under its own heading.
 
 | Phase | Milestone | Plan file and section |
 |---|---|---|
@@ -126,7 +126,7 @@ Two things are not phases:
 - Writing the test down first is a rule that runs through the fast screen (Gemini).
 - Independent review is a requirement. Before anything is merged, two reviews from different vendors are required (`AGENTS.md`), and every figure that reaches a report is checked. An exploratory screen is not held up by it.
 
-The roadmap explains the difference between collecting prices and testing a rule (Astra). The dated facts (timer dates, the first scheduled run, and that no rule is registered) live in next steps only. The forward-collection plan links there instead of repeating them.
+The roadmap explains the difference between collecting prices and testing a rule (Astra). The dated facts (timer dates, the first scheduled run, and whether a forward rule is registered) live in next steps only. The forward-collection and fresh-test plans link there instead of repeating them, so they cannot disagree after a rule is registered.
 
 ### Rules for the new text
 
