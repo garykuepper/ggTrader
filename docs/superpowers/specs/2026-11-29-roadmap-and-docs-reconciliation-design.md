@@ -70,14 +70,14 @@ Fable, Astra and Gemini 4 Neon each gave an independent opinion on 2026-11-29. A
 | `docs/working_task_list.md` | A three-line pointer to next steps and to its own archive copy, once unique open items have moved | Anything else |
 | `README.md` | What the lab is, a quick start and pointers. The dated "Where things stand" block (about lines 14 to 27), the dated parts of the Documentation section (about lines 145 to 163) and the old roadmap blurb go | Dated status |
 | `docs/changelog.md` | Left as it is. One new dated entry corrects the stale one | |
-| `AGENTS.md` | Two lines: whoever finishes a step updates that plan's outline and the milestone's roadmap status word in the same commit; finished rows go to history. Its other lines are rewritten only where they use verdict labels | Status |
+| `AGENTS.md` | Two lines: whoever finishes a step updates that plan's outline and the milestone's roadmap status word in the same commit; the roadmap keeps a finished milestone as a visible Done row, and only its dated completion note moves from next steps to `docs/history.md`. Its other lines are rewritten only where they use verdict labels | Status |
 | `docs/archive/` | Dated copies of the old roadmap, next steps and task list, each with a "superseded, kept for the record" banner | |
 | Kept in place | See below | |
 
 `CLAUDE.md` is a symlink to `AGENTS.md`. Edit `AGENTS.md` once and keep the link.
 
 Kept in place:
-- `research/WEB_RESEARCH_CANDIDATES.md`, the idea backlog. Its step 5 tells builders to assign verdict labels, and its Status legend near line 30 uses them, so both are reworded. Old entries stay untouched.
+- `research/WEB_RESEARCH_CANDIDATES.md`, the idea backlog. Its step 5 tells builders to assign verdict labels, and its Status legend near line 30 uses them, so both are reworded. Its note near line 20 that treats next steps as a queue is pointed at `docs/phases/find-ideas.md`. Old entries stay untouched.
 - `research/programme/window-use-ledger.md` and `research/RESEARCH_SNAPSHOT.md`.
 - The 2026-11-26 agenda. It gets a banner saying it is a dated shortlist and which choices are done.
 
@@ -85,15 +85,15 @@ Filenames stay, because so many files link to them. The builder checks every lin
 
 ### The milestones and their plans
 
-Each roadmap row is a milestone. Its link points to a section in a plan file, and the roadmap's status word must match that section's status line. Plan files may hold several milestones, each under its own heading.
+Each phase also has a status, shown beside its name on the roadmap and written on the first line of the phase's main plan file (`Phase status: ...`). A phase is Done when all its milestones are Done, Planned when all are Planned, Waiting when the only milestones not Done are waiting on the owner, and Running otherwise. Each roadmap row is a milestone. Its link points to a section in a plan file, and the roadmap's status word must match that section's status line. Plan files may hold several milestones, each under its own heading.
 
 | Phase | Milestone | Plan file and section |
 |---|---|---|
-| Phase 1: Find ideas | Idea backlog and the 2026-11-26 shortlist | `docs/phases/find-ideas.md#idea-backlog` |
+| Phase 1: Find ideas | Idea backlog and agenda shortlist | `docs/phases/find-ideas.md#idea-backlog` |
 | Phase 1: Find ideas | Candidates from the new predictors and spread data | `docs/phases/find-ideas.md#candidates-from-the-new-data` |
 | Phase 2: Check the data | Stock histories including dead stocks | `docs/phases/check-the-data.md#stock-histories` |
 | Phase 2: Check the data | Spread costs, predictors and historical SEC filings | `docs/phases/check-the-data.md#loaded-in-november` |
-| Phase 2: Check the data | Gaps still open (2025–26 prices, delisting payouts, corporate actions) | `docs/phases/check-the-data.md#gaps-still-open` |
+| Phase 2: Check the data | Gaps still open (recent prices, delisting payouts, corporate actions) | `docs/phases/check-the-data.md#gaps-still-open` |
 | Phase 3: Fast screen | Backtest engine and earlier screens | `docs/phases/fast-screen.md#engine-and-earlier-screens` |
 | Phase 3: Fast screen | Spread-cost test (outline, not registered) | `docs/phases/fast-screen.md#spread-cost-test` |
 | Phase 3: Fast screen | Predictors screen (outline, not registered) | `docs/phases/fast-screen.md#predictors-screen` |
@@ -126,7 +126,7 @@ Two things are not phases:
 - Writing the test down first is a rule that runs through the fast screen (Gemini).
 - Independent review is a requirement. Before anything is merged, two reviews from different vendors are required (`AGENTS.md`), and every figure that reaches a report is checked. An exploratory screen is not held up by it.
 
-The roadmap explains the difference between collecting prices and testing a rule (Astra). The dated facts live in the plan for forward collection and in next steps: the collection timers were enabled on 2026-11-28, the first scheduled run is 2026-11-30, and no rule is registered yet.
+The roadmap explains the difference between collecting prices and testing a rule (Astra). The dated facts (timer dates, the first scheduled run, and that no rule is registered) live in next steps only. The forward-collection plan links there instead of repeating them.
 
 ### Rules for the new text
 
@@ -175,14 +175,14 @@ The owner can overrule any of these.
 3. **What counts as an open item.** Only something that needs an owner decision or has a pending action. Closed studies and finished milestones go to history. Nothing is carried as a "pending decision" to retire the sleeve, paper trading or the project.
 4. **Facts for the history and the study list.** Take them from the closed study reports under `research/` and from the changelog. Use the window-use ledger to list the studies. Do not take them from memory notes. "Four studies" is a loose phrase, so the builder lists the real set from those files: the dead-stock reports, early decades and company measures.
 5. **Status in the roadmap, detail in the plans.** The owner asked for the roadmap to show the status of each phase and milestone, with each having its own plan and a detailed status outline. The roadmap shows one single-word status per milestone and no dates or result numbers. Each row links to a section in its plan in `docs/phases/`, per the milestone table above.
-6. **Reviews.** Sol and Gemini review the finished pages, as `AGENTS.md` requires. They receive a redacted review copy: the new and rewritten pages, the plan files and the diff of edited pages, without the bodies of the archived copies, which hold paper-account details. The orchestrator checks the archive bodies and their links locally.
+6. **Reviews.** Sol and Gemini review the finished pages, as `AGENTS.md` requires. The review packet is built from the final text only: the new and rewritten pages and the plan files, with no diffs of the next-steps or task-list pages (their deleted lines hold paper-account details) and no archived bodies. Private account details are replaced by placeholders, and the orchestrator reads the whole packet before sending it. The orchestrator reviews the original diffs and the archive bodies and their links locally. The rewritten next steps names the paper-account decision in general words only.
 7. **`AGENTS.md` and the research-snapshot skill.**
    - `AGENTS.md` gets the two-line rule from the file table above.
    - Its line that names the retired rules in order to ban them stays. The final search skips that line.
    - Stale status in either file is corrected.
    - The owner has said to stop using verdict labels. The builder rewrites the label wording in `AGENTS.md` and the skill into plain description, such as "did not beat SPY after costs and taxes, by this much, on these dates". Old reports keep their original words.
 8. **Changelog.** The stale 2026-11-29 entry stays as written. A new dated entry records the correction. History is never rewritten.
-9. **Which phase plans have real content now.** Phase 2: Check the data (what is loaded and what is still missing), Phase 3: Fast screen (the outlines of the spread-cost test and the predictors screen, marked as outlines and not as registered tests), Phase 4: Fresh test (forward collection and the counting rule) and Phase 1: Find ideas (the backlog and candidates from the new data). Phase 5: Paper trade and Phase 6: Real money are short placeholders because they wait on the owner. Nothing in these plans registers a test or scores anything.
+9. **Which phase plans have real content now.** Phase 2: Check the data (what is loaded and what is still missing), Phase 3: Fast screen (the outlines of the spread-cost test and the predictors screen, marked as outlines and not as registered tests), Phase 4: Fresh test (forward collection and the counting rule) and Phase 1: Find ideas (the backlog and candidates from the new data). Phase 5: Paper trade holds the open engineering follow-ups under "before a restart" and the owner's restart decision; Phase 6: Real money is a short placeholder because it waits on the owner. Nothing in these plans registers a test or scores anything.
 
 ## Terms used in this document
 
