@@ -93,6 +93,9 @@ from ggTrader.utils.paths import REPO_ROOT
 
 #: A source whose own last-change date is older than this many days raises an alert (C1).
 STALE_SOURCE_DAYS = 14
+#: Per-source override. The Wikipedia constituent table is only edited when the index list changes,
+#: so a quiet month is normal; the weekly SPY holdings match is the real freshness guard.
+STALE_SOURCE_DAYS_BY_NAME = {"wikipedia_current": 60}
 #: Where proposed events files go: under ``data/exports/`` (git-ignored, bind-mounted in compose).
 DEFAULT_PROPOSAL_DIR = REPO_ROOT / "data" / "exports" / PROPOSAL_DIRNAME
 #: Telegram refuses messages over 4096 characters; stay clear of it.
@@ -603,13 +606,13 @@ def _source_findings(
                 f"({source.detail.get('last_change_error', 'no date')})",
             )
         )
-    elif (today - changed).days > STALE_SOURCE_DAYS:
+    elif (today - changed).days > (limit := STALE_SOURCE_DAYS_BY_NAME.get(name, STALE_SOURCE_DAYS)):
         run.findings.append(
             Finding(
                 "refuse",
                 "source_stale",
                 f"{name}: last changed {changed}, {(today - changed).days} days ago "
-                f"(limit {STALE_SOURCE_DAYS})",
+                f"(limit {limit})",
             )
         )
 

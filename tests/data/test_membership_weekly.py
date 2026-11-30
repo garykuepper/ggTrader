@@ -836,3 +836,14 @@ def test_the_proposal_command_is_registered_with_help():
     with pytest.raises(SystemExit) as caught, redirect_stdout(buffer):
         parser.parse_args(["db", "membership", "proposal", "--help"])
     assert caught.value.code == 0 and "--id" in buffer.getvalue() and "--out" in buffer.getvalue()
+
+
+def test_the_wikipedia_constituent_table_may_sit_unedited_longer_than_other_sources(tmp_path):
+    from ggTrader.data.membership_weekly import STALE_SOURCE_DAYS_BY_NAME
+
+    assert STALE_SOURCE_DAYS_BY_NAME["wikipedia_current"] > 14
+    world = World(base_ours())
+    world.commit_date = "2026-09-20T00:00:00Z"  # 50 days before the run date
+    result, _, _ = run(world, tmp_path=tmp_path)
+    stale = [f.text for f in result.findings if f.code == "source_stale"]
+    assert not any(t.startswith("wikipedia_current") for t in stale)
