@@ -16,6 +16,7 @@ TEMPLATE NOTES (delete before registering the brief):
 
 **Status:** DRAFT. Not registered: nothing below is fixed until the owner approves this brief.
 **Note (2026-11-29):** the dates and family size shown in section 0 are placeholders kept so the study checker accepts this unregistered draft. The dates are in the past and the family size is not a real count. Choose both evaluation dates (in the future) and count every rule and variant at registration.
+**Scope (2026-11-30):** this draft applies only to survivors of choices 1 to 4 in the 2026-11-26 agenda. Any other surviving rule starts from the blank registration form in this folder.
 **Study:** stock-signals/forward-check (kind: screen), written 2026-11-28.
 **Decision fed:** TODO: name the one decision this study informs, and who makes it.
 

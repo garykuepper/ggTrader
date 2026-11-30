@@ -51,7 +51,7 @@ Confirm that free data exists for the idea and is correct for each date. It must
 | Spread costs, predictors and historical SEC filings | Done | [check-the-data.md](phases/check-the-data.md#loaded-in-november) |
 | Gaps still open (recent prices, delisting payouts, corporate actions) | Planned | [check-the-data.md](phases/check-the-data.md#gaps-still-open) |
 
-Spread costs are the gap between the price a buyer pays and the price a seller gets. Predictors are company measures that might help pick stocks. SEC filings are the reports companies send to the US securities regulator.
+Spread costs are monthly estimates of the effective spread (the cost of trading across the gap between the buying and selling price), worked out from prices rather than observed quotes. Predictors are company measures that might help pick stocks. SEC filings are the reports companies send to the US securities regulator.
 
 ### Phase 3: Fast screen — Planned
 

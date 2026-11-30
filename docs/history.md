@@ -43,7 +43,7 @@ The code was reorganized in phases: safety nets and dead-code removal first, the
 - **SEC filings.** Filings and filing lists from the SEC (the US Securities and Exchange Commission) are described in the [database inventory](database-inventory-2026-11-26.md).
 - **A longer SPY history.** A frozen free SPY table covers 1993 to 1999, and a tested backup came with it ([changelog](changelog.md#2026-11-27-backup-test-and-spy-history)).
 - **Forward collection.** A daily collector and a new `forward` schema save listings and raw prices as they arrive ([changelog](changelog.md#2026-11-28-forward-data-collection-and-company-measure-registration)).
-- **Gap data.** The [free-data review](../research/programme/data-gaps-free-sources-2026-11-28.md) named six gaps. Monthly spreads, company predictors and SEC filing lists for 1994 to 1998 were loaded after the owner agreed ([changelog](changelog.md#2026-11-29-gap-data-loads-and-documentation-reconciliation)).
+- **Gap data.** The [free-data review](../research/programme/data-gaps-free-sources-2026-11-28.md) named six gaps. Monthly effective-spread estimates, company predictors and SEC filing lists for 1994 to 1998 were loaded after the owner agreed ([changelog](changelog.md#2026-11-29-gap-data-loads-and-documentation-reconciliation)).
 
 ## 2026-11-24 to 2026-11-29: the studies
 
