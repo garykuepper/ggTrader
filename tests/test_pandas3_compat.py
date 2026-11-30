@@ -18,6 +18,13 @@ from ggTrader.paper.overlay import compute_weights_and_scale
 
 REPO = Path(__file__).resolve().parents[1]
 
+# Closed-study code is pinned for reproducibility; edits would break its evidence pin.
+PINNED_PCT_CHANGE_EXEMPTIONS = (
+    "research/stock-signals/company-measures/code/cm_run.py:368",
+    "research/stock-signals/company-measures/code/cm_simulation.py:165",
+    "research/stock-signals/early-decades/code/ed_simulation.py:165",
+)
+
 
 def _idx(n: int, start: str = "2024-01-01") -> pd.DatetimeIndex:
     return pd.date_range(start, periods=n, freq="B", tz="UTC")
@@ -51,7 +58,11 @@ class TestNoBarePctChangeCalls:
         # Study code lives under research/<category>/<study>/code and research/<category>/_lib once
         # studies move there; until then the globs match nothing and the test passes trivially.
         roots = [*REPO.glob("research/*/*/code"), *REPO.glob("research/*/_lib")]
-        assert [call for root in roots for call in self._bare_calls(root)] == []
+        calls = [call for root in roots for call in self._bare_calls(root)]
+        for exempt in PINNED_PCT_CHANGE_EXEMPTIONS:
+            assert exempt in calls, exempt
+            calls.remove(exempt)
+        assert calls == []
 
 
 class TestLivePathOverlay:

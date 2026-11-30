@@ -18,6 +18,8 @@ from tests.timeout_guard import UNTIMED_TESTS, time_limit
 #: no test needs the database (spec 3.2 and 7; slice M3).
 TEST_MEMBERSHIP = "fixture:sp500_v1_2026-06-02"
 
+pytest_plugins = ("tests.forward_db_fixture",)
+
 matplotlib.use("Agg")
 
 
