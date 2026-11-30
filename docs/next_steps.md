@@ -50,7 +50,7 @@ Each item says what it waits for.
 
 - Check the tax-lot code (it tracks which shares were bought when, for tax) against a hand-checked year. Do this before any rule uses it.
 - When a study proposes walk-forward runs, review how they fall back when a fold fails, before that study runs. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
-- After paper trading restarts, design the two-symbol paper sweep (parking idle cash in two funds). Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
+- Design the two-symbol paper sweep (parking idle cash in two funds) only after paper trading has restarted and its orders have been compared with the backtest. Building it is a separate owner decision. Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
 - The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.
 - After the next finished study closes, whatever its result, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).
