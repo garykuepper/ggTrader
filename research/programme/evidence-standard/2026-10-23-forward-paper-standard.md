@@ -36,7 +36,7 @@ not a new gate or authorization to run a candidate study.
 
 - **Question.** With paid data permanently ruled out, what free forward evidence
   could test a future stock candidate that has already passed Part A?
-- **Reason for this dated brief.** The [owner decision of 2026-10-23](../../../docs/next_steps.md#current-research-decision-2026-10-23)
+- **Reason for this dated brief.** The [owner decision of 2026-10-23](../../../docs/archive/next-steps-history-2026-11-03.md#current-research-decision-2026-10-23)
   says no paid dataset or subscription, now or later. The old Part B replay on
   paid 2000–2020 data is therefore unreachable as written.
 - **Proposed replacement.** For all **future stock candidates**, replace that
