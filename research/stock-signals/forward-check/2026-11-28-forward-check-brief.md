@@ -14,6 +14,7 @@ TEMPLATE NOTES (delete before registering the brief):
 # Brief: Forward Check
 
 **Status:** DRAFT. Not registered: nothing below is fixed until the owner approves this brief.
+**Note (2026-11-29):** the dates and family size shown in section 0 were placeholders, and they have been blanked. Choose both evaluation dates at registration, so that the scoring window lies in the future.
 **Study:** stock-signals/forward-check (kind: screen), written 2026-11-28.
 **Decision fed:** TODO: name the one decision this study informs, and who makes it.
 
@@ -22,12 +23,12 @@ TEMPLATE NOTES (delete before registering the brief):
 These lines are checked by the study tool. Every cited figure in the report must use these
 values or say which line it departs from.
 
-- eval_start: 2021-01-31
-- eval_end: 2026-04-30
+- eval_start: TODO (choose at registration)
+- eval_end: TODO (choose at registration)
 - max_leverage: 1.0
 - benchmark: SPY buy-and-hold, same window and same costs
 - costs: 5 bps per side fees plus 5 bps per side slippage (confirm against the lab config)
-- family_size: 1
+- family_size: TODO (count every rule and variant considered, at registration)
 - seed: none (state a fixed seed here if any step is random)
 
 ## 1. Question and fixed arms

@@ -14,4 +14,7 @@ This is a blank form. No rule is registered by this template.
 - **Results and decision:** TODO; state what will be measured and how it will be interpreted.
 
 Only data dated after the registration commit is scored. Register nothing until a rule survives
-choices 1–4 of the research agenda and collection has covered the intended scoring period.
+choices 1–4 of the research agenda. Before registration, verify that the collector covers every
+stock the rule could pick, including stocks that may later stop trading. Fix both evaluation
+dates at registration, so that the scoring window lies in the future. After registration, recheck
+coverage through the whole scoring window and report any gap.

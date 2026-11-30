@@ -20,6 +20,8 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 3. **Restarting the paper trader.** The trader and its schedule stay stopped until you say so.
 4. **Deploying new code.** Separate from restarting. New code reaches the live container only through the image build, and only if you say so.
 
+5. **The early-decades lock files.** The early-decades test is scored. Its one-run lock files (`_early-A.claim`, `_early-B.claim` and `_early-C.claim`, which block a second scoring run on the same dates) stay in place until you decide what to do with them.
+
 Each decision stands alone. Answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
 ## Timers that run on their own

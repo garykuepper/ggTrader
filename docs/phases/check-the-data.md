@@ -8,6 +8,8 @@ This file lists what is loaded, what is still missing and what is next. For the 
 
 ## stock-histories
 
+**Price and membership histories**
+
 Status: Done
 
 Tests read these price and membership histories.
@@ -21,6 +23,8 @@ Tests read these price and membership histories.
 
 ## loaded-in-november
 
+**Files loaded on 2026-11-29**
+
 Status: Done
 
 Three downloaded files went into the live database on 2026-11-29: load 10 holds the monthly spreads, load 11 the 1994–98 SEC filing lists and load 12 the predictors. Each row of each table carries its load number, so a test can pin one load. The files are in `/media/thesix/ggTrader-data`, which the repo links but does not track. The date ranges below come from the sources' own descriptions. The loaded row ranges were not remeasured for this page.
@@ -33,6 +37,8 @@ Three downloaded files went into the live database on 2026-11-29: load 10 holds 
 6. Open: nothing yet tests whether the spread or predictor files are usable for a rule. Phase 3: Fast screen has outlines for both ([spread-cost test](fast-screen.md#spread-cost-test) and [predictors screen](fast-screen.md#predictors-screen)).
 
 ## gaps-still-open
+
+**Data gaps still open**
 
 Status: Planned
 

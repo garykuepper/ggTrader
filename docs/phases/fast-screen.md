@@ -8,6 +8,8 @@ SPY is the fund that tracks the S&P 500. Every screen compares against it over t
 
 ## engine-and-earlier-screens
 
+**The engine and the earlier screens**
+
 Status: Done
 
 The backtest engine in `src/ggTrader/engine/` has no tax ledger. A tax ledger is a record of each purchase and sale, used to work out the tax. The before-tax `ggt lab` is therefore not the tool for an after-tax screen. Each recent after-tax screen ran on its own code in its study's `code/` folder, with the `TaxLotBook` tax-ledger class. The study's pin file (`PIN.json`, the saved record of the code, inputs and command) names what it used. The list below comes from those pin files and the imports in each study's code folder.
@@ -23,6 +25,8 @@ The backtest engine in `src/ggTrader/engine/` has no tax ledger. A tax ledger is
 9. Done: the [window-use ledger](../../research/programme/window-use-ledger.md) lists every window already read, including reruns and investigations that produced no return score. This page gives no count of studies for that reason.
 
 ## spread-cost-test
+
+**Test with costs that match each stock**
 
 Status: Planned
 
@@ -40,6 +44,8 @@ Before any run, these must be fixed and written down:
 6. Planned: the dead-stock loss assumption (0%, 50% and 100% of the last price lost), reported at each reading.
 
 ## predictors-screen
+
+**Screen of the 209 company measures**
 
 Status: Planned
 

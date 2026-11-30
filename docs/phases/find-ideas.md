@@ -8,6 +8,8 @@ SPY is the fund that tracks the S&P 500. A candidate here is an idea, not a regi
 
 ## idea-backlog
 
+**The idea backlog**
+
 Status: Running
 
 The backlog is the running list of ideas found outside our own work. It never loses entries when it is refreshed. The 2026-11-26 agenda is a dated shortlist drawn from it and from the finished studies.
@@ -31,11 +33,13 @@ The backlog is the running list of ideas found outside our own work. It never lo
 
 ## candidates-from-the-new-data
 
+**Ideas the new data could support**
+
 Status: Planned
 
 The spread, predictor and early filing-list files (filings from the SEC, the US Securities and Exchange Commission) loaded on 2026-11-29 can suggest ideas the older data could not support (see [loaded-in-november](check-the-data.md#loaded-in-november)). None of these is chosen or tested.
 
 1. Planned: list what the 209 predictor measures cover. Group them by what they claim to capture, such as value, profits or trading activity. Mark which ones the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) and earlier screens already covered, so repeats are not presented as new.
-2. Planned: list rules where trading cost is the main question, such as stocks that trade rarely. Use the spread file to judge whether each could be traded at the size we assume.
+2. Planned: list rules where trading cost is the main question, such as stocks that trade rarely. Use the quoted spreads in the spread file to estimate trading costs. Quoted spreads do not show how many shares could actually be traded, so require separate evidence before drawing any conclusion about executable trade size.
 3. Planned: give each candidate a plain reason it could beat SPY after costs and tax. Send the ones with a reason to the [predictors screen](fast-screen.md#predictors-screen) or the [spread-cost test](fast-screen.md#spread-cost-test) outlines.
 4. Planned: check each candidate against the verdict roster in the [research snapshot](../../research/RESEARCH_SNAPSHOT.md) before spending any effort.
