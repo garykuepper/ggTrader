@@ -13,9 +13,10 @@ Status: Planned
 A rule is registered when its settings, its two evaluation dates and its comparison with SPY (the fund that tracks the S&P 500) are written down and committed before any score exists. This milestone is Planned because nothing in it is running. Whether a rule is registered right now is a dated fact. It lives only in [next steps](../next_steps.md), so the two pages cannot disagree.
 
 1. Planned: read the [window-use ledger](../../research/programme/window-use-ledger.md) before choosing any test window. The ledger lists the periods already used to build or score a rule. Almost no untouched historical window remains for stock-picking rules. Fresh data therefore mostly means prices collected after registration. The ledger's closing notes on the Yahoo years from January 2025 explain why the held prices give no clean later window.
-2. Planned: write the registration. Use the blank form [forward-check registration template](../../research/stock-signals/forward-check/2026-MM-DD-forward-check-registration-TEMPLATE.md) and the draft [forward-check brief](../../research/stock-signals/forward-check/2026-11-28-forward-check-brief.md). Count every rule and variant considered together as the family size. Start only from a rule that came out of [Phase 3: Fast screen](fast-screen.md).
-3. Planned: apply the forward-scoring counting rule below, then score once.
-4. Planned: report the result against SPY on the same dates, after costs and tax, with the measured size of any gap.
+2. Planned: check coverage before registration. Verify that the collector covers every stock the rule could pick, including stocks that may later stop trading. Survivor-only data cannot show their losses. Recheck coverage through the whole scoring window, and report any gap.
+3. Planned: write the registration. Use the blank form [forward-check registration template](../../research/stock-signals/forward-check/2026-MM-DD-forward-check-registration-TEMPLATE.md) and the draft [forward-check brief](../../research/stock-signals/forward-check/2026-11-28-forward-check-brief.md). Count every rule and variant considered together as the family size. Start only from a rule that came out of [Phase 3: Fast screen](fast-screen.md).
+4. Planned: apply the forward-scoring counting rule below, then score once.
+5. Planned: report the result against SPY on the same dates, after costs and tax, with the measured size of any gap.
 
 ### Forward-scoring counting rule
 

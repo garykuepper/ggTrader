@@ -20,7 +20,7 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 3. **Restarting the paper trader.** The trader and its schedule stay stopped until you say so.
 4. **Deploying new code.** Separate from restarting. New code reaches the live container only through the image build, and only if you say so.
 
-Each decision stands alone. Answering one does not answer the others. The engineering checks that come before a restart or deploy are in [Before a restart](phases/paper-trade.md#before-a-restart).
+Each decision stands alone. Answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
 ## Timers that run on their own
 
@@ -31,7 +31,14 @@ Each decision stands alone. Answering one does not answer the others. The engine
 | Forward collection health report (price coverage, gaps and newly ended stocks, written to the system journal) | Saturdays, 09:00 Pacific. |
 | Membership check (is our list of S&P 500 members still current) | Saturdays, 06:00 Pacific. Look for its heartbeat message. |
 | Database dump (a full backup copy) | Sundays, 04:30 Pacific. |
-| Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Checkpoint 2026-11-30: review whether it ran reliably. Its supervision job is paused (since 2026-11-06, reason unknown), so check by hand. Last slot 2027-11-03. |
+| Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Last slot 2027-11-03. Its supervision job is paused (since 2026-11-06, reason unknown), so the manual checks under calendar actions below apply. |
+
+## Calendar actions (done by hand)
+
+| What | When |
+|---|---|
+| Intraday observer health check, while supervision is paused | Daily: a local check that the recording timers ran. Weekly, or when a notice arrives: a calendar review. Keep any fault on record and never backfill a missed decision. |
+| Intraday observer checkpoint (slot 20) | 2026-11-30. Review whether it ran reliably. This says nothing about performance. |
 | Month-end check of the 70/30 SPY and SSO allocation (SSO is a fund that aims for twice SPY's daily move) | After each month's last NYSE close, once the real position is funded. Whether it is funded is unverified. The advisory helper (see the [CLI reference](cli_reference.md#a23-advisory-rebalance-check)) proposes trades and places no orders. Rebalance only if SSO leaves 22% to 38% of the pair. |
 | Annual review of that allocation | 2027-09-30. The owner decides there whether SSO stays at 30% of the pair or drops to 15%. The [century study](../research/allocation/century-leverage/2026-10-23-century-leverage.md) records the trade-off. |
 

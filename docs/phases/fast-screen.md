@@ -50,7 +50,7 @@ Question: do any of the 209 loaded predictor measures rank next-month stock retu
 Before any run, these must be fixed and written down:
 
 1. Planned: which measures to try and how many. List the names first. Every extra try raises the chance of a lucky result, so report every version.
-2. Planned: when each measure became public. The files do not say when a value was first knowable, so a conservative lag is set per measure before scoring.
+2. Planned: when each measure became public. The files do not say when a value was first knowable, so no lag is guessed. Before scoring, document for each measure that its value was available at each decision time, with the evidence. Leave out any measure without that evidence.
 3. Planned: the evaluation dates, with both `--eval-start` and `--eval-end` pinned. The ledger records the McGill years 2000 to 2023 as largely read already, and the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) used those years.
 4. Planned: the cost model, tax treatment, dead-stock loss readings and SPY comparison, set the same way as in the spread-cost test.
 5. Planned: the stock list, built from information known on each date and including stocks that later died.

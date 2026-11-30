@@ -8,12 +8,12 @@ Phase status: Planned
 
 Status: Planned
 
-These open items come from the old next steps, task list and roadmap. Their dated copies are in the [archive](../archive/next-steps-2026-11-29.md), the [old task list](../archive/working-task-list-2026-11-28.md) and the [old roadmap](../archive/roadmap-2026-11-20.md). The owner has not scheduled any of them. None authorizes a restart, a deploy or an order. Do them before any restart or deploy.
+These open items come from the old next steps, task list and roadmap. Their dated copies are in the [archive](../archive/next-steps-2026-11-29.md), the [old task list](../archive/working-task-list-2026-11-28.md) and the [old roadmap](../archive/roadmap-2026-11-20.md). The owner has not scheduled any of them. None authorizes a restart, a deploy or an order. Items 1 to 5 are readiness items. Items 6 to 8 are engineering follow-ups that block no deploy or restart. The one required step among them is the broker review in item 7, and only before that broker is wired in. What a restart that places orders needs is under [Restart](#restart).
 
 **Readiness for a clean observation start**
 
 1. Open: the start of a clean observation record is blocked. One holding in the paper account is frozen because the broker marks it untradable. No start date can be declared until that is resolved. Choosing which account to use, described in [next steps](../next_steps.md), does not by itself clear the block. The start rule below must still be set.
-2. Done, 2026-11-11: the owner chose the scope for future parity checks. The shadow is the original 80/20 cross-asset shadow. A shadow is a paper-only copy that places no orders. The owner also chose a three-month review of how the system runs (mechanics), followed by a twelve-month review of performance. This sets no start date, review date or performance threshold. See the [readiness review](../../research/paper-system/observation-readiness/2026-11-02-paper-freeze-readiness.md).
+2. Done, 2026-11-11: the owner chose the scope for future parity checks (parity means the paper trader does what the backtest says it would). The shadow is the original 80/20 cross-asset shadow. A shadow is a paper-only copy that places no orders. The owner also chose a three-month review of how the system runs (mechanics), followed by a twelve-month review of performance. This sets no start date, review date or performance threshold. See the [readiness review](../../research/paper-system/observation-readiness/2026-11-02-paper-freeze-readiness.md).
 3. Planned: settle the session-by-session reconciliation. The [proposal](../../research/paper-system/observation-readiness/2026-11-02-paper-freeze-readiness.md#proposed-session-by-session-reconciliation) keeps three cases apart: evidence that is missing, exits that a recorded check blocked, and orders whose fills are unresolved. Four questions are open:
    - Which rule governs the reconciliation?
    - What starts a clean window, and what resets it?
@@ -41,6 +41,6 @@ The paper trader is stopped. Restarting it is the owner's decision. Deploying ne
 
 1. Waiting: the owner decides about the restart. See [next steps](../next_steps.md) for the decisions and what each needs.
 2. Waiting: the owner decides about deploying new code. The path is in the [architecture guide](../architecture.md) and the [CLI reference](../cli_reference.md).
-3. Planned: before any restart that lets the trader place orders, run it in dry-run mode first. A dry run records what the trader would do and sends no orders. Check its records against the backtest.
+3. Planned: before any restart that lets the trader place orders, write down a clean-start decision. It says what starts the clean window and how the frozen holding was resolved. Then run the trader in dry-run mode, which records what it would do and sends no orders, and compare those records with the backtest. Do not restart with orders enabled until both are done.
 
 Which paper account to use is also the owner's call, and next steps names it in general words only.

@@ -4,7 +4,7 @@
 
 - Corrected the entry below: the gap-data loads did run. Three loads went into the live database on 2026-11-29 after the owner's yes: load 10 holds the monthly spreads, load 11 the SEC filing indexes for 1994Q3–1998Q4, and load 12 the OAP predictors.
 - Let the Wikipedia constituent table sit unedited for up to 60 days in the weekly membership check (commit 28407cff).
-- Fixed review findings in the reconciled pages: the load numbers, the open paper-readiness items, the expected-growth input checks, the month-end allocation check, the study wording for the payout rerun, early decades and company measures, the full owner reporting rule, and the timer times.
+- Fixed review findings in the reconciled pages: the load numbers, the open paper-readiness items, the expected-growth input checks, the month-end allocation check, the study wording for the payout rerun, early decades and company measures, the full owner reporting rule, and the timer times. A second round made the engineering follow-ups non-blocking, added the full-universe coverage check to the fresh-test plan, replaced the guessed publication lag with a documented-availability rule, and extended the reporting rule to runs that fail a required check.
 - Reconciled the documentation. The [roadmap](roadmap.md) now holds the goal and phases, [next steps](next_steps.md) holds open work and the list of Running phases, and [history](history.md) holds dated completion notes. The README, the agent rules, the idea backlog and the 2026-11-26 agenda point at these pages. The agent rules gained a plan-upkeep rule, and wording that used verdict labels now describes results against SPY.
 
 ## 2026-11-29
