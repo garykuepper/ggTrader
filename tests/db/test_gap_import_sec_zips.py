@@ -690,3 +690,37 @@ def test_unlock_error_not_suppressed_in_callers_except(
         with pytest.raises(psycopg2.OperationalError, match="unlock failed"):
             index.load_index(Proxy(), entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
     assert real.closed
+
+
+def test_overlap_ignores_json_null_expected_chunks(conn: connection, tmp_path: Path) -> None:
+    from ggTrader.data.kaggle_import.loadlog import begin_load
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    old = begin_load(
+        conn,
+        dataset="sec-index",
+        kaggle_slug="sec-index",
+        file_path=Path("prior"),
+        file_sha256="prior",
+        parser_version="sec-index-1",
+        content_sha256="prior",
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE ref.loads SET checks=jsonb_set(checks, '{expected_chunks}', "
+            "'null'::jsonb) WHERE load_id=%s",
+            (old,),
+        )
+    conn.commit()
+    load = index.load_index(
+        conn,
+        entries,
+        backup_dir=tmp_path,
+        db_free_path=tmp_path,
+        only_quarters=sec_zips.QUARTERS,
+        dataset="sec-index-1994-98",
+    )
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM ref.loads WHERE load_id=%s", (load,))
+        assert cur.fetchone()[0] == "complete"

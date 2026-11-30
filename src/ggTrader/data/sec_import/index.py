@@ -99,8 +99,9 @@ def _check_overlap(conn: connection, quarters: list[str], dataset: str, digest: 
         cur.execute(
             "SELECT l.dataset,l.file_sha256,l.status, "
             "ARRAY(SELECT chunk_key FROM ref.load_chunks c WHERE c.load_id=l.load_id) "
-            "|| ARRAY(SELECT jsonb_array_elements_text(COALESCE(l.checks->'expected_chunks', "
-            "'[]'::jsonb))) AS quarters FROM ref.loads l "
+            "|| ARRAY(SELECT jsonb_array_elements_text(CASE "
+            "WHEN jsonb_typeof(l.checks->'expected_chunks')='array' "
+            "THEN l.checks->'expected_chunks' ELSE '[]'::jsonb END)) AS quarters FROM ref.loads l "
             "WHERE l.dataset IN ('sec-index','sec-index-1994-98') "
             "AND l.status IN ('complete','running')"
         )
