@@ -25,6 +25,9 @@ PREDICTORS_URL = (
 )
 
 
+CONTACT = Path("~/.config/ggtrader/sec_contact")
+
+
 def destination(folder: Path, name: str) -> Path:
     """Reject filenames that could escape the specified folder."""
     if not name or Path(name).name != name or name in {".", ".."}:
@@ -314,7 +317,7 @@ def main() -> None:
     parser.parse_args()
     if not os.path.ismount("/media/thesix"):
         raise RuntimeError("/media/thesix is not mounted")
-    contact = (Path.home() / ".config/ggtrader/sec_contact").read_text().strip()
+    contact = CONTACT.expanduser().read_text().strip()
     if not contact or "\n" in contact or "\r" in contact:
         raise ValueError("SEC contact file must contain one nonempty line")
     failures = []
