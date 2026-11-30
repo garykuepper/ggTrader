@@ -5,8 +5,9 @@ TEMPLATE NOTES (delete before registering the brief):
   sleeve): a fixed question, frozen data, a fixed model, the accounting, the output plan and the
   decision rule are all written down BEFORE anything is computed.
 - Section 0 is read by the checker. Keep its seven "key: value" lines, one per line. The values
-  filled in are the project defaults (the pinned 17-fold window, production leverage 1.0, SPY as
-  the benchmark): change one only on purpose, and say why in section 4.
+  filled in are checker placeholders (the dates are past dates and the family size is not a real
+  count; leverage 1.0 and SPY as the benchmark are the project defaults). Replace the placeholders
+  at registration, and say why in section 4.
 - Anything computed after registration that changes a number here needs a new dated brief or a
   dated amendment, never a silent edit.
 -->
