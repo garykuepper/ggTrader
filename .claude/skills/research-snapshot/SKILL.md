@@ -1,6 +1,6 @@
 ---
 name: research-snapshot
-description: Regenerate the ggTrader strategy-research snapshot (research/RESEARCH_SNAPSHOT.md) and the ggTrader-context sections of the two research prompt templates (research/prompts/web-strategy-research-prompt.md, research/prompts/local-implementation-prompt-TEMPLATE.md) from source of truth, or answer "what have we tried" questions from that snapshot. Use whenever the user says "create a snapshot", "snapshot", "update/refresh the research snapshot", "regenerate the research prompts", "sync the research docs", or has just closed a research arc (GO or NO-GO report committed) and the roster needs to catch up. Also use for "what have we tried", "has X been tested", "summarize research history" — read the snapshot and answer, regenerating only if it's stale or the user asks.
+description: Regenerate the ggTrader strategy-research snapshot (research/RESEARCH_SNAPSHOT.md) and the ggTrader-context sections of the two research prompt templates (research/prompts/web-strategy-research-prompt.md, research/prompts/local-implementation-prompt-TEMPLATE.md) from source of truth, or answer "what have we tried" questions from that snapshot. Use whenever the user says "create a snapshot", "snapshot", "update/refresh the research snapshot", "regenerate the research prompts", "sync the research docs", or has just closed a research arc (a report committed, whether or not the rule beat SPY) and the roster needs to catch up. Also use for "what have we tried", "has X been tested", "summarize research history" — read the snapshot and answer, regenerating only if it's stale or the user asks.
 ---
 
 # Research Snapshot Generator
@@ -13,9 +13,10 @@ Keeps three living documents in sync with the repo's actual research record:
 - `research/prompts/web-strategy-research-prompt.md` — its
   ggTrader-context sections.
 
-They exist because hand-maintained docs rot: `docs/roadmap.md` stopped
-tracking reality months ago while its prose kept sounding current. This
-skill re-derives claims from source rather than trusting the prior version.
+They exist because hand-maintained docs rot: `docs/roadmap.md` once
+stopped tracking reality while its prose kept sounding current. The roadmap,
+next steps and history pages now split plans, open work and dated notes. Check
+that each still matches what you find. This skill re-derives claims from source rather than trusting the prior version.
 Outputs are overwritten in place; git history is the record.
 
 This project separates two research jobs, and so does this skill:
@@ -85,7 +86,7 @@ anything in §1/§5 whose claim could have moved.
    `REGISTRY` by scanning `src/ggTrader/lab/strategies/`, and
    `LEGACY_ONLY_STRATEGIES` in the same file lists the names whose code lives
    only at git tag `legacy-engine-vbt0285`. Read the registry file rather than
-   a copied list. Classify every entry GO / NO-GO / ambiguous with a citation.
+   a copied list. Describe every entry by what it measured against SPY (after costs and taxes, by how much, on which dates), or mark it ambiguous, with a citation.
    If a verdict traces only to deleted/pre-rewrite code, call it a *soft* rejection.
 4. `git log --oneline --all -i --grep="NO-GO\|NOGO\|reject\|validated"`, to
    catch anything closed only in a commit message.
@@ -147,7 +148,7 @@ block at the top:
 - the don't-re-propose list, condensed from snapshot §4;
 - the baseline, with numbers identical to snapshot §1;
 - the constraints (data, the `target_kind` overlay gotcha, PIT membership);
-- the deliverables (dated report, GO or NO-GO, no live-config changes
+- the deliverables (dated report stating plainly whether the rule beat SPY after costs and taxes, no live-config changes
   without a separate ask).
 
 **Web prompt**: portable plain text. No file paths, no tool names, no
@@ -168,7 +169,7 @@ The current ranked set lives in the snapshot's own §6. Start there, not
 from memory. Each run:
 - **Remove** ideas that were tried this cycle (they move to the roster)
   and ideas a new result makes moot. Record them under "Dropped this run".
-- **Add** ideas a new result implies. A NO-GO's root cause often points to
+- **Add** ideas a new result implies. The root cause of a rule that did not beat SPY often points to
   an adjacent lever, and a live-vs-validated mismatch can itself be the top
   item: validating the book as it runs comes before adding to it.
 - **Re-rank** by expected payoff × survival odds ÷ effort, restricted to

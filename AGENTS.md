@@ -6,20 +6,22 @@
 - Paper trade first. The owner decides when a strategy has earned real money.
 - Focus recommendations on research, strategy evidence and paper-trading reliability. Discuss retiring the stock-picking sleeve, ending paper trading or shutting down the project only at the owner's explicit request.
 - The account is taxable only. Do not recommend IRAs or other retirement accounts or ask the owner to reconsider the account type.
-- These owner instructions override older worklists, reports, prompts and handoffs. Preserve honest NO-GO results and the production freeze. A NO-GO gives no authority to shut down or change the account.
+- These owner instructions override older worklists, reports, prompts and handoffs. Preserve honest results that did not beat SPY, and the production freeze. Such a result gives no authority to shut down or change the account.
 - For an authorized deployment, read [Architecture](docs/architecture.md) and the [CLI reference](docs/cli_reference.md). The production image bundles the code. Ship from `main` through
   `.github/workflows/docker-build.yml` and pull and recreate the container with the built image before expecting changed code in production.
 
 ## Research
 
+- Plan upkeep: whoever finishes a step updates that plan's outline and the milestone's status word on the [roadmap](docs/roadmap.md) in the same commit. Also update the phase status in the plan, on the roadmap and in next steps' list of Running phases whenever the phase rule's result changes.
+- The roadmap keeps a finished milestone as a visible Done row. Only its dated completion note moves from next steps to [history](docs/history.md).
 - Start in [Next steps](docs/next_steps.md). Consult the [roadmap](docs/roadmap.md), [verdict roster](research/RESEARCH_SNAPSHOT.md) and [candidate backlog](research/WEB_RESEARCH_CANDIDATES.md). Regenerate the roster with the `research-snapshot` skill.
 - For trading and finance fundamentals, search the `gg-library` MCP under `Trading` and `Mathematics-Statistics`. Broaden if useful, read the relevant passages and cite sources with locators. Use the skill's CLI fallback if MCP is unavailable and the `research` workflow for online research.
 - Use data the strategy never saw during tuning. Use only information available on each date and include stocks that later died. Subtract trading costs and taxes and compare against SPY on the same dates.
 - The research reset retired Part A, the Holm and Newey–West t-statistic bars, the historical excess-return threshold, the B0/B1 shadow stages and the six-month clean paper-trading wait for new work. Do not cite them as requirements.
-- Keep old reports, scores and verdicts, including NO-GO findings, as history. Never delete or rescore them.
+- Keep old reports, scores and verdicts, including those that found no edge over SPY, as history. Never delete or rescore them.
 - Talk to the owner in plain words. Define any necessary technical term in the same sentence.
 - Pin both `--eval-start` and `--eval-end` for every result you cite. Compare results over identical dates and save raw JSON next to the report.
-- Report NO-GO plainly with honest held-out results against SPY. Name failed gates and regime halts, and report any collapse at its measured magnitude.
+- Report a result that did not beat SPY plainly, for example "did not beat SPY after costs and taxes, by this much, on these dates", with honest held-out results against SPY. Name failed gates and regime halts, and report any collapse at its measured magnitude.
 - Check leverage against the production value of 1.0 when interpreting blend runs. Label higher-leverage results and do not present them as deployed performance.
 - WFO writes provenance-bearing JSON only. Blends persist a `blend:` run and associated tables through `src/ggTrader/lab/persist.py`. New evidence drivers also write raw JSON.
 - An optional lab summary gives mean monthly return, Sharpe, max drawdown and win rate across folds, the top five assets by risk-adjusted return, passing parameter ranges and equity and drawdown plots if generated.

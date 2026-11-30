@@ -11,20 +11,15 @@ It simulates how a trading strategy would have performed in the past using **Wal
 
 The platform supports US equities (stocks like the S&P 500 via Yahoo Finance) for research and for paper trading (paper trading is currently stopped). Crypto is research-only: historical OHLCV loads from a local TimescaleDB, but there is no supported live-trading path for it — the crypto execution engines were removed, and crypto data ingestion (`ggt ingest`) was removed.
 
-## Where things stand (2026-11-20)
+## Where things stand
 
-- ggTrader is a research-first platform.
-- The paper trader has been stopped since 2026-11-06 and has not restarted. Nothing is deployed: the
-  a new image is published to the registry on every push to `main`, but the trader container still runs
-  the September image and has not been pulled or restarted.
-- No stock picker has been validated. The [category report](research/programme/research-summary/2026-11-12-strategy-categories-alpha-range.md) shows benchmark gaps and approximate bands.
-- Basis points (bps) measure return differences: 100 bps is one percentage point.
-- The rebuilt engine and versioned membership database provide a reproducible base. The 2026-11-20
-  refactor (the paper trader's run split into step objects, typed ledger and broker interfaces, lint
-  and docstring rules for `src/ggTrader`) is merged to `main` and pushed; CI is green.
-- Two jobs run on their own: the weekly membership check (enabled, Saturdays at 06:00 Pacific) and the four intraday-observer timers.
-- The verdict register, the stock screens and the category report are merged to `main` and pushed.
-- Development and research are paused; see [Next Steps](docs/next_steps.md) for what is open.
+This page holds no dated status. Read the pages below for the current state:
+
+- [Roadmap](docs/roadmap.md): the goal, the phases of work and the milestone each phase serves.
+- [Next steps](docs/next_steps.md): what is open now and what is running.
+- [History](docs/history.md): dated notes on what finished and when.
+
+Basis points (bps) measure return differences: 100 bps is one percentage point.
 
 ---
 
@@ -142,30 +137,14 @@ src/ggTrader/
 
 ## Documentation
 
-The prospective intraday practice journal is activated as an isolated automatic
-recorder. First observation: October 30, 2026; operational checkpoint: November 30.
-It records hypothetical SPY positions and places no orders. See the
-[activation record](research/intraday/spy-momentum-prospective-observer/2026-10-27-intraday-observer-activation.md) and
-[operator commands](docs/cli_reference.md#prospective-intraday-practice-journal).
-
-Historical intraday r8 is closed as **UNRESOLVED (data)** after parent-verified
-collection and signal-blind validation found missing endpoint bars. No score was
-computed. See the [validation report](research/intraday/spy-momentum-feasibility/2026-10-25-intraday-r8-validation-unresolved.md).
-A fresh r9 protocol then scored the same last-half-hour rule once (2026-11-15) on free Alpaca minute bars,
-2016 to 2026: neither preset threshold was met (t = -3.48; -3.7% a year after the illustrative tax
-ledger). See the [result report](research/intraday/spy-momentum-feasibility/2026-11-15-intraday-half-hour-rule-result.md).
-The prospective observer is separate from those studies and from production paper trading.
-
-The [event-timing audit utility](research/audits/event-timing/event-timing-audit-implementation.md)
-(code in `research/audits/event-timing/code/`) provides offline evidence replay and guarded read-only
-collection for the registered PEAD/insider timing study. It computes no returns. Both studies are parked
-by the owner's decision of 2026-10-23 (no paid data); see the
-[decision memo](research/audits/event-timing/2026-10-23-event-timing-audit-decision.md).
+Dated study results, the intraday practice journal and other time-bound notes live in the
+[history](docs/history.md) and in each study's folder under [research](research/README.md).
 
 For a deeper dive, check out our detailed guides:
-- [**Next Steps**](docs/next_steps.md) — The current worklist. Start here if you are picking up work.
-- [**Roadmap**](docs/roadmap.md) — North Star, where things stand, open tracks and a condensed 2026 timeline (the long June-to-November version is in `docs/archive/`).
-- [**Research Snapshot**](research/RESEARCH_SNAPSHOT.md) — Every strategy tried and its verdict.
+- [**Next Steps**](docs/next_steps.md) — What is open and what is running. Start here if you are picking up work.
+- [**Roadmap**](docs/roadmap.md) — The goal, the phases of work and where each stands.
+- [**History**](docs/history.md) — Dated notes on finished work.
+- [**Research Snapshot**](research/RESEARCH_SNAPSHOT.md) — Every strategy tried and what it measured against SPY.
 - [**Research**](research/README.md) — Where research reports live and how to find a study (moved from docs/research on 2026-11-05).
 - [**Installation Guide**](docs/installation.md) — How to set up Python, TimescaleDB, and Docker.
 - [**CLI Reference**](docs/cli_reference.md) — A breakdown of all commands, flags, and parameters.

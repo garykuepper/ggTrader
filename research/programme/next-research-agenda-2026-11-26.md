@@ -1,3 +1,5 @@
+> Dated shortlist from 2026-11-26. Choices 1 to 3 ran as arms A to C of the early-decades study; choice 4 (company measures) closed 2026-11-29; choice 5 needs a registered rule; choices 6 and 7 are conditional. See the roadmap and the phase plans.
+
 # Next stock research: choices for discussion
 
 **2026-11-26.** The available choices are an early-history test, slower trading, a rule that avoids suspicious jumps, and a screen of company measures. The first three compete for the same early data. The fourth overlaps years already used. Choose a question before inspecting results. No study is authorized by this agenda.
