@@ -28,7 +28,6 @@ from psycopg2.extras import execute_values
 from ggTrader.data.forward import common_candidate
 
 LOG = logging.getLogger(__name__)
-NYSE = calendars.get_calendar("NYSE")
 DIRECTORY = "https://www.nasdaqtrader.com/dynamic/SymDir/"
 ALPACA = "https://data.alpaca.markets/v2/stocks/bars"
 DAILY_SOURCE = "nasdaq+alpaca-sip"
@@ -39,12 +38,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 def sessions(start: dt.date, end: dt.date) -> list[dt.date]:
     """Return NYSE trading dates inclusive of both endpoints."""
-    return [x.date() for x in NYSE.valid_days(start_date=start, end_date=end)]
+    return [
+        x.date() for x in calendars.get_calendar("NYSE").valid_days(start_date=start, end_date=end)
+    ]
 
 
 def bar_window(day: dt.date, now: dt.datetime | None = None) -> tuple[str, str]:
     """Return a fixed UTC window ending three hours after the scheduled close."""
-    schedule = NYSE.schedule(start_date=day, end_date=day)
+    schedule = calendars.get_calendar("NYSE").schedule(start_date=day, end_date=day)
     if schedule.empty:
         raise ValueError("Not an NYSE trading day")
     close = schedule.iloc[0]["market_close"].to_pydatetime()
@@ -980,7 +981,9 @@ def catch_up(
 
 def last_closed_day(now: dt.datetime) -> dt.date:
     """Find the most recent NYSE session whose close has passed."""
-    schedule = NYSE.schedule(start_date=now.date() - dt.timedelta(days=14), end_date=now.date())
+    schedule = calendars.get_calendar("NYSE").schedule(
+        start_date=now.date() - dt.timedelta(days=14), end_date=now.date()
+    )
     closed = schedule[schedule.market_close + dt.timedelta(minutes=15) <= now]
     if closed.empty:
         raise ValueError("No recently closed NYSE session")

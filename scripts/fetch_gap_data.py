@@ -17,7 +17,6 @@ from pathlib import Path, PureWindowsPath
 import requests
 
 ROOT = Path("/media/thesix/ggTrader-data")
-CONTACT = Path.home() / ".config/ggtrader/sec_contact"
 SPREAD_URL = "https://dataverse.harvard.edu/api/access/datafile/10372527"
 PREDICTORS_URL = (
     "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/"
@@ -315,7 +314,7 @@ def main() -> None:
     parser.parse_args()
     if not os.path.ismount("/media/thesix"):
         raise RuntimeError("/media/thesix is not mounted")
-    contact = CONTACT.read_text().strip()
+    contact = (Path.home() / ".config/ggtrader/sec_contact").read_text().strip()
     if not contact or "\n" in contact or "\r" in contact:
         raise ValueError("SEC contact file must contain one nonempty line")
     failures = []

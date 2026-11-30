@@ -13,8 +13,6 @@ from ggTrader.data.universe_db import connect
 from ggTrader.utils.study import study_dir
 
 COLUMNS = [name for name, _ in MCGILL_COLUMNS]
-MEASURES = COLUMNS[COLUMNS.index("eps_medest") :]
-ACCOUNTING = COLUMNS[COLUMNS.index("at_gr1") : COLUMNS.index("beta_60m")]
 OUT = study_dir(__file__) / "_availability.json"
 
 
@@ -80,12 +78,14 @@ def main() -> None:
     """Write availability evidence from the two pinned, read-only loads."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
-    frame = load_mcgill_frame(2, ["date", "ret_eom", "permno", "stock_exret", "rf", *MEASURES])
+    measures = COLUMNS[COLUMNS.index("eps_medest") :]
+    accounting = COLUMNS[COLUMNS.index("at_gr1") : COLUMNS.index("beta_60m")]
+    frame = load_mcgill_frame(2, ["date", "ret_eom", "permno", "stock_exret", "rf", *measures])
     frame["date"] = pd.to_datetime(frame["date"])
-    coverage = measure_coverage(frame, MEASURES)
+    coverage = measure_coverage(frame, measures)
     first = {
         m: int(coverage.index[coverage[m].ge(0.9)][0]) if coverage[m].ge(0.9).any() else None
-        for m in MEASURES
+        for m in measures
     }
     with connect(read_only=True) as conn, conn.cursor() as cur:
         cur.execute(
@@ -102,7 +102,7 @@ def main() -> None:
         },
         "first_year_90_percent": first,
         "coverage_by_year": json.loads(coverage.to_json()),
-        "change_month_profile": {m: change_month_profile(frame, m).to_dict() for m in ACCOUNTING},
+        "change_month_profile": {m: change_month_profile(frame, m).to_dict() for m in accounting},
         "timing": timing_check(frame),
         "link_rate": link_rate(ids, set(last)),
         "dead_stock_count": sum(last[i].isoformat() < "2023-12-29" for i in ids & set(last)),
