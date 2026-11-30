@@ -16,7 +16,7 @@ The planning documents did not keep up. They disagree with each other, and the r
 The owner wants one high-level roadmap, built around finding candidate ideas and testing them by fast backtesting. Phases are numbered 1 to 6 and are always written with their name ("Phase 3: Fast screen", never "phase 3" alone). The roadmap shows the status of each phase and milestone and links to a detailed plan for each, instead of holding the detail. The history since the freeze lives in a short, readable page.
 
 The reader gets three levels:
-1. **The roadmap:** one page listing the phases and the milestones under each, with a one-word status per row and a link to that item's plan.
+1. **The roadmap:** one page listing the phases and the milestones under each, with one single-word status per row (Done, Running, Waiting or Planned) and a link to that milestone's section in a plan.
 2. **Phase and milestone plans** in `docs/phases/`: each has an outline of its steps with detailed status and dates, and links to the reports and code behind it.
 3. **Next steps:** a thin page with the owner decisions, the running timers and a link to the active plan, so one page answers "what do I need to do today?".
 
@@ -63,14 +63,14 @@ Fable, Astra and Gemini 4 Neon each gave an independent opinion on 2026-11-29. A
 
 | File | Holds | Does not hold |
 |---|---|---|
-| `docs/roadmap.md` (rewritten in place) | The goal, the owner's plain rules, the six phases and their milestones, one status word per row (Done, Running, Waiting on you, Not started; a short plain qualifier such as "mixed results" is allowed), and a link to each plan | Dates, result numbers, steps |
+| `docs/roadmap.md` (rewritten in place) | The goal, the owner's plain rules, the six phases and their milestones, one single-word status per milestone (Done, Running, Waiting or Planned; "Waiting" means waiting on the owner), and a link to the milestone's section in its plan. Finished milestones stay visible as Done | Dates, result numbers, steps, qualifiers |
 | `docs/phases/` (new, one file per phase; a milestone big enough to need an outline, such as forward collection, gets its own file) | An outline of steps with detailed status and dates, the decisions, links to reports and code | Anything that belongs in a report |
-| `docs/next_steps.md` (rewritten in place, thin) | A three-sentence "Where are we?", the owner decisions, every engineering follow-up that is still open, the running timers with dates, and a link to the active plan | Detailed status, finished milestones |
+| `docs/next_steps.md` (rewritten in place, thin) | A three-sentence "Where are we?", the owner decisions (restarting the trader and deploying new code are separate decisions), the running timers with dates, the intraday observer checkpoint and the A23 review date, and a link to the active plan. Open engineering follow-ups live in a plan and next steps only links to them | Detailed status, finished milestones |
 | `docs/history.md` (new) | One short paragraph per period since 2026-11-06, with links. Finished milestones from next steps move here | Detail copied from the changelog |
 | `docs/working_task_list.md` | A three-line pointer to next steps and to its own archive copy, once unique open items have moved | Anything else |
 | `README.md` | What the lab is, a quick start and pointers. The dated "Where things stand" block (about lines 14 to 27), the dated parts of the Documentation section (about lines 145 to 163) and the old roadmap blurb go | Dated status |
 | `docs/changelog.md` | Left as it is. One new dated entry corrects the stale one | |
-| `AGENTS.md` | Two lines: whoever finishes a step updates that plan's outline and the roadmap's status word in the same commit; finished rows go to history | Status |
+| `AGENTS.md` | Two lines: whoever finishes a step updates that plan's outline and the milestone's roadmap status word in the same commit; finished rows go to history. Its other lines are rewritten only where they use verdict labels | Status |
 | `docs/archive/` | Dated copies of the old roadmap, next steps and task list, each with a "superseded, kept for the record" banner | |
 | Kept in place | See below | |
 
@@ -82,6 +82,28 @@ Kept in place:
 - The 2026-11-26 agenda. It gets a banner saying it is a dated shortlist and which choices are done.
 
 Filenames stay, because so many files link to them. The builder checks every link that points at a heading, and either keeps the heading or updates the link (Astra). Archive copies sit one folder deeper, so their relative links are rewritten. The three archived copies link to one another where they used to refer to each other, so "see the detail" in the archived next steps does not lead to the three-line live pointer.
+
+### The milestones and their plans
+
+Each roadmap row is a milestone. Its link points to a section in a plan file, and the roadmap's status word must match that section's status line. Plan files may hold several milestones, each under its own heading.
+
+| Phase | Milestone | Plan file and section |
+|---|---|---|
+| Phase 1: Find ideas | Idea backlog and the 2026-11-26 shortlist | `docs/phases/find-ideas.md#idea-backlog` |
+| Phase 1: Find ideas | Candidates from the new predictors and spread data | `docs/phases/find-ideas.md#candidates-from-the-new-data` |
+| Phase 2: Check the data | Stock histories including dead stocks | `docs/phases/check-the-data.md#stock-histories` |
+| Phase 2: Check the data | Spread costs, predictors and historical SEC filings | `docs/phases/check-the-data.md#loaded-in-november` |
+| Phase 2: Check the data | Gaps still open (2025–26 prices, delisting payouts, corporate actions) | `docs/phases/check-the-data.md#gaps-still-open` |
+| Phase 3: Fast screen | Backtest engine and earlier screens | `docs/phases/fast-screen.md#engine-and-earlier-screens` |
+| Phase 3: Fast screen | Spread-cost test (outline, not registered) | `docs/phases/fast-screen.md#spread-cost-test` |
+| Phase 3: Fast screen | Predictors screen (outline, not registered) | `docs/phases/fast-screen.md#predictors-screen` |
+| Phase 4: Fresh test | A rule registered for forward scoring | `docs/phases/fresh-test.md#registered-rule` |
+| Phase 4: Fresh test | Forward collection of new prices | `docs/phases/forward-collection.md#collector` |
+| Phase 5: Paper trade | Before a restart: open engineering follow-ups | `docs/phases/paper-trade.md#before-a-restart` |
+| Phase 5: Paper trade | Restart the trader (owner decision) | `docs/phases/paper-trade.md#restart` |
+| Phase 6: Real money | Fund the account (owner decision) | `docs/phases/real-money.md#funding` |
+
+The roadmap names a milestone like "historical SEC filings" without date ranges. The date ranges sit in the plan.
 
 ### The phases
 
@@ -137,9 +159,9 @@ Each paragraph links to its report or changelog entry.
 ## Left to the builder
 
 - The exact wording.
-- Which unique open items in `working_task_list.md` move to next steps.
+- Which unique open items in `working_task_list.md` move to next steps and which to a plan.
 - The commands for the link and heading check.
-- The wording of the one-line rule in `AGENTS.md`.
+- The wording of the two-line rule in `AGENTS.md`.
 - The banner on the 2026-11-26 agenda.
 - The exact outline format inside each phase plan, as long as it has steps, a status per step, and links.
 - Keeping the research-snapshot skill's references true.
@@ -148,19 +170,19 @@ Each paragraph links to its report or changelog entry.
 
 The owner can overrule any of these.
 
-1. **Order of work.** Archive first: make dated copies of the old roadmap, next steps and task list, each with a banner. Next, move the unique open items into next steps. They come from the task list and from the old roadmap's engineering follow-ups: the disposable-database persist test, the whole-job broker review and three code defects. Then rewrite. The task-list pointer names its own archive copy.
+1. **Order of work.** Archive first: make dated copies of the old roadmap, next steps and task list, each with a banner. Next, write the phase plans, so each roadmap link has a target and each status comes from a finished plan. Then write the roadmap and history. Then rewrite next steps. Unique open items move out of the task list and the old roadmap: owner decisions go to next steps, and the engineering follow-ups (the disposable-database persist test, the whole-job broker review and the three code defects) go to `docs/phases/paper-trade.md#before-a-restart`. The task-list pointer names its own archive copy.
 2. **Heading links.** One known link points at a heading that no longer exists: `next_steps.md#current-research-decision-2026-10-23`, in `research/programme/evidence-standard/2026-10-23-forward-paper-standard.md`. Repoint it to `docs/archive/next-steps-history-2026-11-03.md#current-research-decision-2026-10-23`, where that heading already lives. Next steps keeps no dated sections. The builder searches for other heading links before rewriting.
 3. **What counts as an open item.** Only something that needs an owner decision or has a pending action. Closed studies and finished milestones go to history. Nothing is carried as a "pending decision" to retire the sleeve, paper trading or the project.
 4. **Facts for the history and the study list.** Take them from the closed study reports under `research/` and from the changelog. Use the window-use ledger to list the studies. Do not take them from memory notes. "Four studies" is a loose phrase, so the builder lists the real set from those files: the dead-stock reports, early decades and company measures.
-5. **Status in the roadmap, detail in the plans.** The owner asked for the roadmap to show the status of each phase and milestone, with each having its own plan and a detailed status outline. The roadmap shows one status word per row and no dates or result numbers. Each row links to its plan in `docs/phases/`.
-9. **Which phase plans have real content now.** Phase 2: Check the data (what is loaded and what is still missing), Phase 3: Fast screen (the outlines of the spread-cost test and the predictors screen, marked as outlines and not as registered tests), Phase 4: Fresh test (forward collection and the counting rule) and Phase 1: Find ideas (the backlog and candidates from the new data). Phase 5: Paper trade and Phase 6: Real money are short placeholders because they wait on the owner. Nothing in these plans registers a test or scores anything.
-6. **Reviews.** Sol and Gemini review the finished pages, as `AGENTS.md` requires.
+5. **Status in the roadmap, detail in the plans.** The owner asked for the roadmap to show the status of each phase and milestone, with each having its own plan and a detailed status outline. The roadmap shows one single-word status per milestone and no dates or result numbers. Each row links to a section in its plan in `docs/phases/`, per the milestone table above.
+6. **Reviews.** Sol and Gemini review the finished pages, as `AGENTS.md` requires. They receive a redacted review copy: the new and rewritten pages, the plan files and the diff of edited pages, without the bodies of the archived copies, which hold paper-account details. The orchestrator checks the archive bodies and their links locally.
 7. **`AGENTS.md` and the research-snapshot skill.**
-   - `AGENTS.md` gets the one-line pointer.
+   - `AGENTS.md` gets the two-line rule from the file table above.
    - Its line that names the retired rules in order to ban them stays. The final search skips that line.
    - Stale status in either file is corrected.
    - The owner has said to stop using verdict labels. The builder rewrites the label wording in `AGENTS.md` and the skill into plain description, such as "did not beat SPY after costs and taxes, by this much, on these dates". Old reports keep their original words.
 8. **Changelog.** The stale 2026-11-29 entry stays as written. A new dated entry records the correction. History is never rewritten.
+9. **Which phase plans have real content now.** Phase 2: Check the data (what is loaded and what is still missing), Phase 3: Fast screen (the outlines of the spread-cost test and the predictors screen, marked as outlines and not as registered tests), Phase 4: Fresh test (forward collection and the counting rule) and Phase 1: Find ideas (the backlog and candidates from the new data). Phase 5: Paper trade and Phase 6: Real money are short placeholders because they wait on the owner. Nothing in these plans registers a test or scores anything.
 
 ## Terms used in this document
 
@@ -173,6 +195,6 @@ The owner can overrule any of these.
 ## Risks
 
 - Retired rules could creep back in. Search before merge, skipping the banning line in `AGENTS.md`.
-- Next steps could grow back. The one-line rule in `AGENTS.md` tells agents to move finished rows to history.
+- Next steps could grow back. The two-line rule in `AGENTS.md` tells agents to move finished rows to history and to update the plan and roadmap together.
 - Links could break. Check filenames and headings across the repo.
 - Meaning could be lost in archiving. The banners say "superseded, kept for the record". Old findings stay as history, not as open decisions.
