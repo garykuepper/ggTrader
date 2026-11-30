@@ -52,9 +52,9 @@ def begin_load(  # noqa: PLR0913 — public import contract
                         raise LoadFailed("Running derivation identity or chunk layout differs")
             cur.execute(
                 "SELECT load_id, status"
-                " FROM ref.loads WHERE file_sha256=%s AND parser_version=%s"
+                " FROM ref.loads WHERE dataset=%s AND file_sha256=%s AND parser_version=%s"
                 " AND status IN ('running', 'complete') ORDER BY status",
-                (file_sha256, parser_version),
+                (dataset, file_sha256, parser_version),
             )
             matches = cur.fetchall()
             if any(status == "complete" for _, status in matches):

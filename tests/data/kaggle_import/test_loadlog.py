@@ -294,3 +294,24 @@ def test_coverage_values_match_schema() -> None:
     match = re.search(r"CHECK\s*\(\s*coverage\s+IN\s*\(([^)]*)\)\s*\)", sql)
     assert match is not None
     assert tuple(value.strip().strip("'") for value in match[1].split(",")) == COVERAGE_VALUES
+
+
+@pytest.mark.integration
+@pytest.mark.db
+def test_identical_hashes_do_not_resume_other_datasets(conn):
+    def start(dataset):
+        return begin_load(
+            conn,
+            dataset=dataset,
+            kaggle_slug="s",
+            file_path=Path("x"),
+            file_sha256="same",
+            parser_version="1",
+            content_sha256="same",
+        )
+
+    ordinary = start("sec-index")
+    gap = start("sec-index-1994-98")
+    assert gap != ordinary
+    assert start("sec-index") == ordinary
+    assert start("sec-index-1994-98") == gap
