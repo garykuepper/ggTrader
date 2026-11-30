@@ -38,4 +38,5 @@ Each decision stands alone. Answering one does not answer the others. The engine
 - Review how walk-forward runs fall back when a fold fails, if a study proposes using them.
 - Design the two-symbol paper sweep (parking idle cash in two funds). Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
+- The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.
 - After the next finished study, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).

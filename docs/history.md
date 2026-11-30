@@ -60,3 +60,8 @@ Each study was scored on a fixed plan and reported against SPY after costs and t
 - [Company measures](../research/stock-signals/company-measures/2026-11-29-company-measures.md): 11 price-based measures. Two weak leads appeared, both from 2001 and 2002, and both trailed SPY from 2003.
 
 Earlier screens and audits from before the freeze are listed in the [research snapshot](../research/RESEARCH_SNAPSHOT.md) and the ledger. They include reruns and checks that produced no return score, so this page gives no count of studies.
+
+## Decisions along the way
+
+- **2026-11-12:** the owner approved the exits-only halt policy for the paper trader, and the order-recovery and halt changes were reviewed with no open findings. They are on `main` and not deployed ([design note](../research/paper-system/observation-readiness/2026-11-11-unresolved-order-exit-design.md)).
+- **2026-11-28:** the owner ruled that the earlier factor screens closed only the versions they tested. Variants not yet defined or tested stay open. The request for permission to use a listing data source was parked and will not be sent, because the collector now reads the Nasdaq symbol files directly.
