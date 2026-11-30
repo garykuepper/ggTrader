@@ -626,11 +626,12 @@ def test_closed_connection_does_not_mask_error(tmp_path: Path) -> None:
     rollback_count = []
 
     def fail() -> None:
-        rollback_count.append(conn.rollback.call_count)
-        conn.closed = True
-        raise psycopg2.OperationalError("original")
+        if conn.rollback.call_count == 3:
+            rollback_count.append(conn.rollback.call_count)
+            conn.closed = True
+            raise psycopg2.OperationalError("original")
 
-    conn.commit.side_effect = fail
+    conn.rollback.side_effect = fail
     with pytest.raises(psycopg2.OperationalError, match="original"):
         predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
     assert conn.rollback.call_count == rollback_count[0]
