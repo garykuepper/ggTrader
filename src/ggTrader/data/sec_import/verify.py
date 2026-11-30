@@ -24,7 +24,6 @@ STORED_TABLES = {
     "oap-predictors": "kaggle_chars.oap_predictors",
     "crsp-derived-bars": "market.daily_bars",
     "sec-cache": "sec.fetched_files",
-    "sec-index-1994-98": "sec.index_entries",
     "sec-headers": "sec.filing_headers",
     "sec-labels": "sec.death_labels",
 }
@@ -162,7 +161,7 @@ def load_files_exist_with_recorded_size(conn: connection) -> Check:
                 failures.append(f"load {load_id} source file check failed ({safe_error(exc)})")
         elif (
             dataset
-            and dataset.startswith("sec-")
+            and (dataset.startswith("sec-") or dataset in ("spread-monthly", "oap-predictors"))
             and (accepted or has_batches)
             and load_id not in loads_with_files
         ):
