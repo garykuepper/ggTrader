@@ -64,7 +64,7 @@ Fable, Astra and Gemini 4 Neon each gave an independent opinion on 2026-11-29. A
 | `docs/next_steps.md` (rewritten in place, as short as it can be, aiming for about 50 lines, without cutting open defects or owner decisions) | A three-sentence "Where are we?", the current phase, active work, owner decisions, running timers | Finished milestones |
 | `docs/history.md` (new) | One short paragraph per period since 2026-11-06, with links. Finished milestones from next steps move here | Detail copied from the changelog |
 | `docs/working_task_list.md` | A three-line pointer to next steps and to its own archive copy, once unique open items have moved | Anything else |
-| `README.md` | What the lab is, a quick start and pointers. The dated "Where things stand" block (about lines 14 to 27), the dated parts of the Documentation section (about lines 145 to 167) and the old roadmap blurb go | Dated status |
+| `README.md` | What the lab is, a quick start and pointers. The dated "Where things stand" block (about lines 14 to 27), the dated parts of the Documentation section (about lines 145 to 163) and the old roadmap blurb go | Dated status |
 | `docs/changelog.md` | Left as it is. One new dated entry corrects the stale one | |
 | `AGENTS.md` | One line: status lives in next steps, keep it short, move finished rows to history | Status |
 | `docs/archive/` | Dated copies of the old roadmap, next steps and task list, each with a "superseded, kept for the record" banner | |
@@ -108,7 +108,7 @@ The roadmap explains the difference between collecting prices and testing a rule
 - Use plain words. Define each term in the sentence where it first appears. Name phases by what they do.
 - Draft with the writing skills: plain language first, then a human-voice pass.
 - The roadmap carries no dated status. Next steps is the only live status page (Fable).
-- Before merging, search all newly written prose for the verdict-label words, including banners and changelog additions. None may appear. The search covers only prose that is newly written or edited, so untouched historical lines are not flagged. It skips preserved quotations, archived copies, link destinations, the `git log` search in the research-snapshot skill (line 90) and the `scripts/study.py` filename rule in `AGENTS.md` (line 74). Those are old words that tools still match.
+- Before merging, search all newly written prose for the verdict-label words, including banners and changelog additions. None may appear. The search covers prose that is newly written or edited, so untouched historical lines are not flagged. It scans `AGENTS.md` and the research-snapshot skill in full, because their label wording is being rewritten, and it checks each new archive banner but not the preserved body of an archived copy. It skips preserved quotations, archived copies, link destinations, the `git log` search in the research-snapshot skill (line 90) and the `scripts/study.py` filename rule in `AGENTS.md` (line 74). Those are old words that tools still match.
 - Search the roadmap, next steps, README and `AGENTS.md` for the retired rules. They may not appear there as requirements. `docs/history.md` may name them as retired, because it has to say what changed. The one line in `AGENTS.md` that names them in order to ban them stays.
 
 ### Where the history lives
