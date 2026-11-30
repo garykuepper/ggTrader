@@ -1,10 +1,9 @@
 # Next Steps
 
-Forward collection is prepared but its timers are not installed or enabled. Daily bars and weekly shares now use separate jobs; catch-up marks days without an original listing. No forward rule is registered: wait until a rule survives choices 1–4 of the research agenda and collection covers its intended scoring period.
+Forward collection timers were enabled 2026-11-28; the first real run is Monday 2026-11-30 at 14:00 Pacific. Daily bars and weekly shares use separate jobs; catch-up marks days without an original listing. No forward rule is registered: wait until a rule survives choices 1–4 of the research agenda and collection covers its intended scoring period.
 
-The spread, OAP predictor and 1994Q3–1998Q4 SEC index loaders are built and reviewed, with real-file
-trials in scratch databases. No live gap-data load has happened; the owner's yes is required before
-loading it. See the [import runbook](kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
+The spread, OAP predictor and 1994Q3–1998Q4 SEC index files were loaded into the live database on
+2026-11-29 (loads 10, 11 and 12; row counts equal the scratch trials; data checks pass). See the [import runbook](kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
 
 ## Status at a glance
 

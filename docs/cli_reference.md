@@ -33,8 +33,8 @@ filename in standard two-space-separated format. `sec-gap-index` checks the fold
 loads the 1994Q3–1998Q4 SEC quarterly filing indexes. `--db-free-path` defaults to `/` and must
 identify the database volume for the free-space check. `--no-backup-check` is allowed only for a
 scratch database; `ggtrader` requires a recent backup directory. Without `--yes`, the commands
-preview rather than write. No gap-data load has happened in the live database; the owner's yes is
-required before one.
+preview rather than write. All three were loaded into the live database on 2026-11-29 (load 10
+spread, load 11 SEC 1994-98 index, load 12 predictors); a load needs the owner's yes.
 
 `ggt db import release build --crsp-bars-load N --links LINKS.csv [--mcgill-load M]` builds and publishes a release using the approved link settings. It prints its ID, counts by kind, demoted links, and Yahoo fingerprint. `ggt db import release list` prints releases and counts; `ggt db import release withdraw --release-id N` withdraws one. Each requires `--db-url-env NAME` or `--use-configured-db`; build and withdraw require `--yes` to execute.
 
