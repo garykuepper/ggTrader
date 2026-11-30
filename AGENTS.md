@@ -13,6 +13,7 @@
 ## Research
 
 - Plan upkeep: whoever finishes a step updates that plan's outline and the milestone's status word on the [roadmap](docs/roadmap.md) in the same commit. Also update the phase status in the plan, on the roadmap and in next steps' list of Running phases whenever the phase rule's result changes.
+- Keep the docs current as you go, not at the end. When you start, finish or change a step, a decision, a timer or a result, update the roadmap and the matching phase plan in the same commit. Also update [next steps](docs/next_steps.md) (owner decisions, timers, Running phases), the [changelog](docs/changelog.md) for strategy, data or lab changes, and any other page that states the old fact. Before you end a session, read the roadmap and next steps once and fix anything that no longer matches what happened.
 - The roadmap keeps a finished milestone as a visible Done row. Only its dated completion note moves from next steps to [history](docs/history.md).
 - Start in [Next steps](docs/next_steps.md). Consult the [roadmap](docs/roadmap.md), [verdict roster](research/RESEARCH_SNAPSHOT.md) and [candidate backlog](research/WEB_RESEARCH_CANDIDATES.md). Regenerate the roster with the `research-snapshot` skill.
 - For trading and finance fundamentals, search the `gg-library` MCP under `Trading` and `Mathematics-Statistics`. Broaden if useful, read the relevant passages and cite sources with locators. Use the skill's CLI fallback if MCP is unavailable and the `research` workflow for online research.
