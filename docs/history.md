@@ -1,0 +1,62 @@
+# History since the freeze
+
+This page tells, in short paragraphs, what happened from 2026-11-06 on, and links to the report or changelog entry that holds the detail. It is not a second changelog. For what is open now, read [next steps](next_steps.md). For the plan, read the [roadmap](roadmap.md).
+
+SPY is the fund that tracks the S&P 500. A dead stock is a stock that later stopped trading, for example after a takeover or a bankruptcy. A holdout is a stretch of dates set aside until one final scoring.
+
+## 2026-11-06: the freeze
+
+The owner stopped the paper trader on 2026-11-06, and it has stayed stopped. Paper trading means placing pretend orders against real prices. The code on `main` has not been deployed to the trader since. The [archived roadmap](archive/roadmap-2026-11-20.md) records the stop, and the first changelog entries of that day are under [P5 to P10](changelog.md#2026-11-06-p10).
+
+## 2026-11-06 to 2026-11-09: the engine rebuild
+
+The backtests moved to vectorbt 1.2.0, an open-source library that replays a rule on past prices, with a Rust core that makes it much faster. The [design](superpowers/specs/2026-11-06-vectorbt-engine-design.md) and the saved evidence for each step are in the [engine rebuild folder](../research/programme/vectorbt-engine/README.md). Study code then moved out of `src/` into each study's own folder, so the engine holds only engine code ([changelog, 2026-11-07](changelog.md#2026-11-07-s5-s8-study-moves-and-s6-docs-study-code-now-lives-with-its-study)).
+
+The same days built a database of S&P 500 membership, which stores which stocks belonged to the index on each date, with every refresh kept as a new version. The steps are in the changelog under [membership database M1](changelog.md#2026-11-08-membership-database-m1-schema-interval-algebra-loader-verify) to [M6](changelog.md#2026-11-08-membership-database-m6-the-weekly-fetch-archive-cross-check-alert-and-propose-job), and a second source was added on [2026-11-09](changelog.md#2026-11-09-membership-sp-dji-press-releases-as-the-second-source-weekly-timer-enabled).
+
+## 2026-11-04 to 2026-11-05: where did we go wrong (just before the freeze)
+
+An audit asked why the research had not come close to twice SPY's total return. Its [executive summary](../research/audits/root-cause-2026-11-04/2026-11-05-executive-summary.md) ranked six causes by judgment, without measuring each one's share:
+
+1. The target is large next to every measured stock-picking effect.
+2. The book was about 85% SPY and 9% stocks, so it could not stray far from SPY.
+3. Early beat-SPY results came from leaks, which are information a test should not have had.
+4. The tests could not tell a small stock-picking edge from zero.
+5. The paper shortfall came mostly from idle cash and broker quirks.
+6. The search stayed narrow: large companies, long positions only, mostly one signal family.
+
+Missing dead stocks did not come first in that ranking. The owner reads the later dead-stock and data-gap work, described below, as showing that data mattered most. Both statements are recorded here. The audit did not measure it, and the later work did not rank the causes.
+
+## 2026-11-12 to 2026-11-15: the reading library and the intraday rule
+
+A [reading library](../research/programme/reference-library/README.md) of trading books, papers and lecture notes was gathered for research background. It gives methods and context. It does not show that any rule works.
+
+The intraday observer is a hypothetical journal that follows one SPY rule forward in time. It was switched on earlier, on 2026-10-27. Its [activation record](../research/intraday/spy-momentum-prospective-observer/2026-10-27-intraday-observer-activation.md) says what it touches and what it does not. The [result report](../research/intraday/spy-momentum-feasibility/2026-11-15-intraday-half-hour-rule-result.md) scored the SPY last-half-hour rule once on 2,677 days of free minute prices. The rule lost 3.7% a year after tax, and neither preset threshold was met. The [changelog entry](changelog.md#2026-11-20-intraday-spy-half-hour-rule-r9) gives the source of the minute prices.
+
+## 2026-11-18 to 2026-11-20: the refactor
+
+The code was reorganized in phases: safety nets and dead-code removal first, then the research helpers, the paper trader's interfaces and a step-by-step paper-trader run. See [refactor phases 0 to 2](changelog.md#2026-11-18-refactor-phases-02) and the later entries of 2026-11-19 and 2026-11-20. A test run that ran the machine out of memory led to the capped test runner ([changelog](changelog.md#2026-11-18-test-run-safety-after-the-out-of-memory-incident)). On 2026-11-20 the owner retired the old evidence rules for new work ([changelog](changelog.md#2026-11-20-old-evidence-rules-wiped-for-new-work)). Those rules were Part A, the Holm and Newey–West statistical bars, the historical excess-return threshold and the six-month clean paper-trading wait. The B0/B1 shadow-stage proposal was only ever a draft and never took effect. Old reports keep their original wording as history.
+
+## 2026-11-22 to 2026-11-29: the data additions
+
+- **Stock prices with dead stocks.** The CRSP university database and the McGill company measures were loaded, and a combined CRSP and Yahoo price release was published ([changelog](changelog.md#2026-11-23-kaggle-import-version-one-loaded), [import runbook](kaggle_import_runbook.md)).
+- **SEC filings.** The saved filings and filing lists are described in the [database inventory](database-inventory-2026-11-26.md).
+- **A longer SPY history.** A frozen free SPY table covers 1993 to 1999, and a tested backup came with it ([changelog](changelog.md#2026-11-27-backup-test-and-spy-history)).
+- **Forward collection.** A daily collector and a new `forward` schema save listings and raw prices as they arrive ([changelog](changelog.md#2026-11-28-forward-data-collection-and-company-measure-registration)).
+- **Gap data.** The [free-data review](../research/programme/data-gaps-free-sources-2026-11-28.md) named six gaps. Monthly spreads, company predictors and SEC filing lists for 1994 to 1998 were loaded after the owner agreed ([changelog](changelog.md#2026-11-29-gap-data-loads-and-documentation-reconciliation)).
+
+## 2026-11-24 to 2026-11-29: the studies
+
+Each study was scored on a fixed plan and reported against SPY after costs and taxes. The [window-use ledger](../research/programme/window-use-ledger.md) lists every stretch of dates already spent. Results were mixed, and none established a rule that beats SPY.
+
+- [First test](../research/stock-signals/dead-stock-first-test/2026-11-24-dead-stock-first-test.md): buying recent winners each month, dead stocks included. If dead stocks paid back their last price in full, the rule trailed SPY in 2005 to 2019 and led it in 2020 to 2024. If half or all was lost, it trailed in both.
+- [Payout rerun](../research/stock-signals/dead-stock-payout-rerun/2026-11-24-dead-stock-payout-rerun.md): the same rule with payout figures taken from company filings. The gap narrowed but the earlier years still trailed.
+- [Fresh window](../research/stock-signals/dead-stock-fresh-window/2026-11-24-dead-stock-fresh-window.md): the same rule on 2000 to 2004, a stretch it had not seen. It trailed SPY at all 18 settings.
+- [Data integrity](../research/stock-signals/dead-stock-data-integrity/2026-11-24-dead-stock-data-integrity.md): a check of price gaps and of what the filings say about the dead stocks the rule held. No score.
+- [Random baseline](../research/stock-signals/dead-stock-random-baseline/2026-11-25-dead-stock-random-baseline.md): random picks against the rule. The rule did worse than chance in 2000 to 2004, mixed in 2005 to 2019 and better in 2020 to 2024.
+- [Momentum deaths](../research/stock-signals/dead-stock-momentum-deaths/2026-11-25-dead-stock-momentum-deaths.md): the top momentum picks stopped trading two to four times as often as the stocks overall.
+- [Early filings](../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md): filings for stocks that died in 2000 to 2004 gave thin evidence.
+- [Early decades](../research/stock-signals/early-decades/2026-11-28-early-decades.md): 1969 to 1998. With dead stocks paid in full, the rule led before 1993 and trailed SPY after. With losses it trailed nearly everywhere.
+- [Company measures](../research/stock-signals/company-measures/2026-11-29-company-measures.md): 11 price-based measures. Two weak leads appeared, both from 2001 and 2002, and both trailed SPY from 2003.
+
+Earlier screens and audits from before the freeze are listed in the [research snapshot](../research/RESEARCH_SNAPSHOT.md) and the ledger. They include reruns and checks that produced no return score, so this page gives no count of studies.
