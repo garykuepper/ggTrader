@@ -642,6 +642,7 @@ def _help_runnable(
 
 # Closed-study code is pinned for reproducibility; edits would break its evidence pin.
 # Exempt only the known findings, retaining all other parser and main-guard checks.
+# These two scripts are consequently excluded from the guarded --help subprocess checks.
 PINNED_SCRIPT_EXEMPTIONS = {
     "research/stock-signals/company-measures/code/cm_availability.py": [
         "module-level call COLUMNS.index",
@@ -650,7 +651,6 @@ PINNED_SCRIPT_EXEMPTIONS = {
     ],
     "research/stock-signals/company-measures/code/cm_smoke.py": [
         "next runs before parse_args in main()",
-        "tempfile.gettempdir runs before parse_args in main()",
     ],
 }
 
@@ -665,8 +665,8 @@ def _ids(paths: list[Path]) -> list[str]:
 def test_script_has_a_parser_a_main_guard_and_parses_first(script: Path) -> None:
     problems = _static_problems(script)
     for exempt in PINNED_SCRIPT_EXEMPTIONS.get(script.relative_to(ROOT).as_posix(), []):
-        if exempt in problems:
-            problems.remove(exempt)
+        assert exempt in problems, f"stale exemption: {exempt}"
+        problems.remove(exempt)
     assert not problems, f"{script.relative_to(ROOT)}: {problems}"
 
 
