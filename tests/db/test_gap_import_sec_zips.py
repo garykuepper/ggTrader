@@ -461,3 +461,14 @@ def test_gap_refuses_running_overlap_without_writing(
     with conn.cursor() as cur:
         cur.execute("SELECT dataset,status FROM ref.loads")
         assert cur.fetchall() == [("sec-index", "running")]
+
+
+def test_ordinary_index_can_reload_old_quarter_with_new(conn: connection, tmp_path: Path) -> None:
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    first = index.load_index(conn, entries[:1], backup_dir=tmp_path, db_free_path=tmp_path)
+    second = index.load_index(conn, entries[:2], backup_dir=tmp_path, db_free_path=tmp_path)
+    assert first != second
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM sec.index_entries WHERE load_id=%s", (second,))
+        assert cur.fetchone()[0] == 2

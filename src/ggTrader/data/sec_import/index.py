@@ -163,10 +163,11 @@ def load_index(  # noqa: C901, PLR0912, PLR0915
         raise LoadFailed("Insufficient free space on database drive")
     digest = manifest_sha256(list(selected.values()))
     keys = list(selected)
-    try:
-        _check_overlap(conn, keys, dataset, digest)
-    finally:
-        conn.rollback()
+    if dataset == "sec-index-1994-98":
+        try:
+            _check_overlap(conn, keys, dataset, digest)
+        finally:
+            conn.rollback()
     load_id = begin_load(
         conn,
         dataset=dataset,
