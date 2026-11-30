@@ -91,8 +91,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measure", choices=list(cm_run.MEASURES), default=None)
     parser.add_argument("--all-measures", action="store_true")
-    parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()))
+    parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
+    if args.out is None:
+        args.out = Path(tempfile.gettempdir())
     if args.measure is None:
         args.measure = next(iter(cm_run.MEASURES))
     measures = (

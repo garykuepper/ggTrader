@@ -207,12 +207,8 @@ def main() -> None:
     from ggTrader.utils.study import bootstrap, study_dir
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--day", type=datetime.date.fromisoformat, default=datetime.date(2026, 11, 25)
-    )
-    parser.add_argument(
-        "--comparison-day", type=datetime.date.fromisoformat, default=datetime.date(2026, 11, 4)
-    )
+    parser.add_argument("--day", type=datetime.date.fromisoformat, default="2026-11-25")
+    parser.add_argument("--comparison-day", type=datetime.date.fromisoformat, default="2026-11-04")
     parser.add_argument("--alpaca-only", action="store_true", help="Retry Alpaca only")
     parser.add_argument("--resume", action="store_true", help="Preserve the prior live Yahoo count")
     args = parser.parse_args()
