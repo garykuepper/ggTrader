@@ -33,9 +33,8 @@ values or say which line it departs from.
 
 ## 1. Question and fixed arms
 
-TODO: one sentence for the question. Then list every arm (variant) that will be run. The number
-of arms is the family size above; every arm counts toward the multiple-testing correction, run
-or not.
+TODO: one sentence for the question. Then list every arm (variant) that will be run. The family size above is the count of every arm and variant considered, including any that
+are dropped before running.
 
 ## 2. Data and freeze before calculation
 
@@ -57,12 +56,13 @@ Explain any departure from the defaults in section 0.
 
 TODO: the tables and charts the report will contain, the results JSON it will write, and the
 metrics reported for the study and for SPY on the same window (CAGR, Sharpe, maximum drawdown,
-gate pass rate).
+and the share of required checks passed).
 
 ## 6. Pre-registered decision rule
 
-TODO: the pass bar, written as numbers, that turns the result into GO or NO-GO. A NO-GO is a
-successful outcome of a well-run study. State what a failed bar means and what it does not.
+TODO: the bar, written as numbers, that turns the result into a plain statement of whether the
+rule beat SPY after costs and taxes. A result that did not beat SPY is a successful outcome of a
+well-run study. State what a missed bar means and what it does not.
 
 ## 7. Calls for the owner to check and execution boundary
 

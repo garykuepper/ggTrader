@@ -44,11 +44,13 @@ Each decision stands alone. Answering one does not answer the others. The readin
 | Month-end check of the 70/30 SPY and SSO allocation (SSO is a fund that aims for twice SPY's daily move) | After each month's last NYSE close, once the real position is funded. Whether it is funded is unverified. The advisory helper (see the [CLI reference](cli_reference.md#a23-advisory-rebalance-check)) proposes trades and places no orders. Rebalance only if SSO leaves 22% to 38% of the pair. |
 | Annual review of that allocation | 2027-09-30. The owner decides there whether SSO stays at 30% of the pair or drops to 15%. The [century study](../research/allocation/century-leverage/2026-10-23-century-leverage.md) records the trade-off. |
 
-## Later, only if a rule survives its test
+## Later
 
-- Check the tax-lot code (it tracks which shares were bought when, for tax) against a hand-checked year before any rule uses it.
-- If a study proposes walk-forward runs, review how they fall back when a fold fails. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
-- Design the two-symbol paper sweep (parking idle cash in two funds). Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
+Each item says what it waits for.
+
+- Check the tax-lot code (it tracks which shares were bought when, for tax) against a hand-checked year. Do this before any rule uses it.
+- When a study proposes walk-forward runs, review how they fall back when a fold fails, before that study runs. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
+- After paper trading restarts, design the two-symbol paper sweep (parking idle cash in two funds). Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
 - The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.
-- After the next finished study, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).
+- After the next finished study closes, whatever its result, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).
