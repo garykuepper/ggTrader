@@ -16,7 +16,7 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 ## Decisions for the owner
 
 1. **The paper account.** Keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.
-2. **The local commits.** Whether to push them to the shared repository. Nothing is pushed without your word.
+2. **Pushing to the shared repository.** Everything through 2026-11-30 is pushed. Later commits wait for your word.
 3. **Restarting the paper trader.** The trader and its schedule stay stopped until you say so.
 4. **Deploying new code.** Separate from restarting. New code reaches the live container only through the image build, and only if you say so.
 
