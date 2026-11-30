@@ -20,6 +20,22 @@ def load_file(name: str, path: Path) -> object:
 collector = load_file("forward_collect", ROOT / "scripts/forward_collect.py")
 
 
+def test_nyse_calendar_is_initialized_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Repeated calendar access reuses the lazily initialized calendar."""
+    calls = []
+    calendar = object()
+    collector._nyse.cache_clear()
+    monkeypatch.setattr(
+        collector.calendars, "get_calendar", lambda name: calls.append(name) or calendar
+    )
+    try:
+        assert collector._nyse() is calendar
+        assert collector._nyse() is calendar
+        assert calls == ["NYSE"]
+    finally:
+        collector._nyse.cache_clear()
+
+
 @pytest.fixture
 def conn(database: object) -> object:
     """Use a fresh scratch schema for each test."""
