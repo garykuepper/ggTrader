@@ -158,3 +158,38 @@ The predictors parser version changed from `oap-v1` to `oap-v2` when chunks were
 boundaries (112 chunks, not 111). A `running` `oap-v1` load is never resumed; close it with
 `ggt db import fail-load` before the first `oap-v2` load, or it keeps counting toward the
 two-load limit and `verify-data` keeps reporting it.
+
+
+## Downloaded gap data: prepared loaders
+
+The spread, Open Source Asset Pricing (OAP) predictor, and 1994Q3–1998Q4 SEC index loaders are
+built and reviewed. Their real files were tested only in disposable scratch databases. **No live
+gap-data load has happened yet**; wait for the owner's yes before writing to `ggtrader`. Treat the
+live volume as unbacked-up beyond the existing dump. The paper trader and its cron stay stopped.
+
+Apply the schemas first using `ggt db import apply-ddl --use-configured-db --backup-dir BACKUP_DIR
+--yes` after authorization. The spread CSV and predictor Parquet commands are `ggt db import
+spread` and `ggt db import oap`; each needs `--file`, `--sums`, `--db-free-path`, a database target,
+a backup choice and `--yes` to write. A sums file records the manifest's SHA-256 fingerprint and
+filename separated by two spaces; keep it outside the source folder if making a scratch copy.
+`ggt db import sec-gap-index --folder PATH` validates all 18 archives against `MANIFEST.json` and
+needs the same target, backup choice, database-volume path and confirmation. See the [CLI
+reference](cli_reference.md#market-data-imports) for the complete flags. Only a scratch target may
+use `--no-backup-check`.
+
+The tables are `market.spread_monthly` for monthly bid-ask spreads (the gap between quoted buy and
+sell prices), `kaggle_chars.oap_predictors` for stock measures, and `sec.index_entries` for filing
+indexes. Each row has a `load_id` identifying its import. For the first two tables, join `ref.loads`
+on `load_id` and filter `status = 'complete'` and the chosen load ID; direct table reads can include
+unfinished loads. For the SEC gap use `sec.index_entries_complete` filtered by the chosen `load_id`,
+or `sec.index_entries_of(load_id)`; the gap dataset is `sec-index-1994-98`. Spread keys without a
+match in completed CRSP stock identifiers remain in the table with NULL `permno` (unknown stock
+identifier), and the load checks count them. The spread and OAP coverage label is
+`unaudited_sample`, meaning their stock coverage has not been audited; SEC indexes are labeled
+`not_a_stock_source`.
+
+Use `scripts/run_capped.sh` for each full import, one heavy job at a time across worktrees. The test
+wrapper and capped runner share a lock and wait for one another; do not bypass it or stop another
+job. The load resumes committed batches after recoverable interruptions. Run `ggt db verify-data
+--deep` with an explicit database target after a load to check stored row counts and rehash recorded
+source files. Research use still needs an evaluation of data coverage and rights.
