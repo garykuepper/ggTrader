@@ -17,7 +17,7 @@ The owner wants one high-level roadmap. It should show which phase we are in and
 
 ## What is wrong today (checked 2026-11-29)
 
-- `docs/roadmap.md` (dated 2026-11-20) lists Part A, the Holm and Newey–West bars, B0/B1 and the six-month paper wait as the standard. It also says research is paused.
+- `docs/roadmap.md` (dated 2026-11-20) lists Part A, the Holm and Newey–West bars, the six-month paper wait and a draft proposal called B0/B1 as the standard. It also says research is paused. The history must keep the distinction: B0/B1 was only ever a draft.
 - `docs/next_steps.md` and `docs/working_task_list.md` hold near-copies of one status table, and the copies have drifted apart. One example: the listing-data request shows as waiting on the owner, but the owner parked it on 2026-11-28.
 - `docs/next_steps.md` still shows company measures as running and early decades as unmerged.
 - `README.md` has a dated "Where things stand (2026-11-20)" block.
@@ -27,7 +27,7 @@ The owner wants one high-level roadmap. It should show which phase we are in and
   - Choice 4 (company measures) closed on 2026-11-29.
   - Choice 5 (a forward check) needs a rule that survived, and none has.
   - Choices 6 and 7 are conditional.
-- More than 130 files link to the three planning documents. Two reviewers counted 132 and 144 with different rules. Either way, the filenames must not change.
+- More than 130 files mention the three planning documents by name (144 by one count). About 39 of them contain an inline link. Either way, the filenames must not change. The builder checks link destinations separately from plain mentions.
 
 ## Goals
 
@@ -75,7 +75,7 @@ Kept in place:
 - `research/programme/window-use-ledger.md` and `research/RESEARCH_SNAPSHOT.md`.
 - The 2026-11-26 agenda. It gets a banner saying it is a dated shortlist and which choices are done.
 
-Filenames stay, because so many files link to them. The builder checks every link that points at a heading, and either keeps the heading or updates the link (Astra). Archive copies sit one folder deeper, so their relative links are rewritten.
+Filenames stay, because so many files link to them. The builder checks every link that points at a heading, and either keeps the heading or updates the link (Astra). Archive copies sit one folder deeper, so their relative links are rewritten. The three archived copies link to one another where they used to refer to each other, so "see the detail" in the archived next steps does not lead to the three-line live pointer.
 
 ### The phases
 
@@ -85,12 +85,12 @@ The phases have plain names and no numbers.
 2. **Check the data.** Confirm that free data exists for the idea and is correct for each date. It must include stocks that later died.
 3. **Fast screen.** Fix the rule, dates, costs and tax first. Then run the quick backtest against SPY on identical dates.
    - The vectorbt engine does the fast before-tax run.
-   - After-tax figures come from each study's own tax-lot ledger in its `code/` folder, because the engine has none. A screen does not go through the before-tax `ggt lab`.
+   - After-tax figures come from each study's own tax ledger (a record of each purchase and sale, used to work out the tax) in its `code/` folder, because the engine has none. A screen does not go through the before-tax `ggt lab`.
    - Report every version tried.
 4. **Fresh test.** Score each survivor once, on dates or data it has never seen.
    - Read the window-use ledger first. Almost no untouched historical window remains.
    - Fresh data therefore mostly means newly collected forward data.
-   - Forward scoring starts only after a rule is registered.
+   - Forward scoring starts only after a rule is registered. Fix both evaluation dates at registration, and score only prices collected after that date. Prices collected earlier do not count as forward evidence.
 5. **Paper trade.** Only when the owner says so.
 6. **Real money.** The owner's decision alone.
 
@@ -98,7 +98,7 @@ Two things are not phases:
 - Writing the test down first is a rule that runs through the fast screen (Gemini).
 - Independent review is a requirement. Before anything is merged, two reviews from different vendors are required (`AGENTS.md`), and every figure that reaches a report is checked. An exploratory screen is not held up by it.
 
-The roadmap shows "collection scheduled" and "strategy under test" as separate things. Forward collection runs, but no rule is registered yet (Astra).
+The roadmap explains the difference between collecting prices and testing a rule (Astra). The dated facts stay in next steps: the collection timers were enabled on 2026-11-28, the first scheduled run is 2026-11-30, and no rule is registered yet.
 
 ### Rules for the new text
 
@@ -106,7 +106,7 @@ The roadmap shows "collection scheduled" and "strategy under test" as separate t
 - Use plain words. Define each term in the sentence where it first appears. Name phases by what they do.
 - Draft with the writing skills: plain language first, then a human-voice pass.
 - The roadmap carries no dated status. Next steps is the only live status page (Fable).
-- Before merging, search the new pages for the retired terms and the verdict-label words. None may appear as a requirement.
+- Before merging, search all newly written prose for the retired terms and the verdict-label words, including banners and changelog additions. None may appear. The search skips preserved quotations, archived copies and link destinations.
 
 ### Where the history lives
 
