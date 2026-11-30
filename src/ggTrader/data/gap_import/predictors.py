@@ -30,7 +30,7 @@ from ggTrader.data.kaggle_import.loadlog import (
     record_files,
 )
 
-PARSER_VERSION = "oap-v1"
+PARSER_VERSION = "oap-v2"
 OAP_COVERAGE = ("unaudited_sample", "Open Source Asset Pricing predictors; coverage not audited")
 
 

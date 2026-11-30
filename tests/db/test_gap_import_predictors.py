@@ -810,3 +810,7 @@ def test_backup_opt_out_refused_for_ggtrader(tmp_path: Path) -> None:
     conn.cursor.return_value.__enter__.return_value.fetchone.return_value = ("ggtrader",)
     with pytest.raises(LoadFailed, match="Backup check cannot be disabled"):
         predictors.load_predictors(conn, path, sums, backup_dir=None, db_free_path=tmp_path)
+
+
+def test_parser_version_distinguishes_row_group_layout() -> None:
+    assert predictors.PARSER_VERSION == "oap-v2"
