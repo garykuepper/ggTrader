@@ -98,17 +98,23 @@ def _check_overlap(conn: connection, quarters: list[str], dataset: str, digest: 
     """Reject quarters owned by another complete or running index load."""
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT DISTINCT e.quarter,l.dataset,l.file_sha256,l.status "
-            "FROM sec.index_entries e JOIN ref.loads l USING (load_id) "
-            "WHERE e.quarter=ANY(%s) AND l.status IN ('complete','running')",
-            (quarters,),
+            "SELECT l.dataset,l.file_sha256,l.status, "
+            "ARRAY(SELECT chunk_key FROM ref.load_chunks c WHERE c.load_id=l.load_id) "
+            "|| ARRAY(SELECT jsonb_array_elements_text(COALESCE(l.checks->'expected_chunks', "
+            "'[]'::jsonb))) AS quarters FROM ref.loads l "
+            "WHERE l.dataset IN ('sec-index','sec-index-1994-98') "
+            "AND l.status IN ('complete','running')"
         )
-        for quarter, owner_dataset, owner_digest, status in cur.fetchall():
+        wanted = set(quarters)
+        for owner_dataset, owner_digest, status, owned in cur.fetchall():
+            overlap = sorted(wanted.intersection(owned))
+            if not overlap:
+                continue
             if owner_dataset == dataset and owner_digest == digest:
                 if status == "complete":
-                    raise AlreadyLoaded(f"SEC index file already loaded: {quarter}")
+                    raise AlreadyLoaded(f"SEC index file already loaded: {overlap[0]}")
                 continue
-            raise LoadFailed(f"SEC index quarter overlap: {quarter}")
+            raise LoadFailed(f"SEC index quarter overlap: {overlap[0]}")
 
 
 def load_index(  # noqa: C901, PLR0912, PLR0915

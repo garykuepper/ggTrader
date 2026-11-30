@@ -529,3 +529,29 @@ def test_archive_size_comes_from_verified_bytes(
     monkeypatch.setattr(Path, "stat", altered)
     entries = sec_zips.entries_from_zips(tmp_path)
     assert entries[0].bytes == actual_size
+
+
+def test_gap_refuses_quarters_reserved_by_running_load(conn: connection, tmp_path: Path) -> None:
+    from ggTrader.data.kaggle_import.loadlog import begin_load
+
+    create_files(tmp_path)
+    entries = sec_zips.entries_from_zips(tmp_path)
+    begin_load(
+        conn,
+        dataset="sec-index",
+        kaggle_slug="sec-index",
+        file_path=Path("existing"),
+        file_sha256="another-hash",
+        parser_version="sec-index-1",
+        content_sha256="another-hash",
+        expected_chunks=["1994Q3"],
+    )
+    with pytest.raises(LoadFailed, match="overlap"):
+        index.load_index(
+            conn,
+            entries,
+            backup_dir=tmp_path,
+            db_free_path=tmp_path,
+            only_quarters=sec_zips.QUARTERS,
+            dataset="sec-index-1994-98",
+        )
