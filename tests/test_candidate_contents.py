@@ -32,6 +32,7 @@ def test_every_contents_link_resolves() -> None:
 
 def card_document(entries: str) -> str:
     """Wrap entry fixtures in a minimal backlog."""
+    entries = re.sub(r"(?m)^(- \[[ x]\] Status:[^\n]*)$", r"\1\n- How it works: Example.", entries)
     return f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n## 2026-01-01\n\n{entries}\n"
 
 
@@ -256,7 +257,7 @@ def test_candidate_missing_card_names_entry(body: str) -> None:
         MODULE.build(card_document(f"### A1. Example — RESOLVED\n{body}"))
 
 
-def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box() -> (
+def test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box() -> (
     None
 ):
     """Every numbered entry has a complete card with matching status and evidence order."""
@@ -268,9 +269,6 @@ def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_m
     assert len(entries) >= 67
     assert len(current_ids) == len(entries)
     assert original_ids <= current_ids
-    require_how = MODULE.REQUIRE_HOW_IT_WORKS or any(
-        re.search(r"(?m)^- How it works:", body) for _, body in entries
-    )
     for heading, body in entries:
         card = body.lstrip("\n").split("\n\n", 1)[0].splitlines()
         match = MODULE.CARD.fullmatch(card[0])
@@ -279,12 +277,14 @@ def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_m
             match.group(2) in ("resolved", "resolved, infeasible")
         ), heading
         for label in ("Idea", "Evidence", "Data", "Next", "Full entry"):
-            assert sum(line.startswith(f"- {label}:") for line in card) == 1, heading
-        if require_how:
-            how = [i for i, line in enumerate(card) if line.startswith("- How it works:")]
-            assert len(how) == 1 and card[how[0]].removeprefix("- How it works:").strip(), heading
-            idea_index = next(i for i, line in enumerate(card) if line.startswith("- Idea:"))
-            assert how[0] == idea_index + 1 and card[how[0] + 1].startswith("- Evidence:"), heading
+            assert sum(line.startswith(f"- {label}:") for line in card) == 1, (
+                f"{heading}: missing or duplicated {label} line"
+            )
+        how = [i for i, line in enumerate(card) if line.startswith("- How it works:")]
+        message = f"{heading}: missing or misplaced How it works line"
+        assert len(how) == 1 and card[how[0]].removeprefix("- How it works:").strip(), message
+        idea_index = next(i for i, line in enumerate(card) if line.startswith("- Idea:"))
+        assert how[0] == idea_index + 1 and card[how[0] + 1].startswith("- Evidence:"), message
         evidence = next(line for line in card if line.startswith("- Evidence:"))
         assert evidence.startswith("- Evidence: Our result:") and "Paper" in evidence, heading
         assert re.search(
@@ -306,11 +306,7 @@ def test_candidate_new_entry_survives_write_and_original_checks(
     path.write_text(
         MODULE.BACKLOG.read_text()
         + "\n### Z99. New example\n- [ ] Status: queued\n- Idea: Example.\n"
-        + (
-            "- How it works: Example.\n"
-            if MODULE.REQUIRE_HOW_IT_WORKS or "- How it works:" in MODULE.BACKLOG.read_text()
-            else ""
-        )
+        + "- How it works: Example.\n"
         + "- Evidence: Our result: none stated. Paper: none stated.\n"
         + "- Data: none stated.\n- Next: none stated.\n"
         + "- Full entry: [file](candidates/new-example.md)\n"
@@ -322,7 +318,7 @@ def test_candidate_new_entry_survives_write_and_original_checks(
     assert MODULE.check_idea_files(path.read_text(), research) == []
     test_contents_list_is_current()
     test_sixty_seven_ids_boxes_and_counts()
-    test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+    test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box()
 
 
 def test_candidate_how_it_works_is_required_ordered_and_nonempty(
@@ -331,29 +327,27 @@ def test_candidate_how_it_works_is_required_ordered_and_nonempty(
     """Once a card has the line, every card needs a nonempty line in order."""
     text = re.sub(r"(?m)^- How it works:.*\n", "", MODULE.BACKLOG.read_text())
     with_lines = re.sub(r"(?m)^(- Idea:.*)$", r"\1\n- How it works: Explanation.", text)
-    assert MODULE.build(with_lines) == MODULE.build(text)
+    assert MODULE.build(with_lines) == MODULE.build(MODULE.BACKLOG.read_text())
     path = tmp_path / "backlog.md"
     monkeypatch.setattr(MODULE, "BACKLOG", path)
     path.write_text(text)
-    monkeypatch.setattr(MODULE, "REQUIRE_HOW_IT_WORKS", True)
     with pytest.raises(AssertionError):
-        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
-    monkeypatch.setattr(MODULE, "REQUIRE_HOW_IT_WORKS", False)
+        test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box()
     path.write_text(with_lines)
-    test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+    test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box()
     path.write_text(with_lines.replace("- How it works: Explanation.\n", "", 1))
     with pytest.raises(AssertionError):
-        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+        test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box()
     path.write_text(with_lines.replace("- How it works: Explanation.", "- How it works: ", 1))
     with pytest.raises(AssertionError):
-        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+        test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box()
     path.write_text(
         with_lines.replace("- How it works: Explanation.\n- Evidence:", "- Evidence:", 1).replace(
             "- Data:", "- How it works: Explanation.\n- Data:", 1
         )
     )
     with pytest.raises(AssertionError):
-        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+        test_every_numbered_entry_has_a_card_with_five_lines_a_full_entry_link_and_matching_box()
 
 
 def test_candidate_original_entry_status_can_change_after_write(
@@ -361,13 +355,20 @@ def test_candidate_original_entry_status_can_change_after_write(
 ) -> None:
     """A normal status and note update does not require changing the frozen fixture."""
     text = MODULE.BACKLOG.read_text()
-    updated, count = re.subn(
-        r"(?m)(^### 2\. Analyst estimate-revision momentum[^\n]*\n)- \[ \] Status: untriaged",
-        r"\1- [ ] Status: queued; ready for testing",
-        text,
-        count=1,
+    expected = (ROOT / "tests" / "data" / "candidate_contents_e56205f7.md").read_text()
+    original_ids = {code for rows in contents_entries(expected).values() for code, _ in rows}
+    matches = list(re.finditer(r"(?m)^### ([A-Z]?\d+)\.[^\n]*\n(- \[[ x]\] Status: [^\n]*)", text))
+    originals = [match for match in matches if match.group(1) in original_ids]
+    if not originals:
+        pytest.skip("No original numbered entry remains in the backlog")
+    selected = next(
+        (match for match in originals if match.group(2).startswith("- [ ] Status: untriaged")),
+        originals[0],
     )
-    assert count == 1
+    replacement = "- [ ] Status: queued; ready for testing"
+    if selected.group(2).startswith("- [ ] Status: queued"):
+        replacement = "- [ ] Status: testing; ready for testing"
+    updated = text[: selected.start(2)] + replacement + text[selected.end(2) :]
     path = tmp_path / "backlog.md"
     path.write_text(updated)
     monkeypatch.setattr(MODULE, "BACKLOG", path)
@@ -378,3 +379,33 @@ def test_candidate_original_entry_status_can_change_after_write(
     child = tmp_path / "addition"
     child.mkdir()
     test_candidate_new_entry_survives_write_and_original_checks(child, monkeypatch)
+
+
+def test_candidate_check_rejects_missing_how_it_works(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The command reports the entry whose mechanism line is missing."""
+    path = tmp_path / "backlog.md"
+    path.write_text(
+        card_document("### A1. Example\n- [ ] Status: queued\n- Idea: A.\n").replace(
+            "- How it works: Example.\n", ""
+        )
+    )
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
+    with pytest.raises(ValueError, match=r"A1\. Example.*How it works"):
+        MODULE.main()
+
+
+def test_candidate_check_does_not_accept_how_it_works_outside_card(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A later paragraph cannot supply the required card line."""
+    path = tmp_path / "backlog.md"
+    text = card_document("### A1. Example\n- [ ] Status: queued\n- Idea: A.\n")
+    text = text.replace("- How it works: Example.\n", "") + "\n- How it works: Later.\n"
+    path.write_text(text)
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
+    with pytest.raises(ValueError, match=r"A1\. Example.*How it works"):
+        MODULE.main()

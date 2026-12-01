@@ -16,7 +16,6 @@ CARD = re.compile(
     r"untriaged|queued|testing|resolved|parked)"
     r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
 )
-REQUIRE_HOW_IT_WORKS = True
 MAX_NOTE = 32
 INTRO = (
     "Status first, then the candidate. A ticked box means resolved: tested and written up, "
@@ -120,8 +119,14 @@ def parse(lines: list[str]) -> list[tuple]:
     items: list[tuple] = []
     current: list | None = None
     first_line = False
+    how_seen = False
+    card_open = False
     for line in lines:
         if line.startswith("#"):
+            if current is not None and current[2] is not None and not how_seen:
+                raise ValueError(f"{current[0]}: missing How it works line")
+            how_seen = False
+            card_open = False
             anchor = make_slug(line, seen)
             current = None
             first_line = False
@@ -135,10 +140,18 @@ def parse(lines: list[str]) -> list[tuple]:
             first_line = False
             if CARD.fullmatch(line):
                 current[2] = line
+                card_open = True
             elif line.startswith("- [") and "Status:" in line:
                 raise ValueError(f"Invalid card status for {current[0]}: {line}")
             else:
                 raise ValueError(f"Missing or invalid card status for {current[0]}")
+        elif current is not None and card_open:
+            if not line.strip():
+                card_open = False
+            elif line.startswith("- How it works:"):
+                how_seen = bool(line.removeprefix("- How it works:").strip())
+    if current is not None and current[2] is not None and not how_seen:
+        raise ValueError(f"{current[0]}: missing How it works line")
     return items
 
 
