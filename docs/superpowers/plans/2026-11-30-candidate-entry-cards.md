@@ -25,6 +25,21 @@ Each builder gets this section plus its task. It is the single place for builder
 - Write each card line from the entry's own text and its own numerals; write "none stated" where the entry gives no basis.
 - Run tests only through `scripts/run_tests.sh`, on the paths your task names. Commit locally. The owner approves any push.
 
+## Style rules from the pilot
+
+Every builder brief includes these ten rules, learned from the pilot review.
+
+1. Each result or Status passage appears word for word exactly once per idea file. If the entry has a Status line, that copy is "Original status". Otherwise it goes in a "Result as recorded:" bullet. No definitions or parentheses go inside it.
+2. Definitions go only in a "Terms:" bullet right after the passage, or in their own sentence. Never inside a list, a quote or a figure.
+3. Fixed definitions: Sharpe is return relative to volatility; OOS is out of sample; WFO is walk-forward optimization; WFE is walk-forward efficiency; MaxDD is maximum drawdown, the largest peak-to-trough loss; bp is basis point, 0.01%.
+4. The Evidence line always has both parts: "Our result: ... or none stated" and "Paper (author, year): ... or none stated".
+5. Every failed gate, regime halt and floor named in the entry appears in Our result, with its number.
+6. Every caveat that limits who a result applies to (size, sample, proxy) stays in the Paper part.
+7. Replace each "above" or "below" that pointed into the main file with a `../WEB_RESEARCH_CANDIDATES.md#anchor` link.
+8. A long note with many caveats gets one top-level bullet for its claim and indented sub-bullets for its caveats. No bullet starts with "This", "That", "It" or "Its": name the subject.
+9. Spell out slashes and shorthand ("1-3mo", "bps/mo", "long/short", "names"). Every unlabelled opening sentence gets "Mechanism:".
+10. Model files: copy the ENSO-conditioned soft-commodity allocation idea file for the label layout, the Month-end Treasury duration sleeve card for Evidence, and the Hard-to-borrow "Result as recorded" bullet.
+
 ## Review focus
 
 Reviewers and the checking script look hardest at these five places:
