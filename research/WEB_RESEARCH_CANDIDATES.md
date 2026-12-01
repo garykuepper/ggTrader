@@ -95,14 +95,15 @@ Status first, then the candidate. A ticked box means resolved: tested and writte
 
 ## How this file gets updated
 
-1. Run `research/prompts/web-strategy-research-prompt.md` in a web-research tool, such as Google Gemini or the Claude web research feature.
+1. Run `research/prompts/web-strategy-research-prompt.md` with the Encom `research` command, or paste it into an outside web-research tool such as Google Gemini.
 2. Paste the results into a session with the repo.
 3. Ask to "merge these into the web research candidates". The `research-prompts` skill compares each pasted idea with the existing entries by mechanism (the way the signal earns money), not by name, and reads each entry's status from its card. It skips ideas that duplicate an existing entry.
 4. Check the merge. Each new idea appears in the newest batch section as a heading and a card, and as a new idea file under `research/candidates/`. The skill names the file with `idea_file_name` from `scripts/candidate_contents.py`, and the card's `Full entry` line links to it.
 5. Refresh the contents list at the top with `python scripts/candidate_contents.py --write`. A test fails if the list is stale.
-6. Pick a candidate to build. Copy its card and the Details section of its idea file into the "Candidate Strategy" section of `research/prompts/local-implementation-prompt-TEMPLATE.md`. Add a concrete step to the plan in `docs/phases/find-ideas.md`. The [roadmap](../docs/roadmap.md) and [next steps](../docs/next_steps.md) point to that plan. Then set the first line of the card to `queued`.
-7. Test the candidate on held-out data. Set the first line of the card to `resolved` with the date, and tick the box. Write the outcome in plain words in the idea file, for example "did not beat SPY after costs and taxes, by this much, on these dates", with a link to the report at `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md`. The next `research-snapshot` skill run picks the result up into the roster in `RESEARCH_SNAPSHOT.md`. Keep the resolved entry in this file as history.
-8. Verify the result. Run `python scripts/candidate_contents.py --check` and confirm that it exits with code 0. Run `python scripts/check_candidate_rewrite.py --new research/WEB_RESEARCH_CANDIDATES.md --details-dir research/candidates --require-all` and confirm that it exits with code 0.
+6. Pick a candidate to build. Copy its card, the Details section of its idea file and its Original status section, if present, into the "Candidate Strategy" section of `research/prompts/local-implementation-prompt-TEMPLATE.md`. Add a concrete step to the plan in `docs/phases/find-ideas.md`. The [roadmap](../docs/roadmap.md) and [next steps](../docs/next_steps.md) point to that plan. Then set the first line of the card to `- [ ] Status: queued; <note>`, with a link to the brief in the note.
+7. Start the walk-forward run. Set the first line of the card to `- [ ] Status: testing`.
+8. Finish the test on held-out data. Set the first line of the card to `- [x] Status: resolved YYYY-MM-DD`, with the box ticked. Write the outcome in plain words in the idea file, for example "did not beat SPY after costs and taxes, by this much, on these dates", with a link to the report at `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md`. The next `research-snapshot` skill run picks the result up into the roster in `RESEARCH_SNAPSHOT.md`. Keep the resolved entry in this file as history.
+9. Verify the result. Run `python scripts/candidate_contents.py --check` and confirm that it exits with code 0. Run `scripts/run_tests.sh tests/test_candidate_contents.py -q` and confirm that it passes. The script `scripts/check_candidate_rewrite.py` was a one-time check for the 2026-11-30 restructure. It compares the file with the pre-restructure commit, so skip it for new entries and results.
 
 ## Status legend
 
