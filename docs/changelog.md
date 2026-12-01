@@ -2,7 +2,7 @@
 
 ## 2026-11-30 (candidate backlog restructure)
 
-- Restructured the candidate backlog into a short status card per entry in `research/WEB_RESEARCH_CANDIDATES.md` and one idea file per entry under `research/candidates/`. The owner approved this as a one-time exception to the research-prompts rule never to rewrite earlier batches; the rule applies as before for later batches. The how-to steps, status legend (eight labels), `research-prompts` and `research-snapshot` skills now use the cards.
+- Restructured the candidate backlog into a short status card per entry in `research/WEB_RESEARCH_CANDIDATES.md` and one idea file per entry under `research/candidates/`. The owner approved this as a one-time exception to the research-prompts rule never to rewrite earlier batches; the rule applies as before for later batches. Every card has a How it works line, a short outline of the rule taken from the entry's own mechanism text. The how-to steps, status legend (eight labels), `research-prompts` and `research-snapshot` skills now use the cards.
 
 ## 2026-11-29 (gap-data loads and documentation reconciliation)
 
