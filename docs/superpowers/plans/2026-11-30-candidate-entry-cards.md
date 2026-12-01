@@ -20,6 +20,8 @@ Each builder gets this section plus its task. It is the single place for builder
 - Work in your scratch file. The repo file changes only in the tasks that say so.
 - Add a card to each numbered entry heading in your part and write one idea file per entry in your scratch folder, following the spec's "The card" section and the pilot as the model. The main file keeps each heading and its card; the idea file holds the Details and the original Status line. Leave every other heading, table, batch note and group heading in the main file.
 - Copy each Status line word for word into the idea file's "Original status" and each result passage into its Details.
+- Name each file with `idea_file_name(heading)` from `scripts/candidate_contents.py` and write the back link with `make_slug()` from the same script; never build either by hand.
+- Rewrite every relative link you move into an idea file: a link relative to `research/` gets `../` in front, and a same-file `#` link becomes `../WEB_RESEARCH_CANDIDATES.md#...`.
 - Write each card line from the entry's own text and its own numerals; write "none stated" where the entry gives no basis.
 - Run tests only through `scripts/run_tests.sh`, on the paths your task names. Commit locally. The owner approves any push.
 
@@ -71,10 +73,10 @@ Reviewers and the checking script look hardest at these five places:
 
 **Files:** modify `scripts/check_candidate_rewrite.py` and `tests/test_candidate_rewrite_check.py`; modify `tests/test_candidate_contents.py`.
 
-**Produces:** `check(original, new, details=None)` where `details` maps an entry's ID to the text of its idea file; the "Details" side of every comparison then reads the idea file, and the card side reads the main file. `main()` gains `--details-dir PATH`. New contents tests: every card has one `Full entry:` link to a file that exists in `research/candidates/`; every file in that folder is linked from exactly one card; file names are the lower-case hyphenated title with `-2`, `-3` for repeats and contain no entry code.
+**Produces:** `idea_file_name(heading: str) -> str` in `scripts/candidate_contents.py`; `check(original, new, details=None)` where `details` maps an entry's code (for example `A17`, or `1` for the July batch) to the text of its idea file; the "Details" side of every comparison then reads the idea file, and the card side reads the main file. `main()` gains `--details-dir PATH`. New contents tests: every card has one `Full entry:` link to a file that exists in `research/candidates/`; every file in that folder is linked from exactly one card; file names are the lower-case hyphenated title with `-2`, `-3` for repeats and contain no entry code.
 
-- [ ] **Step 1: Write failing tests** for the new behaviour (a number present only in the idea file passes; a number missing from the idea file fails; a missing or doubly linked file fails). See them fail.
-- [ ] **Step 2: Implement** the `details` parameter and `--details-dir`, and the link and name checks.
+- [ ] **Step 1: Write failing tests** for the new behaviour: a number present only in the idea file passes; a number missing from the idea file fails; a card-only main body with the whole entry in the idea file passes the negation and protected-passage checks; a relative link rewritten with `../` compares equal after resolving to a repository path, and an unrewritten broken link fails; every relative link in an idea file points to an existing file; a missing or doubly linked file fails; every back link resolves to a real heading in the main file; `idea_file_name` gives the documented names for headings with a status tail, parentheses, slashes and quotes, and `-2` for a repeated name (tested with a fake file). See them fail.
+- [ ] **Step 2: Implement** the `details` parameter and `--details-dir`, the link and name checks and `idea_file_name`. The checker never runs its heading splitter over an idea file; the `Details` line split applies only when `details` is None. The idea file's title line, back link and the card's `Full entry:` line are excluded from the no-new-number check, which also runs on the idea file.
 - [ ] **Step 3: Run** `scripts/run_tests.sh tests/test_candidate_rewrite_check.py tests/test_candidate_contents.py -q`.
 - [ ] **Step 4: Commit** `Checker and contents tests: read idea files`.
 
@@ -86,7 +88,7 @@ Reviewers and the checking script look hardest at these five places:
 
 **Produces:** the accepted card style that the six builders copy.
 
-- [ ] **Step 1: Dispatch one Codex builder** with the Builder brief, the spec's "The card" section and the four places. It returns the converted text.
+- [ ] **Step 1: Dispatch one Codex builder** with the Builder brief, the spec's "The card" section and the four places, plus the Analyst estimate-revision momentum entry, whose body holds relative links to `stock-signals/feasibility/` files, so the `../` link rewrite is proven before the six-way split. It returns the converted text and the idea files.
 - [ ] **Step 2: Run** `scripts/check_candidate_rewrite.py` on the pilot against the original and fix every problem it reports.
 - [ ] **Step 3: Apply the pilot** to the repo file and run `python scripts/candidate_contents.py --check`.
 - [ ] **Step 4: Opus reads** the pilot against the original for signs, units, negations and caveats, and checks the "Our result" and "Paper" lines. Repeat until it approves.
@@ -111,7 +113,7 @@ Reviewers and the checking script look hardest at these five places:
 - [ ] **Step 1: Stitch** the parts, copy the idea files into `research/candidates/`, and run `scripts/check_candidate_rewrite.py --details-dir research/candidates`. Send each problem back to its part or fix it by hand until the list is empty.
 - [ ] **Step 2: Remove the existing path** from `candidate_contents.py` so a missing card raises a clear error. Add `test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box` (the Status line plus Idea, Evidence, Data, Next and Full entry). Make `--write` stable, so a second run changes nothing.
 - [ ] **Step 3: Regenerate** with `python scripts/candidate_contents.py --write`, run it again to confirm no change, and compare the full block with the list pinned at `e56205f7`.
-- [ ] **Step 4: Run** `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_candidate_rewrite_check.py tests/scripts/test_scripts_have_help.py -q -k candidate`.
+- [ ] **Step 4: Run** `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_candidate_rewrite_check.py tests/scripts/test_scripts_have_help.py -q -k candidate`, and confirm every link in `research/candidates/*.md` resolves.
 - [ ] **Step 5: Commit** `Candidate backlog: cards and tidied detail for all 67 entries`.
 
 **Done when:** the checking script reports no problems, the regenerated list matches today's line for line, and the tests pass.
@@ -122,7 +124,7 @@ Reviewers and the checking script look hardest at these five places:
 
 - [ ] **Step 1: Rewrite** the how-to steps in second person, present tense and active voice (`writing-skills:google-dev-docs`), with the steps that mark a candidate queued and then resolved editing the card's first line. Run `de-ai` last.
 - [ ] **Step 2: Quote the eight exact labels** in the existing "Status legend" section and add no second legend.
-- [ ] **Step 3: Update** the research-prompts entry template (about lines 153 to 162) to the card format plus a new idea file under `research/candidates/`, and add the one-time exception under its rule about earlier batches. Update research-snapshot to read status from the card and the result from Details.
+- [ ] **Step 3: Update the skills.** In research-prompts, fill briefs from the card plus the idea file's Details and Original status, read status for the duplicate check from the card, and create the new idea file. In research-snapshot, read status from the card and the result from the idea file, and name `research/candidates/` in its list of folders in the research root. Add a line to `research/README.md` saying `candidates/` is not a study category. Update the research-prompts entry template (about lines 153 to 162) to the card format plus a new idea file under `research/candidates/`, and add the one-time exception under its rule about earlier batches. Update research-snapshot to read status from the card and the result from Details.
 - [ ] **Step 4: Check the skills as they run.** Read the research-prompts template, its later instruction that queues an entry, how it copies a full entry into a local brief, and the research-snapshot reading of status and result. Include the tables, batch prose and generated intro in the style review. Rerun the checking script and the contents comparison after these edits, and run `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_runner_docs.py -q`. Give delegates file references or screened excerpts and keep private account records out of every brief.
 - [ ] **Step 5: Commit** `Candidate backlog: how-to steps, legend and skill upkeep`.
 

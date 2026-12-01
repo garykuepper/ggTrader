@@ -6,7 +6,7 @@ Status: approved by the owner on 2026-11-30. Amended the same day at the owner's
 
 `research/WEB_RESEARCH_CANDIDATES.md` is the running backlog of 67 web-sourced strategy ideas, about 27,000 words. The owner finds the body messy and hard to scan. The roadmap and the phase plans read well because each item has one headline line with a checkbox and the detail sits in bullets below. The backlog entries do not: they are blocks of run-in labels ("Mechanism.", "Source(s).", "Evidence status: ... Rule correspondence: ...") followed by long notes, and the oldest ones run 30 lines of dated lead notes. A reader cannot see from the top of an entry what it is, whether it has been tested, or what to do next.
 
-The goal is that you can skim the backlog and see, for every entry, its status, the idea, the evidence and the next step in about five lines, with the full detail still one scroll away.
+The goal is that you can skim the backlog and see, for every entry, its status, the idea, the evidence and the next step in about five lines, with the full detail one click away.
 
 ## Goals
 
@@ -53,7 +53,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a17-enso-conditioned-s
 (every remaining fact, one per bullet)
 
 ## Original status
-(the entry's original Status line, word for word)
+(the entry's original Status line, word for word; for the 14 entries of the 2026-07-16 batch, which have no Status line, the heading's status tail quoted word for word, or no section when the heading has none)
 ```
 
 Rules:
@@ -75,7 +75,7 @@ Rules:
    - Every unnumbered heading: the A, B, C and D group headings, the tables, and the notes between batches ("Where to spend research time first", "Minimum validation standard", "Bottom line"). They get the humanizer pass and bullets where a run-on paragraph reads better as a list, but no cards.
 7. The 14 entries of the 2026-07-16 batch have no Status line. Their record is the heading, and the batch note stays word for word. Their cards take the status from the heading when it names one and otherwise say "untriaged". Analyst estimate-revision momentum is plain untriaged; Form 144 vs. Form 4 and DeFi/tokenized-equity 24/7 arbitrage keep their heading qualifier ("low priority"; "unverified, most speculative, no source located").
 
-8. The file name is the entry's title in lower case with hyphens, never its code (for example `enso-conditioned-soft-commodity-allocation.md`), kept in `research/candidates/`. Two entries with the same title get `-2`, `-3`. Every card has exactly one link to its file, every file is linked from exactly one card, and a test checks both.
+8. The file name comes from one shared function, `idea_file_name(heading) -> str`, in `scripts/candidate_contents.py`, which builders call and never write by hand. It drops the entry code and any status tail after " — " (the 14 entries of the 2026-07-16 batch carry tails such as "RESOLVED, NO-GO (2026-07-19)"), lower-cases the title, turns every run of characters that are not letters or digits into one hyphen (so parentheses, slashes, dashes and quotes disappear), and trims hyphens, for example `enso-conditioned-soft-commodity-allocation.md`. The files live in `research/candidates/`. Two entries with the same name get `-2`, `-3`. The back link in each file uses `make_slug()` from the same script, which adds `-1`, `-2` to repeated headings as GitHub does, and a test checks that every back link resolves to a real heading. Every card has exactly one link to its file, every file is linked from exactly one card, and a test checks both. Relative links in the moved text are rewritten: a link written relative to `research/` gets `../` in front, and a same-file `#` link becomes `../WEB_RESEARCH_CANDIDATES.md#...`. The checking script resolves each link target to a path from the repository root before it compares old and new, and a test confirms every relative link in an idea file points to a file that exists. The idea file's title line, its back link and the card's `Full entry:` line are excluded from the no-new-number check, because file names and anchors contain digits, and the no-new-number check runs on the idea file as well as on the main file.
 
 ## Contents list
 
@@ -100,7 +100,7 @@ The "Candidates at a glance" list at the top of the file is part of this work. I
 
 - Cards only: add the card, leave the detail as it is. Fast and low risk, but the messy body stays. Not picked.
 - Cards plus tidied detail (picked by the owner): the scannable result they asked for. It touches all 27,000 words, so it needs the same checks as the earlier rewrite.
-- Replace the long entries with short summaries and move the detail to separate files. Cleanest to read, but it breaks the "verbatim backlog entry" quotes and the heading anchors other reports use. Not picked.
+- Move the detail of every entry to its own file and turn the backlog into an index. Cleanest pages, but the cards and headings would leave the main file and break heading links. Variant picked by the owner on 2026-11-30: the main file keeps every heading and card, and only the detail moves to a file per idea, so headings, anchors and the contents list keep working.
 
 ## How it gets built
 
@@ -108,11 +108,11 @@ The "Candidates at a glance" list at the top of the file is part of this work. I
 1. The file is split into six parts at batch and section boundaries. Six Codex builders each convert one part in a scratch copy, producing the part's cards and one idea file per numbered entry in a scratch folder. None edits the repo.
 2. The parts are stitched back together. A script checks the result against the original, pinned at its current commit:
    - Headings are identical.
-   - Entry by entry, with the new cards excluded from the counts, every number, date, URL, link target and code span in the original still appears at least as often in that entry's idea file. No number appears, on a card or in Details, that the original did not contain.
+   - Entry by entry, with the new cards excluded from the counts, every number, date, URL, link target and code span in the original still appears at least as often in that entry's idea file, and the text that moved appears nowhere else in the main file. No number appears, on a card or in Details, that the original did not contain.
    - Result passages appear word for word. A result passage is every Status paragraph and any paragraph that holds a report link or a measured figure. Batch notes, tables and the heading-based statuses of entries 1 to 14 are covered the same way.
    Both reviewers then check each claim against its source, including signs, units, comparisons, negations and caveats.
 3. The contents generator and its tests are updated once, as described under Contents list. The "How this file gets updated" steps are rewritten as plain second-person steps (Google developer documentation style) and get the humanizer pass. Steps 5 and 6, which set the status to queued and then to resolved, now say to edit the card's first line.
-4. Upkeep text is updated so cards stay current. The `research-prompts` skill's entry template (about lines 153 to 162 of its SKILL.md) still prescribes bold run-in labels and `**Status: untriaged.**`; it changes to the card format, and the skill copies the full entry into briefs. Step 4 of that skill says never to rewrite or reorder earlier batches; this one-time reformat is the owner-approved exception, and the rule applies as before afterwards. The `research-snapshot` skill reads the current status from the card and the result from Details.
+4. Upkeep text is updated so cards stay current. The research-prompts skill fills a brief from the card plus the idea file's Details and Original status, reads the status for its duplicate check from the card, and creates the new idea file. The research-snapshot skill reads status from the card and the result from the idea file, and its list of folders in the research root names `research/candidates/`. A line in `research/README.md` says `candidates/` is not a study category, so the study placement rules do not apply to it. The `research-prompts` skill's entry template (about lines 153 to 162 of its SKILL.md) still prescribes bold run-in labels and `**Status: untriaged.**`; it changes to the card format, and the skill copies the full entry into briefs. Step 4 of that skill says never to rewrite or reorder earlier batches; this one-time reformat is the owner-approved exception, and the rule applies as before afterwards. The `research-snapshot` skill reads the current status from the card and the result from Details.
 5. Before any push the owner can see a list of inbound links to this file's headings. The dated verbatim excerpts in reports (for example the Month-end Treasury duration sleeve brief) are left as written, pinned to the source revision they quote.
 6. Reviewers read every changed passage against the original. Fixes follow until the reviewers approve. The new prose is also checked for plain wording and for verdict labels, while historical wording and scores stay as they were.
 7. The change is committed locally. Nothing is pushed without the owner's yes.
@@ -120,7 +120,7 @@ The "Candidates at a glance" list at the top of the file is part of this work. I
 ## Calls I made (the owner can overrule)
 
 - Card labels: Idea, Evidence, Data, Next. They map to what the entries already say and what a reader needs to decide.
-- "Details" is a plain line, not a heading, so no new anchors appear.
+- Each idea file has a `## Details` heading. Those anchors live only in the idea files; the main file's headings and anchors do not change.
 - The checkbox sits on the Status line, as in the phase plans.
 
 ## Left to the builder
