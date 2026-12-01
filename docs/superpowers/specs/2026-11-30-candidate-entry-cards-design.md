@@ -1,6 +1,6 @@
 # Candidate entry cards: design
 
-Status: approved by the owner on 2026-11-30. A fresh reader raised six questions, Astra six findings and Opus eight more; the answers are folded in below. Date: 2026-11-30.
+Status: approved by the owner on 2026-11-30. Amended the same day at the owner's request: each idea's detail moves to its own file (the owner picked "cards in the main file, detail in a file per idea"). The amendment is marked below and needs the owner's re-approval before building continues. A fresh reader raised six questions, Astra six findings and Opus eight more; the answers are folded in below. Date: 2026-11-30.
 
 ## Intent and why
 
@@ -11,7 +11,7 @@ The goal is that you can skim the backlog and see, for every entry, its status, 
 ## Goals
 
 - Every entry starts with a short card in the phase-plan style.
-- The detail below the card is split into short bullets, in plain words (humanizer rules).
+- The detail moves to a page of its own for each idea, split into short bullets, in plain words (humanizer rules). The main file keeps every heading and each entry's card, so it reads in one sitting.
 - No fact is lost: every number, date, citation, link, caveat, warning and result stays, and no result is re-scored, softened or strengthened.
 
 ## Non-goals
@@ -28,7 +28,7 @@ The goal is that you can skim the backlog and see, for every entry, its status, 
 
 ## The card
 
-Directly under each numbered entry heading:
+Directly under each numbered entry heading, in the main file. The entry's Details live in a file of its own, one per idea:
 
 ```
 ### A17. ENSO-conditioned soft-commodity allocation
@@ -37,11 +37,23 @@ Directly under each numbered entry heading:
 - Evidence: the paper (working paper, SSRN 6789516) reports a cost-adjusted out-of-sample Sharpe of 1.05; the climate state adds about 0.10 and climate alone is negligible; most of the reported edge comes from price features, not climate. Our own result: none stated
 - Data: feasibility risk. The paper used ICE futures from Datastream/WRDS; the retail ETN proxies for coffee, cocoa and cotton were largely delisted, leaving CANE (sugar), CORN, SOYB and WEAT, all already in `ohlcv`
 - Next: none stated
+- Full entry: [research/candidates/enso-conditioned-soft-commodity-allocation.md](candidates/enso-conditioned-soft-commodity-allocation.md)
+```
 
-Details
+The idea's file, `research/candidates/<name>.md`, starts with the entry's heading text as its title, a link back to the backlog heading, and then the Details (the card is the only place the current status lives):
+
+```
+# A17. ENSO-conditioned soft-commodity allocation
+
+Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a17-enso-conditioned-soft-commodity-allocation).
+
+## Details
 - Mechanism: ...
 - Sources: ...
 (every remaining fact, one per bullet)
+
+## Original status
+(the entry's original Status line, word for word)
 ```
 
 Rules:
@@ -52,16 +64,18 @@ Rules:
    - Option-implied volatility skew as a return predictor: `- [x] Status: resolved, infeasible 2026-07-19`
    - Month-end Treasury duration sleeve: `- [x] Status: resolved 2026-09-24` (the entry's own "CLOSED NO-GO (2026-09-24)" maps to resolved with its date)
    - Lagged spot-ETF flow persistence: `- [ ] Status: parked; infeasible for walk-forward until about 4+ years of self-archived point-in-time flows exist`
-   The entry's original Status line, with its label wording, results and report links, stays word for word under Details as history. `classify()` gains real `queued` and `testing` branches (unticked, counted in their own groups); today they would fall through to untriaged. In the count line the groups appear in this order: resolved, queued, testing, untriaged, infeasible, built, parked.
+   The entry's original Status line, with its label wording, results and report links, stays word for word in the idea's file as history. `classify()` gains real `queued` and `testing` branches (unticked, counted in their own groups); today they would fall through to untriaged. In the count line the groups appear in this order: resolved, queued, testing, untriaged, infeasible, built, parked.
 2. Idea, Evidence, Data and Next are one line each, written only from the entry's own text. They reuse the entry's own numerals and never compute, count or total anything, so the no-new-number rule covers the cards as well as Details. Where the entry gives no basis for a line, the line says "none stated" and does not guess (the ENSO-conditioned soft-commodity allocation card's Data line says nothing about cost unless the entry does). Where an entry has both a paper's claim and our own result, Evidence leads with our result and names the paper's claim second. Each Evidence line says whose result it reports (the paper's, a replication's, or ours) and keeps the caveat that changes what the result means. For Month-end Treasury duration sleeve the Evidence line reads: "Our result: the standalone premium held out of sample (frozen IEF rule, Sharpe 0.96 at 1 bp), but the SPY-funded overlay added nothing (0.909 against 0.896, with a worse maximum drawdown), and the walk-forward run halted with winner stability 5/17. Paper: Sharpe around 1 and about 20 bp a month at the 10-year maturity." "Winner stability 5/17" is the entry's own term. The builder defines it in plain words only from the linked study report's own definition, and if the report gives none, leaves the term as written with the report link. Each Evidence line follows that shape: "Our result: ... Paper: ...", or one of the two when only one exists.
-3. "Details" holds everything else, in order, as short bullets. The old run-in labels (Mechanism, Source(s), Why it's plausible, Data requirements, How it differs from what's already been tried, Evidence status, Rule correspondence, Implementation class, Validation stage) become plain "Label: text" bullets. No bold.
+3. The idea's file holds everything else, in order, as short bullets under "Details". The old run-in labels (Mechanism, Source(s), Why it's plausible, Data requirements, How it differs from what's already been tried, Evidence status, Rule correspondence, Implementation class, Validation stage) become plain "Label: text" bullets. No bold.
 4. Dated lead notes in the oldest entries become one bullet per dated note, each keeping its date.
-5. Resolved entries keep their result paragraph in full under Details, with the link to the study report.
+5. Resolved entries keep their result paragraph in full in the idea's file, with the link to the study report. The entry's original Status line is kept word for word under "Original status" in that file; the card carries only the short, plain status.
 6. Cards go on the 67 numbered entry headings only. These places get no card and stay where they are:
    - QuantEvolve-style automated strategy discovery ends at line 1544, before the separate `# D. Parked hypotheses` section (Parked hypotheses). The nested "Status:" bullets of the parked ideas (about lines 1567 to 1664, and the matching D sections of the later batches) stay under D, unchanged in place.
    - The stray `- Status: tested 2026-09-28 ...` bullet (about line 2400) sits in a batch introduction, not in an entry. It stays.
    - Every unnumbered heading: the A, B, C and D group headings, the tables, and the notes between batches ("Where to spend research time first", "Minimum validation standard", "Bottom line"). They get the humanizer pass and bullets where a run-on paragraph reads better as a list, but no cards.
 7. The 14 entries of the 2026-07-16 batch have no Status line. Their record is the heading, and the batch note stays word for word. Their cards take the status from the heading when it names one and otherwise say "untriaged". Analyst estimate-revision momentum is plain untriaged; Form 144 vs. Form 4 and DeFi/tokenized-equity 24/7 arbitrage keep their heading qualifier ("low priority"; "unverified, most speculative, no source located").
+
+8. The file name is the entry's title in lower case with hyphens, never its code (for example `enso-conditioned-soft-commodity-allocation.md`), kept in `research/candidates/`. Two entries with the same title get `-2`, `-3`. Every card has exactly one link to its file, every file is linked from exactly one card, and a test checks both.
 
 ## Contents list
 
@@ -90,11 +104,11 @@ The "Candidates at a glance" list at the top of the file is part of this work. I
 
 ## How it gets built
 
-0. Pilot first. After approval, the builders convert the ENSO-conditioned soft-commodity allocation entry, the Month-end Treasury duration sleeve entry, the QuantEvolve-style automated strategy discovery entry and the boundary before the Parked hypotheses section alone. The checking script and a reviewer run on those before the work is split six ways. The pilot also proves the regenerated contents list matches today's.
-1. The file is split into six parts at batch and section boundaries. Six Codex builders each convert one part in a scratch copy. None edits the repo.
+0. Pilot first. The pilot also creates the three idea files. After approval, the builders convert the ENSO-conditioned soft-commodity allocation entry, the Month-end Treasury duration sleeve entry, the QuantEvolve-style automated strategy discovery entry and the boundary before the Parked hypotheses section alone. The checking script and a reviewer run on those before the work is split six ways. The pilot also proves the regenerated contents list matches today's.
+1. The file is split into six parts at batch and section boundaries. Six Codex builders each convert one part in a scratch copy, producing the part's cards and one idea file per numbered entry in a scratch folder. None edits the repo.
 2. The parts are stitched back together. A script checks the result against the original, pinned at its current commit:
    - Headings are identical.
-   - Entry by entry, with the new cards excluded from the counts, every number, date, URL, link target and code span in the original still appears at least as often in that entry's Details. No number appears, on a card or in Details, that the original did not contain.
+   - Entry by entry, with the new cards excluded from the counts, every number, date, URL, link target and code span in the original still appears at least as often in that entry's idea file. No number appears, on a card or in Details, that the original did not contain.
    - Result passages appear word for word. A result passage is every Status paragraph and any paragraph that holds a report link or a measured figure. Batch notes, tables and the heading-based statuses of entries 1 to 14 are covered the same way.
    Both reviewers then check each claim against its source, including signs, units, comparisons, negations and caveats.
 3. The contents generator and its tests are updated once, as described under Contents list. The "How this file gets updated" steps are rewritten as plain second-person steps (Google developer documentation style) and get the humanizer pass. Steps 5 and 6, which set the status to queued and then to resolved, now say to edit the card's first line.
