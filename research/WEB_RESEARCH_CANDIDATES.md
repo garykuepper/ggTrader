@@ -1160,7 +1160,7 @@ sleeve is opened.
 ### A18. Commodity hedging-pressure rotation (CFTC Commitments of Traders)
 - [ ] Status: untriaged; shortlist
 - Idea: Commodity producers may pay a premium to investors who take on the price risk they want to hedge.
-- How it works: Each week, use Friday's Commitments of Traders release to rank commodities with liquid, unlevered US funds by how far producers' and merchants' short positions exceed their long positions. Fund the top-ranked holdings from SPY and keep the rest of the portfolio in SPY.
+- How it works: Each week, use Friday's Commitments of Traders release to rank commodities with liquid, unlevered US funds by how far producers' and merchants' short positions exceed their long positions. Move part of the SPY holding into the top-ranked funds and keep the rest in SPY.
 - Evidence: Our result: none stated. Paper (Basu and Miffre, 2013): tests a futures factor with both long and short positions. The proposed version approximates it with funds held long only. Conference slides (Dossani, Kang and Pan, 2025) describe their finding as "more robust after 2009". Their main test requires variance inferred from options prices.
 - Data: The free CFTC Disaggregated Commitments of Traders history starts 2006-06-13 in the combined file. The funds need price backfill. Their futures replacement schedules and contract maturities differ from the paper's.
 - Next: Benchmark against A3's result, USCI and buy-and-hold DBC.
@@ -1227,7 +1227,7 @@ sleeve is opened.
 ### C6. Treasury complexity-factor diagnostic
 - [ ] Status: untriaged; method; relevant only once a duration sleeve is being built
 - Idea: Identifying the source of a Treasury sleeve's diversification helps judge whether it could pay off in a recession.
-- How it works: Use this diagnostic when a Treasury sleeve appears to diversify SPY. Check whether the benefit comes from the yield curve's level or slope, or from the paper's fourth factor, which pays off in recessions.
+- How it works: A method for checking a Treasury sleeve, not a trading rule: when it appears to diversify SPY, check whether the benefit comes from the yield curve's level or slope, or from the paper's fourth factor, which pays off in recessions.
 - Evidence: Our result: none stated. Paper (Filipović, Pelger and Ye, online 2026-08-21): the fourth factor substantially reduced pricing errors and paid off in recessions.
 - Data: Faithful replication needs the full set of Treasury observations across maturities.
 - Next: Use the diagnostic once work on a Treasury duration sleeve starts.
@@ -1235,7 +1235,7 @@ sleeve is opened.
 
 ### C7. Slow-signal, large-tick prior for any trend or timing idea
 - [ ] Status: untriaged; method; apply in the brief for §6 Tier 1 #1
-- Idea: Evidence from past trend failures helps screen out weak timing ideas.
+- Idea: After 2008, trend profits held up on contracts with large minimum price increments and collapsed on those with small increments, and fast signals were hit hardest.
 - How it works: A method for screening other rules, not a trading rule: for equity indices and currencies, prefer slow signals and reject trend or timing signals that span days to weeks unless the evidence is exceptional.
 - Evidence: Our result: none stated for the screen. The difference across contracts and signal horizons is a structural explanation for the failures of earlier strategies built from fast technical signals. Paper (Kurth et al., 2026): after 2008, trend profits collapsed across all signal horizons on contracts with small minimum price increments and held up on large-increment contracts. Fast signals suffered most.
 - Data: none stated
