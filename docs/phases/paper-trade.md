@@ -17,7 +17,7 @@ These open items come from the old next steps, task list and roadmap. Their date
    - No start date can be declared until that is resolved.
    - Choosing which account to use, described in [next steps](../next_steps.md), does not by itself clear the block.
    - The start rule below must still be set.
-2. [x] Done, 2026-11-11: the owner chose the scope and reviews for future checks
+2. [x] Done, 2026-11-11: the owner chose the parity-check scope and the review schedule
    - Future parity checks compare what the paper trader does with what the backtest says it would do.
    - The owner chose the original 80/20 cross-asset shadow as the scope. A shadow is a paper-only copy that places no orders.
    - The owner chose a three-month review of how the system runs (mechanics), followed by a twelve-month review of performance.
@@ -30,7 +30,7 @@ These open items come from the old next steps, task list and roadmap. Their date
       - What evidence is saved each day?
       - How are future decision inputs and outcomes preserved?
    - A calendar date alone does not show readiness.
-4. [ ] Waiting: the owner is weighing whether to replace the paper account
+4. [ ] Waiting: the owner is weighing whether to replace the paper account instead of sending the broker question
    - A draft question to the broker about the frozen holding is [held, not sent](../../research/paper-system/observation-readiness/2026-11-11-avb-broker-inquiry-draft.md).
 5. [x] Done, 2026-11-12: the owner approved the exits-only halt policy
    - While a loss halt (a rule-triggered stop to trading) is on, the trader may still sell eligible holdings that have no unresolved order. It places no buys.

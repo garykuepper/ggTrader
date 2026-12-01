@@ -79,7 +79,7 @@ Status: Planned
 
 The [free-sources review](../../research/programme/data-gaps-free-sources-2026-11-28.md) names six gaps. Its [claims table](../../research/programme/data-gaps-free-sources-2026-11-28-claims.md) says how each claim was checked. No owner decision is pending on these gaps.
 
-1. [ ] Planned: prices including stocks that died still need a coverage test
+1. [ ] Planned: prices from 2025 to today, including stocks that died, still need a coverage test
    - The gap covers prices from 2025 to today, including stocks that died.
    - The held Yahoo rows stop on 2026-11-05.
    - Alpaca's daily bars (free, from 2016) look promising.
