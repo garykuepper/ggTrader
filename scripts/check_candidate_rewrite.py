@@ -59,17 +59,20 @@ def protected(body: str, entry: bool, batch: bool, resolved: bool) -> list[str]:
     """Collect status passages, results, batch introductions and table rows."""
     passages = []
     clean = body.replace("**", "")
+    first_paragraph = True
     for paragraph in re.split(r"\n\s*\n", clean):
         lines = paragraph.splitlines()
         passages.extend(line.strip() for line in lines if line.strip().startswith("|"))
         prose = "\n".join(line for line in lines if not line.strip().startswith("|"))
         if batch:
             passages.append(prose)
-        if entry and resolved:
+        if entry and resolved and first_paragraph and prose.strip():
             first_label = LABEL.search(prose)
             lead = prose[: first_label.start()] if first_label else prose
             if TOKEN.search(lead):
                 passages.append(lead)
+        if prose.strip():
+            first_paragraph = False
         for status in STATUS.finditer(prose):
             following = LABEL.search(prose, status.end())
             end = following.start() if following else None

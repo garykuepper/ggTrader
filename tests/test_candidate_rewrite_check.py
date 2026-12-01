@@ -454,3 +454,60 @@ def test_candidate_backlog_anchor_accepts_duplicate_heading_suffix() -> None:
     idea = "## Details\nSee [table](../WEB_RESEARCH_CANDIDATES.md#batch-2026-1).\n"
     assert not check(original, new, {"A1": idea})
     assert check(original, new, {"A1": idea.replace("batch-2026-1", "batch-2026-2")})
+
+
+def test_candidate_resolved_only_first_paragraph_is_protected() -> None:
+    """Keep the result verbatim while allowing the later explanation to become bullets."""
+    original = (
+        "### 3. Hard-to-borrow / short-interest signal — RESOLVED, NO-GO "
+        "(2026-07-17, free-data cut)\n"
+        "`research/stock-signals/short-interest/2026-07-17-short-interest-nogo.md`. "
+        "Built as `short_interest`\n"
+        "strategy on a new FINRA consolidated-short-interest data pipeline\n"
+        "(`src/ggTrader/lab/short_interest_data.py`, 86,793-row backfill, 150\n"
+        "settlement dates 2020-04 through present). WFO (SP500, 20 folds): OOS\n"
+        "Sharpe 0.27 vs SPY 0.61, WFE 0.11 (below the 0.50 floor), regime-halt 16/20\n"
+        "folds, a noise/overfitting rejection, consistent with the\n"
+        "value-weighted-insignificance caveat already flagged below. The paid\n"
+        "cost-to-borrow/utilization version remains untested (feasibility risk, not\n"
+        "attempted). Notable reusable infrastructure: `discover_settlement_dates()`\n"
+        "corrects a real bug where guessing FINRA's settlement-date calendar (15th/\n"
+        "month-end) silently missed 47% of real cycles (dates shift to the nearest\n"
+        "business day around weekends/holidays), use it for any future FINRA\n"
+        "short-interest work rather than re-deriving dates from a calendar rule.\n"
+        "\n"
+        "Underweight/avoid/short names transitioning from easy- to hard-to-borrow\n"
+        'with rising fees. Verdad Capital "Costly Shorts" (2024) is the primary\n'
+        "source; Asquith-Pathak-Ritter (JFE 2005) is real but narrower than often\n"
+        "summarized, uses short interest + institutional ownership, not\n"
+        "fees/utilization directly, and its headline underperformance (215bps/mo) is\n"
+        "equal-weighted only, the value-weighted result (39bps/mo) is\n"
+        "insignificant, meaning the effect concentrates in small/illiquid names, a\n"
+        "real caveat for a large/mid-cap application. Data: FINRA short-interest is\n"
+        "free but bi-monthly/low-frequency; real-time borrow-fee/utilization data\n"
+        "(Ortex, IHS Markit) is paid, flag as feasibility risk before committing\n"
+        "engineering time; a free-data-only (bi-monthly short interest) version is\n"
+        "the first-wave-feasible fallback.\n"
+    )
+    heading, body = original.split("\n", 1)
+    result, description = body.split("\n\n", 1)
+    description = description.replace("source; Asquith", "source;\n- Sources: Asquith")
+    description = description.replace("Data: FINRA", "\n- Data: FINRA")
+    idea = "## Details\n" + result + "\n\n- Mechanism: " + description
+    new = (
+        heading + "\n- [x] Status: resolved 2026-07-17\n- Full entry: [x](candidates/example.md)\n"
+    )
+    assert not check(original, new, {"3": idea})
+    assert check(original, new, {"3": idea.replace("Built as", "Created as")})
+
+
+def test_candidate_resolved_status_remains_protected() -> None:
+    """A resolved Status passage remains word-for-word evidence."""
+    original = "### A1. Example — RESOLVED\nMechanism. No change.\n\nStatus: resolved 5 results.\n"
+    new = (
+        "### A1. Example — RESOLVED\n- [x] Status: resolved\n"
+        "- Full entry: [x](candidates/example.md)\n"
+    )
+    idea = "## Details\nMechanism. No change.\n## Original status\nStatus: resolved 5 results.\n"
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new, {"A1": idea.replace("resolved 5 results", "resolved 5 losses")})
