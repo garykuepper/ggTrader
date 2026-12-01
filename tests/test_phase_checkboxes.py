@@ -28,3 +28,14 @@ def test_every_status_item_has_a_checkbox() -> None:
         if BARE.match(line)
     ]
     assert not bare, f"items without a checkbox: {bare}"
+
+
+def test_headlines_stay_short() -> None:
+    """The first line of each item stays scannable (the detail goes in bullets below)."""
+    long = [
+        f"{path.name}:{number}"
+        for path in sorted(PHASES.glob("*.md"))
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if ITEM.match(line) and len(line) > 140
+    ]
+    assert not long, f"headline too long: {long}"
