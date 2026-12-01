@@ -9,14 +9,16 @@ New strategy ideas reach this repo through a three-stage pipeline (this skill
 is its record; `docs/next_steps.md` holds only the current worklist, and
 `research/README.md` says where each study lives):
 
-1. **Discovery** — an external web-research LLM (Gemini / Claude web UI) runs
-   `research/prompts/web-strategy-research-prompt.md`. It has no repo
+1. **Discovery** — Encom's `research` command runs
+   `research/prompts/web-strategy-research-prompt.md` (or Gary pastes it into
+   an outside web-research tool such as Gemini). It has no repo
    access; it only knows what that prompt tells it.
 2. **Ingest** — its report is pasted back here and merged into
    `research/WEB_RESEARCH_CANDIDATES.md`, an **accumulating** backlog.
-3. **Implementation** — one candidate is copied into
-   `research/prompts/local-implementation-prompt-TEMPLATE.md` and handed
-   to a Claude Code session that builds and WFO-tests it.
+3. **Implementation** — one candidate fills a brief and a prompt built from
+   `research/prompts/local-implementation-prompt-TEMPLATE.md` (the template
+   itself stays untouched), handed to a Claude Code session that builds and
+   WFO-tests it.
 
 This skill runs stages 1–3. It does **not** regenerate the ggTrader-context
 sections of the two prompt files — the `research-snapshot` skill owns those,
@@ -273,8 +275,10 @@ under "Known feasibility notes":
 - a pre-registered pass bar, written before any run
 
 **4. Update the bookkeeping** the backlog's own process calls for: set the
-card's first line to `- [ ] Status: queued; <note linking the brief>`, and add one concrete
-research step to `docs/next_steps.md` pointing at it. That file is kept
+card's first line to `- [ ] Status: queued; <note linking the brief>`, run
+`python scripts/candidate_contents.py --write`, and add one concrete
+research step to `docs/next_steps.md` and to the plan in
+`docs/phases/find-ideas.md`, each pointing at it. That file is kept
 1–2 steps deep and also holds ops steps — replace a research step this one
 supersedes, don't touch the ops items, and don't pile on a backlog.
 

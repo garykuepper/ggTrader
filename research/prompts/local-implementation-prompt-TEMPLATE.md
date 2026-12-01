@@ -21,7 +21,7 @@ full repo access** (Read/Bash/Edit/etc.), not a web-research tool — see
 > *(Replace this block with the specific idea being implemented. Include:
 > mechanism description, source/rationale, and any feasibility notes already
 > known from triage. If this came from `WEB_RESEARCH_CANDIDATES.md`, copy its
-> card and its idea file's Details here so the implementing agent has the full citation trail.)*
+> card, the idea file's Details and its Original status if present here so the implementing agent has the full citation trail.)*
 
 **Idea:** _\<fill in\>_
 **Mechanism:** _\<fill in\>_
