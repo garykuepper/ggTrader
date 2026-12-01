@@ -11,6 +11,12 @@ START = "## Candidates at a glance"
 END = "## How this file gets updated"
 ENTRY = re.compile(r"^### (?:\d+|[A-Z]\d+)\.")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+CARD = re.compile(
+    r"^- \[([ x])\] Status: "
+    r"(resolved, infeasible|infeasible, checked|built, blocked on live data|"
+    r"untriaged|queued|testing|resolved|parked)"
+    r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
+)
 MAX_NOTE = 32
 INTRO = (
     "Status first, then the candidate. A ticked box means resolved: tested and written up, "
@@ -44,6 +50,15 @@ def short_note(status: str | None) -> str:
 
 def classify(head: str, status: str | None) -> tuple[str, bool, str]:
     """Return (status text, done, note) for one entry heading and its Status line."""
+    card = CARD.fullmatch(status or "")
+    if card:
+        box, label, date, note = card.groups()
+        note = note or ""
+        if head.startswith(("6. Form 144 vs. Form 4", "10. DeFi/tokenized-equity 24/7 arbitrage")):
+            note = head.rsplit(" — ", 1)[1].strip() if " — " in head else ""
+        elif len(note) > MAX_NOTE:
+            note = ""
+        return f"{label}{date or ''}", box == "x", note
     found = DATE.search(head) or DATE.search(status or "")
     date = found.group(0) if found else ""
     if "RESOLVED" in head or (status and re.match(r"Status: (RESOLVED|resolved|CLOSED)", status)):
@@ -53,6 +68,8 @@ def classify(head: str, status: str | None) -> tuple[str, bool, str]:
         return f"infeasible, checked {date}".strip(", "), False, ""
     if "BUILT, BLOCKED" in head:
         return "built, blocked on live data", False, ""
+    if status and status in ("Status: queued", "Status: testing"):
+        return status.removeprefix("Status: "), False, ""
     if status and status.startswith("Status: parked"):
         return "parked", False, short_note(status)
     note = short_note(status)
@@ -83,15 +100,24 @@ def parse(lines: list[str]) -> list[tuple]:
     seen: dict[str, int] = {}
     items: list[tuple] = []
     current: list | None = None
+    first_line = False
     for line in lines:
         if line.startswith("#"):
             anchor = make_slug(line, seen)
             current = None
+            first_line = False
             if line.startswith("## 20"):
                 items.append(("batch", re.sub(r"^## ", "", line).replace(" — ", ": "), anchor))
             elif ENTRY.match(line):
                 current = [re.sub(r"^### ", "", line), anchor, None]
                 items.append(("entry", current))
+                first_line = True
+        elif current is not None and first_line and line.strip():
+            first_line = False
+            if CARD.fullmatch(line):
+                current[2] = line
+            elif "Status:" in line:
+                current[2] = line[line.index("Status:") :]
         elif current is not None and current[2] is None and "Status:" in line:
             current[2] = line[line.index("Status:") :]
     return items
@@ -117,7 +143,7 @@ def build(text: str) -> str:
             f"- [{'x' if done else ' '}] {label[0].upper() + label[1:]}: [{title}](#{anchor}){tail}"
         )
     total = sum(counts.values())
-    order = ["resolved", "untriaged", "infeasible", "built", "parked"]
+    order = ["resolved", "queued", "testing", "untriaged", "infeasible", "built", "parked"]
     parts = [f"{counts[k]} {k}" for k in order if k in counts]
     parts += [f"{v} {k}" for k, v in counts.items() if k not in order]
     summary = f"**{total} candidates:** " + ", ".join(parts) + "."
@@ -138,7 +164,7 @@ def main() -> int:
     text = BACKLOG.read_text()
     block = build(text)
     if args.write:
-        new = text.replace(current_block(text), block + "\n", 1)
+        new = text[: text.index(START)] + block + "\n" + text[text.index(END) :]
         BACKLOG.write_text(new)
         return 0
     if args.check:

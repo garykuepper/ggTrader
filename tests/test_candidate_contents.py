@@ -2,7 +2,11 @@
 
 import importlib.util
 import re
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -25,3 +29,134 @@ def test_every_contents_link_resolves() -> None:
     anchors = {MODULE.make_slug(line, seen) for line in text.split("\n") if line.startswith("#")}
     links = re.findall(r"\]\(#([^)]+)\)", MODULE.current_block(text))
     assert links and all(link in anchors for link in links)
+
+
+def card_document(entries: str) -> str:
+    """Wrap entry fixtures in a minimal backlog."""
+    return f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n## 2026-01-01\n\n{entries}\n"
+
+
+def test_all_eight_labels_and_boxes() -> None:
+    """Cards retain their labels, dates and checkbox states."""
+    labels = [
+        ("untriaged", " "),
+        ("queued", " "),
+        ("testing", " "),
+        ("resolved", "x"),
+        ("resolved, infeasible", "x"),
+        ("infeasible, checked", " "),
+        ("built, blocked on live data", " "),
+        ("parked", " "),
+    ]
+    for label, box in labels:
+        text = card_document(
+            f"### 1. Example **(RESOLVED 2020-01-01)**\n"
+            f"- [{box}] Status: {label} 2026-01-02; brief\nDetails\nStatus: old"
+        )
+        result = MODULE.build(text)
+        assert f"- [{box}] {label.capitalize()} 2026-01-02: [1. Example]" in result
+        assert result.rstrip().endswith("(brief)")
+
+
+def test_heading_note_exceptions_for_form_144_and_defi_arbitrage() -> None:
+    """The two historical heading qualifiers take precedence over card notes."""
+    text = card_document(
+        "### 6. Form 144 vs. Form 4 — low priority\n- [ ] Status: untriaged; other\nDetails\n\n"
+        "### 10. DeFi/tokenized-equity 24/7 arbitrage — "
+        "unverified, most speculative, no source located\n- [ ] Status: untriaged; other\nDetails"
+    )
+    result = MODULE.build(text)
+    assert "(low priority)" in result
+    assert "(unverified, most speculative, no source located)" in result
+    assert "(other)" not in result
+
+
+def test_long_notes_stay_hidden() -> None:
+    """Only notes at most 32 characters appear in contents."""
+    text = card_document(
+        f"### 1. Short\n- [ ] Status: queued; {'a' * 32}\nDetails\n"
+        f"### 2. Long\n- [ ] Status: testing; {'b' * 33}\nDetails"
+    )
+    result = MODULE.build(text)
+    assert f"({'a' * 32})" in result
+    assert f"({'b' * 33})" not in result
+
+
+def test_card_status_line_is_read() -> None:
+    """Card status wins over old status under Details and the heading."""
+    text = card_document(
+        "### 1. Example **(RESOLVED 2020-01-01)**\n"
+        "- [ ] Status: testing 2026-01-02; Keep, as written!\n"
+        "- Idea: Example\nDetails\nStatus: resolved 2021-01-01"
+    )
+    assert (
+        "- [ ] Testing 2026-01-02: [1. Example](#1-example-resolved-2020-01-01) (Keep, as written!)"
+        in MODULE.build(text)
+    )
+
+
+def test_queued_and_testing_are_counted_unticked() -> None:
+    """New active labels have separate counts and unticked boxes."""
+    assert MODULE.classify("1. Example", "Status: queued") == ("queued", False, "")
+    assert MODULE.classify("1. Example", "Status: testing") == ("testing", False, "")
+    text = card_document(
+        "### 1. One\n- [ ] Status: queued\nDetails\n### 2. Two\n- [ ] Status: testing\nDetails"
+    )
+    result = MODULE.build(text)
+    assert "2 candidates:** 1 queued, 1 testing." in result
+    assert "- [ ] Queued:" in result and "- [ ] Testing:" in result
+
+
+def test_count_order_is_resolved_queued_testing_untriaged_infeasible_built_parked() -> None:
+    """Counts use the specified order regardless of entry order."""
+    labels = [
+        "parked",
+        "built, blocked on live data",
+        "infeasible, checked",
+        "untriaged",
+        "testing",
+        "queued",
+        "resolved",
+    ]
+    entries = "\n".join(
+        f"### {i}. Example\n- [{'x' if label == 'resolved' else ' '}] Status: {label}\nDetails"
+        for i, label in enumerate(labels, 1)
+    )
+    assert (
+        "7 candidates:** 1 resolved, 1 queued, 1 testing, 1 untriaged, "
+        "1 infeasible, 1 built, 1 parked." in MODULE.build(card_document(entries))
+    )
+
+
+def test_nested_status_is_ignored() -> None:
+    """A nested heading's status cannot replace its parent card."""
+    text = card_document(
+        "### 1. Example\n- [ ] Status: queued\nDetails\n#### Nested\n- Status: resolved 2026-01-01"
+    )
+    assert "- [ ] Queued: [1. Example]" in MODULE.build(text)
+
+
+def test_sixty_seven_ids_boxes_and_counts() -> None:
+    """The current list retains its historical IDs, boxes and category counts."""
+    pinned = subprocess.check_output(
+        ["git", "show", "e56205f7:research/WEB_RESEARCH_CANDIDATES.md"], cwd=ROOT, text=True
+    )
+    expected = pinned[pinned.index(MODULE.START) : pinned.index(MODULE.END)].rstrip("\n") + "\n"
+    result = MODULE.build(MODULE.BACKLOG.read_text())
+    assert result == expected
+    rows = re.findall(r"^- \[([ x])\] ([^:]+): \[([A-Z]?\d+)\.", result, re.MULTILINE)
+    assert len(rows) == 67 and len({row[2] for row in rows}) == 67
+    assert sum(box == "x" for box, _, _ in rows) == 16
+    assert "67 candidates:** 16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked." in result
+
+
+def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two writes leave exactly the same file bytes."""
+    path = tmp_path / "backlog.md"
+    path.write_text(card_document("### 1. Example\nStatus: untriaged"))
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
+    assert MODULE.main() == 0
+    once = path.read_bytes()
+    assert MODULE.main() == 0
+    assert path.read_bytes() == once
