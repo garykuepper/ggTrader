@@ -130,9 +130,8 @@ def current_block(text: str) -> str:
 def main() -> int:
     """Print, check or rewrite the contents block."""
     parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--write", action="store_true", help="rewrite the block in the backlog")
-    group.add_argument("--check", action="store_true", help="exit 1 if the block is stale")
+    parser.add_argument("--write", action="store_true", help="rewrite the block in the backlog")
+    parser.add_argument("--check", action="store_true", help="exit 1 if the block is stale")
     args = parser.parse_args()
     text = BACKLOG.read_text()
     block = build(text)
