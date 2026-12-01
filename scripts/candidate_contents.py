@@ -11,13 +11,11 @@ START = "## Candidates at a glance"
 END = "## How this file gets updated"
 ENTRY = re.compile(r"^### (?:\d+|[A-Z]\d+)\.")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-MAX_NOTE = 45
+MAX_NOTE = 32
 INTRO = (
-    "Every candidate with a heading in this backlog, grouped by the batch it arrived in. "
-    "The status comes first, then the candidate. A ticked box means the candidate is "
-    "resolved: tested and written up, or closed. A note in parentheses adds a qualifier "
-    "from the entry. The result is in the entry, not here. After merging a new entry, run "
-    "`python scripts/candidate_contents.py --write` to refresh this list and the counts."
+    "Status first, then the candidate. A ticked box means resolved: tested and written up, "
+    "or closed. Each link goes to the full entry, where the result is. After you merge a new "
+    "entry, run `python scripts/candidate_contents.py --write` to refresh this list."
 )
 
 
@@ -66,14 +64,18 @@ def classify(head: str, status: str | None) -> tuple[str, bool, str]:
 
 
 def clean_title(head: str) -> str:
-    """Return the entry title without its trailing status and without italics."""
-    title = (
-        head.split(" — ")[0]
-        if re.search(r" — (RESOLVED|INFEASIBLE|BUILT|low|unverified)", head)
-        else head
-    )
-    title = re.sub(r"\*\(([^)]*?) — [^)]*\)\*", r"(\1)", title)
-    return title.replace("*", "").replace(" — ", ": ")
+    """Return a short title: no trailing status, no parentheses, a crypto tag kept."""
+    crypto = bool(re.search(r"\(crypto[,)]", head))
+    title = re.sub(r"\*\([^)]*\)\*", "", head)
+    title = title.split(" — ")[0] if " — " in title else title
+    title = re.sub(r"\s*\([^)]*\)", "", title).replace("*", "").strip()
+    title = re.sub(r"^(\w+)\. ", r"\1. ", title)
+    return f"{title} (crypto)" if crypto else title
+
+
+def short_batch(title: str) -> str:
+    """Return a batch label without its trailing parenthetical."""
+    return re.sub(r"\s*\([^)]*\)\s*$", "", title)
 
 
 def parse(lines: list[str]) -> list[tuple]:
@@ -103,7 +105,7 @@ def build(text: str) -> str:
     counts: dict[str, int] = {}
     for item in parse(kept):
         if item[0] == "batch":
-            rows += ["", f"**[{item[1]}](#{item[2]})**", ""]
+            rows += ["", f"**[{short_batch(item[1])}](#{item[2]})**", ""]
             continue
         head, anchor, status = item[1]
         label, done, note = classify(head, status)
