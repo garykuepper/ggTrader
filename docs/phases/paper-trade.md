@@ -24,10 +24,11 @@ These open items come from the old next steps, task list and roadmap. Their date
    - This sets no start date, review date or performance threshold. See the [readiness review](../../research/paper-system/observation-readiness/2026-11-02-paper-freeze-readiness.md).
 3. [ ] Planned: settle the session-by-session reconciliation
    - The [proposal](../../research/paper-system/observation-readiness/2026-11-02-paper-freeze-readiness.md#proposed-session-by-session-reconciliation) keeps three cases apart: evidence that is missing, exits that a recorded check blocked, and orders whose fills are unresolved.
-   - Which rule governs the reconciliation?
-   - What starts a clean window, and what resets it?
-   - What evidence is saved each day?
-   - How are future decision inputs and outcomes preserved?
+   - Four questions are open:
+      - Which rule governs the reconciliation?
+      - What starts a clean window, and what resets it?
+      - What evidence is saved each day?
+      - How are future decision inputs and outcomes preserved?
    - A calendar date alone does not show readiness.
 4. [ ] Waiting: the owner is weighing whether to replace the paper account
    - A draft question to the broker about the frozen holding is [held, not sent](../../research/paper-system/observation-readiness/2026-11-11-avb-broker-inquiry-draft.md).

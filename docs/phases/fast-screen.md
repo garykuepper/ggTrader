@@ -30,12 +30,12 @@ The backtest engine in `src/ggTrader/engine/` has no tax ledger. A tax ledger is
    - The filings gave a label, not the amount holders received, so these sale prices are an assumption, not measured payouts.
    - Every other dead stock kept the three registered loss readings.
    - [Pin file](../../research/stock-signals/dead-stock-payout-rerun/PIN.json).
-5. [x] Done, 2026-11-25: the random baseline and momentum deaths report used frozen code
+5. [x] Done, 2026-11-25: the random baseline and momentum-deaths report used frozen code
    - The [random baseline](../../research/stock-signals/dead-stock-random-baseline/2026-11-25-dead-stock-random-baseline.md) used the same frozen copies and `TaxLotBook`.
    - The [momentum-deaths report](../../research/stock-signals/dead-stock-momentum-deaths/2026-11-25-dead-stock-momentum-deaths.md) counted deaths among ranked stocks and simulated no account.
    - Its code folder carries frozen copies of the first test's files, but it scored no return.
    - Pin files: [random baseline](../../research/stock-signals/dead-stock-random-baseline/PIN.json), [momentum deaths](../../research/stock-signals/dead-stock-momentum-deaths/PIN.json).
-6. [x] Done, 2026-11-24 and 2026-11-25: the data check and early filings search examined data and filings
+6. [x] Done, 2026-11-24 and 2026-11-25: the data check and early-filings search examined data and filings
    - The [data check](../../research/stock-signals/dead-stock-data-integrity/2026-11-24-dead-stock-data-integrity.md) and the [early-filings search](../../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md) read data and filings from the SEC (the US Securities and Exchange Commission).
    - They scored no return.
    - The early-filings code also carries frozen copies of the first test's replay files.
@@ -45,7 +45,7 @@ The backtest engine in `src/ggTrader/engine/` has no tax ledger. A tax ledger is
    - Its comparison was the CRSP market return (all stocks weighted by company size, not something one could buy) up to 1993-01-29 and SPY from February 1993.
    - It used `load_bars`, the engine's `stats` module, `TaxLotBook` and frozen copies of the first test's files.
    - [Pin file](../../research/stock-signals/early-decades/PIN.json).
-8. [x] Done, 2026-11-29: the company measures screen tried 11 measures
+8. [x] Done, 2026-11-29: the company-measures screen tried 11 measures
    - The [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) tried 11 measures at 66 settings from 2001-02-01 to 2023-12-29.
    - It was an exploratory screen.
    - A full test run had already produced all 66 results before the official claimed run, and the claimed run reproduced them exactly (see the ledger).

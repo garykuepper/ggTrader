@@ -18,13 +18,13 @@ The backlog is the running list of ideas found outside our own work. It never lo
    - The [candidate backlog](../../research/WEB_RESEARCH_CANDIDATES.md) takes new ideas from web research runs.
    - Its entries are marked untriaged, queued, testing or resolved.
    - Older entries keep their original wording as history.
-2. [x] Done, 2026-11-26: the agenda listed seven choices without authorising a study
+2. [x] Done, 2026-11-26: the agenda listed seven choices without authorizing a study
    - The [agenda](../../research/programme/next-research-agenda-2026-11-26.md) listed seven choices.
-   - It authorised no study.
+   - It authorized no study.
    - A choice needed a registered rule, dates, costs and tax first.
 3. [x] Done, 2026-11-28: choices 1 to 3 ran in the early-decades study
    - Choices 1 to 3 (early decades, slower trading, skipping jumpers) ran together as arms A to C of the [early-decades study](../../research/stock-signals/early-decades/2026-11-28-early-decades.md).
-4. [x] Done, 2026-11-29: choice 4 closed with the company measures report
+4. [x] Done, 2026-11-29: choice 4 closed with the company-measures report
    - Choice 4 (company measures) closed with the [company-measures report](../../research/stock-signals/company-measures/2026-11-29-company-measures.md).
 5. [ ] Waiting on a rule: choice 5 needs a rule for a forward check
    - Choice 5 (a forward check) needs a rule that is still standing.

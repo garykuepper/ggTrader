@@ -24,9 +24,7 @@ A rule is registered when its settings, its two evaluation dates and its compari
    - The draft [forward-check brief](../../research/stock-signals/forward-check/2026-11-28-forward-check-brief.md) applies only to survivors of choices 1 to 4 in the [November 26 agenda](../../research/programme/next-research-agenda-2026-11-26.md).
    - Count every rule and variant considered together as the family size.
    - Start only from a rule that came out of [Phase 3: Fast screen](fast-screen.md).
-4. [ ] Planned: apply the forward-scoring counting rule and score once
-   - Fix both evaluation dates at registration and record the registration time zone.
-   - Count only sessions that begin after the registration time. Earlier-session prices never count.
+4. [ ] Planned: apply the forward-scoring counting rule below, then score once
 5. [ ] Planned: report the result against SPY
    - Use the same dates, after costs and tax, with the measured size of any gap.
 

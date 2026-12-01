@@ -68,7 +68,7 @@ Three downloaded files went into the live database on 2026-11-29: load 10 holds 
    - The data checks passed and the row counts matched the scratch trials.
    - See the [runbook section on gap data](../kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
    - That section still says no live load has happened, and the [changelog](../changelog.md) has a correction entry.
-6. [ ] Open: nothing yet tests the spread or predictor files for a rule
+6. [ ] Open: nothing yet tests whether the spread or predictor files are usable for a rule
    - Phase 3: Fast screen has outlines for both ([spread-cost test](fast-screen.md#spread-cost-test) and [predictors screen](fast-screen.md#predictors-screen)).
 
 ## gaps-still-open
