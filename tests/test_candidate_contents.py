@@ -2,7 +2,6 @@
 
 import importlib.util
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -82,6 +81,29 @@ def test_long_notes_stay_hidden() -> None:
     assert f"({'b' * 33})" not in result
 
 
+def test_card_note_ends_at_next_semicolon() -> None:
+    """A short qualifier remains visible before a longer explanation."""
+    text = card_document(
+        "### A17. ENSO-conditioned soft-commodity allocation\n"
+        "- [ ] Status: untriaged; low; the ETF proxies don't cover most contracts\nDetails"
+    )
+    assert "(low)" in MODULE.build(text)
+
+
+@pytest.mark.parametrize("status", ["- [ ] Status: Queued", "- [ ] Status: queued "])
+def test_invalid_card_status_names_entry(status: str) -> None:
+    """Near-miss cards fail instead of silently falling back."""
+    with pytest.raises(ValueError, match=r"1\. Example"):
+        MODULE.build(card_document(f"### 1. Example\n{status}\nDetails"))
+
+
+@pytest.mark.parametrize("status", ["- [x] Status: untriaged", "- [ ] Status: resolved"])
+def test_card_checkbox_must_match_status(status: str) -> None:
+    """Both resolved labels alone require a checked box."""
+    with pytest.raises(ValueError, match=r"1\. Example"):
+        MODULE.build(card_document(f"### 1. Example\n{status}\nDetails"))
+
+
 def test_card_status_line_is_read() -> None:
     """Card status wins over old status under Details and the heading."""
     text = card_document(
@@ -131,17 +153,16 @@ def test_count_order_is_resolved_queued_testing_untriaged_infeasible_built_parke
 def test_nested_status_is_ignored() -> None:
     """A nested heading's status cannot replace its parent card."""
     text = card_document(
-        "### 1. Example\n- [ ] Status: queued\nDetails\n#### Nested\n- Status: resolved 2026-01-01"
+        "### 1. Example\n- [ ] Status: queued\nDetails\n- Status: resolved\n"
+        "#### Nested\n- Status: resolved 2026-01-01"
     )
     assert "- [ ] Queued: [1. Example]" in MODULE.build(text)
 
 
 def test_sixty_seven_ids_boxes_and_counts() -> None:
     """The current list retains its historical IDs, boxes and category counts."""
-    pinned = subprocess.check_output(
-        ["git", "show", "e56205f7:research/WEB_RESEARCH_CANDIDATES.md"], cwd=ROOT, text=True
-    )
-    expected = pinned[pinned.index(MODULE.START) : pinned.index(MODULE.END)].rstrip("\n") + "\n"
+    # Captured from research/WEB_RESEARCH_CANDIDATES.md at commit e56205f7.
+    expected = (ROOT / "tests" / "data" / "candidate_contents_e56205f7.md").read_text()
     result = MODULE.build(MODULE.BACKLOG.read_text())
     assert result == expected
     rows = re.findall(r"^- \[([ x])\] ([^:]+): \[([A-Z]?\d+)\.", result, re.MULTILINE)

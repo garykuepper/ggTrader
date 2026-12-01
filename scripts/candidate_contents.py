@@ -53,7 +53,9 @@ def classify(head: str, status: str | None) -> tuple[str, bool, str]:
     card = CARD.fullmatch(status or "")
     if card:
         box, label, date, note = card.groups()
-        note = note or ""
+        if (box == "x") != (label in ("resolved", "resolved, infeasible")):
+            raise ValueError(f"Card checkbox does not match status for {head}")
+        note = (note or "").split(";", 1)[0].strip()
         if head.startswith(("6. Form 144 vs. Form 4", "10. DeFi/tokenized-equity 24/7 arbitrage")):
             note = head.rsplit(" — ", 1)[1].strip() if " — " in head else ""
         elif len(note) > MAX_NOTE:
@@ -68,6 +70,7 @@ def classify(head: str, status: str | None) -> tuple[str, bool, str]:
         return f"infeasible, checked {date}".strip(", "), False, ""
     if "BUILT, BLOCKED" in head:
         return "built, blocked on live data", False, ""
+    # Temporary legacy path until every entry has a card.
     if status and status in ("Status: queued", "Status: testing"):
         return status.removeprefix("Status: "), False, ""
     if status and status.startswith("Status: parked"):
@@ -116,6 +119,8 @@ def parse(lines: list[str]) -> list[tuple]:
             first_line = False
             if CARD.fullmatch(line):
                 current[2] = line
+            elif line.startswith("- [") and "Status:" in line:
+                raise ValueError(f"Invalid card status for {current[0]}: {line}")
             elif "Status:" in line:
                 current[2] = line[line.index("Status:") :]
         elif current is not None and current[2] is None and "Status:" in line:
