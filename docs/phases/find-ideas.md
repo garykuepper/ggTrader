@@ -17,7 +17,7 @@ The backlog is the running list of ideas found outside our own work. It never lo
 1. [ ] Running: the candidate backlog keeps ideas from web research
    - The [candidate backlog](../../research/WEB_RESEARCH_CANDIDATES.md) takes new ideas from web research runs.
    - Its entries are marked untriaged, queued, testing or resolved.
-   - Older entries keep their results and verdicts as history.
+   - Older entries keep their results and statuses as history.
 2. [x] Done, 2026-11-26: the agenda listed seven choices without authorizing a study
    - The [agenda](../../research/programme/next-research-agenda-2026-11-26.md) listed seven choices.
    - It authorized no study.
