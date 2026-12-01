@@ -4,9 +4,9 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a25-investor-attention
 
 ## Details
 
-- Mechanism: Measure weekly attention to “Bitcoin” relative to the prior four-week average on a standardized scale. Decide weekly. Hold BTC (Bitcoin) above a fixed threshold and cash in Treasury bills otherwise.
+- Mechanism: Measure weekly attention to "Bitcoin" relative to the prior four-week average on a standardized scale. Decide weekly. Hold BTC (Bitcoin) above a fixed threshold and cash in Treasury bills otherwise.
   - The paper tests the predictor. The paper does not test the proposed switch between Bitcoin and cash against a static BTC holding after costs.
-- Sources: Yukun Liu and Aleh Tsyvinski, “Risks and Returns of Cryptocurrency,” *RFS* 34(6), 2021 (NBER w24877). The citation was verified.
+- Sources: Yukun Liu and Aleh Tsyvinski, "Risks and Returns of Cryptocurrency," *RFS* 34(6), 2021 (NBER w24877). The citation was verified.
 - Result as recorded: Corrected:
   the effect is one week ahead (+1.84% per SD of searches), not 1–2 weeks.
   Same paper as A16: its time-series momentum coefficient (+3.16% per SD of
@@ -17,7 +17,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a25-investor-attention
   - The rationale is weaker after 2024 because ETF (exchange-traded fund) and advisor flows dilute retail attention.
 - Data requirements: Google Trends is free. The values do not reflect what was available on each date because the download window changes their scale.
   - The repo's equity `retail_attention` work (#8) was already blocked by this limitation of Trends data.
-  - Wikipedia “Bitcoin” pageviews are available from 2015-07-01. The verified pageview series is stable and does not get revised.
+  - Wikipedia "Bitcoin" pageviews are available from 2015-07-01. The verified pageview series is stable and does not get revised.
   - Wikipedia pageviews are an unvalidated substitute for the paper's measure.
 - How it differs from what's already been tried: Attention is not a price signal and tends to move with recent returns.
   - Drop the idea as a momentum variant unless it adds value over A16 (1 to 4 week BTC momentum) on the same days.

@@ -7,7 +7,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a15-bitcoin-upside-vs-
 - Mechanism: Size exposure to spot Bitcoin (BTC) using realized semivariance, the sum of squared returns on one side of zero. Compute upside semivariance from price gains and downside semivariance from price declines.
   - Cut exposure when downside volatility rises. Do not cut it for explosive upside volatility.
   - The paper reportedly includes a version capped at 1.0x.
-- Sources: Daniel Batista da Silva and Marcelo Fernandes, “Upside Risk and Return Timing in Bitcoin,” SSRN 7226305 (August 2026).
+- Sources: Daniel Batista da Silva and Marcelo Fernandes, "Upside Risk and Return Timing in Bitcoin," SSRN 7226305 (August 2026).
   - The paper exists. The author's page records a request for revisions and resubmission at Economics Letters.
 - Result as recorded: The report's figures (Sharpe
   0.740 → 0.811, Sortino 1.256 → 1.704, 100%-cap spec) are unverified. The

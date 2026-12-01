@@ -4,7 +4,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c3-hierarchical-risk-p
 
 ## Details
 
-- Sources: López de Prado, “Building Diversified Portfolios that Outperform Out of Sample,” Journal of Portfolio Management 42(4), 59–69 (2016), verified.
+- Sources: López de Prado, "Building Diversified Portfolios that Outperform Out of Sample," Journal of Portfolio Management 42(4), 59–69 (2016), verified.
 - Mechanism: Hierarchical Risk Parity (HRP) groups portfolio sleeves by distances derived from correlation, then repeatedly divides the groups and allocates by their variance, a measure of return dispersion.
   - The method uses no matrix inversion.
   - The method forecasts no returns and is useful only when there are several genuinely different sleeves.

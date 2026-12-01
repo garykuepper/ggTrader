@@ -10,7 +10,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a26-crypto-value-tilt-
   factor on more than 4,000 assets. A long-only, large-coin, monthly
   version is untested.
 - Terms: A long-short factor buys one group of coins and shorts another. The proposed long-only rule buys coins without short positions.
-- Sources: Cong, Karolyi, Tang and Zhao, “Crypto Value, Factor Pricing, and Market Segmentation,” *Management Science* (2026). The abstract was verified via search.
+- Sources: Cong, Karolyi, Tang and Zhao, "Crypto Value, Factor Pricing, and Market Segmentation," *Management Science* (2026). The abstract was verified via search.
 - Result as recorded: Additional source: Liebi (St. Gallen), with a value premium
   on the same ratio, about 2.1 pp/week across 652 assets.
 - Terms: pp/week means percentage points per week.

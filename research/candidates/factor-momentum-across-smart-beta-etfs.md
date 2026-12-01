@@ -5,7 +5,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a13-factor-momentum-ac
 ## Details
 
 - Mechanism: Each month, rank factor exchange-traded funds (ETFs) by trailing 1–12-month return and hold the highest-ranked fund. The funds are QUAL, VLUE, MTUM, USMV and SIZE.
-- Sources: Sina Ehsani and Juhani Linnainmaa, “Factor Momentum and the Momentum Factor,” Journal of Finance 77(3), 1877–1919 (2022).
+- Sources: Sina Ehsani and Juhani Linnainmaa, "Factor Momentum and the Momentum Factor," Journal of Finance 77(3), 1877–1919 (2022).
 - Result as recorded: verified:
   "factor momentum explains all forms of individual stock momentum." The
   paper uses long-short stock-level factors; long-only factor ETFs carry

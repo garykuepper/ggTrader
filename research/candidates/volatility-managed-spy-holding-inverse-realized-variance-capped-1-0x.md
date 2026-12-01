@@ -6,8 +6,8 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 
 - Mechanism: Set the SPY weight to min(1, c / σ²). Here σ² is realized variance, a measure of how widely prior returns varied over the last 21–63 days. Set c in advance and hold the remainder in Treasury bills.
   - The rule sizes the core index holding. It does not control entry.
-- Sources: Alan Moreira and Tyler Muir, “Volatility-Managed Portfolios,” Journal of Finance 72(4), 1611–1644 (2017), verified.
-- Counter-evidence (verified): Cederburg, O'Doherty, Wang and Yan, “On the Performance of Volatility-Managed Portfolios,” JFE 138(1), 95–117 (2020).
+- Sources: Alan Moreira and Tyler Muir, "Volatility-Managed Portfolios," Journal of Finance 72(4), 1611–1644 (2017), verified.
+- Counter-evidence (verified): Cederburg, O'Doherty, Wang and Yan, "On the Performance of Volatility-Managed Portfolios," JFE 138(1), 95–117 (2020).
   - Result as recorded: across 103
     strategies, real-time versions "generally earn lower certainty equivalent
     returns and Sharpe ratios" than unmanaged portfolios. The market factor is
@@ -31,7 +31,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 - Terms: MaxDD is maximum drawdown, the largest peak-to-trough loss. CAGR is compound annual growth rate. The expanding median uses past variance observations as they accumulate. Lookahead is the use of information that was unavailable on the decision date. See the [batch table](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control) for the two windows.
 - The check bears directly on the owner's open decision about how much to hold in SPY.
 - Additional sources (batch 2026-09-28): Two reports proposed the rule again.
-  - Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert, “The Impact of Volatility Targeting,” Journal of Portfolio Management 45(1), 14–33 (2018).
+  - Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert, "The Impact of Volatility Targeting," Journal of Portfolio Management 45(1), 14–33 (2018).
   - Result as recorded: verified: Sharpe gains "only for 'risk assets', such as
     equity and credit," while tail reduction holds across all asset classes.
   - Terms: Tail reduction means a reduction in extreme outcomes.

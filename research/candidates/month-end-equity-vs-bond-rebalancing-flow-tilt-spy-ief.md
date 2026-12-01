@@ -7,7 +7,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a12-month-end-equity-v
 - Mechanism: When equities have outperformed bonds so far in the month, funds restoring a 60/40 portfolio must sell equities and buy bonds near month-end. The reverse applies after equity losses.
   - Tilt toward the asset those funds will buy in the last trading days of the month.
   - The paper tests a futures trade with long and short positions. A switch between long positions in SPY and IEF is a close adaptation that the paper did not test.
-- Sources: Campbell R. Harvey, Michele G. Mazzoleni and Alessandro Melone, “The Unintended Consequences of Rebalancing,” NBER WP 33554 (March 2025, revised January 2026) and SSRN 5122748.
+- Sources: Campbell R. Harvey, Michele G. Mazzoleni and Alessandro Melone, "The Unintended Consequences of Rebalancing," NBER WP 33554 (March 2025, revised January 2026) and SSRN 5122748.
   - Melone's faculty page confirms that the Journal of Finance requested revisions and resubmission.
 - Result as recorded: Verified, Table 6: 10.20% a
   year excess return, 9.17% volatility, Sharpe 1.11 (Sept 1997–Mar 2023),

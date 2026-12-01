@@ -11,7 +11,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b6-vixvix3m-term-struc
     predicted *positive* subsequent S&P returns (a contrarian result, per
     Macrosynergy's 2018 summary).
   - Terms: Backwardation is the inverted curve.
-- Sources: David P. Simon and Jim Campasano, “The VIX Futures Basis: Evidence and Trading Strategies,” Journal of Derivatives 21(3), 54–69 (2014).
+- Sources: David P. Simon and Jim Campasano, "The VIX Futures Basis: Evidence and Trading Strategies," Journal of Derivatives 21(3), 54–69 (2014).
 - Result as recorded: verified. It supports the basis as a VIX-futures risk premium, not
   SPY timing.
 - Terms: The futures basis is the gap between the futures price and the index.

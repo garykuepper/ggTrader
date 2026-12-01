@@ -5,7 +5,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c11-point-in-time-on-c
 ## Details
 
 - Mechanism: Derive point-in-time Bitcoin metrics from raw chain records. A local full node provides those records.
-- Sources: Llanos, “Open Bitcoin Metrics: Verifiable Full-Node-Derived Bitcoin Time Series for Economic Research,” arXiv 2607.03124 (July 2026). The citation was verified.
+- Sources: Llanos, "Open Bitcoin Metrics: Verifiable Full-Node-Derived Bitcoin Time Series for Economic Research," arXiv 2607.03124 (July 2026). The citation was verified.
 - Data: Daily series cover hashrate, fees, issuance, Bitcoin Days Destroyed, dormancy, liveliness and UTXO age.
   - The code is on GitHub and the data are on Zenodo.
   - Metrics defined from the raw BTC chain avoid the revision problem.

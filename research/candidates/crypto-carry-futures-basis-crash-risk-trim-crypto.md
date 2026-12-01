@@ -8,7 +8,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b14-crypto-carry-futur
   - Trim BTC weight when the basis is in the top decile, the highest tenth of its recent values. For example, cut to 60 to 70% of target.
   - Restore the weight when the basis normalizes.
 - The source supports a link between high carry and crash risk. The evidence does not support a negative expected return, so the rule cuts exposure and keeps some BTC.
-- Sources: Schmeling, Schrimpf and Todorov, “Crypto Carry,” BIS WP 1087 (2023) and CEPR DP20719. The source was verified.
+- Sources: Schmeling, Schrimpf and Todorov, "Crypto Carry," BIS WP 1087 (2023) and CEPR DP20719. The source was verified.
 - Result as recorded: "a high crypto carry predicts future
   price crashes" (BIS findings), carry up to 60% p.a., driven by
   trend-chasing small investors and scarce arbitrage capital.
