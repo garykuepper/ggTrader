@@ -115,7 +115,7 @@ The first line of each card holds one of these labels. Spell them exactly as wri
 - `resolved`: the result landed and is stated in plain words, with a link to the report. The entry stays as history.
 - `resolved, infeasible`: closed because the test cannot be run honestly. The reason is stated.
 - `infeasible, checked`: checked on the date given and found impossible to test with the data available. The entry stays open for a later look.
-- `built, blocked on live data`: the code exists, and the test waits for live data to accumulate.
+- `built, blocked on live data`: the code exists, and the test waits for data that is still accumulating or cannot yet be retrieved.
 - `parked`: set aside on purpose, with the reason on the card.
 
 A ticked box means `resolved` or `resolved, infeasible`. Every other label has an empty box.
@@ -223,9 +223,9 @@ unverified, pairwise-correlation missing).
 
 ### 8. Retail-attention-conditioned factor anomalies — BUILT, BLOCKED ON LIVE DATA (2026-07-19)
 - [ ] Status: built, blocked on live data
-- Idea: Use value, momentum or another standard factor only among stocks with unusually high retail attention compared with peers that trade at similar volumes. The implementation directly tests whether search spikes predict short-term buying pressure.
+- Idea: Use value, momentum or another standard factor only among stocks with unusually high retail attention compared with peers that trade at similar volumes. The implementation tests only whether search spikes predict short-term buying pressure.
 - How it works: Compare spikes in searches or web clicks for stocks that trade at similar volumes. Apply a factor rule such as value or momentum only to stocks with unusually high retail attention.
-- Evidence: Our result: 19 tests passed against substitutes for live data. The spot-check succeeded on 39/40 rapid queries. The roughly 750-symbol backfill hit a 429 lockout that persisted on retry and looked like an IP-level cooldown. Paper (Da, Engelberg and Gao, 2011): Google search volume proxies for retail attention. The cited Alpha Architect and ExtractAlpha attribution and 9.8% to 19.2% value-spread figures remain unverified.
+- Evidence: Our result: 19 tests of the search-spike signal, not the factor overlay, passed against substitutes for live data. The spot-check succeeded on 39/40 rapid queries. The roughly 750-symbol backfill hit a 429 lockout that persisted on retry and looked like an IP-level cooldown. Paper (Da, Engelberg and Gao, 2011): Google search volume proxies for retail attention. The cited Alpha Architect and ExtractAlpha attribution and 9.8% to 19.2% value-spread figures remain unverified.
 - Data: Google Trends is free. Commercial clickstream data are optional for the core idea. The Trends backfill is paused.
 - Next: Retry once the block has likely cleared, at a slower pace than one request every two seconds. Do not rotate IP addresses or otherwise circumvent the block.
 - Full entry: [research/candidates/retail-attention-conditioned-factor-anomalies.md](candidates/retail-attention-conditioned-factor-anomalies.md)
@@ -393,7 +393,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 
 ### A2. Commodity carry (standalone)
 - [ ] Status: untriaged
-- Idea: Buy commodity futures or funds when near-term futures cost more than later ones. Short or hold no position when the curve goes the other way.
+- Idea: Commodity futures whose near-term price sits above later contracts may keep earning a return for holders. This is the carry premium.
 - How it works: Compare near-term futures prices with later contract prices. Buy commodity futures or use a fund proxy when near-term prices are higher. Short the exposure or stay out when later contracts cost more.
 - Evidence: Our result: none stated. Paper (Koijen, Moskowitz, Pedersen and Vrugt, 2018): covers carry in commodities and other asset classes. Gorton, Hayashi and Rouwenhorst (2013) link backwardation to low inventories. Basu and Miffre (2013) address hedging pressure. No paper return figures are stated.
 - Data: True futures-curve carry needs second-month contract prices with no free history identified. An exchange-traded fund (ETF) can only approximate carry with trailing fund return less the front-month `=F` return.
@@ -461,7 +461,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 - [x] Status: resolved 2026-07-24
 - Idea: Use a large language model (LLM) to classify headlines. Each day, buy, stay out of or short smaller stocks to trade their delayed response to news.
 - How it works: Score published headlines and average recent scores for each stock. The pilot splits the investment equally among the highest-ranked stocks. The proposed daily signal can also say to sell short or stay out.
-- Evidence: Our result: out-of-sample Sharpe, return relative to volatility, was 0.25 versus 1.14 for SPY on a 50-symbol, 2-year midcap400 pilot. Aggregate walk-forward efficiency was 0.02 versus a target of at least 0.50. The edge seen during tuning did not survive on held-out data. Paper (Lopez-Lira and Tang, 2025): the reported drift was stronger in smaller stocks and after negative news. The authors report that returns fell as LLM use spread. The available records confirm the working paper, with journal acceptance unconfirmed.
+- Evidence: Our result: out-of-sample Sharpe, return relative to volatility, was 0.25 versus 1.14 for SPY on a 50-symbol, 2-year midcap400 pilot. Aggregate walk-forward efficiency was 0.02 versus a target of at least 0.50. The edge seen during tuning did not survive on held-out data. The second fold looked strong but failed the parameter-stability check, and the third fold's held-out Sharpe was negative. Paper (Lopez-Lira and Tang, 2025): the reported drift was stronger in smaller stocks and after negative news. The authors report that returns fell as LLM use spread. The available records confirm the working paper, with journal acceptance unconfirmed.
 - Data: The pilot confirmed that Alpaca's `/news` feed supports point-in-time testing with a 0-day publish lag by design.
 - Next: none stated
 - Full entry: [research/candidates/headline-llm-sentiment-on-small-mid-cap-equities.md](candidates/headline-llm-sentiment-on-small-mid-cap-equities.md)
@@ -869,15 +869,15 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 ### A12. Month-end equity-vs-bond rebalancing-flow tilt (SPY ↔ IEF)
 - [ ] Status: untriaged
 - Idea: Funds that restore their 60/40 mix may create predictable demand for stocks or bonds near month-end.
-- How it works: Compare stock and bond returns so far that month. In the final days, the proposed fund switch favors IEF after stocks outperform bonds and SPY after equity losses. The paper tested a long-short futures trade.
-- Evidence: Our result: the month-end check showed a mild improvement over SPY, with drawdown unchanged. Sharpe, return relative to volatility, was 0.97 versus 0.91 on the pinned window and 0.91 versus 0.84 on the long window. A single-band daily threshold check gave 0.94 versus 0.91 on the pinned window and 0.89 versus 0.84 on the long window. The signal fired on only about 1% of days, so the effect is too small to judge without the paper's averaged signal. Paper (Harvey, Mazzoleni and Melone, 2025, revised 2026): the long-short futures rule earned 10.20% annual excess return at 9.17% volatility, with Sharpe 1.11 from Sept 1997 to Mar 2023. The payoff was strongest when expected stock-market volatility was high. The long-only switch between SPY and IEF is an untested adaptation of that rule.
+- How it works: Compare stock and bond returns so far that month. In the final days, the proposed fund switch favors IEF after stocks outperform bonds and SPY after equity losses. The paper tested a long-short futures trade. Our check was one-sided: it held IEF in the last four days after an equity-led month and otherwise held SPY.
+- Evidence: Our result: the month-end check showed a mild improvement over SPY, with drawdown unchanged. Sharpe, return relative to volatility, was 0.97 versus 0.91 on the pinned window and 0.91 versus 0.84 on the long window. A single-band daily threshold check gave 0.94 versus 0.91 on the pinned window and 0.89 versus 0.84 on the long window. The signal fired on only about 1% of days, so the effect is too small to judge without the paper's averaged signal. Paper (Harvey, Mazzoleni and Melone, 2025, revised 2026): the long-short futures rule earned 10.20% annual excess return at 9.17% volatility, with Sharpe 1.11 from Sept 1997 to Mar 2023. The payoff was strongest when expected stock-market volatility was high. The two-way long-only switch between SPY and IEF is an untested adaptation of that rule; only the one-sided check above was run.
 - Data: Free SPY and IEF closing prices are in `ohlcv`.
 - Next: Test the month-end tilt with A10. The daily threshold result needs the averaged signal to judge.
 - Full entry: [research/candidates/month-end-equity-vs-bond-rebalancing-flow-tilt-spy-ief.md](candidates/month-end-equity-vs-bond-rebalancing-flow-tilt-spy-ief.md)
 
 ### A13. Factor momentum across smart-beta ETFs
 - [ ] Status: untriaged
-- Idea: Each month, hold the exchange-traded fund with the strongest trailing 1–12-month return among the funds that target equity factors.
+- Idea: Factor returns persist, so the equity factors that did best recently may keep leading. Factor funds (exchange-traded funds that target a factor) can capture this.
 - How it works: At each monthly rebalance, rank QUAL, VLUE, MTUM, USMV and SIZE by trailing 1–12-month return. Hold the fund that ranks first and repeat the ranking next month.
 - Evidence: Our result: none stated. Paper (Ehsani and Linnainmaa, 2022): factor momentum explains all forms of individual stock momentum in the authors' study. They test stock-level factors with long and short positions. The long-only funds retain market exposure, and the proposed portfolio will remain highly correlated with SPY.
 - Data: Free fund data, absent from the database. The funds start in 2011–2013, early enough for the pinned window.
@@ -906,7 +906,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 - [ ] Status: untriaged
 - Idea: Bitcoin's recent gains may persist as news about adoption spreads slowly and traders follow one another.
 - How it works: Choose one fixed 1–4-week window to measure Bitcoin's return. Hold spot Bitcoin while that return is positive and hold cash otherwise.
-- Evidence: Our result: none stated. Paper (Liu and Tsyvinski, 2021): the 1–4-week finding applies to Bitcoin. Ethereum was significant only at 1 day, and Ripple only at 1–5 days. Paper (Han, Kang and Ryu, 2023): the best grid setting, a 28-day lookback and 5-day hold, had Sharpe 1.51 versus 0.84 for the market after realistic costs. Sharpe is return relative to volatility. Momentum across coins was almost nonexistent. The claim that the short side loses money is unverified because the full text was blocked. Paper (Grobys et al., 2025): volatility management reduced crashes for momentum across coins. Applying it to Bitcoin's own trend is an extrapolation.
+- Evidence: Our result: none stated. Paper (Liu and Tsyvinski, 2021): the 1–4-week finding applies to Bitcoin. Ethereum was significant only at 1 day, and Ripple only at 1–5 days. Paper (Han, Kang and Ryu, 2023): for long-only market-level trend rules, the best grid setting, a 28-day lookback and 5-day hold, had Sharpe 1.51 versus 0.84 for the market after realistic costs. Sharpe is return relative to volatility. Momentum across coins was almost nonexistent. The claim that the short side loses money is unverified because the full text was blocked. Paper (Grobys et al., 2025): volatility management reduced crashes for momentum across coins. Applying it to Bitcoin's own trend is an extrapolation.
 - Data: Free Bitcoin data are already in the database.
 - Next: Choose a single fixed measurement window without searching for the best one. For the Han, Kang and Ryu lead, freeze a local range and discount the best grid result.
 - Full entry: [research/candidates/bitcoin-time-series-momentum-crypto.md](candidates/bitcoin-time-series-momentum-crypto.md)
@@ -1400,7 +1400,7 @@ Rejected on intake:
 - [x] Status: resolved 2026-09-30
 - Idea: Modest leverage may raise long-run returns while most taxes on gains remain deferred until the holdings are sold.
 - How it works: Hold SPY and SSO in a fixed mix. Rebalance only when SSO goes outside its target band, such as 40–60% for a 50/50 mix. Use new cash first, then sell long-term lots with the highest cost basis if needed.
-- Evidence: Our result: The 70/30 mix compounded at 12.00% a year after tax versus SPY's 10.40% on real SSO data for 2006–2026. The lead was +1.6 percentage points at the 24/15 tax rates and +1.55 at 40.8/23.8. The lead was +0.6 points on the synthetic 1993–2006 holdout, the period reserved for testing. The bar set before the run was a lead of at least 1 percentage point a year. The linked study report's funding-cost check, run the same day, found the lead fell below that bar at the Treasury bill rates of that date. Before tax, maximum drawdown, the largest peak-to-trough loss, was −66% versus −55%. Pre-tax Sharpe, return relative to volatility, was 0.61 versus 0.64. The mix trailed SPY before tax in 24% of rolling ten-year windows. In the pre-tax check at 1.5x, the annual return gap against SPY was −1.7 points across 2006–2012. It is an allocation, not an edge. Paper (Brown, 2024): 2x beats the index in the long run if annual log return is at least 0.0658 and the daily log-return standard deviation is at most 0.0125. S&P history sits at that boundary. No source tested this SPY and SSO mix after US tax.
+- Evidence: Our result: The 70/30 mix compounded at 12.00% a year after tax versus SPY's 10.40% on real SSO data for 2006–2026. The lead was +1.6 percentage points at the 24/15 tax rates and +1.55 at 40.8/23.8. The lead was +0.6 points on the synthetic 1993–2006 holdout, the period reserved for testing. The bar set before the run was a lead of at least 1 percentage point a year. The linked study report's funding-cost check, run the same day, found the lead fell below that bar at the Treasury bill rates of that date. Before tax, maximum drawdown, the largest peak-to-trough loss, was −66% versus −55%. Pre-tax Sharpe, return relative to volatility, was 0.61 versus 0.64. The mix trailed SPY before tax in 24% of rolling ten-year windows. In the pre-tax check at 1.5x, the annual return gap against SPY was −1.7 points across 2006–2012, with maximum drawdown −73% versus −55%. It is an allocation, not an edge. Paper (Brown, 2024): 2x beats the index in the long run if annual log return is at least 0.0658 and the daily log-return standard deviation is at most 0.0125. S&P history sits at that boundary. No source tested this SPY and SSO mix after US tax.
 - Data: Free. Use real SSO from 2006-06 and label earlier prices as synthetic with financing and fees. Refresh SSO and UPRO in `ohlcv`.
 - Next: The owner decides how much drawdown to accept.
 - Full entry: [research/candidates/static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md](candidates/static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md)
@@ -1607,7 +1607,7 @@ Rejected on intake:
 
 ### A27. Lagged spot-ETF flow persistence *(crypto)*
 - [ ] Status: parked; infeasible for walk-forward until about 4+ years of self-archived point-in-time flows exist
-- Idea: Use the prior 5 days of net US spot Bitcoin ETF flows through the previous day. Hold full Bitcoin weight if flows are positive and reduce it otherwise, with a range in which exposure stays unchanged.
+- Idea: Money flowing into US spot Bitcoin exchange-traded funds (ETFs) may predict the next day's Bitcoin return.
 - How it works: Each day, total net flows into US spot Bitcoin ETFs over the 5 days through yesterday. Use the full Bitcoin weight for a positive total and a reduced weight otherwise. Keep the current weight within the rule's no-change range.
 - Evidence: Our result: none stated. Paper (Mazur and Polyzos, 2025): The verified result links flows to price levels at the same time. Next-day prediction rests on a paper that was not found, and two summaries disagree about the size of the effect.
 - Data: Free Farside flows start on 2024-01-11, under 3 years and too short for a test across multiple periods. Some issuers report late, so past totals do not show what was available at decision time.
