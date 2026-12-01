@@ -12,7 +12,11 @@ These open items come from the old next steps, task list and roadmap. Their date
 
 **Readiness for a clean observation start**
 
-1. Open: the start of a clean observation record is blocked. One holding in the paper account is frozen because the broker marks it untradable. No start date can be declared until that is resolved. Choosing which account to use, described in [next steps](../next_steps.md), does not by itself clear the block. The start rule below must still be set.
+1. [ ] Open: the start of a clean observation record is blocked
+   - One holding in the paper account is frozen because the broker marks it untradable.
+   - No start date can be declared until that is resolved.
+   - Choosing which account to use, described in [next steps](../next_steps.md), does not by itself clear the block.
+   - The start rule below must still be set.
 2. [x] Done, 2026-11-11: the owner chose the scope and reviews for future checks
    - Future parity checks compare what the paper trader does with what the backtest says it would do.
    - The owner chose the original 80/20 cross-asset shadow as the scope. A shadow is a paper-only copy that places no orders.

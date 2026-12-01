@@ -73,7 +73,7 @@ Before any run, these must be fixed and written down:
    - Pin both `--eval-start` and `--eval-end`.
    - The [window-use ledger](../../research/programme/window-use-ledger.md) says which dates are already used.
 3. [ ] Planned: fix the cost model
-   - Say whether a trade pays the full spread (the gap between the buying and selling price) or half of it, how negative and filled-in estimates are treated, and which earlier month's value is known on the trade date.
+   - Say whether a trade pays the full spread or half of it, how negative and filled-in estimates are treated, and which earlier month's value is known on the trade date.
    - A spread estimate alone does not measure all trading costs.
    - The flat reading used so far is 0.183% per purchase or sale, with 0.5% as a harsher case.
 4. [ ] Planned: fix the tax treatment

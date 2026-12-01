@@ -68,7 +68,8 @@ Three downloaded files went into the live database on 2026-11-29: load 10 holds 
    - The data checks passed and the row counts matched the scratch trials.
    - See the [runbook section on gap data](../kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
    - That section still says no live load has happened, and the [changelog](../changelog.md) has a correction entry.
-6. Open: nothing yet tests whether the spread or predictor files are usable for a rule. Phase 3: Fast screen has outlines for both ([spread-cost test](fast-screen.md#spread-cost-test) and [predictors screen](fast-screen.md#predictors-screen)).
+6. [ ] Open: nothing yet tests the spread or predictor files for a rule
+   - Phase 3: Fast screen has outlines for both ([spread-cost test](fast-screen.md#spread-cost-test) and [predictors screen](fast-screen.md#predictors-screen)).
 
 ## gaps-still-open
 
@@ -95,7 +96,7 @@ The [free-sources review](../../research/programme/data-gaps-free-sources-2026-1
    - SEC filings show an acquisition-type item for 103 of the 141 held dead stocks, but a label is not proof of what holders were paid.
    - See the [open-cases report](../../research/stock-signals/dead-stock-data-integrity/phase-3/2026-11-24-dead-stock-open-cases.md) and the [early-filings report](../../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md).
    - For the 251 deaths of 2000 to 2004, only 8 get an acquisition-type or bankruptcy label.
-3. [ ] Planned: corporate actions for dead stocks still need a collector
+3. [ ] Planned: corporate actions for dead stocks, no collector exists yet
    - Corporate actions are splits, spin-offs and mergers.
    - Alpaca publishes them from 2016.
    - No collector exists yet.
@@ -103,6 +104,7 @@ The [free-sources review](../../research/programme/data-gaps-free-sources-2026-1
 4. [ ] Planned: daily trading volume still has gaps
    - CRSP has none, and Yahoo has it only from 2000-01-03.
    - The monthly spread and volume columns in the loaded files are the only free substitute so far.
-5. Parked, 2026-11-28: the request to a listing-data provider will not be sent. The collector now reads Nasdaq's official symbol files instead.
-6. [ ] Planned: first published accounting numbers before 2009 lack a structured free source
+5. [ ] Parked, 2026-11-28: the request to a listing-data provider will not be sent
+   - The collector now reads Nasdaq's official symbol files instead.
+6. [ ] Planned: first-published accounting numbers before 2009
    - The review found no structured free source.
