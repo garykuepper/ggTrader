@@ -156,6 +156,12 @@ def check(
         if old_heading != new_heading:
             return [f"Heading {index}: old={old_heading!r}, new={new_heading!r}"]
     research = research or ROOT / "research"
+    if __package__:
+        from scripts.candidate_contents import make_slug
+    else:
+        from candidate_contents import make_slug
+    seen: dict[str, int] = {}
+    anchors = {make_slug(line, seen) for line in new.splitlines() if re.match(r"^#{1,6}\s", line)}
     main_text = normalized(
         "\n".join(
             line
@@ -191,6 +197,12 @@ def check(
             if normalized(status_copy) != normalized("\n".join(status_passages)):
                 problems.append(f"{heading}: changed original status")
             protected_text = normalized(detail + "\n" + status_copy)
+            for anchor in re.findall(
+                r"(?<=\]\()\.\./WEB_RESEARCH_CANDIDATES\.md#([^)]*)\)",
+                detail + "\n" + status_copy,
+            ):
+                if unquote(anchor) not in anchors:
+                    problems.append(f"{heading}: invalid backlog anchor {anchor}")
             card_status = re.search(r"(?m)^- \[[ x]\] Status:[^\n]*", new_body)
             if card_status:
                 dates = set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b", card_status.group()))
@@ -224,8 +236,13 @@ def check(
         base = (details_dir or research / "candidates") if converted else research
         details_tokens = link_tokens(detail, base)
         missing = old_tokens - details_tokens
+        number_detail = (
+            re.sub(r"(?<=\]\()\.\./WEB_RESEARCH_CANDIDATES\.md#[^)]*", "", detail)
+            if converted
+            else detail
+        )
         extra = set(
-            NUMBER.findall(re.sub(r"(?m)^- Full entry:.*$", "", new_body) + "\n" + detail)
+            NUMBER.findall(re.sub(r"(?m)^- Full entry:.*$", "", new_body) + "\n" + number_detail)
         ) - set(NUMBER.findall(heading + "\n" + old_body))
         if missing:
             problems.append(f"{heading}: missing tokens {dict(missing)}")

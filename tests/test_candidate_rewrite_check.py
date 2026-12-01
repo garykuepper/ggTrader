@@ -427,3 +427,30 @@ def test_candidate_horizontal_rules_are_ignored_in_all_blocks() -> None:
     original = "# Notes\nText 3.\n---\n### A1. Example\nMechanism. 5 results.\n"
     new = "# Notes\nText 3.\n### A1. Example\nMechanism. 5 results.\n----\n"
     assert not check(original, new)
+
+
+def test_candidate_new_backlog_anchor_does_not_add_numbers() -> None:
+    """New backlog anchors resolve while visible link text remains checked."""
+    original = "## 2026-09-23 batch\nIntro.\n### A1. Example\nMechanism. See the table.\n"
+    new = (
+        "## 2026-09-23 batch\nIntro.\n### A1. Example\n- [ ] Status: untriaged\n"
+        "- Full entry: [x](candidates/example.md)\n"
+    )
+    idea = (
+        "## Details\nMechanism. See [the table](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch).\n"
+    )
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new, {"A1": idea.replace("#2026-09-23-batch", "#2026-09-24-batch")})
+    assert check(original, new, {"A1": idea.replace("[the table]", "[table 42]")})
+
+
+def test_candidate_backlog_anchor_accepts_duplicate_heading_suffix() -> None:
+    """Repeated heading anchors use the same numbered suffixes as the contents list."""
+    original = "## Batch 2026\nIntro.\n## Batch 2026\nIntro.\n### A1. Example\nSee table.\n"
+    new = (
+        "## Batch 2026\nIntro.\n## Batch 2026\nIntro.\n### A1. Example\n"
+        "- [ ] Status: untriaged\n- Full entry: [x](candidates/example.md)\n"
+    )
+    idea = "## Details\nSee [table](../WEB_RESEARCH_CANDIDATES.md#batch-2026-1).\n"
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new, {"A1": idea.replace("batch-2026-1", "batch-2026-2")})
