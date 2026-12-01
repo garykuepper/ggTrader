@@ -27,7 +27,7 @@ Tests read these price and membership histories.
 
 Status: Done
 
-Three downloaded files went into the live database on 2026-11-29: load 10 holds the monthly spreads, load 11 the 1994–98 SEC filing lists and load 12 the predictors. Each row of each table carries its load number, so a test can pin one load. The files are in `/media/thesix/ggTrader-data`, which the repo links but does not track. The date ranges below come from the sources' own descriptions. The loaded row ranges were not remeasured for this page.
+Three downloaded files went into the live database on 2026-11-29: load 10 holds the monthly spreads, load 11 the SEC filing lists for 1994 to 1998 and load 12 the predictors. Each row of each table carries its load number, so a test can pin one load. The files are in `/media/thesix/ggTrader-data`, which the repo links but does not track. The date ranges below come from the sources' own descriptions. The loaded row ranges were not remeasured for this page.
 
 1. Done, 2026-11-29 (load 10): monthly estimates of the effective spread, table `market.spread_monthly`. The effective spread is the cost of trading across the gap between the quoted buy and sell prices. These are estimates, not observed quotes. The source covers each CRSP stock-month up to December 2021. Its first year is not stated. A spread key with no matching CRSP stock stays in the table with an empty stock number and is counted. The coverage label is `unaudited_sample`, meaning its stock coverage has not been checked.
 2. Done, 2026-11-29 (load 11): SEC filing lists for 1994 Q3 to 1998 Q4, 18 quarters, in `sec.index_entries` under dataset `sec-index-1994-98`. These lists name filings; they hold no prices.

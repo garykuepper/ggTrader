@@ -1,6 +1,6 @@
 # Phase 6: Real money
 
-Purpose: put real money behind a rule. The owner decides, and nobody else.
+Purpose: put real money behind a rule. Only the owner decides.
 
 Phase status: Planned
 

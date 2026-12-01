@@ -2,7 +2,7 @@
 
 The goal is to find a stock-trading rule that beats SPY (the fund that tracks the S&P 500) after trading costs and taxes. The money sits in a taxable account, and the research uses free data only.
 
-This page shows where each part of the work stands, in one word per row. The detail lives in the plans it links to. For what the owner needs to decide or watch today, read [next steps](next_steps.md). For what happened and why, read the [history](history.md). The roadmap as it stood before this rewrite is kept in the [archive](archive/roadmap-2026-11-20.md).
+Each row gives one word for where that part of the work stands, and the detail lives in the plans it links to. For what the owner needs to decide or watch today, read [next steps](next_steps.md). For what happened and why, read the [history](history.md). The roadmap as it stood before this rewrite is kept in the [archive](archive/roadmap-2026-11-20.md).
 
 ## The owner's rules
 
