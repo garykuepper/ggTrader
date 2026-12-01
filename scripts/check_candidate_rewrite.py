@@ -24,6 +24,7 @@ LABEL = re.compile(
 STATUS = re.compile(r"(?<!\w)Status:")
 NUMBER = re.compile(r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)")
 NEGATION = re.compile(r"\b(?:not|no|nothing|never|without|none)\b|n['’]t\b", re.IGNORECASE)
+EXEMPT_SECTIONS = {"## How this file gets updated", "## Status legend"}
 BATCH = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+batch\b", re.IGNORECASE)
 
 
@@ -168,7 +169,9 @@ def check(
     main_text = normalized(
         "\n".join(
             line
-            for line in new.splitlines()
+            for heading, body, _ in new_blocks
+            if heading not in EXEMPT_SECTIONS
+            for line in body.splitlines()
             if not line.startswith("#")
             and not re.match(
                 r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)", line
@@ -178,6 +181,8 @@ def check(
     for index, ((heading, old_body, entry), (_, new_body, _)) in enumerate(
         zip(old_blocks, new_blocks, strict=True)
     ):
+        if heading in EXEMPT_SECTIONS:
+            continue
         converted = (
             entry and details is not None and bool(re.search(r"(?m)^- Full entry:", new_body))
         )
@@ -220,7 +225,11 @@ def check(
             if any(line.strip() and not allowed.match(line) for line in new_body.splitlines()):
                 problems.append(f"{heading}: non-card text remains in entry")
             other_original = normalized(
-                "\n".join(body for i, (_, body, _) in enumerate(old_blocks) if i != index)
+                "\n".join(
+                    body
+                    for i, (title, body, _) in enumerate(old_blocks)
+                    if i != index and title not in EXEMPT_SECTIONS
+                )
             )
             moved = (normalized(line) for line in detail.splitlines() if not line.startswith("#"))
             if any(

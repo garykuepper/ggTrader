@@ -511,3 +511,46 @@ def test_candidate_resolved_status_remains_protected() -> None:
     idea = "## Details\nMechanism. No change.\n## Original status\nStatus: resolved 5 results.\n"
     assert not check(original, new, {"A1": idea})
     assert check(original, new, {"A1": idea.replace("resolved 5 results", "resolved 5 losses")})
+
+
+def test_candidate_intentionally_rewritten_sections_are_exempt_only() -> None:
+    """Keep headings and all other backlog blocks subject to preservation checks."""
+    import re
+    import subprocess
+
+    original = subprocess.run(
+        ["git", "show", "e56205f7:research/WEB_RESEARCH_CANDIDATES.md"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    rewritten = original
+    for title in ("How this file gets updated", "Status legend"):
+        rewritten = re.sub(
+            rf"(?ms)(^## {re.escape(title)}\n).*?(?=^#{{1,6}}\s|\Z)",
+            r"\1Replacement text without old tokens.\n\n",
+            rewritten,
+            count=1,
+        )
+    assert not check(original, rewritten)
+    assert check(original, rewritten.replace("14 candidates, ranked", "candidates, ranked", 1))
+    assert check(original, rewritten.replace("not yet a list of", "a list of", 1))
+    assert check(original, rewritten.replace("## Status legend", "## Changed legend", 1))
+
+
+def test_candidate_section_exemptions_keep_entry_evidence_strict() -> None:
+    """Exempted guidance cannot mask numbers dropped from a card or idea."""
+    original = (
+        "## How this file gets updated\n`queued`\n## Status legend\n`resolved`\n"
+        "### A1. Example\nMechanism. 5 results.\n"
+    )
+    new = (
+        "## How this file gets updated\nNew guidance.\n## Status legend\nNew legend.\n"
+        "### A1. Example\n- [ ] Status: untriaged\n- Idea: 5 results.\n"
+        "- Full entry: [x](candidates/example.md)\n"
+    )
+    assert not check(original, new, {"A1": "## Details\nMechanism. 5 results.\n"})
+    assert check(original, new, {"A1": "## Details\nMechanism. results.\n"})
+    assert check(
+        original, new.replace("Idea: 5", "Idea: 7"), {"A1": "## Details\nMechanism. 5 results.\n"}
+    )
