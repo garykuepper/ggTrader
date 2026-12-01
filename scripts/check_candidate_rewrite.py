@@ -110,6 +110,26 @@ def idea_link_problems(
     return problems
 
 
+def split_status(body: str) -> tuple[str, list[str]]:
+    """Separate original Status passages from the remaining entry body."""
+    statuses: list[str] = []
+    paragraphs = []
+    for paragraph in re.split(r"(\n\s*\n)", body.replace("**", "")):
+        parts = []
+        cursor = 0
+        for status in STATUS.finditer(paragraph):
+            if status.start() < cursor:
+                continue
+            following = LABEL.search(paragraph, status.end())
+            end = following.start() if following else len(paragraph)
+            parts.append(paragraph[cursor : status.start()])
+            statuses.append(paragraph[status.start() : end].strip())
+            cursor = end
+        parts.append(paragraph[cursor:])
+        paragraphs.append("".join(parts))
+    return "".join(paragraphs), statuses
+
+
 def check(
     original: str,
     new: str,
@@ -143,18 +163,35 @@ def check(
         converted = (
             entry and details is not None and bool(re.search(r"(?m)^- Full entry:", new_body))
         )
+        comparison_body = old_body
+        status_passages: list[str] = []
+        protected_text = ""
         if converted:
+            comparison_body, status_passages = split_status(old_body)
             code = re.match(r"^#+\s*((?:[A-Z]+)?\d+)\.", heading).group(1)
             if code not in details:
                 problems.append(f"{heading}: missing idea file")
                 continue
-            detail = re.sub(r"(?m)^# [^\n]*\n?", "", details[code], count=1)
-            detail = re.sub(
-                r"(?m)^Back to [^\n]*\]\(\.\./WEB_RESEARCH_CANDIDATES\.md#[^)]*\)[^\n]*\n?",
-                "",
-                detail,
-                count=1,
+            idea = details[code]
+            detail_match = re.search(
+                r"(?ms)^## Details\s*\n(.*?)(?=^## Original status\s*$|\Z)", idea
             )
+            detail = detail_match.group(1) if detail_match else ""
+            status_match = re.search(r"(?ms)^## Original status\s*\n(.*)\Z", idea)
+            status_copy = status_match.group(1) if status_match else ""
+            if normalized(status_copy) != normalized("\n".join(status_passages)):
+                problems.append(f"{heading}: changed original status")
+            protected_text = normalized(detail + "\n" + status_copy)
+            card_status = re.search(r"(?m)^- \[[ x]\] Status:[^\n]*", new_body)
+            if card_status:
+                dates = set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b", card_status.group()))
+                allowed_dates = set(
+                    re.findall(
+                        r"\b\d{4}-\d{2}-\d{2}\b", heading + "\n" + "\n".join(status_passages)
+                    )
+                )
+                if dates - allowed_dates:
+                    problems.append(f"{heading}: card status has an unsupported date")
             allowed = re.compile(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)")
             if any(line.strip() and not allowed.match(line) for line in new_body.splitlines()):
                 problems.append(f"{heading}: non-card text remains in entry")
@@ -174,7 +211,7 @@ def check(
             detail = re.split(r"^Details\s*$", new_body, maxsplit=1, flags=re.MULTILINE)[-1]
         else:
             detail = new_body
-        old_tokens = link_tokens(old_body, research)
+        old_tokens = link_tokens(comparison_body, research)
         base = (details_dir or research / "candidates") if converted else research
         details_tokens = link_tokens(detail, base)
         missing = old_tokens - details_tokens
@@ -186,7 +223,7 @@ def check(
         if entry and extra:
             problems.append(f"{heading}: new tokens {sorted(extra)}")
         detail_text = normalized(detail)
-        if len(NEGATION.findall(detail)) < len(NEGATION.findall(old_body)):
+        if len(NEGATION.findall(detail)) < len(NEGATION.findall(comparison_body)):
             problems.append(f"{heading}: negation count decreased")
         batch = bool(BATCH.match(heading))
         resolved = bool(
@@ -194,7 +231,7 @@ def check(
             or re.search(r"Status:\*\*?\s*resolved\b|Status:\s*resolved\b", old_body, re.IGNORECASE)
         )
         for passage in protected(old_body, entry, batch, resolved):
-            if normalized(passage) not in detail_text:
+            if normalized(passage) not in (protected_text if converted else detail_text):
                 problems.append(f"{heading}: changed protected passage: {passage[:100]}")
     return problems
 

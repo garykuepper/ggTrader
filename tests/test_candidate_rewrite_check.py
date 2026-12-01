@@ -151,7 +151,7 @@ def test_candidate_external_details_preserve_numbers_and_protected_text() -> Non
     new = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [file](candidates/example.md)\n"
     idea = (
         "# A1. Example\n\nBack to [entry](../WEB_RESEARCH_CANDIDATES.md#a1-example).\n"
-        "\n## Details\nStatus: not ready, 5 results.\n"
+        "\n## Details\n\n## Original status\nStatus: not ready, 5 results.\n"
     )
     assert not check(original, new, {"A1": idea})
     assert check(original, new, {"A1": idea.replace("5 results", "results")})
@@ -372,3 +372,35 @@ def test_candidate_fourth_level_section_stays_in_main() -> None:
     )
     assert not check(original, original)
     assert not check(original, new, {"A1": "## Details\nMechanism. Result 5.\n"})
+
+
+def test_candidate_title_and_status_do_not_pad_detail_counts() -> None:
+    """Title and status copies cannot mask lost negation or dates in Details."""
+    original = (
+        "### A1. Example — RESOLVED, NO-GO 2026-07-19\n"
+        "Mechanism. It does not work on 2026-07-19.\n\nStatus: not ready 2026-07-19.\n"
+    )
+    new = (
+        "### A1. Example — RESOLVED, NO-GO 2026-07-19\n"
+        "- [x] Status: resolved 2026-07-19\n- Full entry: [x](candidates/example.md)\n"
+    )
+    idea = (
+        "### A1. Example — RESOLVED, NO-GO 2026-07-19\n"
+        "## Details\nMechanism. It does not work on 2026-07-19.\n"
+        "## Original status\nStatus: not ready 2026-07-19.\n"
+    )
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new, {"A1": idea.replace("does not work", "does work")})
+    assert check(original, new, {"A1": idea.replace("work on 2026-07-19", "work")})
+    assert check(original, new, {"A1": idea.replace("Status: not ready", "Status: ready")})
+
+
+def test_candidate_card_date_must_come_from_heading_or_status() -> None:
+    """A date found only in body evidence cannot become the card status date."""
+    original = "### A1. Example\nMechanism. Recorded 2026-07-19.\n\nStatus: untriaged.\n"
+    new = (
+        "### A1. Example\n- [x] Status: resolved 2026-07-19\n"
+        "- Full entry: [x](candidates/example.md)\n"
+    )
+    idea = "## Details\nMechanism. Recorded 2026-07-19.\n## Original status\nStatus: untriaged.\n"
+    assert check(original, new, {"A1": idea})
