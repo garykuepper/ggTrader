@@ -252,6 +252,9 @@ def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_m
     assert len(entries) >= 67
     assert len(current_ids) == len(entries)
     assert original_ids <= current_ids
+    require_how = MODULE.REQUIRE_HOW_IT_WORKS or any(
+        re.search(r"(?m)^- How it works:", body) for _, body in entries
+    )
     for heading, body in entries:
         card = body.lstrip("\n").split("\n\n", 1)[0].splitlines()
         match = MODULE.CARD.fullmatch(card[0])
@@ -261,6 +264,11 @@ def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_m
         ), heading
         for label in ("Idea", "Evidence", "Data", "Next", "Full entry"):
             assert sum(line.startswith(f"- {label}:") for line in card) == 1, heading
+        if require_how:
+            how = [i for i, line in enumerate(card) if line.startswith("- How it works:")]
+            assert len(how) == 1 and card[how[0]].removeprefix("- How it works:").strip(), heading
+            idea_index = next(i for i, line in enumerate(card) if line.startswith("- Idea:"))
+            assert how[0] == idea_index + 1 and card[how[0] + 1].startswith("- Evidence:"), heading
         evidence = next(line for line in card if line.startswith("- Evidence:"))
         assert evidence.startswith("- Evidence: Our result:") and "Paper" in evidence, heading
         assert re.search(
@@ -282,6 +290,11 @@ def test_candidate_new_entry_survives_write_and_original_checks(
     path.write_text(
         MODULE.BACKLOG.read_text()
         + "\n### Z99. New example\n- [ ] Status: queued\n- Idea: Example.\n"
+        + (
+            "- How it works: Example.\n"
+            if MODULE.REQUIRE_HOW_IT_WORKS or "- How it works:" in MODULE.BACKLOG.read_text()
+            else ""
+        )
         + "- Evidence: Our result: none stated. Paper: none stated.\n"
         + "- Data: none stated.\n- Next: none stated.\n"
         + "- Full entry: [file](candidates/new-example.md)\n"
@@ -294,3 +307,34 @@ def test_candidate_new_entry_survives_write_and_original_checks(
     test_contents_list_is_current()
     test_sixty_seven_ids_boxes_and_counts()
     test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+
+
+def test_candidate_how_it_works_is_required_ordered_and_nonempty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Once a card has the line, every card needs a nonempty line in order."""
+    text = MODULE.BACKLOG.read_text()
+    with_lines = re.sub(r"(?m)^(- Idea:.*)$", r"\1\n- How it works: Explanation.", text)
+    assert MODULE.build(with_lines) == MODULE.build(text)
+    path = tmp_path / "backlog.md"
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    path.write_text(text)
+    monkeypatch.setattr(MODULE, "REQUIRE_HOW_IT_WORKS", True)
+    with pytest.raises(AssertionError):
+        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+    monkeypatch.setattr(MODULE, "REQUIRE_HOW_IT_WORKS", False)
+    path.write_text(with_lines)
+    test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+    path.write_text(with_lines.replace("- How it works: Explanation.\n", "", 1))
+    with pytest.raises(AssertionError):
+        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+    path.write_text(with_lines.replace("- How it works: Explanation.", "- How it works: ", 1))
+    with pytest.raises(AssertionError):
+        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+    path.write_text(
+        with_lines.replace("- How it works: Explanation.\n- Evidence:", "- Evidence:", 1).replace(
+            "- Data:", "- How it works: Explanation.\n- Data:", 1
+        )
+    )
+    with pytest.raises(AssertionError):
+        test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()

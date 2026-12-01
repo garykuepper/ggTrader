@@ -174,7 +174,8 @@ def check(
             for line in body.splitlines()
             if not line.startswith("#")
             and not re.match(
-                r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)", line
+                r"^- (?:\[[ x]\] Status:|Idea:|How it works:|Evidence:|Data:|Next:|Full entry:)",
+                line,
             )
         )
     )
@@ -221,7 +222,9 @@ def check(
                 )
                 if dates - allowed_dates:
                     problems.append(f"{heading}: card status has an unsupported date")
-            allowed = re.compile(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)")
+            allowed = re.compile(
+                r"^- (?:\[[ x]\] Status:|Idea:|How it works:|Evidence:|Data:|Next:|Full entry:)"
+            )
             if any(line.strip() and not allowed.match(line) for line in new_body.splitlines()):
                 problems.append(f"{heading}: non-card text remains in entry")
             other_original = normalized(

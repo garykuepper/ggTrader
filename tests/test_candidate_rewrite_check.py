@@ -554,3 +554,15 @@ def test_candidate_section_exemptions_keep_entry_evidence_strict() -> None:
     assert check(
         original, new.replace("Idea: 5", "Idea: 7"), {"A1": "## Details\nMechanism. 5 results.\n"}
     )
+
+
+def test_candidate_how_it_works_line_accepts_only_original_numbers() -> None:
+    """A mechanism card line is permitted and cannot introduce a number."""
+    original = "### A1. Example\nMechanism. Uses 5 observations.\n"
+    card = (
+        "### A1. Example\n- [ ] Status: untriaged\n- Idea: Example.\n"
+        "- How it works: Uses 5 observations.\n- Full entry: [x](candidates/example.md)\n"
+    )
+    idea = "## Details\nMechanism. Uses 5 observations.\n"
+    assert not check(original, card, {"A1": idea})
+    assert check(original, card.replace("works: Uses 5", "works: Uses 7"), {"A1": idea})

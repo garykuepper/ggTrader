@@ -16,6 +16,7 @@ CARD = re.compile(
     r"untriaged|queued|testing|resolved|parked)"
     r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
 )
+REQUIRE_HOW_IT_WORKS = False
 MAX_NOTE = 32
 INTRO = (
     "Status first, then the candidate. A ticked box means resolved: tested and written up, "
