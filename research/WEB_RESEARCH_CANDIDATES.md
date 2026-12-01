@@ -169,7 +169,7 @@ unverified, pairwise-correlation missing).
 
 ### 2. Analyst estimate-revision momentum (SUE / earnings-revision breadth)
 - [ ] Status: untriaged
-- Idea: The strategy bets that stocks with upward revisions to earnings forecasts will outperform.
+- Idea: Stocks whose earnings forecasts are being raised may keep outperforming.
 - How it works: Each month, rank stocks by the direction of revisions to forecasts of earnings per share and how widespread those revisions were over the past one to three months. Buy the highest tenth and short or avoid the lowest tenth.
 - Evidence: Our result: the checks covered data availability, archive metadata and code. No study was started, and no estimate values or returns were examined. Paper (Givoly and Lakonishok, 1979 and Stickel, 1991): none stated.
 - Data: Free sources can support a test as new estimates arrive. An extensive historical test would need paid consensus estimates.
@@ -178,7 +178,7 @@ unverified, pairwise-correlation missing).
 
 ### 3. Hard-to-borrow / short-interest signal — RESOLVED, NO-GO (2026-07-17, free-data cut)
 - [x] Status: resolved 2026-07-17
-- Idea: Underweight, avoid or short stocks as they become hard to borrow and fees rise.
+- Idea: A stock may underperform when borrowing its shares gets harder and more expensive.
 - How it works: Watch for stocks that become hard to borrow as fees rise. Underweight, avoid or short those stocks. The free-data version uses FINRA short-interest reports twice a month.
 - Evidence: Our result: out-of-sample Sharpe, return relative to volatility, was 0.27 versus SPY at 0.61. Walk-forward efficiency, how much of the tuning result survives on held-out data, was 0.11, below the 0.50 floor. The regime halt, a switch to defensive settings, applied in 16/20 folds, or rounds of tuning and testing. The result indicated noise and overfitting, a fit to historical patterns that failed to hold up on fresh data. Paper (Asquith, Pathak and Ritter, JFE 2005): underperformance was two hundred fifteen basis points per month with equal weights. The value-weighted result of thirty-nine basis points per month was statistically insignificant. The effect was concentrated in small and illiquid stocks, which limits what the result says about large and midsize companies.
 - Data: The Financial Industry Regulatory Authority (FINRA) reports free short interest, the number of shares sold short and still outstanding, twice a month. The first feasible version uses those data. Real-time borrow fees and utilization require paid data.
@@ -196,7 +196,7 @@ unverified, pairwise-correlation missing).
 
 ### 5. Informed liquidity-supplying short sellers ("stealthy shorts") — RESOLVED, NO-GO (2026-07-19)
 - [x] Status: resolved 2026-07-19
-- Idea: Separate short sales that add liquidity from those that take it. Short the fifth of stocks with the highest passive short volume and buy the fifth with the lowest. Hold for about a month.
+- Idea: How short sellers execute orders may reveal which stocks informed traders expect to fall.
 - How it works: Separate daily short sales that supply liquidity from those that demand it. Rank stocks by the volume of short sales that supply liquidity. Short the highest fifth and buy the lowest fifth for about a month.
 - Evidence: Our result: the free-data test used total short volume. Out-of-sample Sharpe, return relative to volatility on held-out data, was 0.21 versus SPY at 0.72. The gate passed in 16/27 folds (59%), and the regime halt applied in 20/27 (74%). The portfolio used offsetting positions and had shallow drawdown and near-zero return. Paper (Goyal, Reed, Smajlbegovic and Soebhag, 2025): informed shorts supply liquidity in the paper's trade-level data. The cited thirty-eight basis points over 21 days could not be independently verified, and the free data do not replicate the paper's trade classification.
 - Data: Free daily FINRA aggregates begin 2018-08-01. Separating trades by how they use liquidity requires the kind of trade-level data the paper used from Cboe, Nasdaq and NYSE.
@@ -214,7 +214,7 @@ unverified, pairwise-correlation missing).
 
 ### 7. Anomaly-Driven Demand (ADD) — factor-crowding rebalancing pressure — INFEASIBLE (checked 2026-07-18)
 - [ ] Status: infeasible, checked 2026-07-18
-- Idea: Score each stock by its monthly net change in membership on the buy and short sides of published return anomalies. Buy the largest net increases and short or avoid the reverse.
+- Idea: When investors who follow different signals buy at the same time, they may push a stock's price up.
 - How it works: Each month, score stocks by the net change in their membership in buy and short groups across published signals such as value and asset growth. Buy the largest net shifts toward the buy side and short or avoid the reverse.
 - Evidence: Our result: the verified open data use CRSP security identifiers and months, with no tickers or free historical ticker mapping. A name-matching shortcut was rejected because tickers can be reused. Paper (Posselt and Kjær, 2026): a conference version was verified. The evidence on decay is newer and less extensively documented than for the index-reconstitution effect.
 - Data: The predictor files are free. Linking them to a ticker-based universe requires the historical mapping in the proprietary CRSP stock file. The signal also needs monthly company fundamentals and returns.
@@ -250,7 +250,7 @@ unverified, pairwise-correlation missing).
 
 ### 11. MAX effect / lottery-demand anomaly (avoid or fade high-MAX stocks) — RESOLVED, NO-GO (2026-07-17)
 - [x] Status: resolved 2026-07-17
-- Idea: At monthly rebalances, underweight or avoid stocks in the highest tenth by their largest single-day return in the past month. Optionally give the lowest tenth more weight. Apply the rule to the existing ensemble.
+- Idea: Stocks with an unusually large one-day gain may underperform afterward.
 - How it works: At each monthly rebalance, rank stocks by their highest single-day return in the past month. Give the highest tenth less weight or leave them out of the existing portfolio. Optionally give the lowest tenth more weight or buy them.
 - Evidence: Our result: out-of-sample Sharpe, return relative to volatility on held-out data, was 0.39-0.45 versus SPY at 0.76-0.88, with walk-forward efficiency of 0.84-0.97 and gate pass 31/42. Correlation with the deployed core was 0.692, above the already-insufficient 0.447 from `idio_vol`, and it was rejected as a blend candidate. Paper (Bali, Cakici and Whitelaw, 2011): high-MAX stocks significantly underperformed. Later work attributes part of the effect to equity issuance or interprets it as a reversal linked to stock-specific return skewness.
 - Data: Free. The signal uses existing daily open, high, low, close and volume data (OHLCV), with no new vendor.
@@ -259,7 +259,7 @@ unverified, pairwise-correlation missing).
 
 ### 12. Post-earnings-announcement drift (PEAD), lower-coverage names only — RESOLVED, NO-GO (2026-07-17)
 - [x] Status: resolved 2026-07-17
-- Idea: Rank earnings surprises by the difference between actual earnings per share and the consensus estimate. Buy strong positive surprises and avoid or short strong negative ones. Hold for several weeks in smaller or midsize companies with less analyst coverage.
+- Idea: When few analysts follow a stock, its price may continue reacting to an earnings surprise after the announcement.
 - How it works: After earnings are released, rank smaller and midsize stocks with less analyst coverage by how far actual earnings per share came in above or below the consensus estimate. Buy strong positive surprises, avoid or short strong negative ones, and hold positions for several weeks.
 - Evidence: Our result: the 2015-2026 SP500 test had Sharpe, return relative to volatility, of 0.93 versus SPY at 0.76-0.90, walk-forward efficiency 1.01, regime halt 20% and core correlation 0.422. On matching 2021-2026 dates, standalone Sharpe tied SPY at 0.58. Adding the sleeve lowered blend Sharpe from 1.14 to 1.06 and widened maximum drawdown from -5.39% to -6.51%. Russell 2000 also tied SPY, with regime halt 60%. Paper (Martineau, 2022, and Subrahmanyam, 2025): Martineau argues the effect vanished in non-microcap U.S. stocks by 2006. Subrahmanyam's replication found the effect much weaker or absent without microcaps. Other work links stronger drift to retail trading or reports refined measures mainly for China.
 - Data: The build used the yfinance earnings-surprise feed, with 62,552 rows for 949 symbols. Financial Modeling Prep and the Zacks free tier are free or cheap alternatives.
@@ -519,7 +519,7 @@ directional trades.
 
 ### B4. Crypto volatility-premium regime indicator
 - [ ] Status: untriaged; no longer deprioritized and still needs a complete trading rule
-- Idea: Compare Deribit's DVOL with volatility measured from Bitcoin prices to gauge risk appetite in the options market.
+- Idea: The premium for protection against Bitcoin price swings may signal how much risk options traders are willing to take.
 - How it works: The indicator compares Deribit's DVOL with volatility measured from Bitcoin prices. An earlier proposal would sell weekly straddles when DVOL exceeds trailing realized volatility. Strike selection and hedge timing remain open.
 - Evidence: Our result: none stated. Paper (Risk Premia in the Bitcoin Market): Bitcoin's variance risk premium, the insurance premium for volatility, is larger than the S&P 500's and varies across levels of volatility. The paper does not validate the proposed options rule.
 - Data: Deribit public API, CoinGlass and CoinGecko are free sources.
@@ -859,7 +859,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 
 ### A11. Pre-Treasury-Refunding-Announcement long TLT
 - [ ] Status: untriaged
-- Idea: Hold TLT, a Treasury exchange-traded fund, from the close two trading days before the Quarterly Refunding Announcement through the close the day before it. Hold cash otherwise.
+- Idea: Investors may earn a premium for bearing interest-rate risk while future Treasury supply is uncertain.
 - How it works: Get the Quarterly Refunding Announcement dates from the Treasury website. Buy TLT at the close two trading days before each announcement. Sell at the close the day before the announcement and hold cash otherwise.
 - Evidence: Our result: none stated. Paper (Wang and Zhao, 2025 draft): across 129 announcements from 1991 to 2023, 30-year bonds earned 24.3 basis points on pre-announcement days versus 1.9 on other days, and 10-year bonds earned 12.6 versus 1.8. The reported annualized Sharpe, return relative to volatility, exceeds four and comes from about 4 invested days a year. It is therefore unsuitable for comparison with always-invested strategies.
 - Data: Treasury's website is free. Build the date list by hand, with about 130 events overall and about 20 in the pinned test window. The small sample is the main statistical risk.
@@ -886,7 +886,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 
 ### A14. Turn-of-month equity/T-bill rotation (institutional rebalancing)
 - [ ] Status: untriaged; recommend not queuing; the pinned window failed
-- Idea: Hold SPY during the 8-trading-day window around month-end, the last 4 days and the first 4 of the next month. Hold Treasury bills otherwise.
+- Idea: Equity returns may be stronger around month boundaries, when payroll, pension and retirement flows cluster.
 - How it works: Hold SPY for the last 4 trading days of the month and the first 4 of the next. Switch to Treasury bills after that window and hold them until the next month-end window.
 - Evidence: Our result: the pinned check failed. SPY averaged 3.0 basis points per day inside the window versus 8.1 outside. The check was positive only on the long window. Its Sharpe was 0.70, still below SPY's 0.84. Sharpe is return relative to volatility. Paper (Kayacetin, 2026): about 10 basis points a day inside the window versus about 0 outside, across 30 countries from 1994 to 2023. The effect disappeared for about a decade after publication and later returned. The report's claim of 0.45% U.S. excess return per month is unverified.
 - Data: Free.
@@ -1159,8 +1159,8 @@ sleeve is opened.
 
 ### A18. Commodity hedging-pressure rotation (CFTC Commitments of Traders)
 - [ ] Status: untriaged; shortlist
-- Idea: Each week, rank commodities by how far producers' and merchants' short positions exceed their long positions. Hold unlevered US exchange-traded funds for the highest ranks in a sleeve funded from SPY.
-- How it works: Each week, use Friday's Commitments of Traders release to rank commodities with liquid, unlevered US funds by how far producers' and merchants' short positions exceed their long positions. Hold the top-ranked funds and keep the rest of the portfolio in SPY.
+- Idea: Commodity producers may pay a premium to investors who take on the price risk they want to hedge.
+- How it works: Each week, use Friday's Commitments of Traders release to rank commodities with liquid, unlevered US funds by how far producers' and merchants' short positions exceed their long positions. Fund the top-ranked holdings from SPY and keep the rest of the portfolio in SPY.
 - Evidence: Our result: none stated. Paper (Basu and Miffre, 2013): tests a futures factor with both long and short positions. The proposed version approximates it with funds held long only. Conference slides (Dossani, Kang and Pan, 2025) describe their finding as "more robust after 2009". Their main test requires variance inferred from options prices.
 - Data: The free CFTC Disaggregated Commitments of Traders history starts 2006-06-13 in the combined file. The funds need price backfill. Their futures replacement schedules and contract maturities differ from the paper's.
 - Next: Benchmark against A3's result, USCI and buy-and-hold DBC.
@@ -1226,7 +1226,7 @@ sleeve is opened.
 
 ### C6. Treasury complexity-factor diagnostic
 - [ ] Status: untriaged; method; relevant only once a duration sleeve is being built
-- Idea: When a Treasury sleeve appears to diversify SPY, check whether the benefit comes from the level or slope of the yield curve or from the paper's recession-paying factor.
+- Idea: Identifying the source of a Treasury sleeve's diversification helps judge whether it could pay off in a recession.
 - How it works: Use this diagnostic when a Treasury sleeve appears to diversify SPY. Check whether the benefit comes from the yield curve's level or slope, or from the paper's fourth factor, which pays off in recessions.
 - Evidence: Our result: none stated. Paper (Filipović, Pelger and Ye, online 2026-08-21): the fourth factor substantially reduced pricing errors and paid off in recessions.
 - Data: Faithful replication needs the full set of Treasury observations across maturities.
@@ -1235,8 +1235,8 @@ sleeve is opened.
 
 ### C7. Slow-signal, large-tick prior for any trend or timing idea
 - [ ] Status: untriaged; method; apply in the brief for §6 Tier 1 #1
-- Idea: Fast trend signals suffered most when trend profits collapsed on contracts with small minimum price increments.
-- How it works: A method for screening other rules. For equity indices and currencies, prefer slow signals and reject trend or timing signals that span days to weeks unless the evidence is exceptional.
+- Idea: Evidence from past trend failures helps screen out weak timing ideas.
+- How it works: A method for screening other rules, not a trading rule: for equity indices and currencies, prefer slow signals and reject trend or timing signals that span days to weeks unless the evidence is exceptional.
 - Evidence: Our result: none stated for the screen. The difference across contracts and signal horizons is a structural explanation for the failures of earlier strategies built from fast technical signals. Paper (Kurth et al., 2026): after 2008, trend profits collapsed across all signal horizons on contracts with small minimum price increments and held up on large-increment contracts. Fast signals suffered most.
 - Data: none stated
 - Next: Apply the screen in the brief for §6 Tier 1 #1.
@@ -1407,7 +1407,7 @@ Rejected on intake:
 
 ### A24. Core-satellite slow trend on the leverage sleeve only (off-state = SPY, not cash)
 - [x] Status: resolved 2026-09-30
-- Idea: Keep the SPY core invested. Switch the leverage sleeve to SSO when SPY closes at least 2% above its 10-month simple moving average at month-end. Switch back to SPY at least 2% below, and keep the previous position inside the band.
+- Idea: Lower leverage during volatile periods may limit losses while the portfolio stays invested in stocks.
 - How it works: In the example, keep 60% in SPY as the core. At month-end, put the 40% sleeve in SSO if SPY closes at least 2% above its 10-month simple moving average, or in SPY if at least 2% below. Hold the current position in between.
 - Evidence: Our result: The sleeve returned 11.73% a year after tax versus 12.00% for static 1.3x on real SSO data for 2006–2026, or 10.80% versus 11.33% at the top bracket. The sleeve realized $87k in short-term gains versus <$1k and took 195 versus 110 trading days to recover in 2020. Its only gain was a smaller drawdown, −58% versus −66%. The pre-tax sanity check had 0.94 switches a year and gave up 0.5 percentage points of annual return versus static 50/50 for a 15-point shallower drawdown. A static mix with the same average exposure is needed to judge timing skill. Paper (Gayed and Bilello, 2016): At 1.25x the whole-portfolio rule returned 12.5% a year with a −59.0% maximum drawdown versus 9.1% and −86.2% for the S&P. The test used synthetic data from Oct 1928 to Oct 2015, a 1% leverage fee and no switching costs. No source tested this SSO sleeve rule.
 - Data: Free. Use the same prices, financing and fees as A23 and the tax-lot engine that tracks each purchase for tax purposes.
@@ -1589,7 +1589,7 @@ Rejected on intake:
 
 ### A25. Investor-attention shock timing (BTC long/flat, weekly) *(crypto)*
 - [ ] Status: untriaged
-- Idea: Compare weekly attention to Bitcoin with its prior four-week average. Hold Bitcoin above a fixed threshold and Treasury bills otherwise.
+- Idea: A surge in retail interest may foreshadow higher Bitcoin returns the following week.
 - How it works: Measure weekly attention to Bitcoin on a standard scale relative to its prior four-week average. At each weekly decision, hold Bitcoin if the score exceeds a fixed threshold. Hold Treasury bills otherwise.
 - Evidence: Our result: none stated. Paper (Liu and Tsyvinski, 2021): The estimated change in Bitcoin return one week ahead was +1.84% per standard deviation in Google searches. The same paper reports a larger coefficient for momentum. The paper did not test the proposed switch between Bitcoin and cash against simply holding Bitcoin after costs.
 - Data: Free Google Trends values change with the download window. Verified Wikipedia pageviews start on 2015-07-01 and do not get revised. Pageviews are an unvalidated substitute for the paper's measure.
@@ -1627,7 +1627,7 @@ Rejected on intake:
 
 ### B15. Stablecoin net-issuance regime / contraction de-risk flag *(crypto)*
 - [ ] Status: untriaged; low
-- Idea: Cut Bitcoin weight when the combined USDT and USDC stablecoin supply contracts past a threshold over the prior 7 to 28 days. Never increase exposure from this signal.
+- Idea: A shrinking stablecoin supply may signal that less dollar capital is available to buy crypto.
 - How it works: Use mint and burn records to measure the combined supply change for USDT and USDC over the prior 7–28 days. Cut Bitcoin weight when the decline passes a threshold. Never add exposure based on this signal.
 - Evidence: Our result: none stated. Paper (Griffin and Shams, 2020; Ante, Fiedler and Strehle, 2021; Saggu, 2022; Kristoufek, 2021): The evidence covers intraday or event-based effects and disputes which way causality runs. Kristoufek was verified and found no support for issuance lifting prices. The daily rule is a proposed mechanism only.
 - Data: Rebuild supply from on-chain issuance and redemption events from about 2019. The chain records do not change. Aggregator histories may be revised.
