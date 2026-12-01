@@ -119,8 +119,8 @@ def test_card_status_line_is_read() -> None:
 
 def test_queued_and_testing_are_counted_unticked() -> None:
     """New active labels have separate counts and unticked boxes."""
-    assert MODULE.classify("1. Example", "Status: queued") == ("queued", False, "")
-    assert MODULE.classify("1. Example", "Status: testing") == ("testing", False, "")
+    assert MODULE.classify("1. Example", "- [ ] Status: queued") == ("queued", False, "")
+    assert MODULE.classify("1. Example", "- [ ] Status: testing") == ("testing", False, "")
     text = card_document(
         "### 1. One\n- [ ] Status: queued\nDetails\n### 2. Two\n- [ ] Status: testing\nDetails"
     )
@@ -174,7 +174,7 @@ def test_sixty_seven_ids_boxes_and_counts() -> None:
 def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Two writes leave exactly the same file bytes."""
     path = tmp_path / "backlog.md"
-    path.write_text(card_document("### 1. Example\nStatus: untriaged"))
+    path.write_text(card_document("### 1. Example\n- [ ] Status: untriaged"))
     monkeypatch.setattr(MODULE, "BACKLOG", path)
     monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
     assert MODULE.main() == 0
@@ -229,3 +229,34 @@ def test_candidate_empty_filename_is_rejected() -> None:
     with pytest.raises(ValueError):
         MODULE.idea_file_name("### A1. !!!")
     assert MODULE.idea_file_name("### A1. Café") == "café.md"
+
+
+@pytest.mark.parametrize("body", ["", "Status: untriaged", "Mechanism. Idea.\nStatus: queued"])
+def test_candidate_missing_card_names_entry(body: str) -> None:
+    """A missing first-line card cannot fall back to legacy status."""
+    with pytest.raises(ValueError, match=r"A1\. Example"):
+        MODULE.build(card_document(f"### A1. Example — RESOLVED\n{body}"))
+
+
+def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box() -> (
+    None
+):
+    """Every numbered entry has a complete card with matching status and evidence order."""
+    text = MODULE.BACKLOG.read_text()
+    entries = re.findall(r"(?ms)^### ((?:\d+|[A-Z]\d+)\.[^\n]*)\n(.*?)(?=^#{1,6} |\Z)", text)
+    assert len(entries) == 67
+    for heading, body in entries:
+        card = body.lstrip("\n").split("\n\n", 1)[0].splitlines()
+        match = MODULE.CARD.fullmatch(card[0])
+        assert match, heading
+        assert (match.group(1) == "x") == (
+            match.group(2) in ("resolved", "resolved, infeasible")
+        ), heading
+        for label in ("Idea", "Evidence", "Data", "Next", "Full entry"):
+            assert sum(line.startswith(f"- {label}:") for line in card) == 1, heading
+        evidence = next(line for line in card if line.startswith("- Evidence:"))
+        assert evidence.startswith("- Evidence: Our result:") and "Paper" in evidence, heading
+        assert re.search(
+            r"\]\(candidates/[^)]+\.md\)",
+            next(line for line in card if line.startswith("- Full entry:")),
+        ), heading

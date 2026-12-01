@@ -10,7 +10,6 @@ BACKLOG = ROOT / "research" / "WEB_RESEARCH_CANDIDATES.md"
 START = "## Candidates at a glance"
 END = "## How this file gets updated"
 ENTRY = re.compile(r"^### (?:\d+|[A-Z]\d+)\.")
-DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 CARD = re.compile(
     r"^- \[([ x])\] Status: "
     r"(resolved, infeasible|infeasible, checked|built, blocked on live data|"
@@ -83,53 +82,20 @@ def check_idea_files(
     return problems
 
 
-def short_note(status: str | None) -> str:
-    """Return a short qualifier from a Status line, or an empty string."""
-    if not status:
-        return ""
-    match = re.match(r"Status: (?:untriaged|parked)[;.,:]?\s*(.*)", status)
-    if not match:
-        return ""
-    rest = match.group(1).strip()
-    first = re.split(r"[;.]", rest)[0].strip()
-    if not first or len(first) > MAX_NOTE or first.lower().startswith("see"):
-        return ""
-    return first
-
-
 def classify(head: str, status: str | None) -> tuple[str, bool, str]:
-    """Return (status text, done, note) for one entry heading and its Status line."""
+    """Return the status text, checkbox state and note from the required card."""
     card = CARD.fullmatch(status or "")
-    if card:
-        box, label, date, note = card.groups()
-        if (box == "x") != (label in ("resolved", "resolved, infeasible")):
-            raise ValueError(f"Card checkbox does not match status for {head}")
-        note = (note or "").split(";", 1)[0].strip()
-        if head.startswith(("6. Form 144 vs. Form 4", "10. DeFi/tokenized-equity 24/7 arbitrage")):
-            note = head.rsplit(" — ", 1)[1].strip() if " — " in head else ""
-        elif len(note) > MAX_NOTE:
-            note = ""
-        return f"{label}{date or ''}", box == "x", note
-    found = DATE.search(head) or DATE.search(status or "")
-    date = found.group(0) if found else ""
-    if "RESOLVED" in head or (status and re.match(r"Status: (RESOLVED|resolved|CLOSED)", status)):
-        label = "resolved, infeasible" if "INFEASIBLE" in head else "resolved"
-        return f"{label} {date}".strip(), True, ""
-    if "INFEASIBLE" in head:
-        return f"infeasible, checked {date}".strip(", "), False, ""
-    if "BUILT, BLOCKED" in head:
-        return "built, blocked on live data", False, ""
-    # Temporary legacy path until every entry has a card.
-    if status and status in ("Status: queued", "Status: testing"):
-        return status.removeprefix("Status: "), False, ""
-    if status and status.startswith("Status: parked"):
-        return "parked", False, short_note(status)
-    note = short_note(status)
-    plain = re.sub(r"\*\([^)]*\)\*", "", head)
-    if not note and " — " in plain:
-        tail = plain.rsplit(" — ", 1)[1].strip()
-        note = "" if DATE.search(tail) else tail
-    return "untriaged", False, note
+    if not card:
+        raise ValueError(f"Missing or invalid card status for {head}")
+    box, label, date, note = card.groups()
+    if (box == "x") != (label in ("resolved", "resolved, infeasible")):
+        raise ValueError(f"Card checkbox does not match status for {head}")
+    note = (note or "").split(";", 1)[0].strip()
+    if head.startswith(("6. Form 144 vs. Form 4", "10. DeFi/tokenized-equity 24/7 arbitrage")):
+        note = head.rsplit(" — ", 1)[1].strip() if " — " in head else ""
+    elif len(note) > MAX_NOTE:
+        note = ""
+    return f"{label}{date or ''}", box == "x", note
 
 
 def clean_title(head: str) -> str:
@@ -170,10 +136,8 @@ def parse(lines: list[str]) -> list[tuple]:
                 current[2] = line
             elif line.startswith("- [") and "Status:" in line:
                 raise ValueError(f"Invalid card status for {current[0]}: {line}")
-            elif "Status:" in line:
-                current[2] = line[line.index("Status:") :]
-        elif current is not None and current[2] is None and "Status:" in line:
-            current[2] = line[line.index("Status:") :]
+            else:
+                raise ValueError(f"Missing or invalid card status for {current[0]}")
     return items
 
 
