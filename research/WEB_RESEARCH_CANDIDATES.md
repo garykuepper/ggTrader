@@ -8,7 +8,7 @@ this file as history, marked with its status (see Status below).
 
 ## Candidates at a glance
 
-Every candidate in this backlog, grouped by the batch it arrived in. A note in parentheses repeats the qualifier in the entry heading, such as resolved, infeasible, built or low priority. It gives the status word only; the result is in the entry. Entries with no note have no qualifier in their heading, so read the entry itself. Add each new entry here when you merge it.
+Every candidate with a heading in this backlog, grouped by the batch it arrived in. Parked bullets listed inside an entry are not separate items here. A note in parentheses summarizes the status in the entry heading, such as resolved, infeasible, built, low priority or unverified. It gives the status word only; the result is in the entry. Entries with no note have no qualifier in their heading, so read the entry itself. Add each new entry here when you merge it.
 
 **[2026-07-16 batch: Novel Strategy Candidates (non-technical signal categories)](#2026-07-16-batch--novel-strategy-candidates-non-technical-signal-categories)**
 
@@ -498,7 +498,7 @@ factor" framing below, `src/ggTrader/lab/google_trends_data.py`
 (pytrends), full test coverage (19 tests, all passing against injected
 fakes, the parsing/strategy logic is proven correct). Not resolved
 yet: a small feasibility spot-check (39/40 rapid queries succeeded)
-under-sampled Google's actual rate limiting, starting the real ~750-symbol
+under-sampled Google's actual rate limiting; starting the real ~750-symbol
 backfill immediately after triggered a 429 lockout that didn't clear on
 retry (unlike a simple per-request rate limit, this looks like an IP-level
 cooldown of unknown duration). Paused, not closed. Retry the backfill
@@ -819,7 +819,7 @@ FRED CPI+spot, trend via price-ratio momentum). SPY is not the right
 benchmark for this candidate, the decisive test compares the dynamic
 strategy against static hedge-ratio baselines on the same instruments
 (the paper's actual claim): dynamic OOS Sharpe 0.41 vs static 50/50's
-0.66 and static 100%-hedged's 0.73, the dynamic strategy underperforms
+0.66 and static 100%-hedged's 0.73; the dynamic strategy underperforms
 every static alternative tested, not an eval-window or overfitting
 rejection (WFE 1.10, healthy). Full report:
 `research/allocation/fx-hedge/2026-07-20-fx-hedge-overlay-nogo.md`.
@@ -1327,8 +1327,8 @@ Source(s). Fatih Kansoy (Oxford), *"The Immediate Global Impact of US
 Monetary Policy"* (SSRN 5871422), verified, real, current. Magnitude
 correction: the current draft reports approximately $150–300
 billion in non-U.S. equity repricing for a one-standard-deviation shock
-(a range), not a single fixed "$280 billion" figure as previously stated
-an earlier abstract/version may have used a different point estimate;
+(a range), not a single fixed "$280 billion" figure as previously stated.
+An earlier abstract/version may have used a different point estimate;
 use the range from the current draft. The paper also notes announcement
 effects do not fully reverse.
 
@@ -1588,8 +1588,8 @@ stronger source or a tightly-scoped falsification test.
   different factor structure. Split into two separate candidates:
   18A, a DOL-CAR-GAP model (now genuinely supported by this paper,
   status: `untriaged`, promoted out of deprioritized), and 18B, a
-  carry-momentum-value FX portfolio (which needs a different citation
- , e.g., Menkhoff, Sarno, Schmeling & Schrimpf on currency momentum, or
+  carry-momentum-value FX portfolio (which needs a different citation,
+  e.g., Menkhoff, Sarno, Schmeling & Schrimpf on currency momentum, or
   the AQR "Value and Momentum Everywhere" dataset, neither independently
   re-verified here; status: `deprioritized`, still needs a real
   citation). Do not use the new paper as evidence for momentum or value
@@ -1984,8 +1984,8 @@ matters.
 ### A15. Bitcoin upside-vs-downside semivolatility timing *(crypto — see scope note)*
 
 Mechanism. Scale spot-BTC exposure using separate upside and downside
-realized semivariance (the variance of returns above or below a reference
-point), cutting on downside volatility but not on explosive upside volatility.
+realized semivariance (the sum of squared returns on one side of zero: only
+the up moves for upside, only the down moves for downside), cutting on downside volatility but not on explosive upside volatility.
 A 1.0x-capped version is claimed to be in the paper.
 Source(s). Daniel Batista da Silva & Marcelo Fernandes, *"Upside Risk and
 Return Timing in Bitcoin,"* SSRN 7226305 (Aug 2026); R&R at *Economics
