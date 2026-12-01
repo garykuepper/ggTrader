@@ -17,8 +17,8 @@ These open items come from the old next steps, task list and roadmap. Their date
    - No start date can be declared until that is resolved.
    - Choosing which account to use, described in [next steps](../next_steps.md), does not by itself clear the block.
    - The start rule below must still be set.
-2. [x] Done, 2026-11-11: the owner chose the parity-check scope and the review schedule
-   - Future parity checks compare what the paper trader does with what the backtest says it would do.
+2. [x] Done, 2026-11-11: the owner chose the scope of future parity checks and two reviews
+   - Parity means the paper trader does what the backtest says it would do. Future parity checks compare the two.
    - The owner chose the original 80/20 cross-asset shadow as the scope. A shadow is a paper-only copy that places no orders.
    - The owner chose a three-month review of how the system runs (mechanics), followed by a twelve-month review of performance.
    - This sets no start date, review date or performance threshold. See the [readiness review](../../research/paper-system/observation-readiness/2026-11-02-paper-freeze-readiness.md).

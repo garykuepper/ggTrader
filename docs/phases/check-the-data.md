@@ -22,7 +22,7 @@ Tests read these price and membership histories.
    - See the [runbook](../kaggle_import_runbook.md) and the [inventory](../database-inventory-2026-11-26.md#in-the-database).
 2. [x] Done, 2026-11-23: McGill company measures are loaded for large stocks
    - McGill company measures are loaded for large stocks only, from 2000-01-31 to 2023-12-29.
-3. [x] Done: Yahoo daily stock prices and frozen copies are available
+3. [x] Done: Yahoo daily stock prices run to 2026-11-05, with one frozen copy and a separate frozen SPY table
    - The Yahoo daily stock prices run from 2000-01-03 to 2026-11-05.
    - They cover survivors well and dead stocks only in part.
    - A frozen copy (`market.yahoo_daily_frozen_20261126`) keeps a fixed version for later tests.
@@ -34,7 +34,7 @@ Tests read these price and membership histories.
 5. [x] Done: the database dump and test restore passed
    - A database dump and a test restore of it passed on 2026-11-27.
    - See the [inventory](../database-inventory-2026-11-26.md).
-6. [x] Done: the dead-stock data check scanned CRSP and SEC filings
+6. [x] Done: the dead-stock data check scanned CRSP for faults and read SEC filings
    - The [dead-stock data check](../../research/stock-signals/dead-stock-data-integrity/2026-11-24-dead-stock-data-integrity.md) scanned CRSP for faults and read filings from the SEC (the US Securities and Exchange Commission) for the 141 held dead stocks.
 
 ## loaded-in-november
