@@ -1,11 +1,13 @@
 """Check that a candidate backlog rewrite retains its original evidence."""
 
 import argparse
+import importlib.util
 import re
 import subprocess
 from collections import Counter
 from itertools import zip_longest
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*$", re.MULTILINE)
@@ -71,7 +73,43 @@ def protected(body: str, entry: bool, batch: bool, resolved: bool) -> list[str]:
     return [normalized(passage) for passage in passages if passage.strip()]
 
 
-def check(original: str, new: str) -> list[str]:
+def link_tokens(text: str, base: Path) -> Counter[str]:
+    """Resolve local links relative to the document containing them."""
+    tokens = Counter(TOKEN.findall(text))
+    for target in re.findall(r"(?<=\]\()[^\s)]+(?=\))", text):
+        parts = urlsplit(target)
+        if parts.scheme or parts.netloc:
+            continue
+        tokens[target] -= 1
+        path = (
+            (base / unquote(parts.path)).resolve()
+            if parts.path
+            else base / "WEB_RESEARCH_CANDIDATES.md"
+        )
+        tokens[f"{path}#{parts.fragment}"] += 1
+    return +tokens
+
+
+def idea_link_problems(idea: str, path: Path, anchor: str, research: Path) -> list[str]:
+    """Check the backlink and local targets in one idea file."""
+    problems = []
+    back = re.findall(r"(?m)^Back to .*?\]\(([^)]+)\)", idea)
+    if (
+        len(back) != 1
+        or urlsplit(back[0]).fragment != anchor
+        or (path.parent / urlsplit(back[0]).path).resolve()
+        != (research / "WEB_RESEARCH_CANDIDATES.md").resolve()
+    ):
+        problems.append(f"{path}: invalid back link")
+    for target in re.findall(r"(?<=\]\()[^\s)]+(?=\))", idea):
+        parts = urlsplit(target)
+        if not parts.scheme and not parts.netloc and parts.path:
+            if not (path.parent / unquote(parts.path)).is_file():
+                problems.append(f"{path}: broken link {target}")
+    return problems
+
+
+def check(original: str, new: str, details: dict[str, str] | None = None) -> list[str]:
     """Return preservation problems in the rewritten backlog."""
     old_blocks = blocks(original)
     new_blocks = blocks(new)
@@ -81,20 +119,43 @@ def check(original: str, new: str) -> list[str]:
         new_heading = updated[0] if updated else None
         if old_heading != new_heading:
             return [f"Heading {index}: old={old_heading!r}, new={new_heading!r}"]
+    main_lines = {
+        normalized(line)
+        for line in new.splitlines()
+        if line.strip()
+        and not line.startswith("#")
+        and not re.match(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)", line)
+    }
     for (heading, old_body, entry), (_, new_body, _) in zip(old_blocks, new_blocks, strict=True):
-        details = re.split(r"^Details\s*$", new_body, maxsplit=1, flags=re.MULTILINE)[-1]
-        if not entry:
-            details = new_body
-        old_tokens = Counter(TOKEN.findall(old_body))
-        details_tokens = Counter(TOKEN.findall(details))
+        if entry and details is not None:
+            code = re.match(r"^#+\s*((?:[A-Z]+)?\d+)\.", heading).group(1)
+            if code not in details:
+                problems.append(f"{heading}: missing idea file")
+                continue
+            detail = re.sub(r"(?m)^# .*$|^Back to .*\n?", "", details[code])
+            old_lines = {normalized(line) for line in old_body.splitlines() if line.strip()}
+            moved = {normalized(line) for line in detail.splitlines() if line.strip()}
+            if old_lines & moved & main_lines:
+                problems.append(f"{heading}: moved text remains in main file")
+        elif entry:
+            detail = re.split(r"^Details\s*$", new_body, maxsplit=1, flags=re.MULTILINE)[-1]
+        else:
+            detail = new_body
+        old_tokens = link_tokens(old_body, ROOT / "research")
+        base = (
+            ROOT / "research" / "candidates" if entry and details is not None else ROOT / "research"
+        )
+        details_tokens = link_tokens(detail, base)
         missing = old_tokens - details_tokens
-        extra = set(NUMBER.findall(new_body)) - set(NUMBER.findall(old_body))
+        extra = set(
+            NUMBER.findall(re.sub(r"(?m)^- Full entry:.*$", "", new_body) + "\n" + detail)
+        ) - set(NUMBER.findall(old_body))
         if missing:
             problems.append(f"{heading}: missing tokens {dict(missing)}")
         if entry and extra:
             problems.append(f"{heading}: new tokens {sorted(extra)}")
-        detail_text = normalized(details)
-        if entry and len(NEGATION.findall(details)) < len(NEGATION.findall(old_body)):
+        detail_text = normalized(detail)
+        if entry and len(NEGATION.findall(detail)) < len(NEGATION.findall(old_body)):
             problems.append(f"{heading}: negation count decreased")
         batch = bool(BATCH.match(heading))
         resolved = bool(
@@ -112,6 +173,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original-rev", default="e56205f7")
     parser.add_argument("--new", type=Path, required=True)
+    parser.add_argument("--details-dir", type=Path, help="directory containing idea files")
     args = parser.parse_args()
     original = subprocess.run(
         ["git", "show", f"{args.original_rev}:research/WEB_RESEARCH_CANDIDATES.md"],
@@ -120,7 +182,57 @@ def main() -> int:
         capture_output=True,
         text=True,
     ).stdout
-    problems = check(original, args.new.read_text(encoding="utf-8"))
+    new = args.new.read_text(encoding="utf-8")
+    idea_texts = None
+    problems = []
+    if args.details_dir is not None:
+        spec = importlib.util.spec_from_file_location(
+            "candidate_contents", ROOT / "scripts/candidate_contents.py"
+        )
+        contents = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(contents)
+        idea_texts = {}
+        names: Counter[str] = Counter()
+        linked: Counter[Path] = Counter()
+        seen: dict[str, int] = {}
+        anchors = []
+        for line in new.splitlines():
+            if re.match(r"^#{1,6}\s", line):
+                anchor = contents.make_slug(line, seen)
+                if HEADING.fullmatch(line):
+                    anchors.append(anchor)
+        anchor_iter = iter(anchors)
+        for heading, body, entry in blocks(new):
+            anchor = next(anchor_iter) if heading else ""
+            if not entry:
+                continue
+            code = re.match(r"^#+\s*((?:[A-Z]+)?\d+)\.", heading).group(1)
+            name = contents.idea_file_name(heading)
+            names[name] += 1
+            path = Path(name)
+            if names[name] > 1:
+                path = path.with_stem(f"{path.stem}-{names[name]}")
+            path = args.details_dir / path
+            full_lines = re.findall(r"(?m)^- Full entry:.*$", body)
+            links = re.findall(r"\]\(([^)]+)\)", "\n".join(full_lines))
+            if (
+                len(full_lines) != 1
+                or len(links) != 1
+                or (ROOT / "research" / links[0]).resolve() != path.resolve()
+            ):
+                problems.append(f"{heading}: invalid Full entry link")
+            for link in links:
+                linked[(ROOT / "research" / link).resolve()] += 1
+            if not path.is_file():
+                problems.append(f"{heading}: missing idea file {path}")
+                continue
+            idea = path.read_text(encoding="utf-8")
+            idea_texts[code] = idea
+            problems.extend(idea_link_problems(idea, path, anchor, ROOT / "research"))
+        for path in args.details_dir.glob("*.md"):
+            if linked[path.resolve()] != 1:
+                problems.append(f"{path}: linked {linked[path.resolve()]} times")
+    problems.extend(check(original, new, idea_texts))
     for problem in problems:
         print(problem)
     return int(bool(problems))

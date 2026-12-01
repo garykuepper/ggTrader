@@ -1,5 +1,7 @@
 """Check preservation of candidate backlog facts."""
 
+from pathlib import Path
+
 from scripts.check_candidate_rewrite import check
 
 ORIGINAL = """# Batch one
@@ -141,3 +143,52 @@ def test_resolved_result_is_protected_when_labels_run_in() -> None:
 def test_duplicate_heading_identifies_occurrence() -> None:
     new = ORIGINAL.replace("# A. Queue\n", "# A. Queue\n# A. Queue\n", 1)
     assert "Heading 3:" in check(ORIGINAL, new)[0]
+
+
+def test_candidate_external_details_preserve_numbers_and_protected_text() -> None:
+    original = "### A1. Example\nStatus: not ready, 5 results.\n"
+    new = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [file](candidates/example.md)\n"
+    idea = (
+        "# A1. Example\n\nBack to [entry](../WEB_RESEARCH_CANDIDATES.md#a1-example).\n"
+        "\n## Details\nStatus: not ready, 5 results.\n"
+    )
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new, {"A1": idea.replace("5 results", "results")})
+
+
+def test_candidate_external_details_resolve_relative_links() -> None:
+    original = "### A1. Example\nSee [report](README.md) and [heading](#a1-example).\n"
+    new = "### A1. Example\n- [ ] Status: untriaged\n"
+    idea = (
+        "## Details\nSee [report](../README.md) and "
+        "[heading](../WEB_RESEARCH_CANDIDATES.md#a1-example).\n"
+    )
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new, {"A1": idea.replace("../README.md", "README.md")})
+
+
+def test_candidate_idea_links_require_own_anchor_and_existing_targets(tmp_path: Path) -> None:
+    from scripts.check_candidate_rewrite import idea_link_problems
+
+    research = tmp_path / "research"
+    folder = research / "candidates"
+    folder.mkdir(parents=True)
+    (research / "WEB_RESEARCH_CANDIDATES.md").write_text("backlog")
+    (research / "report.md").write_text("report")
+    path = folder / "example.md"
+    good = "Back to [entry](../WEB_RESEARCH_CANDIDATES.md#a1-example-1).\n[report](../report.md)"
+    assert idea_link_problems(good, path, "a1-example-1", research) == []
+    assert idea_link_problems(good.replace("example-1", "example"), path, "a1-example-1", research)
+    assert idea_link_problems(
+        good.replace("../report.md", "report.md"), path, "a1-example-1", research
+    )
+
+
+def test_candidate_moved_text_left_in_main_fails() -> None:
+    original = "### A1. Example\nMechanism. This is not a strategy with 5 results.\n"
+    card = "### A1. Example\n- [ ] Status: untriaged\n- Idea: none stated\n"
+    idea = "# A1. Example\n\n## Details\n- Mechanism: This is not a strategy with 5 results.\n"
+    assert not check(original, card, {"A1": idea})
+    assert check(
+        original, card + "Mechanism. This is not a strategy with 5 results.\n", {"A1": idea}
+    )

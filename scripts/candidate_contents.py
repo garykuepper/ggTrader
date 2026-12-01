@@ -34,6 +34,47 @@ def make_slug(heading: str, seen: dict[str, int]) -> str:
     return text if count == 0 else f"{text}-{count}"
 
 
+def idea_file_name(heading: str) -> str:
+    """Return the base filename for an entry heading."""
+    title = re.sub(r"^#+\s*", "", heading).split(" — ", 1)[0]
+    title = re.sub(r"^(?:[A-Z]+)?\d+\.\s*", "", title)
+    return re.sub(r"[\W_]+", "-", title.lower()).strip("-") + ".md"
+
+
+def check_idea_files(text: str, research: Path) -> list[str]:
+    """Check card links, unique filenames and orphan idea files."""
+    problems: list[str] = []
+    names: dict[str, int] = {}
+    linked: dict[Path, int] = {}
+    sections = re.split(r"(?m)(?=^#{1,6} )", text)
+    for section in sections:
+        lines = section.splitlines()
+        if not lines or not ENTRY.match(lines[0]):
+            continue
+        name = idea_file_name(lines[0])
+        names[name] = names.get(name, 0) + 1
+        path = Path(name)
+        if names[name] > 1:
+            path = path.with_stem(f"{path.stem}-{names[name]}")
+        body = [line for line in lines[1:] if line.strip()]
+        if not body or not CARD.fullmatch(body[0]):
+            continue
+        full_lines = [line for line in body if line.startswith("- Full entry:")]
+        links = re.findall(r"\]\(([^)]+)\)", "\n".join(full_lines))
+        expected = (research / "candidates" / path).resolve()
+        if len(full_lines) != 1 or len(links) != 1:
+            problems.append(f"{lines[0]}: expected one Full entry link")
+        for link in links:
+            target = (research / link).resolve()
+            linked[target] = linked.get(target, 0) + 1
+            if target != expected or not target.is_file():
+                problems.append(f"{lines[0]}: invalid idea file {link}")
+    for path in (research / "candidates").glob("*.md"):
+        if linked.get(path.resolve(), 0) != 1:
+            problems.append(f"{path}: expected one card link")
+    return problems
+
+
 def short_note(status: str | None) -> str:
     """Return a short qualifier from a Status line, or an empty string."""
     if not status:

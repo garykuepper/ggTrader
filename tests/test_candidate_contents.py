@@ -181,3 +181,46 @@ def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     once = path.read_bytes()
     assert MODULE.main() == 0
     assert path.read_bytes() == once
+
+
+@pytest.mark.parametrize(
+    ("heading", "expected"),
+    [
+        (
+            "### A17. ENSO-conditioned soft-commodity allocation — resolved",
+            "enso-conditioned-soft-commodity-allocation.md",
+        ),
+        ('### 1. Foo (bar)/"Baz"', "foo-bar-baz.md"),
+    ],
+)
+def test_candidate_idea_file_name(heading: str, expected: str) -> None:
+    assert MODULE.idea_file_name(heading) == expected
+
+
+def candidate_file_problems(text: str, research: Path) -> list[str]:
+    """Validate links and filenames for entries that have cards."""
+    return MODULE.check_idea_files(text, research)
+
+
+def test_candidate_file_links_vacuous_for_current_backlog() -> None:
+    assert candidate_file_problems(MODULE.BACKLOG.read_text(), ROOT / "research") == []
+
+
+def test_candidate_file_links_and_duplicate_names(tmp_path: Path) -> None:
+    folder = tmp_path / "candidates"
+    folder.mkdir()
+    for name in ("example.md", "example-2.md", "example-3.md"):
+        (folder / name).write_text("detail")
+    text = "".join(
+        f"### A{i}. Example\n- [ ] Status: untriaged\n- Full entry: [detail](candidates/{name})\n"
+        for i, name in enumerate(("example.md", "example-2.md", "example-3.md"), 1)
+    )
+    assert candidate_file_problems(text, tmp_path) == []
+    assert candidate_file_problems(text.replace("example-2.md", "example.md"), tmp_path)
+    (folder / "example-3.md").unlink()
+    assert candidate_file_problems(text, tmp_path)
+    (folder / "extra.md").write_text("orphan")
+    assert candidate_file_problems(text, tmp_path)
+    assert candidate_file_problems(
+        text.replace("[detail]", "[a](candidates/example.md) [b]", 1), tmp_path
+    )
