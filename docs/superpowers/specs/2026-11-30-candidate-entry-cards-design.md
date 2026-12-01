@@ -1,0 +1,120 @@
+# Candidate entry cards: design
+
+Status: approved by the owner on 2026-11-30. A fresh reader raised six questions, Astra six findings and Opus eight more; the answers are folded in below. Date: 2026-11-30.
+
+## Intent and why
+
+`research/WEB_RESEARCH_CANDIDATES.md` is the running backlog of 67 web-sourced strategy ideas, about 27,000 words. The owner finds the body messy and hard to scan. The roadmap and the phase plans read well because each item has one headline line with a checkbox and the detail sits in bullets below. The backlog entries do not: they are blocks of run-in labels ("Mechanism.", "Source(s).", "Evidence status: ... Rule correspondence: ...") followed by long notes, and the oldest ones run 30 lines of dated lead notes. A reader cannot see from the top of an entry what it is, whether it has been tested, or what to do next.
+
+The goal is that you can skim the backlog and see, for every entry, its status, the idea, the evidence and the next step in about five lines, with the full detail still one scroll away.
+
+## Goals
+
+- Every entry starts with a short card in the phase-plan style.
+- The detail below the card is split into short bullets, in plain words (humanizer rules).
+- No fact is lost: every number, date, citation, link, caveat, warning and result stays, and no result is re-scored, softened or strengthened.
+
+## Non-goals
+
+- No new research, no re-checking of any figure or source.
+- No change to any heading, so anchors, the contents list and links from other documents keep working.
+- No change to what any entry concluded. Old results and statuses stay as history.
+
+## Anti-goals
+
+- A card that claims more than its entry says. Card lines come only from the entry's own text.
+- A tidy page with a lost caveat. Meaning drift is the failure to avoid.
+- Verdict-label wording in any new text.
+
+## The card
+
+Directly under each numbered entry heading:
+
+```
+### A17. ENSO-conditioned soft-commodity allocation
+- [ ] Status: untriaged; low; the ETF proxies don't cover most of the studied contracts
+- Idea: use the El Niño state plus price features to forecast soft-commodity futures
+- Evidence: the paper (working paper, SSRN 6789516) reports a cost-adjusted out-of-sample Sharpe of 1.05; the climate state adds about 0.10 and climate alone is negligible; most of the reported edge comes from price features, not climate. Our own result: none stated
+- Data: feasibility risk. The paper used ICE futures from Datastream/WRDS; the retail ETN proxies for coffee, cocoa and cotton were largely delisted, leaving CANE (sugar), CORN, SOYB and WEAT, all already in `ohlcv`
+- Next: none stated
+
+Details
+- Mechanism: ...
+- Sources: ...
+(every remaining fact, one per bullet)
+```
+
+Rules:
+
+1. The first line has one fixed grammar: `- [x| ] Status: <label>[ <date>][; <note>]`. The label is one of the generator's own labels: `untriaged`, `queued`, `testing`, `resolved`, `resolved, infeasible`, `infeasible, checked`, `built, blocked on live data` or `parked`; the optional date follows the label, so the written forms are `resolved 2026-09-24` and `infeasible, checked 2026-07-20`. It uses plain words and never the old verdict labels. The box is ticked only for the two resolved labels. Written out:
+   - #4: `- [ ] Status: infeasible, checked 2026-07-20`
+   - #8: `- [ ] Status: built, blocked on live data`
+   - #14: `- [x] Status: resolved, infeasible 2026-07-19`
+   - A10: `- [x] Status: resolved 2026-09-24` (the entry's own "CLOSED NO-GO (2026-09-24)" maps to resolved with its date)
+   - A27: `- [ ] Status: parked; infeasible for walk-forward until about 4+ years of self-archived point-in-time flows exist`
+   The entry's original Status line, with its label wording, results and report links, stays word for word under Details as history. `classify()` gains real `queued` and `testing` branches (unticked, counted in their own groups); today they would fall through to untriaged. In the count line the groups appear in this order: resolved, queued, testing, untriaged, infeasible, built, parked.
+2. Idea, Evidence, Data and Next are one line each, written only from the entry's own text. They reuse the entry's own numerals and never compute, count or total anything, so the no-new-number rule covers the cards as well as Details. Where the entry gives no basis for a line, the line says "none stated" and does not guess (A17's Data line says nothing about cost unless the entry does). Where an entry has both a paper's claim and our own result, Evidence leads with our result and names the paper's claim second. Each Evidence line says whose result it reports (the paper's, a replication's, or ours) and keeps the caveat that changes what the result means. For A10 the Evidence line reads: "Our result: the standalone premium held out of sample (frozen IEF rule, Sharpe 0.96 at 1 bp), but the SPY-funded overlay added nothing (0.909 against 0.896, with a worse maximum drawdown), and the walk-forward run halted with winner stability 5/17. Paper: Sharpe around 1 and about 20 bp a month at the 10-year maturity." "Winner stability 5/17" is the entry's own term. The builder defines it in plain words only from the linked study report's own definition, and if the report gives none, leaves the term as written with the report link. Each Evidence line follows that shape: "Our result: ... Paper: ...", or one of the two when only one exists.
+3. "Details" holds everything else, in order, as short bullets. The old run-in labels (Mechanism, Source(s), Why it's plausible, Data requirements, How it differs from what's already been tried, Evidence status, Rule correspondence, Implementation class, Validation stage) become plain "Label: text" bullets. No bold.
+4. Dated lead notes in the oldest entries become one bullet per dated note, each keeping its date.
+5. Resolved entries keep their result paragraph in full under Details, with the link to the study report.
+6. Cards go on the 67 numbered entry headings only. These places get no card and stay where they are:
+   - C2 ends at line 1544, before the separate `# D. Parked hypotheses` section. The nested "Status:" bullets of the parked ideas (about lines 1567 to 1664, and the matching D sections of the later batches) stay under D, unchanged in place.
+   - The stray `- Status: tested 2026-09-28 ...` bullet (about line 2400) sits in a batch introduction, not in an entry. It stays.
+   - Every unnumbered heading: the A, B, C and D group headings, the tables, and the notes between batches ("Where to spend research time first", "Minimum validation standard", "Bottom line"). They get the humanizer pass and bullets where a run-on paragraph reads better as a list, but no cards.
+7. Entries 1 to 14 have no Status line. Their record is the heading, and the batch note stays word for word. Their cards take the status from the heading when it names one and otherwise say "untriaged". Entry 2 is plain untriaged; entries 6 and 10 keep their heading qualifier ("low priority"; "unverified, most speculative, no source located").
+
+## Contents list
+
+The "Candidates at a glance" list at the top of the file is part of this work. It already has short titles, status first and a count line. This change finishes it:
+
+- The generator (`scripts/candidate_contents.py`) reads each numbered entry's status from the card's first line and nowhere else, so the list and the cards cannot disagree. The existing generator already ignores nested statuses, because any heading resets the current entry; the card removes the need to search for a Status line at all.
+- Each candidate stays on one line: checkbox, status (with date when resolved), short title as a link, and at most one short note. No idea summaries or results in the list; those are on the cards.
+- The count line and batch labels stay. The existing "Status legend" section is updated to quote the exact labels: `untriaged`, `queued`, `testing`, `resolved`, `resolved, infeasible`, `infeasible, checked`, `built, blocked on live data`, `parked`. No second legend is added.
+- The regenerated list must match today's list line for line, except for edits the owner has seen. The pilot proves this. In particular, #10's note ("unverified, most speculative, no source located") comes today from the heading's tail with no length limit, and the 32-character cap on Status-line notes would drop it. The rule is explicit: the card's note after the semicolon is copied as written, and the contents list shows a note only when it is 32 characters or fewer, as today, with one exception for entries 6 and 10, whose notes come from their heading as they do now. This keeps B9, A20 and C9 (36 to 38 characters) without a note and drops A27's long note, exactly as today.
+- The existing tests still apply. New checks confirm that every numbered entry has the four card lines, that the box matches the status, that the 67 IDs, boxes and counts match the pinned values (including infeasible #4 against resolved-and-infeasible #14), and that queued and testing are handled.
+- The intro, labels and wording of the list get the humanizer pass like the rest.
+
+## Writing rules
+
+- Every builder invokes the `humanizer:humanizer` skill before it writes, and follows it in file mode on its part. This covers the card lines, the Details bullets, the tables and the text between batches. It means no bold labels, no dashes used as connectors, no staged contrasts or closing one-liners, no sales or inflated wording, and plain words with each technical term defined where it first appears.
+- The humanizer never overrides the no-loss rule. If a tidier sentence would drop a fact or soften a caveat, the fact stays.
+- The Google developer documentation style (`writing-skills:google-dev-docs`) applies only to the "How this file gets updated" steps: second person, present tense, active voice, one task per step, a verification step. The entries are research notes, not instructions, so they do not take that style.
+- The last pass on the "How this file gets updated" steps is the `de-ai` skill, as the Google style asks.
+- Both reviewers check for leftover tells as well as for lost facts.
+
+## Approaches considered
+
+- Cards only: add the card, leave the detail as it is. Fast and low risk, but the messy body stays. Not picked.
+- Cards plus tidied detail (picked by the owner): the scannable result they asked for. It touches all 27,000 words, so it needs the same checks as the earlier rewrite.
+- Replace the long entries with short summaries and move the detail to separate files. Cleanest to read, but it breaks the "verbatim backlog entry" quotes and the heading anchors other reports use. Not picked.
+
+## How it gets built
+
+0. Pilot first. After approval, the builders convert A17, A10, C2 and the D boundary alone. The checking script and a reviewer run on those before the work is split six ways. The pilot also proves the regenerated contents list matches today's.
+1. The file is split into six parts at batch and section boundaries. Six Codex builders each convert one part in a scratch copy. None edits the repo.
+2. The parts are stitched back together. A script checks the result against the original, pinned at its current commit:
+   - Headings are identical.
+   - Entry by entry, with the new cards excluded from the counts, every number, date, URL, link target and code span in the original still appears at least as often in that entry's Details. No number appears, on a card or in Details, that the original did not contain.
+   - Result passages appear word for word. A result passage is every Status paragraph and any paragraph that holds a report link or a measured figure. Batch notes, tables and the heading-based statuses of entries 1 to 14 are covered the same way.
+   Both reviewers then check each claim against its source, including signs, units, comparisons, negations and caveats.
+3. The contents generator and its tests are updated once, as described under Contents list. The "How this file gets updated" steps are rewritten as plain second-person steps (Google developer documentation style) and get the humanizer pass. Steps 5 and 6, which set the status to queued and then to resolved, now say to edit the card's first line.
+4. Upkeep text is updated so cards stay current. The `research-prompts` skill's entry template (about lines 153 to 162 of its SKILL.md) still prescribes bold run-in labels and `**Status: untriaged.**`; it changes to the card format, and the skill copies the full entry into briefs. Step 4 of that skill says never to rewrite or reorder earlier batches; this one-time reformat is the owner-approved exception, and the rule applies as before afterwards. The `research-snapshot` skill reads the current status from the card and the result from Details.
+5. Before any push the owner can see a list of inbound links to this file's headings. The dated verbatim excerpts in reports (for example the A10 brief) are left as written, pinned to the source revision they quote.
+6. Reviewers read every changed passage against the original. Fixes follow until the reviewers approve. The new prose is also checked for plain wording and for verdict labels, while historical wording and scores stay as they were.
+7. The change is committed locally. Nothing is pushed without the owner's yes.
+
+## Calls I made (the owner can overrule)
+
+- Card labels: Idea, Evidence, Data, Next. They map to what the entries already say and what a reader needs to decide.
+- "Details" is a plain line, not a heading, so no new anchors appear.
+- The checkbox sits on the Status line, as in the phase plans.
+
+## Left to the builder
+
+- Exact wording of each card line.
+- How to split each long paragraph into bullets.
+- The order of bullets inside Details, as long as the original order of facts is kept.
+
+## Done when
+
+- All 67 entries have a card, the tests pass, both reviewers approve, and the original-versus-new check shows nothing lost.
