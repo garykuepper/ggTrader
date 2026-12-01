@@ -46,12 +46,12 @@ Reviewers and the checking script look hardest at these five places:
 
 **Produces:** `check(original: str, new: str) -> list[str]` returns the problems found (empty means pass). `main() -> int` takes `--original-rev REV` (default `e56205f7`) and `--new PATH`, and exits 1 when there are problems.
 
-- [ ] **Step 1: Write failing tests** `test_flags_changed_heading`, `test_flags_missing_number_in_details`, `test_ignores_numbers_repeated_on_card`, `test_flags_number_not_in_original`, `test_flags_edited_status_line`, `test_passes_a_faithful_card_rewrite`, built from a three-line fake entry. Run `scripts/run_tests.sh tests/test_candidate_rewrite_check.py -q` and see them fail.
-- [ ] **Step 2: Implement `check()`.** Split both texts at `### ` headings, keeping non-entry text as its own block. Per entry, the headings are equal; every number, date, URL, link target and code span of the original appears at least as often in the new Details (the text after the line `Details`, or the whole body when there is no card); no number in the new entry, card included, is missing from the original entry; every original `Status:` paragraph and every paragraph holding a link or a measured figure appears word for word. Non-entry blocks are compared for numbers, links and code spans.
+- [ ] **Step 1: Write failing tests**, built from small fake files with repeated headings: `test_flags_changed_heading`, `test_flags_missing_number_in_details`, `test_ignores_numbers_repeated_on_card`, `test_flags_number_not_in_original`, `test_flags_edited_status_line`, `test_flags_number_moved_between_same_title_entries`, `test_flags_swapped_table_cells`, `test_flags_duplicated_group_heading`, `test_flags_changed_stray_batch_status_bullet`, `test_flags_dropped_negation_with_numbers_intact`, `test_passes_a_faithful_card_rewrite`. Run `scripts/run_tests.sh tests/test_candidate_rewrite_check.py -q` and see them fail.
+- [ ] **Step 2: Implement `check()`.** Split both texts at every heading level (`#`, `##`, `###`), so a Parked hypotheses section is never attached to the entry before it. Match blocks in order by batch and by occurrence of the heading, and match numbered entries by their ID, so a repeated group heading or a repeated title cannot absorb another block's facts. Per entry, the headings are equal; every number, date, URL, link target and code span of the original appears at least as often in the new Details (the text after the line `Details`, or the whole body when there is no card); no number in the new entry, card included, is missing from the original entry; every protected passage appears word for word after whitespace is normalized. A protected passage is the text of each `Status:` line up to the next blank line or the next old run-in label (`Evidence status:`, `Mechanism.`, and so on, because the labeled passages run together without blank lines), each paragraph holding a report link or a measured figure, the batch notes, and each table row. Within an entry or a table row, each signed figure, date, link and code span must stay in its own entry or row. Non-entry blocks are compared for numbers, links and code spans.
 - [ ] **Step 3: Run the tests and `ruff check` and `ruff format`.**
 - [ ] **Step 4: Commit** `Add check script for the candidate rewrite`.
 
-**Done when:** all six tests pass, `--help` works, and the script returns no problems when run on the unchanged file against itself.
+**Done when:** all eleven tests pass, `--help` works, and the script returns no problems when run on the unchanged file against itself. Both reviewers also read the remaining prose caveats and the accuracy of the new cards, which a count cannot settle.
 
 ### Task 2: Contents generator reads cards
 
@@ -59,16 +59,16 @@ Reviewers and the checking script look hardest at these five places:
 
 **Produces:** `classify(head, status)` keeps its signature and gains `queued` and `testing` branches (unticked). `parse()` takes an entry's status from its card's first line (`- [ ] Status:` or `- [x] Status:`) when it exists and uses the existing path otherwise.
 
-- [ ] **Step 1: Write failing tests** `test_card_status_line_is_read`, `test_queued_and_testing_are_counted_unticked`, `test_count_order_is_resolved_queued_testing_untriaged_infeasible_built_parked`, `test_nested_status_is_ignored`, `test_sixty_seven_ids_boxes_and_counts` (16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked, plus the IDs). See them fail.
-- [ ] **Step 2: Implement** the card branch, the two labels and the count order; keep the existing path until Task 5.
+- [ ] **Step 1: Write failing tests** `test_all_eight_labels_and_boxes`, `test_heading_note_exceptions_for_form_144_and_defi_arbitrage`, `test_long_notes_stay_hidden`, `test_card_status_line_is_read`, `test_queued_and_testing_are_counted_unticked`, `test_count_order_is_resolved_queued_testing_untriaged_infeasible_built_parked`, `test_nested_status_is_ignored`, `test_sixty_seven_ids_boxes_and_counts` (16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked, plus the IDs). See them fail.
+- [ ] **Step 2: Implement** the card branch (`parse()` keeps the checkbox and the card's own label, note and date; `classify()` uses them ahead of the heading), the two labels and the count order. Keep the existing path for cardless entries through the pilot.
 - [ ] **Step 3: Run** `scripts/run_tests.sh tests/test_candidate_contents.py tests/scripts/test_scripts_have_help.py -q -k candidate_contents` and `python scripts/candidate_contents.py --check`.
 - [ ] **Step 4: Commit** `Contents generator: read card status, add queued and testing`.
 
-**Done when:** the tests pass and `--check` exits 0, which means today's list regenerates unchanged.
+**Done when:** the tests pass and `--check` exits 0. A new test also compares the generated block with the list pinned at `e56205f7`, so the check does not depend on the same `build()` that wrote the file.
 
 ### Task 3: Pilot conversion
 
-**Files:** a scratch copy of the ENSO-conditioned soft-commodity allocation entry, the Month-end Treasury duration sleeve entry, the QuantEvolve-style automated strategy discovery entry and the start of the Parked hypotheses section. The repo file changes after the checks pass.
+**Files:** a full scratch copy of the whole file, in which the builder converts the ENSO-conditioned soft-commodity allocation entry, the Month-end Treasury duration sleeve entry, the QuantEvolve-style automated strategy discovery entry and the start of the Parked hypotheses section, so both whole-file checks can run. The repo file changes after the checks pass.
 
 **Produces:** the accepted card style that the six builders copy.
 
@@ -78,25 +78,25 @@ Reviewers and the checking script look hardest at these five places:
 - [ ] **Step 4: Opus reads** the pilot against the original for signs, units, negations and caveats, and checks the "Our result" and "Paper" lines. Repeat until it approves.
 - [ ] **Step 5: Commit** `Pilot: cards for three entries and the parked-hypotheses boundary`.
 
-**Done when:** the checking script reports no problems, `--check` exits 0, and Opus approves in writing.
+**Done when:** the checking script reports no problems, `--check` exits 0, and Opus accepts in writing the Treasury halt, the ENSO caveat and the parked boundary. The approved pilot stays in place for Tasks 4 and 5.
 
 ### Task 4: Six-way conversion
 
 **Files:** six parts of the file in the scratchpad; the repo stays as it is.
 
-- [ ] **Step 1: Split** the repo file into six parts at batch boundaries and confirm the parts joined equal the file.
+- [ ] **Step 1: Split** the repo file into six ordered, non-overlapping parts at batch boundaries, record the line boundaries in the scratchpad, and prove that joining the parts reproduces the file byte for byte with LF line endings.
 - [ ] **Step 2: Dispatch six Codex builders**, one per part, each with the Builder brief and the pilot cards as the model.
-- [ ] **Step 3: Collect** the six parts.
+- [ ] **Step 3: Collect** the six parts. Only the orchestrator stitches and commits.
 
-**Done when:** every part has a card on each of its numbered entries.
+**Done when:** every part has a card on each of its numbered entries and its recorded boundaries still match.
 
 ### Task 5: Stitch, check and regenerate
 
 **Files:** modify `research/WEB_RESEARCH_CANDIDATES.md` and `scripts/candidate_contents.py`.
 
 - [ ] **Step 1: Stitch** the parts and run `scripts/check_candidate_rewrite.py`. Send each problem back to its part or fix it by hand until the list is empty.
-- [ ] **Step 2: Remove the existing path** from `candidate_contents.py` so a missing card raises a clear error. Add `test_every_numbered_entry_has_a_card_with_four_lines_and_matching_box`.
-- [ ] **Step 3: Regenerate** with `python scripts/candidate_contents.py --write` and compare with today's list.
+- [ ] **Step 2: Remove the existing path** from `candidate_contents.py` so a missing card raises a clear error. Add `test_every_numbered_entry_has_a_card_with_four_lines_and_matching_box` (the Status line plus Idea, Evidence, Data and Next). Make `--write` stable, so a second run changes nothing.
+- [ ] **Step 3: Regenerate** with `python scripts/candidate_contents.py --write`, run it again to confirm no change, and compare the full block with the list pinned at `e56205f7`.
 - [ ] **Step 4: Run** `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_candidate_rewrite_check.py tests/scripts/test_scripts_have_help.py -q -k candidate`.
 - [ ] **Step 5: Commit** `Candidate backlog: cards and tidied detail for all 67 entries`.
 
@@ -109,16 +109,16 @@ Reviewers and the checking script look hardest at these five places:
 - [ ] **Step 1: Rewrite** the how-to steps in second person, present tense and active voice (`writing-skills:google-dev-docs`), with the steps that mark a candidate queued and then resolved editing the card's first line. Run `de-ai` last.
 - [ ] **Step 2: Quote the eight exact labels** in the existing "Status legend" section and add no second legend.
 - [ ] **Step 3: Update** the research-prompts entry template (about lines 153 to 162) to the card format and add the one-time exception under its rule about earlier batches. Update research-snapshot to read status from the card and the result from Details.
-- [ ] **Step 4: Run** `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_runner_docs.py -q`.
+- [ ] **Step 4: Check the skills as they run.** Read the research-prompts template, its later instruction that queues an entry, how it copies a full entry into a local brief, and the research-snapshot reading of status and result. Include the tables, batch prose and generated intro in the style review. Rerun the checking script and the contents comparison after these edits, and run `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_runner_docs.py -q`. Give delegates file references or screened excerpts and keep private account records out of every brief.
 - [ ] **Step 5: Commit** `Candidate backlog: how-to steps, legend and skill upkeep`.
 
 **Done when:** the tests pass and the template, the how-to and the legend all show the same card format.
 
 ### Task 7: Review and hand-off
 
-- [ ] **Step 1: List inbound links** to the file's headings with `grep` across the repo and confirm each target heading is unchanged.
-- [ ] **Step 2: Opus reads** every changed passage against the pinned original. Add a second reader if the owner names one. Repeat until each approves.
+- [ ] **Step 1: List inbound links** to the file's headings with `grep` across the repo and verify each against the actual anchors, including the numeric suffixes on repeated headings.
+- [ ] **Step 2: Two readers from different vendors approve.** Opus is one. The second comes from a vendor other than Codex, the vendor of the builders, so the owner names it (Gemini's Neon again once its quota returns, or an owner-approved exception). Each reads the final diff against the pinned original. Repeat until both approve in writing.
 - [ ] **Step 3: Run** `scripts/run_tests.sh -q` (fast tier) once.
 - [ ] **Step 4: Report** to the owner with the inbound-link list and wait for the owner's yes before any push.
 
-**Done when:** every reviewer has approved in writing, the fast tier passes, and the owner has the report.
+**Done when:** both reviewers have approved in writing, the fast tier passes, and the owner has the report.
