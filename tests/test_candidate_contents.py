@@ -159,18 +159,34 @@ def test_nested_status_is_ignored() -> None:
     assert "- [ ] Queued: [1. Example]" in MODULE.build(text)
 
 
+def contents_entries(text: str) -> dict[str, list[tuple[str, str]]]:
+    """Return each batch's ordered candidate IDs and displayed titles."""
+    groups: dict[str, list[tuple[str, str]]] = {}
+    batch = ""
+    for line in text.splitlines():
+        batch_match = re.match(r"^\*\*\[.*\]\(#([^)]+)\)\*\*$", line)
+        if batch_match:
+            batch = batch_match.group(1)
+            groups.setdefault(batch, [])
+        row = re.match(r"^- \[[ x]\] [^:\n]+: \[(([A-Z]?\d+)\.[^\]]+)\]", line)
+        if row:
+            groups.setdefault(batch, []).append((row.group(2), row.group(1)))
+    return groups
+
+
 def test_sixty_seven_ids_boxes_and_counts() -> None:
-    """Preserve each original contents row while allowing later additions."""
+    """Preserve original IDs and titles in batch order while statuses can change."""
     expected = (ROOT / "tests" / "data" / "candidate_contents_e56205f7.md").read_text()
-    result = MODULE.build(MODULE.BACKLOG.read_text())
-    pattern = r"(?m)^(- \[[ x]\] [^\n]*?: \[([A-Z]?\d+)\.[^\n]*)$"
-    original_rows = re.findall(pattern, expected)
-    current_rows = re.findall(pattern, result)
-    assert len(original_rows) == 67
-    assert len(current_rows) >= 67
-    assert len({code for _, code in current_rows}) == len(current_rows)
-    current = {code: row for row, code in current_rows}
-    assert all(current.get(code) == row for row, code in original_rows)
+    original = contents_entries(expected)
+    current = contents_entries(MODULE.build(MODULE.BACKLOG.read_text()))
+    originals = [entry for rows in original.values() for entry in rows]
+    current_entries = [entry for rows in current.values() for entry in rows]
+    ids = {code for code, _ in originals}
+    assert len(originals) == 67
+    assert len(current_entries) >= 67
+    assert len({code for code, _ in current_entries}) == len(current_entries)
+    for batch, rows in original.items():
+        assert [entry for entry in current.get(batch, []) if entry[0] in ids] == rows
 
 
 def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -313,7 +329,7 @@ def test_candidate_how_it_works_is_required_ordered_and_nonempty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Once a card has the line, every card needs a nonempty line in order."""
-    text = MODULE.BACKLOG.read_text()
+    text = re.sub(r"(?m)^- How it works:.*\n", "", MODULE.BACKLOG.read_text())
     with_lines = re.sub(r"(?m)^(- Idea:.*)$", r"\1\n- How it works: Explanation.", text)
     assert MODULE.build(with_lines) == MODULE.build(text)
     path = tmp_path / "backlog.md"
@@ -338,3 +354,27 @@ def test_candidate_how_it_works_is_required_ordered_and_nonempty(
     )
     with pytest.raises(AssertionError):
         test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
+
+
+def test_candidate_original_entry_status_can_change_after_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A normal status and note update does not require changing the frozen fixture."""
+    text = MODULE.BACKLOG.read_text()
+    updated, count = re.subn(
+        r"(?m)(^### 2\. Analyst estimate-revision momentum[^\n]*\n)- \[ \] Status: untriaged",
+        r"\1- [ ] Status: queued; ready for testing",
+        text,
+        count=1,
+    )
+    assert count == 1
+    path = tmp_path / "backlog.md"
+    path.write_text(updated)
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
+    assert MODULE.main() == 0
+    test_contents_list_is_current()
+    test_sixty_seven_ids_boxes_and_counts()
+    child = tmp_path / "addition"
+    child.mkdir()
+    test_candidate_new_entry_survives_write_and_original_checks(child, monkeypatch)
