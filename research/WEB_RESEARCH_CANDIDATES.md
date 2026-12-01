@@ -8,92 +8,96 @@ this file as history, marked with its status (see Status below).
 
 ## Candidates at a glance
 
-Every candidate with a heading in this backlog, grouped by the batch it arrived in. Parked bullets listed inside an entry are not separate items here. A note in parentheses summarizes the status in the entry heading, such as resolved, infeasible, built, low priority or unverified. It gives the status word only; the result is in the entry. Entries with no note have no qualifier in their heading, so read the entry itself. Add each new entry here when you merge it.
+Every candidate with a heading in this backlog, grouped by the batch it arrived in. The status comes first, then the candidate. A ticked box means the candidate is resolved: tested and written up, or closed. A note in parentheses adds a qualifier from the entry. The result is in the entry, not here. After merging a new entry, run `python scripts/candidate_contents.py --write` to refresh this list and the counts.
+
+**67 candidates:** 16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked.
 
 **[2026-07-16 batch: Novel Strategy Candidates (non-technical signal categories)](#2026-07-16-batch--novel-strategy-candidates-non-technical-signal-categories)**
 
-- [1. Insider cluster-buying signal (SEC Form 4)](#1-insider-cluster-buying-signal-sec-form-4--resolved-no-go-2026-07-19) (resolved, 2026-07-19)
-- [2. Analyst estimate-revision momentum (SUE / earnings-revision breadth)](#2-analyst-estimate-revision-momentum-sue--earnings-revision-breadth)
-- [3. Hard-to-borrow / short-interest signal](#3-hard-to-borrow--short-interest-signal--resolved-no-go-2026-07-17-free-data-cut) (resolved, 2026-07-17, free-data cut)
-- [4. Crypto perpetual-futures funding-rate carry (delta-neutral)](#4-crypto-perpetual-futures-funding-rate-carry-delta-neutral--infeasible-for-honest-wfo-checked-2026-07-20) (infeasible for honest WFO, checked 2026-07-20)
-- [5. Informed liquidity-supplying short sellers ("stealthy shorts")](#5-informed-liquidity-supplying-short-sellers-stealthy-shorts--resolved-no-go-2026-07-19) (resolved, 2026-07-19)
-- [6. Form 144 vs. Form 4 "reporting inversion" (insider non-execution)](#6-form-144-vs-form-4-reporting-inversion-insider-non-execution--low-priority) (low priority)
-- [7. Anomaly-Driven Demand (ADD): factor-crowding rebalancing pressure](#7-anomaly-driven-demand-add--factor-crowding-rebalancing-pressure--infeasible-checked-2026-07-18) (infeasible, checked 2026-07-18)
-- [8. Retail-attention-conditioned factor anomalies](#8-retail-attention-conditioned-factor-anomalies--built-blocked-on-live-data-2026-07-19) (built, blocked on live data, 2026-07-19)
-- [9. Congressional (STOCK Act) trade disclosures](#9-congressional-stock-act-trade-disclosures--resolved-no-go-2026-07-19) (resolved, 2026-07-19)
-- [10. DeFi/tokenized-equity 24/7 arbitrage](#10-defitokenized-equity-247-arbitrage--unverified-most-speculative-no-source-located) (unverified, most speculative, no source located)
-- [11. MAX effect / lottery-demand anomaly (avoid or fade high-MAX stocks)](#11-max-effect--lottery-demand-anomaly-avoid-or-fade-high-max-stocks--resolved-no-go-2026-07-17) (resolved, 2026-07-17)
-- [12. Post-earnings-announcement drift (PEAD), lower-coverage names only](#12-post-earnings-announcement-drift-pead-lower-coverage-names-only--resolved-no-go-2026-07-17) (resolved, 2026-07-17)
-- [13. S&P 500 index-reconstitution deletion overshoot (fade the deletion)](#13-sp-500-index-reconstitution-deletion-overshoot-fade-the-deletion--resolved-no-go-2026-07-17) (resolved, 2026-07-17)
-- [14. Option-implied volatility skew as a return predictor](#14-option-implied-volatility-skew-as-a-return-predictor--resolved-infeasible-2026-07-19) (resolved, infeasible, 2026-07-19)
+- [x] Resolved 2026-07-19: [1. Insider cluster-buying signal (SEC Form 4)](#1-insider-cluster-buying-signal-sec-form-4--resolved-no-go-2026-07-19)
+- [ ] Untriaged: [2. Analyst estimate-revision momentum (SUE / earnings-revision breadth)](#2-analyst-estimate-revision-momentum-sue--earnings-revision-breadth)
+- [x] Resolved 2026-07-17: [3. Hard-to-borrow / short-interest signal](#3-hard-to-borrow--short-interest-signal--resolved-no-go-2026-07-17-free-data-cut)
+- [ ] Infeasible, checked 2026-07-20: [4. Crypto perpetual-futures funding-rate carry (delta-neutral)](#4-crypto-perpetual-futures-funding-rate-carry-delta-neutral--infeasible-for-honest-wfo-checked-2026-07-20)
+- [x] Resolved 2026-07-19: [5. Informed liquidity-supplying short sellers ("stealthy shorts")](#5-informed-liquidity-supplying-short-sellers-stealthy-shorts--resolved-no-go-2026-07-19)
+- [ ] Untriaged: [6. Form 144 vs. Form 4 "reporting inversion" (insider non-execution)](#6-form-144-vs-form-4-reporting-inversion-insider-non-execution--low-priority) (low priority)
+- [ ] Infeasible, checked 2026-07-18: [7. Anomaly-Driven Demand (ADD)](#7-anomaly-driven-demand-add--factor-crowding-rebalancing-pressure--infeasible-checked-2026-07-18)
+- [ ] Built, blocked on live data: [8. Retail-attention-conditioned factor anomalies](#8-retail-attention-conditioned-factor-anomalies--built-blocked-on-live-data-2026-07-19)
+- [x] Resolved 2026-07-19: [9. Congressional (STOCK Act) trade disclosures](#9-congressional-stock-act-trade-disclosures--resolved-no-go-2026-07-19)
+- [ ] Untriaged: [10. DeFi/tokenized-equity 24/7 arbitrage](#10-defitokenized-equity-247-arbitrage--unverified-most-speculative-no-source-located) (unverified, most speculative, no source located)
+- [x] Resolved 2026-07-17: [11. MAX effect / lottery-demand anomaly (avoid or fade high-MAX stocks)](#11-max-effect--lottery-demand-anomaly-avoid-or-fade-high-max-stocks--resolved-no-go-2026-07-17)
+- [x] Resolved 2026-07-17: [12. Post-earnings-announcement drift (PEAD), lower-coverage names only](#12-post-earnings-announcement-drift-pead-lower-coverage-names-only--resolved-no-go-2026-07-17)
+- [x] Resolved 2026-07-17: [13. S&P 500 index-reconstitution deletion overshoot (fade the deletion)](#13-sp-500-index-reconstitution-deletion-overshoot-fade-the-deletion--resolved-no-go-2026-07-17)
+- [x] Resolved, infeasible 2026-07-19: [14. Option-implied volatility skew as a return predictor](#14-option-implied-volatility-skew-as-a-return-predictor--resolved-infeasible-2026-07-19)
 
 **[2026-07-19 batch: Master Strategy Candidate Register (evidence-screened, corrected 2026-07-19)](#2026-07-19-batch--master-strategy-candidate-register-evidence-screened-corrected-2026-07-19)**
 
-- [A1. Dynamic FX hedge overlay (carry + value + trend)](#a1-dynamic-fx-hedge-overlay-carry--value--trend--resolved-no-go-2026-07-20) (resolved, 2026-07-20)
-- [A2. Commodity carry (standalone)](#a2-commodity-carry-standalone)
-- [A3. Commodity medium-term trend](#a3-commodity-medium-term-trend--resolved-no-go-2026-07-20) (resolved, 2026-07-20)
-- [A4. Short-term futures-basis reversal](#a4-short-term-futures-basis-reversal)
-- [A5. Treasury term-structure factors](#a5-treasury-term-structure-factors--resolved-no-go-2026-07-20) (resolved, 2026-07-20)
-- [A6. ETF-implied FX expectations (hedge/unhedged flow signal)](#a6-etf-implied-fx-expectations-hedgeunhedged-flow-signal)
-- [A7. Pre-FOMC long-Treasury drift](#a7-pre-fomc-long-treasury-drift--resolved-no-go-2026-07-20) (resolved, 2026-07-20)
-- [A8. Headline/LLM sentiment on small/mid-cap equities](#a8-headlinellm-sentiment-on-smallmid-cap-equities--resolved-no-go-2026-07-24) (resolved, 2026-07-24)
-- [A9. Direct CIP/cross-currency basis trading](#a9-direct-cipcross-currency-basis-trading)
-- [B1. Stablecoin stress signal](#b1-stablecoin-stress-signal)
-- [B2. FOMC country-ETF price discovery](#b2-fomc-country-etf-price-discovery)
-- [B3. Bond ETF stale-NAV/fair-value dislocations](#b3-bond-etf-stale-navfair-value-dislocations)
-- [B4. Crypto volatility-premium regime indicator](#b4-crypto-volatility-premium-regime-indicator)
-- [C1. Investment Base Pairs](#c1-investment-base-pairs)
-- [C2. QuantEvolve-style automated strategy discovery](#c2-quantevolve-style-automated-strategy-discovery)
+- [x] Resolved 2026-07-20: [A1. Dynamic FX hedge overlay (carry + value + trend)](#a1-dynamic-fx-hedge-overlay-carry--value--trend--resolved-no-go-2026-07-20)
+- [ ] Untriaged: [A2. Commodity carry (standalone)](#a2-commodity-carry-standalone)
+- [x] Resolved 2026-07-20: [A3. Commodity medium-term trend](#a3-commodity-medium-term-trend--resolved-no-go-2026-07-20)
+- [ ] Untriaged: [A4. Short-term futures-basis reversal](#a4-short-term-futures-basis-reversal)
+- [x] Resolved 2026-07-20: [A5. Treasury term-structure factors](#a5-treasury-term-structure-factors--resolved-no-go-2026-07-20)
+- [ ] Untriaged: [A6. ETF-implied FX expectations (hedge/unhedged flow signal)](#a6-etf-implied-fx-expectations-hedgeunhedged-flow-signal)
+- [x] Resolved 2026-07-20: [A7. Pre-FOMC long-Treasury drift](#a7-pre-fomc-long-treasury-drift--resolved-no-go-2026-07-20)
+- [x] Resolved 2026-07-24: [A8. Headline/LLM sentiment on small/mid-cap equities](#a8-headlinellm-sentiment-on-smallmid-cap-equities--resolved-no-go-2026-07-24)
+- [ ] Untriaged: [A9. Direct CIP/cross-currency basis trading](#a9-direct-cipcross-currency-basis-trading)
+- [ ] Untriaged: [B1. Stablecoin stress signal](#b1-stablecoin-stress-signal) (scope as a risk overlay, not a standalone)
+- [ ] Untriaged: [B2. FOMC country-ETF price discovery](#b2-fomc-country-etf-price-discovery)
+- [ ] Untriaged: [B3. Bond ETF stale-NAV/fair-value dislocations](#b3-bond-etf-stale-navfair-value-dislocations)
+- [ ] Untriaged: [B4. Crypto volatility-premium regime indicator](#b4-crypto-volatility-premium-regime-indicator)
+- [ ] Untriaged: [C1. Investment Base Pairs](#c1-investment-base-pairs)
+- [ ] Untriaged: [C2. QuantEvolve-style automated strategy discovery](#c2-quantevolve-style-automated-strategy-discovery)
 
 **[2026-09-23 batch: Treasury calendar flows, SPY sizing overlays, crypto exposure control](#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control)**
 
-- [A10. Month-end Treasury duration sleeve (IEF/TLT, last 3 trading days)](#a10-month-end-treasury-duration-sleeve-ieftlt-last-3-trading-days)
-- [A11. Pre-Treasury-Refunding-Announcement long TLT](#a11-pre-treasury-refunding-announcement-long-tlt)
-- [A12. Month-end equity-vs-bond rebalancing-flow tilt (SPY ↔ IEF)](#a12-month-end-equity-vs-bond-rebalancing-flow-tilt-spy--ief)
-- [A13. Factor momentum across smart-beta ETFs](#a13-factor-momentum-across-smart-beta-etfs)
-- [A14. Turn-of-month equity/T-bill rotation (institutional rebalancing)](#a14-turn-of-month-equityt-bill-rotation-institutional-rebalancing)
-- [A15. Bitcoin upside-vs-downside semivolatility timing (crypto, see scope note)](#a15-bitcoin-upside-vs-downside-semivolatility-timing-crypto--see-scope-note)
-- [A16. Bitcoin time-series momentum (crypto, see scope note)](#a16-bitcoin-time-series-momentum-crypto--see-scope-note)
-- [A17. ENSO-conditioned soft-commodity allocation](#a17-enso-conditioned-soft-commodity-allocation)
-- [B5. Volatility-managed SPY holding (inverse realized variance, capped 1.0x)](#b5-volatility-managed-spy-holding-inverse-realized-variance-capped-10x)
-- [B6. VIX/VIX3M term-structure sizing of the index holding](#b6-vixvix3m-term-structure-sizing-of-the-index-holding)
-- [B7. Excess Bond Premium (EBP) intermediary-risk overlay](#b7-excess-bond-premium-ebp-intermediary-risk-overlay)
-- [B8. Stock–bond correlation-regime duration overlay](#b8-stockbond-correlation-regime-duration-overlay)
-- [B9. Bitcoin/equity shared-risk budget (crypto, see scope note)](#b9-bitcoinequity-shared-risk-budget-crypto--see-scope-note)
-- [B10. Extreme-greed Bitcoin de-risking (crypto, see scope note)](#b10-extreme-greed-bitcoin-de-risking-crypto--see-scope-note)
-- [C3. Hierarchical Risk Parity (HRP) allocation across sleeves](#c3-hierarchical-risk-parity-hrp-allocation-across-sleeves)
-- [C4. Post-publication, exposure-adjusted harness for calendar sleeves](#c4-post-publication-exposure-adjusted-harness-for-calendar-sleeves)
-- [C5. Simple-first correlation-forecast benchmark](#c5-simple-first-correlation-forecast-benchmark)
+- [x] Resolved 2026-09-24: [A10. Month-end Treasury duration sleeve (IEF/TLT, last 3 trading days)](#a10-month-end-treasury-duration-sleeve-ieftlt-last-3-trading-days)
+- [ ] Untriaged: [A11. Pre-Treasury-Refunding-Announcement long TLT](#a11-pre-treasury-refunding-announcement-long-tlt)
+- [ ] Untriaged: [A12. Month-end equity-vs-bond rebalancing-flow tilt (SPY ↔ IEF)](#a12-month-end-equity-vs-bond-rebalancing-flow-tilt-spy--ief)
+- [ ] Untriaged: [A13. Factor momentum across smart-beta ETFs](#a13-factor-momentum-across-smart-beta-etfs)
+- [ ] Untriaged: [A14. Turn-of-month equity/T-bill rotation (institutional rebalancing)](#a14-turn-of-month-equityt-bill-rotation-institutional-rebalancing) (recommend not queuing)
+- [ ] Untriaged: [A15. Bitcoin upside-vs-downside semivolatility timing (crypto)](#a15-bitcoin-upside-vs-downside-semivolatility-timing-crypto--see-scope-note)
+- [ ] Untriaged: [A16. Bitcoin time-series momentum (crypto)](#a16-bitcoin-time-series-momentum-crypto--see-scope-note)
+- [ ] Untriaged: [A17. ENSO-conditioned soft-commodity allocation](#a17-enso-conditioned-soft-commodity-allocation) (low)
+- [ ] Untriaged: [B5. Volatility-managed SPY holding (inverse realized variance, capped 1.0x)](#b5-volatility-managed-spy-holding-inverse-realized-variance-capped-10x) (shortlist)
+- [ ] Untriaged: [B6. VIX/VIX3M term-structure sizing of the index holding](#b6-vixvix3m-term-structure-sizing-of-the-index-holding) (low)
+- [ ] Untriaged: [B7. Excess Bond Premium (EBP) intermediary-risk overlay](#b7-excess-bond-premium-ebp-intermediary-risk-overlay) (blocked on point-in-time data)
+- [ ] Untriaged: [B8. Stock–bond correlation-regime duration overlay](#b8-stockbond-correlation-regime-duration-overlay)
+- [ ] Untriaged: [B9. Bitcoin/equity shared-risk budget (crypto)](#b9-bitcoinequity-shared-risk-budget-crypto--see-scope-note) (only relevant if a BTC sleeve exists)
+- [ ] Untriaged: [B10. Extreme-greed Bitcoin de-risking (crypto)](#b10-extreme-greed-bitcoin-de-risking-crypto--see-scope-note) (low)
+- [ ] Untriaged: [C3. Hierarchical Risk Parity (HRP) allocation across sleeves](#c3-hierarchical-risk-parity-hrp-allocation-across-sleeves) (method)
+- [ ] Untriaged: [C4. Post-publication, exposure-adjusted harness for calendar sleeves](#c4-post-publication-exposure-adjusted-harness-for-calendar-sleeves) (adopt as the success criteria in any)
+- [ ] Untriaged: [C5. Simple-first correlation-forecast benchmark](#c5-simple-first-correlation-forecast-benchmark) (method)
 
 **[2026-09-28 batch: Commodity positioning, the dollar factor, credit-stress sizing, crypto trend](#2026-09-28-batch--commodity-positioning-the-dollar-factor-credit-stress-sizing-crypto-trend)**
 
-- [A18. Commodity hedging-pressure rotation (CFTC Commitments of Traders)](#a18-commodity-hedging-pressure-rotation-cftc-commitments-of-traders)
-- [A19. Emerging-market country equity-premium forecast combination](#a19-emerging-market-country-equity-premium-forecast-combination)
-- [A20. Commodity basis-momentum rotation](#a20-commodity-basis-momentum-rotation)
-- [A21. Dollar carry timing via UUP/UDN](#a21-dollar-carry-timing-via-uupudn)
-- [A22. Cross-sectional crypto momentum (crypto, see scope note)](#a22-cross-sectional-crypto-momentum-crypto--see-scope-note)
-- [B11. Stablecoin-liquidity crypto risk scaler (crypto, see scope note)](#b11-stablecoin-liquidity-crypto-risk-scaler-crypto--see-scope-note)
-- [B12. Credit/financial-conditions exposure scaler (ANFCI or HY OAS)](#b12-creditfinancial-conditions-exposure-scaler-anfci-or-hy-oas)
-- [C6. Treasury complexity-factor diagnostic](#c6-treasury-complexity-factor-diagnostic)
-- [C7. Slow-signal, large-tick prior for any trend or timing idea](#c7-slow-signal-large-tick-prior-for-any-trend-or-timing-idea)
+- [ ] Untriaged: [A18. Commodity hedging-pressure rotation (CFTC Commitments of Traders)](#a18-commodity-hedging-pressure-rotation-cftc-commitments-of-traders) (shortlist)
+- [ ] Untriaged: [A19. Emerging-market country equity-premium forecast combination](#a19-emerging-market-country-equity-premium-forecast-combination) (low)
+- [ ] Untriaged: [A20. Commodity basis-momentum rotation](#a20-commodity-basis-momentum-rotation) (blocked on paid futures-curve history)
+- [ ] Untriaged: [A21. Dollar carry timing via UUP/UDN](#a21-dollar-carry-timing-via-uupudn) (shortlist)
+- [ ] Untriaged: [A22. Cross-sectional crypto momentum (crypto)](#a22-cross-sectional-crypto-momentum-crypto--see-scope-note) (low)
+- [ ] Untriaged: [B11. Stablecoin-liquidity crypto risk scaler (crypto)](#b11-stablecoin-liquidity-crypto-risk-scaler-crypto--see-scope-note) (low)
+- [ ] Untriaged: [B12. Credit/financial-conditions exposure scaler (ANFCI or HY OAS)](#b12-creditfinancial-conditions-exposure-scaler-anfci-or-hy-oas)
+- [ ] Untriaged: [C6. Treasury complexity-factor diagnostic](#c6-treasury-complexity-factor-diagnostic) (method)
+- [ ] Untriaged: [C7. Slow-signal, large-tick prior for any trend or timing idea](#c7-slow-signal-large-tick-prior-for-any-trend-or-timing-idea) (method)
 
 **[2026-09-30 batch: Leveraged S&P 500 ETF rules (SSO/UPRO) for a taxable account](#2026-09-30-batch--leveraged-sp-500-etf-rules-ssoupro-for-a-taxable-account)**
 
-- [A23. Static fractional leverage: SPY + SSO at ~1.3–1.5x with band rebalancing](#a23-static-fractional-leverage-spy--sso-at-1315x-with-band-rebalancing)
-- [A24. Core-satellite slow trend on the leverage sleeve only (off-state = SPY, not cash)](#a24-core-satellite-slow-trend-on-the-leverage-sleeve-only-off-state--spy-not-cash)
-- [B13. Drawdown-controlled de-leveraging (Grossman–Zhou / CPPI-style) of the leverage sleeve](#b13-drawdown-controlled-de-leveraging-grossmanzhou--cppi-style-of-the-leverage-sleeve)
-- [C8. Realistic LETF simulation and after-tax accounting standard (method)](#c8-realistic-letf-simulation-and-after-tax-accounting-standard-method)
+- [x] Resolved 2026-09-30: [A23. Static fractional leverage: SPY + SSO at ~1.3–1.5x with band rebalancing](#a23-static-fractional-leverage-spy--sso-at-1315x-with-band-rebalancing)
+- [x] Resolved 2026-09-30: [A24. Core-satellite slow trend on the leverage sleeve only (off-state = SPY, not cash)](#a24-core-satellite-slow-trend-on-the-leverage-sleeve-only-off-state--spy-not-cash)
+- [ ] Untriaged: [B13. Drawdown-controlled de-leveraging (Grossman–Zhou / CPPI-style) of the leverage sleeve](#b13-drawdown-controlled-de-leveraging-grossmanzhou--cppi-style-of-the-leverage-sleeve) (low)
+- [ ] Untriaged: [C8. Realistic LETF simulation and after-tax accounting standard (method)](#c8-realistic-letf-simulation-and-after-tax-accounting-standard-method) (method)
 
 **[2026-10-25 batch: Crypto only: crash-risk overlays, attention, crypto value, after-tax sleeve mechanics](#2026-10-25-batch--crypto-only-crash-risk-overlays-attention-crypto-value-after-tax-sleeve-mechanics)**
 
-- [A25. Investor-attention shock timing (BTC long/flat, weekly) (crypto)](#a25-investor-attention-shock-timing-btc-longflat-weekly-crypto)
-- [A26. Crypto value tilt: active addresses to market cap (long-only, large coins) (crypto)](#a26-crypto-value-tilt-active-addresses-to-market-cap-long-only-large-coins-crypto)
-- [A27. Lagged spot-ETF flow persistence (crypto)](#a27-lagged-spot-etf-flow-persistence-crypto)
-- [B14. Crypto-carry (futures basis) crash-risk trim (crypto)](#b14-crypto-carry-futures-basis-crash-risk-trim-crypto)
-- [B15. Stablecoin net-issuance regime / contraction de-risk flag (crypto)](#b15-stablecoin-net-issuance-regime--contraction-de-risk-flag-crypto)
-- [C9. Spot-coin tax-loss harvesting without wash-sale disallowance (crypto, tax mechanics)](#c9-spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics)
-- [C10. Wide-band rebalanced BTC sleeve against SPY (diversification return) (crypto)](#c10-wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto)
-- [C11. Point-in-time on-chain series from a local full node (method) (crypto)](#c11-point-in-time-on-chain-series-from-a-local-full-node-method-crypto)
+- [ ] Untriaged: [A25. Investor-attention shock timing (BTC long/flat, weekly) (crypto)](#a25-investor-attention-shock-timing-btc-longflat-weekly-crypto)
+- [ ] Untriaged: [A26. Crypto value tilt: active addresses to market cap (long-only, large coins) (crypto)](#a26-crypto-value-tilt-active-addresses-to-market-cap-long-only-large-coins-crypto) (low)
+- [ ] Parked: [A27. Lagged spot-ETF flow persistence (crypto)](#a27-lagged-spot-etf-flow-persistence-crypto)
+- [ ] Untriaged: [B14. Crypto-carry (futures basis) crash-risk trim (crypto)](#b14-crypto-carry-futures-basis-crash-risk-trim-crypto)
+- [ ] Untriaged: [B15. Stablecoin net-issuance regime / contraction de-risk flag (crypto)](#b15-stablecoin-net-issuance-regime--contraction-de-risk-flag-crypto) (low)
+- [ ] Untriaged: [C9. Spot-coin tax-loss harvesting without wash-sale disallowance (crypto, tax mechanics)](#c9-spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics) (applies only if a BTC sleeve is opened)
+- [ ] Untriaged: [C10. Wide-band rebalanced BTC sleeve against SPY (diversification return) (crypto)](#c10-wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto)
+- [ ] Untriaged: [C11. Point-in-time on-chain series from a local full node (method) (crypto)](#c11-point-in-time-on-chain-series-from-a-local-full-node-method-crypto) (method)
+
+
 
 ## How this file gets updated
 
@@ -104,12 +108,13 @@ Every candidate with a heading in this backlog, grouped by the batch it arrived 
    `research-prompts` skill runs this step); I'll dedupe
    against existing entries (by mechanism, not just name) and append
    genuinely new ones below, each with a status.
-4. When a candidate is picked to actually build, copy its entry into
+4. Refresh the contents list at the top with `python scripts/candidate_contents.py --write`. A test fails if the list is stale.
+5. When a candidate is picked to actually build, copy its entry into
    `research/prompts/local-implementation-prompt-TEMPLATE.md`'s
    "Candidate Strategy" section, add a concrete step to
    the plan in `docs/phases/find-ideas.md` (the Find ideas phase; the
    [roadmap](../docs/roadmap.md) and [next steps](../docs/next_steps.md) point to it), and update this entry's status to `queued`.
-5. Once implemented and tested on held-out data, mark the entry `resolved`
+6. Once implemented and tested on held-out data, mark the entry `resolved`
    and state the outcome in plain words (for example, did not beat SPY after
    costs and taxes, by this much, on these dates), with a link to its
    `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md` report. The next

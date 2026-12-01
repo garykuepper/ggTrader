@@ -1,0 +1,150 @@
+"""Build or check the 'Candidates at a glance' list in research/WEB_RESEARCH_CANDIDATES.md."""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKLOG = ROOT / "research" / "WEB_RESEARCH_CANDIDATES.md"
+START = "## Candidates at a glance"
+END = "## How this file gets updated"
+ENTRY = re.compile(r"^### (?:\d+|[A-Z]\d+)\.")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+MAX_NOTE = 45
+INTRO = (
+    "Every candidate with a heading in this backlog, grouped by the batch it arrived in. "
+    "The status comes first, then the candidate. A ticked box means the candidate is "
+    "resolved: tested and written up, or closed. A note in parentheses adds a qualifier "
+    "from the entry. The result is in the entry, not here. After merging a new entry, run "
+    "`python scripts/candidate_contents.py --write` to refresh this list and the counts."
+)
+
+
+def make_slug(heading: str, seen: dict[str, int]) -> str:
+    """Return the GitHub anchor for a heading, numbering repeats as GitHub does."""
+    text = re.sub(r"^#+\s*", "", heading).strip().lower()
+    text = re.sub(r"[^\w\- ]", "", text, flags=re.UNICODE).replace(" ", "-")
+    count = seen.get(text, 0)
+    seen[text] = count + 1
+    return text if count == 0 else f"{text}-{count}"
+
+
+def short_note(status: str | None) -> str:
+    """Return a short qualifier from a Status line, or an empty string."""
+    if not status:
+        return ""
+    match = re.match(r"Status: (?:untriaged|parked)[;.,:]?\s*(.*)", status)
+    if not match:
+        return ""
+    rest = match.group(1).strip()
+    first = re.split(r"[;.]", rest)[0].strip()
+    if not first or len(first) > MAX_NOTE or first.lower().startswith("see"):
+        return ""
+    return first
+
+
+def classify(head: str, status: str | None) -> tuple[str, bool, str]:
+    """Return (status text, done, note) for one entry heading and its Status line."""
+    found = DATE.search(head) or DATE.search(status or "")
+    date = found.group(0) if found else ""
+    if "RESOLVED" in head or (status and re.match(r"Status: (RESOLVED|resolved|CLOSED)", status)):
+        label = "resolved, infeasible" if "INFEASIBLE" in head else "resolved"
+        return f"{label} {date}".strip(), True, ""
+    if "INFEASIBLE" in head:
+        return f"infeasible, checked {date}".strip(", "), False, ""
+    if "BUILT, BLOCKED" in head:
+        return "built, blocked on live data", False, ""
+    if status and status.startswith("Status: parked"):
+        return "parked", False, short_note(status)
+    note = short_note(status)
+    plain = re.sub(r"\*\([^)]*\)\*", "", head)
+    if not note and " — " in plain:
+        tail = plain.rsplit(" — ", 1)[1].strip()
+        note = "" if DATE.search(tail) else tail
+    return "untriaged", False, note
+
+
+def clean_title(head: str) -> str:
+    """Return the entry title without its trailing status and without italics."""
+    title = (
+        head.split(" — ")[0]
+        if re.search(r" — (RESOLVED|INFEASIBLE|BUILT|low|unverified)", head)
+        else head
+    )
+    title = re.sub(r"\*\(([^)]*?) — [^)]*\)\*", r"(\1)", title)
+    return title.replace("*", "").replace(" — ", ": ")
+
+
+def parse(lines: list[str]) -> list[tuple]:
+    """Return ('batch', title, anchor) and ('entry', heading, anchor, status) tuples."""
+    seen: dict[str, int] = {}
+    items: list[tuple] = []
+    current: list | None = None
+    for line in lines:
+        if line.startswith("#"):
+            anchor = make_slug(line, seen)
+            current = None
+            if line.startswith("## 20"):
+                items.append(("batch", re.sub(r"^## ", "", line).replace(" — ", ": "), anchor))
+            elif ENTRY.match(line):
+                current = [re.sub(r"^### ", "", line), anchor, None]
+                items.append(("entry", current))
+        elif current is not None and current[2] is None and "Status:" in line:
+            current[2] = line[line.index("Status:") :]
+    return items
+
+
+def build(text: str) -> str:
+    """Return the full 'Candidates at a glance' block for the backlog text."""
+    lines = text.split("\n")
+    kept = lines[: lines.index(START)] + lines[lines.index(END) :]
+    rows: list[str] = []
+    counts: dict[str, int] = {}
+    for item in parse(kept):
+        if item[0] == "batch":
+            rows += ["", f"**[{item[1]}](#{item[2]})**", ""]
+            continue
+        head, anchor, status = item[1]
+        label, done, note = classify(head, status)
+        key = label.split(",")[0].split(" 20")[0]
+        counts[key] = counts.get(key, 0) + 1
+        tail = f" ({note})" if note else ""
+        title = clean_title(head)
+        rows.append(
+            f"- [{'x' if done else ' '}] {label[0].upper() + label[1:]}: [{title}](#{anchor}){tail}"
+        )
+    total = sum(counts.values())
+    order = ["resolved", "untriaged", "infeasible", "built", "parked"]
+    parts = [f"{counts[k]} {k}" for k in order if k in counts]
+    parts += [f"{v} {k}" for k, v in counts.items() if k not in order]
+    summary = f"**{total} candidates:** " + ", ".join(parts) + "."
+    return "\n".join([START, "", INTRO, "", summary, *rows]) + "\n"
+
+
+def current_block(text: str) -> str:
+    """Return the existing contents block from the backlog text."""
+    return text[text.index(START) : text.index(END)].rstrip("\n") + "\n"
+
+
+def main() -> int:
+    """Print, check or rewrite the contents block."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--write", action="store_true", help="rewrite the block in the backlog")
+    group.add_argument("--check", action="store_true", help="exit 1 if the block is stale")
+    args = parser.parse_args()
+    text = BACKLOG.read_text()
+    block = build(text)
+    if args.write:
+        new = text.replace(current_block(text), block + "\n", 1)
+        BACKLOG.write_text(new)
+        return 0
+    if args.check:
+        return 0 if current_block(text) == block else 1
+    sys.stdout.write(block)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
