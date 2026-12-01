@@ -1,10 +1,6 @@
 # Web-Sourced Strategy Candidates (Backlog)
 
-This file accumulates. Unlike `RESEARCH_SNAPSHOT.md` and the prompt
-files (which are fully regenerated/overwritten each run), this is a running
-backlog of externally-sourced ideas that haven't been triaged or tested yet.
-Nothing here gets deleted on a "regenerate" pass. A resolved entry stays in
-this file as history, marked with its status (see Status below).
+This file accumulates. Unlike `RESEARCH_SNAPSHOT.md` and the prompt files, which are regenerated on each run, it is a running backlog of externally sourced ideas that haven't been triaged or tested yet. Nothing gets deleted on a "regenerate" pass. Each numbered entry has a heading and a short status card here. The rest of the entry sits in its own idea file under `research/candidates/`, and the card links to it. A resolved entry stays as history, with its status on the card (see the status legend below).
 
 ## Candidates at a glance
 
@@ -99,31 +95,29 @@ Status first, then the candidate. A ticked box means resolved: tested and writte
 
 ## How this file gets updated
 
-1. Run `research/prompts/web-strategy-research-prompt.md` in a
-   web-research tool (Google Gemini or Claude's web-UI research feature).
-2. Paste the results back into this session.
-3. Ask to "merge these into the web research candidates" (the
-   `research-prompts` skill runs this step); I'll dedupe
-   against existing entries (by mechanism, not just name) and append
-   genuinely new ones below, each with a status.
-4. Refresh the contents list at the top with `python scripts/candidate_contents.py --write`. A test fails if the list is stale.
-5. When a candidate is picked to actually build, copy its entry into
-   `research/prompts/local-implementation-prompt-TEMPLATE.md`'s
-   "Candidate Strategy" section, add a concrete step to
-   the plan in `docs/phases/find-ideas.md` (the Find ideas phase; the
-   [roadmap](../docs/roadmap.md) and [next steps](../docs/next_steps.md) point to it), and update this entry's status to `queued`.
-6. Once implemented and tested on held-out data, mark the entry `resolved`
-   and state the outcome in plain words (for example, did not beat SPY after
-   costs and taxes, by this much, on these dates), with a link to its
-   `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md` report. The next
-   `research-snapshot` skill run will pick it up into `RESEARCH_SNAPSHOT.md`'s
-   roster. Leave the resolved entry in this file as history.
+1. Run `research/prompts/web-strategy-research-prompt.md` in a web-research tool, such as Google Gemini or the Claude web research feature.
+2. Paste the results into a session with the repo.
+3. Ask to "merge these into the web research candidates". The `research-prompts` skill compares each pasted idea with the existing entries by mechanism (the way the signal earns money), not by name, and reads each entry's status from its card. It skips ideas that duplicate an existing entry.
+4. Check the merge. Each new idea appears in the newest batch section as a heading and a card, and as a new idea file under `research/candidates/`. The skill names the file with `idea_file_name` from `scripts/candidate_contents.py`, and the card's `Full entry` line links to it.
+5. Refresh the contents list at the top with `python scripts/candidate_contents.py --write`. A test fails if the list is stale.
+6. Pick a candidate to build. Copy its card and the Details section of its idea file into the "Candidate Strategy" section of `research/prompts/local-implementation-prompt-TEMPLATE.md`. Add a concrete step to the plan in `docs/phases/find-ideas.md`. The [roadmap](../docs/roadmap.md) and [next steps](../docs/next_steps.md) point to that plan. Then set the first line of the card to `queued`.
+7. Test the candidate on held-out data. Set the first line of the card to `resolved` with the date, and tick the box. Write the outcome in plain words in the idea file, for example "did not beat SPY after costs and taxes, by this much, on these dates", with a link to the report at `research/<category>/<study>/<YYYY-MM-DD>-<slug>.md`. The next `research-snapshot` skill run picks the result up into the roster in `RESEARCH_SNAPSHOT.md`. Keep the resolved entry in this file as history.
+8. Verify the result. Run `python scripts/candidate_contents.py --check` and confirm that it exits with code 0. Run `python scripts/check_candidate_rewrite.py --new research/WEB_RESEARCH_CANDIDATES.md --details-dir research/candidates --require-all` and confirm that it exits with code 0.
 
 ## Status legend
 
-`untriaged` (found, not yet evaluated) · `queued` (picked, implementation
-scheduled) · `testing` (WFO run in progress) · `resolved` (result landed and
-stated in plain words, see linked report; the entry stays as history)
+The first line of each card holds one of these labels. Spell them exactly as written:
+
+- `untriaged`: found, not yet evaluated.
+- `queued`: picked, with the implementation scheduled.
+- `testing`: the walk-forward test (a test on rolling held-out periods) is running.
+- `resolved`: the result landed and is stated in plain words, with a link to the report. The entry stays as history.
+- `resolved, infeasible`: closed because the test cannot be run honestly. The reason is stated.
+- `infeasible, checked`: checked on the date given and found impossible to test with the data available. The entry stays open for a later look.
+- `built, blocked on live data`: the code exists, and the test waits for live data to accumulate.
+- `parked`: set aside on purpose, with the reason on the card.
+
+A ticked box means `resolved` or `resolved, infeasible`. Every other label has an empty box.
 
 ---
 
