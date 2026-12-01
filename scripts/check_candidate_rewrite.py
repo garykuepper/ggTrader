@@ -89,7 +89,9 @@ def link_tokens(text: str, base: Path) -> Counter[str]:
     return +tokens
 
 
-def idea_link_problems(idea: str, path: Path, anchor: str, research: Path) -> list[str]:
+def idea_link_problems(
+    idea: str, path: Path, anchor: str, research: Path, backlog: Path | None = None
+) -> list[str]:
     """Check the backlink and local targets in one idea file."""
     problems = []
     back = re.findall(r"(?m)^Back to .*?\]\(([^)]+)\)", idea)
@@ -97,7 +99,7 @@ def idea_link_problems(idea: str, path: Path, anchor: str, research: Path) -> li
         len(back) != 1
         or urlsplit(back[0]).fragment != anchor
         or (path.parent / urlsplit(back[0]).path).resolve()
-        != (research / "WEB_RESEARCH_CANDIDATES.md").resolve()
+        != (backlog or research / "WEB_RESEARCH_CANDIDATES.md").resolve()
     ):
         problems.append(f"{path}: invalid back link")
     for target in re.findall(r"(?<=\]\()[^\s)]+(?=\))", idea):
@@ -108,7 +110,13 @@ def idea_link_problems(idea: str, path: Path, anchor: str, research: Path) -> li
     return problems
 
 
-def check(original: str, new: str, details: dict[str, str] | None = None) -> list[str]:
+def check(
+    original: str,
+    new: str,
+    details: dict[str, str] | None = None,
+    research: Path | None = None,
+    details_dir: Path | None = None,
+) -> list[str]:
     """Return preservation problems in the rewritten backlog."""
     old_blocks = blocks(original)
     new_blocks = blocks(new)
@@ -118,6 +126,12 @@ def check(original: str, new: str, details: dict[str, str] | None = None) -> lis
         new_heading = updated[0] if updated else None
         if old_heading != new_heading:
             return [f"Heading {index}: old={old_heading!r}, new={new_heading!r}"]
+    research = research or ROOT / "research"
+    line_counts = Counter(
+        line
+        for _, body, _ in old_blocks
+        for line in {normalized(item) for item in body.splitlines() if item.strip()}
+    )
     main_text = normalized(
         "\n".join(
             line
@@ -147,9 +161,13 @@ def check(original: str, new: str, details: dict[str, str] | None = None) -> lis
             allowed = re.compile(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)")
             if any(line.strip() and not allowed.match(line) for line in new_body.splitlines()):
                 problems.append(f"{heading}: non-card text remains in entry")
+            own_lines = {normalized(line) for line in old_body.splitlines() if line.strip()}
             moved = (normalized(line) for line in detail.splitlines() if not line.startswith("#"))
             if any(
-                len(line) >= 20 and any(c.isalpha() for c in line) and line in main_text
+                len(line) >= 20
+                and any(c.isalpha() for c in line)
+                and line in main_text
+                and line_counts[line] <= (1 if line in own_lines else 0)
                 for line in moved
             ):
                 problems.append(f"{heading}: moved text remains in main file")
@@ -157,13 +175,13 @@ def check(original: str, new: str, details: dict[str, str] | None = None) -> lis
             detail = re.split(r"^Details\s*$", new_body, maxsplit=1, flags=re.MULTILINE)[-1]
         else:
             detail = new_body
-        old_tokens = link_tokens(old_body, ROOT / "research")
-        base = ROOT / "research" / "candidates" if converted else ROOT / "research"
+        old_tokens = link_tokens(old_body, research)
+        base = (details_dir or research / "candidates") if converted else research
         details_tokens = link_tokens(detail, base)
         missing = old_tokens - details_tokens
         extra = set(
             NUMBER.findall(re.sub(r"(?m)^- Full entry:.*$", "", new_body) + "\n" + detail)
-        ) - set(NUMBER.findall(old_body))
+        ) - set(NUMBER.findall(heading + "\n" + old_body))
         if missing:
             problems.append(f"{heading}: missing tokens {dict(missing)}")
         if entry and extra:
@@ -211,7 +229,9 @@ def main() -> int:
         idea_texts = {}
         names: Counter[str] = Counter()
         problems.extend(
-            contents.check_idea_files(new, ROOT / "research", args.details_dir, args.require_all)
+            contents.check_idea_files(
+                new, args.new.resolve().parent, args.details_dir, args.require_all
+            )
         )
         seen: dict[str, int] = {}
         anchors = []
@@ -236,8 +256,10 @@ def main() -> int:
                 continue
             idea = path.read_text(encoding="utf-8")
             idea_texts[code] = idea
-            problems.extend(idea_link_problems(idea, path, anchor, ROOT / "research"))
-    check_problems = check(original, new, idea_texts)
+            problems.extend(
+                idea_link_problems(idea, path, anchor, args.new.resolve().parent, args.new)
+            )
+    check_problems = check(original, new, idea_texts, args.new.resolve().parent, args.details_dir)
     if args.details_dir is not None:
         check_problems = [
             problem for problem in check_problems if not problem.endswith("missing idea file")

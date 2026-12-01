@@ -286,3 +286,55 @@ def test_candidate_moved_line_in_other_text_is_detected() -> None:
     assert check(
         original, card + "Prefix A sufficiently long original detail line. suffix\n", {"A1": idea}
     )
+
+
+def test_candidate_shared_original_lines_are_not_leftovers() -> None:
+    """Shared original boilerplate is not mistaken for unmoved text."""
+    original = (
+        "### A1. First\nValidation stage: Literature only.\nUnique first entry sentence.\n"
+        "### A2. Second\nValidation stage: Literature only.\n"
+    )
+    new = (
+        "### A1. First\n- [ ] Status: untriaged\n- Full entry: [x](candidates/first.md)\n"
+        "### A2. Second\nValidation stage: Literature only.\n"
+    )
+    idea = "## Details\nValidation stage: Literature only.\nUnique first entry sentence.\n"
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new + "Unique first entry sentence.\n", {"A1": idea})
+
+
+def test_candidate_heading_date_can_appear_on_card() -> None:
+    """A status date present in the entry heading is not new."""
+    original = "### A1. Example — RESOLVED 2026-07-19\nMechanism. No effect.\n"
+    new = (
+        "### A1. Example — RESOLVED 2026-07-19\n- [x] Status: resolved 2026-07-19\n"
+        "- Full entry: [x](candidates/example.md)\n"
+    )
+    assert not check(original, new, {"A1": "## Details\nMechanism. No effect.\n"})
+
+
+def test_candidate_main_uses_scratch_backlog_directory(tmp_path: Path, monkeypatch) -> None:
+    """Resolve card and idea links relative to the supplied scratch backlog."""
+    import sys
+    from types import SimpleNamespace
+
+    from scripts import check_candidate_rewrite as checker
+
+    folder = tmp_path / "candidates"
+    folder.mkdir()
+    original = "### A1. Example\nSee [report](report.md).\n"
+    backlog = tmp_path / "WEB_RESEARCH_CANDIDATES.md"
+    backlog.write_text(
+        "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [x](candidates/example.md)\n"
+    )
+    (tmp_path / "report.md").write_text("report")
+    (folder / "example.md").write_text(
+        "# A1. Example\n"
+        "Back to [entry](../WEB_RESEARCH_CANDIDATES.md#a1-example).\n"
+        "## Details\nSee [report](../report.md).\n"
+    )
+    monkeypatch.setattr(checker.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=original))
+    monkeypatch.setattr(
+        sys, "argv", ["checker", "--new", str(backlog), "--details-dir", str(folder)]
+    )
+    assert checker.main() == 0
