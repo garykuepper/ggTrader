@@ -40,6 +40,11 @@ Every builder brief includes these ten rules, learned from the pilot review.
 9. Spell out slashes and shorthand ("1-3mo", "bps/mo", "long/short", "names"). Every unlabelled opening sentence gets "Mechanism:".
 10. Model files: copy the ENSO-conditioned soft-commodity allocation idea file for the label layout, the Month-end Treasury duration sleeve card for Evidence, and the Hard-to-borrow "Result as recorded" bullet.
 
+11. Rule 2 relaxed: a short definition inside an ordinary sentence is allowed. It stays banned inside a protected result or Status passage, a figure list and a quotation.
+12. A definition must come from the entry or one of its links. If it does not, cite the source in the same bullet or leave the term undefined.
+13. Rule 7 does not apply inside a protected passage that must stay word for word. If its "above" or "below" no longer points anywhere true, add a link in the Terms bullet that follows.
+14. Keep qualifiers that record a check ("is real but narrower than often summarized"); do not drop them when tidying.
+
 ## Review focus
 
 Reviewers and the checking script look hardest at these five places:
