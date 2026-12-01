@@ -16,7 +16,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c10-wide-band-rebalanc
 - Data requirements: Free daily Yahoo `BTC-USD` data from 2014 were verified.
 - How it differs from what's already been tried: The rule uses the same rebalancing bands as A23, the SPY and SSO rule the owner adopted, with a different volatile asset.
   - B9's shared risk budget is the counterpart for position size.
-  - The rule directly addresses the brief's requirement for the portfolio's crypto allocation.
+  - The rule answers the brief's sleeve bar directly.
 - Evidence status: Peer reviewed for the mechanism.
 - Rule correspondence: Mechanism only.
 - Implementation class: Retail.

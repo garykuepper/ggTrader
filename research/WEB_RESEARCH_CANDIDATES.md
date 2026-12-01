@@ -160,7 +160,7 @@ unverified, pairwise-correlation missing).
 
 ### 1. Insider cluster-buying signal (SEC Form 4) — RESOLVED, NO-GO (2026-07-19)
 - [x] Status: resolved 2026-07-19
-- Idea: Buy stocks when 3+ distinct corporate insiders make open-market purchases within about 2 weeks. Hold for six to twelve months.
+- Idea: A cluster of insider purchases may signal shared confidence in a company's prospects.
 - How it works: Use Form 4 to find stocks where 3+ distinct insiders report open-market purchases under code P within about 2 weeks. Exclude 10b5-1 transactions, option exercises and grants. Buy those stocks as a basket and hold for 6 months to a year.
 - Evidence: Our result: the long-window Sharpe, return relative to volatility, was 0.76, near SPY, and correlation with the deployed core was 0.382. On the deployed blend's 2021-2026 dates, the standalone Sharpe was 0.39 versus SPY at 0.58. With the candidate, the blend's Sharpe fell from 1.14 to 1.12 and its maximum drawdown widened from -5.39% to -5.45%. Paper (Cohen, Malloy and Pomorski, 2012): excess return was concentrated in opportunistic insider trades.
 - Data: Free SEC EDGAR Form 4 XML. The rate-limited backfill yielded 833,158 transaction rows for 764 SP500 symbols since 2015.
@@ -448,7 +448,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 
 ### A7. Pre-FOMC long-Treasury drift — RESOLVED, NO-GO (2026-07-20)
 - [x] Status: resolved 2026-07-20
-- Idea: Buy TLT, IEF or EDV on the day before a scheduled Federal Open Market Committee (FOMC) meeting and exit at or around the announcement.
+- Idea: Long-term Treasuries may gain ahead of scheduled Federal Open Market Committee (FOMC) announcements as uncertainty eases.
 - How it works: Use the Federal Reserve's calendar to find scheduled meetings. Buy TLT, IEF or EDV the day before and sell at or around the announcement. Set the exact entry and exit times before testing.
 - Evidence: Our result: the 54-round walk-forward test returned 0.45% out of sample over 13.5 years, with Sharpe 0.10 and walk-forward efficiency 0.44 below the 0.50 floor. The regime halt was active. The winning settings were chosen in only 14/54 rounds. The original report ruled out evaluation-period and data-quality artifacts. A later note says the run missed the intended day and used 3% of cash per entry, which mostly explains the flat total return. The corrected day -1 check was still weak. TLT Sharpe was 0.18 over 2021-02 to 2026-04 and 0.39 over 2011-03 to 2026-04. IEF had -0.08 and 0.25. The corrected check was preliminary. Sharpe is return relative to volatility. Paper (Pan and Peng, June 2026 draft): positive, statistically significant Treasury returns on the day before scheduled announcements, concentrated at longer maturities. The draft reports a 0.79 bp drop in the 10-year yield, t = -2.39. The February 2025 draft reports 0.68–0.71 bp. A bp is a basis point, one hundredth of a percentage point.
 - Data: Free daily prices for TLT, IEF and EDV and a calendar of scheduled meetings.
@@ -1177,7 +1177,7 @@ sleeve is opened.
 
 ### A20. Commodity basis-momentum rotation
 - [ ] Status: untriaged; blocked on paid futures-curve history
-- Idea: Rank commodities by the trailing 12-month return difference between the nearest and next-nearest futures contracts. Hold the highest-ranked exchange-traded funds.
+- Idea: Speculators can take on only so much risk across contracts that expire at different times, so differences in futures returns may help predict commodity premiums.
 - How it works: For each commodity, subtract the next-nearest futures contract's trailing 12-month return from the nearest contract's trailing 12-month return. Rank commodities by that difference and hold the top-ranked exchange-traded funds.
 - Evidence: Our result: none stated. Paper (Boons and Porras Prado, 2019): the signal strongly outperforms benchmark characteristics at predicting commodity spot and term premiums. The abstract rejects hedging pressure as the explanation.
 - Data: Historical settlement prices for the nearest and next-nearest contracts are required. CME charges for them, CFTC publishes positions and yfinance has live contracts only. ETF prices alone cannot produce the signal.
@@ -1398,7 +1398,7 @@ Rejected on intake:
 
 ### A23. Static fractional leverage: SPY + SSO at ~1.3–1.5x with band rebalancing
 - [x] Status: resolved 2026-09-30
-- Idea: Keep a fixed mix of SPY and SSO at about 1.3x to 1.5x daily exposure. Rebalance outside the weight band with new cash first.
+- Idea: Modest leverage may raise long-run returns while most taxes on gains remain deferred until the holdings are sold.
 - How it works: Hold SPY and SSO in a fixed mix. Rebalance only when SSO goes outside its target band, such as 40–60% for a 50/50 mix. Use new cash first, then sell long-term lots with the highest cost basis if needed.
 - Evidence: Our result: The 70/30 mix compounded at 12.00% a year after tax versus SPY's 10.40% on real SSO data for 2006–2026. The lead was +1.6 percentage points at the 24/15 tax rates and +1.55 at 40.8/23.8. The lead was +0.6 points on the synthetic 1993–2006 holdout, the period reserved for testing. The bar set before the run was a lead of at least 1 percentage point a year. The linked study report's funding-cost check, run the same day, found the lead fell below that bar at the Treasury bill rates of that date. Before tax, maximum drawdown, the largest peak-to-trough loss, was −66% versus −55%. Pre-tax Sharpe, return relative to volatility, was 0.61 versus 0.64. The mix trailed SPY before tax in 24% of rolling ten-year windows. In the pre-tax check at 1.5x, the annual return gap against SPY was −1.7 points across 2006–2012. It is an allocation, not an edge. Paper (Brown, 2024): 2x beats the index in the long run if annual log return is at least 0.0658 and the daily log-return standard deviation is at most 0.0125. S&P history sits at that boundary. No source tested this SPY and SSO mix after US tax.
 - Data: Free. Use real SSO from 2006-06 and label earlier prices as synthetic with financing and fees. Refresh SSO and UPRO in `ohlcv`.
@@ -1647,9 +1647,9 @@ Rejected on intake:
 
 ### C10. Wide-band rebalanced BTC sleeve against SPY (diversification return) *(crypto)*
 - [ ] Status: untriaged
-- Idea: Aim for 5 to 10% Bitcoin alongside SPY. Rebalance only when the Bitcoin weight leaves a wide band around the target.
+- Idea: Rebalancing may add more to performance when the gap between Bitcoin and SPY returns varies widely.
 - How it works: Set a 5–10% Bitcoin target alongside SPY. Buy or sell Bitcoin to restore the target only when its weight leaves a wide band, for example ±50% of target.
-- Evidence: Our result: none stated. Paper (Willenbrock, 2011; Borri et al., 2026): The first addresses diversification return and was not re-checked. The second, unchecked, says small allocations capture most of the diversification gain. The scout report's unchecked table shows a Bitcoin and SPY correlation of about 0.33 to 0.39 outside crises and 0.56 to 0.60 in the 2020 and 2022 drawdowns.
+- Evidence: Our result: none stated. Paper (Willenbrock, 2011; Borri et al., 2026): The first addresses diversification return and was not re-checked. The second, unchecked, says small allocations capture most of the diversification gain. The report's unchecked table shows a Bitcoin and SPY correlation of about 0.33 to 0.39 outside crises and 0.56 to 0.60 in the 2020 and 2022 drawdowns.
 - Data: Free Yahoo daily Bitcoin data from 2014 were verified.
 - Next: Compare with the same initial weight left alone and with SPY alone. Trims realize gains, so pair the rule with C9 and long-term lots.
 - Full entry: [research/candidates/wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto.md](candidates/wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto.md)
