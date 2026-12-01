@@ -194,19 +194,17 @@ def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     ],
 )
 def test_candidate_idea_file_name(heading: str, expected: str) -> None:
+    """Normalize the title into a filename."""
     assert MODULE.idea_file_name(heading) == expected
 
 
-def candidate_file_problems(text: str, research: Path) -> list[str]:
-    """Validate links and filenames for entries that have cards."""
-    return MODULE.check_idea_files(text, research)
-
-
 def test_candidate_file_links_vacuous_for_current_backlog() -> None:
-    assert candidate_file_problems(MODULE.BACKLOG.read_text(), ROOT / "research") == []
+    """Accept the backlog before cards exist."""
+    assert MODULE.check_idea_files(MODULE.BACKLOG.read_text(), ROOT / "research") == []
 
 
 def test_candidate_file_links_and_duplicate_names(tmp_path: Path) -> None:
+    """Check linked files and repeated title names."""
     folder = tmp_path / "candidates"
     folder.mkdir()
     for name in ("example.md", "example-2.md", "example-3.md"):
@@ -215,12 +213,19 @@ def test_candidate_file_links_and_duplicate_names(tmp_path: Path) -> None:
         f"### A{i}. Example\n- [ ] Status: untriaged\n- Full entry: [detail](candidates/{name})\n"
         for i, name in enumerate(("example.md", "example-2.md", "example-3.md"), 1)
     )
-    assert candidate_file_problems(text, tmp_path) == []
-    assert candidate_file_problems(text.replace("example-2.md", "example.md"), tmp_path)
+    assert MODULE.check_idea_files(text, tmp_path) == []
+    assert MODULE.check_idea_files(text.replace("example-2.md", "example.md"), tmp_path)
     (folder / "example-3.md").unlink()
-    assert candidate_file_problems(text, tmp_path)
+    assert MODULE.check_idea_files(text, tmp_path)
     (folder / "extra.md").write_text("orphan")
-    assert candidate_file_problems(text, tmp_path)
-    assert candidate_file_problems(
+    assert MODULE.check_idea_files(text, tmp_path)
+    assert MODULE.check_idea_files(
         text.replace("[detail]", "[a](candidates/example.md) [b]", 1), tmp_path
     )
+
+
+def test_candidate_empty_filename_is_rejected() -> None:
+    """An entry title must contain a letter or digit."""
+    with pytest.raises(ValueError):
+        MODULE.idea_file_name("### A1. !!!")
+    assert MODULE.idea_file_name("### A1. Café") == "café.md"

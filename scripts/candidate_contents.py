@@ -35,17 +35,23 @@ def make_slug(heading: str, seen: dict[str, int]) -> str:
 
 
 def idea_file_name(heading: str) -> str:
-    """Return the base filename for an entry heading."""
+    """Return the base filename, retaining accented letters."""
     title = re.sub(r"^#+\s*", "", heading).split(" — ", 1)[0]
     title = re.sub(r"^(?:[A-Z]+)?\d+\.\s*", "", title)
-    return re.sub(r"[\W_]+", "-", title.lower()).strip("-") + ".md"
+    name = re.sub(r"[\W_]+", "-", title.lower()).strip("-")
+    if not name:
+        raise ValueError(f"Entry title has no letters or digits: {heading}")
+    return name + ".md"
 
 
-def check_idea_files(text: str, research: Path) -> list[str]:
+def check_idea_files(
+    text: str, research: Path, details_dir: Path | None = None, require_all: bool = False
+) -> list[str]:
     """Check card links, unique filenames and orphan idea files."""
     problems: list[str] = []
     names: dict[str, int] = {}
     linked: dict[Path, int] = {}
+    folder = details_dir if details_dir is not None else research / "candidates"
     sections = re.split(r"(?m)(?=^#{1,6} )", text)
     for section in sections:
         lines = section.splitlines()
@@ -57,11 +63,13 @@ def check_idea_files(text: str, research: Path) -> list[str]:
         if names[name] > 1:
             path = path.with_stem(f"{path.stem}-{names[name]}")
         body = [line for line in lines[1:] if line.strip()]
-        if not body or not CARD.fullmatch(body[0]):
-            continue
         full_lines = [line for line in body if line.startswith("- Full entry:")]
+        if not full_lines and not require_all:
+            continue
+        if not body or not CARD.fullmatch(body[0]):
+            problems.append(f"{lines[0]}: missing card")
         links = re.findall(r"\]\(([^)]+)\)", "\n".join(full_lines))
-        expected = (research / "candidates" / path).resolve()
+        expected = (folder / path).resolve()
         if len(full_lines) != 1 or len(links) != 1:
             problems.append(f"{lines[0]}: expected one Full entry link")
         for link in links:
@@ -69,7 +77,7 @@ def check_idea_files(text: str, research: Path) -> list[str]:
             linked[target] = linked.get(target, 0) + 1
             if target != expected or not target.is_file():
                 problems.append(f"{lines[0]}: invalid idea file {link}")
-    for path in (research / "candidates").glob("*.md"):
+    for path in folder.glob("*.md"):
         if linked.get(path.resolve(), 0) != 1:
             problems.append(f"{path}: expected one card link")
     return problems

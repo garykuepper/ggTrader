@@ -1,7 +1,6 @@
 """Check that a candidate backlog rewrite retains its original evidence."""
 
 import argparse
-import importlib.util
 import re
 import subprocess
 from collections import Counter
@@ -119,32 +118,47 @@ def check(original: str, new: str, details: dict[str, str] | None = None) -> lis
         new_heading = updated[0] if updated else None
         if old_heading != new_heading:
             return [f"Heading {index}: old={old_heading!r}, new={new_heading!r}"]
-    main_lines = {
-        normalized(line)
-        for line in new.splitlines()
-        if line.strip()
-        and not line.startswith("#")
-        and not re.match(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)", line)
-    }
+    main_text = normalized(
+        "\n".join(
+            line
+            for line in new.splitlines()
+            if not line.startswith("#")
+            and not re.match(
+                r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)", line
+            )
+        )
+    )
     for (heading, old_body, entry), (_, new_body, _) in zip(old_blocks, new_blocks, strict=True):
-        if entry and details is not None:
+        converted = (
+            entry and details is not None and bool(re.search(r"(?m)^- Full entry:", new_body))
+        )
+        if converted:
             code = re.match(r"^#+\s*((?:[A-Z]+)?\d+)\.", heading).group(1)
             if code not in details:
                 problems.append(f"{heading}: missing idea file")
                 continue
-            detail = re.sub(r"(?m)^# .*$|^Back to .*\n?", "", details[code])
-            old_lines = {normalized(line) for line in old_body.splitlines() if line.strip()}
-            moved = {normalized(line) for line in detail.splitlines() if line.strip()}
-            if old_lines & moved & main_lines:
+            detail = re.sub(r"(?m)^# [^\n]*\n?", "", details[code], count=1)
+            detail = re.sub(
+                r"(?m)^Back to [^\n]*\]\(\.\./WEB_RESEARCH_CANDIDATES\.md#[^)]*\)[^\n]*\n?",
+                "",
+                detail,
+                count=1,
+            )
+            allowed = re.compile(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)")
+            if any(line.strip() and not allowed.match(line) for line in new_body.splitlines()):
+                problems.append(f"{heading}: non-card text remains in entry")
+            moved = (normalized(line) for line in detail.splitlines() if not line.startswith("#"))
+            if any(
+                len(line) >= 20 and any(c.isalpha() for c in line) and line in main_text
+                for line in moved
+            ):
                 problems.append(f"{heading}: moved text remains in main file")
         elif entry:
             detail = re.split(r"^Details\s*$", new_body, maxsplit=1, flags=re.MULTILINE)[-1]
         else:
             detail = new_body
         old_tokens = link_tokens(old_body, ROOT / "research")
-        base = (
-            ROOT / "research" / "candidates" if entry and details is not None else ROOT / "research"
-        )
+        base = ROOT / "research" / "candidates" if converted else ROOT / "research"
         details_tokens = link_tokens(detail, base)
         missing = old_tokens - details_tokens
         extra = set(
@@ -174,7 +188,15 @@ def main() -> int:
     parser.add_argument("--original-rev", default="e56205f7")
     parser.add_argument("--new", type=Path, required=True)
     parser.add_argument("--details-dir", type=Path, help="directory containing idea files")
+    parser.add_argument(
+        "--require-all", action="store_true", help="require every entry to be converted"
+    )
     args = parser.parse_args()
+    if __package__:
+        from scripts import candidate_contents as contents
+    else:
+        import candidate_contents as contents
+
     original = subprocess.run(
         ["git", "show", f"{args.original_rev}:research/WEB_RESEARCH_CANDIDATES.md"],
         cwd=ROOT,
@@ -186,14 +208,11 @@ def main() -> int:
     idea_texts = None
     problems = []
     if args.details_dir is not None:
-        spec = importlib.util.spec_from_file_location(
-            "candidate_contents", ROOT / "scripts/candidate_contents.py"
-        )
-        contents = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(contents)
         idea_texts = {}
         names: Counter[str] = Counter()
-        linked: Counter[Path] = Counter()
+        problems.extend(
+            contents.check_idea_files(new, ROOT / "research", args.details_dir, args.require_all)
+        )
         seen: dict[str, int] = {}
         anchors = []
         for line in new.splitlines():
@@ -213,26 +232,17 @@ def main() -> int:
             if names[name] > 1:
                 path = path.with_stem(f"{path.stem}-{names[name]}")
             path = args.details_dir / path
-            full_lines = re.findall(r"(?m)^- Full entry:.*$", body)
-            links = re.findall(r"\]\(([^)]+)\)", "\n".join(full_lines))
-            if (
-                len(full_lines) != 1
-                or len(links) != 1
-                or (ROOT / "research" / links[0]).resolve() != path.resolve()
-            ):
-                problems.append(f"{heading}: invalid Full entry link")
-            for link in links:
-                linked[(ROOT / "research" / link).resolve()] += 1
-            if not path.is_file():
-                problems.append(f"{heading}: missing idea file {path}")
+            if not re.search(r"(?m)^- Full entry:", body) or not path.is_file():
                 continue
             idea = path.read_text(encoding="utf-8")
             idea_texts[code] = idea
             problems.extend(idea_link_problems(idea, path, anchor, ROOT / "research"))
-        for path in args.details_dir.glob("*.md"):
-            if linked[path.resolve()] != 1:
-                problems.append(f"{path}: linked {linked[path.resolve()]} times")
-    problems.extend(check(original, new, idea_texts))
+    check_problems = check(original, new, idea_texts)
+    if args.details_dir is not None:
+        check_problems = [
+            problem for problem in check_problems if not problem.endswith("missing idea file")
+        ]
+    problems.extend(check_problems)
     for problem in problems:
         print(problem)
     return int(bool(problems))

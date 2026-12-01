@@ -146,6 +146,7 @@ def test_duplicate_heading_identifies_occurrence() -> None:
 
 
 def test_candidate_external_details_preserve_numbers_and_protected_text() -> None:
+    """Preserve numbers and protected passages in idea files."""
     original = "### A1. Example\nStatus: not ready, 5 results.\n"
     new = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [file](candidates/example.md)\n"
     idea = (
@@ -157,8 +158,9 @@ def test_candidate_external_details_preserve_numbers_and_protected_text() -> Non
 
 
 def test_candidate_external_details_resolve_relative_links() -> None:
+    """Compare links after resolving their relative paths."""
     original = "### A1. Example\nSee [report](README.md) and [heading](#a1-example).\n"
-    new = "### A1. Example\n- [ ] Status: untriaged\n"
+    new = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [file](candidates/example.md)\n"
     idea = (
         "## Details\nSee [report](../README.md) and "
         "[heading](../WEB_RESEARCH_CANDIDATES.md#a1-example).\n"
@@ -168,6 +170,7 @@ def test_candidate_external_details_resolve_relative_links() -> None:
 
 
 def test_candidate_idea_links_require_own_anchor_and_existing_targets(tmp_path: Path) -> None:
+    """Validate backlinks and relative targets."""
     from scripts.check_candidate_rewrite import idea_link_problems
 
     research = tmp_path / "research"
@@ -185,10 +188,101 @@ def test_candidate_idea_links_require_own_anchor_and_existing_targets(tmp_path: 
 
 
 def test_candidate_moved_text_left_in_main_fails() -> None:
+    """Reject moved text left in a converted entry."""
     original = "### A1. Example\nMechanism. This is not a strategy with 5 results.\n"
-    card = "### A1. Example\n- [ ] Status: untriaged\n- Idea: none stated\n"
+    card = (
+        "### A1. Example\n- [ ] Status: untriaged\n- Idea: none stated\n"
+        "- Full entry: [file](candidates/example.md)\n"
+    )
     idea = "# A1. Example\n\n## Details\n- Mechanism: This is not a strategy with 5 results.\n"
     assert not check(original, card, {"A1": idea})
     assert check(
         original, card + "Mechanism. This is not a strategy with 5 results.\n", {"A1": idea}
+    )
+
+
+def test_candidate_partial_details_keep_unconverted_entry() -> None:
+    """An unconverted entry retains the legacy comparison during a pilot."""
+    original = "### A1. One\nMechanism. Value 3.\n### A2. Two\nMechanism. Value 4.\n"
+    new = (
+        "### A1. One\n- [ ] Status: untriaged\n- Full entry: [one](candidates/one.md)\n"
+        "### A2. Two\nMechanism. Value 4.\n"
+    )
+    assert not check(original, new, {"A1": "## Details\nMechanism. Value 3.\n"})
+
+
+def test_candidate_reflowed_leftover_and_separator() -> None:
+    """Reject leftover prose in a converted block but ignore separator lines."""
+    original = "### A1. Example\nMechanism. A long original sentence.\n"
+    card = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [x](candidates/example.md)\n"
+    idea = "## Details\nMechanism. A long original sentence.\n---\n"
+    assert not check(original, card + "\n", {"A1": idea})
+    assert check(original, card + "A long original\nsentence.\n", {"A1": idea})
+
+
+def test_candidate_back_to_details_is_not_stripped() -> None:
+    """Ordinary detail starting Back to remains evidence."""
+    original = "### A1. Example\nBack to the previous 42 observations.\n"
+    card = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [x](candidates/example.md)\n"
+    assert not check(original, card, {"A1": "## Details\nBack to the previous 42 observations.\n"})
+
+
+def test_candidate_main_partial_require_all_and_links(tmp_path: Path, monkeypatch, capsys) -> None:
+    """The CLI supports a pilot, duplicate filenames, backlinks, and final strictness."""
+    import sys
+    from types import SimpleNamespace
+
+    from scripts import check_candidate_rewrite as checker
+
+    research = tmp_path / "research"
+    folder = research / "candidates"
+    folder.mkdir(parents=True)
+    original = "### A1. Same\nValue 3.\n### A2. Same\nValue 4.\n### A3. Other\nValue 5.\n"
+    card = "- [ ] Status: untriaged\n- Full entry: [file](candidates/{name})\n"
+    new = (
+        "### A1. Same\n"
+        + card.format(name="same.md")
+        + "### A2. Same\n"
+        + card.format(name="same-2.md")
+        + "### A3. Other\nValue 5.\n"
+    )
+    backlog = research / "WEB_RESEARCH_CANDIDATES.md"
+    backlog.write_text(new)
+    for name, heading, value, anchor in [
+        ("same.md", "A1. Same", 3, "a1-same"),
+        ("same-2.md", "A2. Same", 4, "a2-same"),
+    ]:
+        (folder / name).write_text(
+            f"# {heading}\nBack to [entry](../WEB_RESEARCH_CANDIDATES.md#{anchor}).\n"
+            f"## Details\nValue {value}.\n"
+        )
+    monkeypatch.setattr(checker, "ROOT", tmp_path)
+    monkeypatch.setattr(checker.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=original))
+    monkeypatch.setattr(
+        sys, "argv", ["checker", "--new", str(backlog), "--details-dir", str(folder)]
+    )
+    assert checker.main() == 0
+    monkeypatch.setattr(sys, "argv", sys.argv + ["--require-all"])
+    assert checker.main() == 1
+    assert "A3" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", sys.argv[:-1])
+    (folder / "same-2.md").write_text(
+        (folder / "same-2.md").read_text().replace("#a2-same", "#a1-same")
+    )
+    assert checker.main() == 1
+    backlog.write_text(new.replace("candidates/same-2.md", "candidates/same.md"))
+    assert checker.main() == 1
+
+
+def test_candidate_moved_line_in_other_text_is_detected() -> None:
+    """Detect a moved line embedded in other backlog prose."""
+    original = "### A1. Example\nA sufficiently long original detail line.\n# Notes\n---\n"
+    card = (
+        "### A1. Example\n- [ ] Status: untriaged\n"
+        "- Full entry: [file](candidates/example.md)\n# Notes\n---\n"
+    )
+    idea = "## Details\nA sufficiently long original detail line.\n---\n"
+    assert not check(original, card, {"A1": idea})
+    assert check(
+        original, card + "Prefix A sufficiently long original detail line. suffix\n", {"A1": idea}
     )
