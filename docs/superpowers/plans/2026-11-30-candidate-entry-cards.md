@@ -16,7 +16,7 @@ Lossless is the leading word for this plan. After the rewrite every heading, num
 
 Each builder gets this section plus its task. It is the single place for builder rules.
 
-- Invoke `humanizer:humanizer` first and write in file mode: plain bullets, commas, colons and periods, each technical term defined where it first appears.
+- Apply the humanizer rules and write plain bullets, commas, colons and periods, each technical term defined where it first appears. Codex has no access to the Claude skill, so the orchestrator pastes the condensed rules (no dashes as connectors, no bold, no staged contrasts or closers, no inflated or sales wording, no -ing riders, is, are and has) into every Codex brief; Claude reviewers check for leftover tells.
 - Work in your scratch file. The repo file changes only in the tasks that say so.
 - Add a card to each numbered entry heading in your part and write one idea file per entry in your scratch folder, following the spec's "The card" section and the pilot as the model. The main file keeps each heading and its card; the idea file holds the Details and the original Status line. Leave every other heading, table, batch note and group heading in the main file.
 - Copy each Status line word for word into the idea file's "Original status" and each result passage into its Details.
