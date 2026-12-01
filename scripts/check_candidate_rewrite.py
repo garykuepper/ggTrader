@@ -4,6 +4,7 @@ import argparse
 import re
 import subprocess
 from collections import Counter
+from itertools import zip_longest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,14 +12,18 @@ HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*$", re.MULTILINE)
 ENTRY = re.compile(r"(?:[A-Z]+)?\d+\.\s")
 TOKEN = re.compile(
     r"`[^`\n]+`|https?://[^\s<>)}\]]+|(?<=\]\()[^\s)]+(?=\))|"
-    r"(?<![\w])[-+]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)"
+    r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)"
 )
 LABEL = re.compile(
-    r"(?<!\w)(?:Status:|Evidence status:|Mechanism\.|Source\(s\)\.|"
-    r"Sources?\.|Rule correspondence:|Data[^\n:.]*[.:]|Implementation[^\n:.]*[.:])"
+    r"(?<!\w)(?:Status:|Evidence status:|Mechanism[.:]|Source\(s\)[.:]|"
+    r"Sources?[.:]|Why it's plausible[.:]|Data requirements[.:]|"
+    r"How it differs from what's already been tried[.:]|Rule correspondence:|"
+    r"Implementation class:|Validation stage:)"
 )
 STATUS = re.compile(r"(?<!\w)Status:")
-NUMBER = re.compile(r"(?<![\w])[-+]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)")
+NUMBER = re.compile(r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)")
+NEGATION = re.compile(r"\b(?:not|no|nothing|never|without|none)\b|n['’]t\b", re.IGNORECASE)
+BATCH = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+batch\b", re.IGNORECASE)
 
 
 def blocks(text: str) -> list[tuple[str, str, bool]]:
@@ -33,24 +38,37 @@ def blocks(text: str) -> list[tuple[str, str, bool]]:
 
 
 def normalized(text: str) -> str:
-    """Collapse whitespace for comparisons of wrapped prose."""
+    """Normalize whitespace and permitted markup changes."""
+    text = text.replace("**", "")
+    text = re.sub(r"(?m)^\s*[-*]\s+", "", text)
+    text = re.sub(
+        r"(?m)^(Mechanism|Source\(s\)|Sources?|Data requirements|Why it's plausible)\.",
+        r"\1:",
+        text,
+    )
     return " ".join(text.split())
 
 
-def protected(body: str, entry: bool, batch: bool) -> list[str]:
-    """Collect passages whose wording or row association must survive."""
+def protected(body: str, entry: bool, batch: bool, resolved: bool) -> list[str]:
+    """Collect status passages, results, batch introductions and table rows."""
     passages = []
-    for paragraph in re.split(r"\n\s*\n", body):
+    clean = body.replace("**", "")
+    for paragraph in re.split(r"\n\s*\n", clean):
         lines = paragraph.splitlines()
         passages.extend(line.strip() for line in lines if line.strip().startswith("|"))
         prose = "\n".join(line for line in lines if not line.strip().startswith("|"))
-        if batch or (entry and TOKEN.search(prose)):
-            passages.append(normalized(prose))
+        if batch:
+            passages.append(prose)
+        if entry and resolved:
+            first_label = LABEL.search(prose)
+            lead = prose[: first_label.start()] if first_label else prose
+            if TOKEN.search(lead):
+                passages.append(lead)
         for status in STATUS.finditer(prose):
             following = LABEL.search(prose, status.end())
             end = following.start() if following else None
-            passages.append(normalized(prose[status.start() : end]))
-    return [passage for passage in passages if passage]
+            passages.append(prose[status.start() : end])
+    return [normalized(passage) for passage in passages if passage.strip()]
 
 
 def check(original: str, new: str) -> list[str]:
@@ -58,9 +76,11 @@ def check(original: str, new: str) -> list[str]:
     old_blocks = blocks(original)
     new_blocks = blocks(new)
     problems = []
-    if [block[0] for block in old_blocks] != [block[0] for block in new_blocks]:
-        problems.append("Headings differ in content, order, or occurrence")
-        return problems
+    for index, (old, updated) in enumerate(zip_longest(old_blocks, new_blocks)):
+        old_heading = old[0] if old else None
+        new_heading = updated[0] if updated else None
+        if old_heading != new_heading:
+            return [f"Heading {index}: old={old_heading!r}, new={new_heading!r}"]
     for (heading, old_body, entry), (_, new_body, _) in zip(old_blocks, new_blocks, strict=True):
         details = re.split(r"^Details\s*$", new_body, maxsplit=1, flags=re.MULTILINE)[-1]
         if not entry:
@@ -74,8 +94,14 @@ def check(original: str, new: str) -> list[str]:
         if entry and extra:
             problems.append(f"{heading}: new tokens {sorted(extra)}")
         detail_text = normalized(details)
-        batch = bool(re.search(r"\bbatch\b", heading, re.IGNORECASE))
-        for passage in protected(old_body, entry, batch):
+        if entry and len(NEGATION.findall(details)) < len(NEGATION.findall(old_body)):
+            problems.append(f"{heading}: negation count decreased")
+        batch = bool(BATCH.match(heading))
+        resolved = bool(
+            re.search(r"\b(?:resolved|no-go)\b", heading, re.IGNORECASE)
+            or re.search(r"Status:\*\*?\s*resolved\b|Status:\s*resolved\b", old_body, re.IGNORECASE)
+        )
+        for passage in protected(old_body, entry, batch, resolved):
             if normalized(passage) not in detail_text:
                 problems.append(f"{heading}: changed protected passage: {passage[:100]}")
     return problems
