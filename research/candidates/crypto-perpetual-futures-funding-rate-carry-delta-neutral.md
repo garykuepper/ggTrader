@@ -1,0 +1,41 @@
+# 4. Crypto perpetual-futures funding-rate carry (delta-neutral) — INFEASIBLE for honest WFO (checked 2026-07-20)
+
+Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#4-crypto-perpetual-futures-funding-rate-carry-delta-neutral--infeasible-for-honest-wfo-checked-2026-07-20).
+
+## Details
+
+- Result as recorded: Checked before building anything. Two corrections to the original framing:
+(1) Binance.US does not offer perpetual futures at all (`ccxt.binanceus()`
+reports `has['future']=False`, `has['swap']=False`, spot only, consistent
+with US regulatory restrictions on retail crypto derivatives), so "Kraken
+Futures/Binance US" was never really a two-venue choice: Kraken Futures is
+the only option. (2) Kraken's historical-funding-rates data, verified via
+both `ccxt`'s `fetchFundingRateHistory` (pagination stalls, no further
+progress) and Kraken's own native API
+(`futures.kraken.com/derivatives/api/v3/historical-funding-rates`
+directly), only retains a rolling ~1 year of hourly records (earliest
+available: 2025-07-13, as of this check on 2026-07-20; 8,912 hourly rows ≈
+372 days). This project's WFO methodology needs 12-month train + 3-month
+test *per fold*, with many folds for a credible result (every other
+candidate this session got double-digit folds), 1 year of total history
+supports essentially zero valid folds. Free third-party aggregators
+(Coinalyze, CF Benchmarks' KFRI) don't offer bulk historical download;
+paid ones (CoinAPI, back to ~2021) would still fall short of this
+project's usual 2015-2020-era eval-window convention and require a paid
+subscription regardless. Deprioritized pending either a much longer
+free-data source or a paid-data decision, same class of blocker as
+candidates #2 and #7 (infeasible for the required methodology, not an
+engineering-effort problem).
+- Terms: WFO is walk-forward optimization, repeated rounds of training and testing on later data.
+- Data note from batch 2026-10-25: Kraken's API has the roughly 1-year limit.
+  - The public Binance dumps at `data.binance.vision` have monthly BTCUSDT perpetual funding from 2020-01. The data were verified on 2026-10-25.
+  - Binance.com does not serve U.S. persons for trading. The dumps do not revive the trade itself. They do make funding usable as a signal. See [B14](../WEB_RESEARCH_CANDIDATES.md#b14-crypto-carry-futures-basis-crash-risk-trim-crypto).
+- Overlap: The parked crypto-carry idea is internal Rank 4 in [`RESEARCH_SNAPSHOT.md` §6](../RESEARCH_SNAPSHOT.md#6-internally-derived-candidate-ideas). This entry has more detail and citations. Check it before restarting the internal item.
+- Mechanism: Buy spot and short a perpetual futures contract, or reverse the legs, to collect funding with offsetting price exposure.
+  - Elevated funding has to persist over several periods. Do not enter on a single reading.
+  - The original proposed venues were Kraken Futures and Binance US, both already integrated. The venue check found that Kraken Futures alone supports the proposed trade.
+- Sources: Schmeling, Schrimpf and Todorov, "Crypto Carry," BIS WP 1087 and Management Science. Annualized carry reaches 40–60% and varies widely. The paper does not support the original submission's stable "8–10% mean".
+- Follow-up: The 2025 study (arXiv 2510.14435) reports an annualized Sharpe of 6.45 over the full 2020–2025 sample, 4.06 from 2024 and a negative Sharpe in 2025. Sharpe is return relative to volatility.
+  - The follow-up suggests competition is eroding the readily available trade. Any test should account for that decay. Do not assume the historical average holds.
+- Data requirements: The original write-up proposed free or cheap data from the exchange APIs already integrated. The depth and venue checks limit what those APIs can support.
+- How it differs from what's already been tried: The return comes from carry with offsetting positions. The strategy does not time price moves and was the first candidate without a bet on price direction.

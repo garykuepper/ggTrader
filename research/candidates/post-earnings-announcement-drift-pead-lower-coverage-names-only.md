@@ -1,0 +1,35 @@
+# 12. Post-earnings-announcement drift (PEAD), lower-coverage names only — RESOLVED, NO-GO (2026-07-17)
+
+Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#12-post-earnings-announcement-drift-pead-lower-coverage-names-only--resolved-no-go-2026-07-17).
+
+## Details
+
+- Result as recorded: `research/stock-signals/pead/2026-07-17-pead-nogo.md`. Built as `pead` strategy on a new
+yfinance earnings-surprise pipeline (`earnings_surprise_data.py`, 62,552
+rows, 949 symbols). Important methodological result, not just a
+rejection: an initial long-window (2015-2026) SP500 test looked
+genuinely promising, beat SPY (Sharpe 0.93 vs 0.76-0.90), healthy WFE
+(1.01), low regime-halt (20%), moderate 0.422 correlation to the deployed
+core. A matched-window retest (2021-2026, the deployed blend's own
+validation window) and 4-sleeve blend test overturned it: standalone edge
+evaporates (Sharpe 0.58, tied with SPY) and adding it to the deployed
+blend makes it worse (Sharpe 1.14→1.06, MaxDD -5.39%→-6.51%). Russell 2000
+(the "lower-coverage" test the candidate itself calls for) also only tied
+SPY with a much higher regime-halt rate (60%), contrary to the
+literature's expectation. Confirms: never trust a standalone "beats SPY"
+result without a matched-window retest against the deployed blend's exact
+eval window.
+- Terms: Sharpe is return relative to volatility. WFE is walk-forward efficiency. MaxDD is maximum drawdown, the largest peak-to-trough loss.
+- Overlap: Post-earnings-announcement drift (PEAD) is internal Rank 2 in [`RESEARCH_SNAPSHOT.md` §6](../RESEARCH_SNAPSHOT.md#6-internally-derived-candidate-ideas). This entry includes more detail and citations. The internal item does not include the 2022/2025 evidence on fading large-cap returns. Check this version first.
+- Mechanism: After the earnings release, rank surprises by the difference between actual earnings per share (EPS) and the consensus estimate.
+  - Buy strong positive surprises and avoid or short strong negative ones. Hold for several weeks.
+  - Restrict the rule to smaller and midsize companies with lower analyst coverage. The proposed universe excludes already-traded liquid large caps.
+- Sources: Recent studies strongly disagree on whether the effect persists in large, liquid U.S. stocks.
+  - Martineau's "Rest in Peace PEAD" (2022) argues the effect vanished in non-microcap U.S. stocks by 2006. The proposed explanations are decimalization and faster electronic arbitrage.
+  - A 2025 replication by Subrahmanyam, covered by UCLA Anderson Review, uses data from 2001 to 2024. Results depend strongly on whether microcaps are included. The effect is much weaker or absent without them.
+  - A 2024 NBER paper links the strength of PEAD to retail contrarian-trading intensity.
+  - Lan, Xie, Mi and Zhang (2023–24) propose refined surprise measures with continued profitability. Their research focuses on China.
+- Data requirements: Free or cheap data are available from Financial Modeling Prep and the Zacks free tier.
+- Priority: The idea ranked mid-list because the strongest evidence says the effect may have vanished in the liquid large and midsize U.S. stocks already traded here.
+  - The original proposal called for a skeptical test, probably worthwhile only with smaller companies or companies with lower coverage.
+- Study report: [Post-earnings-announcement drift test](../stock-signals/pead/2026-07-17-pead-nogo.md).
