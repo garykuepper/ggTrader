@@ -158,7 +158,8 @@ checked, what was corrected, what was left unchecked>.
 
 ### <ID>. <Name>
 - [ ] Status: untriaged
-- Idea: <one line>
+- Idea: <one line: only the bet>
+- How it works: <a short, plain outline of the rule in steps: what is bought or sold, when, on what signal, how held or exited, from the entry's Mechanism text only; for a method say "A method for ..., not a trading rule: ..."; "none stated" if the entry gives no rule>
 - Evidence: <one line: "Our result: ... Paper: ...", with the verification result and the caveat that changes what it means>
 - Data: <one line: free or cheap, or the feasibility risk; for event signals, whether event dates are known in advance or must be forecast, since using the actual date is lookahead>
 - Next: <one line, or "none stated">
@@ -181,6 +182,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#<heading-anchor>).
 - Evidence status: ... Rule correspondence: ... Implementation class: ... Validation stage: Literature only.
 ```
 
+The Idea line states only the bet. The Idea and How it works lines must not repeat each other.
 The card's first line takes one of the status labels in the "Status legend"
 of `WEB_RESEARCH_CANDIDATES.md`. Run `python scripts/candidate_contents.py
 --write` after the merge.
