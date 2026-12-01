@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from scripts.check_candidate_rewrite import check
 
 ORIGINAL = """# Batch one
@@ -518,8 +520,15 @@ def test_candidate_intentionally_rewritten_sections_are_exempt_only() -> None:
     import re
     import subprocess
 
+    root = Path(__file__).resolve().parents[1]
+    available = subprocess.run(
+        ["git", "cat-file", "-e", "e56205f7^{commit}"], cwd=root, capture_output=True
+    )
+    if available.returncode:
+        pytest.skip("the pinned original commit is not in this clone (shallow checkout)")
     original = subprocess.run(
         ["git", "show", "e56205f7:research/WEB_RESEARCH_CANDIDATES.md"],
+        cwd=root,
         check=True,
         capture_output=True,
         text=True,

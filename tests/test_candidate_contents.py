@@ -393,8 +393,7 @@ def test_candidate_check_rejects_missing_how_it_works(
     )
     monkeypatch.setattr(MODULE, "BACKLOG", path)
     monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
-    with pytest.raises(ValueError, match=r"A1\. Example.*How it works"):
-        MODULE.main()
+    assert MODULE.main() == 1
 
 
 def test_candidate_check_does_not_accept_how_it_works_outside_card(
@@ -407,5 +406,18 @@ def test_candidate_check_does_not_accept_how_it_works_outside_card(
     path.write_text(text)
     monkeypatch.setattr(MODULE, "BACKLOG", path)
     monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
-    with pytest.raises(ValueError, match=r"A1\. Example.*How it works"):
-        MODULE.main()
+    assert MODULE.main() == 1
+
+
+@pytest.mark.parametrize("flag", ["--check", "--write"])
+def test_candidate_cli_reports_invalid_card_without_traceback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], flag: str
+) -> None:
+    """The command reports a missing mechanism line as one concise error."""
+    path = tmp_path / "backlog.md"
+    text = card_document("### A1. Example\n- [ ] Status: queued\n- Idea: A.\n")
+    path.write_text(text.replace("- How it works: Example.\n", ""))
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", flag])
+    assert MODULE.main() == 1
+    assert capsys.readouterr().err == "A1. Example: missing How it works line\n"

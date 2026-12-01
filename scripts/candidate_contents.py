@@ -194,7 +194,11 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="exit 1 if the block is stale")
     args = parser.parse_args()
     text = BACKLOG.read_text()
-    block = build(text)
+    try:
+        block = build(text)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
     if args.write:
         new = text[: text.index(START)] + block + "\n" + text[text.index(END) :]
         BACKLOG.write_text(new)
