@@ -27,6 +27,11 @@ NEGATION = re.compile(r"\b(?:not|no|nothing|never|without|none)\b|n['’]t\b", r
 BATCH = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+batch\b", re.IGNORECASE)
 
 
+def without_separators(text: str) -> str:
+    """Remove decorative horizontal-rule lines before comparing documents."""
+    return re.sub(r"(?m)^[ \t]*-{3,}[ \t]*(?:\r?\n|$)", "", text)
+
+
 def blocks(text: str) -> list[tuple[str, str, bool]]:
     """Split at each heading, retaining the introductory block."""
     matches = list(HEADING.finditer(text))
@@ -138,6 +143,10 @@ def check(
     details_dir: Path | None = None,
 ) -> list[str]:
     """Return preservation problems in the rewritten backlog."""
+    original = without_separators(original)
+    new = without_separators(new)
+    if details is not None:
+        details = {code: without_separators(idea) for code, idea in details.items()}
     old_blocks = blocks(original)
     new_blocks = blocks(new)
     problems = []
@@ -258,7 +267,7 @@ def main() -> int:
         capture_output=True,
         text=True,
     ).stdout
-    new = args.new.read_text(encoding="utf-8")
+    new = without_separators(args.new.read_text(encoding="utf-8"))
     idea_texts = None
     problems = []
     if args.details_dir is not None:

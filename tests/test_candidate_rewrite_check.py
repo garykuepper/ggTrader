@@ -404,3 +404,26 @@ def test_candidate_card_date_must_come_from_heading_or_status() -> None:
     )
     idea = "## Details\nMechanism. Recorded 2026-07-19.\n## Original status\nStatus: untriaged.\n"
     assert check(original, new, {"A1": idea})
+
+
+def test_candidate_horizontal_rules_do_not_belong_to_entries() -> None:
+    """Separators can be kept or removed around converted entries and in details."""
+    original = "### A1. Example\nMechanism. 5 results.\n---\n# D. Parked hypotheses\nNotes.\n"
+    card = "### A1. Example\n- [ ] Status: untriaged\n- Full entry: [x](candidates/example.md)\n"
+    idea = "## Details\nMechanism. 5 results.\n---\n"
+    for separator in ("---\n", ""):
+        assert not check(
+            original, card + separator + "# D. Parked hypotheses\nNotes.\n", {"A1": idea}
+        )
+        assert not check(
+            original,
+            card + separator + "# D. Parked hypotheses\nNotes.\n",
+            {"A1": idea.replace("---\n", "")},
+        )
+
+
+def test_candidate_horizontal_rules_are_ignored_in_all_blocks() -> None:
+    """Decorative hyphens can change in non-entry blocks without altering evidence."""
+    original = "# Notes\nText 3.\n---\n### A1. Example\nMechanism. 5 results.\n"
+    new = "# Notes\nText 3.\n### A1. Example\nMechanism. 5 results.\n----\n"
+    assert not check(original, new)
