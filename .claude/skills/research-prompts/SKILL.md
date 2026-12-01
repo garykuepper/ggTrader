@@ -100,7 +100,7 @@ a bullet of the 2026-07-19 batch's deprioritized list, with no heading. On
 2026-09-28 a merge added "dollar carry" as a new A21 and missed it. Before
 adding any entry, **full-text search the whole backlog** (and the snapshot)
 for the mechanism's key terms, cited authors and instruments, e.g.
-`grep -niE "dollar|carry|UUP|Lustig" research/WEB_RESEARCH_CANDIDATES.md`,
+`grep -niE "dollar|carry|UUP|Lustig" research/WEB_RESEARCH_CANDIDATES.md research/candidates/*.md`,
 and read every hit's context.
 
 **2. Classify each pasted candidate by mechanism, not name.** "Earnings
@@ -110,7 +110,7 @@ closed insider-cluster arc. For each, one of:
 | Class | Action |
 |---|---|
 | **Duplicate of a closed arc** | Don't add. List it in the batch's "rejected on intake" note with the arc it duplicates and its report path. |
-| **Same mechanism as an existing backlog entry** | Don't add a new entry. If the paste brings a genuinely new, stronger source, append it to the existing entry under a dated "Additional source (batch YYYY-MM-DD)" line. |
+| **Same mechanism as an existing backlog entry** | Don't add a new entry. If the paste brings a genuinely new, stronger source, append it to the Details section of the existing entry's idea file under a dated "Additional source (batch YYYY-MM-DD)" line. |
 | **Hits a known data wall** | Add, but mark the feasibility risk up front — point-in-time analyst estimates, options-chain history, CRSP/permno panels, and long crypto funding history have each come back paid-only (snapshot §4). |
 | **Genuinely new** | Add as a full entry. |
 
@@ -139,9 +139,7 @@ land.
 
 **4. Write the batch.** Append one new section to the end of
 `WEB_RESEARCH_CANDIDATES.md` — never rewrite or reorder earlier batches;
-this file accumulates, and git history is its record. The one exception is
-the owner-approved 2026-11-30 restructure into cards and idea files; the
-rule applies as before from then on.
+this file accumulates, and git history is its record.
 
 Each candidate gets a heading and a card in the main file, and a new idea
 file under `research/candidates/`. Name the file with `idea_file_name(heading)`
@@ -235,7 +233,7 @@ run, from the repo root:
 placement-table row that chose the category. It creates the study folder (a
 README, a `study.toml` card, a brief from `research/TEMPLATE-brief.md`, a
 `code/run.py` driver, one module and `code/tests/`) and prints the next step.
-Fill the brief's "Candidate" content from the card plus the idea file's Details and Original status **verbatim**
+Fill the brief's "Candidate" content from the card plus the idea file's Details and Original status (if present) **verbatim**
 (citations, ratings, verification notes) so the implementer has the full trail;
 for an internal §6 idea, carry over its reasoning and success bar. Put the
 candidate block of `local-implementation-prompt-TEMPLATE.md` (its "Candidate
@@ -275,7 +273,7 @@ under "Known feasibility notes":
 - a pre-registered pass bar, written before any run
 
 **4. Update the bookkeeping** the backlog's own process calls for: set the
-card's first line to `queued` with a link to the brief, and add one concrete
+card's first line to `- [ ] Status: queued; <note linking the brief>`, and add one concrete
 research step to `docs/next_steps.md` pointing at it. That file is kept
 1–2 steps deep and also holds ops steps — replace a research step this one
 supersedes, don't touch the ops items, and don't pile on a backlog.

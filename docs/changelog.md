@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 (candidate backlog restructure)
+
+- Restructured the candidate backlog into a short status card per entry in `research/WEB_RESEARCH_CANDIDATES.md` and one idea file per entry under `research/candidates/`. The owner approved this as a one-time exception to the research-prompts rule never to rewrite earlier batches; the rule applies as before for later batches. The how-to steps, status legend (eight labels), `research-prompts` and `research-snapshot` skills now use the cards.
+
 ## 2026-11-29 (gap-data loads and documentation reconciliation)
 
 - Corrected the entry below: the gap-data loads did run. Three loads went into the live database on 2026-11-29 after the owner's yes: load 10 holds the monthly spreads, load 11 the SEC filing indexes for 1994Q3–1998Q4, and load 12 the OAP predictors.

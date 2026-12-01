@@ -21,7 +21,7 @@ full repo access** (Read/Bash/Edit/etc.), not a web-research tool — see
 > *(Replace this block with the specific idea being implemented. Include:
 > mechanism description, source/rationale, and any feasibility notes already
 > known from triage. If this came from `WEB_RESEARCH_CANDIDATES.md`, copy its
-> entry verbatim here so the implementing agent has the full citation trail.)*
+> card and its idea file's Details here so the implementing agent has the full citation trail.)*
 
 **Idea:** _\<fill in\>_
 **Mechanism:** _\<fill in\>_
@@ -234,7 +234,7 @@ Full roster with citations: `research/RESEARCH_SNAPSHOT.md` §2.
   (futures rolls, ETF holdings/NAVs, macro-release timing, universe membership); model full implementation cost (spreads, commissions, market impact, rolls, financing, borrow, margin, funding, on-chain costs where relevant);
   use a nested, genuinely untouched OOS holdout; correct for multiple testing given how many specifications/windows/filters get tried; measure stress-period behavior (equity/duration/liquidity beta, crisis-period correlation,
   drawdown overlap with the existing portfolio), not just full-sample correlation. A shadow/paper period before real capital is the final step, not a substitute for the above.
-- **A source can validate a mechanism without validating the specific trading rule proposed on top of it** — check `WEB_RESEARCH_CANDIDATES.md`'s per-candidate "Rule correspondence" rating (Direct / Close adaptation /
+- **A source can validate a mechanism without validating the specific trading rule proposed on top of it** — check the "Rule correspondence" rating in the candidate's idea file under `research/candidates/` (Direct / Close adaptation /
   Mechanism only / Unrelated) before assuming the cited paper's result transfers directly to the rule being built. "Mechanism only" candidates need the exact rule designed and justified independently.
 
 ## What you must produce
