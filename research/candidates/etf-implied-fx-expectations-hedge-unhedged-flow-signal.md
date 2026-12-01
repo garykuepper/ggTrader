@@ -12,7 +12,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a6-etf-implied-fx-expe
   - The prior draft warned that the direction of the finding might be reversed. In that reading, survey expectations explain allocations to ETFs, and the paper may not show that ETF-implied expectations forecast returns better than surveys.
   - The independent review disputes that reading. It says the paper finds portfolio-implied expectations forecast later exchange rates more accurately than survey expectations, macroeconomic models and conventional currency-pricing factors.
   - The independent review says the paper asks two questions and supports both. The first is whether hedge choices relate to expected returns. The second is whether expectations inferred from those choices predict later exchange rates.
-  - No third direct reading of the paper's own claims section has confirmed the reversal. The register flags it as contested rather than flipping the verdict a second time.
+  - No third direct reading of the paper's own claims section has confirmed the reversal. The register flags it as contested until a direct re-read, rather than flipping the verdict a second time.
   - Do not rely on either reading before reading the paper's results directly.
 - Why it's plausible: Hedge-ratio choices put money at risk. They may reveal beliefs more reliably than surveys.
 - Data requirements: Feasible but tedious.
