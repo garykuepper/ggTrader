@@ -14,7 +14,7 @@ Status: Done
 
 Tests read these price and membership histories.
 
-1. [x] Done, 2026-11-23: CRSP stock histories and the combined tape are loaded
+1. [x] Done, 2026-11-23: CRSP stock histories are loaded and the combined price history is published
    - CRSP (a university stock-price database) is loaded with stocks that later stopped trading, the "dead stocks".
    - It holds daily prices from 1968-01-02 to 2024-12-31.
    - It has no volume column and no final return after a stock leaves the market, so what holders received at the end is unknown.
@@ -64,7 +64,7 @@ Three downloaded files went into the live database on 2026-11-29: load 10 holds 
 4. [x] Done: earlier SEC loads contain filing lists, headers and study labels
    - Earlier SEC loads (loads 4 to 9) hold the filing list from 1999-01-04 to 2025-03-31, filing headers from 2000-02-08 to 2004-11-19 and study labels from 2000-02-01 to 2024-07-05.
    - The cached material is partial, so the SEC tables are not a stock source.
-5. [x] Done, 2026-11-29: the data checks and row counts passed
+5. [x] Done, 2026-11-29: the data checks passed and the row counts matched the scratch trials
    - The data checks passed and the row counts matched the scratch trials.
    - See the [runbook section on gap data](../kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
    - That section still says no live load has happened, and the [changelog](../changelog.md) has a correction entry.
@@ -97,7 +97,7 @@ The [free-sources review](../../research/programme/data-gaps-free-sources-2026-1
    - See the [open-cases report](../../research/stock-signals/dead-stock-data-integrity/phase-3/2026-11-24-dead-stock-open-cases.md) and the [early-filings report](../../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md).
    - For the 251 deaths of 2000 to 2004, only 8 get an acquisition-type or bankruptcy label.
 3. [ ] Planned: corporate actions for dead stocks, no collector exists yet
-   - Corporate actions are splits, spin-offs and mergers.
+   - Corporate actions include splits, spin-offs and mergers.
    - Alpaca publishes them from 2016.
    - No collector exists yet.
    - The [pilot report](../../research/stock-signals/alpaca-corporate-actions/README.md) records what was read.

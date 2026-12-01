@@ -30,10 +30,10 @@ The backtest engine in `src/ggTrader/engine/` has no tax ledger. A tax ledger is
    - The filings gave a label, not the amount holders received, so these sale prices are an assumption, not measured payouts.
    - Every other dead stock kept the three registered loss readings.
    - [Pin file](../../research/stock-signals/dead-stock-payout-rerun/PIN.json).
-5. [x] Done, 2026-11-25: the random baseline and momentum-deaths report used frozen code
+5. [x] Done, 2026-11-25: the random baseline used frozen code and the momentum-deaths report counted deaths
    - The [random baseline](../../research/stock-signals/dead-stock-random-baseline/2026-11-25-dead-stock-random-baseline.md) used the same frozen copies and `TaxLotBook`.
    - The [momentum-deaths report](../../research/stock-signals/dead-stock-momentum-deaths/2026-11-25-dead-stock-momentum-deaths.md) counted deaths among ranked stocks and simulated no account.
-   - Its code folder carries frozen copies of the first test's files, but it scored no return.
+   - The momentum-deaths code folder carries frozen copies of the first test's files, but it scored no return.
    - Pin files: [random baseline](../../research/stock-signals/dead-stock-random-baseline/PIN.json), [momentum deaths](../../research/stock-signals/dead-stock-momentum-deaths/PIN.json).
 6. [x] Done, 2026-11-24 and 2026-11-25: the data check and early-filings search examined data and filings
    - The [data check](../../research/stock-signals/dead-stock-data-integrity/2026-11-24-dead-stock-data-integrity.md) and the [early-filings search](../../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md) read data and filings from the SEC (the US Securities and Exchange Commission).
@@ -81,7 +81,7 @@ Before any run, these must be fixed and written down:
 5. [ ] Planned: fix the comparison
    - Compare with SPY over the same dates, after costs and taxes.
 6. [ ] Planned: fix the dead-stock loss assumption
-   - Report each dead-stock loss assumption: 0%, 50% and 100% of the last price lost.
+   - Report the result at each dead-stock loss assumption: 0%, 50% and 100% of the last price lost.
 
 ## predictors-screen
 
