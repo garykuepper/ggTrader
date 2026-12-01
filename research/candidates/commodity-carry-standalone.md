@@ -5,7 +5,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a2-commodity-carry-sta
 ## Details
 
 - Prior draft: Part of item 2, Tier 1.
-  - The draft split into three signals with separate evidence. Do not assume they work as a single strategy without testing each separately.
+  - The register split the prior draft's idea into three signals with separate evidence. Do not assume they work as a single strategy without testing each separately.
 - Mechanism: Go long commodity futures or ETFs in backwardation, when near-term futures cost more than later ones. In contango, when later futures cost more than near-term ones, sell short or stay out of the trade.
 - Sources: Koijen, Moskowitz, Pedersen & Vrugt, *"Carry,"* *Journal of Financial Economics* 127 (2018). The review verified the paper and treated it as foundational. The paper covers commodities among other asset classes.
 - Why it's plausible: The theory links carry to compensation for hedging pressure and to convenience yield, the value of having the physical commodity available.

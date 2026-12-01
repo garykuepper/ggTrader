@@ -4,7 +4,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#10-defitokenized-equit
 
 ## Details
 
-- Mechanism: Trade differences between prices for tokenized or synthetic equities and commodities and prices for their reference assets. The synthetic assets trade 24/7 on decentralized finance (DeFi) platforms.
+- Mechanism: Trade differences between prices for tokenized or synthetic equities and commodities and prices for their reference assets. The synthetic assets trade 24/7 on DeFi platforms.
   - Watch weekends and holidays in particular. The synthetic asset can still trade when the market for the reference asset is closed.
 - Result as recorded: No academic paper or credible
 practitioner source could be located or verified for this exact

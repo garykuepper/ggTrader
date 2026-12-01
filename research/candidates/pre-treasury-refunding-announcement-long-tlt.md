@@ -4,7 +4,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a11-pre-treasury-refun
 
 ## Details
 
-- Mechanism: Four times a year, hold TLT from the close two trading days before the Quarterly Refunding Announcement (TRA) to the close of the preceding day. Hold cash at all other times.
+- Mechanism: Four times a year, hold TLT from the close two trading days before the Quarterly Refunding Announcement (TRA) to the close of the day before it. Hold cash at all other times.
 - Sources: Chen Wang and Kevin Zhao, “Pre-Refunding Announcement Gains in U.S. Treasurys,” SSRN 4764295. First posted in March 2024, with a July 2025 draft. The sample contains 129 TRAs from 1991 to 2023.
 - Result as recorded: Verified: 30-year bonds earn 24.3 bp on pre-TRA
   days vs 1.9 bp on other days; 10-year 12.6 bp vs 1.8 bp; "annualized Sharpe

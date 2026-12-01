@@ -4,7 +4,8 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a3-commodity-medium-te
 
 ## Details
 
-- *(Prior draft: part of item 2/3, Tier 1, split, see A2.)*
+- Result as recorded: *(Prior draft: part of item 2/3, Tier 1, split, see A2.)*
+- Terms: A2 is the Commodity carry (standalone) entry, see [its page](commodity-carry-standalone.md).
 - Result as recorded: Built and tested, clean NO-GO. 14-ETF single-commodity universe
 (metals/energy/ags), 12-1 cross-sectional momentum + market-wide vol-
 regime filter. 50-fold WFO: OOS Sharpe 0.13 vs SPY 0.74, MaxDD -37.0%

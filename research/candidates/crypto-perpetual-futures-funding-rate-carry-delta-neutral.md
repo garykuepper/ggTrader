@@ -33,9 +33,9 @@ engineering-effort problem).
 - Overlap: The parked crypto-carry idea is internal Rank 4 in [`RESEARCH_SNAPSHOT.md` §6](../RESEARCH_SNAPSHOT.md#6-internally-derived-candidate-ideas). This entry has more detail and citations. Check it before restarting the internal item.
 - Mechanism: Buy spot and short a perpetual futures contract, or reverse the legs, to collect funding with offsetting price exposure.
   - Elevated funding has to persist over several periods. Do not enter on a single reading.
-  - The original proposed venues were Kraken Futures and Binance US, both already integrated. The venue check found that Kraken Futures alone supports the proposed trade.
+  - The original proposed venues were Kraken Futures and Binance US, both already integrated. Kraken Futures is the only option.
 - Sources: Schmeling, Schrimpf and Todorov, "Crypto Carry," BIS WP 1087 and Management Science. Annualized carry reaches 40–60% and varies widely. The paper does not support the original submission's stable "8–10% mean".
 - Follow-up: The 2025 study (arXiv 2510.14435) reports an annualized Sharpe of 6.45 over the full 2020–2025 sample, 4.06 from 2024 and a negative Sharpe in 2025. Sharpe is return relative to volatility.
-  - The follow-up suggests competition is eroding the readily available trade. Any test should account for that decay. Do not assume the historical average holds.
+  - Traders are arbitraging away the easy, crowded version of the trade. Any test should account for that decay. Do not assume the historical average holds.
 - Data requirements: The original write-up proposed free or cheap data from the exchange APIs already integrated. The depth and venue checks limit what those APIs can support.
 - How it differs from what's already been tried: The return comes from carry with offsetting positions. The strategy does not time price moves and was the first candidate without a bet on price direction.

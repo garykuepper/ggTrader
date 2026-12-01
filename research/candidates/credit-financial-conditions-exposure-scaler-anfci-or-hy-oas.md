@@ -6,7 +6,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b12-creditfinancial-co
 
 - Mechanism: Each week, reduce SPY exposure gradually when financial conditions are tight and getting tighter. Restore exposure as conditions ease. There is no full on-or-off switch.
   - The combined proposal uses either the Chicago Fed ANFCI from report 1 or the ICE BofA high-yield OAS measured against its moving average from report 2.
-  - Both reports support the mechanism only.
+  - Both rules correspond to the papers' mechanism only.
 - Sources: The Saunders et al. and Gilchrist and Zakrajšek citations were verified.
   - Result as recorded: Saunders, Spina, Steffen & Streitz, *"Corporate Loan Spreads and Economic Activity,"* *RFS* 38(2), 507–546 (2025): loan spreads over 1999–2023 "significantly enhance the prediction of macroeconomic outcomes," driven by supply-side frictions.
   - Gilchrist & Zakrajšek, *AER* (2012), already cited under B7.

@@ -4,7 +4,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a7-pre-fomc-long-treas
 
 ## Details
 
-- *(Prior draft: item 11, Tier 3, "Medium" confidence, sourced to an
+- Result as recorded: *(Prior draft: item 11, Tier 3, "Medium" confidence, sourced to an
 unverified "AEA 2026 draft." Citation now replaced with a verified,
 current, directly-on-point paper, upgraded from parked/Tier-3 status.)*
 - Result as recorded: Built and tested, clean NO-GO. New `fomc_calendar.py` (free Fed
@@ -25,7 +25,7 @@ exploitable drift in this implementation" result. Full report:
   - Neuhierl & Weber's "Monetary Momentum" (NBER WP 24748) was verified separately. It is a valid related reference. Do not use the related reference as the principal citation for this Treasury timing rule. The Pan and Peng paper directly addresses the rule.
 - Why it's plausible: The proposed explanation is an uncertainty premium. Higher labor-market uncertainty predicts a larger drift. A fall in the MOVE index before the announcement indicates that uncertainty is easing.
 - Data requirements: Daily TLT, IEF and EDV prices and the FOMC calendar are free.
-  - Define the event window before testing, such as the prior close to the announcement-day open.
+  - Define the event window precisely before testing. It can run from the previous close to the announcement open or use another interval.
 - How it differs from what's already been tried: The rule follows the calendar of a specific event and has a direct, current (2026) academic source.
 - Evidence status: Current working paper from a credible institution, SAIF at Shanghai Jiao Tong (June 2026).
 - Rule correspondence: Direct.

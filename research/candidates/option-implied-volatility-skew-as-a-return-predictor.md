@@ -33,6 +33,6 @@ paid-data decision. Deprioritized alongside #2/#7/#4, no code built.
   - Compare the signals across stocks. Steep negative skew or high put-implied volatility historically preceded weaker subsequent returns.
 - Sources: Xing, Zhang and Zhao (2010) and Cremers and Weinbaum (2010) are the foundational papers.
   - A 2025 ScienceDirect paper finds that most of the predictive power of the skew or spread disappears after accounting for the borrowing fee implied by option prices. The signal may be a noisier version of the stock-borrow-cost signal in #3 and may add no independent information.
-- Data requirements: This was the clearest data feasibility risk on the list. A proper backtest needs a long history of option chains with clean bid and ask prices across strike prices.
+- Data requirements: Option data were the clearest feasibility risk on the list. A proper backtest needs a long history of option chains with clean bid and ask prices across strike prices.
   - Free or cheap current-day chains exist. Sufficient historical coverage usually requires a paid vendor. OptionMetrics IvyDB is the academic standard.
 - Next: Do not commit engineering time before resolving data cost. Keep this candidate below #3 in priority because the signals are likely redundant.

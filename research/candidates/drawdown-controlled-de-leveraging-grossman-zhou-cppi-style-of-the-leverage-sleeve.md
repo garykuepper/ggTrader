@@ -11,7 +11,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b13-drawdown-controlle
   - Result as recorded: verified: optimal risky allocation proportional to surplus over the
     floor.
 - Sources: The Chekhlov, Uryasev and Zabarankin paper in *IJTAF* 8(1) (2005) exists.
-- Why it's plausible: Sizing the sleeve against the floor offers a survival guarantee. No other overlay in the batch offers that guarantee.
+- Why it's plausible: Sizing the sleeve against the floor is the only overlay in the batch that offers a survival guarantee rather than a forecast.
   - Forsyth et al. find that the winning leveraged ETF strategies reduce leverage after gains. See [A23](../WEB_RESEARCH_CANDIDATES.md#a23-static-fractional-leverage-spy--sso-at-1315x-with-band-rebalancing).
 - Data requirements: Free. The rule uses portfolio equity only.
 - How it differs from what's already been tried: No closed study sizes exposure based on its own drawdown. The live trader's 15% drawdown halt stops trading. It does not size positions.

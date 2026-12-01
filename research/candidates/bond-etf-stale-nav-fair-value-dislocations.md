@@ -8,7 +8,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b3-bond-etf-stale-navf
   - A gap in the reasoning led to a lower assessment of that rule and a proposed redesign.
 - Mechanism: The original rule buys bond ETFs at a discount to their reported net asset value (NAV), especially high-yield ETFs.
 - Sources: Fulkerson, Jordan & Riley, "Predictability in Bond ETF Returns," Journal of Fixed Income 23(3) (2013), published in the Winter 2014 issue.
-  - The DOI and working-paper date are 2013. The print issue is Winter 2014, a small correction to the original date.
+  - The DOI and working-paper date are 2013. The print issue is Winter 2014, a minor but real correction to the original date.
 - Result as recorded: confirms large
   historical return differences, ~0.96%/month long-short alpha in-sample.
 - Sources: Karmaziene & Terrada, "Fast ETFs, Slow Bonds," Finance Research Letters 90 (2026), verified.

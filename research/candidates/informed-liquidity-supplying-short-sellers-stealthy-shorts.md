@@ -24,6 +24,6 @@ and the backfill remain reusable for future daily-short-volume research.
   - The publisher abstract confirms that informed shorts supply liquidity. The paper's finding does not classify them as liquidity demanders.
   - The original submission's "38bps over 21 days" figure could not be independently verified and remains unconfirmed.
 - Data requirements: FINRA daily aggregate short volume is free. To distinguish trades that demand liquidity from those that supply it, the paper uses institutional trade-level data from Cboe, Nasdaq and NYSE. Those data are unavailable in a retail setup.
-  - A free approximation compares short volume with a stock's intraday range or its deviation from the volume-weighted average price (VWAP). The approximation is noisier than the paper's trade-level measure.
+  - A free approximation compares short volume with a stock's intraday range or its deviation from VWAP. The approximation is noisier than the paper's trade-level measure.
 - How it differs from what's already been tried: [Candidate #3](../WEB_RESEARCH_CANDIDATES.md#3-hard-to-borrow--short-interest-signal--resolved-no-go-2026-07-17-free-data-cut) uses the cost and scarcity of borrowed stock in the stock-loan market. This candidate uses how each short sale is executed.
 - Study report: [Free-data short-volume ratio test](../stock-signals/short-volume/2026-07-19-short-volume-ratio-nogo.md).

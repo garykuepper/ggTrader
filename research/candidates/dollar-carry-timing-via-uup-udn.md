@@ -5,7 +5,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a21-dollar-carry-timin
 ## Details
 
 - Dedupe correction (2026-09-28): The skill test found that A21 and the parked 18A DOL-CAR-GAP idea belong to the same family of mechanisms. See the "G10 currency three-factor core" bullet under [Parked hypotheses in the 2026-07-19 batch](../WEB_RESEARCH_CANDIDATES.md#d-parked-hypotheses--cheap-falsification-only-not-research-priorities).
-  - 18A had the factor model and no trading rule. A21 supplies the dollar rule from the original paper and applies it to changes over time.
+  - 18A had the factor model and no trading rule. A21 supplies a rule that times the dollar factor month by month. The rule comes from the original paper.
   - Treat 18A and A21 as one candidate. A21 gives the build specification.
 - Mechanism: Each month, compare the average short-term rate across the USDX currencies with the US short rate. The gap approximates the average forward discount through covered interest parity.
   - If the gap is positive, hold UDN for a short dollar position. Otherwise hold UUP for a long dollar position. Cash is the conservative variant.
@@ -29,7 +29,7 @@ assumed.
 - Risks: UDN is small and its assets have declined. The report cites $113M in assets under management in Jun 2026. The figure is unverified.
   - UUP and UDN are commodity pools that issue K-1 tax forms, which matters for a real-money account.
   - The fund history covers only about two long rate regimes.
-- How it differs from what's already been tried: The rule takes a position on the dollar based on its factor over time.
+- How it differs from what's already been tried: The rule is a single bet on the dollar, timed month by month.
   - The nearest closed study was `fx_hedge_overlay` (A1). The study found no basis to proceed with a hedge for EWJ and EZU that varied with carry, value and trend. That study chose the fraction of currency exposure to hedge and did not take a dollar-factor position.
 - Evidence status: Peer-reviewed.
 - Rule correspondence: Close adaptation.

@@ -15,7 +15,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a14-turn-of-month-equi
 - Why it's plausible: Payroll, pension and retirement flows cluster around the switch from one calendar month to the next.
 - Data requirements: Free.
 - How it differs from what's already been tried: The rule uses the calendar to time the index. It does not use a stock signal.
-  - It is related to the turn-of-month effect described by Lakonishok and Smidt.
+  - The calendar rule is related to the turn-of-month effect described by Lakonishok and Smidt.
 - Evidence status: Peer-reviewed.
 - Rule correspondence: Direct.
 - Implementation class: Retail.

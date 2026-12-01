@@ -50,14 +50,14 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a23-static-fractional-
   - Result as recorded: verified: Thorp's 1926–84 optimum 1.17x vs their 1996–2024
     estimate 2.40x; longer rebalance intervals and fat tails lower it.
   - Terms: The Kelly optimum is the leverage that maximizes long-run compound growth. Fat tails mean extreme returns are more common than under a normal distribution.
-  - The project's 1.5–1.7x prior is a hypothesis. There is no fixed optimum across those assumptions.
+  - The project's 1.5–1.7x prior is a hypothesis. It is not a constant.
 - Why it's plausible: The mix captures most of the leverage premium, stays below the range where variance drag dominates and realizes almost nothing until liquidation.
 - Result as recorded: Sanity check above: +2.7 pts CAGR over SPY pre-tax at 1.5x on 2006–2026,
   but −1.7 pts across 2006–2012 and MaxDD −73% vs −55%.
 - Terms: CAGR is compound annual growth rate. MaxDD is maximum drawdown, the largest peak-to-trough loss. See the [batch sanity check and table](../WEB_RESEARCH_CANDIDATES.md#2026-09-30-batch--leveraged-sp-500-etf-rules-ssoupro-for-a-taxable-account).
 - Data requirements: Free. Real SSO is available from 2006-06. Label the earlier series as synthetic and include financing and fees. Refresh SSO and UPRO in `ohlcv`.
 - How it differs from what's already been tried: Every closed leveraged-ETF study timed leverage with rules such as breadth rotation or a simple moving average gate. The fractional mix holds leverage.
-  - The lab has never run a static leveraged benchmark. The closed studies could compare with the 2x and 3x ETF's "own buy-and-hold" and never with a fractional mix.
+  - The lab has never run a static leveraged benchmark. For that reason the closed studies could compare only with the 2x and 3x ETFs' "own buy-and-hold" and never with a fractional mix.
 - Evidence status: Peer-reviewed (Brown in FMPM and Ayres and Nalebuff in JPM) and working papers.
 - Rule correspondence: Direct for the leverage math and the band rule. No source tests this mix of SPY and SSO after US tax.
 - Implementation class: Retail. Alpaca lists SSO as tradable in fractional shares.

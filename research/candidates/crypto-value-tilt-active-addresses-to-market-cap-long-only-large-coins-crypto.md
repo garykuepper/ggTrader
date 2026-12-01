@@ -15,7 +15,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a26-crypto-value-tilt-
   on the same ratio, about 2.1 pp/week across 652 assets.
 - Terms: pp/week means percentage points per week.
 - Context: Borri, Liu, Tsyvinski and Wu, *ARFE*, 2026, discuss liquidity, costs and survivorship. The citation was unchecked.
-- Why it's plausible: Use recorded on-chain activity as a fundamental measure. The authors frame the premium as compensation for activity risk.
+- Why it's plausible: On-chain usage is the nearest thing to a fundamental measure. The authors frame the premium as compensation for activity risk.
 - Data requirements: Coin Metrics community active addresses are revisable.
   - Community history was cut back in late 2025, according to an unchecked report claim.
   - Save snapshots now and treat backfilled values as data unavailable at the time.
@@ -23,9 +23,9 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a26-crypto-value-tilt-
   - Coin selection needs the list of coins that qualified on each date so that coins that did not survive stay in the test when eligible.
   - Alpaca supports few coins, which shrinks the universe further.
 - How it differs from what's already been tried: The rule ranks coins against each other by a fundamental measure. The nearest prior work is the per-coin technical study and A22.
-- Result as recorded: 2026-06 per-coin
+- Result as recorded: The entry cites the 2026-06 per-coin
   technical WFO (wider universes surfaced more borderline coins, never a
-  strong one)
+  strong one).
 - Terms: WFO is walk-forward optimization.
 - Result as recorded: The equity factor-screen NO-GO (2026-10-21) is the
   prior that long-only versions of long-short factors lose most of the

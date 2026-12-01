@@ -4,7 +4,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c4-post-publication-ex
 
 ## Details
 
-- Mechanism: Judge calendar and event sleeves (A10–A12, A14) by their contribution to total-account Sharpe and drawdown, and by the return after each paper's sample ends.
+- Mechanism: Judge calendar and event sleeves (A10–A12, A14) by their contribution to total-account Sharpe and drawdown, and by performance after each paper's sample end.
   - Terms: Sharpe is return relative to volatility. Drawdown is the drop from a previous peak.
   - Freeze the rule before reviewing the holdout, the data reserved for testing. Report return per day invested.
 - Sources: Verified evidence of effects weakening comes from Kurov et al. (2021), Uppal, Cederburg et al. (2020) and the month-end shift from Allocate Smartly.

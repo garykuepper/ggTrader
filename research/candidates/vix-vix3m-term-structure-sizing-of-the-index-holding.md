@@ -16,7 +16,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b6-vixvix3m-term-struc
   SPY timing.
 - Terms: The futures basis is the gap between the futures price and the index.
 - Six Figure Investing supplies the practitioner thresholds.
-- Why it's plausible: Inversion may indicate that market participants are forced to reduce leveraged positions.
+- Why it's plausible: Curve inversion marks forced deleveraging, when market participants have to reduce leveraged positions.
 - Data requirements: Free daily ^VIX and ^VIX3M. VXV history starts in 2007-12.
 - How it differs from what's already been tried: The rule adjusts position size based on the shape of the VIX curve. The rejected gate blocked entry based on the VIX level.
   - The rule remains close to that rejected family.

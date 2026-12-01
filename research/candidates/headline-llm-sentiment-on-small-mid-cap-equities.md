@@ -4,7 +4,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a8-headlinellm-sentime
 
 ## Details
 
-- *(Prior draft: item 12, Tier 3, "High" confidence. Publication claim
+- Result as recorded: *(Prior draft: item 12, Tier 3, "High" confidence. Publication claim
 corrected; author-acknowledged decay risk added.)*
 - Mechanism: Use a large language model (LLM) or natural language processing (NLP) classifier to score news headlines. Each day, buy, stay out of or short smaller stocks to trade the delayed market response after publication.
 - Sources: Lopez-Lira & Tang, *"Can ChatGPT Forecast Stock Price Movements?,"* SSRN and arXiv, latest public revision October 28, 2025.

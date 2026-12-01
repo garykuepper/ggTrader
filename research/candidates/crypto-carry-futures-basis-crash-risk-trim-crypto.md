@@ -24,7 +24,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b14-crypto-carry-futur
   - Liquidation history is the preferred companion data, and only paid vendors offer it.
 - How it differs from what's already been tried: #4 tried to earn carry in a position designed to offset directional price exposure. That was infeasible. The trim rule uses carry as a risk signal for a spot holding.
   - The signal measures leverage within crypto markets. The prior equity rules used VIX to control exposure.
-  - B10 uses a sentiment index. B1 uses events when a stablecoin moves away from its target price.
+  - The input also differs from the Extreme-greed Bitcoin de-risking entry, which uses a sentiment index, and from the Stablecoin stress signal entry, which uses events when a stablecoin moves away from its target price.
 - Benchmarks to record in advance: Static BTC and a random trim with the same amount of time at reduced exposure.
 - Evidence status: Crash predictability is peer reviewed.
 - Rule correspondence: Close adaptation. The trim rule is untested.

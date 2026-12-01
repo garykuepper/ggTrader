@@ -9,7 +9,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c9-spot-coin-tax-loss-
   - The purpose is to defer tax and use differences in tax rates. The idea does not rely on a return anomaly.
 - Sources: IRS Notice 2014-21 covers property treatment, and §1091 says “stock or securities.”
   - Secondary sources checked in that session agreed that the wash-sale rule applies to ETFs and does not apply to direct crypto. The proposed extensions had not been enacted.
-  - Cong, Landsman, Maydew and Rabetti, *JAE* 76(2 to 3), 2023, studied harvesting behavior. The citation was not re-checked.
+  - Cong, Landsman, Maydew and Rabetti, *JAE* 76(2–3), 2023, studied harvesting behavior. The citation was not re-checked.
   - Dambra et al., *MS*, 2026, was verified. The paper studies the ETF-swap loophole. Swapping IBIT for FBTC or vice versa is a gray area.
 - Why it's plausible: At BTC's roughly 50 to 60% annualized volatility, losses large enough to harvest occur often.
 - Result as recorded: Report example: a $10k lot at −35%

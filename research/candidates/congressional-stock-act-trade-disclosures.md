@@ -23,8 +23,8 @@ congressional-disclosure research (including a Senate extension).
 - Sources: Evidence is mixed after the Act. The evidence is weaker for copying all trades than the original framing suggests.
   - Pre-Act studies (Ziobrowski et al. 2004/2011) found large outperformance. Eggers and Hainmueller (2013) found no significant effect in portfolio-level returns.
   - Huang and Xuan found that the informational edge essentially disappeared after the Act.
-  - A ScienceDirect study found slight underperformance against a comparable index even before trading costs.
-  - Some post-Act studies (Hanousek et al. 2023 and a 2025 study summarized by CEPR) still find about 5% abnormal returns. The returns are concentrated among committee leaders whose trades concern sectors they oversee. Any edge may be limited to informed subgroups. The full feed does not show the same evidence.
+  - A ScienceDirect study found slight underperformance against a comparable index before trading costs.
+  - Some post-Act studies (Hanousek et al. 2023 and a 2025 study summarized by CEPR) still find about 5% abnormal returns. The returns are concentrated among committee leaders who trade in sectors tied to their power. The evidence suggests any edge is concentrated in specific informed subgroups and does not extend across the full disclosure feed.
 - Data requirements: Free sources include Quiver Quantitative and Capitol Trades.
 - Next: If tested again, use trades tied to committee assignments or leadership. Do not use the full feed.
 - Study report: [Congressional trade disclosures test](../stock-signals/congress-trades/2026-07-19-congress-trades-nogo.md).

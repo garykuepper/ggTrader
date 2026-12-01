@@ -201,7 +201,7 @@ unverified, pairwise-correlation missing).
 ### 6. Form 144 vs. Form 4 "reporting inversion" (insider non-execution) — low priority
 - [ ] Status: untriaged; low priority
 - Idea: Match Form 144 sale notices to Form 4 executions. Treat a notice that expires after its 90-day window without a sale as a signal to buy.
-- Evidence: Our result: the paper's results table was checked directly, and no strategy test is stated. Paper (Neupane, 2026): the price reaction had a statistically significant mean of 0.00%, likely smaller than trading costs. The single-author preprint has no peer review or independent replication.
+- Evidence: Our result: the paper's results table was checked directly, and no strategy test is stated. Paper (Neupane, 2026): the mean price reaction was 0.00%. The reaction was statistically significant and economically worthless, almost certainly smaller than realistic trading costs. The single-author preprint has no peer review or independent replication.
 - Data: Free SEC EDGAR Form 144 notices and Form 4 executions.
 - Next: Revisit only if a replication with a larger or different sample finds a price effect large enough to trade.
 - Full entry: [research/candidates/form-144-vs-form-4-reporting-inversion-insider-non-execution.md](candidates/form-144-vs-form-4-reporting-inversion-insider-non-execution.md)
@@ -225,23 +225,23 @@ unverified, pairwise-correlation missing).
 ### 9. Congressional (STOCK Act) trade disclosures — RESOLVED, NO-GO (2026-07-19)
 - [x] Status: resolved 2026-07-19
 - Idea: Mirror disclosed purchases by members of Congress, with optional extra weight on trades in sectors relevant to their committee assignments.
-- Evidence: Our result: long-window out-of-sample Sharpe, return relative to volatility on held-out data, was 0.89 versus SPY at 0.77, with gate pass 34/40 (85%) and stability 13/40 (33%). On matching dates, standalone Sharpe fell to 0.36 versus SPY at 0.58, and blend Sharpe fell from 1.14 to 1.04. Paper (Ziobrowski et al., 2004/2011, and later studies): early studies found large outperformance. Later findings include no significant effect, a loss of the informational edge and slight underperformance before costs. The studies reporting about 5% abnormal returns concentrate the effect in committee leaders trading in sectors they oversee.
+- Evidence: Our result: long-window out-of-sample Sharpe, return relative to volatility on held-out data, was 0.89 versus SPY at 0.77, with gate pass 34/40 (85%) and stability 13/40 (33%). On matching dates, standalone Sharpe fell to 0.36 versus SPY at 0.58, and blend Sharpe fell from 1.14 to 1.04. Paper (Ziobrowski et al., 2004/2011, and later studies): early studies found large outperformance. Later findings include no significant effect, a loss of the informational edge and slight underperformance before costs. Some later studies report about 5% abnormal returns concentrated among committee leaders who trade in sectors tied to their power.
 - Data: Free feeds include Quiver Quantitative and Capitol Trades. The House-only build covered 41,443 rows from 7,578 filings in 2015-2026. Senate access was not attempted.
-- Next: Reuse the House pipeline and backfill for future disclosure research. Any new test should focus on trades tied to committee assignments or leadership.
+- Next: Reuse the House pipeline and backfill for future disclosure research. Restrict any new test to trades tied to committee assignments or leadership. Exclude the full feed.
 - Full entry: [research/candidates/congressional-stock-act-trade-disclosures.md](candidates/congressional-stock-act-trade-disclosures.md)
 
 ### 10. DeFi/tokenized-equity 24/7 arbitrage — unverified, most speculative, no source located
 - [ ] Status: untriaged; unverified, most speculative, no source located
 - Idea: Trade gaps between prices for tokenized or synthetic equities and commodities, which trade 24/7, and prices for the underlying assets. Focus on weekends and holidays when the underlying market is closed.
 - Evidence: Our result: no academic paper or credible practitioner source could be located or verified for this exact strategy. Paper: none stated.
-- Data: The idea requires price feeds from decentralized finance or tokenization platforms. These newer feeds are less standardized, so data feasibility is uncertain.
+- Data: The idea requires price feeds from DeFi or tokenization platforms. These newer feeds are less standardized, so data feasibility is uncertain.
 - Next: Do not build before a dedicated source check. Watch and revisit only.
 - Full entry: [research/candidates/defi-tokenized-equity-24-7-arbitrage.md](candidates/defi-tokenized-equity-24-7-arbitrage.md)
 
 ### 11. MAX effect / lottery-demand anomaly (avoid or fade high-MAX stocks) — RESOLVED, NO-GO (2026-07-17)
 - [x] Status: resolved 2026-07-17
 - Idea: At monthly rebalances, underweight or avoid stocks in the highest tenth by their largest single-day return in the past month. Optionally give the lowest tenth more weight. Apply the rule to the existing ensemble.
-- Evidence: Our result: out-of-sample Sharpe, return relative to volatility on held-out data, was 0.39-0.45 versus SPY at 0.76-0.88, with walk-forward efficiency of 0.84-0.97 and gate pass 31/42. Correlation with the deployed core was 0.692, above the already-insufficient 0.447 from `idio_vol`, and the blend was rejected. Paper (Bali, Cakici and Whitelaw, 2011): high-MAX stocks significantly underperformed. Later work attributes part of the effect to equity issuance or interprets it as a reversal linked to stock-specific return skewness.
+- Evidence: Our result: out-of-sample Sharpe, return relative to volatility on held-out data, was 0.39-0.45 versus SPY at 0.76-0.88, with walk-forward efficiency of 0.84-0.97 and gate pass 31/42. Correlation with the deployed core was 0.692, above the already-insufficient 0.447 from `idio_vol`, and it was rejected as a blend candidate. Paper (Bali, Cakici and Whitelaw, 2011): high-MAX stocks significantly underperformed. Later work attributes part of the effect to equity issuance or interprets it as a reversal linked to stock-specific return skewness.
 - Data: Free. The signal uses existing daily open, high, low, close and volume data (OHLCV), with no new vendor.
 - Next: Remove from the active backlog. The standalone and diversification tests are closed.
 - Full entry: [research/candidates/max-effect-lottery-demand-anomaly-avoid-or-fade-high-max-stocks.md](candidates/max-effect-lottery-demand-anomaly-avoid-or-fade-high-max-stocks.md)
@@ -249,14 +249,14 @@ unverified, pairwise-correlation missing).
 ### 12. Post-earnings-announcement drift (PEAD), lower-coverage names only — RESOLVED, NO-GO (2026-07-17)
 - [x] Status: resolved 2026-07-17
 - Idea: Rank earnings surprises by the difference between actual earnings per share and the consensus estimate. Buy strong positive surprises and avoid or short strong negative ones. Hold for several weeks in smaller or midsize companies with less analyst coverage.
-- Evidence: Our result: the 2015-2026 SP500 test had Sharpe, return relative to volatility, of 0.93 versus SPY at 0.76-0.90, walk-forward efficiency 1.01, regime halt 20% and core correlation 0.422. On matching 2021-2026 dates, standalone Sharpe tied SPY at 0.58. Adding the sleeve lowered blend Sharpe from 1.14 to 1.06 and widened maximum drawdown from -5.39% to -6.51%. Russell 2000 also tied SPY, with regime halt 60%. Paper (Martineau, 2022, and Subrahmanyam, 2025): the U.S. effect may disappear outside microcaps. Other work links stronger drift to retail trading or reports refined measures mainly for China.
+- Evidence: Our result: the 2015-2026 SP500 test had Sharpe, return relative to volatility, of 0.93 versus SPY at 0.76-0.90, walk-forward efficiency 1.01, regime halt 20% and core correlation 0.422. On matching 2021-2026 dates, standalone Sharpe tied SPY at 0.58. Adding the sleeve lowered blend Sharpe from 1.14 to 1.06 and widened maximum drawdown from -5.39% to -6.51%. Russell 2000 also tied SPY, with regime halt 60%. Paper (Martineau, 2022, and Subrahmanyam, 2025): Martineau argues the effect vanished in non-microcap U.S. stocks by 2006. Subrahmanyam's replication found the effect much weaker or absent without microcaps. Other work links stronger drift to retail trading or reports refined measures mainly for China.
 - Data: The build used the yfinance earnings-surprise feed, with 62,552 rows for 949 symbols. Financial Modeling Prep and the Zacks free tier are free or cheap alternatives.
 - Next: Use the deployed blend's exact evaluation dates for any matched retest. The original proposal called for skepticism and favored smaller companies with less analyst coverage.
 - Full entry: [research/candidates/post-earnings-announcement-drift-pead-lower-coverage-names-only.md](candidates/post-earnings-announcement-drift-pead-lower-coverage-names-only.md)
 
 ### 13. S&P 500 index-reconstitution deletion overshoot (fade the deletion) — RESOLVED, NO-GO (2026-07-17)
 - [x] Status: resolved 2026-07-17
-- Idea: Buy stocks shortly after their removal from the S&P 500 or Russell indexes, in case selling by index-tracking funds pushes prices down temporarily.
+- Idea: Buy stocks shortly after their removal from the S&P 500 or Russell indexes. The strategy bets that forced selling by index-tracking funds pushes prices down only temporarily.
 - Evidence: Our result: out-of-sample Sharpe, return relative to volatility on held-out data, was 0.30 versus SPY at 0.76. Maximum drawdown was -68.7%, the worst among candidates closed in the session and nearly double SPY's. The gate passed in 17/42 folds (40%), and regime halt applied in 32/42 (76%). Paper (On the Hidden Costs of Passive Investing, 2025): for 1990 to 2002, deletions had a partly reversing price move opposite to additions. Greenwood and Sammon document that the effect has weakened and is less reliable in the S&P 500.
 - Data: Free public reconstitution announcements and standard daily price and volume data. The test used existing point-in-time S&P 500 membership.
 - Next: none stated
@@ -371,7 +371,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 - Idea: Adjust the share of international equity and bond exposure protected against currency moves. Use interest-rate differences, exchange rates adjusted for consumer prices and price trends.
 - Evidence: Our result: out-of-sample Sharpe, return relative to volatility on data reserved for testing, was 0.41 for the dynamic hedge, 0.66 for the static 50/50 hedge and 0.73 for the static 100% hedge. The strategy lagged every static hedge tested on the same instruments. Walk-forward efficiency was healthy at 1.10. The decisive benchmark was static hedging on the same instruments. Paper (Castro, Hamill, Harber, Harvey and Van Hemert, 2025): the claim is that dynamic hedging beats static hedging on the same instruments.
 - Data: Free or cheap spot exchange rates, interest-rate differences and consumer price data. Hedged and unhedged exchange-traded fund (ETF) pairs only approximate the paper's currency forwards.
-- Next: Specify the home currency, assets to hedge, allowed hedge ratios, adjustment schedule, how to replace expiring forwards and costs.
+- Next: none stated
 - Full entry: [research/candidates/dynamic-fx-hedge-overlay-carry-value-trend.md](candidates/dynamic-fx-hedge-overlay-carry-value-trend.md)
 
 ---
@@ -431,7 +431,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 - Idea: Buy TLT, IEF or EDV on the day before a scheduled Federal Open Market Committee (FOMC) meeting and exit at or around the announcement.
 - Evidence: Our result: the 54-round walk-forward test returned 0.45% out of sample over 13.5 years, with Sharpe 0.10 and walk-forward efficiency 0.44 below the 0.50 floor. The regime halt was active. The winning settings were chosen in only 14/54 rounds. The original report ruled out evaluation-period and data-quality artifacts. A later note says the run missed the intended day and used 3% of cash per entry, which mostly explains the flat total return. The corrected day -1 check was still weak. TLT Sharpe was 0.18 over 2021-02 to 2026-04 and 0.39 over 2011-03 to 2026-04. IEF had -0.08 and 0.25. The corrected check was preliminary. Sharpe is return relative to volatility. Paper (Pan and Peng, June 2026 draft): positive, statistically significant Treasury returns on the day before scheduled announcements, concentrated at longer maturities. The draft reports a 0.79 bp drop in the 10-year yield, t = -2.39. The February 2025 draft reports 0.68–0.71 bp. A bp is a basis point, one hundredth of a percentage point.
 - Data: Free daily prices for TLT, IEF and EDV and a calendar of scheduled meetings.
-- Next: Specify the event window before testing. Use size 1.0 in the recorded retest plan.
+- Next: none stated
 - Full entry: [research/candidates/pre-fomc-long-treasury-drift.md](candidates/pre-fomc-long-treasury-drift.md)
 
 ---
@@ -439,9 +439,9 @@ ordered by how directly the cited evidence maps to the proposed trade.
 ### A8. Headline/LLM sentiment on small/mid-cap equities — RESOLVED, NO-GO (2026-07-24)
 - [x] Status: resolved 2026-07-24
 - Idea: Use a large language model (LLM) to classify headlines. Each day, buy, stay out of or short smaller stocks to trade their delayed response to news.
-- Evidence: Our result: out-of-sample Sharpe, return relative to volatility, was 0.25 versus 1.14 for SPY. Aggregate walk-forward efficiency was 0.02 versus a target of at least 0.50. The edge seen during tuning did not survive on held-out data. Paper (Lopez-Lira and Tang, 2025): the reported drift was stronger in smaller stocks and after negative news. The authors report that returns fell as LLM use spread. The available records confirm the working paper, with journal acceptance unconfirmed.
+- Evidence: Our result: out-of-sample Sharpe, return relative to volatility, was 0.25 versus 1.14 for SPY on a 50-symbol, 2-year midcap400 pilot. Aggregate walk-forward efficiency was 0.02 versus a target of at least 0.50. The edge seen during tuning did not survive on held-out data. Paper (Lopez-Lira and Tang, 2025): the reported drift was stronger in smaller stocks and after negative news. The authors report that returns fell as LLM use spread. The available records confirm the working paper, with journal acceptance unconfirmed.
 - Data: The pilot confirmed that Alpaca's `/news` feed supports point-in-time testing with a 0-day publish lag by design.
-- Next: Pin the model version and specify news latency, treatment of delisted firms and an execution-cost threshold.
+- Next: none stated
 - Full entry: [research/candidates/headline-llm-sentiment-on-small-mid-cap-equities.md](candidates/headline-llm-sentiment-on-small-mid-cap-equities.md)
 
 ---
@@ -449,7 +449,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 ### A9. Direct CIP/cross-currency basis trading
 - [ ] Status: untriaged; lower priority for a retail ETF workflow
 - Idea: Trade the gap between the cost of borrowing directly in one currency and borrowing in another with the exchange rate locked in. Use currency forwards or swaps.
-- Evidence: Our result: none stated. Paper (Du, Tepper and Verdelhan, 2018, and Dao, Gourinchas and Itskhoki, 2025): supports the cross-currency basis deviation and its links to regulation and limits on intermediary balance sheets. A tilt in retail currency funds based on the spread remains untested.
+- Evidence: Our result: none stated. Paper (Du, Tepper and Verdelhan, 2018, and Dao, Gourinchas and Itskhoki, 2025): the papers support the cross-currency basis deviation and its regulatory and balance-sheet causes. A tilt in retail currency funds based on the spread remains untested.
 - Data: Free FRED basis series for monitoring. Capturing the spread requires spot currency trades, forwards or swaps, funding, collateral and balance-sheet capacity.
 - Next: Separate institutional basis arbitrage from the unvalidated retail currency carry tilt. Give direct arbitrage lower priority for the project's retail workflow.
 - Full entry: [research/candidates/direct-cip-cross-currency-basis-trading.md](candidates/direct-cip-cross-currency-basis-trading.md)
@@ -484,7 +484,7 @@ directional trades.
 ### B3. Bond ETF stale-NAV/fair-value dislocations
 - [ ] Status: untriaged; build the rule that uses independently estimated fair value
 - Idea: Trade the gap between a bond ETF's price and an independent estimate of what its holdings are worth at the same time.
-- Evidence: Our result: none stated. Paper (Fulkerson, Jordan and Riley, 2013): A portfolio that buys and shorts had about 0.96% per month of alpha in the original sample. Paper (Karmaziene and Terrada, 2026): Rising yields widen discounts mainly in high-yield ETFs. A discount can disappear because the fund's reported value falls, so the finding does not show that buying the discount pays.
+- Evidence: Our result: none stated. Paper (Fulkerson, Jordan and Riley, 2013): A portfolio that buys and shorts had about 0.96% per month of alpha in the original sample. Paper (Karmaziene and Terrada, 2026): Rising yields widen discounts mainly in high-yield ETFs. The register notes that a discount can disappear because the fund's reported value falls. A disappearing discount does not show that buying it pays.
 - Data: Issuers and ETF portals often give live premiums and discounts for free. A clean historical series is harder to assemble. Fair-value estimates also need bond trades, Treasury moves and credit-index moves.
 - Next: Estimate fair value independently. Measure subsequent ETF-price and reported-value changes separately, how much each contributes to closing the gap, the spread between bid and ask, and shorting costs.
 - Full entry: [research/candidates/bond-etf-stale-nav-fair-value-dislocations.md](candidates/bond-etf-stale-nav-fair-value-dislocations.md)
@@ -838,7 +838,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 ### A12. Month-end equity-vs-bond rebalancing-flow tilt (SPY ↔ IEF)
 - [ ] Status: untriaged
 - Idea: Near month-end, favor bonds after stocks have outperformed bonds for the month, and favor stocks after equity losses, to anticipate purchases by funds restoring their 60/40 mix.
-- Evidence: Our result: the month-end check improved Sharpe, return relative to volatility, to 0.97 versus 0.91 for SPY on the pinned window and 0.91 versus 0.84 on the long window, with drawdown unchanged. A single-band daily threshold check gave 0.94 versus 0.91 on the pinned window and 0.89 versus 0.84 on the long window. The signal fired on about 1% of days, too few to judge without the paper's averaged signal. Paper (Harvey, Mazzoleni and Melone, 2025, revised 2026): the long-short futures rule earned 10.20% annual excess return at 9.17% volatility, with Sharpe 1.11 from Sept 1997 to Mar 2023. The payoff was strongest when expected stock-market volatility was high. The long-only switch between SPY and IEF is an untested adaptation of that rule.
+- Evidence: Our result: the month-end check showed a mild improvement over SPY, with drawdown unchanged. Sharpe, return relative to volatility, was 0.97 versus 0.91 on the pinned window and 0.91 versus 0.84 on the long window. A single-band daily threshold check gave 0.94 versus 0.91 on the pinned window and 0.89 versus 0.84 on the long window. The signal fired on only about 1% of days, so the effect is too small to judge without the paper's averaged signal. Paper (Harvey, Mazzoleni and Melone, 2025, revised 2026): the long-short futures rule earned 10.20% annual excess return at 9.17% volatility, with Sharpe 1.11 from Sept 1997 to Mar 2023. The payoff was strongest when expected stock-market volatility was high. The long-only switch between SPY and IEF is an untested adaptation of that rule.
 - Data: Free SPY and IEF closing prices are in `ohlcv`.
 - Next: Test the month-end tilt with A10. The daily threshold result needs the averaged signal to judge.
 - Full entry: [research/candidates/month-end-equity-vs-bond-rebalancing-flow-tilt-spy-ief.md](candidates/month-end-equity-vs-bond-rebalancing-flow-tilt-spy-ief.md)
@@ -854,7 +854,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 ### A14. Turn-of-month equity/T-bill rotation (institutional rebalancing)
 - [ ] Status: untriaged; recommend not queuing; the pinned window failed
 - Idea: Hold SPY during the 8-trading-day window around month-end, the last 4 days and the first 4 of the next month. Hold Treasury bills otherwise.
-- Evidence: Our result: the pinned check failed. SPY averaged 3.0 basis points per day inside the window versus 8.1 outside. The long window was positive, with Sharpe of 0.70 against 0.84 for SPY. Sharpe is return relative to volatility. Paper (Kayacetin, 2026): about 10 basis points a day inside the window versus about 0 outside, across 30 countries from 1994 to 2023. The effect disappeared for about a decade after publication and later returned. The report's claim of 0.45% U.S. excess return per month is unverified.
+- Evidence: Our result: the pinned check failed. SPY averaged 3.0 basis points per day inside the window versus 8.1 outside. The check was positive only on the long window. Its Sharpe was 0.70, still below SPY's 0.84. Sharpe is return relative to volatility. Paper (Kayacetin, 2026): about 10 basis points a day inside the window versus about 0 outside, across 30 countries from 1994 to 2023. The effect disappeared for about a decade after publication and later returned. The report's claim of 0.45% U.S. excess return per month is unverified.
 - Data: Free.
 - Next: Keep out of the queue because the pinned window failed.
 - Full entry: [research/candidates/turn-of-month-equity-t-bill-rotation-institutional-rebalancing.md](candidates/turn-of-month-equity-t-bill-rotation-institutional-rebalancing.md)
@@ -862,7 +862,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 ### A15. Bitcoin upside-vs-downside semivolatility timing *(crypto — see scope note)*
 - [ ] Status: untriaged
 - Idea: Reduce spot Bitcoin exposure when the sum of squared downside returns rises. Allow large upside moves without the same reduction.
-- Evidence: Our result: none stated. Paper (Batista da Silva and Fernandes, 2026): the abstract claims stronger risk-adjusted performance. Sharpe is return relative to volatility. The reported Sharpe change from 0.740 to 0.811, Sortino change from 1.256 to 1.704 and the 100%-cap specification are unverified.
+- Evidence: Our result: none stated. Paper (Batista da Silva and Fernandes, 2026): the abstract claims substantially stronger risk-adjusted performance. Sharpe is return relative to volatility. The reported Sharpe change from 0.740 to 0.811, Sortino change from 1.256 to 1.704 and the 100%-cap specification are unverified.
 - Data: Free daily Bitcoin data are already in the database.
 - Next: Get the paper and verify the numbers and the claimed 1.0x cap before building.
 - Full entry: [research/candidates/bitcoin-upside-vs-downside-semivolatility-timing-crypto.md](candidates/bitcoin-upside-vs-downside-semivolatility-timing-crypto.md)
@@ -954,7 +954,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 ### C5. Simple-first correlation-forecast benchmark
 - [ ] Status: untriaged; method; apply to B8
 - Idea: Require any regime or correlation model to beat a rolling or exponentially weighted forecast of correlation on data reserved for testing.
-- Evidence: Our result: none stated. Paper (Stamos, 2025): the abstract proposes a simple forecast of correlation. The stronger claim that the simple forecasts perform best is unverified.
+- Evidence: Our result: none stated. Paper (Stamos, 2025): the abstract proposes a simple forecast of correlation. The report's stronger claim, that simple forecasts perform best, is unverified.
 - Data: none stated
 - Next: Apply the benchmark to B8 and to any proposed regime or correlation model, including the parked Treasury model.
 - Full entry: [research/candidates/simple-first-correlation-forecast-benchmark.md](candidates/simple-first-correlation-forecast-benchmark.md)
@@ -1122,7 +1122,7 @@ sleeve is opened.
 ### A19. Emerging-market country equity-premium forecast combination
 - [ ] Status: untriaged; low; the sample ends before the regime that matters
 - Idea: Each month, average simple forecasts of excess return for a fixed set of liquid single-country emerging-market funds. Hold the funds whose forecasts exceed SPY's.
-- Evidence: Our result: none stated. Paper (Hollstein et al., 2025): forecast combinations performed well out of sample, on data reserved for testing, with greater predictability in emerging and frontier markets. The 81-country sample spans up to 145 years and ends around 2015. The paper estimates excess returns for market indexes in their local currencies. US-listed fund returns are untested here.
+- Evidence: Our result: none stated. Paper (Hollstein et al., 2025): forecast combinations performed very well out of sample, on data reserved for testing, with greater predictability in emerging and frontier markets. The 81-country sample spans up to 145 years and ends around 2015. The paper estimates excess returns for market indexes in their local currencies. US-listed fund returns are untested here.
 - Data: Fund prices are free. The macroeconomic inputs need data versions available on each decision date. Later revisions leak information.
 - Next: Use only predictors whose release timing can be reconstructed cheaply.
 - Full entry: [research/candidates/emerging-market-country-equity-premium-forecast-combination.md](candidates/emerging-market-country-equity-premium-forecast-combination.md)
@@ -1164,8 +1164,8 @@ sleeve is opened.
 ### B12. Credit/financial-conditions exposure scaler (ANFCI or HY OAS)
 - [ ] Status: untriaged
 - Idea: Each week, trim SPY exposure gradually when financial conditions are tight and getting tighter. Restore exposure as conditions ease.
-- Evidence: Our result: none stated. Paper (Saunders et al., 2025): corporate loan spreads from 1999 to 2023 improved forecasts of economic outcomes, with the gains traced to frictions in the supply of credit. The research supports the mechanism only.
-- Data: Weekly versions of the Chicago Fed's ANFCI from 2011-05-25 allow a test with data available on each date. Earlier versions are unavailable. FRED and ALFRED have only 3 years of history for the ICE BofA high-yield spread series. The full history requires ICE directly.
+- Evidence: Our result: none stated. Paper (Saunders et al., 2025): corporate loan spreads from 1999 to 2023 "significantly enhance the prediction of macroeconomic outcomes", with the gains traced to frictions in the supply of credit. The research supports the mechanism only.
+- Data: Weekly versions of the Chicago Fed's ANFCI from 2011-05-25 allow a test with data available on each date. Earlier versions are unavailable. FRED has only 3 years of history for the ICE BofA high-yield spread series. ALFRED's historical versions are also truncated. The full history requires ICE directly.
 - Next: Test whether the scaler adds value to B5, the volatility-managed SPY rule.
 - Full entry: [research/candidates/credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md](candidates/credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md)
 
@@ -1182,7 +1182,7 @@ sleeve is opened.
 ### C7. Slow-signal, large-tick prior for any trend or timing idea
 - [ ] Status: untriaged; method; apply in the brief for §6 Tier 1 #1
 - Idea: Prefer slow trend or timing signals. Reject fast signals on equity indices and currencies unless the evidence is exceptional.
-- Evidence: Our result: none stated for the screen. The mechanism may explain the earlier fast-technical-ensemble failures. Paper (Kurth et al., 2026): after 2008, trend profits collapsed across all signal horizons on contracts with small minimum price increments and held up on large-increment contracts. Fast signals suffered most.
+- Evidence: Our result: none stated for the screen. The difference across contracts and signal horizons is a structural explanation for the failures of earlier strategies built from fast technical signals. Paper (Kurth et al., 2026): after 2008, trend profits collapsed across all signal horizons on contracts with small minimum price increments and held up on large-increment contracts. Fast signals suffered most.
 - Data: none stated
 - Next: Apply the screen in the brief for §6 Tier 1 #1.
 - Full entry: [research/candidates/slow-signal-large-tick-prior-for-any-trend-or-timing-idea.md](candidates/slow-signal-large-tick-prior-for-any-trend-or-timing-idea.md)
@@ -1344,9 +1344,9 @@ Rejected on intake:
 ### A23. Static fractional leverage: SPY + SSO at ~1.3–1.5x with band rebalancing
 - [x] Status: resolved 2026-09-30
 - Idea: Keep a fixed mix of SPY and SSO at about 1.3x to 1.5x daily exposure. Rebalance outside the weight band with new cash first.
-- Evidence: Our result: The 70/30 mix compounded at 12.00% a year after tax versus SPY's 10.40% on real SSO data for 2006–2026. The lead was +1.6 percentage points at the 24/15 tax rates and +1.55 at 40.8/23.8. The lead was +0.6 points on the synthetic 1993–2006 holdout, the period reserved for testing. Before tax, maximum drawdown, the largest peak-to-trough loss, was −66% versus −55%. Pre-tax Sharpe, return relative to volatility, was 0.61 versus 0.64. The mix trailed SPY before tax in 24% of rolling ten-year windows. In the pre-tax check at 1.5x, the annual return gap against SPY was −1.7 points across 2006–2012. The allocation adds equity risk. Paper (Brown, 2024): 2x beats the index in the long run if annual log return is at least 0.0658 and the daily log-return standard deviation is at most 0.0125. S&P history sits at that boundary. No source tested this SPY and SSO mix after US tax.
+- Evidence: Our result: The 70/30 mix compounded at 12.00% a year after tax versus SPY's 10.40% on real SSO data for 2006–2026. The lead was +1.6 percentage points at the 24/15 tax rates and +1.55 at 40.8/23.8. The lead was +0.6 points on the synthetic 1993–2006 holdout, the period reserved for testing. The bar set before the run was a lead of at least 1 percentage point a year. The linked study report's funding-cost check, run the same day, found the lead fell below that bar at current Treasury bill rates. Before tax, maximum drawdown, the largest peak-to-trough loss, was −66% versus −55%. Pre-tax Sharpe, return relative to volatility, was 0.61 versus 0.64. The mix trailed SPY before tax in 24% of rolling ten-year windows. In the pre-tax check at 1.5x, the annual return gap against SPY was −1.7 points across 2006–2012. It is an allocation, not an edge. Paper (Brown, 2024): 2x beats the index in the long run if annual log return is at least 0.0658 and the daily log-return standard deviation is at most 0.0125. S&P history sits at that boundary. No source tested this SPY and SSO mix after US tax.
 - Data: Free. Use real SSO from 2006-06 and label earlier prices as synthetic with financing and fees. Refresh SSO and UPRO in `ohlcv`.
-- Next: The owner decides whether the deeper drawdown is acceptable.
+- Next: The owner decides how much drawdown to accept.
 - Full entry: [research/candidates/static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md](candidates/static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md)
 
 ### A24. Core-satellite slow trend on the leverage sleeve only (off-state = SPY, not cash)
@@ -1367,7 +1367,7 @@ Rejected on intake:
 
 ### C8. Realistic LETF simulation and after-tax accounting standard (method)
 - [ ] Status: untriaged; method; required for any brief from A23/A24/B13
-- Idea: Set a common simulation and tax standard for leveraged exchange-traded fund tests, with trade prices available when orders are decided and a static benchmark at the same average exposure.
+- Idea: Set a common simulation and tax standard for leveraged exchange-traded fund tests, with signals that use only data available when each order is decided and a static benchmark at the same average exposure.
 - Evidence: Our result: none stated. Paper (Sialm and Zhang, 2015, and Avellaneda and Zhang, 2010): none stated.
 - Data: Use real SSO from 2006-06 and UPRO from 2009-06. Label earlier prices as synthetic and include financing, fund expenses and daily reset. The tax calculation needs acquisition dates, cost bases and distributions.
 - Next: Apply the standard to any brief from this batch. Freeze the settings from the literature before opening the data and check nearby settings for sensitivity.
@@ -1576,8 +1576,8 @@ Rejected on intake:
 - [ ] Status: untriaged; applies only if a BTC sleeve is opened; affects the choice between coins and an ETF
 - Idea: Hold Bitcoin directly. In the proposed rule, sell and immediately rebuy a lot once its loss passes the 15 to 20% threshold to record the loss and keep the exposure.
 - Evidence: Our result: none stated. Paper (Cong, Landsman, Maydew and Rabetti, 2023; Dambra et al., 2026): The former concerns harvesting behavior and was not re-checked. The latter was verified and concerns ETF swaps. A swap between IBIT and FBTC remains a gray area.
-- Data: The idea needs tax lots only. The source assumes 0.25% cost per side for spot coins versus a commission-free ETF.
-- Next: If a Bitcoin allocation is opened, the idea needs a tax adviser's sign-off before any real use. The lab does not validate this construction decision.
+- Data: The idea needs tax lots only. The entry flags a cost of 0.25% per side for spot coins versus a commission-free ETF.
+- Next: If a Bitcoin allocation is opened, the idea needs a tax adviser's sign-off before any real use. The lab does not validate this construction decision. The law may change, and same-day rebuys are untested under the economic-substance doctrine.
 - Full entry: [research/candidates/spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md](candidates/spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md)
 
 ### C10. Wide-band rebalanced BTC sleeve against SPY (diversification return) *(crypto)*

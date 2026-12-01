@@ -24,7 +24,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b1-stablecoin-stress-s
   - Data quality across exchanges is the main practical risk, particularly around delistings.
 - How it differs from what's already been tried: The signal tracks stress in crypto collateral and settlement from the way those markets operate.
 - Evidence status: Peer-reviewed for both papers. One is now at a leading journal.
-- Rule correspondence: The papers support the mechanism only. The jump risk is two-sided.
+- Rule correspondence: For price direction, the papers support only the mechanism. Price jumps can go either way.
 - Implementation class: Professional.
 - Validation stage: Literature only.
 
