@@ -33,6 +33,8 @@ Each folder holds one subfolder per study, except `prompts/`, which holds the tw
 
 `intraday/` holds four folders: [spy-momentum-feasibility/](intraday/spy-momentum-feasibility/) (the feasibility study, the r8 protocol and its data check), [spy-momentum-prospective-observer/](intraday/spy-momentum-prospective-observer/) (the forward practice journal), and two supporting packages, [artifacts-2026-10-25-intraday-gap/](intraday/artifacts-2026-10-25-intraday-gap/) and [artifacts-2026-10-26-intraday-readiness/](intraday/artifacts-2026-10-26-intraday-readiness/). Their questions and status are in [RESEARCH_INDEX.md](RESEARCH_INDEX.md).
 
+[candidates/](candidates/) holds one idea file per backlog entry and is not a study category, so the study placement rules and `scripts/study.py` do not apply to it.
+
 A study's code lives in its own folder, not in `src/`: `code/` holds the driver (`run.py`) and the study's modules, `code/tests/` holds its tests, and a category's `_lib/` folder (for example `intraday/_lib/`) holds helpers that several studies of that category share. Create a study with `scripts/study.py new` and check it with `scripts/study.py check`. [CODEMOVED.csv](CODEMOVED.csv) sits next to [MOVED.csv](MOVED.csv) and records every file that moved out of `src/`, `scripts/` or `tests/` into a study, with its hash before and after. Reports written earlier cite the old code paths; look them up there.
 
 ## Where a new document goes

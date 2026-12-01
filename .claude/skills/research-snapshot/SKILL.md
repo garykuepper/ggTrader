@@ -74,7 +74,7 @@ anything in §1/§5 whose claim could have moved.
 2. Every report `.md` under `research/<category>/<study>/` whose name matches
    `20*-*.md` (the dated reports; glob each study folder for that pattern). Skip: the root files `README.md`,
    `RESEARCH_INDEX.md`, `RESEARCH_SNAPSHOT.md`, `TEMPLATE-research-report.md`,
-   `TEMPLATE-brief.md`, `WEB_RESEARCH_CANDIDATES.md` and `prompts/`; every file
+   `TEMPLATE-brief.md`, `WEB_RESEARCH_CANDIDATES.md`, `candidates/` and `prompts/`; every file
    under a study's `code/` folder and a category's `_lib/` folder (study code
    and its tests, not reports); a study's own `README.md` and `study.toml`;
    and briefs: `*-brief.md`, plus older briefs that kept plain names (the
@@ -104,7 +104,9 @@ anything in §1/§5 whose claim could have moved.
    A strategy's standalone Sharpe answers the wrong question if the book
    also holds an index ETF. This check is what surfaced, on 2026-09-24, that
    live ran ~4× the validated stock exposure.
-6. `WEB_RESEARCH_CANDIDATES.md` (read-only): which entries are resolved
+6. `WEB_RESEARCH_CANDIDATES.md` (read-only): read each entry's status from its
+   card and its result from the idea file the card links to under
+   `research/candidates/`. Note which entries are resolved
    (fold them into the roster) and what's queued, so the don't-re-propose
    list never contradicts something queued there.
 

@@ -91,7 +91,7 @@ headers record each). Treat every claim as unverified until checked.
 
 **1. Read the context you dedupe against:**
 - `RESEARCH_SNAPSHOT.md` §2 (roster) and §4 (failure root causes)
-- every `###` heading in `WEB_RESEARCH_CANDIDATES.md` and its status
+- every `###` heading in `WEB_RESEARCH_CANDIDATES.md` and the status on its card (the first line under the heading)
 - the "don't re-propose" list in the web prompt
 
 Headings are not enough. Older batches park and split ideas inside
@@ -139,7 +139,13 @@ land.
 
 **4. Write the batch.** Append one new section to the end of
 `WEB_RESEARCH_CANDIDATES.md` — never rewrite or reorder earlier batches;
-this file accumulates, and git history is its record.
+this file accumulates, and git history is its record. The one exception is
+the owner-approved 2026-11-30 restructure into cards and idea files; the
+rule applies as before from then on.
+
+Each candidate gets a heading and a card in the main file, and a new idea
+file under `research/candidates/`. Name the file with `idea_file_name(heading)`
+from `scripts/candidate_contents.py`.
 
 ```markdown
 ## YYYY-MM-DD batch — <one-line theme>
@@ -151,16 +157,33 @@ checked, what was corrected, what was left unchecked>.
 **Rejected on intake:** <name> — duplicates <arc> (`research/<category>/<study>/<report>.md`); ...
 
 ### <ID>. <Name>
-
-**Mechanism.** ... (say so if the source supports the mechanism but not this rule)
-**Source(s).** ... (verification result inline: verified / corrected: ... / not found after: ...)
-**Why it's plausible.** ...
-**Data requirements.** ... (free/cheap, or the feasibility risk; for event signals, whether event dates are known in advance or must be forecast — using the actual date is lookahead)
-**How it differs from what's already been tried.** ... (name the nearest closed arc)
-**Evidence status:** ... **Rule correspondence:** ... **Implementation class:** ... **Validation stage:** Literature only.
-
-**Status: untriaged.**
+- [ ] Status: untriaged
+- Idea: <one line>
+- Evidence: <one line: "Our result: ... Paper: ...", with the verification result and the caveat that changes what it means>
+- Data: <one line: free or cheap, or the feasibility risk; for event signals, whether event dates are known in advance or must be forecast, since using the actual date is lookahead>
+- Next: <one line, or "none stated">
+- Full entry: [research/candidates/<file>.md](candidates/<file>.md)
 ```
+
+The idea file `research/candidates/<file>.md` holds the rest:
+
+```markdown
+# <ID>. <Name>
+
+Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#<heading-anchor>).
+
+## Details
+- Mechanism: ... (say so if the source supports the mechanism but not this rule)
+- Sources: ... (verification result inline: verified / corrected: ... / not found after: ...)
+- Why it's plausible: ...
+- Data requirements: ...
+- How it differs from what's already been tried: ... (name the nearest closed arc)
+- Evidence status: ... Rule correspondence: ... Implementation class: ... Validation stage: Literature only.
+```
+
+The card's first line takes one of the status labels in the "Status legend"
+of `WEB_RESEARCH_CANDIDATES.md`. Run `python scripts/candidate_contents.py
+--write` after the merge.
 
 IDs continue the file's existing scheme: check the last batch's IDs and
 continue with the next letter-group/number instead of restarting at 1.
@@ -196,8 +219,8 @@ collectibles). Record the result in the batch header.
 
 ## Mode C — Fill the implementation brief for a chosen candidate
 
-**1. Locate the candidate** in `WEB_RESEARCH_CANDIDATES.md` or
-`RESEARCH_SNAPSHOT.md` §6. If it's already `queued`/`testing`/`resolved`,
+**1. Locate the candidate** in `WEB_RESEARCH_CANDIDATES.md` (the card, then
+the idea file it links to) or `RESEARCH_SNAPSHOT.md` §6. If its card is already `queued`/`testing`/`resolved`,
 say so before doing anything — it may already have a report.
 
 **2. Scaffold the study, then write the filled brief.** Pick the category with
@@ -212,7 +235,7 @@ run, from the repo root:
 placement-table row that chose the category. It creates the study folder (a
 README, a `study.toml` card, a brief from `research/TEMPLATE-brief.md`, a
 `code/run.py` driver, one module and `code/tests/`) and prints the next step.
-Fill the brief's "Candidate" content from the backlog entry **verbatim**
+Fill the brief's "Candidate" content from the card plus the idea file's Details and Original status **verbatim**
 (citations, ratings, verification notes) so the implementer has the full trail;
 for an internal §6 idea, carry over its reasoning and success bar. Put the
 candidate block of `local-implementation-prompt-TEMPLATE.md` (its "Candidate
@@ -252,7 +275,7 @@ under "Known feasibility notes":
 - a pre-registered pass bar, written before any run
 
 **4. Update the bookkeeping** the backlog's own process calls for: set the
-entry's status to `queued` with a link to the brief, and add one concrete
+card's first line to `queued` with a link to the brief, and add one concrete
 research step to `docs/next_steps.md` pointing at it. That file is kept
 1–2 steps deep and also holds ops steps — replace a research step this one
 supersedes, don't touch the ops items, and don't pile on a backlog.
