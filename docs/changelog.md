@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 (candidate backlog review and push)
+
+- Pushed the candidate backlog restructure to `origin/main`. Only the image build starts; nothing is deployed and the trader stays stopped.
+- A second review by Sol, a Codex model, read the cards and the rewrite checker. Codex built the work, so this is not a review from a different vendor. A read from Gemini's Neon is optional and expected about 2026-12-02. Wording fixes went in (commit af169bb6) for the commodity carry, month-end rebalancing tilt, retail attention, headline sentiment, static leverage and Bitcoin momentum cards, and three Idea lines now give the rationale instead of the trading steps.
+- Known gaps in `scripts/check_candidate_rewrite.py`, a one-time tool: it does not notice a reversed word in a measured-result paragraph that follows a prior-draft note, it skips the status legend and how-to sections, and it does not compare units attached to numbers (such as `215bps`) or the destination of a link a card adds. Check those by reading.
+
 ## 2026-11-30 (candidate backlog restructure)
 
 - Restructured the candidate backlog into a short status card per entry in `research/WEB_RESEARCH_CANDIDATES.md` and one idea file per entry under `research/candidates/`. The owner approved this as a one-time exception to the research-prompts rule never to rewrite earlier batches; the rule applies as before for later batches. Every card has a How it works line, a short outline of the rule taken from the entry's own mechanism text. The how-to steps, status legend (eight labels), `research-prompts` and `research-snapshot` skills now use the cards.

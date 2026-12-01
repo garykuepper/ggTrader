@@ -16,11 +16,13 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 ## Decisions for the owner
 
 1. The paper account: keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.
-2. Pushing to the shared repository: everything through 2026-11-30 is pushed. Later commits wait for your word.
+2. Pushing to the shared repository: everything through 2026-12-01 is pushed. Later commits wait for your word.
 3. Restarting the paper trader: the trader and its schedule stay stopped until you say so.
 4. Deploying new code, which is separate from restarting: new code reaches the live container only through the image build, and only if you say so.
 
 5. The early-decades lock files: the early-decades test is scored. Its one-run lock files (`_early-A.claim`, `_early-B.claim` and `_early-C.claim`, which block a second scoring run on the same dates) stay in place until you decide what to do with them.
+
+6. A second review of the candidate backlog from a different vendor: Sol (same vendor as the builder) has reviewed it. Gemini's Neon is expected about 2026-12-02. Wait for it or accept the Sol review. Which candidate to test first is also still open.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
