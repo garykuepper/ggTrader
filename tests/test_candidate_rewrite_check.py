@@ -338,3 +338,37 @@ def test_candidate_main_uses_scratch_backlog_directory(tmp_path: Path, monkeypat
         sys, "argv", ["checker", "--new", str(backlog), "--details-dir", str(folder)]
     )
     assert checker.main() == 0
+
+
+def test_candidate_shared_substring_in_original_is_not_leftover() -> None:
+    """A moved line already embedded elsewhere is shared, not leftover text."""
+    original = (
+        "### A1. Example\nresearch/reports/specific-report.md\n"
+        "Unique original detail for this entry.\n# Summary\n"
+        "See research/reports/specific-report.md for the report.\n"
+    )
+    new = (
+        "### A1. Example\n- [ ] Status: untriaged\n"
+        "- Full entry: [x](candidates/example.md)\n# Summary\n"
+        "See research/reports/specific-report.md for the report.\n"
+    )
+    idea = (
+        "## Details\nresearch/reports/specific-report.md\nUnique original detail for this entry.\n"
+    )
+    assert not check(original, new, {"A1": idea})
+    assert check(original, new + "Unique original detail for this entry.\n", {"A1": idea})
+
+
+def test_candidate_fourth_level_section_stays_in_main() -> None:
+    """A nested section after an entry is an independent non-entry block."""
+    original = (
+        "### A1. Example\nMechanism. Result 5.\n"
+        "#### Appended to existing entries this batch\nNote 7 and `code`.\n"
+    )
+    new = (
+        "### A1. Example\n- [ ] Status: untriaged\n"
+        "- Full entry: [x](candidates/example.md)\n"
+        "#### Appended to existing entries this batch\nNote 7 and `code`.\n"
+    )
+    assert not check(original, original)
+    assert not check(original, new, {"A1": "## Details\nMechanism. Result 5.\n"})

@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*$", re.MULTILINE)
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
 ENTRY = re.compile(r"(?:[A-Z]+)?\d+\.\s")
 TOKEN = re.compile(
     r"`[^`\n]+`|https?://[^\s<>)}\]]+|(?<=\]\()[^\s)]+(?=\))|"
@@ -127,11 +127,6 @@ def check(
         if old_heading != new_heading:
             return [f"Heading {index}: old={old_heading!r}, new={new_heading!r}"]
     research = research or ROOT / "research"
-    line_counts = Counter(
-        line
-        for _, body, _ in old_blocks
-        for line in {normalized(item) for item in body.splitlines() if item.strip()}
-    )
     main_text = normalized(
         "\n".join(
             line
@@ -142,7 +137,9 @@ def check(
             )
         )
     )
-    for (heading, old_body, entry), (_, new_body, _) in zip(old_blocks, new_blocks, strict=True):
+    for index, ((heading, old_body, entry), (_, new_body, _)) in enumerate(
+        zip(old_blocks, new_blocks, strict=True)
+    ):
         converted = (
             entry and details is not None and bool(re.search(r"(?m)^- Full entry:", new_body))
         )
@@ -161,13 +158,15 @@ def check(
             allowed = re.compile(r"^- (?:\[[ x]\] Status:|Idea:|Evidence:|Data:|Next:|Full entry:)")
             if any(line.strip() and not allowed.match(line) for line in new_body.splitlines()):
                 problems.append(f"{heading}: non-card text remains in entry")
-            own_lines = {normalized(line) for line in old_body.splitlines() if line.strip()}
+            other_original = normalized(
+                "\n".join(body for i, (_, body, _) in enumerate(old_blocks) if i != index)
+            )
             moved = (normalized(line) for line in detail.splitlines() if not line.startswith("#"))
             if any(
                 len(line) >= 20
                 and any(c.isalpha() for c in line)
                 and line in main_text
-                and line_counts[line] <= (1 if line in own_lines else 0)
+                and line not in other_original
                 for line in moved
             ):
                 problems.append(f"{heading}: moved text remains in main file")
@@ -187,7 +186,7 @@ def check(
         if entry and extra:
             problems.append(f"{heading}: new tokens {sorted(extra)}")
         detail_text = normalized(detail)
-        if entry and len(NEGATION.findall(detail)) < len(NEGATION.findall(old_body)):
+        if len(NEGATION.findall(detail)) < len(NEGATION.findall(old_body)):
             problems.append(f"{heading}: negation count decreased")
         batch = bool(BATCH.match(heading))
         resolved = bool(
