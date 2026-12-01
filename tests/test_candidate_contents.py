@@ -160,15 +160,17 @@ def test_nested_status_is_ignored() -> None:
 
 
 def test_sixty_seven_ids_boxes_and_counts() -> None:
-    """The current list retains its historical IDs, boxes and category counts."""
-    # Captured from research/WEB_RESEARCH_CANDIDATES.md at commit e56205f7.
+    """Preserve each original contents row while allowing later additions."""
     expected = (ROOT / "tests" / "data" / "candidate_contents_e56205f7.md").read_text()
     result = MODULE.build(MODULE.BACKLOG.read_text())
-    assert result == expected
-    rows = re.findall(r"^- \[([ x])\] ([^:]+): \[([A-Z]?\d+)\.", result, re.MULTILINE)
-    assert len(rows) == 67 and len({row[2] for row in rows}) == 67
-    assert sum(box == "x" for box, _, _ in rows) == 16
-    assert "67 candidates:** 16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked." in result
+    pattern = r"(?m)^(- \[[ x]\] [^\n]*?: \[([A-Z]?\d+)\.[^\n]*)$"
+    original_rows = re.findall(pattern, expected)
+    current_rows = re.findall(pattern, result)
+    assert len(original_rows) == 67
+    assert len(current_rows) >= 67
+    assert len({code for _, code in current_rows}) == len(current_rows)
+    current = {code: row for row, code in current_rows}
+    assert all(current.get(code) == row for row, code in original_rows)
 
 
 def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -244,7 +246,12 @@ def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_m
     """Every numbered entry has a complete card with matching status and evidence order."""
     text = MODULE.BACKLOG.read_text()
     entries = re.findall(r"(?ms)^### ((?:\d+|[A-Z]\d+)\.[^\n]*)\n(.*?)(?=^#{1,6} |\Z)", text)
-    assert len(entries) == 67
+    expected = (ROOT / "tests" / "data" / "candidate_contents_e56205f7.md").read_text()
+    original_ids = set(re.findall(r"(?m)^- \[[ x]\] [^\n]*?: \[([A-Z]?\d+)\.", expected))
+    current_ids = {heading.split(".", 1)[0] for heading, _ in entries}
+    assert len(entries) >= 67
+    assert len(current_ids) == len(entries)
+    assert original_ids <= current_ids
     for heading, body in entries:
         card = body.lstrip("\n").split("\n\n", 1)[0].splitlines()
         match = MODULE.CARD.fullmatch(card[0])
@@ -260,3 +267,30 @@ def test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_m
             r"\]\(candidates/[^)]+\.md\)",
             next(line for line in card if line.startswith("- Full entry:")),
         ), heading
+
+
+def test_candidate_new_entry_survives_write_and_original_checks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A normal new entry needs no edits to the historical contents fixture."""
+    import shutil
+
+    research = tmp_path / "research"
+    research.mkdir()
+    shutil.copytree(ROOT / "research" / "candidates", research / "candidates")
+    path = research / "WEB_RESEARCH_CANDIDATES.md"
+    path.write_text(
+        MODULE.BACKLOG.read_text()
+        + "\n### Z99. New example\n- [ ] Status: queued\n- Idea: Example.\n"
+        + "- Evidence: Our result: none stated. Paper: none stated.\n"
+        + "- Data: none stated.\n- Next: none stated.\n"
+        + "- Full entry: [file](candidates/new-example.md)\n"
+    )
+    (research / "candidates" / "new-example.md").write_text("# Z99. New example\n")
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
+    assert MODULE.main() == 0
+    assert MODULE.check_idea_files(path.read_text(), research) == []
+    test_contents_list_is_current()
+    test_sixty_seven_ids_boxes_and_counts()
+    test_every_numbered_entry_has_a_card_with_four_lines_a_full_entry_link_and_matching_box()
