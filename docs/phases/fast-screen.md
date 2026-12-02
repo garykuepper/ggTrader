@@ -77,6 +77,7 @@ Before any run, these must be fixed and written down:
 
 1. [ ] Planned: choose and fix the rule
    - A cost test needs a rule worth costing, so it cannot start until one is chosen and fixed.
+   - The one candidate sent here is buying the least traded stocks and holding them a year or longer. See the [cost-driven list](../../research/programme/cost-driven-candidates-2026-12-02.md).
 2. [ ] Planned: fix the evaluation dates
    - Pin both `--eval-start` and `--eval-end`.
    - The [window-use ledger](../../research/programme/window-use-ledger.md) says which dates are already used.
