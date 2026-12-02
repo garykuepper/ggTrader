@@ -2,10 +2,10 @@
 
 ## 2026-12-01 (candidate backlog review and push)
 
-- Pushed the candidate backlog restructure to `origin/main`. Only the image build starts; nothing is deployed and the trader stays stopped.
-- A second review by Sol, a Codex model, read the cards and the rewrite checker. Codex built the work, so this is not a review from a different vendor. A read from Gemini's Neon is optional and expected about 2026-12-02. Wording fixes went in (commit af169bb6) for the commodity carry, month-end rebalancing tilt, retail attention, headline sentiment, static leverage and Bitcoin momentum cards, and three Idea lines now give the rationale instead of the trading steps.
-- Added an entry-code legend (A active queue, B overlays, C methods, D parked, numbers restart in each batch) above the backlog's contents list, with a pointer from the list's intro.
-- Known gaps in `scripts/check_candidate_rewrite.py`, a one-time tool: it does not notice a reversed word in a measured-result paragraph that follows a prior-draft note, it skips the status legend and how-to sections, and it does not compare units attached to numbers (such as `215bps`) or the destination of a link a card adds. Check those by reading.
+- Pushed the candidate backlog restructure to `origin/main`. The push starts the image build only. Nothing is deployed and the trader stays stopped.
+- Sol, a Codex model, reviewed the cards and the rewrite checker. Codex also built the work, so this review does not count as a second vendor. A read from Gemini's Neon would, and it is expected about 2026-12-02. Commit af169bb6 fixed wording on six cards: commodity carry, month-end rebalancing tilt, retail attention, headline sentiment, static leverage and Bitcoin momentum. Three Idea lines (commodity carry, factor momentum, Bitcoin ETF flows) now give the reason for the idea and leave the trading steps to How it works.
+- Added a key to the A to D entry codes above the backlog's contents list. The contents intro points to it. The numbers restart in each batch.
+- `scripts/check_candidate_rewrite.py` is a one-time tool and has four known gaps. It misses a reversed word in a result paragraph that follows a prior-draft note. It skips the status legend and how-to sections. It does not compare units attached to numbers, such as `215bps`. It does not compare where a link added to a card points. Check these by reading.
 
 ## 2026-11-30 (candidate backlog restructure)
 

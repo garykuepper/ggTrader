@@ -22,7 +22,7 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 
 5. The early-decades lock files: the early-decades test is scored. Its one-run lock files (`_early-A.claim`, `_early-B.claim` and `_early-C.claim`, which block a second scoring run on the same dates) stay in place until you decide what to do with them.
 
-6. A second review of the candidate backlog from a different vendor: Sol (same vendor as the builder) has reviewed it. Gemini's Neon is expected about 2026-12-02. Wait for it or accept the Sol review. Which candidate to test first is also still open.
+6. A review of the candidate backlog by a different vendor. Sol reviewed it, but Codex built it, so that is the same vendor. Gemini's Neon is expected about 2026-12-02. Wait for Neon or accept the Sol review. Which candidate to test first is also still open.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

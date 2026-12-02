@@ -2,14 +2,14 @@
 
 This file accumulates. Unlike `RESEARCH_SNAPSHOT.md` and the prompt files, which are regenerated on each run, it is a running backlog of externally sourced ideas that haven't been triaged or tested yet. Nothing gets deleted on a "regenerate" pass. Each numbered entry has a heading and a short status card here. The rest of the entry sits in its own idea file under `research/candidates/`, and the card links to it. A resolved entry stays as history, with its status on the card (see the status legend below).
 
-**Entry codes.** Some headings carry a code such as A1, B10 or D3. The letter is the group, and the number is the entry's place in that group within one dated batch:
+Entry codes: headings from the later batches start with a letter and a number, such as A1 or D3.
 
-- **A**: active strategy replication queue. Rules from papers or the web that we might copy and test.
-- **B**: risk and exposure overlays. Rules that change how much we hold, or when, on top of a base holding such as SPY.
-- **C**: portfolio construction and research methods. Ways to build or test a portfolio, not a single signal.
-- **D**: parked hypotheses. Cheap-to-falsify ideas that are not research priorities.
+- A: strategies from papers or the web that we might copy and test.
+- B: overlays. These change how much we hold, or when, on top of a base holding such as SPY.
+- C: methods for building or testing a portfolio. They are not single signals.
+- D: long shots we parked. They are cheap to disprove and not a priority.
 
-The numbers restart in each batch, so the same code can name different entries in different batches. Use the title together with the code. Entries without a letter, such as 3 or 8, come from the 2026-07-16 batch, which had no groups.
+The number counts entries within one batch and starts over in the next batch, so A1 in one batch is a different entry from A1 in another. Name the entry together with its code. The first batch (2026-07-16) has no letters, only the numbers 1 to 14.
 
 ## Candidates at a glance
 
