@@ -49,7 +49,7 @@ dependencies = [
 
 [project.optional-dependencies]
 gpu = ["cupy-cuda13x"]
-test = ["pytest"]
+test = ["markdown-it-py>=3", "pytest"]
 # ruff is PINNED exactly: `ruff format` output changes between minor
 # versions, so an unpinned CI would fail the format check against code a
 # developer just formatted locally. Bump deliberately, reformatting in the
