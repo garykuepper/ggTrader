@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (candidate audit review corrections)
+
+- Incorporated independent review findings into the 67 candidate records and regenerated the priority table. Preserved original verdicts, historical data and test flaws, crypto pause and production freeze; corrected the separate count of 26 parked hypotheses. The audit report remains a draft while independent recheck and full roster regeneration are outstanding. No backtests or broker orders were made.
+
 ## 2026-12-02 (candidate backlog audit, C1–C11)
 
 - Added the last 11 candidate records and refreshed the inventory and generated table. All 67 records exist; evidence review, reconciliation, final report and roster regeneration remain pending. Existing statuses, the crypto pause and the production freeze remain unchanged. No backtest or broker order was made.
