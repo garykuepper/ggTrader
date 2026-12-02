@@ -6,6 +6,14 @@ Phase status: Planned
 
 SPY is the fund that tracks the S&P 500. Every screen compares against it over the same dates, after costs and taxes. Each screen reports every version it tried.
 
+## Contents
+
+| Section | Status | What it covers |
+|---|---|---|
+| [Engine and earlier screens](#engine-and-earlier-screens) | Done | The backtest engine, the finished studies and the window-use ledger |
+| [Spread-cost test](#spread-cost-test) | Planned | An outline for testing a rule with costs that match each stock |
+| [Predictors screen](#predictors-screen) | Planned | An outline for screening the 209 company measures |
+
 ## engine-and-earlier-screens
 
 **The engine and the earlier screens**

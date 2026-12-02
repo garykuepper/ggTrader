@@ -4,15 +4,22 @@ Purpose: run a rule on the broker's practice account, with fake money and real p
 
 Phase status: Planned
 
+## Contents
+
+| Section | Status | What it covers |
+|---|---|---|
+| [Before a restart](#before-a-restart) | Planned | Readiness for a clean observation start and the engineering follow-ups |
+| [Restart](#restart) | Waiting | The owner's restart and deploy decisions, then the clean-start decision and dry run |
+
 ## Before a restart
 
 Status: Planned
 
 These open items come from the old next steps, task list and roadmap. Their dated copies are in the [archive](../archive/next-steps-2026-11-29.md), the [old task list](../archive/working-task-list-2026-11-28.md) and the [old roadmap](../archive/roadmap-2026-11-20.md). The owner has not scheduled any of them. None authorizes a restart, a deploy or an order. Items 1 to 5 are readiness items. Items 6 to 8 are engineering follow-ups that block no deploy or restart. The one required step among them is the broker review in item 7, and only before that broker is wired in. What a restart that places orders needs is under [Restart](#restart).
 
-**Readiness for a clean observation start**
+### Readiness for a clean observation start
 
-1. [ ] Open: the start of a clean observation record is blocked
+1. [ ] Planned: the start of a clean observation record is blocked
    - One holding in the paper account is frozen because the broker marks it untradable.
    - No start date can be declared until that is resolved.
    - Choosing which account to use, described in [next steps](../next_steps.md), does not by itself clear the block.
@@ -37,7 +44,7 @@ These open items come from the old next steps, task list and roadmap. Their date
    - The code is on `main`. It takes effect only after a deploy and a restart, and each is a separate owner decision.
    - See the [design note](../../research/paper-system/observation-readiness/2026-11-11-unresolved-order-exit-design.md).
 
-**Engineering follow-ups**
+### Engineering follow-ups
 
 6. [ ] Planned: run a persist test on a disposable database
    - The paper trader's writers ([persist.py](../../src/ggTrader/paper/persist.py)) have a real-database test, [test_persist_real_db.py](../../tests/paper/test_persist_real_db.py), with a fixture in the repository ([persist_scratch_db.py](../../tests/paper/persist_scratch_db.py)).

@@ -2,15 +2,23 @@
 
 Purpose: score each rule that survived the fast screen once, on dates or data it has never seen.
 
-Phase status: Running
+Phase status: Planned
 
-This phase has two plan files. This one is the main file and holds the phase status. The price collector has its own file, [forward-collection.md](forward-collection.md). The phase status follows from the milestones in both files: one is Running, so the phase is Running.
+This phase has two plan files. This one is the main file and holds the phase status. The price collector has its own file, [forward-collection.md](forward-collection.md). The collector's setup is Done and its daily collection is standing work, so this phase waits on a registered rule.
+
+## Contents
+
+| Section | Status | What it covers |
+|---|---|---|
+| [Registered rule](#registered-rule) | Planned | Choosing, registering and scoring one rule once |
+
+The price collector has its own milestone file with a Done setup section and a standing-work list: [forward-collection.md](forward-collection.md).
 
 ## Registered rule
 
 Status: Planned
 
-A rule is registered when its settings, its two evaluation dates and its comparison with SPY (the fund that tracks the S&P 500) are written down and committed before any score exists. This milestone is Planned because nothing in it is running. Whether a rule is registered right now is a dated fact. It lives only in [next steps](../next_steps.md), so the two pages cannot disagree.
+A rule is registered when its settings, its two evaluation dates and its comparison with SPY (the fund that tracks the S&P 500) are written down and committed before any score exists. This milestone stays Planned until a rule is registered. Whether a rule is registered right now is a dated fact. It lives only in [next steps](../next_steps.md), so the two pages cannot disagree.
 
 1. [ ] Planned: read the window-use ledger before choosing a test window
    - The [window-use ledger](../../research/programme/window-use-ledger.md) lists the periods already used to build or score a rule.
@@ -25,6 +33,7 @@ A rule is registered when its settings, its two evaluation dates and its compari
    - Count every rule and variant considered together as the family size.
    - Start only from a rule that came out of [Phase 3: Fast screen](fast-screen.md).
 4. [ ] Planned: apply the forward-scoring counting rule below, then score once
+   - Compare each collected session with the counting rule before it is scored.
 5. [ ] Planned: report the result against SPY
    - Use the same dates, after costs and tax, with the measured size of any gap.
 

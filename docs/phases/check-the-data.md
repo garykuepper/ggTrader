@@ -6,6 +6,14 @@ Phase status: Planned
 
 This file lists what is loaded, what is still missing and what is next. For the dated database facts, see the [database inventory](../database-inventory-2026-11-26.md). The [import runbook](../kaggle_import_runbook.md) covers how each load was made.
 
+## Contents
+
+| Section | Status | What it covers |
+|---|---|---|
+| [Stock histories](#stock-histories) | Done | Price and membership histories, the dump and test restore, and the dead-stock data check |
+| [Loaded in November](#loaded-in-november) | Done | Monthly spreads, SEC filing lists and company measures loaded on 2026-11-29 |
+| [Gaps still open](#gaps-still-open) | Planned | Recent prices, delisting payouts, corporate actions, volume and early accounting numbers |
+
 ## stock-histories
 
 **Price and membership histories**
@@ -68,8 +76,8 @@ Three downloaded files went into the live database on 2026-11-29: load 10 holds 
    - The data checks passed and the row counts matched the scratch trials.
    - See the [runbook section on gap data](../kaggle_import_runbook.md#downloaded-gap-data-prepared-loaders).
    - That section still says no live load has happened, and the [changelog](../changelog.md) has a correction entry.
-6. [ ] Open: nothing yet tests whether the spread or predictor files are usable for a rule
-   - Phase 3: Fast screen has outlines for both ([spread-cost test](fast-screen.md#spread-cost-test) and [predictors screen](fast-screen.md#predictors-screen)).
+
+Nothing yet tests whether the spread or predictor files are usable for a rule. Phase 3: Fast screen has outlines for both: the [spread-cost test](fast-screen.md#spread-cost-test) and the [predictors screen](fast-screen.md#predictors-screen).
 
 ## gaps-still-open
 
@@ -96,6 +104,7 @@ The [free-sources review](../../research/programme/data-gaps-free-sources-2026-1
    - SEC filings show an acquisition-type item for 103 of the 141 held dead stocks, but a label is not proof of what holders were paid.
    - See the [open-cases report](../../research/stock-signals/dead-stock-data-integrity/phase-3/2026-11-24-dead-stock-open-cases.md) and the [early-filings report](../../research/stock-signals/dead-stock-early-filings/2026-11-25-dead-stock-early-filings.md).
    - For the 251 deaths of 2000 to 2004, only 8 get an acquisition-type or bankruptcy label.
+   - Merger documents could be a further source of payouts. Two kinds are the merger vote notice (filing type DEFM14A) and the target company's reply to a tender offer (filing type SC 14D9). This search ranks last, and the early-filings report above found little in those years.
 3. [ ] Planned: corporate actions for dead stocks, no collector exists yet
    - Corporate actions include splits, spin-offs and mergers.
    - Alpaca publishes them from 2016.

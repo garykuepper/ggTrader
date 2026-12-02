@@ -4,6 +4,12 @@ Purpose: put real money behind a rule. Only the owner decides.
 
 Phase status: Planned
 
+## Contents
+
+| Section | Status | What it covers |
+|---|---|---|
+| [Funding](#funding) | Planned | The owner's decision on real money, and a funding outline if the answer is yes |
+
 ## Funding
 
 Status: Planned

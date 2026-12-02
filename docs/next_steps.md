@@ -1,6 +1,6 @@
 # Next Steps
 
-What needs a decision or a date right now. Last updated 2026-11-29. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
+What needs a decision or a date right now. Last updated 2026-12-02. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
 
 ## Where are we?
 
@@ -8,8 +8,7 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 ## Running phases
 
-- Phase 1: Find ideas. Plan: [find-ideas.md](phases/find-ideas.md).
-- Phase 4: Fresh test (scoring a rule once on dates or data it has never seen). Plans: [fresh-test.md](phases/fresh-test.md) and [forward-collection.md](phases/forward-collection.md).
+None. No phase has a milestone under way right now. Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 
 No forward rule is registered. A forward rule is one we commit to before its test dates arrive, so new prices can judge it. None exists, so the collected prices are not being scored against anything yet.
 

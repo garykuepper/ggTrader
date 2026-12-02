@@ -18,11 +18,11 @@ Each row gives one word for where that part of the work stands, and the detail l
 Each row shows one of four words:
 
 - **Done:** finished.
-- **Running:** work or collection is under way now.
+- **Running:** work is under way now.
 - **Waiting:** it needs the owner's decision.
 - **Planned:** outlined, not started.
 
-A phase is Running if any of its milestones is Running. Otherwise it is Done if all of its milestones are Done, and Waiting if every milestone that is not Done is Waiting. In every other case it is Planned. A Planned phase can still hold finished milestones, and those rows show Done.
+A phase is Running if any of its milestones is Running. Otherwise it is Done if all of its milestones are Done, and Waiting if every milestone that is not Done is Waiting. In every other case it is Planned. A Planned phase can still hold finished milestones, and those rows show Done. A standing-work line below a table is not a milestone and does not count, so a phase whose finite milestones are all Done reads Done even while its standing work continues.
 
 ## Collecting prices is not testing a rule
 
@@ -32,56 +32,61 @@ The daily collector saves new prices as they arrive. That is data gathering, and
 
 Each phase name carries its number, and the number is never written alone.
 
-### Phase 1: Find ideas — Running
+### Phase 1: Find ideas (Planned)
 
 Gather candidate rules from books, papers and the idea backlog, and give each a plain reason it could beat SPY after costs and tax. A candidate is an idea, not a test.
 
 | Milestone | Status | Plan |
 |---|---|---|
-| Idea backlog and agenda shortlist | Running | [find-ideas.md](phases/find-ideas.md#idea-backlog) |
-| Candidates from the new predictors and spread data | Planned | [find-ideas.md](phases/find-ideas.md#candidates-from-the-new-data) |
+| Set up the idea workflow | Done | [find-ideas.md](phases/find-ideas.md#idea-workflow) |
+| Run agenda choices 1 to 4 (November 2026 shortlist) | Done | [find-ideas.md](phases/find-ideas.md#november-agenda) |
+| List candidates from the new predictors and spread data | Planned | [find-ideas.md](phases/find-ideas.md#candidates-from-the-new-data) |
 
-### Phase 2: Check the data — Planned
+Standing work: keep finding and triaging candidates. Run the research prompt when the owner asks, merge the results into the backlog, and give each new idea a status. This never finishes and blocks nothing.
+
+### Phase 2: Check the data (Planned)
 
 Confirm that free data exists for the idea and is correct for each date. It must include stocks that later stopped trading.
 
 | Milestone | Status | Plan |
 |---|---|---|
-| Stock histories including dead stocks | Done | [check-the-data.md](phases/check-the-data.md#stock-histories) |
-| Spread costs, predictors and historical SEC filings | Done | [check-the-data.md](phases/check-the-data.md#loaded-in-november) |
-| Gaps still open (recent prices, delisting payouts, corporate actions) | Planned | [check-the-data.md](phases/check-the-data.md#gaps-still-open) |
+| Load stock histories, including dead stocks | Done | [check-the-data.md](phases/check-the-data.md#stock-histories) |
+| Load spread costs, predictors and historical SEC filings | Done | [check-the-data.md](phases/check-the-data.md#loaded-in-november) |
+| Close the open data gaps (recent prices, delisting payouts, corporate actions) | Planned | [check-the-data.md](phases/check-the-data.md#gaps-still-open) |
 
 Spread costs are monthly estimates of the effective spread (the cost of trading across the gap between the buying and selling price), worked out from prices rather than observed quotes. Predictors are company measures that might help pick stocks. SEC filings are the reports companies send to the US securities regulator.
 
-### Phase 3: Fast screen — Planned
+### Phase 3: Fast screen (Planned)
 
 Fix the rule, the dates, the costs and the tax method first. Then run a quick backtest (a replay of the rule on past prices) against SPY over identical dates, and report every version tried.
 
 | Milestone | Status | Plan |
 |---|---|---|
-| Backtest engine and earlier screens | Done | [fast-screen.md](phases/fast-screen.md#engine-and-earlier-screens) |
-| Spread-cost test (outline, not registered) | Planned | [fast-screen.md](phases/fast-screen.md#spread-cost-test) |
-| Predictors screen (outline, not registered) | Planned | [fast-screen.md](phases/fast-screen.md#predictors-screen) |
+| Build the backtest engine and run the earlier screens | Done | [fast-screen.md](phases/fast-screen.md#engine-and-earlier-screens) |
+| Write and run the spread-cost test (outline, not registered) | Planned | [fast-screen.md](phases/fast-screen.md#spread-cost-test) |
+| Write and run the predictors screen (outline, not registered) | Planned | [fast-screen.md](phases/fast-screen.md#predictors-screen) |
 
-### Phase 4: Fresh test — Running
+### Phase 4: Fresh test (Planned)
 
 Score each rule that survived the fast screen once, on dates or data it has never seen. Almost no untouched stretch of old history is left, so fresh data mostly means prices collected after the rule is registered.
 
 | Milestone | Status | Plan |
 |---|---|---|
-| A rule registered for forward scoring | Planned | [fresh-test.md](phases/fresh-test.md#registered-rule) |
-| Forward collection of new prices | Running | [forward-collection.md](phases/forward-collection.md#collector) |
+| Set up forward collection | Done | [forward-collection.md](phases/forward-collection.md#collector) |
+| Register a rule for forward scoring | Planned | [fresh-test.md](phases/fresh-test.md#registered-rule) |
 
-### Phase 5: Paper trade — Planned
+Standing work: keep collecting prices. Three user timers are active: `ggtrader-forward-collect.timer` (daily prices and listings), `ggtrader-forward-shares.timer` (share counts, which wakes on weekdays and retries until the week's work is complete) and `ggtrader-forward-health.timer` (Saturday health report). Schedules are in [next steps](next_steps.md#timers-that-run-on-their-own). The health report writes to the system journal and sends no alert, so check for failures with the `journalctl` command in the [CLI reference](cli_reference.md#forward-collection-user-timers).
+
+### Phase 5: Paper trade (Planned)
 
 Place pretend orders with the rule that survived. This starts only when the owner says so.
 
 | Milestone | Status | Plan |
 |---|---|---|
-| Before a restart: open readiness and engineering follow-ups | Planned | [paper-trade.md](phases/paper-trade.md#before-a-restart) |
+| Track readiness and engineering follow-ups | Planned | [paper-trade.md](phases/paper-trade.md#before-a-restart) |
 | Restart the trader (owner decision) | Waiting | [paper-trade.md](phases/paper-trade.md#restart) |
 
-### Phase 6: Real money — Planned
+### Phase 6: Real money (Planned)
 
 Put real money behind a rule. This is the owner's decision alone.
 

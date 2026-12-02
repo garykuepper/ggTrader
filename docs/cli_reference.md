@@ -894,9 +894,9 @@ before new orders. Ambiguous submissions, working orders, or conflicting legacy 
 block submissions and require investigation; no reset command is provided. The trader remains
 stopped, and cron resumes only on the owner's explicit authorization. Dry runs do not submit.
 
-### Forward collection user timers (prepared, not installed)
+### Forward collection user timers
 
-The proposed user units in `scripts/systemd/` assume an editable installation at
+The user units in `scripts/systemd/` are installed and enabled (since 2026-11-28). They assume an editable installation at
 `~/ggTrader/.venv`. Daily listing and raw SIP collection runs weekdays at 14:00 Pacific with
 a 30-minute limit. The separate Yahoo shares timer wakes weekdays at 15:30 Pacific, but its
 service acts on NYSE trading days until the week's observations and failed-symbol retries are complete; it has a four-hour limit. The
