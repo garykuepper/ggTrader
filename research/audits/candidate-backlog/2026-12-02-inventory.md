@@ -68,7 +68,7 @@ Broken links: none. Duplicate IDs: none. There was nothing to resolve before aud
 
 ## Out of scope, recorded rather than dropped
 
-The four `D. Parked hypotheses` sections hold 28 unnumbered bullets. They have no ID, no card and no
+Five parked sections hold 26 unnumbered hypotheses; three triage-summary bullets are not hypotheses. They have no ID, no card and no
 detail page, the backlog deliberately keeps them out of its contents list, and each is marked not a
 research priority. They are not counted among the 67 and receive no audit record. The
 [README](README.md) states the same limit.

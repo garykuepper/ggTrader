@@ -51,13 +51,13 @@ all 67 detail pages are linked exactly once, no orphan detail page exists and no
 audit record. The list is [the inventory](../../../research/audits/candidate-backlog/2026-12-02-inventory.md)
 and the record format is
 [the template](../../../research/audits/candidate-backlog/TEMPLATE-candidate-audit-section.md).
-The 28 unnumbered `D. Parked hypotheses` bullets are outside the count and get no record, as the
+The 26 unnumbered hypotheses across five parked sections are outside the count and get no record, as the
 [audit README](../../../research/audits/candidate-backlog/README.md) sets out. The folder takes no
 `study.toml` or `code/run.py` because nothing here computes a return; the only script it changes is
 shared tooling with its tests under `tests/`. The `research-snapshot`
 skill is available, but a full roster regeneration is due by its own seven-day rule and was left
 out of this task: it rewrites three living documents and needs its own check and review. The roster
-is read as it stands, last fully regenerated 2026-11-20 with incremental updates to 2026-11-29.
+is read as it stands, last fully regenerated 2026-11-20; a focused 2026-12-02 context update is in progress.
 Nothing is queued, no card status changed and no backtest ran.
 
 ## Task 2: Generate the priority table

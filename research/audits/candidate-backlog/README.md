@@ -65,10 +65,9 @@ below them as prose. Existing detail content stays intact and no historical verd
   and by its own rule a full regeneration is due (the last full run was 2026-11-20). It was not run
   here: a full regeneration rewrites three living documents and needs its own verification and
   review, and the plan for that work is separate from this audit. The roster is read as it stands,
-  last fully regenerated 2026-11-20 with incremental updates to 2026-11-29, so it may lag later
+  last fully regenerated 2026-11-20; a focused 2026-12-02 context update is in progress, so it may lag later
   reports. Task 3 cites the underlying reports, not the roster, wherever it can.
-- **The parked hypothesis lists are outside the count.** The four `D. Parked hypotheses` sections
-  hold 28 unnumbered bullets with no card, no identifier and no detail page. They are deliberately
+- **The parked hypothesis lists are outside the count.** Five parked sections hold 26 unnumbered hypotheses with no card, no identifier and no detail page. They are deliberately
   kept out of the backlog's contents list and are marked not research priorities. They are not part
   of the 67 and get no audit record; the audit notes the omission rather than inventing IDs for
   them.
