@@ -37,6 +37,6 @@ Status: untriaged; method; apply to B8.
 
 **6. Open questions.** Unknown: forecast horizon, baseline tuning, financial implementation and data coverage; define them before a study and inspect source. Medium priority because inexpensive benchmark discipline is useful if B8 proceeds.
 
-**Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+**Evidence.** Related candidates: [B8](stock-bond-correlation-regime-duration-overlay.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

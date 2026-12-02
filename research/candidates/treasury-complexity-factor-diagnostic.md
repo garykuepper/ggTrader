@@ -37,6 +37,6 @@ duration sleeve is being built.
 
 **6. Open questions.** Unknown: replicable data, factor construction, crisis attribution and actionable instruments; inspect paper and available free data. Low priority because relevant only if a Treasury sleeve is developed.
 
-**Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+**Evidence.** Related candidates: [A5](treasury-term-structure-factors.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

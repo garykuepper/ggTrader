@@ -39,6 +39,6 @@ candidate.
 
 **6. Open questions.** Unknown: which series and vintages cover a specified candidate, historical data availability and node resource use; inspect archive documentation and test a small read-only sample. Low priority because crypto remains parked and no particular on-chain test is selected.
 
-**Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+**Evidence.** Related candidates: [A25](investor-attention-shock-timing-btc-long-flat-weekly-crypto.md), [A26](crypto-value-tilt-active-addresses-to-market-cap-long-only-large-coins-crypto.md), [A27](lagged-spot-etf-flow-persistence-crypto.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.
