@@ -257,9 +257,18 @@ def build(text: str) -> str:
         rank = {"high": 0, "medium": 1, "low": 2, "Not yet reviewed": 3}[priority]
 
         def escape(value: str) -> str:
-            return value.replace("\\", "\\\\").replace("|", "\\|")
+            parts = re.split(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", value)
+            for index, part in enumerate(parts):
+                if index % 3 != 2:
+                    parts[index] = part.replace("\\", "\\\\")
+            # re.split consumes the closing delimiter; restore it around each code span.
+            value = "".join(
+                part + (parts[index - 1] if index % 3 == 2 else "")
+                for index, part in enumerate(parts)
+            )
+            return value.replace("|", "\\|")
 
-        title = escape(clean_title(head)).replace("]", "\\]")
+        title = escape(clean_title(head)).replace("[", "\\[").replace("]", "\\]")
         fields = [
             label,
             record.get("Type", "—"),

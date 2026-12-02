@@ -702,3 +702,19 @@ def test_cross_prefix_numeric_order() -> None:
     result = MODULE.build(text)
     positions = [result.index(f"[{code}.") for code in ("2", "10", "A2", "A10", "B1", "B2")]
     assert positions == sorted(positions)
+
+
+def test_rendered_link_title_and_code_span() -> None:
+    """Brackets stay in the link, and code spans retain their literal backslashes."""
+    from markdown_it import MarkdownIt
+
+    text = card_document("### A1. Example [ title\n- [ ] Status: queued")
+    page = SYNTHETIC_ROOT / "candidates" / "example-title.md"
+    page.write_text(
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n- Priority: high\n"
+        "- Disposition: blocked\n- Next action: Use `foo\\bar` and `x\\|y`.\n"
+    )
+    html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
+    assert '<a href="#a1-example--title">A1. Example [ title</a>' in html
+    assert "<code>foo\\bar</code>" in html
+    assert "<code>x\\|y</code>" in html
