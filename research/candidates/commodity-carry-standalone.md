@@ -39,11 +39,11 @@ Status: untriaged.
 
 **Priority rationale.** Medium priority because diversification could be useful, but free contract history and proxy validity remain uncertain.
 
-**Priority rationale and 1. What it is and what it is for.** Commodity futures carry, distinct from A3 trend and A4 basis reversal; potential diversification, but data and proxy validity are uncertain. [Detail](../candidates/commodity-carry-standalone.md#details).
+**1. What it is and what it is for.** Commodity futures carry, distinct from A3 trend and A4 basis reversal; potential diversification, but data and proxy validity are uncertain. [Detail](../candidates/commodity-carry-standalone.md#details).
 
 **2–3. Original claim, local evidence and changes.** The detail cites Koijen et al. (2018), Gorton et al. (2013), Basu and Miffre (2013) for carry and its possible sources. No local strategy result is documented; no conclusion follows from A3's failure. September 2026 literature repeats the mechanism but establishes no local edge.
 
-**4. Test and use feasibility.** Near and next contract prices, expiries, roll rules, timestamped availability and realistic spreads are needed; detail says free historical second-month data were not identified, not that none can exist. The [July implementation audit §5](../audits/implementation/2026-07-25-strategy-implementation-audit.md) found only about three ETF contract pairs, too few for the paper’s cross-sectional ranking. ETF return minus front-month return is an unvalidated proxy; composition, distributions, tax and tracking errors must be checked. Account for delisted ETFs and historical availability. Compare to USCI and SPY on matching dates after costs and taxes.
+**4. Test and use feasibility.** Near and next contract prices, expiries, roll rules, timestamped availability and realistic spreads are needed; detail says free historical second-month data were not identified, not that none can exist. The [July implementation audit §3](../audits/implementation/2026-07-25-strategy-implementation-audit.md) found only about three ETF contract pairs, too few for the paper’s cross-sectional ranking. ETF return minus front-month return is an unvalidated proxy; composition, distributions, tax and tracking errors must be checked. Account for delisted ETFs and historical availability. Compare to USCI and SPY on matching dates after costs and taxes.
 
 **5–6. Windows, prior attempts and open questions.** Local and source paper windows are unknown; verify paper and search result artifacts. Specify contract selection, normalized carry, ranking, long/flat versus short and roll/execution times; inventory no-cost data and identifiers before proposing a test.
 
