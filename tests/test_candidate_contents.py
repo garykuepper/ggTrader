@@ -54,41 +54,8 @@ def test_all_eight_labels_and_boxes() -> None:
             f"- [{box}] Status: {label} 2026-01-02; brief\nDetails\nStatus: old"
         )
         result = MODULE.build(text)
-        assert f"- [{box}] {label.capitalize()} 2026-01-02: [1. Example]" in result
-        assert result.rstrip().endswith("(brief)")
-
-
-def test_heading_note_exceptions_for_form_144_and_defi_arbitrage() -> None:
-    """The two historical heading qualifiers take precedence over card notes."""
-    text = card_document(
-        "### 6. Form 144 vs. Form 4 — low priority\n- [ ] Status: untriaged; other\nDetails\n\n"
-        "### 10. DeFi/tokenized-equity 24/7 arbitrage — "
-        "unverified, most speculative, no source located\n- [ ] Status: untriaged; other\nDetails"
-    )
-    result = MODULE.build(text)
-    assert "(low priority)" in result
-    assert "(unverified, most speculative, no source located)" in result
-    assert "(other)" not in result
-
-
-def test_long_notes_stay_hidden() -> None:
-    """Only notes at most 32 characters appear in contents."""
-    text = card_document(
-        f"### 1. Short\n- [ ] Status: queued; {'a' * 32}\nDetails\n"
-        f"### 2. Long\n- [ ] Status: testing; {'b' * 33}\nDetails"
-    )
-    result = MODULE.build(text)
-    assert f"({'a' * 32})" in result
-    assert f"({'b' * 33})" not in result
-
-
-def test_card_note_ends_at_next_semicolon() -> None:
-    """A short qualifier remains visible before a longer explanation."""
-    text = card_document(
-        "### A17. ENSO-conditioned soft-commodity allocation\n"
-        "- [ ] Status: untriaged; low; the ETF proxies don't cover most contracts\nDetails"
-    )
-    assert "(low)" in MODULE.build(text)
+        assert "| [1. Example]" in result
+        assert f"| {label} 2026-01-02 |" in result
 
 
 @pytest.mark.parametrize("status", ["- [ ] Status: Queued", "- [ ] Status: queued "])
@@ -112,9 +79,8 @@ def test_card_status_line_is_read() -> None:
         "- [ ] Status: testing 2026-01-02; Keep, as written!\n"
         "- Idea: Example\nDetails\nStatus: resolved 2021-01-01"
     )
-    assert (
-        "- [ ] Testing 2026-01-02: [1. Example](#1-example-resolved-2020-01-01) (Keep, as written!)"
-        in MODULE.build(text)
+    assert "| [1. Example](#1-example-resolved-2020-01-01) | testing 2026-01-02 |" in MODULE.build(
+        text
     )
 
 
@@ -127,7 +93,7 @@ def test_queued_and_testing_are_counted_unticked() -> None:
     )
     result = MODULE.build(text)
     assert "2 candidates:** 1 queued, 1 testing." in result
-    assert "- [ ] Queued:" in result and "- [ ] Testing:" in result
+    assert "| queued |" in result and "| testing |" in result
 
 
 def test_count_order_is_resolved_queued_testing_untriaged_infeasible_built_parked() -> None:
@@ -157,37 +123,25 @@ def test_nested_status_is_ignored() -> None:
         "### 1. Example\n- [ ] Status: queued\nDetails\n- Status: resolved\n"
         "#### Nested\n- Status: resolved 2026-01-01"
     )
-    assert "- [ ] Queued: [1. Example]" in MODULE.build(text)
+    assert "| [1. Example](#1-example) | queued |" in MODULE.build(text)
 
 
 def contents_entries(text: str) -> dict[str, list[tuple[str, str]]]:
-    """Return each batch's ordered candidate IDs and displayed titles."""
-    groups: dict[str, list[tuple[str, str]]] = {}
-    batch = ""
-    for line in text.splitlines():
-        batch_match = re.match(r"^\*\*\[.*\]\(#([^)]+)\)\*\*$", line)
-        if batch_match:
-            batch = batch_match.group(1)
-            groups.setdefault(batch, [])
-        row = re.match(r"^- \[[ x]\] [^:\n]+: \[(([A-Z]?\d+)\.[^\]]+)\]", line)
-        if row:
-            groups.setdefault(batch, []).append((row.group(2), row.group(1)))
-    return groups
+    """Return candidate IDs and titles from either historical list or table."""
+    rows = re.findall(r"(?m)^- \[[ x]\] [^:\n]+: \[(([A-Z]?\d+)\.[^\]]+)\]", text)
+    if not rows:
+        rows = re.findall(r"(?m)^\| \[(([A-Z]?\d+)\.[^\]]+)\]", text)
+    return {"all": [(code, title) for title, code in rows]}
 
 
 def test_sixty_seven_ids_boxes_and_counts() -> None:
-    """Preserve original IDs and titles in batch order while statuses can change."""
+    """Preserve all original candidate IDs and titles."""
     expected = (ROOT / "tests" / "data" / "candidate_contents_e56205f7.md").read_text()
-    original = contents_entries(expected)
-    current = contents_entries(MODULE.build(MODULE.BACKLOG.read_text()))
-    originals = [entry for rows in original.values() for entry in rows]
-    current_entries = [entry for rows in current.values() for entry in rows]
-    ids = {code for code, _ in originals}
-    assert len(originals) == 67
-    assert len(current_entries) >= 67
-    assert len({code for code, _ in current_entries}) == len(current_entries)
-    for batch, rows in original.items():
-        assert [entry for entry in current.get(batch, []) if entry[0] in ids] == rows
+    original = dict(contents_entries(expected)["all"])
+    current = contents_entries(MODULE.build(MODULE.BACKLOG.read_text()))["all"]
+    assert len(original) == 67
+    assert len({code for code, _ in current}) == len(current)
+    assert original.items() <= dict(current).items()
 
 
 def test_write_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -369,6 +323,9 @@ def test_candidate_original_entry_status_can_change_after_write(
     if selected.group(2).startswith("- [ ] Status: queued"):
         replacement = "- [ ] Status: testing; ready for testing"
     updated = text[: selected.start(2)] + replacement + text[selected.end(2) :]
+    import shutil
+
+    shutil.copytree(ROOT / "research" / "candidates", tmp_path / "candidates")
     path = tmp_path / "backlog.md"
     path.write_text(updated)
     monkeypatch.setattr(MODULE, "BACKLOG", path)
@@ -423,16 +380,78 @@ def test_candidate_cli_reports_invalid_card_without_traceback(
     assert capsys.readouterr().err == "A1. Example: missing How it works line\n"
 
 
-def test_letter_groups_get_a_titled_subheader_once_per_batch() -> None:
-    """Lettered entries sit under a group title; unlettered entries get none."""
-    text = card_document(
-        "### 1. Plain\n- [ ] Status: untriaged\nDetails\n\n"
-        "### A1. First\n- [ ] Status: untriaged\nDetails\n\n"
-        "### A2. Second\n- [ ] Status: untriaged\nDetails\n\n"
-        "### B1. Third\n- [ ] Status: untriaged\nDetails"
+def test_audit_record_and_priority_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Audit records drive priority order; absent records stay visible."""
+    research = tmp_path / "research"
+    folder = research / "candidates"
+    folder.mkdir(parents=True)
+    monkeypatch.setattr(MODULE, "BACKLOG", research / "WEB_RESEARCH_CANDIDATES.md")
+    entries = []
+    for number, priority in enumerate(("low", "high", "medium"), 1):
+        (folder / f"example-{number}.md").write_text(
+            f"## Candidate audit 2026-12-02\n\n- Type: strategy\n- Priority: {priority}\n"
+            f"- Disposition: {'blocked' if priority == 'high' else 'candidate for a test'}\n"
+            "- Next action: Check A | B.\n\n"
+            "**Evidence.** Detail prose.\n"
+        )
+        entries.append(
+            f"### A{number}. Example {number}\n- [ ] Status: queued\n"
+            f"- Full entry: [page](candidates/example-{number}.md)\n"
+        )
+    (folder / "unaudited.md").write_text("# No audit\n")
+    entries.append(
+        "### A4. Unaudited\n- [ ] Status: testing\n- Full entry: [page](candidates/unaudited.md)\n"
     )
-    result = MODULE.build(text)
-    assert result.count("*A, Replicate*") == 1
-    assert result.count("*B, Overlay*") == 1
-    assert result.index("[1. Plain]") < result.index("*A, Replicate*") < result.index("[A1. First]")
-    assert result.index("[A2. Second]") < result.index("*B, Overlay*") < result.index("[B1. Third]")
+    result = MODULE.build(card_document("\n".join(entries)))
+    assert result.index("[A2.") < result.index("[A3.") < result.index("[A1.") < result.index("[A4.")
+    assert "Check A \\| B." in result
+    assert "| high | blocked |" in result
+    assert "| low | candidate for a test |" in result
+    assert "| — | Not yet reviewed | — | — |" in result
+    assert "4 candidates:** 3 queued, 1 testing." in result
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "## Candidate audit bad-date\n",
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n",
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n"
+        "- Priority: urgent\n- Disposition: blocked\n- Next action: Fix.\n",
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n"
+        "- Priority: high\n- Disposition: blocked\n- Next action: Fix.\n- Type: overlay\n",
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n"
+        "- Priority: high\n- Disposition: blocked\n- Next action: Fix.\n continuation\n",
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n"
+        "- Priority: high\n- Disposition: blocked\n- Next action: Fix.\n"
+        "\n## Candidate audit 2026-12-03\n",
+    ],
+)
+def test_bad_audit_record_names_page(tmp_path: Path, body: str) -> None:
+    """Malformed and duplicate audit records fail with the source page."""
+    path = tmp_path / "candidate.md"
+    path.write_text(body)
+    with pytest.raises(ValueError, match="candidate.md"):
+        MODULE.read_audit_record(path)
+
+
+def test_check_reports_stale_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A stale generated section fails the check command."""
+    path = tmp_path / "backlog.md"
+    path.write_text(card_document("### 1. Example\n- [ ] Status: untriaged"))
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
+    assert MODULE.main() == 1
+
+
+def test_duplicate_ids_and_missing_detail_links(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ambiguous IDs and missing page links are rejected."""
+    monkeypatch.setattr(MODULE, "BACKLOG", tmp_path / "backlog.md")
+    (tmp_path / "one.md").write_text("No audit")
+    entry = "### A1. One\n- [ ] Status: queued\n- Full entry: [page](one.md)\n"
+    with pytest.raises(ValueError, match="duplicate candidate ID"):
+        MODULE.build(card_document(entry + entry))
+    with pytest.raises(ValueError, match="missing Full entry"):
+        MODULE.build(card_document(entry + "### A2. Two\n- [ ] Status: queued\n"))

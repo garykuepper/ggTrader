@@ -66,11 +66,11 @@ Nothing is queued, no card status changed and no backtest ran.
 
 **Interface:** Extend the existing `parse` and generation flow. Add `read_audit_record(path: Path) -> dict[str, str] | None`, returning `None` when the section is absent and raising `ValueError` naming the page for malformed or repeated sections/fields. Fields use Task 1's exact names and values; detail prose is not parsed as fields.
 
-- [ ] Add tests asserting all five Review Focus cases, valid links and status counts, reproducible `--write`, and `--check` failure for stale output. Adapt existing list-specific assertions to the table without weakening card or link validation. Use temporary candidate files for malformed and unaudited cases.
-- [ ] Run `scripts/run_tests.sh tests/test_candidate_contents.py`; confirm the new behavior tests fail for the missing table or parser.
-- [ ] Implement parsing and one Markdown table with columns Candidate, Current status, Type, Priority, Audit disposition and Next action. Sort by high, medium, low, then unaudited; within each group sort by candidate ID deterministically. Use `—` for unavailable audit fields and `Not yet reviewed` for priority. Escape table delimiters and reject multiline field values. Preserve content outside the generated section and existing status/checkbox validation.
-- [ ] Run `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_candidate_rewrite_check.py` and `.venv/bin/python scripts/candidate_contents.py --check`; require all to pass. Run `--write` twice on a temporary copy and verify identical output.
-- [ ] Commit generator, tests and generated table together, with required tracking updates.
+- [x] Add tests asserting all five Review Focus cases, valid links and status counts, reproducible `--write`, and `--check` failure for stale output. Adapt existing list-specific assertions to the table without weakening card or link validation. Use temporary candidate files for malformed and unaudited cases.
+- [x] Run `scripts/run_tests.sh tests/test_candidate_contents.py`; confirm the new behavior tests fail for the missing table or parser.
+- [x] Implement parsing and one Markdown table with columns Candidate, Current status, Type, Priority, Audit disposition and Next action. Sort by high, medium, low, then unaudited; within each group sort by candidate ID deterministically. Use `—` for unavailable audit fields and `Not yet reviewed` for priority. Escape table delimiters and reject multiline field values. Preserve content outside the generated section and existing status/checkbox validation.
+- [x] Run `scripts/run_tests.sh tests/test_candidate_contents.py tests/test_candidate_rewrite_check.py` and `.venv/bin/python scripts/candidate_contents.py --check`; require all to pass. Run `--write` twice on a temporary copy and verify identical output.
+- [x] Commit generator, tests and generated table together, with required tracking updates.
 
 ## Task 3: Audit every candidate
 

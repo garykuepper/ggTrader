@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,7 +137,7 @@ def parse(lines: list[str]) -> list[tuple]:
             if line.startswith("## 20"):
                 items.append(("batch", re.sub(r"^## ", "", line).replace(" — ", ": "), anchor))
             elif ENTRY.match(line):
-                current = [re.sub(r"^### ", "", line), anchor, None]
+                current = [re.sub(r"^### ", "", line), anchor, None, None]
                 items.append(("entry", current))
                 first_line = True
         elif current is not None and first_line and line.strip():
@@ -151,6 +152,10 @@ def parse(lines: list[str]) -> list[tuple]:
         elif current is not None and card_open:
             if not line.strip():
                 card_open = False
+            elif line.startswith("- Full entry:"):
+                links = re.findall(r"\]\(([^)]+)\)", line)
+                if len(links) == 1:
+                    current[3] = links[0]
             elif line.startswith("- How it works:"):
                 how_seen = bool(line.removeprefix("- How it works:").strip())
     if current is not None and current[2] is not None and not how_seen:
@@ -158,37 +163,129 @@ def parse(lines: list[str]) -> list[tuple]:
     return items
 
 
+def read_audit_record(path: Path) -> dict[str, str] | None:
+    """Read the ordered fields from a candidate's audit section."""
+    text = path.read_text()
+    headings = list(re.finditer(r"(?m)^## Candidate audit[^\n]*$", text))
+    if not headings:
+        return None
+
+    def invalid() -> ValueError:
+        return ValueError(f"{path}: malformed or repeated candidate audit section")
+
+    if len(headings) != 1:
+        raise invalid()
+    heading = headings[0]
+    match = re.fullmatch(r"## Candidate audit (\d{4}-\d{2}-\d{2})", heading.group())
+    if not match:
+        raise invalid()
+    try:
+        date.fromisoformat(match.group(1))
+    except ValueError as exc:
+        raise invalid() from exc
+    section = re.split(r"(?m)^## ", text[heading.end() :], maxsplit=1)[0]
+    lines = section.splitlines()
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    record: dict[str, str] = {}
+    for name in ("Type", "Priority", "Disposition", "Next action"):
+        if not lines or not lines[0].startswith(f"- {name}: "):
+            raise invalid()
+        value = lines.pop(0).removeprefix(f"- {name}: ").strip()
+        if not value:
+            raise invalid()
+        record[name] = value
+    if lines and lines[0].strip():
+        raise invalid()
+    if any(re.match(r"^- (?:Type|Priority|Disposition|Next action):", line) for line in lines):
+        raise invalid()
+    allowed = {
+        "Type": {"strategy", "overlay", "method"},
+        "Priority": {"high", "medium", "low"},
+        "Disposition": {
+            "candidate for a test",
+            "needs investigation",
+            "blocked",
+            "retain existing conclusion",
+            "method to apply elsewhere",
+        },
+    }
+    if any(record[name] not in values for name, values in allowed.items()):
+        raise invalid()
+    return record
+
+
 def build(text: str) -> str:
-    """Return the full 'Candidates at a glance' block for the backlog text."""
+    """Return the generated candidate priority table and status counts."""
     lines = text.split("\n")
     kept = lines[: lines.index(START)] + lines[lines.index(END) :]
-    rows: list[str] = []
+    rows: list[tuple[tuple[int, str, int], str]] = []
     counts: dict[str, int] = {}
-    group = ""
-    for item in parse(kept):
-        if item[0] == "batch":
-            rows += ["", f"**[{short_batch(item[1])}](#{item[2]})**", ""]
-            group = ""
+    items = parse(kept)
+    has_links = any(item[0] == "entry" and item[1][3] for item in items)
+    ids: set[str] = set()
+    for item in items:
+        if item[0] != "entry":
             continue
-        head, anchor, status = item[1]
-        code = CODE.match(head)
-        if code and code.group(1) != group:
-            group = code.group(1)
-            rows += ([] if rows[-1] == "" else [""]) + [f"*{group}, {GROUP_TITLES[group]}*", ""]
-        label, done, note = classify(head, status)
+        head, anchor, status, link = item[1]
+        identifier = head.split(".", 1)[0]
+        if identifier in ids:
+            raise ValueError(f"{head}: duplicate candidate ID {identifier}")
+        ids.add(identifier)
+        if has_links and not link:
+            raise ValueError(f"{head}: missing Full entry link")
+        label, _, _ = classify(head, status)
         key = label.split(",")[0].split(" 20")[0]
         counts[key] = counts.get(key, 0) + 1
-        tail = f" ({note})" if note else ""
-        title = clean_title(head)
-        rows.append(
-            f"- [{'x' if done else ' '}] {label[0].upper() + label[1:]}: [{title}](#{anchor}){tail}"
-        )
+        try:
+            record = read_audit_record(BACKLOG.parent / link) if link else None
+        except OSError as exc:
+            raise ValueError(f"{head}: cannot read detail page {link}") from exc
+        record = record or {}
+        priority = record.get("Priority", "Not yet reviewed")
+        candidate_id = re.match(r"([A-Z]?)(\d+)", head)
+        assert candidate_id is not None
+        rank = {"high": 0, "medium": 1, "low": 2, "Not yet reviewed": 3}[priority]
+
+        def escape(value: str) -> str:
+            return value.replace("|", "\\|")
+
+        title = escape(clean_title(head))
+        fields = [
+            label,
+            record.get("Type", "—"),
+            priority,
+            record.get("Disposition", "—"),
+            record.get("Next action", "—"),
+        ]
+        row = f"| [{title}](#{anchor}) | " + " | ".join(map(escape, fields)) + " |"
+        rows.append(((rank, candidate_id.group(1), int(candidate_id.group(2))), row))
     total = sum(counts.values())
     order = ["resolved", "queued", "testing", "untriaged", "infeasible", "built", "parked"]
     parts = [f"{counts[k]} {k}" for k in order if k in counts]
     parts += [f"{v} {k}" for k, v in counts.items() if k not in order]
     summary = f"**{total} candidates:** " + ", ".join(parts) + "."
-    return "\n".join([START, "", INTRO, "", summary, *rows]) + "\n"
+    intro = (
+        "Candidates are ordered by audit priority, then ID. Each link opens its card and "
+        "full entry. Run `python scripts/candidate_contents.py --write` after changes."
+    )
+    header = "| Candidate | Current status | Type | Priority | Audit disposition | Next action |"
+    return (
+        "\n".join(
+            [
+                START,
+                "",
+                intro,
+                "",
+                summary,
+                "",
+                header,
+                "| --- | --- | --- | --- | --- | --- |",
+                *(row for _, row in sorted(rows)),
+            ]
+        )
+        + "\n"
+    )
 
 
 def current_block(text: str) -> str:

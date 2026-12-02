@@ -30,7 +30,7 @@ The daily collector saves new prices as they arrive. That is data gathering, and
 
 ## Candidate backlog audit
 
-Running: a separate [audit plan](superpowers/plans/2026-12-02-candidate-backlog-audit.md) is reviewing the candidate backlog and preserving existing verdicts. It does not change the finished phase plans or queue a test.
+Running: a separate [audit plan](superpowers/plans/2026-12-02-candidate-backlog-audit.md) is reviewing the candidate backlog and preserving existing verdicts. Its priority table generator is complete; candidate reviews remain. It does not change the finished phase plans or queue a test.
 
 ## The six phases
 
