@@ -4,7 +4,7 @@
 
 - Pushed the candidate backlog restructure to `origin/main`. The push starts the image build only. Nothing is deployed and the trader stays stopped.
 - Sol, a Codex model, reviewed the cards and the rewrite checker. Codex also built the work, so this review does not count as a second vendor. A read from Gemini's Neon would, and it is expected about 2026-12-02. Commit af169bb6 fixed wording on six cards: commodity carry, month-end rebalancing tilt, retail attention, headline sentiment, static leverage and Bitcoin momentum. Three Idea lines (commodity carry, factor momentum, Bitcoin ETF flows) now give the reason for the idea and leave the trading steps to How it works.
-- Added a key to the A to D entry codes above the backlog's contents list. Each letter has a short title: Replicate, Overlay, Method and Long shot. The contents intro points to it. The numbers restart in each batch.
+- Added a key to the A to D entry codes above the backlog's contents list. Each letter has a short title: Replicate, Overlay, Method and Long shot. The contents list shows each title as a subheader above its entries. The contents intro points to it. The numbers restart in each batch.
 - `scripts/check_candidate_rewrite.py` is a one-time tool and has four known gaps. It misses a reversed word in a result paragraph that follows a prior-draft note. It skips the status legend and how-to sections. It does not compare units attached to numbers, such as `215bps`. It does not compare where a link added to a card points. Check these by reading.
 
 ## 2026-11-30 (candidate backlog restructure)

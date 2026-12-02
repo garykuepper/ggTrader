@@ -421,3 +421,18 @@ def test_candidate_cli_reports_invalid_card_without_traceback(
     monkeypatch.setattr(sys, "argv", ["candidate_contents.py", flag])
     assert MODULE.main() == 1
     assert capsys.readouterr().err == "A1. Example: missing How it works line\n"
+
+
+def test_letter_groups_get_a_titled_subheader_once_per_batch() -> None:
+    """Lettered entries sit under a group title; unlettered entries get none."""
+    text = card_document(
+        "### 1. Plain\n- [ ] Status: untriaged\nDetails\n\n"
+        "### A1. First\n- [ ] Status: untriaged\nDetails\n\n"
+        "### A2. Second\n- [ ] Status: untriaged\nDetails\n\n"
+        "### B1. Third\n- [ ] Status: untriaged\nDetails"
+    )
+    result = MODULE.build(text)
+    assert result.count("*A, Replicate*") == 1
+    assert result.count("*B, Overlay*") == 1
+    assert result.index("[1. Plain]") < result.index("*A, Replicate*") < result.index("[A1. First]")
+    assert result.index("[A2. Second]") < result.index("*B, Overlay*") < result.index("[B1. Third]")

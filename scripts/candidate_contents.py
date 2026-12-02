@@ -17,6 +17,8 @@ CARD = re.compile(
     r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
 )
 MAX_NOTE = 32
+GROUP_TITLES = {"A": "Replicate", "B": "Overlay", "C": "Method", "D": "Long shot"}
+CODE = re.compile(r"^([A-D])\d+\.")
 INTRO = (
     "Status first, then the candidate. A ticked box means resolved: tested and written up, "
     "or closed. Each link goes to the full entry, where the result is. Codes such as A1 or B10 "
@@ -162,11 +164,17 @@ def build(text: str) -> str:
     kept = lines[: lines.index(START)] + lines[lines.index(END) :]
     rows: list[str] = []
     counts: dict[str, int] = {}
+    group = ""
     for item in parse(kept):
         if item[0] == "batch":
             rows += ["", f"**[{short_batch(item[1])}](#{item[2]})**", ""]
+            group = ""
             continue
         head, anchor, status = item[1]
+        code = CODE.match(head)
+        if code and code.group(1) != group:
+            group = code.group(1)
+            rows += ([] if rows[-1] == "" else [""]) + [f"*{group}, {GROUP_TITLES[group]}*", ""]
         label, done, note = classify(head, status)
         key = label.split(",")[0].split(" 20")[0]
         counts[key] = counts.get(key, 0) + 1
