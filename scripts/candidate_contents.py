@@ -19,7 +19,8 @@ CARD = re.compile(
 MAX_NOTE = 32
 INTRO = (
     "Status first, then the candidate. A ticked box means resolved: tested and written up, "
-    "or closed. Each link goes to the full entry, where the result is. After you merge a new "
+    "or closed. Each link goes to the full entry, where the result is. Codes such as A1 or B10 "
+    "are explained under Status legend. After you merge a new "
     "entry, run `python scripts/candidate_contents.py --write` to refresh this list."
 )
 

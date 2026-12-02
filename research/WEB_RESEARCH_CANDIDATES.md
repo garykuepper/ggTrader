@@ -4,7 +4,7 @@ This file accumulates. Unlike `RESEARCH_SNAPSHOT.md` and the prompt files, which
 
 ## Candidates at a glance
 
-Status first, then the candidate. A ticked box means resolved: tested and written up, or closed. Each link goes to the full entry, where the result is. After you merge a new entry, run `python scripts/candidate_contents.py --write` to refresh this list.
+Status first, then the candidate. A ticked box means resolved: tested and written up, or closed. Each link goes to the full entry, where the result is. Codes such as A1 or B10 are explained under Status legend. After you merge a new entry, run `python scripts/candidate_contents.py --write` to refresh this list.
 
 **67 candidates:** 16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked.
 
@@ -119,6 +119,15 @@ The first line of each card holds one of these labels. Spell them exactly as wri
 - `parked`: set aside on purpose, with the reason on the card.
 
 A ticked box means `resolved` or `resolved, infeasible`. Every other label has an empty box.
+
+**Entry codes.** Headings carry a code such as A1, B10 or D3. The letter is the group, and the number is the entry's place in that group within one dated batch:
+
+- **A**: active strategy replication queue. Rules from papers or the web that we might copy and test.
+- **B**: risk and exposure overlays. Rules that change how much we hold, or when, on top of a base holding such as SPY.
+- **C**: portfolio construction and research methods. Ways to build or test a portfolio, not a single signal.
+- **D**: parked hypotheses. Cheap-to-falsify ideas that are not research priorities.
+
+The numbers restart in each batch, so the same code can name different entries in different batches. Use the title together with the code. Entries without a letter, such as 3 or 8, come from the 2026-07-16 batch, which had no groups.
 
 ---
 
