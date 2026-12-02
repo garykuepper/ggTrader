@@ -17,7 +17,7 @@ The table `market.spread_monthly` (load 10) holds one estimate per stock and mon
 | 2015 | 4,118 | 0.21% | 1.46% |
 | 2021 | 4,692 | 0.24% | 1.09% |
 
-- The typical stock got much cheaper to trade after about 2003, and the costly tail shrank too. A flat cost guess for the whole history therefore overstates cost in the recent years and understates it in the 1990s.
+- The typical stock got much cheaper to trade after about 2003, and the costly tail shrank too. A flat cost guess for the whole history therefore overstates cost in the recent years and understates it in 1990, the one 1990s year in the table.
 - The estimate shows the price of a small trade. It does not show how many shares could actually be bought or sold, so any rule that leans on thinly traded stocks needs separate evidence about trade size before a conclusion about capacity.
 - The flat cost reading used so far in this project is 0.183% per purchase or sale, with 0.5% as the harsher case. Earlier screens often used 1% a year as a flat candidate cost.
 
@@ -29,7 +29,7 @@ Each row says the rule in plain words, why cost is the main question, the reason
 
 - Rule: each year, buy the tenth of stocks that are hardest to trade, measured by the spread file or by the `illiquidity` measure in the predictor file. Hold them for at least a year.
 - Why cost is the question: this rule collects a reward for accepting costly trading, so the whole result depends on whether the reward is bigger than the spread.
-- Reason it could beat SPY after costs and tax: trading once a year pays the spread once a year. Gains held over a year are taxed at 15% instead of 24%. A published pattern says hard-to-trade stocks earn more to make up for the cost, and an earlier backlog entry found a short-selling edge concentrated in small and illiquid stocks ([candidate backlog, card 3](../WEB_RESEARCH_CANDIDATES.md)).
+- Reason it could beat SPY after costs and tax (a hypothesis): trading once a year pays the spread once a year. Gains held over a year are taxed at 15% instead of 24%. The idea is that hard-to-trade stocks may pay more to make up for the cost, which this project has not tested or sourced. An earlier backlog entry found a short-selling edge concentrated in small and illiquid stocks ([candidate backlog, card 3](../WEB_RESEARCH_CANDIDATES.md)).
 - Snapshot check: no row in the [research snapshot](../RESEARCH_SNAPSHOT.md) tests this rule. The nearest rows (monthly reversal, low variance, company measures) are different rules. It is new.
 - Main risk: the spread file does not show how many shares could be traded, and the stocks it favors are where thin trading and sudden price drops are most likely, so dead stocks matter most here.
 
@@ -37,15 +37,15 @@ Each row says the rule in plain words, why cost is the main question, the reason
 
 - Rule: each month, buy the large stocks that fell most over the last month.
 - Why cost is the question: the rule trades every month.
-- Reason it could beat SPY after costs and tax: the earlier screen charged a flat cost that is far above what large stocks pay today (median spread about 0.2%).
-- Snapshot check: the [monthly reversal screen](../stock-signals/feasibility/2026-11-11-short-term-reversal-results.md) found 7.76% a year against 10.87% for the market since 1994, a gap of −3.11 points a year, before tax. Its 2% cost run gave 6.69%, so each extra percentage point of cost took about 1.07 points off the yearly return (a straight-line reading of two published points). Cutting the cost from 1% to about 0.2% would then add roughly 0.9 points, which leaves most of the gap. Cost realism alone does not rescue this rule.
+- Reason it could beat SPY after costs and tax (a hypothesis): the earlier screen charged a flat cost that is far above what large stocks pay today (median spread about 0.2%).
+- Snapshot check: the [monthly reversal screen](../stock-signals/feasibility/2026-11-11-short-term-reversal-results.md) found 7.76% a year against 10.87% for the market since 1994, a gap of −3.11 points a year, before tax. Its 2% cost run gave 6.69%, so each extra percentage point of cost took about 1.07 points off the yearly return (a straight-line reading of two published points). The line is extrapolated below the published 1% to 2% range. Cutting the yearly cost from 1% to 0.2% would add roughly 0.9 points and leave most of the gap. A rule that trades every month pays the spread many times a year, so its real yearly cost is probably above 0.2%. Cost realism alone does not rescue this rule.
 - Verdict for this list: low priority. Keep it only as a check on the cost reading.
 
 ### 3. The 52-week-high portfolio with per-stock costs
 
 - Rule: hold the stocks closest to their 52-week high.
 - Why cost is the question: the earlier screen ended close to the market once cost was charged.
-- Reason it could beat SPY after costs and tax: the [52-week-high screen](../stock-signals/feasibility/2026-11-10-high52-screen-results.md) since 1994 gave 9.86% against 10.81% for the market, −0.95 points a year, and fell to −2.03 points at a 2% cost. That is about 1.08 points per extra percentage point of cost. At a cost near 0.2% the gap would about close before tax.
+- Reason it could beat SPY after costs and tax (a hypothesis): the [52-week-high screen](../stock-signals/feasibility/2026-11-10-high52-screen-results.md) since 1994 gave 9.86% against 10.81% for the market, −0.95 points a year, and fell to −2.03 points at a 2% cost. That is about 1.08 points per extra percentage point of cost. The 0.2% median spread is a cost per trade, not a yearly cost, and the portfolio is reassigned about every six months, so the yearly cost is higher than 0.2%. With a yearly cost near 0.2%, which was not measured, the gap would about close before tax.
 - Snapshot check: the roster row says neither preset threshold was met, the comparison was against the French market and not SPY, and the result was before tax. Tax would reopen the gap.
 - Verdict for this list: low priority. Closing the gap before tax is not beating SPY after tax.
 
@@ -53,7 +53,7 @@ Each row says the rule in plain words, why cost is the main question, the reason
 
 - Rule: rebalance once a year, buy the cheapest or most profitable tenth, and skip stocks whose spread is above a cap.
 - Why cost is the question: yearly trading with a cap keeps cost small.
-- Reason it could beat SPY after costs and tax: low turnover keeps both cost and tax low.
+- Reason it could beat SPY after costs and tax (a hypothesis): low turnover keeps both cost and tax low.
 - Snapshot check: the [factor screen](../stock-signals/factor-screen/2026-10-21-factor-screen-nogo.md) (value, quality, investment), the accounting score, low accruals and earnings consistency screens did not meet their thresholds. The best factor t-statistic was 1.34, and lower cost would not change that much. This repeats tested ideas, and the only new part is the cap.
 - Verdict for this list: repeat. Do not send it forward unless a new reason appears.
 
@@ -61,7 +61,7 @@ Each row says the rule in plain words, why cost is the main question, the reason
 
 - Rule: none. This is a check on an old result, not a new rule.
 - Why cost is the question: the [company-measures screen](../stock-signals/company-measures/2026-11-29-company-measures.md) found two apparent leads over SPY, both in 2001 and 2002, and both trailed from 2003 on.
-- Reason it could matter: the median spread was 0.89% in 2001 and 0.66% in 2002, three to four times the 2005 to 2021 level. If the leads came from costly stocks, they may have been untradable.
+- Reason it could matter: the median spread was 0.89% in 2001 and 0.66% in 2002, about two to four times the 2005 to 2021 level. If the leads came from costly stocks, they may have been untradable.
 - Snapshot check: the snapshot row says both leads arose in 2001 to 2002. Nothing in it checks the cost of the stocks behind them.
 - Verdict for this list: a check, not a way to beat SPY. Those dates are already used, so it cannot be a fresh test.
 
