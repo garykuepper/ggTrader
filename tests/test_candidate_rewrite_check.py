@@ -575,3 +575,10 @@ def test_candidate_how_it_works_line_accepts_only_original_numbers() -> None:
     idea = "## Details\nMechanism. Uses 5 observations.\n"
     assert not check(original, card, {"A1": idea})
     assert check(original, card.replace("works: Uses 5", "works: Uses 7"), {"A1": idea})
+
+
+def test_basis_point_suffix_counts_as_the_number() -> None:
+    """A number written as 215bps in the original matches 215 basis points in the rewrite."""
+    original = ORIGINAL.replace("Notes 33.", "Notes 215bps/mo.")
+    assert not check(original, original.replace("215bps/mo", "215 basis points per month"))
+    assert check(original, original.replace("215bps/mo", "315 basis points per month"))

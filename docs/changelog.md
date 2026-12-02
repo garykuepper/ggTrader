@@ -1,11 +1,16 @@
 # Changelog
 
+## 2026-12-02 (second-vendor review of the candidate backlog)
+
+- Gemini 4 Neon (a different vendor from the Codex builder) reviewed the cards and the checker, reading 55 entries across all six batches against the original. Fixes: the entry-code key wrongly said numbers restart in each batch (they run on without repeating) and listed a D3 that does not exist (the parked D ideas are unnumbered lists); the contents intro now says each link goes to the entry's card. Restored dropped caveats on six cards: the counter-evidence on the moving-average sleeve (A24), the free-data-only and primary-source notes on hard-to-borrow (3), "in-sample" on the bond ETF card (B3), the cut-drawdown wording on the volatility cap (B5), the bull-run give-up on the crypto carry trim (B14), and the retest instruction on pre-FOMC drift (A7). Three cards now say what the test covered (House filings only, a standalone SP500 strategy, S&P 500 membership only). The pre-screen formula from the 2026-09-28 batch is back in the calendar-sleeve harness page. Two basis-point figures are written as digits again.
+- The checker now reads `215bps` and `215 basis points` as the same number. Neon found more gaps, which stay open because the tool is one-time: it does not count negations such as "cannot", "failed" or "untested", it does not check cards for negations, it ignores text between an idea file's title and its Details, it compares numbers as a bag so swapped figures pass, it does not protect the lead result of an infeasible or built entry, and it skips links written with a title. Check these by reading.
+
 ## 2026-12-01 (candidate backlog review and push)
 
 - Pushed the candidate backlog restructure to `origin/main`. The push starts the image build only. Nothing is deployed and the trader stays stopped.
 - Sol, a Codex model, reviewed the cards and the rewrite checker. Codex also built the work, so this review does not count as a second vendor. A read from Gemini's Neon would, and it is expected about 2026-12-02. Commit af169bb6 fixed wording on six cards: commodity carry, month-end rebalancing tilt, retail attention, headline sentiment, static leverage and Bitcoin momentum. Three Idea lines (commodity carry, factor momentum, Bitcoin ETF flows) now give the reason for the idea and leave the trading steps to How it works.
 - Added a key to the A to D entry codes above the backlog's contents list. Each letter has a short title: Replicate, Overlay, Method and Long shot. The contents list shows each title as a subheader above its entries. The contents intro points to it. The numbers restart in each batch.
-- `scripts/check_candidate_rewrite.py` is a one-time tool and has four known gaps. It misses a reversed word in a result paragraph that follows a prior-draft note. It skips the status legend and how-to sections. It does not compare units attached to numbers, such as `215bps`. It does not compare where a link added to a card points. Check these by reading.
+- `scripts/check_candidate_rewrite.py` is a one-time tool and has four known gaps. It misses a reversed word in a result paragraph that follows a prior-draft note. It skips the status legend and how-to sections. It does not compare where a link added to a card points. Check these by reading.
 
 ## 2026-11-30 (candidate backlog restructure)
 

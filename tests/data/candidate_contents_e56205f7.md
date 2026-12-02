@@ -1,6 +1,6 @@
 ## Candidates at a glance
 
-Status first, then the candidate. A ticked box means resolved: tested and written up, or closed. Each link goes to the full entry, where the result is. Codes such as A1 or B10 are explained just above. After you merge a new entry, run `python scripts/candidate_contents.py --write` to refresh this list.
+Status first, then the candidate. A ticked box means resolved: tested and written up, or closed. Each link goes to the entry's card, which links to its full page. Codes such as A1 or B10 are explained just above. After you merge a new entry, run `python scripts/candidate_contents.py --write` to refresh this list.
 
 **67 candidates:** 16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked.
 

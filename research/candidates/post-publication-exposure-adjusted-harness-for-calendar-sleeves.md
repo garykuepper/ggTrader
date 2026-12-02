@@ -9,6 +9,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c4-post-publication-ex
   - Freeze the rule before reviewing the holdout, the data reserved for testing. Report return per day invested.
 - Sources: Verified evidence of effects weakening comes from Kurov et al. (2021), Uppal, Cederburg et al. (2020) and the month-end shift from Allocate Smartly.
 - How it differs from what's already been tried: The method makes the lab's lesson about comparisons on the same dates a standing requirement.
+- Addition (batch 2026-09-28): a cheap pre-screen before any walk-forward run. A small SPY-funded sleeve raises book Sharpe only if its Sharpe exceeds the correlation of the sleeve with SPY times SPY's Sharpe. This is the standard mean-variance condition, and the report cited no source.
 
 ## Original status
 

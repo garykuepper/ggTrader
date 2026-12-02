@@ -21,8 +21,8 @@ GROUP_TITLES = {"A": "Replicate", "B": "Overlay", "C": "Method", "D": "Long shot
 CODE = re.compile(r"^([A-D])\d+\.")
 INTRO = (
     "Status first, then the candidate. A ticked box means resolved: tested and written up, "
-    "or closed. Each link goes to the full entry, where the result is. Codes such as A1 or B10 "
-    "are explained just above. After you merge a new "
+    "or closed. Each link goes to the entry's card, which links to its full page. "
+    "Codes such as A1 or B10 are explained just above. After you merge a new "
     "entry, run `python scripts/candidate_contents.py --write` to refresh this list."
 )
 

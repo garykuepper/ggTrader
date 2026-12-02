@@ -13,7 +13,7 @@ HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
 ENTRY = re.compile(r"(?:[A-Z]+)?\d+\.\s")
 TOKEN = re.compile(
     r"`[^`\n]+`|https?://[^\s<>)}\]]+|(?<=\]\()[^\s)]+(?=\))|"
-    r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)"
+    r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?:(?=bps?\b)|(?!\w))"
 )
 LABEL = re.compile(
     r"(?<!\w)(?:Status:|Evidence status:|Mechanism[.:]|Source\(s\)[.:]|"
@@ -22,7 +22,7 @@ LABEL = re.compile(
     r"Implementation class:|Validation stage:)"
 )
 STATUS = re.compile(r"(?<!\w)Status:")
-NUMBER = re.compile(r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?!\w)")
+NUMBER = re.compile(r"(?<![\w])[-+−]?\d+(?:[.,:/-]\d+)*(?:%|x)?(?:(?=bps?\b)|(?!\w))")
 NEGATION = re.compile(r"\b(?:not|no|nothing|never|without|none)\b|n['’]t\b", re.IGNORECASE)
 EXEMPT_SECTIONS = {"## How this file gets updated", "## Status legend"}
 BATCH = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+batch\b", re.IGNORECASE)
