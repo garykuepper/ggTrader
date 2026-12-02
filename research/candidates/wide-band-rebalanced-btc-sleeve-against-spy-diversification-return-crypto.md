@@ -31,8 +31,8 @@ Status: untriaged.
 
 - Type: strategy
 - Priority: low
-- Disposition: needs investigation
-- Next action: Define an exploratory comparison against unrebalanced BTC/SPY and SPY after costs and taxes, subject to the parked crypto decision.
+- Disposition: blocked
+- Next action: Keep crypto parked; if the owner reopens crypto research, define an exploratory comparison against unrebalanced BTC/SPY and SPY after costs and taxes.
 
 **Priority rationale.** Low priority because data and mechanism evidence are unverified and crypto is parked.
 
@@ -46,7 +46,7 @@ Status: untriaged.
 
 **5. Windows and prior attempts.** Paper samples and previously read BTC windows unknown; inspect primary sources and relevant study records. Data from 2014 are not automatically untouched. Only sessions beginning after registration count toward prospective scoring.
 
-**6. Open questions.** Unknown: target, bands, lot selection, current costs, stress behavior and available fresh dates; preregister a narrow design after source review if owner moves crypto from parked. Low priority because data and mechanism evidence are unverified and crypto is parked.
+**6. Open questions.** Unknown: target, bands, lot selection, current costs, stress behavior and available fresh dates; preregister a narrow design after source review if owner moves crypto from parked.
 
 **Evidence.** Related candidates: [B9](bitcoin-equity-shared-risk-budget-crypto.md), [A23](static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md), [C9](spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 

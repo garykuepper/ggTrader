@@ -55,7 +55,7 @@ Status: untriaged.
 
 **4. Test and use feasibility.** Check venue-specific BTC coverage and continuous 24-hour decision/execution timing, spreads, taxes and cash yield. Single BTC is not a stock-selection universe; account for venue history and asset continuity. Compare after-tax BTC and SPY on identical dates.
 
-**5. Windows and prior attempts.** Paper sample and all prior local BTC attempts unknown; obtain primary texts and search reports. Fix a single lookback without claiming reused history is fresh; only post-registration sessions count prospectively.
+**5. Windows and prior attempts.** The source paper sample remains unknown. The [verdict register](../VERDICT_REGISTER.md#study-crypto-pipeline) records a BTC-only pipeline run reporting 1.37% CAGR versus roughly 74% buy-and-hold, with unpinned dates and missing run folders; the specific 1–4-week rule is not established by that run. The [archived roadmap](../../docs/archive/roadmap-pre-lab.md) also reports a BTC trend filter underperforming unfiltered trading; its evaluation dates and evidence provenance require reconstruction. Neither establishes an after-tax SPY comparison. Obtain primary texts and inspect original run evidence. Fix a single lookback without claiming reused history is fresh; only post-registration sessions count prospectively.
 
 **6. Open questions.** Unknown exact implementation, trade time, source dates, tax and market data availability; inspect source, reports and venue bars once owner reopens.
 

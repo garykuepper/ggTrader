@@ -49,7 +49,7 @@ choice between spot coins and ETF follows from it.
 
 **5. Windows and prior attempts.** Source sample dates and local prior attempts unknown; inspect cited primary and legal sources and relevant study records. A hypothetical example is not a backtest. Only sessions beginning after registration count toward prospective scoring.
 
-**6. Open questions.** Unknown: current law, adviser conclusion, spreads, custody and applicable tax basis; obtain professional advice and actual cost documentation only if allocation is considered. Low priority because conditional on an unapproved BTC sleeve and unresolved legal treatment.
+**6. Open questions.** Unknown: current law, adviser conclusion, spreads, custody and applicable tax basis; obtain professional advice and actual cost documentation only if allocation is considered.
 
 **Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 

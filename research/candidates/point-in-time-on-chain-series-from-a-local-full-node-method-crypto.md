@@ -22,8 +22,8 @@ candidate.
 
 - Type: method
 - Priority: low
-- Disposition: needs investigation
-- Next action: Inspect the Zenodo archive and documentation for as-of timestamps, revisions and coverage before considering a node build.
+- Disposition: blocked
+- Next action: Keep crypto parked; if the owner reopens crypto research, inspect the Zenodo archive and documentation for as-of timestamps, revisions and coverage before considering a node build.
 
 **Priority rationale.** Low priority because crypto remains parked and no particular on-chain test is selected.
 
@@ -37,8 +37,8 @@ candidate.
 
 **5. Windows and prior attempts.** Source series coverage dates and previous BTC signal windows are unknown; inspect source/archive and relevant study records before asserting a held-out period. Only sessions beginning after registration count toward prospective scoring.
 
-**6. Open questions.** Unknown: which series and vintages cover a specified candidate, historical data availability and node resource use; inspect archive documentation and test a small read-only sample. Low priority because crypto remains parked and no particular on-chain test is selected.
+**6. Open questions.** Unknown: which series and vintages cover a specified candidate, historical data availability and node resource use; inspect archive documentation and test a small read-only sample.
 
-**Evidence.** Related candidates: [A25](investor-attention-shock-timing-btc-long-flat-weekly-crypto.md), [A26](crypto-value-tilt-active-addresses-to-market-cap-long-only-large-coins-crypto.md), [A27](lagged-spot-etf-flow-persistence-crypto.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+**Evidence.** Potentially related candidate: [A26](crypto-value-tilt-active-addresses-to-market-cap-long-only-large-coins-crypto.md), subject to the metric and multi-coin coverage limits above. The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

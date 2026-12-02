@@ -34,7 +34,7 @@ until there is more than one non-equity sleeve.
 
 **5. Windows and prior attempts.** Paper sample and local prior allocation windows unknown; read paper and ledger before choosing holdout. No local test identified in card. Only sessions beginning after registration count toward prospective scoring.
 
-**6. Open questions.** Unknown: eligible sleeves, clustering/estimation window and stability relative to simpler allocations; resolve by inventorying candidate sleeves and defining an out-of-sample comparison. Low priority due to dependency on diverse sleeves.
+**6. Open questions.** Unknown: eligible sleeves, clustering/estimation window and stability relative to simpler allocations; resolve by inventorying candidate sleeves and defining an out-of-sample comparison.
 
 **Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 

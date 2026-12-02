@@ -35,7 +35,7 @@ Status: untriaged; method; apply to B8.
 
 **5. Windows and prior attempts.** Stamos sample and local B8 used windows unknown; read paper and relevant study records to avoid reusing a claimed holdout. Only sessions beginning after registration count toward prospective scoring.
 
-**6. Open questions.** Unknown: forecast horizon, baseline tuning, financial implementation and data coverage; define them before a study and inspect source. Medium priority because inexpensive benchmark discipline is useful if B8 proceeds.
+**6. Open questions.** Unknown: forecast horizon, baseline tuning, financial implementation and data coverage; define them before a study and inspect source.
 
 **Evidence.** Related candidates: [B8](stock-bond-correlation-regime-duration-overlay.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 

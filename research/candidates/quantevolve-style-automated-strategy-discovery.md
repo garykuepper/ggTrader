@@ -43,7 +43,7 @@ candidate.
 
 **5. Windows and prior attempts.** Paper sample dates and local windows affected unknown; read source and applicable study records. Reused history is exploratory; do not call it untouched. Only sessions beginning after registration count toward prospective scoring.
 
-**6. Open questions.** Unknown: source evaluation design, search budget, scoring, independence of final set and ability to reproduce findings. Resolve from paper and concrete design. Low priority reflects effort and lack of a specific rule, not a negative performance verdict.
+**6. Open questions.** Unknown: source evaluation design, search budget, scoring, independence of final set and ability to reproduce findings. Resolve from paper and concrete design.
 
 **Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
