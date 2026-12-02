@@ -2,12 +2,12 @@
 
 This file accumulates. Unlike `RESEARCH_SNAPSHOT.md` and the prompt files, which are regenerated on each run, it is a running backlog of externally sourced ideas that haven't been triaged or tested yet. Nothing gets deleted on a "regenerate" pass. Each numbered entry has a heading and a short status card here. The rest of the entry sits in its own idea file under `research/candidates/`, and the card links to it. A resolved entry stays as history, with its status on the card (see the status legend below).
 
-Entry codes: headings from the later batches start with a letter and a number, such as A1 or D3.
+Entry codes: headings from the later batches start with a letter and a number, such as A1 or D3. Each letter has a short title:
 
-- A: strategies from papers or the web that we might copy and test.
-- B: overlays. These change how much we hold, or when, on top of a base holding such as SPY.
-- C: methods for building or testing a portfolio. They are not single signals.
-- D: long shots we parked. They are cheap to disprove and not a priority.
+- A, Replicate: a strategy from a paper or the web that we might copy and test.
+- B, Overlay: a rule that changes how much we hold, or when, on top of a base holding such as SPY.
+- C, Method: a way to build or test a portfolio. It is not a single signal.
+- D, Long shot: an idea we parked. It is cheap to disprove and not a priority.
 
 The number counts entries within one batch and starts over in the next batch, so A1 in one batch is a different entry from A1 in another. Name the entry together with its code. The first batch (2026-07-16) has no letters, only the numbers 1 to 14.
 
