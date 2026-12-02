@@ -25,17 +25,19 @@ the candidates or methods it belongs with, by ID where they exist.
 **2. Original claim and local evidence.** What the source claims and what we already know locally:
 the study, the verdict, the two evaluation dates, the result after costs and taxes against SPY on
 the same dates, any failed check or trading halt, and the known flaws. Say plainly when a status
-label is the only record and the idea was never tested.
+label is the only evidence; treat prior testing as unverified unless independently established.
 
 **3. What has changed.** Whether new data, new knowledge or a material flaw changes the recommended
 next action, and why. Say plainly that a flaw or new data does not by itself overturn an old verdict.
 
 **4. Test and use feasibility.** Data coverage, whether each input was available on the decision
 date, identifiers, missing and dead stocks, realistic execution, costs, taxes and instrument
-constraints. Label anything unverified.
+constraints. For a risk overlay, identify the after-tax return and drawdown trade-off against SPY
+over identical dates where available. Label anything unverified.
 
 **5. Windows and prior attempts.** The dates earlier studies already read, the source paper's sample
-where known, and which part of any proposed test would be fresh rather than already used.
+where known, and which part of any proposed test would be fresh rather than already used. Only
+sessions beginning after registration count toward prospective scoring.
 
 **6. Open questions.** The rule details needed before a test and what is still unknown, each with
 how it would be resolved.

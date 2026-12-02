@@ -28,6 +28,10 @@ A phase is Running if any of its milestones is Running. Otherwise it is Done if 
 
 The daily collector saves new prices as they arrive. That is data gathering, and it scores nothing. A rule is tested only after it is registered, which means its rule, settings, costs, tax assumptions and two evaluation dates are written down and fixed. The first trading session that counts is one that begins after the registration time, and a price for an earlier session never counts, even if the collector saved it later.
 
+## Candidate backlog audit
+
+Running: a separate [audit plan](superpowers/plans/2026-12-02-candidate-backlog-audit.md) is reviewing the candidate backlog and preserving existing verdicts. It does not change the finished phase plans or queue a test.
+
 ## The six phases
 
 Each phase name carries its number, and the number is never written alone.

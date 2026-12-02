@@ -38,7 +38,8 @@
 
 ## Task 1: Inventory and audit record contract
 
-- [x] Read next steps, roadmap, verdict roster, candidate backlog, window-use ledger and linked data limitations; inspect the generator and its tests. Regenerate the roster only if the required `research-snapshot` skill is available; otherwise record that limitation.
+- [x] Read next steps, roadmap, verdict roster, candidate backlog, window-use ledger and linked data limitations; inspect the generator and its tests.
+- [ ] Regenerate the roster using the available `research-snapshot` skill, including its required checks and review. The 2026-11-20 full regeneration is outside the skill's seven-day incremental heuristic; verify the mode against current source changes.
 - [x] Enumerate candidate IDs and full-entry links from the actual backlog. Save an inventory with current status and detail path under `research/audits/candidate-backlog/`; report the observed count. Resolve or explicitly report duplicate IDs and broken links before auditing.
 - [x] Define one dated `## Candidate audit` section in each reviewed detail page. Its machine-readable lines are `- Type: strategy|overlay|method`, `- Priority: high|medium|low`, `- Disposition: candidate for a test|needs investigation|blocked|retain existing conclusion|method to apply elsewhere`, and `- Next action: <single-line text>`. Below those lines, record the six design questions, evidence links, priority rationale and unknowns. A blocked disposition names the obstacle in the next action and evidence. Existing detail content stays intact.
 - [x] Record the actual inventory count and starting state in the audit's own plan and relevant tracking docs, coordinating with concurrent edits. Commit only this task's files.
