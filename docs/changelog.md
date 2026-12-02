@@ -4,7 +4,7 @@
 
 - Pushed the candidate backlog restructure to `origin/main`. Only the image build starts; nothing is deployed and the trader stays stopped.
 - A second review by Sol, a Codex model, read the cards and the rewrite checker. Codex built the work, so this is not a review from a different vendor. A read from Gemini's Neon is optional and expected about 2026-12-02. Wording fixes went in (commit af169bb6) for the commodity carry, month-end rebalancing tilt, retail attention, headline sentiment, static leverage and Bitcoin momentum cards, and three Idea lines now give the rationale instead of the trading steps.
-- Added an entry-code legend (A active queue, B overlays, C methods, D parked, numbers restart in each batch) to the backlog's Status legend, with a pointer from the contents list.
+- Added an entry-code legend (A active queue, B overlays, C methods, D parked, numbers restart in each batch) above the backlog's contents list, with a pointer from the list's intro.
 - Known gaps in `scripts/check_candidate_rewrite.py`, a one-time tool: it does not notice a reversed word in a measured-result paragraph that follows a prior-draft note, it skips the status legend and how-to sections, and it does not compare units attached to numbers (such as `215bps`) or the destination of a link a card adds. Check those by reading.
 
 ## 2026-11-30 (candidate backlog restructure)
