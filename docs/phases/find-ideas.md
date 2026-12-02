@@ -71,17 +71,17 @@ The spread, predictor and early filing-list files (filings from the SEC, the US 
 
 1. [x] Done, 2026-12-02: list and group the 209 predictor measures
    - The [desk list](../../research/programme/predictor-candidates-2026-12-02.md) groups the 209 measures by what they claim to capture, such as value, profits or trading activity.
-   - It marks the 18 measures that the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) and earlier screens already touched, so repeats are not presented as new.
+   - It marks the 22 measures that the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) and earlier screens already touched, so repeats are not presented as new.
    - It found two problems to settle before any screen: month labels in the future, and thin coverage for many measures.
 2. [x] Done, 2026-12-02: list rules where trading cost is the main question
    - The [cost-driven list](../../research/programme/cost-driven-candidates-2026-12-02.md) names five items: four rules (least traded stocks held a year or longer, short-term reversal, the 52-week high, slow value and quality with a spread cap) and one check on the two 2001 to 2002 leads from the company-measures screen.
-   - It reads the spread file's monthly estimates of effective spreads (the cost of a round trip, estimated from prices, not observed quotes). The median fell from 0.89% in 2001 to about 0.2% in 2015.
+   - It reads the spread file's monthly estimates of effective spreads (the cost of a round trip, estimated from prices, not observed quotes). The median fell from 1.08% in 2001 to about 0.26% in 2015.
    - These estimates do not show how many shares could actually be traded, so any conclusion about executable trade size needs separate evidence.
 3. [x] Done, 2026-12-02: give each candidate a reason it could beat SPY after costs and tax
    - Each item in the list has a plain reason, and the list labels every reason a hypothesis.
    - Only the least-traded-stocks rule goes forward, to the [predictors screen](fast-screen.md#predictors-screen) and the [spread-cost test](fast-screen.md#spread-cost-test) outlines.
 4. [x] Done, 2026-12-02: check each candidate against the research snapshot
-   - Each item was checked against the verdict roster in the [research snapshot](../../research/RESEARCH_SNAPSHOT.md). The least-traded-stocks rule is untested. Cost realism alone cannot close the gap for short-term reversal, and closes it only before tax for the 52-week high. Slow value and quality repeats tested ideas.
+   - Each item was checked against the verdict roster in the [research snapshot](../../research/RESEARCH_SNAPSHOT.md). The least-traded-stocks rule is untested. Cost realism alone cannot close the gap for short-term reversal, and shrinks it to about 0.2 points a year before tax for the 52-week high. Slow value and quality repeats tested ideas.
 
 ## triage-the-backlog
 

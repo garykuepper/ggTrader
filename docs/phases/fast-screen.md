@@ -105,6 +105,8 @@ Question: do any of the 209 loaded predictor measures rank next-month stock retu
 Before any run, these must be fixed and written down:
 
 1. [ ] Planned: choose the measures to try
+   - The [desk list of the 209 measures](../../research/programme/predictor-candidates-2026-12-02.md) groups them and marks which earlier screens touched them. Its note on future-dated rows says to use no month after 2025-12.
+   - The one rule sent here from the [cost-driven list](../../research/programme/cost-driven-candidates-2026-12-02.md) buys the least traded stocks, so it would use measures such as `illiquidity` and `bidaskspread`.
    - Choose how many measures to try.
    - List the names first.
    - Every extra try raises the chance of a lucky result, so report every version.

@@ -3,11 +3,11 @@
 ## 2026-12-02 (cost-driven candidate list)
 
 - Added the [cost-driven list](../research/programme/cost-driven-candidates-2026-12-02.md): four rules and one check where trading cost is the main question, with yearly spread medians read from `market.spread_monthly`. It gives each a reason it could beat SPY after costs and tax and checks each against the research snapshot. No return was computed and no rule was registered. Only buying the least traded stocks and holding them a year or longer goes on to the Phase 3: Fast screen outlines. That milestone is Done. Phase 1: Find ideas reads Planned because the backlog still had 47 untriaged cards of 67, so a new milestone, Triage the backlog, was added.
-- The [desk list of the 209 measures](../research/programme/predictor-candidates-2026-12-02.md) now says why the file has future-dated rows: price-based measures stop at 2025-12, and accounting-based measures run on to 2027-10.
+- The [desk list of the 209 measures](../research/programme/predictor-candidates-2026-12-02.md) now says why the file has future-dated rows: price-based measures stop at 2025-12, and accounting-based measures run on to 2027-10 or 2027-11.
 
 ## 2026-12-02 (predictor candidates, first step)
 
-- Wrote the [desk list of the 209 predictor measures](../research/programme/predictor-candidates-2026-12-02.md): grouped by what each claims to capture, with each measure's share of stocks that have a value, and 18 measures marked as related to an earlier screen. It computes no return. It flagged two problems in the loaded file: rows labelled with months through 2027-11, and many measures with a value for few stocks. Phase 1: Find ideas reads Running again because that milestone is now under way.
+- Wrote the [desk list of the 209 predictor measures](../research/programme/predictor-candidates-2026-12-02.md): grouped by what each claims to capture, with each measure's share of stocks that have a value, and 22 measures marked as related to an earlier screen. It computes no return. It flagged two problems in the loaded file: rows labelled with months through 2027-11, and many measures with a value for few stocks. Phase 1: Find ideas reads Running again because that milestone is now under way.
 
 ## 2026-12-02 (roadmap and phase plans use one format)
 

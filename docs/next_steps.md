@@ -8,6 +8,7 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 ## Running phases
 
+None. No phase has a milestone under way right now.
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 

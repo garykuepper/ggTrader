@@ -1,6 +1,6 @@
 # Predictor candidates: the 209 measures, grouped (desk list)
 
-**2026-12-02.** This is a reading exercise, not a test. It computes no return and registers no rule. It lists the 209 company measures loaded on 2026-11-29, groups them by what each one claims to capture, and marks the ones earlier screens already touched. It is the first step of the milestone "List candidates from the new predictors and spread data" in [Phase 1: Find ideas](../../docs/phases/find-ideas.md#candidates-from-the-new-data).
+2026-12-02. This is a reading exercise, not a test. It computes no return and registers no rule. It lists the 209 company measures loaded on 2026-11-29, groups them by what each one claims to capture, and marks the ones earlier screens already touched. It is the first step of the milestone "List candidates from the new predictors and spread data" in [Phase 1: Find ideas](../../docs/phases/find-ideas.md#candidates-from-the-new-data).
 
 The groups come from the measure names and the way the Open Source Asset Pricing project (a free academic collection of published stock signals) usually labels them. No measure was checked against that project's documentation, so a group may be wrong for a measure whose name is unclear. Read the group as a starting point for a candidate, not as a fact about the measure.
 
@@ -12,13 +12,13 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 
 ## Two problems to settle before any screen
 
-1. **Some month labels are in the future.** Today is 2026-12-02, yet the file has rows labelled every month through 2027-11. The count falls from 11,131 stocks in 2025-12 to about 5,200 a month in 2026 and 4,900 in early 2027. It drops under 500 a month from 2027-07 onward. A row labelled with a future month cannot hold a price or a report that existed then. A follow-up check on 2026-12-02 found that price-based measures such as 12-month momentum and book-to-market stop at 2025-12, while accounting-based measures such as return on equity and asset growth run on to 2027-10. In 2027-01 only 50 of the 209 measures have any value, against 178 in 2025-12. So the future rows come from accounting measures that were carried forward past the last real month. The load does not say what the month label means. Until it is documented, treat any month after 2025-12 as unusable, and see the [predictors screen](../../docs/phases/fast-screen.md#predictors-screen) step on when each measure became public.
-2. **Many measures are thin.** In June 2015, 88 of the 209 measures had a value for at least half of the stocks in the file, 100 had a value for between a tenth and a half, and 21 had a value for under a tenth. A measure with a value for few stocks can only rank those stocks, which may not be the large, tradable ones. The tables below show each measure's share of stocks with a value in June 2005 and June 2015.
+1. Some month labels are in the future. Today is 2026-12-02, yet the file has rows labelled every month through 2027-11. The count falls from 11,131 stocks in 2025-12 to about 5,200 a month in 2026 and 4,900 in early 2027. It drops under 500 a month from 2027-07 onward. A row labelled with a future month cannot hold a price or a report that existed then. A follow-up check on 2026-12-02 found that price-based measures such as 12-month momentum and book-to-market stop at 2025-12, while accounting-based measures such as return on equity and asset growth run on to 2027-10. In 2027-01 only 50 of the 209 measures have any value, against 178 in 2025-12. So the future rows come from accounting measures that were carried forward past the last real month. The load does not say what the month label means. Until it is documented, treat any month after 2025-12 as unusable, and see the [predictors screen](../../docs/phases/fast-screen.md#predictors-screen) step on when each measure became public.
+2. Many measures are thin. In June 2015, 88 of the 209 measures had a value for at least half of the stocks in the file, 100 had a value for between a tenth and a half, and 21 had a value for under a tenth. A measure with a value for few stocks can only rank those stocks, which may not be the large, tradable ones. The tables below show each measure's share of stocks with a value in June 2005 and June 2015.
 
 ## How to read the tables
 
-- **Share with a value** is the percentage of the stocks in the file that have a value for that measure in the month, shown for June 2005 and June 2015.
-- **Earlier screens** names a report only when its measure looks close to this one. The earlier screens built their own versions of these measures, so "related" means the idea was tried, not that this exact column was.
+- Share with a value is the percentage of the stocks in the file that have a value for that measure in the month, shown for June 2005 and June 2015.
+- Earlier screens names a report only when its measure looks close to this one. The earlier screens built their own versions of these measures, so "related" means the idea was tried, not that this exact column was.
 
 
 ## Past returns and momentum (27)
@@ -48,7 +48,7 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 | `customermomentum` | 12% / 11% |  |
 | `firmagemom` | 9% / 7% |  |
 | `trendfactor` | 33% / 31% |  |
-| `high52` | 92% / 95% | Related: `prc_highprc_252d` in the [company-measures screen](../stock-signals/company-measures/2026-11-29-company-measures.md) |
+| `high52` | 92% / 95% | Related: `prc_highprc_252d` in the [company-measures screen](../stock-signals/company-measures/2026-11-29-company-measures.md) and the [52-week-high screen](../stock-signals/feasibility/2026-11-10-high52-screen-results.md) |
 | `mrreversal` | 64% / 50% |  |
 | `lrreversal` | 60% / 46% |  |
 | `indretbig` | 49% / 39% |  |
@@ -85,7 +85,7 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 | `cboperprof` | 47% / 35% |  |
 | `roe` | 78% / 65% |  |
 | `roaq` | 60% / 47% |  |
-| `ps` | 11% / 8% |  |
+| `ps` | 11% / 8% | Related: the Piotroski-style accounting score in the [accounting-score screen](../stock-signals/feasibility/2026-11-11-accounting-score-results.md) |
 | `ms` | 12% / 9% |  |
 | `oscore` | 26% / 21% |  |
 | `credratdg` | 67% / 53% |  |
@@ -132,7 +132,7 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 
 | Measure | Share with a value (2005 / 2015) | Earlier screens |
 |---|---|---|
-| `rd` | 34% / 28% |  |
+| `rd` | 34% / 28% | Related: R&D to market value in the [R&D screen](../stock-signals/feasibility/2026-11-10-rd-exploratory-screen.md) |
 | `rdcap` | 18% / 13% |  |
 | `rds` | 71% / 57% |  |
 | `rdipo` | 78% / 65% |  |
@@ -148,12 +148,12 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 | Measure | Share with a value (2005 / 2015) | Earlier screens |
 |---|---|---|
 | `abnormalaccruals` | 68% / 54% |  |
-| `accruals` | 73% / 59% |  |
+| `accruals` | 73% / 59% | Related: the [low-accruals screen](../stock-signals/feasibility/2026-11-02-accruals-feasibility.md) |
 | `totalaccruals` | 71% / 58% |  |
 | `pctacc` | 78% / 65% |  |
 | `pcttotacc` | 78% / 64% |  |
 | `chforecastaccrual` | 11% / 12% |  |
-| `earningsconsistency` | 35% / 25% |  |
+| `earningsconsistency` | 35% / 25% | Related: the [earnings-consistency screen](../stock-signals/feasibility/2026-11-10-earnings-consistency-screen.md) |
 | `varcf` | 61% / 45% |  |
 | `tax` | 67% / 57% |  |
 | `chtax` | 69% / 56% |  |
@@ -232,7 +232,7 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 | `coskewness` | 87% / 88% |  |
 | `idiovol3f` | 91% / 94% | Related: `ivol_capm_252d` in the [company-measures screen](../stock-signals/company-measures/2026-11-29-company-measures.md) |
 | `idiovolaht` | 90% / 92% |  |
-| `realizedvol` | 91% / 94% | Related: `rvol_21d` in the [company-measures screen](../stock-signals/company-measures/2026-11-29-company-measures.md) |
+| `realizedvol` | 91% / 94% | Related: `rvol_21d` in the [company-measures screen](../stock-signals/company-measures/2026-11-29-company-measures.md) and the [low-variance screen](../stock-signals/feasibility/2026-11-11-low-variance-results.md) |
 | `returnskew` | 91% / 94% |  |
 | `returnskew3f` | 91% / 94% |  |
 | `volsd` | 80% / 80% |  |
@@ -292,11 +292,11 @@ The groups come from the measure names and the way the Open Source Asset Pricing
 
 ## Earlier screens, in one place
 
-Eighteen of the 209 measures have a related idea in an earlier report: the `company-measures` screen tried 11 measures, and the factor, momentum, MAX-effect, net-issuance, short-interest and post-earnings-drift studies each touched one or more. None of those studies found a rule that beat SPY (the fund that tracks the S&P 500) after costs and taxes over its whole test window. The other 191 measures have no related earlier screen that this list knows of. That is not evidence they work. Most of them have not been tried, and the list does not say whether the ideas behind them are plausible after costs and tax.
+Twenty-two of the 209 measures have a related idea in an earlier report: the `company-measures` screen tried 11 measures, and the factor, momentum, MAX-effect, net-issuance, short-interest, post-earnings-drift, accounting-score, R&D, accruals, earnings-consistency, 52-week-high and low-variance studies each touched one or more. The company-measures screen found two measures that beat SPY (the fund that tracks the S&P 500) after costs and taxes over its whole test window at some settings, but only because of 2001 and 2002. Both trailed from 2003 on. The other studies did not meet their preset thresholds. The other 187 measures have no related earlier screen that this list knows of. That is not evidence they work. Most of them have not been tried, and the list does not say whether the ideas behind them are plausible after costs and tax.
 
 ## What comes next in the milestone
 
-The other three steps of the milestone are not done:
+The other three steps of the milestone are done. They are in the [cost-driven list](cost-driven-candidates-2026-12-02.md):
 
 1. List rules where trading cost is the main question, using the spread file.
 2. Give each candidate a plain reason it could beat SPY after costs and tax.
