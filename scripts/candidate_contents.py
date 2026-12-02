@@ -256,11 +256,13 @@ def build(text: str) -> str:
         assert candidate_id is not None
         rank = {"high": 0, "medium": 1, "low": 2, "Not yet reviewed": 3}[priority]
 
-        def escape(value: str) -> str:
+        def escape(value: str, *, title: bool = False) -> str:
             parts = re.split(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", value)
             for index, part in enumerate(parts):
                 if index % 3 != 2:
                     parts[index] = part.replace("\\", "\\\\")
+                    if title:
+                        parts[index] = parts[index].replace("[", "\\[").replace("]", "\\]")
             # re.split consumes the closing delimiter; restore it around each code span.
             value = "".join(
                 part + (parts[index - 1] if index % 3 == 2 else "")
@@ -268,7 +270,7 @@ def build(text: str) -> str:
             )
             return value.replace("|", "\\|")
 
-        title = escape(clean_title(head)).replace("[", "\\[").replace("]", "\\]")
+        title = escape(clean_title(head), title=True)
         fields = [
             label,
             record.get("Type", "—"),

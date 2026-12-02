@@ -718,3 +718,12 @@ def test_rendered_link_title_and_code_span() -> None:
     assert '<a href="#a1-example--title">A1. Example [ title</a>' in html
     assert "<code>foo\\bar</code>" in html
     assert "<code>x\\|y</code>" in html
+
+
+def test_rendered_title_code_span_preserves_brackets() -> None:
+    """Brackets within code remain literal, while the whole label stays linked."""
+    from markdown_it import MarkdownIt
+
+    text = card_document("### A1. Use `[x]` now\n- [ ] Status: queued")
+    html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
+    assert '<a href="#a1-use-x-now">A1. Use <code>[x]</code> now</a>' in html
