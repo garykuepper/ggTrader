@@ -24,3 +24,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a17-enso-conditioned-s
 
 Status: untriaged; low; the ETF proxies don't cover most of the studied
 contracts.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: needs investigation
+- Next action: Map point-in-time NOAA vintages and available retail instruments to the paper's contracts before proposing any replication.
+
+**Priority rationale.** Distinct weather signal but small incremental value and missing retail coverage for most studied commodities.
+
+**1. What it is and what it is for.** Forecast coffee, cocoa, sugar, cotton and orange-juice futures using ENSO and prices with ridge regression. Related commodity strategies A2/A3/A18.
+
+**2. Original claim and local evidence.** Candidate records 2026 paper cost-adjusted out-of-sample Sharpe 1.05, about 0.10 above price-only model, and 2023–2026 fixed holdout; tax and matched SPY result not recorded. Climate alone adds negligible predictive value. Local performance is unverified; no local test follows simply from status.
+
+**3. What has changed.** Delisted ETF proxies restrict faithful implementation; this data mismatch does not invalidate the source study.
+
+**4. Test and use feasibility.** Need release-dated and revision-aware NOAA series, futures roll and contract history, availability, fills, taxes and complete ETF lifecycle. Paper used paid ICE/Datastream/WRDS, while retail CANE/CORN/SOYB/WEAT only partially overlap studied contracts. Survivorship of proxy funds matters.
+
+**5. Windows and prior attempts.** Paper holdout 2023–2026 was read; exact start/end and training sample unknown, obtain source. Existing history is exploratory; prospective begins after registration.
+
+**6. Open questions.** Unknown historical ENSO vintage availability, free settlement coverage, ETF mappings and paper dates; audit NOAA archives, free sources and primary paper.
+
+**Evidence.** [detail](../candidates/enso-conditioned-soft-commodity-allocation.md) §Details.
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.

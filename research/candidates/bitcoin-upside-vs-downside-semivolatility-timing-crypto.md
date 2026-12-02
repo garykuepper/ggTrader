@@ -24,3 +24,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a15-bitcoin-upside-vs-
 ## Original status
 
 Status: untriaged. Pull the PDF to confirm the numbers before any build.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: low
+- Disposition: blocked
+- Next action: Keep crypto parked and verify the paper's capped specification and statistics if the owner reopens crypto research.
+
+**Priority rationale.** Potential downside-risk application but unverified source figures and explicit owner crypto pause.
+
+**1. What it is and what it is for.** Scale spot BTC using separate upside/downside realized semivariance; related A16 and B9. Risk overlay aims at drawdown as well as return.
+
+**2. Original claim and local evidence.** 2026 working paper abstract claims improved risk-adjusted performance; reported Sharpe 0.740→0.811 and Sortino 1.256→1.704 and 1.0 cap are unverified, so do not treat them as established. No local after-tax BTC or SPY comparison found; original sample unknown.
+
+**3. What has changed.** No data discovery overrides the crypto pause or validates those figures.
+
+**4. Test and use feasibility.** Daily BTC data claimed available, but venue, coverage, UTC timestamp, spot trading hours, execution, spread, tax lots and suitability of 1.0 cap require checks. Single BTC has no stock dead-stock universe; venue and asset continuity still matter. Any later study must show return and drawdown versus matched SPY and BTC after costs and taxes.
+
+**5. Windows and prior attempts.** Paper sample and related local BTC testing windows unknown; obtain full paper and inventory attempts before any new analysis; only post-registration sessions are forward-scored.
+
+**6. Open questions.** Unknown exact signal, cap, figures, sample and current venue data; resolve with primary PDF and read-only data inventory if owner reopens crypto.
+
+**Evidence.** [detail](../candidates/bitcoin-upside-vs-downside-semivolatility-timing-crypto.md); [next steps](../../docs/next_steps.md) owner decisions.
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.

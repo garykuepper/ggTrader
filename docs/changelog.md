@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (candidate backlog audit, A10–A18)
+
+- Added evidence records for A10–A18, preserving the Treasury NO-GO, the weak turn-of-month screen and the crypto pause. The generated table and inventory now record 32 of 67 candidates; 35 remain. Source-paper and tax details are unknown where noted. No backtests, broker orders or independent reviews were performed in this batch.
+
 ## 2026-12-02 (candidate backlog audit, A1–A9)
 
 - Added audit records for A1–A9 and refreshed the inventory and generated table. Preserved earlier results, failed checks and halts; source, date, cost and tax limitations remain explicit. No backtests or broker orders were made.

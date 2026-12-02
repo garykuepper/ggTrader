@@ -24,3 +24,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a13-factor-momentum-ac
 ## Original status
 
 Status: untriaged.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Inventory point-in-time fund histories and specify a fixed ranking rule and passive-factor benchmarks.
+
+**Priority rationale.** Distinct factor-level momentum worth exploring, but short ETF histories, equity-market overlap and paper-to-ETF translation limit evidence.
+
+**1. What it is and what it is for.** Monthly rank QUAL, VLUE, MTUM, USMV and SIZE by trailing return and hold leader; related individual-stock momentum and C4 methods. Paper uses long-short stock factors; long-only ETF ranking carries market exposure.
+
+**2. Original claim and local evidence.** Ehsani–Linnainmaa 2022 paper's reported claim is factor momentum explains stock momentum; no local performance result or after-tax SPY comparison established by the card. Paper sample unknown; read paper and check related studies.
+
+**3. What has changed.** No verified new evidence changes a prior verdict; candidate untriaged is a label, not proof that no related run exists.
+
+**4. Test and use feasibility.** Card says ETFs absent from database and inception 2011–2013; this is historical and must be checked read-only. Identify funds existing on each date, closed funds and distributions; execution, monthly turnover, tax lots and transaction costs require modeling. Avoid a survivor-selected fund universe.
+
+**5. Windows and prior attempts.** Original sample and all related prior evaluation windows unknown; locate paper, registry and local reports. Mark historical data used for exploration; only post-registration sessions count prospectively.
+
+**6. Open questions.** Unknown lookback within 1–12 months, tie-breaking, inception rules, coverage and tax cost; specify independently before a bounded data-availability check.
+
+**Evidence.** [detail](../candidates/factor-momentum-across-smart-beta-etfs.md) §Details; [snapshot](../RESEARCH_SNAPSHOT.md) §4.
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.

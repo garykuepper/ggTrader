@@ -29,3 +29,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a10-month-end-treasury
 ## Original status
 
 Status: CLOSED NO-GO (2026-09-24), `research/allocation/month-end-treasury/2026-09-24-month-end-treasury-sleeve-nogo.md`. Standalone premium held OOS (frozen IEF rule Sharpe 0.96 at 1 bp), but the SPY-funded overlay added nothing (0.909 vs 0.896, worse MaxDD) and the WFO halted with winner stability 5/17.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Preserve the NO-GO and document any proposed cash-funded construction as a separate allocation question.
+
+**Priority rationale.** Measured standalone effect but the actual SPY-funded construction failed its registered drawdown criterion and WFO halted; changing the funding is a different question.
+
+**1. What it is and what it is for.** IEF/TLT long at month-end, cash otherwise; related to A7, A11, A12 and evaluation method C4. The original paper used repo-financed Treasury bonds, so ETFs are an adaptation (candidate detail §Details).
+
+**2. Original claim and local evidence.** Fact: original 1990–2018 sample; local report 2026-09-24 §§1–2 gives configured evaluation 2021-01-31–2026-04-30, with actual frozen observations 2021-02-01–2026-04-30: 80/20 SPY/IEF overlay Sharpe 0.909 vs SPY 0.896, CAGR 14.6% vs 14.7%, max drawdown −24.9% vs −24.5%, at 1 bp per side; tax accounting is not reported. Standalone IEF Sharpe 0.96, CAGR 2.6%, drawdown −2.2%, cash at zero. WFO out-of-sample fold bounds 2022-01-31–2026-04-30 returned Sharpe 0.61 vs SPY 0.79, CAGR 3.1% vs 13.2%, drawdown −7.4% vs −22.1%, 13/17 gates, halted folds 8–12 after two negative OOS Sharpes, winner 5/17; 5 bp per side slippage, zero fees, taxes unreported. Registered criteria 3, 4 and 5 failed. TLT fallback reached −11.2% drawdown and is miscalibrated for low exposure (§4); it does not remove halt or instability.
+
+**3. What has changed.** Fact: fallback flaw identified, but alone does not overturn the verdict. Inference: cash-funded research requires a different counterfactual and does not erase the SPY-funded failure.
+
+**4. Test and use feasibility.** ETFs and calendar are plausible free inputs; adjusted-price availability, executable close fills, tax lots and costs need verification. Cash earned zero; actual T-bill yield was not modeled. Equity dead-stock issue is not the principal selection issue for these ETFs; fund continuity and distributions still matter.
+
+**5. Windows and prior attempts.** Raw frozen-rule observations cover 2011-01-03–2018-12-31, 2019-01-02–2021-01-29 and 2021-02-01–2026-04-30; configured start is 2021-01-31, and WFO fold bounds are 2022-01-31–2026-04-30. Historical intervals are used; only sessions after a future registration could be prospective.
+
+**6. Open questions.** Unknown: tax and cash yield; inspect raw JSON, driver and tax ledger before a new design.
+
+**Evidence.** [detail](../candidates/month-end-treasury-duration-sleeve-ief-tlt-last-3-trading-days.md); [report](../allocation/month-end-treasury/2026-09-24-month-end-treasury-sleeve-nogo.md); [raw results](../allocation/month-end-treasury/_month_end_treasury_results.json).
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.

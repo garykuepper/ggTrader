@@ -37,3 +37,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a16-bitcoin-time-serie
 ## Original status
 
 Status: untriaged.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Keep crypto parked and inventory existing BTC evidence and source samples if the owner reopens crypto research.
+
+**Priority rationale.** Simple transparent rule and published evidence, but current owner direction blocks crypto and data and costs remain unverified.
+
+**1. What it is and what it is for.** Hold BTC if its own trailing 1–4 week return is positive, otherwise cash; choose one lookback before study. Related A15, A22 and crypto overlays B9/B14.
+
+**2. Original claim and local evidence.** Liu–Tsyvinski source records BTC momentum at 1–4 weeks; do not extend claim to ETH or XRP. Han et al. abstract reports 28-day lookback, five-day hold Sharpe 1.51 vs market 0.84 net costs, but chosen as best of a grid, not an untouched result; taxes and source sample endpoints unknown. No local after-tax same-date SPY result established. Cross-sectional vol-management finding extrapolates to this rule.
+
+**3. What has changed.** The corroboration changes research interest, not permission to proceed or historical validity.
+
+**4. Test and use feasibility.** Check venue-specific BTC coverage and continuous 24-hour decision/execution timing, spreads, taxes and cash yield. Single BTC is not a stock-selection universe; account for venue history and asset continuity. Compare after-tax BTC and SPY on identical dates.
+
+**5. Windows and prior attempts.** Paper sample and all prior local BTC attempts unknown; obtain primary texts and search reports. Fix a single lookback without claiming reused history is fresh; only post-registration sessions count prospectively.
+
+**6. Open questions.** Unknown exact implementation, trade time, source dates, tax and market data availability; inspect source, reports and venue bars once owner reopens.
+
+**Evidence.** [detail](../candidates/bitcoin-time-series-momentum-crypto.md); [next steps](../../docs/next_steps.md) owner decisions.
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.

@@ -1,7 +1,8 @@
 # Candidate backlog audit
 
-**Status:** under way. Task 1 (inventory and record contract) is done; Task 2 (generated priority
-table), Task 3 (audit every candidate) and Task 4 (validation and hand off) are not started.
+**Status:** under way. Tasks 1 (inventory and record contract) and 2 (generated priority table) are done; Task 3
+(audit every candidate) is under way, with 32 of 67 records complete. Task 4 (validation and
+hand off) is not started.
 **Opened:** 2026-12-02. **Scope:** every candidate in
 [research/WEB_RESEARCH_CANDIDATES.md](../../WEB_RESEARCH_CANDIDATES.md). **Plan:**
 [Candidate backlog audit plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
@@ -32,8 +33,8 @@ generator's own summary line reads: `67 candidates: 16 resolved, 47 untriaged, 2
 47 `untriaged`, 2 `infeasible, checked`, 1 `built, blocked on live data` and 1 `parked`.
 
 The full list, with each card's status, its detail page and a column for the audit record, is in
-[the inventory](2026-12-02-inventory.md). No candidate had an audit record yet, so the backlog
-table (once generated in Task 2) will show all 67 as Not yet reviewed until Task 3 fills them in.
+[the inventory](2026-12-02-inventory.md). At the start no candidate had an audit record; the generated table now reflects the records
+completed in Task 3.
 
 ## What was read to set this up
 

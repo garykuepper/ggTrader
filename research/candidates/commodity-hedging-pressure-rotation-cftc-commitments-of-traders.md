@@ -27,3 +27,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a18-commodity-hedging-
 ## Original status
 
 Status: untriaged; shortlist.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Map Friday-release CFTC histories to a point-in-time, survivorship-aware ETF universe and document contract mismatches.
+
+**Priority rationale.** Position-based signal differs from failed commodity trend and public CFTC data exist, but ETF proxy and timing issues are substantial.
+
+**1. What it is and what it is for.** Rank commodity ETFs by producer/merchant net short exposure at weekly CFTC release, fund a long-only sleeve from SPY; related A2 carry, A3 trend and A20 basis momentum. Original study is long-short futures, so ETF long-only is an adaptation.
+
+**2. Original claim and local evidence.** Basu–Miffre 2013 supports mechanism, and 2025 conference slides cover 1992-01–2024-04 but are not a publication. No local test of A18 or its after-tax matched SPY result established. Related A3 report records a regime halt that overrode the winner selected in 41/50 folds with the anchor; fold Sharpe ranged from −3.57 to 4.69 and aggregate WFE was undefined. Full evaluation bounds, costs and taxes are not established here, so consult the linked no-go and raw provenance before quoting its comparative performance. That failure is for a different signal and does not dispose of A18.
+
+**3. What has changed.** CFTC archive availability makes a feasibility inventory possible; it does not validate a strategy or reverse A3.
+
+**4. Test and use feasibility.** 2006-06-13 history reportedly in 2006–2016 archive; release-date Friday rather than Tuesday positions, with holiday schedules and release time checked individually. ETF historical availability, fund closures, contract rolls, asset mapping, spreads, tax lots and costs remain unverified. Compare matched SPY, DBC and USCI, including realistic taxable fund treatment; dead-fund bias matters.
+
+**5. Windows and prior attempts.** Slides window above used; original paper sample and local A3 exact end unknown, inspect sources/raw data. Historical overlap remains exploratory; forward scoring starts after registration.
+
+**6. Open questions.** Unknown complete free ETF histories, report release timestamps, commodity matching and tax treatment; reconcile CFTC archives and fund prospectuses with local price data.
+
+**Evidence.** [detail](../candidates/commodity-hedging-pressure-rotation-cftc-commitments-of-traders.md); [A3 report](../allocation/commodity-trend/2026-07-20-commodity-trend-nogo.md) §§1–2; [snapshot](../RESEARCH_SNAPSHOT.md) §4.
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.

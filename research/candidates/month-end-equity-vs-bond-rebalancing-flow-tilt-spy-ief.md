@@ -43,3 +43,30 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a12-month-end-equity-v
 ## Original status
 
 Status: untriaged.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Specify the distinct two-way calendar and averaged-threshold rules and reconcile them with A10 before considering a test.
+
+**Priority rationale.** Plausible diversified flow mechanism and positive exploratory screens, but overlapping A10 and no demonstrated after-tax benefit.
+
+**1. What it is and what it is for.** Switch SPY and IEF around rebalancing flows; paper uses long-short futures, while long-only ETF rotation is an adaptation. Related A10, A11, C4 (detail §Details).
+
+**2. Original claim and local evidence.** Paper Sept 1997–Mar 2023 reported 10.20% annual excess return, 9.17% volatility, Sharpe 1.11; this is not ETF after-tax performance. 2026-09-23 local preliminary 1 bp/side, cash 0: 2021-02-01–2026-04-30 Sharpe 0.97, CAGR 15.8%, max drawdown −21.8% vs SPY 0.91, 15.1%, −24.5%; 2011-03-01–2026-04-30 0.91, 14.7%, −33.7% vs 0.84, 13.8%, −33.7%. Tax not reported. The September 23 screen is one-sided: move SPY to IEF for the last four days when SPY beat IEF month-to-date. The September 28 single-band daily screen is also one-sided: move SPY to IEF the day after the synthetic 60/40 equity weight crosses 62%; it is not the calendar screen. It produced Sharpe 0.94 vs 0.91 and 0.89 vs 0.84, fired ~1% of days; not the paper's averaged thresholds. Neither screen tests the proposed two-way switch. Screens are exploratory, not WFO. A10 report found its different unconditional overlay failed its drawdown criterion; don't conflate constructions.
+
+**3. What has changed.** Corrected paper rule averages 0%–2.5% bands in 0.1% increments; new knowledge supports specification work, not rescoring A10.
+
+**4. Test and use feasibility.** Check adjusted SPY/IEF prices, close timing and actual fill, distributions, taxable switching and costs; compare same-date SPY and static mix. Fund-history continuity matters. Dead-stock selection is not the core issue for this ETF pair.
+
+**5. Windows and prior attempts.** Paper and both local windows above are used; fresh forward sessions begin only after registration.
+
+**6. Open questions.** Unknown: two-way rule and timing, precise averaged signal and paper reproduction, tax assumptions; resolve from source paper and local driver before specifying any test.
+
+**Evidence.** [detail](../candidates/month-end-equity-vs-bond-rebalancing-flow-tilt-spy-ief.md); [batch](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control); [A10 report](../allocation/month-end-treasury/2026-09-24-month-end-treasury-sleeve-nogo.md) §5.
+
+Screen evidence: [September 23 output](../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt) and [driver](../allocation/artifacts-2026-09-23-web-batch/sanity_checks.py); [September 28 output](../allocation/artifacts-2026-09-28-web-batch/sanity_checks_output.txt) and [driver](../allocation/artifacts-2026-09-28-web-batch/sanity_checks.py).
+
+**Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.
