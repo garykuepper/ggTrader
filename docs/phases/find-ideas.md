@@ -2,11 +2,11 @@
 
 Purpose: gather candidate rules from books, papers and the backlog, and give each a plain reason it could beat SPY after costs and tax.
 
-Phase status: Done
+Phase status: Planned
 
 SPY is the fund that tracks the S&P 500. A candidate here is an idea, not a registered test. Nothing on this page scores a rule.
 
-Finding and triaging ideas never ends, so this phase has two kinds of content. The finite milestones can finish and show a status. The standing work at the bottom has no status and blocks nothing.
+Finding new ideas never ends, so this phase has two kinds of content. The finite milestones can finish and show a status. The standing work at the bottom has no status and blocks nothing.
 
 ## Contents
 
@@ -15,6 +15,7 @@ Finding and triaging ideas never ends, so this phase has two kinds of content. T
 | [Idea workflow](#idea-workflow) | Done | The backlog, its cards, the contents script, the prompt and the window-use ledger |
 | [November agenda](#november-agenda) | Done | The seven choices of 2026-11-26 and where each one went |
 | [Candidates from the new data](#candidates-from-the-new-data) | Done | Ideas the spread, predictor and filing files could support |
+| [Triage the backlog](#triage-the-backlog) | Planned | Give each untriaged backlog card a status and a plain reason it could beat SPY |
 | [Standing work](#standing-work) | | New research runs, backlog upkeep and candidates waiting for inputs |
 
 ## idea-workflow
@@ -82,11 +83,27 @@ The spread, predictor and early filing-list files (filings from the SEC, the US 
 4. [x] Done, 2026-12-02: check each candidate against the research snapshot
    - Each item was checked against the verdict roster in the [research snapshot](../../research/RESEARCH_SNAPSHOT.md). The least-traded-stocks rule is untested. Cost realism alone cannot close the gap for short-term reversal, and closes it only before tax for the 52-week high. Slow value and quality repeats tested ideas.
 
+## triage-the-backlog
+
+**Triage the backlog**
+
+Status: Planned
+
+The [candidate backlog](../../research/WEB_RESEARCH_CANDIDATES.md) counted 67 candidates on 2026-12-02: 16 resolved, 47 untriaged, 2 infeasible, 1 built and 1 parked. An untriaged card has no plain reason yet for why it could beat SPY after costs and tax. This milestone ends when no card is untriaged. It is not started, and the owner asked on 2026-12-02 to clean up the work first.
+
+1. [ ] Planned: give each untriaged card a status and a plain reason
+   - Use the eight status labels in the backlog's status legend.
+   - Write the reason as a hypothesis, the way the [cost-driven list](../../research/programme/cost-driven-candidates-2026-12-02.md) does.
+2. [ ] Planned: check each card against the research snapshot
+   - Check each card against the verdict roster in the [research snapshot](../../research/RESEARCH_SNAPSHOT.md) so a repeat of a tested idea is marked as one.
+3. [ ] Planned: refresh the backlog's contents list
+   - Run `python scripts/candidate_contents.py --write` after the card changes.
+
 ## standing-work
 
 **Standing work**
 
-This work has no status word. When a candidate is chosen to build, add its concrete step here as a numbered item with a checkbox.
+This work has no status word. Triaging the cards already in the backlog is finite and has its own milestone above. When a candidate is chosen to build, add its concrete step here as a numbered item with a checkbox.
 
 - Run the research prompt when the owner asks, then merge the results into the backlog. Give each new idea a status label.
 - After every card change, run `python scripts/candidate_contents.py --write` to refresh the backlog's contents list.
