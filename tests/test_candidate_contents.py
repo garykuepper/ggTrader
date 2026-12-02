@@ -30,9 +30,41 @@ def test_every_contents_link_resolves() -> None:
     assert links and all(link in anchors for link in links)
 
 
+@pytest.fixture(autouse=True)
+def isolate_synthetic_cards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give generated test cards a temporary detail directory."""
+    global SYNTHETIC_ROOT
+    SYNTHETIC_ROOT = tmp_path
+    monkeypatch.setattr(MODULE, "BACKLOG", MODULE.BACKLOG)
+
+
 def card_document(entries: str) -> str:
     """Wrap entry fixtures in a minimal backlog."""
     entries = re.sub(r"(?m)^(- \[[ x]\] Status:[^\n]*)$", r"\1\n- How it works: Example.", entries)
+    if "- Full entry:" not in entries:
+        folder = SYNTHETIC_ROOT / "candidates"
+        folder.mkdir(exist_ok=True)
+        for old in folder.glob("*.md"):
+            old.unlink()
+        names: dict[str, int] = {}
+
+        def add_link(match: re.Match[str]) -> str:
+            heading, body = match.group(1), match.group(2)
+            name = MODULE.idea_file_name(heading)
+            names[name] = names.get(name, 0) + 1
+            path = Path(name)
+            if names[name] > 1:
+                path = path.with_stem(f"{path.stem}-{names[name]}")
+            (folder / path).write_text("No audit")
+            return f"{heading}\n{body}\n- Full entry: [page](candidates/{path})"
+
+        entries = re.sub(
+            r"(?m)^(### (?:\d+|[A-Z]\d+)\.[^\n]*)\n"
+            r"(- \[[ x]\] Status:[^\n]*\n- How it works:[^\n]*)",
+            add_link,
+            entries,
+        )
+        MODULE.BACKLOG = SYNTHETIC_ROOT / "backlog.md"
     return f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n## 2026-01-01\n\n{entries}\n"
 
 
@@ -449,9 +481,97 @@ def test_duplicate_ids_and_missing_detail_links(
 ) -> None:
     """Ambiguous IDs and missing page links are rejected."""
     monkeypatch.setattr(MODULE, "BACKLOG", tmp_path / "backlog.md")
-    (tmp_path / "one.md").write_text("No audit")
-    entry = "### A1. One\n- [ ] Status: queued\n- Full entry: [page](one.md)\n"
+    (tmp_path / "candidates").mkdir()
+    (tmp_path / "candidates" / "one.md").write_text("No audit")
+    entry = "### A1. One\n- [ ] Status: queued\n- Full entry: [page](candidates/one.md)\n"
     with pytest.raises(ValueError, match="duplicate candidate ID"):
         MODULE.build(card_document(entry + entry))
     with pytest.raises(ValueError, match="missing Full entry"):
         MODULE.build(card_document(entry + "### A2. Two\n- [ ] Status: queued\n"))
+
+
+def test_audit_continuation_after_blank_is_rejected(tmp_path: Path) -> None:
+    """A blank line cannot hide a continuation of the action."""
+    path = tmp_path / "example.md"
+    path.write_text(
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n- Priority: high\n"
+        "- Disposition: blocked\n- Next action: Fix it.\n\n  Then confirm it.\n"
+    )
+    with pytest.raises(ValueError, match="example.md"):
+        MODULE.read_audit_record(path)
+
+
+@pytest.mark.parametrize(
+    "bad_link",
+    [
+        "",
+        "- Full entry: invalid\n",
+        "- Full entry: [x](candidates/wrong.md)\n",
+        "- Full entry: [x](candidates/example.md)\n- Full entry: [x](candidates/example.md)\n",
+    ],
+)
+def test_all_bad_detail_links_are_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bad_link: str
+) -> None:
+    """Every card needs exactly one link to its existing expected page."""
+    folder = tmp_path / "candidates"
+    folder.mkdir()
+    (folder / "example.md").write_text("detail")
+    (folder / "wrong.md").write_text("detail")
+    monkeypatch.setattr(MODULE, "BACKLOG", tmp_path / "backlog.md")
+    text = (
+        f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n"
+        f"### A1. Example\n- [ ] Status: queued\n- How it works: Example.\n{bad_link}"
+    )
+    with pytest.raises(ValueError, match="A1. Example"):
+        MODULE.build(text)
+
+
+def test_numeric_order_status_change_and_marker_in_action(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sort numeric IDs, keep audits intact on status edits and write marker text safely."""
+    folder = tmp_path / "candidates"
+    folder.mkdir()
+    action = "Check ## How this file gets updated after changes."
+    audit = (
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n- Priority: high\n"
+        f"- Disposition: blocked\n- Next action: {action}\n"
+    )
+    for name in ("one.md", "two.md", "ten.md"):
+        (folder / name).write_text(audit)
+    entries = "".join(
+        f"### A{number}. {title}\n- [ ] Status: queued\n- How it works: Example.\n"
+        f"- Full entry: [page](candidates/{title.lower()}.md)\n\n"
+        for number, title in ((10, "Ten"), (2, "Two"), (1, "One"))
+    )
+    path = tmp_path / "backlog.md"
+    path.write_text(f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n{entries}")
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
+    before = {path.name: path.read_bytes() for path in folder.glob("*.md")}
+    assert MODULE.main() == 0
+    first = path.read_text()
+    assert first.index("[A1.") < first.index("[A2.") < first.index("[A10.")
+    assert action in first
+    assert MODULE.main() == 0
+    assert path.read_text() == first
+    path.write_text(first.replace("- [ ] Status: queued", "- [ ] Status: testing", 1))
+    assert MODULE.main() == 0
+    updated = path.read_text()
+    assert "| [A10. Ten](#a10-ten) | testing | strategy | high | blocked |" in updated
+    assert {path.name: path.read_bytes() for path in folder.glob("*.md")} == before
+
+
+def test_nonexistent_detail_page_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A correctly named but absent page is an error."""
+    monkeypatch.setattr(MODULE, "BACKLOG", tmp_path / "backlog.md")
+    text = (
+        f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n"
+        "### A1. Example\n- [ ] Status: queued\n- How it works: Example.\n"
+        "- Full entry: [page](candidates/example.md)\n"
+    )
+    with pytest.raises(ValueError, match="A1. Example"):
+        MODULE.build(text)

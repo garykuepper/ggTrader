@@ -197,6 +197,9 @@ def read_audit_record(path: Path) -> dict[str, str] | None:
         record[name] = value
     if lines and lines[0].strip():
         raise invalid()
+    first_prose = next((line for line in lines if line.strip()), "")
+    if first_prose.startswith((" ", "\t")):
+        raise invalid()
     if any(re.match(r"^- (?:Type|Priority|Disposition|Next action):", line) for line in lines):
         raise invalid()
     allowed = {
@@ -217,12 +220,11 @@ def read_audit_record(path: Path) -> dict[str, str] | None:
 
 def build(text: str) -> str:
     """Return the generated candidate priority table and status counts."""
-    lines = text.split("\n")
-    kept = lines[: lines.index(START)] + lines[lines.index(END) :]
+    start, end = block_bounds(text)
+    kept = (text[:start] + text[end:]).split("\n")
     rows: list[tuple[tuple[int, str, int], str]] = []
     counts: dict[str, int] = {}
     items = parse(kept)
-    has_links = any(item[0] == "entry" and item[1][3] for item in items)
     ids: set[str] = set()
     for item in items:
         if item[0] != "entry":
@@ -232,7 +234,7 @@ def build(text: str) -> str:
         if identifier in ids:
             raise ValueError(f"{head}: duplicate candidate ID {identifier}")
         ids.add(identifier)
-        if has_links and not link:
+        if not link:
             raise ValueError(f"{head}: missing Full entry link")
         label, _, _ = classify(head, status)
         key = label.split(",")[0].split(" 20")[0]
@@ -260,6 +262,9 @@ def build(text: str) -> str:
         ]
         row = f"| [{title}](#{anchor}) | " + " | ".join(map(escape, fields)) + " |"
         rows.append(((rank, candidate_id.group(1), int(candidate_id.group(2))), row))
+    problems = check_idea_files("\n".join(kept), BACKLOG.parent, require_all=True)
+    if problems:
+        raise ValueError(problems[0])
     total = sum(counts.values())
     order = ["resolved", "queued", "testing", "untriaged", "infeasible", "built", "parked"]
     parts = [f"{counts[k]} {k}" for k in order if k in counts]
@@ -288,9 +293,19 @@ def build(text: str) -> str:
     )
 
 
+def block_bounds(text: str) -> tuple[int, int]:
+    """Locate the generated section using complete heading lines."""
+    start = re.search(r"(?m)^" + re.escape(START) + r"$", text)
+    end = re.search(r"(?m)^" + re.escape(END) + r"$", text)
+    if not start or not end or start.start() >= end.start():
+        raise ValueError("Missing or misplaced candidate contents markers")
+    return start.start(), end.start()
+
+
 def current_block(text: str) -> str:
     """Return the existing contents block from the backlog text."""
-    return text[text.index(START) : text.index(END)].rstrip("\n") + "\n"
+    start, end = block_bounds(text)
+    return text[start:end].rstrip("\n") + "\n"
 
 
 def main() -> int:
@@ -306,7 +321,8 @@ def main() -> int:
         print(exc, file=sys.stderr)
         return 1
     if args.write:
-        new = text[: text.index(START)] + block + "\n" + text[text.index(END) :]
+        start, end = block_bounds(text)
+        new = text[:start] + block + "\n" + text[end:]
         BACKLOG.write_text(new)
         return 0
     if args.check:
