@@ -1,8 +1,8 @@
 # Candidate backlog audit
 
 **Status:** under way. Tasks 1 (inventory and record contract) and 2 (generated priority table) are done; Task 3
-(audit every candidate) is under way, with 49 of 67 records complete. Task 4 (validation and
-hand off) is not started.
+(audit every candidate) has 67 of 67 draft records. Evidence review and Task 4 (validation and
+handoff) are under way; the full roster regeneration remains outstanding.
 **Opened:** 2026-12-02. **Scope:** every candidate in
 [research/WEB_RESEARCH_CANDIDATES.md](../../WEB_RESEARCH_CANDIDATES.md). **Plan:**
 [Candidate backlog audit plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
