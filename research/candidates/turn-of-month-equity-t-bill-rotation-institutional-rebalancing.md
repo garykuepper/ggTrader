@@ -53,6 +53,6 @@ matters.
 
 **Evidence.** [detail](../candidates/turn-of-month-equity-t-bill-rotation-institutional-rebalancing.md); [batch table](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control).
 
-Screen evidence: [September 23 output](../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt) and [driver](../allocation/artifacts-2026-09-23-web-batch/sanity_checks.py); [September 28 output](../allocation/artifacts-2026-09-28-web-batch/sanity_checks_output.txt) and [driver](../allocation/artifacts-2026-09-28-web-batch/sanity_checks.py).
+Screen evidence: [September 23 output](../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt) and [driver](../allocation/artifacts-2026-09-23-web-batch/sanity_checks.py).
 
 **Unknowns.** The unresolved facts and how to check them are listed in questions 4–6 above.
