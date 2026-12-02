@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (predictor candidates, first step)
+
+- Wrote the [desk list of the 209 predictor measures](../research/programme/predictor-candidates-2026-12-02.md): grouped by what each claims to capture, with each measure's share of stocks that have a value, and 18 measures marked as related to an earlier screen. It computes no return. It flagged two problems in the loaded file: rows labelled with months through 2027-11, and many measures with a value for few stocks. Phase 1: Find ideas reads Running again because that milestone is now under way.
+
 ## 2026-12-02 (roadmap and phase plans use one format)
 
 - The roadmap and all six phase plans now follow the same layout. Each roadmap phase has a heading with its status in brackets, one purpose sentence, a three-column milestone table (milestone, one-word status, plan link) and, where the work never ends, a standing-work line with no status. Each of the six main phase plans opens with a contents table, and every section except standing work opens with a status line.

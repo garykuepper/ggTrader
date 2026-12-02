@@ -32,7 +32,7 @@ The daily collector saves new prices as they arrive. That is data gathering, and
 
 Each phase name carries its number, and the number is never written alone.
 
-### Phase 1: Find ideas (Planned)
+### Phase 1: Find ideas (Running)
 
 Gather candidate rules from books, papers and the idea backlog, and give each a plain reason it could beat SPY after costs and tax. A candidate is an idea, not a test.
 
@@ -40,7 +40,7 @@ Gather candidate rules from books, papers and the idea backlog, and give each a 
 |---|---|---|
 | Set up the idea workflow | Done | [find-ideas.md](phases/find-ideas.md#idea-workflow) |
 | Run agenda choices 1 to 4 (November 2026 shortlist) | Done | [find-ideas.md](phases/find-ideas.md#november-agenda) |
-| List candidates from the new predictors and spread data | Planned | [find-ideas.md](phases/find-ideas.md#candidates-from-the-new-data) |
+| List candidates from the new predictors and spread data | Running | [find-ideas.md](phases/find-ideas.md#candidates-from-the-new-data) |
 
 Standing work: keep finding and triaging candidates. Run the research prompt when the owner asks, merge the results into the backlog, and give each new idea a status. This never finishes and blocks nothing.
 

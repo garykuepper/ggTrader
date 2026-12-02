@@ -8,7 +8,9 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 ## Running phases
 
-None. No phase has a milestone under way right now. Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
+- Phase 1: Find ideas. The milestone "List candidates from the new predictors and spread data" has its first step done (the [desk list](../research/programme/predictor-candidates-2026-12-02.md)). Plan: [find-ideas.md](phases/find-ideas.md#candidates-from-the-new-data).
+
+Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 
 No forward rule is registered. A forward rule is one we commit to before its test dates arrive, so new prices can judge it. None exists, so the collected prices are not being scored against anything yet.
 

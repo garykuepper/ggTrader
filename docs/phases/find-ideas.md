@@ -2,7 +2,7 @@
 
 Purpose: gather candidate rules from books, papers and the backlog, and give each a plain reason it could beat SPY after costs and tax.
 
-Phase status: Planned
+Phase status: Running
 
 SPY is the fund that tracks the S&P 500. A candidate here is an idea, not a registered test. Nothing on this page scores a rule.
 
@@ -14,7 +14,7 @@ Finding and triaging ideas never ends, so this phase has two kinds of content. T
 |---|---|---|
 | [Idea workflow](#idea-workflow) | Done | The backlog, its cards, the contents script, the prompt and the window-use ledger |
 | [November agenda](#november-agenda) | Done | The seven choices of 2026-11-26 and where each one went |
-| [Candidates from the new data](#candidates-from-the-new-data) | Planned | Ideas the spread, predictor and filing files could support |
+| [Candidates from the new data](#candidates-from-the-new-data) | Running | Ideas the spread, predictor and filing files could support |
 | [Standing work](#standing-work) | | New research runs, backlog upkeep and candidates waiting for inputs |
 
 ## idea-workflow
@@ -64,14 +64,14 @@ Where the other choices live:
 
 **Ideas the new data could support**
 
-Status: Planned
+Status: Running
 
 The spread, predictor and early filing-list files (filings from the SEC, the US Securities and Exchange Commission) loaded on 2026-11-29 can suggest ideas the older data could not support (see [loaded-in-november](check-the-data.md#loaded-in-november)). None of these is chosen or tested.
 
-1. [ ] Planned: list and group the 209 predictor measures
-   - List what the 209 predictor measures cover.
-   - Group them by what they claim to capture, such as value, profits or trading activity.
-   - Mark which ones the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) and earlier screens already covered, so repeats are not presented as new.
+1. [x] Done, 2026-12-02: list and group the 209 predictor measures
+   - The [desk list](../../research/programme/predictor-candidates-2026-12-02.md) groups the 209 measures by what they claim to capture, such as value, profits or trading activity.
+   - It marks the 18 measures that the [company-measures screen](../../research/stock-signals/company-measures/2026-11-29-company-measures.md) and earlier screens already touched, so repeats are not presented as new.
+   - It found two problems to settle before any screen: month labels in the future, and thin coverage for many measures.
 2. [ ] Planned: list rules where trading cost is the main question
    - List rules where trading cost is the main question, such as stocks that trade rarely.
    - Use the spread file's monthly estimates of effective spreads (the cost of a round trip, estimated from prices, not observed quotes) to estimate trading costs.
