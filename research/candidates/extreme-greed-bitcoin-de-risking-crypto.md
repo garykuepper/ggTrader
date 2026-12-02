@@ -37,6 +37,6 @@ Status: untriaged; low.
 **4. Test and use feasibility.** Free index availability is asserted, but historical vintages, publication time, revisions and trading execution are unknown; inspect the provider and archive. Estimate spot or ETF spreads and taxes; compare return and drawdown with static BTC and SPY on identical dates. No stock-selection dead-stock universe is involved.
 **5. Windows and prior attempts.** Spot ETF history begins January 2024; the exact source sample and prior local windows need retrieval. Fresh history cannot yet be named; prospective scoring begins only after registration.
 **6. Open questions.** Establish numeric threshold, cut size, exit and cooldown in a brief, then verify index availability and source endpoints.
-**Evidence.** [extreme-greed-bitcoin-de-risking-crypto.md](extreme-greed-bitcoin-de-risking-crypto.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), B10 card; [next_steps.md](../../docs/next_steps.md), owner decisions.
+**Evidence.** [extreme-greed-bitcoin-de-risking-crypto.md](extreme-greed-bitcoin-de-risking-crypto.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), B10 card; [next_steps.md](../../docs/next_steps.md#later), Later.
 
 **Unknowns.** The missing source, data, rule and prior-result facts and the steps to resolve them are identified in questions 2 and 4–6 above.

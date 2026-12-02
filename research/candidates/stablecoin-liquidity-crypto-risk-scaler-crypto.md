@@ -44,6 +44,6 @@ Status: untriaged; low; one OOS year.
 **4. Test and use feasibility.** Free daily prices and volumes are asserted; volumes vary by venue. Verify historical coverage, revisions, publication times, venue identity, BTC/ETH instrument tradability and execution costs; compare after-tax return and drawdown with static BTC and SPY on identical dates. No stock-selection dead-stock universe is involved.
 **5. Windows and prior attempts.** Source data 2020–2024 and 2024 test year are already used; exact endpoints and local related attempts require source and artifact review. Do not call an overlapping interval fresh; only post-registration sessions count prospectively.
 **6. Open questions.** Fix venue, forecast horizon, scaling function, costs and tax assumptions; retrieve source and raw data to verify endpoints and benchmark.
-**Evidence.** [stablecoin-liquidity-crypto-risk-scaler-crypto.md](stablecoin-liquidity-crypto-risk-scaler-crypto.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), B11 and 2026-09-28 scope note; [next_steps.md](../../docs/next_steps.md), owner decisions.
+**Evidence.** [stablecoin-liquidity-crypto-risk-scaler-crypto.md](stablecoin-liquidity-crypto-risk-scaler-crypto.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), B11 and 2026-09-28 scope note; [next_steps.md](../../docs/next_steps.md#later), Later.
 
 **Unknowns.** The missing source, data, rule and prior-result facts and the steps to resolve them are identified in questions 2 and 4–6 above.
