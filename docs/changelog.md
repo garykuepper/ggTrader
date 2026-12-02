@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-02 (candidate backlog audit, B1–B8)
+
+- Candidate backlog audit batch 5 records B1–B8, including the exploratory volatility results and the halted Treasury study; 18 candidates remain. Crypto remains parked, existing statuses remain unchanged, and no test was queued. No independent review was performed for this batch.
 
 ## 2026-12-02 (candidate backlog audit, A19–A27)
 

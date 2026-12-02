@@ -29,3 +29,24 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b6-vixvix3m-term-struc
 ## Original status
 
 Status: untriaged; low; B5 covers the same need with better evidence.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: low
+- Disposition: needs investigation
+- Next action: Check free historical VIX3M publication timing and examine whether a distinct risk hypothesis remains after B5.
+
+**Priority rationale.** Overlaps B5, and the recorded contrary evidence associates inversion with subsequent positive equity returns.
+
+**1. Purpose (fact):** Reduce SPY size when VIX/VIX3M is high, then restore it; relates to B5 and B12. [B6 detail, Mechanism](../candidates/vix-vix3m-term-structure-sizing-of-the-index-holding.md#details).
+
+**2. Evidence (recorded claim):** Simon and Campasano address the futures basis, not SPY timing; a practitioner summary reports positive subsequent S&P returns after inversion. The earlier rejected VIX-level entry gate differs from this proposed term-structure sizing rule; B12 is a credit scaler, also distinct. [B6 detail](../candidates/vix-vix3m-term-structure-sizing-of-the-index-holding.md#details), [B12 detail](../candidates/credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md#details). Card gives no local test of B6. [B6 detail](../candidates/vix-vix3m-term-structure-sizing-of-the-index-holding.md#details).
+
+**3. Change (inference):** This counter-evidence and overlap make risk sizing, rather than a directional exit, the only plausible question currently stated; neither revises a prior verdict.
+
+**4. Feasibility (unknown):** Card says free daily VIX/VIX3M, with VXV from 2007-12; verify actual history, calculation/release time, identifier changes and executable next-session prices. Define costs, taxes, cash return and matched SPY return/drawdown; SPY fund continuity rather than stock membership is relevant.
+
+**5. Windows (unknown):** Paper sample and related local tests' dates require source and ledger review. Identify unused observations and distinguish reused exploration.
+
+**6. Open:** Threshold, trim size, timing and restoration are unspecified; check coverage and decide whether this adds a distinct question beyond B5 before a test design.

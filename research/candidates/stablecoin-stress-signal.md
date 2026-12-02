@@ -32,3 +32,24 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b1-stablecoin-stress-s
 
 Status: untriaged; scope as a risk overlay, not a standalone
 directional strategy, per the correction above.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: medium
+- Disposition: blocked
+- Next action: Revisit historical depeg coverage and a fixed risk rule only if the owner reopens parked crypto research.
+
+**Priority rationale.** Relevant to crypto risk and plausible mechanism, but crypto is parked by the owner; minute-level execution and coverage are unresolved and there is no local return result. [Next steps](../../docs/next_steps.md).
+
+**1. Purpose (fact):** Stablecoin departure from its target price triggers lower crypto exposure or tighter limits; related to B11/B15 liquidity overlays and B14 crash trim. A directional short needs an independent directional signal. [B1 detail, Mechanism and Recommended use](../candidates/stablecoin-stress-signal.md#details).
+
+**2. Evidence (recorded claim):** Perez Riaza and Gnabo report near-fivefold BTC/USD jump probability within five minutes; jumps can go either way. Ma et al. describe concentrated arbitrage and peg fragility. This is not evidence of profitable shorts or a validated overlay. Card calls it literature only; independently check prior tests. [B1 detail](../candidates/stablecoin-stress-signal.md#details).
+
+**3. Change (inference):** Corrected direction claim narrows this to risk control; it does not erase any past result. No newly verified dataset identified.
+
+**4. Feasibility (unknown):** Free exchange bars are asserted, but historical venue coverage, delistings, stablecoin price quality, signal-to-order latency, spreads, liquid options, taxes and after-tax return/drawdown versus SPY over matching dates are unverified. Check venue archives and timestamped sample data, and specify exposure plus benchmark; delisted crypto instruments and exchange failure matter.
+
+**5. Windows (unknown):** Both paper samples and locally used windows remain to be located; investigate the papers and ledger. Reserve genuinely unused history for held-out evidence, and separately label used-date exploration.
+
+**6. Open:** Define peg, venue, threshold, persistence, response, restoration and risk costs; inspect source data before proposing a test. No test is queued.

@@ -45,3 +45,24 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 ## Original status
 
 Status: untriaged; shortlist.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: high
+- Disposition: needs investigation
+- Next action: Reconcile the existing exploratory output and used windows, then specify a taxable cash-or-Treasury-bill comparison and a fresh evaluation design.
+
+**Priority rationale.** Directly relevant to core exposure, easy inputs and measured drawdown trade-off; prior evidence is exploratory and omitted taxes and cash yield.
+
+**1. Purpose (fact):** Limit SPY allocation to min(1, c/realized variance), holding the rest in bills; relates to B6/B12 and leverage-sleeve variant B13. [B5 detail, Mechanism](../candidates/volatility-managed-spy-holding-inverse-realized-variance-capped-1-0x.md#details).
+
+**2. Evidence (fact):** Local non-walk-forward check used lagged 21-day variance, expanding median calibration, zero-yield cash and a cost of 1 bp per unit of absolute daily change in SPY exposure. For 2021-02-01 through 2026-04-30, annualized return was 10.2% vs SPY 15.1% (4.9 percentage points lower), Sharpe 1.02 vs 0.91, and maximum drawdown −10.1% vs −24.5%. For 2011-03-01 through 2026-04-30 annualized return was 9.3% vs 13.8% (4.5 points lower), Sharpe 0.94 vs 0.84, drawdown −13.8% vs −33.7%. The inverse-volatility exploratory variant returned 12.1% vs SPY 15.1% annualized over 2021-02-01–2026-04-30 and 11.0% vs 13.8% over 2011-03-01–2026-04-30. These are not after-tax results; cash yield and taxes are omitted, and the database Yahoo close price-adjustment basis and point-in-time data provenance are unverified. No gate or halt is stated; do not imply checks passed. [Output](../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt), [script, stats and vol-managed calculation](../allocation/artifacts-2026-09-23-web-batch/sanity_checks.py).
+
+**3. Change (inference):** Better risk-adjusted results in this check suggest further inquiry, not proof of a superior taxable outcome. Cederburg counter-evidence and paper results are summarized in [B5 detail](../candidates/volatility-managed-spy-holding-inverse-realized-variance-capped-1-0x.md#details); verify papers directly.
+
+**4. Feasibility (fact/unknown):** Script uses Yahoo database SPY closes and an explicit one-day lag; the adjustment basis of those closes is unverified. Calibration starts only after 252 observed 21-day variance values. Actual executable rebalance timing, distributions, historical bill yields, bid/ask and taxable turnover treatment are not proven. SPY continuity limits stock-selection dead-stock concerns; check ETF data and any replacement fund histories. Evaluate after costs and taxes against SPY on identical dates.
+
+**5. Windows (fact/unknown):** Both listed windows are already read and overlap. The script requires 252 21-day variance values for its expanding median; their exact initialization dates and original papers' samples require data provenance and paper review. Later unseen observations and genuinely unused history must be identified before a held-out design.
+
+**6. Open:** Set cash instrument, lookback, calibration, rebalance, trading frictions and tax lots in advance; document bill yield and identify fresh data. This recommendation does not queue a run.

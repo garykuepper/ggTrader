@@ -35,3 +35,24 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b3-bond-etf-stale-navf
 
 Status: untriaged; build the fair-value-residual version, not the raw
 discount rule.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: needs investigation
+- Next action: Identify a free point-in-time source for historical bond trades and independent fund fair values.
+
+**Priority rationale.** Proposed rule depends on difficult independent valuation and may be explained by stale reported fund value rather than an executable ETF return.
+
+**1. Purpose (fact):** Trade gaps between ETF price and independently estimated holdings value; separately measure ETF price and reported net asset value (NAV) contributions to convergence. [B3 detail, Proposed rule](../candidates/bond-etf-stale-nav-fair-value-dislocations.md#details).
+
+**2. Evidence (recorded claim):** Fulkerson et al. report about 0.96% monthly long-short alpha in-sample, not validated after-tax performance; Karmaziene and Terrada describe stale bond NAV and ETF discounts. A closing gap may result from NAV falling. The card calls local status literature only; search for related tests. [B3 detail, Gap in original logic](../candidates/bond-etf-stale-nav-fair-value-dislocations.md#details).
+
+**3. Change (inference):** The stale-NAV flaw weakens the original raw-discount rationale but does not overturn an existing result; independent fair-value rule is a new hypothesis.
+
+**4. Feasibility (unknown):** Free historical bond trades, holdings, credit indexes, publication times, valuation accuracy, ETF delistings, spreads, short availability/borrow, taxes and after-tax return vs SPY are unverified; inspect free sources and their point-in-time records. Underlying default and fund closure treatment also require definition.
+
+**5. Windows (unknown):** Paper and local test endpoints not in card; inspect papers and ledger before designating a fresh sample.
+
+**6. Open:** Specify estimation model without circular use of ETF price, entry/exit, financing, shorts and attribution. Data investigation precedes any test proposal.

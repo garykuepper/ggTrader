@@ -30,3 +30,24 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b4-crypto-volatility-p
 
 Status: untriaged; no longer deprioritized given the new citation, but
 still needs full rule specification before this is buildable.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: low
+- Disposition: blocked
+- Next action: Investigate option history and venue access only if the owner reopens parked crypto research.
+
+**Priority rationale.** Crypto is parked by the owner ([next steps](../../docs/next_steps.md)); broad premium evidence does not validate weekly option selling, whose data, tail losses and venue risks make it costly to assess.
+
+**1. Purpose (fact):** Compare Deribit DVOL with observed BTC volatility as a risk indicator; an earlier proposed weekly straddle is a separate incomplete strategy. [B4 detail, Mechanism](../candidates/crypto-volatility-premium-regime-indicator.md#details).
+
+**2. Evidence (recorded claim):** Risk Premia in the Bitcoin Market reports a varying BTC variance premium larger than the S&P 500's; it does not establish this DVOL rule. Card calls this literature-only. Locate any independent local attempt. [B4 detail, Scope of paper](../candidates/crypto-volatility-premium-regime-indicator.md#details).
+
+**3. Change (fact/inference):** The card reports added academic mechanism support; it does not show an executable edge or overturn past evidence.
+
+**4. Feasibility (unknown):** Free historical option bid/ask, strikes, expiries, execution, settlement, collateral, forced liquidation, exchange and counterparty risk, taxes and matched SPY comparison remain unverified. Inspect venue archives and actual instrument access; account for venue closures and delisted contracts.
+
+**5. Windows (unknown):** Source paper, DVOL history and prior local windows need dated source and ledger review. Later data used for selection are not independent held-out evidence.
+
+**6. Open:** Specify strikes, expiry, delta hedging, volatility estimator, jump exposure, loss cap and restoration. Investigate feasibility before proposing a test.

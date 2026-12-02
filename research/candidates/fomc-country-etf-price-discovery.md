@@ -32,3 +32,24 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b2-fomc-country-etf-pr
 Status: untriaged; rename applied, treat the two entry variants (trade
 the surprise directly vs. trade after the ETF's reaction) as two separate
 hypotheses to test.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: needs investigation
+- Next action: Establish free historical surprise timestamps and intraday ETF coverage before framing two separate entry hypotheses.
+
+**Priority rationale.** Interesting event mechanism, but the observed ETF reaction can occur before a trader enters and intraday data and execution are unproven.
+
+**1. Purpose (fact):** Separately study immediate entry on an independently measured rate surprise and entry after 15–30 minutes for residual ETF returns. [B2 detail, Proposed name and tests](../candidates/fomc-country-etf-price-discovery.md#details).
+
+**2. Evidence (recorded claim):** Kansoy's working paper estimates $150–300 billion foreign-equity repricing for a one-standard-deviation shock; US-listed ETFs quickly reflect news. This does not prove returns after the observed move. The corrected-harness A7 FOMC drift no-go concerns pre-announcement Treasury entries, a different market and timing; it is not a test of B2. [Verdict roster](../RESEARCH_SNAPSHOT.md), [A7 report](../allocation/fomc-drift/2026-07-20-fomc-drift-nogo.md). Card reports literature only; independent prior-test search remains necessary. [B2 detail, Price discovery](../candidates/fomc-country-etf-price-discovery.md#details).
+
+**3. Change (inference):** Corrected interpretation makes the post-reaction return itself the question; no verified new evidence changes a prior verdict.
+
+**4. Feasibility (unknown):** Event timestamp, surprise availability, ETF minute history, stale quotes, trade spread and latency, closures, fund continuity, delistings, taxes and SPY-matched performance are unverified. Document free sources and historical instrument universe before proceeding.
+
+**5. Windows (unknown):** Paper sample and any prior local event windows require source and ledger review; do not call overlapping observations held out.
+
+**6. Open:** Specify surprise source and threshold, countries, entry and exit timestamps and execution assumptions. Compare the two separately with costs and taxes; investigate data first.
