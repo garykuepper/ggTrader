@@ -39,7 +39,7 @@ choice between spot coins and ETF follows from it.
 
 **Priority rationale.** Low priority because conditional on an unapproved BTC sleeve and unresolved legal treatment.
 
-**1. What it is and what it is for.** Tax method, connected to C10 and C8; not a return signal. [spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md](spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md), Details.
+**1. What it is and what it is for.** Tax method, connected to [C10](wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto.md) and [C8](realistic-letf-simulation-and-after-tax-accounting-standard-method.md); not a return signal. [spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md](spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md), Details.
 
 **2. Original claim and local evidence.** Fact: local notes cite IRS Notice 2014-21, §1091 and Dambra et al.; the Cong et al. citation was not rechecked, and same-day economic substance is untested in the note. No local performance result. Historical treatment is not current legal advice; ETF swaps and spot repurchases must not be assumed equivalent.
 
