@@ -2,7 +2,7 @@
 
 This file accumulates. Unlike `RESEARCH_SNAPSHOT.md` and the prompt files, which are regenerated on each run, it is a running backlog of externally sourced ideas that haven't been triaged or tested yet. Nothing gets deleted on a "regenerate" pass. Each numbered entry has a heading and a short status card here. The rest of the entry sits in its own idea file under `research/candidates/`, and the card links to it. A resolved entry stays as history, with its status on the card (see the status legend below).
 
-Entry codes: headings from the later batches start with a letter and a number, such as A1 or D3. Each letter has a short title:
+**Entry codes.** Headings from the later batches start with a letter and a number, such as A1 or D3. Each letter has a short title:
 
 - A, Replicate: a strategy from a paper or the web that we might copy and test.
 - B, Overlay: a rule that changes how much we hold, or when, on top of a base holding such as SPY.
