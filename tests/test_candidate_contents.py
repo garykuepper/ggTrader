@@ -607,3 +607,98 @@ def test_all_link_targets_checked_before_any_detail_read(
     )
     with pytest.raises(ValueError, match="A2. Two"):
         MODULE.build(text)
+
+
+@pytest.mark.parametrize("slashes", range(4))
+def test_table_escapes_backslashes_pipes_and_link_brackets(slashes: int) -> None:
+    """Every pipe stays inside its cell, even after literal backslashes."""
+    text = card_document("### A1. Example ] title\n- [ ] Status: queued")
+    page = SYNTHETIC_ROOT / "candidates" / "example-title.md"
+    action = "Check " + "\\" * slashes + "| value"
+    page.write_text(
+        "## Candidate audit 2026-12-02\n\n- Type: strategy\n- Priority: high\n"
+        f"- Disposition: blocked\n- Next action: {action}\n"
+    )
+    row = next(line for line in MODULE.build(text).splitlines() if line.startswith("| [A1."))
+    assert "Example \\] title" in row
+    assert "Check " + "\\" * (2 * slashes + 1) + "| value" in row
+
+
+def test_leading_zero_id_rejected() -> None:
+    """IDs cannot have ambiguous numeric representations."""
+    text = card_document("### A01. Example\n- [ ] Status: queued")
+    with pytest.raises(ValueError, match="leading zeroes"):
+        MODULE.build(text)
+
+
+@pytest.mark.parametrize("extra", ["", "\n\n", " \n"])
+def test_check_matches_write_boundary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: str
+) -> None:
+    """Check rejects boundary whitespace that write would change."""
+    path = tmp_path / "backlog.md"
+    path.write_text(card_document("### A1. Example\n- [ ] Status: queued"))
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
+    assert MODULE.main() == 0
+    path.write_text(path.read_text().replace("\n\n" + MODULE.END, "\n" + extra + MODULE.END))
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
+    assert MODULE.main() == 1
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--write"])
+    assert MODULE.main() == 0
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", "--check"])
+    assert MODULE.main() == 0
+
+
+def test_link_after_blank_is_not_part_of_card() -> None:
+    """Link validation and the card parser agree on blank boundaries."""
+    text = card_document("### A1. Example\n- [ ] Status: queued")
+    text = text.replace("- Full entry:", "\n- Full entry:")
+    assert MODULE.check_idea_files(text, SYNTHETIC_ROOT, require_all=True)
+    with pytest.raises(ValueError, match="Full entry"):
+        MODULE.build(text)
+
+
+@pytest.mark.parametrize("date, action", [("2026-02-30", "Fix."), ("2026-12-02", "   ")])
+def test_invalid_audit_date_or_empty_action(tmp_path: Path, date: str, action: str) -> None:
+    """Reject invalid calendar dates and whitespace-only actions."""
+    path = tmp_path / "candidate.md"
+    path.write_text(
+        f"## Candidate audit {date}\n\n- Type: strategy\n- Priority: high\n"
+        f"- Disposition: blocked\n- Next action: {action}\n"
+    )
+    with pytest.raises(ValueError, match="candidate.md"):
+        MODULE.read_audit_record(path)
+
+
+@pytest.mark.parametrize("flag", ["--check", "--write"])
+def test_cli_invalid_audit_clean_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], flag: str
+) -> None:
+    """Invalid audit records produce an actionable error without a traceback."""
+    text = card_document("### A1. Example\n- [ ] Status: queued")
+    (tmp_path / "candidates" / "example.md").write_text("## Candidate audit 2026-02-30\n")
+    path = tmp_path / "backlog.md"
+    path.write_text(text)
+    monkeypatch.setattr(MODULE, "BACKLOG", path)
+    monkeypatch.setattr(sys, "argv", ["candidate_contents.py", flag])
+    assert MODULE.main() == 1
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert (
+        captured.err
+        == f"{tmp_path}/candidates/example.md: malformed or repeated candidate audit section\n"
+    )
+
+
+def test_cross_prefix_numeric_order() -> None:
+    """Sort by prefix then numeric ID, independent of input order."""
+    text = card_document(
+        "\n\n".join(
+            f"### {code}. Example {code}\n- [ ] Status: queued"
+            for code in ("B2", "A10", "2", "A2", "10", "B1")
+        )
+    )
+    result = MODULE.build(text)
+    positions = [result.index(f"[{code}.") for code in ("2", "10", "A2", "A10", "B1", "B2")]
+    assert positions == sorted(positions)

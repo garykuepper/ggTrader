@@ -19,14 +19,6 @@ CARD = re.compile(
     r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
 )
 MAX_NOTE = 32
-GROUP_TITLES = {"A": "Replicate", "B": "Overlay", "C": "Method", "D": "Long shot"}
-CODE = re.compile(r"^([A-D])\d+\.")
-INTRO = (
-    "Status first, then the candidate. A ticked box means resolved: tested and written up, "
-    "or closed. Each link goes to the entry's card, which links to its full page. "
-    "Codes such as A1 or B10 are explained just above. After you merge a new "
-    "entry, run `python scripts/candidate_contents.py --write` to refresh this list."
-)
 
 
 def make_slug(heading: str, seen: dict[str, int]) -> str:
@@ -66,7 +58,10 @@ def check_idea_files(
         path = Path(name)
         if names[name] > 1:
             path = path.with_stem(f"{path.stem}-{names[name]}")
-        body = [line for line in lines[1:] if line.strip()]
+        body = lines[1:]
+        while body and not body[0].strip():
+            body.pop(0)
+        body = re.split(r"\n[ \t]*\n", "\n".join(body), maxsplit=1)[0].splitlines()
         full_lines = [line for line in body if line.startswith("- Full entry:")]
         if not full_lines and not require_all:
             continue
@@ -233,6 +228,8 @@ def build(text: str) -> str:
             continue
         head, _, status, _ = item[1]
         identifier = head.split(".", 1)[0]
+        if re.fullmatch(r"[A-Z]?0\d+", identifier):
+            raise ValueError(f"{head}: candidate ID has leading zeroes")
         if identifier in ids:
             raise ValueError(f"{head}: duplicate candidate ID {identifier}")
         ids.add(identifier)
@@ -260,9 +257,9 @@ def build(text: str) -> str:
         rank = {"high": 0, "medium": 1, "low": 2, "Not yet reviewed": 3}[priority]
 
         def escape(value: str) -> str:
-            return value.replace("|", "\\|")
+            return value.replace("\\", "\\\\").replace("|", "\\|")
 
-        title = escape(clean_title(head))
+        title = escape(clean_title(head)).replace("]", "\\]")
         fields = [
             label,
             record.get("Type", "—"),
@@ -312,7 +309,7 @@ def block_bounds(text: str) -> tuple[int, int]:
 def current_block(text: str) -> str:
     """Return the existing contents block from the backlog text."""
     start, end = block_bounds(text)
-    return text[start:end].rstrip("\n") + "\n"
+    return text[start:end].removesuffix("\n")
 
 
 def main() -> int:
