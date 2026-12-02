@@ -33,7 +33,7 @@ work (e.g. parked candidate #6).
 - Type: strategy
 - Priority: low
 - Disposition: retain existing conclusion
-- Next action: Verify the original run's exact dates, cost and tax settings and use the Form 4 pipeline only for a separately specified variant.
+- Next action: Keep this study parked under the owner direction; any later separately specified variant needs verified dates, costs, taxes and filing availability.
 
 **Priority rationale.** A failed matched comparison and the existing pipeline make a repeat low value without a specific new hypothesis.
 
@@ -42,6 +42,8 @@ work (e.g. parked candidate #6).
 **2. Original claim and local evidence.** Cohen, Malloy and Pomorski distinguish routine from opportunistic insider trades and report that the signal is concentrated in opportunistic trades; the local rule uses clustered open-market purchases, not that complete classification. The [study, sections 1–2](../stock-signals/insider-cluster/2026-07-19-insider-cluster-buy-nogo.md#2-quantitative-performance-context) reports long window 2015-06 to 2026-07, Sharpe 0.76 vs 0.77 SPY, strategy CAGR 13.7% (SPY CAGR not reported), 29/40 gate passes and drawdown −21.0% vs SPY −33.7%. On 2021-01 to 2026-04, Sharpe was 0.39 vs 0.58, CAGR 7.6% vs 13.0%, drawdown −24.9% vs −22.1%; matched walk-forward efficiency was 0.82. At 1.0 maximum leverage the blend Sharpe fell 1.14 to 1.12, CAGR 9.92% to 9.83%, drawdown −5.39% to −5.45%. These are month labels, not exact endpoints; after-tax status unknown.
 
 **3. What has changed.** No evidence located that changes the conclusion; better combined data alone does not overturn it. **4. Test and use feasibility.** SEC filing timestamps and identity matching must prevent use before disclosure; point-in-time membership, dead stocks, execution, turnover, costs and taxes require verification; reported backfill spans 2015 onward. **5. Windows and prior attempts.** Both reported windows used; source-paper sample unknown, retrieve paper; fresh scoring requires post-registration sessions. **6. Open questions.** Exact windows/settings, filing delays, identity and historical coverage require source/provenance checks before a new specification.
+
+**Verdict reconciliation.** The [verdict register](../VERDICT_REGISTER.md) preserves the historical NO-GO and closure of this specification, while marking protocol and affected performance inference **UNRESOLVED**. It identifies duplicate SPY rows, anchor leakage and deflated-Sharpe unit issues, missing registration and raw evidence, and incomplete code verification; these limitations prevent validating or retrospectively rescoring the reported outcome. The register also flags a day shift of unknown impact. The [event-timing audit](../audits/event-timing/2026-10-21-event-timing-audit.md#insider-cluster-buying-form-4) found that the original signal used transaction dates before disclosure and recorded impossible transaction-after-filing dates; date anomalies require quarantine, not assumed correction. Its [decision](../audits/event-timing/2026-10-23-event-timing-audit-decision.md) leaves insider feasibility unresolved; the [timestamp amendment](../audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) remains draft. The owner has parked this work in [next steps](../../docs/next_steps.md#later).
 
 **Evidence.**
 

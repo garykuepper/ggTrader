@@ -45,6 +45,8 @@ strategy in this lab.
 
 **3. What has changed.** Combined data improves potential dead-stock coverage, but missing delisting payouts and legacy flaws do not automatically reverse this severe finding. **4. Test and use feasibility.** Verify announcement/effective dates, issuer identities, exited/delisted stocks and payouts, realistic execution, costs and taxes; reason-based filters require a dated event source. **5. Windows and prior attempts.** Used test start known, end unknown; paper's addition sample 1990–2002 per [detail](s-p-500-index-reconstitution-deletion-overshoot-fade-the-deletion.md#details); exact endpoints unknown. Future scoring starts after registration. **6. Open questions.** Retrieve provenance, distinguish announcement from effective-date rule and verify payout treatment before deciding whether a different hypothesis merits separate work.
 
+**Verdict reconciliation.** The [verdict register](../VERDICT_REGISTER.md) preserves the historical NO-GO and closure of this specification, while marking protocol and affected performance inference **UNRESOLVED**. It identifies duplicate SPY rows, anchor leakage and deflated-Sharpe unit issues, missing registration and raw evidence, and incomplete code verification; these limitations prevent validating or retrospectively rescoring the reported outcome. The register additionally flags a day shift of unknown impact and partial code verification. The post-hoc gross event comparison is held versus ordinary stock-days, not SPY; its nonsignificant result does not establish a null.
+
 **Evidence.**
 
 - [Study](../stock-signals/index-deletion/2026-07-17-index-deletion-fade-nogo.md#2-quantitative-performance-context)

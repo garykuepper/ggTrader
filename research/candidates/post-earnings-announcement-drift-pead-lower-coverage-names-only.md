@@ -39,7 +39,7 @@ eval window.
 - Type: strategy
 - Priority: low
 - Disposition: retain existing conclusion
-- Next action: Verify point-in-time surprise and analyst-coverage data before considering a distinct lower-coverage hypothesis.
+- Next action: Keep this study parked under the owner direction; any later distinct hypothesis needs verified point-in-time surprise and analyst-coverage data.
 
 **Priority rationale.** The matched-date result tied SPY on Sharpe and the blend risk worsened, despite a stronger long-window result.
 
@@ -48,6 +48,8 @@ eval window.
 **2. Original claim and local evidence.** The cited literature proposes drift after earnings surprises, especially among lower-coverage stocks, but the local test did not apply a low-coverage filter. The long S&P 500 run reported CAGR 16.4% and drawdown −27.8% (Sharpe 0.93); the partial roughly 200-name Russell subset reported CAGR 15.5%, drawdown −32.7% (Sharpe 0.77) and a regime halt in 60% of folds. On matched S&P dates, Sharpe was 0.58 vs SPY 0.58, CAGR 12.3% vs 13.0%, drawdown −21.7% vs −22.1%, and the blend worsened at 1.0 leverage. Reported long window is 2015-06–2026-07; exact day endpoints and costs/taxes are unknown. The Russell result does not establish a low-coverage effect. [Study §§1–2](../stock-signals/pead/2026-07-17-pead-nogo.md#2-quantitative-performance-context).
 
 **3. What has changed.** Later combined prices may address some survivorship concerns but not vintage earnings or coverage; it does not overturn the verdict. **4. Test and use feasibility.** Verify release time and surprise vintage, historical analyst coverage, identity, dead stocks and payouts, executions and after-tax costs. **5. Windows and prior attempts.** Long and matched windows used; source replication 2001–2024 per [detail](post-earnings-announcement-drift-pead-lower-coverage-names-only.md#details), exact endpoints unknown. New scoring requires post-registration sessions. **6. Open questions.** Define surprise and low-coverage threshold; investigate dated availability and raw provenance first.
+
+**Verdict reconciliation.** The [verdict register](../VERDICT_REGISTER.md) preserves the historical NO-GO and closure of this specification, while marking protocol and affected performance inference **UNRESOLVED**. It identifies duplicate SPY rows, anchor leakage and deflated-Sharpe unit issues, missing registration and raw evidence, and incomplete code verification; these limitations prevent validating or retrospectively rescoring the reported outcome. The register additionally flags a day shift of unknown impact. The [event-timing audit](../audits/event-timing/2026-10-21-event-timing-audit.md#post-earnings-announcement-drift-pead) documents date-only earnings records and unverified surprise provenance. Its [decision](../audits/event-timing/2026-10-23-event-timing-audit-decision.md) leaves feasibility unresolved; the related insider [timestamp amendment](../audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) remains draft. The owner has parked both studies in [next steps](../../docs/next_steps.md#later).
 
 **Evidence.**
 

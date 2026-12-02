@@ -44,6 +44,8 @@ congressional-disclosure research (including a Senate extension).
 
 **3. What has changed.** Literature suggests a narrower subgroup, an inference requiring distinct evidence; failure of the broad House rule remains. **4. Test and use feasibility.** House data cover filings 2015–2026; Senate was not attempted. Verify disclosure time (not transaction time), identity, committees as of date, surviving and dead stocks, execution, costs and taxes. **5. Windows and prior attempts.** Both reported windows used; paper sample dates unknown, inspect primary studies. A historical subgroup screen is exploratory; forward sessions start after registration. **6. Open questions.** Define leadership, sector link, disclosure lag and matching rules; investigate data coverage before test specification.
 
+**Verdict reconciliation.** The [verdict register](../VERDICT_REGISTER.md) preserves the historical NO-GO and closure of this specification, while marking protocol and affected performance inference **UNRESOLVED**. It identifies duplicate SPY rows, anchor leakage and deflated-Sharpe unit issues, missing registration and raw evidence, and incomplete code verification; these limitations prevent validating or retrospectively rescoring the reported outcome. The register additionally flags a day shift of unknown impact. The historical reporting table may contain impossible dates, including transaction dates after filing dates; filter and investigate anomalous dates before drawing timing or coverage conclusions, and do not assume disclosure was available on the transaction date.
+
 **Evidence.**
 
 - [Study sections 1–2](../stock-signals/congress-trades/2026-07-19-congress-trades-nogo.md#2-quantitative-performance-context)
