@@ -486,7 +486,7 @@ def test_duplicate_ids_and_missing_detail_links(
     entry = "### A1. One\n- [ ] Status: queued\n- Full entry: [page](candidates/one.md)\n"
     with pytest.raises(ValueError, match="duplicate candidate ID"):
         MODULE.build(card_document(entry + entry))
-    with pytest.raises(ValueError, match="missing Full entry"):
+    with pytest.raises(ValueError, match="Full entry"):
         MODULE.build(card_document(entry + "### A2. Two\n- [ ] Status: queued\n"))
 
 
@@ -506,6 +506,7 @@ def test_audit_continuation_after_blank_is_rejected(tmp_path: Path) -> None:
     [
         "",
         "- Full entry: invalid\n",
+        "- Full entry: page](candidates/example.md)\n",
         "- Full entry: [x](candidates/wrong.md)\n",
         "- Full entry: [x](candidates/example.md)\n- Full entry: [x](candidates/example.md)\n",
     ],
@@ -574,4 +575,35 @@ def test_nonexistent_detail_page_is_rejected(
         "- Full entry: [page](candidates/example.md)\n"
     )
     with pytest.raises(ValueError, match="A1. Example"):
+        MODULE.build(text)
+
+
+@pytest.mark.parametrize(
+    "bad_target", ["candidates/wrong.md", "https://example.com/page.md", "absolute"]
+)
+def test_all_link_targets_checked_before_any_detail_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bad_target: str
+) -> None:
+    """No audit page is opened when any candidate target is invalid."""
+    folder = tmp_path / "candidates"
+    folder.mkdir()
+    (folder / "one.md").write_text("detail")
+    (folder / "two.md").write_text("detail")
+    (folder / "wrong.md").write_text("detail")
+    if bad_target == "absolute":
+        bad_target = str(folder / "two.md")
+    monkeypatch.setattr(MODULE, "BACKLOG", tmp_path / "backlog.md")
+
+    def fail_on_read(path: Path) -> None:
+        raise AssertionError(f"Opened {path} before validating all links")
+
+    monkeypatch.setattr(MODULE, "read_audit_record", fail_on_read)
+    text = (
+        f"{MODULE.START}\n\nold\n\n{MODULE.END}\n\n"
+        "### A1. One\n- [ ] Status: queued\n- How it works: Example.\n"
+        "- Full entry: [page](candidates/one.md)\n\n"
+        "### A2. Two\n- [ ] Status: queued\n- How it works: Example.\n"
+        f"- Full entry: [page]({bad_target})\n"
+    )
+    with pytest.raises(ValueError, match="A2. Two"):
         MODULE.build(text)

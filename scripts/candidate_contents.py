@@ -11,6 +11,7 @@ BACKLOG = ROOT / "research" / "WEB_RESEARCH_CANDIDATES.md"
 START = "## Candidates at a glance"
 END = "## How this file gets updated"
 ENTRY = re.compile(r"^### (?:\d+|[A-Z]\d+)\.")
+FULL_ENTRY = re.compile(r"^- Full entry: \[[^\]\n]+\]\(([^()\s]+)\)$")
 CARD = re.compile(
     r"^- \[([ x])\] Status: "
     r"(resolved, infeasible|infeasible, checked|built, blocked on live data|"
@@ -71,15 +72,16 @@ def check_idea_files(
             continue
         if not body or not CARD.fullmatch(body[0]):
             problems.append(f"{lines[0]}: missing card")
-        links = re.findall(r"\]\(([^)]+)\)", "\n".join(full_lines))
+        match = FULL_ENTRY.fullmatch(full_lines[0]) if len(full_lines) == 1 else None
         expected = (folder / path).resolve()
-        if len(full_lines) != 1 or len(links) != 1:
+        if not match:
             problems.append(f"{lines[0]}: expected one Full entry link")
-        for link in links:
-            target = (research / link).resolve()
-            linked[target] = linked.get(target, 0) + 1
-            if target != expected or not target.is_file():
-                problems.append(f"{lines[0]}: invalid idea file {link}")
+            continue
+        link = match.group(1)
+        target = (research / link).resolve()
+        linked[target] = linked.get(target, 0) + 1
+        if Path(link).is_absolute() or "://" in link or target != expected or not target.is_file():
+            problems.append(f"{lines[0]}: invalid idea file {link}")
     for path in folder.glob("*.md"):
         if linked.get(path.resolve(), 0) != 1:
             problems.append(f"{path}: expected one card link")
@@ -153,9 +155,9 @@ def parse(lines: list[str]) -> list[tuple]:
             if not line.strip():
                 card_open = False
             elif line.startswith("- Full entry:"):
-                links = re.findall(r"\]\(([^)]+)\)", line)
-                if len(links) == 1:
-                    current[3] = links[0]
+                match = FULL_ENTRY.fullmatch(line)
+                if match:
+                    current[3] = match.group(1)
             elif line.startswith("- How it works:"):
                 how_seen = bool(line.removeprefix("- How it works:").strip())
     if current is not None and current[2] is not None and not how_seen:
@@ -229,11 +231,19 @@ def build(text: str) -> str:
     for item in items:
         if item[0] != "entry":
             continue
-        head, anchor, status, link = item[1]
+        head, _, status, _ = item[1]
         identifier = head.split(".", 1)[0]
         if identifier in ids:
             raise ValueError(f"{head}: duplicate candidate ID {identifier}")
         ids.add(identifier)
+        classify(head, status)
+    problems = check_idea_files("\n".join(kept), BACKLOG.parent, require_all=True)
+    if problems:
+        raise ValueError(problems[0])
+    for item in items:
+        if item[0] != "entry":
+            continue
+        head, anchor, status, link = item[1]
         if not link:
             raise ValueError(f"{head}: missing Full entry link")
         label, _, _ = classify(head, status)
@@ -262,9 +272,6 @@ def build(text: str) -> str:
         ]
         row = f"| [{title}](#{anchor}) | " + " | ".join(map(escape, fields)) + " |"
         rows.append(((rank, candidate_id.group(1), int(candidate_id.group(2))), row))
-    problems = check_idea_files("\n".join(kept), BACKLOG.parent, require_all=True)
-    if problems:
-        raise ValueError(problems[0])
     total = sum(counts.values())
     order = ["resolved", "queued", "testing", "untriaged", "infeasible", "built", "parked"]
     parts = [f"{counts[k]} {k}" for k in order if k in counts]
