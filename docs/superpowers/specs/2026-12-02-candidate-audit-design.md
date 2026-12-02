@@ -43,13 +43,9 @@ Adapt `scripts/candidate_contents.py` and its checks so the table is generated f
 
 The audit concludes with counts, changes recommended for prior conclusions, a grouped view of candidates ready for consideration and worthwhile blockers, and unresolved questions. No candidate becomes queued solely by audit recommendation.
 
-## Milestone alignment
-
-The current Phase 1 plan says triage ends when no card is untriaged. This design changes that completion rule: the audit is done when every inventoried card has an evidence-backed recommendation, a next action and any unresolved facts recorded, without requiring existing status changes. Update the milestone outline and status consistently with the roadmap and next steps when carrying out the approved work. Owner decisions to reopen or queue remain separate.
-
 ### 4. Close the audit
 
 - Reconcile the inventory against the finished table and detail records: each candidate appears exactly once and meets the candidate completion criterion above. An unresolved fact can remain, but its candidate still needs a recommendation and next action.
 - Check a representative sample against its linked source and verify figures reaching the report; obtain the independent reviews required by project rules before merge.
-- Update the Phase 1 triage milestone, roadmap, next steps and changelog as required when work starts or its status changes, coordinating with concurrent documentation edits. Run the project’s applicable generator checks and targeted tests through `scripts/run_tests.sh`.
+- Update the audit's own plan, roadmap, next steps and changelog as required when work starts or its status changes, coordinating with concurrent documentation edits. Run the project’s applicable generator checks and targeted tests through `scripts/run_tests.sh`.
 - Respect the production freeze; do not alter paper state or send broker orders.
