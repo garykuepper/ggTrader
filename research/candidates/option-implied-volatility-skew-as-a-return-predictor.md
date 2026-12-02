@@ -48,11 +48,9 @@ paid-data decision. Deprioritized alongside #2/#7/#4, no code built.
 
 **1. What it is and what it is for.** Rank stocks by put/call implied volatility skew, potentially overlapping #3 borrow cost; [detail](option-implied-volatility-skew-as-a-return-predictor.md#details) records no local performance study. A 2026-07-19 check found Yahoo chains current-only and Alpaca checks lacking adequate history and historic contract listings; the tested contract/date choices do not establish all possible coverage. A later paper suggests borrow-cost confounding, not demonstrated equivalence.
 
+**2. Original claim and local evidence.** The card attributes to foundational papers the claim that steep negative put skew or high put implied volatility precedes weaker stock returns; the local record supplies no effect size or sample window, so those details remain unknown. No local performance study was run. A 2026-07-19 data check found Yahoo chains current-only and Alpaca checks without adequate historical bars or past contract listings for the tested choices; that does not establish that all possible free data are unavailable. [Detail](option-implied-volatility-skew-as-a-return-predictor.md#details).
+
 **3. What has changed.** No verified replacement data identified locally; a paid vendor is not mandatory if suitable free history is found. **4. Test and use feasibility.** Need time-valid contract identities and historical listings, bid/ask, strike/expiry availability, corporate actions, dead-stock coverage, executable prices, costs and taxes. **5. Windows and prior attempts.** Source paper samples and endpoints unknown, retrieve originals; no local strategy window established. Historical screens are exploratory; forward sessions must begin after registration. **6. Open questions.** Define moneyness, expiry, skew convention and underlying holding or options execution; verify data rights and point-in-time coverage first.
-
-## Coverage and gaps
-
-All 14 inventory IDs have six questions, rationale, recommendations and actions. Local detail pages and seven linked primary local result reports were inspected; relevant ledger dates were checked. No new quantitative run, live database check, external data retrieval, tests, or independent review was performed. Exact day-level end dates and cost/tax provenance of most legacy results remain unresolved; source-paper sample windows are often absent from local records. Links are worktree-root relative and must be rewritten relative to each destination detail page when incorporated.
 
 **Evidence.**
 

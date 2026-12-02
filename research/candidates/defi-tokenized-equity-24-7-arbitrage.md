@@ -24,6 +24,8 @@ strategy, carried over from the original submission unconfirmed.
 
 **1. What it is and what it is for.** Trade differences between synthetic tokens and underlying prices, particularly when underlying markets are closed; [detail](defi-tokenized-equity-24-7-arbitrage.md#details) states no source or local test located. A closed-market last price is stale, so a displayed difference alone is not proof of executable arbitrage.
 
+**2. Original claim and local evidence.** The card attributes a possible arbitrage to price gaps between tokenized equities and reference shares when the underlying market is closed, but no primary source, executable example, local test or paper sample was identified in the reviewed record. This is an unverified proposal, not evidence of a measured return or proof that no such instrument exists. [Detail](defi-tokenized-equity-24-7-arbitrage.md#details).
+
 **3. What has changed.** No verified new evidence found in local card; unknown is not a negative result. **4. Test and use feasibility.** Verify instrument legal/access status, redemption and underlying rights, short and hedge availability during closure, counterparty and chain risks, timestamped prices, spreads, gas, slippage and taxes. **5. Windows and prior attempts.** No paper sample or local evaluation window established; establish via source investigation. Historical screen exploratory; only post-registration sessions score forward. **6. Open questions.** Define executable two-leg hedge, settlement and price reference; feasibility is unknown pending source and venue documentation.
 
 **Evidence.**

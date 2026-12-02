@@ -2,7 +2,7 @@
 
 ## 2026-12-02 (candidate backlog audit, IDs 1–14)
 
-- Added dated evidence-backed audit records for candidate IDs 1–14 and populated their audit links in the inventory. The generated backlog table now carries priority, disposition and next action for these records. Card statuses and prior verdicts remain unchanged. Dates, costs, taxes and paper samples remain explicitly unknown where the available evidence did not establish them. No tests or return runs were performed in this batch.
+- Added dated evidence-backed audit records for candidate IDs 1–14 and populated their audit links in the inventory. The generated backlog table now carries priority, disposition and next action for these records. Card statuses and prior verdicts remain unchanged. Dates, costs, taxes and paper samples remain explicitly unknown where the available evidence did not establish them. The targeted candidate-content and rewrite-check tests passed; no return run was performed in this batch.
 
 ## 2026-12-02 (candidate backlog audit inventory)
 

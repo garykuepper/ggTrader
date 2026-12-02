@@ -1,7 +1,6 @@
 # Candidate backlog inventory, 2026-12-02
 
-**Status:** complete for Task 1 (inventory and record contract). The audit itself has not started:
-none of the 67 candidates has an audit record yet. **Scope and limits:**
+**Status:** Task 1 inventory is complete; audit batch 1 (IDs 1–14) is recorded. The remaining 53 alphanumeric candidate IDs do not yet have audit records. **Scope and limits:**
 [README](README.md). **Plan:**
 [Candidate backlog audit plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
 
@@ -76,8 +75,7 @@ research priority. They are not counted among the 67 and receive no audit record
 
 ## The 67 candidates
 
-`Audit record` reads `none` until Task 3 writes the dated section into that candidate's detail page.
-Detail links are relative to this file.
+`Audit record` links the dated section for IDs 1–14; the remaining 53 entries read `none` until Task 3 writes their records. Detail and audit links are relative to this file.
 
 | ID | Candidate | Batch | Group | Card status | Detail page | Audit record |
 |---|---|---|---|---|---|---|
