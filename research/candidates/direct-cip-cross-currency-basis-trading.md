@@ -27,3 +27,18 @@ do not rank this first for a retail/ETF-based workflow, this project's
 default. FX ETFs do not directly implement the documented arbitrage. It
 belongs near the top only for a desk with actual forwards/swaps/funding
 access, which this project does not have.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Document available forwards, funding, collateral and free historical basis data before assessing direct implementation.
+
+**Priority rationale.** Low priority because executable derivatives and funding access are unresolved.
+
+**1–3. Original claim, local evidence and changes.** Covered-interest-parity basis capture trades spot with forwards or swaps; a retail ETF tilt is a separate unvalidated forecast, related to A1 and A6. [Detail](../candidates/direct-cip-cross-currency-basis-trading.md#details) cites Du, Tepper and Verdelhan (2018), and Dao et al. (2025), for deviations and balance-sheet explanations. No local return test or after-tax SPY comparison is identified. A documented deviation is not evidence of a tradable retail return.
+
+**4–6. Feasibility, windows and open questions.** Direct arbitrage needs derivatives permissions, executable spot/forward quotes, funding, collateral and balance-sheet capacity; detail says these are unavailable to the project's retail ETF workflow. FRED monitoring series may not match executable timestamps or tenors; verify availability and free history. Quantify financing, spreads, roll and tax, and include historic instruments that disappear. Paper samples, local windows and retail proxy relation are unknown: inspect source and account/instrument documentation. Specify currencies, tenors and hedges only after access and time-stamped data are established.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

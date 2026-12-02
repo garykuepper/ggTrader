@@ -1,6 +1,6 @@
 # Candidate backlog inventory, 2026-12-02
 
-**Status:** Task 1 inventory is complete; audit batch 1 (IDs 1–14) is recorded. The remaining 53 alphanumeric candidate IDs do not yet have audit records. **Scope and limits:**
+**Status:** Task 1 inventory is complete; audit batches 1 and 2 (IDs 1–14 and A1–A9) are recorded. The remaining 44 candidate IDs do not yet have audit records. **Scope and limits:**
 [README](README.md). **Plan:**
 [Candidate backlog audit plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
 
@@ -75,7 +75,7 @@ research priority. They are not counted among the 67 and receive no audit record
 
 ## The 67 candidates
 
-`Audit record` links the dated section for IDs 1–14; the remaining 53 entries read `none` until Task 3 writes their records. Detail and audit links are relative to this file.
+`Audit record` links the dated sections for IDs 1–14 and A1–A9; the remaining 44 entries read `none` until Task 3 writes their records. Detail and audit links are relative to this file.
 
 | ID | Candidate | Batch | Group | Card status | Detail page | Audit record |
 |---|---|---|---|---|---|---|
@@ -93,15 +93,15 @@ research priority. They are not counted among the 67 and receive no audit record
 | 12 | Post-earnings-announcement drift, lower-coverage names only | 2026-07-16 | n/a | resolved 2026-07-17 | [post-earnings-announcement-drift-pead-lower-coverage-names-only.md](../../candidates/post-earnings-announcement-drift-pead-lower-coverage-names-only.md) | [2026-12-02](../../candidates/post-earnings-announcement-drift-pead-lower-coverage-names-only.md#candidate-audit-2026-12-02) |
 | 13 | S&P 500 index-reconstitution deletion overshoot | 2026-07-16 | n/a | resolved 2026-07-17 | [s-p-500-index-reconstitution-deletion-overshoot-fade-the-deletion.md](../../candidates/s-p-500-index-reconstitution-deletion-overshoot-fade-the-deletion.md) | [2026-12-02](../../candidates/s-p-500-index-reconstitution-deletion-overshoot-fade-the-deletion.md#candidate-audit-2026-12-02) |
 | 14 | Option-implied volatility skew as a return predictor | 2026-07-16 | n/a | resolved, infeasible 2026-07-19 | [option-implied-volatility-skew-as-a-return-predictor.md](../../candidates/option-implied-volatility-skew-as-a-return-predictor.md) | [2026-12-02](../../candidates/option-implied-volatility-skew-as-a-return-predictor.md#candidate-audit-2026-12-02) |
-| A1 | Dynamic FX hedge overlay | 2026-07-19 | A | resolved 2026-07-20 | [dynamic-fx-hedge-overlay-carry-value-trend.md](../../candidates/dynamic-fx-hedge-overlay-carry-value-trend.md) | none |
-| A2 | Commodity carry | 2026-07-19 | A | untriaged | [commodity-carry-standalone.md](../../candidates/commodity-carry-standalone.md) | none |
-| A3 | Commodity medium-term trend | 2026-07-19 | A | resolved 2026-07-20 | [commodity-medium-term-trend.md](../../candidates/commodity-medium-term-trend.md) | none |
-| A4 | Short-term futures-basis reversal | 2026-07-19 | A | untriaged | [short-term-futures-basis-reversal.md](../../candidates/short-term-futures-basis-reversal.md) | none |
-| A5 | Treasury term-structure factors | 2026-07-19 | A | resolved 2026-07-20 | [treasury-term-structure-factors.md](../../candidates/treasury-term-structure-factors.md) | none |
-| A6 | ETF-implied FX expectations | 2026-07-19 | A | untriaged | [etf-implied-fx-expectations-hedge-unhedged-flow-signal.md](../../candidates/etf-implied-fx-expectations-hedge-unhedged-flow-signal.md) | none |
-| A7 | Pre-FOMC long-Treasury drift | 2026-07-19 | A | resolved 2026-07-20 | [pre-fomc-long-treasury-drift.md](../../candidates/pre-fomc-long-treasury-drift.md) | none |
-| A8 | Headline/LLM sentiment on small/mid-cap equities | 2026-07-19 | A | resolved 2026-07-24 | [headline-llm-sentiment-on-small-mid-cap-equities.md](../../candidates/headline-llm-sentiment-on-small-mid-cap-equities.md) | none |
-| A9 | Direct CIP/cross-currency basis trading | 2026-07-19 | A | untriaged | [direct-cip-cross-currency-basis-trading.md](../../candidates/direct-cip-cross-currency-basis-trading.md) | none |
+| A1 | Dynamic FX hedge overlay | 2026-07-19 | A | resolved 2026-07-20 | [dynamic-fx-hedge-overlay-carry-value-trend.md](../../candidates/dynamic-fx-hedge-overlay-carry-value-trend.md) | [2026-12-02](../../candidates/dynamic-fx-hedge-overlay-carry-value-trend.md#candidate-audit-2026-12-02) |
+| A2 | Commodity carry | 2026-07-19 | A | untriaged | [commodity-carry-standalone.md](../../candidates/commodity-carry-standalone.md) | [2026-12-02](../../candidates/commodity-carry-standalone.md#candidate-audit-2026-12-02) |
+| A3 | Commodity medium-term trend | 2026-07-19 | A | resolved 2026-07-20 | [commodity-medium-term-trend.md](../../candidates/commodity-medium-term-trend.md) | [2026-12-02](../../candidates/commodity-medium-term-trend.md#candidate-audit-2026-12-02) |
+| A4 | Short-term futures-basis reversal | 2026-07-19 | A | untriaged | [short-term-futures-basis-reversal.md](../../candidates/short-term-futures-basis-reversal.md) | [2026-12-02](../../candidates/short-term-futures-basis-reversal.md#candidate-audit-2026-12-02) |
+| A5 | Treasury term-structure factors | 2026-07-19 | A | resolved 2026-07-20 | [treasury-term-structure-factors.md](../../candidates/treasury-term-structure-factors.md) | [2026-12-02](../../candidates/treasury-term-structure-factors.md#candidate-audit-2026-12-02) |
+| A6 | ETF-implied FX expectations | 2026-07-19 | A | untriaged | [etf-implied-fx-expectations-hedge-unhedged-flow-signal.md](../../candidates/etf-implied-fx-expectations-hedge-unhedged-flow-signal.md) | [2026-12-02](../../candidates/etf-implied-fx-expectations-hedge-unhedged-flow-signal.md#candidate-audit-2026-12-02) |
+| A7 | Pre-FOMC long-Treasury drift | 2026-07-19 | A | resolved 2026-07-20 | [pre-fomc-long-treasury-drift.md](../../candidates/pre-fomc-long-treasury-drift.md) | [2026-12-02](../../candidates/pre-fomc-long-treasury-drift.md#candidate-audit-2026-12-02) |
+| A8 | Headline/LLM sentiment on small/mid-cap equities | 2026-07-19 | A | resolved 2026-07-24 | [headline-llm-sentiment-on-small-mid-cap-equities.md](../../candidates/headline-llm-sentiment-on-small-mid-cap-equities.md) | [2026-12-02](../../candidates/headline-llm-sentiment-on-small-mid-cap-equities.md#candidate-audit-2026-12-02) |
+| A9 | Direct CIP/cross-currency basis trading | 2026-07-19 | A | untriaged | [direct-cip-cross-currency-basis-trading.md](../../candidates/direct-cip-cross-currency-basis-trading.md) | [2026-12-02](../../candidates/direct-cip-cross-currency-basis-trading.md#candidate-audit-2026-12-02) |
 | B1 | Stablecoin stress signal | 2026-07-19 | B | untriaged | [stablecoin-stress-signal.md](../../candidates/stablecoin-stress-signal.md) | none |
 | B2 | FOMC country-ETF price discovery | 2026-07-19 | B | untriaged | [fomc-country-etf-price-discovery.md](../../candidates/fomc-country-etf-price-discovery.md) | none |
 | B3 | Bond ETF stale-NAV/fair-value dislocations | 2026-07-19 | B | untriaged | [bond-etf-stale-nav-fair-value-dislocations.md](../../candidates/bond-etf-stale-nav-fair-value-dislocations.md) | none |

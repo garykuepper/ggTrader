@@ -23,3 +23,20 @@ present in commodities, equity index futures, and bonds.
 ## Original status
 
 Status: untriaged.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Identify free point-in-time adjacent-contract histories and executable futures access before designing a reversal test.
+
+**Priority rationale.** Low priority because contract data and executable access remain unresolved despite the claimed effect.
+
+**1–3. Original claim, local evidence and changes.** Weekly reversal of the front-minus-second futures basis is distinct from A2's carry and A3's trend. Rossi, Zhang and Zhu (2025) reported pre-cost Sharpe above 1, according to [detail](../candidates/short-term-futures-basis-reversal.md#details); no local implementation or backtest is identified. Practitioner corroboration is not local after-tax performance. No newer local evidence found changes the data constraint.
+
+**4. Test and use feasibility.** The [July implementation audit §5](../audits/implementation/2026-07-25-strategy-implementation-audit.md) found no continuous futures symbols in the then-current database. Actual dated front and second contract prices, expiry mappings, rollover mechanics and weekly execution are required; broad ETFs cannot reproduce the basis. Futures access, collateral, margin, spread, commissions and tax treatment are unresolved; adjacent history costs and availability also require verification. Missing or delisted contracts and point-in-time contract selection need explicit handling. Compare after-tax results with SPY for identical dates and relevant passive futures exposures.
+
+**5–6. Windows, prior attempts and open questions.** Source sample and local windows unknown; inspect paper and inventory. Define cross-sectional versus time-series rule, contract roll, scaling and execution before a registered test; prior source windows would be exploratory.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

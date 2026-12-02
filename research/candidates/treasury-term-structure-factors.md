@@ -33,3 +33,20 @@ the same "dynamic loses to static" pattern as A1. Full report:
 
 Status: resolved, NO-GO (approximation only). See
 `research/allocation/treasury-curve/2026-07-20-treasury-curve-nogo.md`.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Retain the three-ETF approximation verdict and inventory free instrument data before considering the distinct four-factor model.
+
+**Priority rationale.** Low priority because the tested approximation lagged SPY and the full model needs richer instrument data.
+
+**1–2. What it is, original claim and local evidence.** Treasury maturity allocation using yield curve information. Filipović et al.'s four-factor model was not implemented; the [July report §§1–2](../allocation/treasury-curve/2026-07-20-treasury-curve-nogo.md) used a three-fund slope rule. On 2014-01-01–2026-06-30, dynamic Sharpe 0.19, CAGR 0.8%, drawdown -8.2%; SHY 0.90, 1.5%, -5.7%; SPY 0.74, 13.8%, -33.7%. The dynamic lagged SPY 13.0 percentage points/year; tax and exact cost treatment unknown. WFE 0.44, below the then check, and active regime halt with selection 17/50 folds. The original no-go applies to this approximation, not the full paper.
+
+**3–4. What has changed and feasibility.** The [November verdict register](../VERDICT_REGISTER.md#study-treasury-curve) marks the historical protocol and evidence UNRESOLVED because raw data and brief were not found and contamination concerns remain. It preserves the historical no-go and closes this specification; this is not proof the full model fails. Four investable factors need richer cash bond, STRIPS or futures history, point-in-time yields, dated identifiers and executable instruments. Record bond-fund closures, costs, distributions and taxes. Same-date SHY and SPY comparisons answer different questions.
+
+**5–6. Windows, prior attempts and open questions.** WFO evaluation start 2013-01-01; end flag and paper sample unknown, retrieve provenance and paper. Define factor construction, positions, execution and coverage before a separate study, not a replay of the ETF rule.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

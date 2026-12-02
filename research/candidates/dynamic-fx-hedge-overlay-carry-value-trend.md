@@ -38,3 +38,20 @@ rejection (WFE 1.10, healthy). Full report:
 ## Original status
 
 Status: resolved, NO-GO. See `research/allocation/fx-hedge/2026-07-20-fx-hedge-overlay-nogo.md`.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Document point-in-time vintage and after-tax limits before reconsidering the ETF hedge approximation.
+
+**Priority rationale and 1. What it is and what it is for.** Dynamic currency hedge for international exposure, related to A6's hedge sizing. Low because its two-pair ETF implementation lost to simpler same-asset baselines, and generalizing needs additional historical instruments. [Card and detail](../candidates/dynamic-fx-hedge-overlay-carry-value-trend.md#details).
+
+**2. Original claim and local evidence.** Castro et al. claim dynamic hedges can outperform static hedges. The [July report §§1–2](../allocation/fx-hedge/2026-07-20-fx-hedge-overlay-nogo.md) tests EWJ/DXJ and EZU/HEZU: 2017-01-02–2026-06-30 dynamic Sharpe 0.41, CAGR 6.0%, drawdown -36.7%; static 50/50 0.66, 12.4%, -34.8%; static hedged 0.73, 14.7%, -35.9%; SPY 0.74, 15.2%, -33.7%. Dynamic lagged SPY by 9.2 percentage points/year; tax treatment and after-tax gap are unknown. Report says standard fees/slippage modeled but doesn't specify tax in the comparison. WFE 1.10. This is evidence about this proxy, not the paper's forward rule.
+
+**3–4. What has changed and feasibility.** The [November verdict register](../VERDICT_REGISTER.md#study-fx-hedge-overlay) marks protocol and evidence UNRESOLVED, citing missing raw artifacts, anchor leak, duplicate-SPY contamination and unknown deflated-Sharpe units. It preserves the historical no-go and closes this specification, without proving no edge. Two pairs omit delisted HEWG/HEWU, causing selection limitations; monthly macro inputs had a conservative 45-day lag but actual historical release vintages and revisions need verification. ETF switching incurs spread, slippage and taxable gains, unlike forwards; verify distributions and execution. [Report §§1, 4, 6](../allocation/fx-hedge/2026-07-20-fx-hedge-overlay-nogo.md).
+
+**5–6. Windows, prior attempts and open questions.** WFO began 2016-01; exact evaluation end flag unknown, recover raw provenance. Paper abstract's history reaches 1973, end unknown. Resolve vintage availability, full ticker closure history, precise signal weights and after-tax accounting before specifying a new test; the used 2017–2026 window is exploratory for future work.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

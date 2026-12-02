@@ -28,3 +28,20 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a6-etf-implied-fx-expe
 
 Status: untriaged; do not build without first directly re-reading the
 paper's results section to resolve which characterization is correct.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Read Bräuer's original results and sample sections to resolve the disputed direction of forecasting.
+
+**Priority rationale.** Medium priority because resolving the source claim is inexpensive, though historical flows may be difficult to obtain.
+
+**1–3. Original claim, local evidence and changes.** Hedge/unhedged fund allocations may reveal currency expectations for hedge sizing, related to A1. [Detail](../candidates/etf-implied-fx-expectations-hedge-unhedged-flow-signal.md#details) records incompatible readings: either surveys explain allocations, or fund-implied expectations also forecast exchange rates. No direct reading or local test is documented, so neither conclusion is established. Resolving this factual dispute is inexpensive relative to a dataset build.
+
+**4. Test and use feasibility.** The [July implementation audit §5](../audits/implementation/2026-07-25-strategy-implementation-audit.md) found only a current yfinance AUM snapshot, not historical flow data. Need matched funds with point-in-time assets, flows, holdings, identifiers, closure history and release lags; actual free coverage is unknown. Model trading spreads, switching and taxable gains, and compare both static hedge and SPY over matching dates. Verify revisions and stale histories.
+
+**5–6. Windows, prior attempts and open questions.** Paper sample and local attempts are unknown; read original tables and search artifacts. Specify inferred expectation formula, direction, pairs and publication lag before any test; no historical period may be described as untouched until source and local usage are inventoried.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

@@ -30,3 +30,20 @@ data confirmed feasible (Alpaca `/news`, 0-day publish lag by design), a
 real score variance), but WFO OOS Sharpe 0.25 vs SPY 1.14, aggregate WFE
 0.02 (target ≥ 0.50), the in-sample edge does not survive out of sample.
 Full report: `research/stock-signals/headline-sentiment/2026-07-24-headline-sentiment-nogo.md`.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Assess point-in-time headline coverage and model contamination for a representative historical universe before proposing a new pilot.
+
+**Priority rationale.** Medium priority because a representative data and contamination assessment could clarify a weak, limited pilot.
+
+**1–2. What it is, original claim and local evidence.** Rank smaller equities using LLM-scored headlines; differs from Google Trends attention. [July report §§1–2 and 2026-07-25 amendment](../stock-signals/headline-sentiment/2026-07-24-headline-sentiment-nogo.md) documents 50 alphabetically selected midcaps, 7,975 headlines and three folds. For evaluation 2024-08-01–2026-07-21, held-out fold months 2025-08–2026-05 (exact dates unknown), strategy Sharpe 0.25, CAGR 4.8%, drawdown -18.7%; originally reported SPY 1.14, 22.9%, -9.1%. Fold 2 Sharpe 1.44 failed the then parameter stability gate, variance 0.53 versus 0.20; fold 3 Sharpe -0.38; aggregate WFE 0.02, below the historical 0.50 check, and fold 3 WFE -0.48. Fees and tax are unknown, as is exact comparable held-out endpoint; do not call the gap after-tax.
+
+**3. What has changed.** Amendment downgrades no-go to provisional: 3 folds, industry-skewed alphabetic selection and 7–8 holdings make the pilot underpowered. Benchmark data error understated SPY Sharpe: corrected approximately 1.61, with corrected SPY CAGR 21.6% over its OOS window versus 4.8% strategy, a 16.8 percentage point/year gap before unknown tax. The separately measured SPY benchmark window was 2025-08–2026-07, while documented test folds end in 2026-05; the 16.8-point comparison is not established as same-window. The report also gives MDY Sharpe 1.39/CAGR 22.9% and IJH 1.41/23.3% over that benchmark window; exact endpoints, fees and tax are unknown. The [November verdict register](../VERDICT_REGISTER.md#study-headline-sentiment) marks the historical inference UNRESOLVED because day-shift, duplicate-SPY, anchor-leak and deflated-Sharpe contamination accompany the missing raw artifact and missing brief; it preserves the provisional no-go and closes this specification. The reported unfavorable gap does not establish a comparable after-tax result or settle the mechanism. [Implementation audit](../audits/implementation/2026-07-25-strategy-implementation-audit.md).
+
+**4–6. Feasibility, windows and open questions.** Headline timestamps were used with zero publication-day lag, but decision-time availability, archive completeness and model training contamination are unverified. Need point-in-time constituent and delisted-stock coverage, precise model/version and latency, realistic costs, tax, and executable long/short constraints. Source sample and exact OOS dates unknown; inspect source and raw provenance. Define neutral/error behavior, universe, score window and timing before considering a separate, representative test.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

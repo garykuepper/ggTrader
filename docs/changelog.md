@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (candidate backlog audit, A1–A9)
+
+- Added audit records for A1–A9 and refreshed the inventory and generated table. Preserved earlier results, failed checks and halts; source, date, cost and tax limitations remain explicit. No backtests or broker orders were made.
+
 ## 2026-12-02 (candidate backlog audit, IDs 1–14)
 
 - Added dated evidence-backed audit records for candidate IDs 1–14 and populated their audit links in the inventory. The generated backlog table now carries priority, disposition and next action for these records. Card statuses and prior verdicts remain unchanged. Dates, costs, taxes and paper samples remain explicitly unknown where the available evidence did not establish them. The targeted candidate-content and rewrite-check tests passed; no return run was performed in this batch.

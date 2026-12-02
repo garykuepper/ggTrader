@@ -53,3 +53,20 @@ exploitable drift in this implementation" result. Full report:
 ## Original status
 
 Status: resolved, NO-GO. See `research/allocation/fomc-drift/2026-07-20-fomc-drift-nogo.md`.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Reconcile the corrected event-day timing, cost assumptions and exact provenance before proposing any new event window.
+
+**Priority rationale.** Medium priority because the corrected timing is informative, but the corrected results failed historical checks.
+
+**1–2. What it is, original claim and local evidence.** Buy long-duration Treasury funds around scheduled FOMC announcements; Pan and Peng's June 2026 draft claims positive pre-announcement returns. The [July report §§1–2, 7](../allocation/fomc-drift/2026-07-20-fomc-drift-nogo.md) shows 54 folds from evaluation start 2012-01-01, end unknown, OOS total 0.45%, CAGR 0.03%, Sharpe 0.10, drawdown -1.2%, WFE 0.44 under the then floor, active halt and only 14/54 selection stability; SPY CAGR 14.8%, difference 14.77 percentage points/year before unknown tax. The later [candidate detail](../candidates/pre-fomc-long-treasury-drift.md#details) says original missed intended day and sized entries at 3%; thus flat return is substantially a sizing artifact, and the report's earlier assurance is superseded. Preliminary corrected day -1 checks: TLT Sharpe 0.18 for 2021-02–2026-04 and 0.39 for 2011-03–2026-04; IEF -0.08 and 0.25. Exact days and cost/tax treatment unknown.
+
+**3. What has changed.** July addendum's unclustered gross mean difference was 0.113% per day, falling to 0.013% after 10 bp round-trip cost; it is superseded by the [corrected production-replica audit §§2, 4](../audits/production-replica/2026-10-19-production-replica-audit-nogo.md): WFE 0.244, unclustered gross/net t 3.619/1.572, then clustering by meeting date gives gross/net t 2.258/0.981 across 113 dates, net p 0.3288. The [clustered artifact](../audits/production-replica/_fomc_clustered_event_study_20261020.json), evaluation 2012-01-01–2026-04-30, records mean daily event-minus-nonevent difference 0.17678% gross and 0.07678% net after 10 bp round-trip cost, with unknown tax. The net t 0.981 failed its then-registered 3.0 check and WFE 0.244 failed its then-registered 0.50 check; these are historical, not current requirements. Repeated ETF observations on the same date were correlated. The [November verdict register](../VERDICT_REGISTER.md#study-fomc-drift) classifies the corrected run INCONCLUSIVE and closes this specification, while the original WFO evidence and protocol are UNRESOLVED. The corrected WFO over evaluation 2012-01-01–2026-04-30 recorded 53 folds, 11/53 combined passes, 12/53 deflated-Sharpe passes, fallback in 47/53 and an active regime halt. OOS total return was +2.0823%, CAGR +0.15574%, Sharpe 0.6194 and drawdown -0.426%; SPY CAGR approximately 13.9%, Sharpe 0.86 and drawdown -33.7%. Tax and exact OOS start/end are unknown; see [raw rerun](../audits/production-replica/_audit_reruns_20261019.json) and [fold attribution](../programme/wfo-methods/2026-11-02-wfo-fold-attribution.md).
+
+**4–6. Feasibility, windows and open questions.** Fed scheduled calendars and ETF prices are available but verify historical announcement publication and prices as known then; closed funds, execution time, spreads, idle cash interest, distributions and taxes must be accounted for. Corrected evaluation dates are 2012-01-01–2026-04-30; exact stitched OOS dates and the source paper sample remain unknown and require artifact and source inspection. Predefine close/open trade timing and size before a new test, with same-date SPY and a suitable cash comparison. Used dates are exploratory.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.

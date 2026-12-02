@@ -27,3 +27,20 @@ report: `research/allocation/commodity-trend/2026-07-20-commodity-trend-nogo.md`
 ## Original status
 
 Status: resolved, NO-GO. See `research/allocation/commodity-trend/2026-07-20-commodity-trend-nogo.md`.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Preserve the 14-fund result and check closed-fund coverage before any materially different commodity trend proposal.
+
+**Priority rationale.** Low priority because the tested proxy lagged SPY and further work needs better fund coverage.
+
+**1–2. What it is, original claim and local evidence.** Cross-sectional 12-minus-1-month commodity ETF momentum and volatility cash filter, related but distinct from A2 and A4. [July report §§1–2](../allocation/commodity-trend/2026-07-20-commodity-trend-nogo.md) records WFO evaluation start 2013-01-01, end unspecified, 50 folds: Sharpe 0.13 versus SPY 0.74, CAGR 1.0% versus 13.8% (12.8 percentage points/year behind), drawdown -37.0% versus -33.7%; 27/50 gate passes, undefined aggregate WFE and active regime halt despite 41/50 selection stability. Fees, taxes and exact OOS dates unknown; recover raw run before calling it an after-tax comparison. The Bloomberg source is practitioner product commentary, not independent research.
+
+**3–4. What has changed and feasibility.** The [November verdict register](../VERDICT_REGISTER.md#study-commodity-trend) marks protocol and evidence UNRESOLVED: missing raw artifact and brief, anchor leak, duplicate-SPY contamination and unknown deflated-Sharpe units prevent validation. It preserves the no-go and closes this specification. The [implementation audit §2.3](../audits/implementation/2026-07-25-strategy-implementation-audit.md) separately measured approximately 2014-01–2026-06 buy-and-hold DBC Sharpe 0.24, CAGR 2.6%, drawdown -59.9%; PDBC 0.31, 4.0%, -49.5%; GSG 0.11, 0.1%, -76.9%; SPY 0.85, 14.0%, -33.7%. These independently measured SPY figures are distinct from the original report figures above, and exact dates, costs and tax are unknown. Against those commodity benchmarks the reported strategy drawdown was shallower, while Sharpe trailed DBC and PDBC. 14 active funds were selected; BAL and JJC were excluded as delisted, so survivorship and actual tradability need review. Historical fund distributions, roll exposure, trading spreads and taxable events require explicit accounting. The proxy is not a direct futures-index replication. [Report §§4, 6](../allocation/commodity-trend/2026-07-20-commodity-trend-nogo.md).
+
+**5–6. Windows, prior attempts and open questions.** OOS endpoints and source sample are unknown; locate raw provenance. Define universe as known on each date, exact filter and costs, and compare with passive commodity funds plus SPY; use new forward sessions after registration for fresh evidence.
+
+**Evidence and unknowns.** The linked sources above identify the evidence and its locators. Missing dates, tax treatment, source details and data availability are unknown where stated; resolve each through the cited source, raw provenance or a dated data inventory before proposing a test.
