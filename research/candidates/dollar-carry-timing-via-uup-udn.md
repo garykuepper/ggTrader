@@ -39,3 +39,21 @@ assumed.
 ## Original status
 
 Status: untriaged; shortlist.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Audit available historical rate vintages and tradable fund data for the USDU-or-bills variant.
+
+**Priority rationale.** A dollar exposure might diversify equity risk, but proxy, tax and timing differences make the paper an imperfect validation and the portfolio hedge remains unmeasured.
+
+**1. What it is and what it is for.** Monthly compare foreign short rates to US rates and choose long/short dollar funds; the proposed Alpaca variant uses long USDU or bills, omitting the short-dollar leg. [Detail](#details) consolidates parked 18A; A1 hedges foreign equity currency instead.
+**2. Original claim and local evidence.** Lustig et al. (2014) studied developed-currency forwards, not this ETF rule. The [sanity script](../allocation/artifacts-2026-09-28-web-batch/sanity_checks.py) pins 2022-01-01–2022-12-31; its [output](../allocation/artifacts-2026-09-28-web-batch/sanity_checks_output.txt) reports pre-tax buy-and-hold UUP CAGR +9.5%, Sharpe 1.03 and drawdown −8.7%, versus SPY −18.2%, −0.71 and −24.5%. This is not the carry rule or an after-tax comparison; execution costs are unspecified. Find the A1 report before drawing conclusions.
+**3. What has changed.** The 18A deduplication and long-only USDU alternative clarify design but do not prove a hedge or overturn A1's distinct conclusion.
+**4. Test and use feasibility.** Detail records euro-area, Japan and US rates available in the database, while GBP, CAD, SEK, CHF and UUP/UDN prices were missing at that time; this is not a current database check. Rate release and vintage dates, fund histories and closures, execution spreads, USDU tradability, K-1 treatment of UUP/UDN and tax on bills remain to be verified. No dead-stock equity selection is involved; fund closures still matter.
+**5. Windows and prior attempts.** UUP/UDN begin in 2007 per detail; paper sample endpoints and local prior-test dates are unknown. Obtain paper, data provenance and A1 report; no untouched period is established. Only sessions beginning after registration are prospective.
+**6. Open questions.** Resolve basket weights, rate conventions and publication lag, state threshold, allocation size, funding and bills; then specify matched-date after-tax SPY and equity-hedge benchmarks. Historic fund tax character requires verification.
+
+**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.

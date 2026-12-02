@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 2026-12-02 (candidate backlog audit, A19–A27)
+
+- Added audit records for A19–A27, preserving the leverage study’s failed checks and the crypto pause. The table and inventory record 41 of 67 candidates; 26 remain. Source and data gaps remain explicit. No backtests, broker orders or independent reviews were performed in this batch.
+
 ## 2026-12-02 (candidate backlog audit, A10–A18)
 
 - Added evidence records for A10–A18, preserving the Treasury NO-GO, the weak turn-of-month screen and the crypto pause. The generated table and inventory now record 32 of 67 candidates; 35 remain. Source-paper and tax details are unknown where noted. No backtests, broker orders or independent reviews were performed in this batch.

@@ -39,3 +39,21 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a26-crypto-value-tilt-
 
 Status: untriaged; low; data revision plus survivorship plus the
 long-only haircut.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Keep crypto parked and assess dated multi-chain snapshots and delisted-coin coverage if that scope changes.
+
+**Priority rationale.** The long-only large-coin adaptation differs substantially from the broad long-short factor, and reconstructing unrevised data and survivors is difficult.
+
+**1. What it is and what it is for.** Monthly rank 10–20 liquid coins by active addresses divided by market capitalization and hold the top third; compare A22 and C11, the latter covers BTC snapshots only. [Detail](#details).
+**2. Original claim and local evidence.** Page records Cong et al. (2026) studied a long-short factor over 4,000-plus assets, and attributes about 2.1 percentage points weekly to Liebi across 652 assets; the latter source/year, sample and cost/tax assumptions need original-paper verification. The proposed rule has no local result or matched SPY comparison. The cited prior per-coin and equity-factor work is related, not proof this rule was tested; trace primary reports.
+**3. What has changed.** Revisable Coin Metrics data and C11's BTC-only scope limit reproducibility; neither automatically invalidates the factor or establishes this rule's failure.
+**4. Test and use feasibility.** Need dated publication and archived revisions for each chain, market-cap supply histories and timestamps, a historical liquid universe including delistings, cross-venue identifiers and pricing, executable supported assets, costs and tax lots. The detail's claim of a 2025 cutback in community history is unchecked; verify with provider records.
+**5. Windows and prior attempts.** Source paper sample endpoints and prior local test windows are unknown; obtain papers and raw records. No fresh holdout identified. Backfilled revised data cannot simply be treated as known at the time; post-registration sessions alone count prospectively.
+**6. Open questions.** Define chain-comparable address measure, adjusted supply, liquidity screen, rebalance and trade rules; audit data and compare static same-universe holdings, BTC and SPY on matched dates after costs and taxes.
+
+**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.

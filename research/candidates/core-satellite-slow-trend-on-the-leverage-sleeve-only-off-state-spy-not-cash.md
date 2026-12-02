@@ -65,3 +65,21 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a24-core-satellite-slo
 ## Original status
 
 Status: RESOLVED 2026-09-30, NO-GO as a return improvement (same report): after tax 11.73% vs static 1.3x 12.00% on real SSO 2006–2026 (10.80% vs 11.33% top bracket), $87k ST gains realized vs <$1k, 2020 recovery 195 vs 110 days; drawdown −58% vs −66% is the only gain. Any sleeve-timing re-proposal must beat the static 1.3x after-tax numbers.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: medium
+- Disposition: retain existing conclusion
+- Next action: Preserve the return-improvement NO-GO and document any future drawdown study against exposure-matched static holdings.
+
+**Priority rationale.** The measured drawdown reduction has portfolio value even though the historical rider lost to the static leveraged comparison after taxes; exposure matching is unresolved.
+
+**1. What it is and what it is for.** Keep a 60% SPY core while switching the 40% sleeve between SSO and SPY based on month-end 10-month average and ±2% buffer; it ranges from about 1.0× to 1.4×, above production leverage in its on state. See [detail](#details), A23 and C8.
+**2. Original claim and local evidence.** [Primary report §2](../allocation/static-leverage/2026-09-30-static-fractional-leverage.md#2-quantitative-performance-context), [raw](../allocation/static-leverage/_static_leverage_aftertax_results.json): 2006-06-21–2026-09-29, 1 bp/side, federal 24/15 taxes, after-tax CAGR 11.73% vs static 1.3× 12.00% and SPY 10.40%; pre-tax max drawdown −58.0% vs −66.4% vs SPY −55.3%. At the 40.8/23.8 federal tax bracket it returned 10.80% versus 11.33% static. With $100k initial capital, it realized $87.2k short-term gains vs $0.9k static and needed 195 vs 110 sessions to recover in 2020. It failed the historical return-improvement comparator, while still beating SPY in this modeled period; the reduction versus static is not proof of timing skill.
+**3. What has changed.** The need for a same-average-exposure static comparison was already identified; it limits the interpretation and does not erase the NO-GO. Funding, distribution and tax-model caveats in A23 apply.
+**4. Test and use feasibility.** Same SSO/SPY input, availability, tax-lot, funding and instrument constraints as A23. Signal must be calculated at month-end and traded subsequently. Compare drawdown and after-tax return against same-date SPY and static matched exposure; that matched result is unknown and needs a separately authorized study.
+**5. Windows and prior attempts.** Main 2006-06-21–2026-09-29 and synthetic 1993-02-01–2006-06-20 were used; latter gives 10.70% after tax vs SPY 8.89% and static 9.53%, subject to synthetic caveats. The original source paper used October 1928–October 2015 synthetic data per detail; exact endpoints need source verification. Previously proposed 2007–2012 is already inside the main window, not a fresh holdout. Only post-registration sessions count prospectively.
+**6. Open questions.** Unknown matched-exposure results, actual historical distributions and future execution impact require separate specification and data verification. Do not treat return improvement as the sole possible objective of a risk overlay.
+
+**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.

@@ -27,3 +27,21 @@ US-listed ETF returns.
 ## Original status
 
 Status: untriaged; low; the sample ends before the regime that matters.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: needs investigation
+- Next action: Inventory free vintage-dated predictors and country ETF histories before defining a rule.
+
+**Priority rationale.** Country diversification may be informative, but the local claim concerns local-currency indexes rather than investable US funds and point-in-time macro inputs are unverified.
+
+**1. What it is and what it is for.** Average simple country premium forecasts monthly and buy funds forecast to exceed SPY; the [detail](#details) relates it to the closed international rotation idea.
+**2. Original claim and local evidence.** The detail records Hollstein et al. (2025), 81 countries and up to 145 years, ending around 2015; it says combinations performed well out of sample. It provides no tested ETF rule or local after-cost, after-tax SPY comparison. Exact paper endpoints and costs are unknown; inspect the paper and its tables. Earlier international rotation's results require tracing its report; its status alone is not proof of a matching test.
+**3. What has changed.** No demonstrated change justifies overturning prior findings; prospective availability of vintage data could determine whether a different country-level test is useful.
+**4. Test and use feasibility.** Price, currency and fund liquidity, inception and closure coverage, vintage and release timestamps, ETF identifiers, execution, fees and taxable distributions need a documented inventory. Country ETF membership and dead or closed funds must be reconstructed rather than selected from current survivors.
+**5. Windows and prior attempts.** Source sample reportedly ends around 2015; precise start/end and any local overlap remain unknown. Retrieve the source and closed study. Post-registration sessions alone count as forward evidence; historical periods already inspected are exploratory.
+**6. Open questions.** Specify country universe, forecast predictors, publication lags, equal-weighting, SPY forecast and position sizing; resolve from the source and an availability matrix. No fresh held-out window is established.
+
+**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.

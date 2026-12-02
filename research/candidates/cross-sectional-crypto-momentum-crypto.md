@@ -22,3 +22,21 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a22-cross-sectional-cr
 ## Original status
 
 Status: untriaged; low; A16 dominates it on the same evidence.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Keep the owner-parked crypto work blocked and document a survivorship-aware coin universe if that scope changes.
+
+**Priority rationale.** Counter-evidence on costs and narrow supported coin coverage reduce the expected value of a complex reconstruction.
+
+**1. What it is and what it is for.** Rank the 20 most liquid coins on one- to four-week returns, buy the top three to five only while BTC exceeds its 50-day average; compare A16's own-return momentum. [Detail](#details).
+**2. Original claim and local evidence.** The detail records Liu et al. (2022) factor evidence and Han, Kang and Ryu's finding that cross-sectional momentum nearly vanishes after realistic costs. It reports earlier per-coin tests lacked an edge after fees; those are distinct rules and not independently verified here. No dates, after-tax SPY result or gate for this rule is stated; locate the original studies and raw outputs.
+**3. What has changed.** Neither the adverse factor evidence nor owner parking proves this precise rule failed. The liquidity and survivorship gap makes a separate test premature.
+**4. Test and use feasibility.** Reconstruct date-specific exchange, liquid coin set, identifiers and dead/delisted assets; verify historical bar coverage, execution timing, fees, spread, slippage and tax lots. Alpaca's restricted list may not support 20 assets. Nothing here establishes executable historical coverage.
+**5. Windows and prior attempts.** Source and earlier local test endpoints are unknown; retrieve papers and prior raw results. A fresh held-out range is not identified; only sessions after registration are forward scoring.
+**6. Open questions.** Freeze return horizon, liquidity measure, number held, BTC trend definition, cadence and execution venue; verify feasibility if the owner reopens crypto. Compare BTC and SPY over identical dates after costs and taxes.
+
+**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.
