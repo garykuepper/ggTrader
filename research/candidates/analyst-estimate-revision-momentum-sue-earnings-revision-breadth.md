@@ -73,3 +73,22 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#2-analyst-estimate-rev
   - The shift limits the risk that a late-month announcement is paired with the same month's return. It does not establish that traders could have used the recommendation to trade at the prior close. The shift also does not address a vendor activation date after month-end.
   - Exact per-signal build inputs remain unverified.
   - The code inspection did not validate returns.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Check whether a free dated-snapshot source records actual availability and coverage before specifying a prospective study.
+
+**Priority rationale.** The question is relevant and potentially informative, but usable dated forecasts and return validity are uncertain.
+
+**1. What it is and what it is for.** Monthly rank by breadth and direction of EPS forecast revisions; related to earnings surprise #12 but uses changing expectations. No local return test: [detail, 2026-11-11 checks](analyst-estimate-revision-momentum-sue-earnings-revision-breadth.md#details) records metadata only. Alpha Vantage's demo period labels do not show availability time; the published AnalystRevision portfolio has positive-infinite aggregate `signallag` in 465/598 long-leg months, and code and release are not independently bound. No return implication is established.
+
+**3. What has changed.** These metadata leads warrant investigation, not a claim of validity. **4. Test and use feasibility.** Free forward snapshots may be possible; point-in-time vintage, activation time, identifiers, coverage of dead stocks, rights, execution, trading costs and taxes remain unverified; check provider metadata and sample snapshots. **5. Windows and prior attempts.** Archive metadata covers 1976-03–2025-12 but no returns were read; source-paper samples unknown, retrieve papers. Past dates are exploratory; fresh performance means post-registration sessions. **6. Open questions.** Define revision breadth, negative/zero forecasts, timing and missing data; resolve archive omissions and release binding before any separately approved return study.
+
+**Evidence.**
+
+- [detail, 2026-11-11 checks](analyst-estimate-revision-momentum-sue-earnings-revision-breadth.md#details)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

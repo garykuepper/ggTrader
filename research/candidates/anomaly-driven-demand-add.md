@@ -30,3 +30,26 @@ the effort ordering.
 - Related evidence: The mechanism resembles the S&P 500 index-reconstitution effect in [candidate #13](../WEB_RESEARCH_CANDIDATES.md#13-sp-500-index-reconstitution-deletion-overshoot-fade-the-deletion--resolved-no-go-2026-07-17). The idea covers the full set of published factor anomalies across the universe. Evidence on whether the signal has weakened over time is newer and less publicly documented than for #13's well-studied index effect.
 - Data requirements: The original proposal identified free or cheap inputs, Chen and Zimmermann's open dataset plus standard monthly company fundamentals and returns. The free predictor files do not include what is needed to match them to a historical ticker universe.
 - How it differs from what's already been tried: The score measures buying and selling around multiple anomalies and does not bet on any one anomaly. Cross-sectional momentum has already been rejected.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Measure predictor-to-release PERMNO and date coverage and determine whether direct PERMNO historical research is viable.
+
+**Priority rationale.** The mechanism and newly available identifier data merit investigation, though coverage and implementation are uncertain.
+
+**1. What it is and what it is for.** Rank net changes in buy and sell memberships across many anomalies as a crowding-pressure signal; related to #13's rebalancing pressure. [Detail](anomaly-driven-demand-add.md#details) records 2026-07-18 predictor files keyed by PERMNO and month, with no historical ticker mapping found at that time; no local strategy test.
+
+**3. What has changed.** The subsequently published CRSP+Yahoo tape is a material lead. [Release design](../../docs/superpowers/specs/2026-11-22-kaggle-import-design.md) describes market.stock_spans with dated PERMNO spells and ref.symbol_map with validity dates and source; the latter is partial, and retrospective links must not determine historical eligibility. Direct PERMNO research may avoid requiring a complete ticker crosswalk. Actual predictor overlap, release completeness and identity coverage are not established; investigate rather than assert a blocker. **4. Test and use feasibility.** Need date-valid identity, anomaly availability lags and vintage, dead-stock returns and payouts, free access rights, trading costs/taxes and short feasibility. **5. Windows and prior attempts.** [Later conference draft tables 2 and 6](https://www.conftool.org/cavalcade-asia-pacific-2025/index.php/Posselt-Anomaly-driven_demand-212.pdf?filename=Posselt-Anomaly-driven_demand-212.pdf&form_id=212&form_version=final&page=downloadPaper#page=39) use January 1990–December 2023, with a later start for one panel; [earlier draft](https://www.conftool.net/sgf2025/index.php/Kj%C3%A6r-Kj%C3%A6r_Anomaly-driven_demand_256.pdf?filename=Kj%C3%A6r-Kj%C3%A6r_Anomaly-driven_demand_256.pdf&form_id=256&form_version=final&page=downloadPaper) uses January 1990–December 2021. No local return dates identified; prior anomaly research can contaminate screens, so check [window ledger](../programme/window-use-ledger.md). Only post-registration trading sessions are prospective. **6. Open questions.** Resolve mapping and point-in-time coverage, then specify anomaly set, missing-data policy and execution; no build authorized.
+
+**Evidence.**
+
+- [Detail](anomaly-driven-demand-add.md#details)
+- [Release design](../../docs/superpowers/specs/2026-11-22-kaggle-import-design.md)
+- [Later conference draft tables 2 and 6](https://www.conftool.org/cavalcade-asia-pacific-2025/index.php/Posselt-Anomaly-driven_demand-212.pdf?filename=Posselt-Anomaly-driven_demand-212.pdf&form_id=212&form_version=final&page=downloadPaper#page=39)
+- [earlier draft](https://www.conftool.net/sgf2025/index.php/Kj%C3%A6r-Kj%C3%A6r_Anomaly-driven_demand_256.pdf?filename=Kj%C3%A6r-Kj%C3%A6r_Anomaly-driven_demand_256.pdf&form_id=256&form_version=final&page=downloadPaper)
+- [window ledger](../programme/window-use-ledger.md)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

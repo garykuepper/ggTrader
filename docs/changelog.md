@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (candidate backlog audit, IDs 1–14)
+
+- Added dated evidence-backed audit records for candidate IDs 1–14 and populated their audit links in the inventory. The generated backlog table now carries priority, disposition and next action for these records. Card statuses and prior verdicts remain unchanged. Dates, costs, taxes and paper samples remain explicitly unknown where the available evidence did not establish them. No tests or return runs were performed in this batch.
+
 ## 2026-12-02 (candidate backlog audit inventory)
 
 - Started the [candidate backlog audit](superpowers/plans/2026-12-02-candidate-backlog-audit.md). The [inventory](../research/audits/candidate-backlog/2026-12-02-inventory.md) lists the 67 numbered candidates as found: 15 `resolved`, 1 `resolved, infeasible`, 47 `untriaged`, 2 `infeasible, checked`, 1 `built, blocked on live data` and 1 `parked`. No ID repeats, all 67 `Full entry` links resolve, all 67 detail pages are linked exactly once and no orphan page exists. The 28 unnumbered `D. Parked hypotheses` bullets stay outside the count and get no record.

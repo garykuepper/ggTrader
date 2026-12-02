@@ -27,3 +27,25 @@ work (e.g. parked candidate #6).
 - Data requirements: Free EDGAR Form 4 XML is available since about 2003. OpenInsider or secform4.com can support prototyping.
 - How it differs from what's already been tried: The signal tracks corporate-insider intent. It does not use stock prices or volume and would be an independent component of the existing ensemble.
 - Study report: [Insider cluster-buying test](../stock-signals/insider-cluster/2026-07-19-insider-cluster-buy-nogo.md).
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Verify the original run's exact dates, cost and tax settings and use the Form 4 pipeline only for a separately specified variant.
+
+**Priority rationale.** A failed matched comparison and the existing pipeline make a repeat low value without a specific new hypothesis.
+
+**1. What it is and what it is for.** Multiple insiders' open-market purchases may signal information; related to #6's insider records but a different event. Original rule uses at least three distinct purchasers within about two weeks and excludes scheduled trades. [Detail](insider-cluster-buying-signal-sec-form-4.md#details).
+
+**2. Original claim and local evidence.** The [study, sections 1–2](../stock-signals/insider-cluster/2026-07-19-insider-cluster-buy-nogo.md#2-quantitative-performance-context) reports long window 2015-06 to 2026-07, Sharpe 0.76 vs 0.77 SPY, 29/40 gate passes, drawdown −21.0% vs SPY −33.7%, and core correlation 0.382; on 2021-01 to 2026-04, Sharpe 0.39 vs 0.58 and CAGR 7.6% vs 13.0%, drawdown −24.9% vs −22.1%. At 1.0 maximum leverage the blend Sharpe fell 1.14 to 1.12, CAGR 9.92% to 9.83%, drawdown −5.39% to −5.45%. These are month labels, not exact endpoints; after-tax status unknown.
+
+**3. What has changed.** No evidence located that changes the conclusion; better combined data alone does not overturn it. **4. Test and use feasibility.** SEC filing timestamps and identity matching must prevent use before disclosure; point-in-time membership, dead stocks, execution, turnover, costs and taxes require verification; reported backfill spans 2015 onward. **5. Windows and prior attempts.** Both reported windows used; source-paper sample unknown, retrieve paper; fresh scoring requires post-registration sessions. **6. Open questions.** Exact windows/settings, filing delays, identity and historical coverage require source/provenance checks before a new specification.
+
+**Evidence.**
+
+- [Detail](insider-cluster-buying-signal-sec-form-4.md#details)
+- [study, sections 1–2](../stock-signals/insider-cluster/2026-07-19-insider-cluster-buy-nogo.md#2-quantitative-performance-context)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

@@ -33,3 +33,23 @@ eval window.
 - Priority: The idea ranked mid-list because the strongest evidence says the effect may have vanished in the liquid large and midsize U.S. stocks already traded here.
   - The original proposal called for a skeptical test, probably worthwhile only with smaller companies or companies with lower coverage.
 - Study report: [Post-earnings-announcement drift test](../stock-signals/pead/2026-07-17-pead-nogo.md).
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Verify point-in-time surprise and analyst-coverage data before considering a distinct lower-coverage hypothesis.
+
+**Priority rationale.** The matched-date result tied SPY on Sharpe and the blend risk worsened, despite a stronger long-window result.
+
+**1. What it is and what it is for.** Buy positive earnings surprises for weeks, especially low-coverage names; related to #2 revisions. [Study](../stock-signals/pead/2026-07-17-pead-nogo.md#2-quantitative-performance-context) reports start 2015-06-01 with end reported only as 2026-07: SP500 Sharpe 0.93 vs SPY 0.76–0.90, gate 31/40, halt 20%; Russell 2000 Sharpe 0.77, tied SPY 0.77, gate 26/40 with halt 60%. On 2021-01-31–2026-04-30 SP500 Sharpe 0.58 tied SPY, CAGR 12.3% vs 13.0%, drawdown −21.7% vs −22.1%, gate 11/17; at 1.0 leverage blend Sharpe 1.14 to 1.06, CAGR 9.92% to 10.18%, drawdown −5.39% to −6.51%. Long-run exact end, costs and taxes unknown. Russell index membership is not proof of low analyst coverage.
+
+**3. What has changed.** Later combined prices may address some survivorship concerns but not vintage earnings or coverage; it does not overturn the verdict. **4. Test and use feasibility.** Verify release time and surprise vintage, historical analyst coverage, identity, dead stocks and payouts, executions and after-tax costs. **5. Windows and prior attempts.** Long and matched windows used; source replication 2001–2024 per [detail](post-earnings-announcement-drift-pead-lower-coverage-names-only.md#details), exact endpoints unknown. New scoring requires post-registration sessions. **6. Open questions.** Define surprise and low-coverage threshold; investigate dated availability and raw provenance first.
+
+**Evidence.**
+
+- [Study](../stock-signals/pead/2026-07-17-pead-nogo.md#2-quantitative-performance-context)
+- [detail](post-earnings-announcement-drift-pead-lower-coverage-names-only.md#details)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

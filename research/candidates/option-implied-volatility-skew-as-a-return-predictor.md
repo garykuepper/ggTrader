@@ -36,3 +36,26 @@ paid-data decision. Deprioritized alongside #2/#7/#4, no code built.
 - Data requirements: Option data were the clearest feasibility risk on the list. A proper backtest needs a long history of option chains with clean bid and ask prices across strike prices.
   - Free or cheap current-day chains exist. Sufficient historical coverage usually requires a paid vendor. OptionMetrics IvyDB is the academic standard.
 - Next: Do not commit engineering time before resolving data cost. Keep this candidate below #3 in priority because the signals are likely redundant.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Check for a free dated historical chain and contract-listing source before any implementation effort.
+
+**Priority rationale.** The proposed data are difficult to obtain historically and the signal may overlap borrow-cost information.
+
+**1. What it is and what it is for.** Rank stocks by put/call implied volatility skew, potentially overlapping #3 borrow cost; [detail](option-implied-volatility-skew-as-a-return-predictor.md#details) records no local performance study. A 2026-07-19 check found Yahoo chains current-only and Alpaca checks lacking adequate history and historic contract listings; the tested contract/date choices do not establish all possible coverage. A later paper suggests borrow-cost confounding, not demonstrated equivalence.
+
+**3. What has changed.** No verified replacement data identified locally; a paid vendor is not mandatory if suitable free history is found. **4. Test and use feasibility.** Need time-valid contract identities and historical listings, bid/ask, strike/expiry availability, corporate actions, dead-stock coverage, executable prices, costs and taxes. **5. Windows and prior attempts.** Source paper samples and endpoints unknown, retrieve originals; no local strategy window established. Historical screens are exploratory; forward sessions must begin after registration. **6. Open questions.** Define moneyness, expiry, skew convention and underlying holding or options execution; verify data rights and point-in-time coverage first.
+
+## Coverage and gaps
+
+All 14 inventory IDs have six questions, rationale, recommendations and actions. Local detail pages and seven linked primary local result reports were inspected; relevant ledger dates were checked. No new quantitative run, live database check, external data retrieval, tests, or independent review was performed. Exact day-level end dates and cost/tax provenance of most legacy results remain unresolved; source-paper sample windows are often absent from local records. Links are worktree-root relative and must be rewritten relative to each destination detail page when incorporated.
+
+**Evidence.**
+
+- [detail](option-implied-volatility-skew-as-a-return-predictor.md#details)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

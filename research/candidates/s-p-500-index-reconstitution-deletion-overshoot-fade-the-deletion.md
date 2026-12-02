@@ -29,3 +29,23 @@ strategy in this lab.
 - Data requirements: Free public reconstitution announcements and standard open, high, low, close and volume (OHLCV) data.
 - Priority: Index-deletion fade was more speculative than the other structural ideas because credible studies find that the effect has been shrinking toward zero in the same index already traded here.
 - Study report: [Index-deletion overshoot test](../stock-signals/index-deletion/2026-07-17-index-deletion-fade-nogo.md).
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Preserve both the severe drawdown and gross event-study result, and verify end dates and loss assumptions in source artifacts.
+
+**Priority rationale.** The reported losses and unpromising event comparison make repetition low value absent a distinct, supported hypothesis.
+
+**1. What it is and what it is for.** Buy deleted S&P 500 stocks expecting forced-sale reversal, related to #7's demand pressure. [Study](../stock-signals/index-deletion/2026-07-17-index-deletion-fade-nogo.md#2-quantitative-performance-context) reports 2015-01-01 to unknown end: CAGR 6.0% vs SPY 15.2%, Sharpe 0.30 vs 0.76, maximum drawdown −68.7% vs −33.7%, gate 17/42, halt 32/42 and efficiency undefined. The 2026-07-20 addendum reports gross event days 0.084% vs ordinary 0.069%, p=0.72, 6,468 vs 511,897 observations; event-study dates are unknown; it is gross, before trading costs, and tax treatment is unestablished. The distress explanation is plausible, not established causation.
+
+**3. What has changed.** Combined data improves potential dead-stock coverage, but missing delisting payouts and legacy flaws do not automatically reverse this severe finding. **4. Test and use feasibility.** Verify announcement/effective dates, issuer identities, exited/delisted stocks and payouts, realistic execution, costs and taxes; reason-based filters require a dated event source. **5. Windows and prior attempts.** Used test start known, end unknown; paper's addition sample 1990–2002 per [detail](s-p-500-index-reconstitution-deletion-overshoot-fade-the-deletion.md#details); exact endpoints unknown. Future scoring starts after registration. **6. Open questions.** Retrieve provenance, distinguish announcement from effective-date rule and verify payout treatment before deciding whether a different hypothesis merits separate work.
+
+**Evidence.**
+
+- [Study](../stock-signals/index-deletion/2026-07-17-index-deletion-fade-nogo.md#2-quantitative-performance-context)
+- [detail](s-p-500-index-reconstitution-deletion-overshoot-fade-the-deletion.md#details)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

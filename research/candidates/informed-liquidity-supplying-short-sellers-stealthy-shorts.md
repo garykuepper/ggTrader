@@ -27,3 +27,25 @@ and the backfill remain reusable for future daily-short-volume research.
   - A free approximation compares short volume with a stock's intraday range or its deviation from VWAP. The approximation is noisier than the paper's trade-level measure.
 - How it differs from what's already been tried: [Candidate #3](../WEB_RESEARCH_CANDIDATES.md#3-hard-to-borrow--short-interest-signal--resolved-no-go-2026-07-17-free-data-cut) uses the cost and scarcity of borrowed stock in the stock-loan market. This candidate uses how each short sale is executed.
 - Study report: [Free-data short-volume ratio test](../stock-signals/short-volume/2026-07-19-short-volume-ratio-nogo.md).
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: retain existing conclusion
+- Next action: Keep the failed aggregate-volume proxy separate from the paper's trade-classified signal and investigate free classified data only if a credible source appears.
+
+**Priority rationale.** The local proxy failed and the actual execution classification is difficult to obtain.
+
+**1. What it is and what it is for.** The paper ranks liquidity-supplying shorts, distinct from #3 short interest. Local test lacked this classification and used FINRA total short volume, long the low ratio and short the high ratio. [Study](../stock-signals/short-volume/2026-07-19-short-volume-ratio-nogo.md#2-quantitative-performance-context) reports 2018-09-01 to unestablished end, CAGR 1.1% vs SPY 17.0%, Sharpe 0.21 vs 0.72, drawdown −9.2% vs −33.7%, gate 16/27, halt 20/27, walk-forward efficiency 0.50 and winning parameters selected 15/27 times. Exact end, costs and taxes unknown; inspect run artifacts.
+
+**3. What has changed.** Failure is evidence against proxy, not the paper's actual signal. **4. Test and use feasibility.** The necessary trade-level classifications, publication timing, identities, dead-stock coverage, short availability, borrow, spreads and taxable execution remain unverified; FINRA aggregate availability begins 2018-08-01 per [detail](informed-liquidity-supplying-short-sellers-stealthy-shorts.md#details). **5. Windows and prior attempts.** The above historical window is used; [January 2025 conference draft](https://www.conftool.org/hedge-fund-2025/index.php?filename=Goyal-Stealthy_Shorts.pdf&form_id=128&form_version=final&ismobile=true&page=downloadPaper#page=46) reports 2014–2018. The [authors’ replication archive](https://data.mendeley.com/datasets/xg42x53kf6/2) exists; confirm whether restricted underlying trade records are included before asserting they are withheld. Only sessions after registration count prospectively. **6. Open questions.** Determine a valid liquidity classification and data rights; define holding and realistic execution before a separate study.
+
+**Evidence.**
+
+- [Study](../stock-signals/short-volume/2026-07-19-short-volume-ratio-nogo.md#2-quantitative-performance-context)
+- [detail](informed-liquidity-supplying-short-sellers-stealthy-shorts.md#details)
+- [January 2025 conference draft](https://www.conftool.org/hedge-fund-2025/index.php?filename=Goyal-Stealthy_Shorts.pdf&form_id=128&form_version=final&ismobile=true&page=downloadPaper#page=46)
+- [authors’ replication archive](https://data.mendeley.com/datasets/xg42x53kf6/2)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

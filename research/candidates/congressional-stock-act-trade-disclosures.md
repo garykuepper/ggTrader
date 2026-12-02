@@ -28,3 +28,22 @@ congressional-disclosure research (including a Senate extension).
 - Data requirements: Free sources include Quiver Quantitative and Capitol Trades.
 - Next: If tested again, use trades tied to committee assignments or leadership. Do not use the full feed.
 - Study report: [Congressional trade disclosures test](../stock-signals/congress-trades/2026-07-19-congress-trades-nogo.md).
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Investigate dated committee-leadership and sector mappings for a distinct, pre-specified subgroup without reusing the full-feed verdict as its evidence.
+
+**Priority rationale.** Subgroup disclosures may be informative, but the broad tested feed failed on matched dates and the subgroup requires new data.
+
+**1. What it is and what it is for.** Copy disclosed House purchases, with possible committee-sector relevance; #1 similarly uses public filings. [Study sections 1–2](../stock-signals/congress-trades/2026-07-19-congress-trades-nogo.md#2-quantitative-performance-context) reports 2015-06–2026-07 Sharpe 0.89 vs SPY 0.77, gate 34/40, stability 13/40; matched 2021-01–2026-04 Sharpe 0.36 vs 0.58, CAGR 6.1% vs 13.0%, drawdown −20.0% vs −22.1%, stability 1/17. Blend at maximum leverage 1.0 Sharpe fell 1.14 to 1.04, CAGR 9.92% to 9.03%, and drawdown −5.39% to −5.43%. Exact day endpoints, costs and taxes unknown; find run files.
+
+**3. What has changed.** Literature suggests a narrower subgroup, an inference requiring distinct evidence; failure of the broad House rule remains. **4. Test and use feasibility.** House data cover filings 2015–2026; Senate was not attempted. Verify disclosure time (not transaction time), identity, committees as of date, surviving and dead stocks, execution, costs and taxes. **5. Windows and prior attempts.** Both reported windows used; paper sample dates unknown, inspect primary studies. A historical subgroup screen is exploratory; forward sessions start after registration. **6. Open questions.** Define leadership, sector link, disclosure lag and matching rules; investigate data coverage before test specification.
+
+**Evidence.**
+
+- [Study sections 1–2](../stock-signals/congress-trades/2026-07-19-congress-trades-nogo.md#2-quantitative-performance-context)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

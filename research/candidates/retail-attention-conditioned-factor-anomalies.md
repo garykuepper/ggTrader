@@ -25,3 +25,22 @@ used. Do not attempt IP rotation or other circumvention.
   - The original submission's specific "Alpha Architect/ExtractAlpha" attribution and "9.8%→19.2%" value-spread figures could not be independently verified. Both remain unconfirmed.
 - Data requirements: Google Trends is free. Commercial clickstream data are optional. The core idea does not require them.
 - How it differs from what's already been tried: The attention measure decides where an existing factor applies. It is not a standalone technical rule. The rejected machine-learning gate used price and volume. This candidate uses an outside measure of who is trading.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: medium
+- Disposition: blocked
+- Next action: Investigate permitted, reproducible point-in-time attention data and whether the documented Google Trends access block has cleared without circumventing it.
+
+**Priority rationale.** An outside attention signal could add information, but data reproducibility and access constrain it.
+
+**1. What it is and what it is for.** Original idea conditions a factor on retail attention; local implementation instead tests search spikes alone, so it is a related but different hypothesis. [Detail](retail-attention-conditioned-factor-anomalies.md#details) records 19 fake-data tests and 39/40 spot requests, followed by persistent HTTP 429 during an approximately 750-symbol backfill; neither validates returns. Source's alleged 9.8% to 19.2% spread is unverified.
+
+**3. What has changed.** Existing code does not establish data usability. **4. Test and use feasibility.** Trend sampling, revisions, scaling and publication time, search-term identity, dead stocks and historic coverage are unknown; requests must respect service limits, with no IP rotation. Stock trading costs, taxes and execution need specification. **5. Windows and prior attempts.** No local backtest dates; source paper sample unknown, check paper. Any historical screen is exploratory and prospective sessions follow registration. **6. Open questions.** Specify attention measure, peer group, factor and freshness, and verify data and access before any separately approved backfill/test.
+
+**Evidence.**
+
+- [Detail](retail-attention-conditioned-factor-anomalies.md#details)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

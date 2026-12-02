@@ -39,3 +39,22 @@ engineering-effort problem).
   - Traders are arbitraging away the easy, crowded version of the trade. Any test should account for that decay. Do not assume the historical average holds.
 - Data requirements: The original write-up proposed free or cheap data from the exchange APIs already integrated. The depth and venue checks limit what those APIs can support.
 - How it differs from what's already been tried: The return comes from carry with offsetting positions. The strategy does not time price moves and was the first candidate without a bet on price direction.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: blocked
+- Next action: Check for a free, sufficiently deep funding and execution history for an accessible U.S. venue before proposing a carry test.
+
+**Priority rationale.** Potential diversification is offset by limited accessible execution history and instrument complexity.
+
+**1. What it is and what it is for.** Offset spot and perpetual futures exposures to collect funding; related to B14's use of funding as a risk indicator. [Detail](crypto-perpetual-futures-funding-rate-carry-delta-neutral.md#details) records no local trading test. On 2026-07-20 Kraken returned about one year, 8,912 hourly rows from 2025-07-13, and Binance.US did not offer perpetuals. Paper claims are venue/sample-dependent; reported later weakening is not a local result.
+
+**3. What has changed.** Binance.com funding dumps from 2020-01 were checked 2026-10-25, useful as a signal, but not proof of an accessible trade. **4. Test and use feasibility.** Verify current lawful venue eligibility, both legs, margin/liquidation, funding timestamps, stablecoin/counterparty exposure, fees, slippage and taxable treatment; 2026 checks are historical, not a current assertion. **5. Windows and prior attempts.** Paper follow-up reports 2020–2025 and 2024 onward, plus negative 2025; exact endpoints unknown; retrieve source. No local evaluation dates; historical data is exploratory and post-registration sessions prospective. **6. Open questions.** Specify persistence threshold, direction, hedge frequency and risk limits after resolving data and execution constraint.
+
+**Evidence.**
+
+- [Detail](crypto-perpetual-futures-funding-rate-carry-delta-neutral.md#details)
+
+**Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.
