@@ -26,3 +26,22 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b12-creditfinancial-co
 ## Original status
 
 Status: untriaged.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: medium
+- Disposition: needs investigation
+- Next action: Verify dated ANFCI vintages and release timing, then specify an incremental comparison with B5 on common dates.
+
+**Priority rationale.** Potential drawdown control for the existing SPY context, with a plausible point-in-time data route, but the exact rule and after-tax trade-off remain untested in the card.
+
+**1. What it is and what it is for.** Gradually reduce SPY when conditions tighten, using ANFCI or a high-yield spread; B7 shares credit-stress reasoning, B5 is the relevant volatility overlay comparator.
+**2. Original claim and local evidence.** Card records Saunders et al. (2025) finding loan spreads predict macro outcomes in 1999–2023, not a SPY trading test. Local matched SPY after-cost/after-tax returns and drawdowns and failed checks/halts are not stated. Exact source endpoints and the Gilchrist–Zakrajšek claim need paper verification.
+**3. What has changed.** Card reports ALFRED weekly ANFCI vintages from 2011-05-25, unlike pre-2011 revised history; it also records FRED/ALFRED high-yield spread history truncation. Those data constraints motivate feasibility investigation, not a new verdict.
+**4. Test and use feasibility.** Confirm the 2011 vintage start, publication lag and permitted archive use directly; obtain real-time values and align decisions after release. Card reports the spread route needs ICE for full history. Determine SPY fill timing, costs and taxable sales, and compare after-tax return and drawdown against SPY and B5 on identical dates. A single SPY instrument does not require a dead-stock selection universe.
+**5. Windows and prior attempts.** Loan-spread source 1999–2023; ANFCI point-in-time route reportedly begins 2011-05-25, not a verified evaluation start. Related local B5/B7 study windows and exact paper endpoints need raw-result review; identify any fresh dates only afterward. Prospective scoring requires post-registration sessions.
+**6. Open questions.** Define stress level, worsening criterion, scaling and restoration in a brief; verify data coverage and B5's actual comparable result and dates.
+**Evidence.** [credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md](credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), B12 card.
+
+**Unknowns.** The missing source, data, rule and prior-result facts and the steps to resolve them are identified in questions 2 and 4–6 above.

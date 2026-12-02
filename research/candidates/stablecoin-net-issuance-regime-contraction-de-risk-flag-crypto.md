@@ -26,3 +26,22 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b15-stablecoin-net-iss
 ## Original status
 
 Status: untriaged; low.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: low
+- Disposition: blocked
+- Next action: If crypto is reopened, inventory point-in-time USDT/USDC chain coverage and verify the competing issuance studies before designing the flag.
+
+**Priority rationale.** The directional mechanism is disputed and constructing complete supply across chains is substantial work for an untested daily rule.
+
+**1. What it is and what it is for.** Trim BTC only when combined USDT/USDC supply contracts over 7–28 days; B1 tracks depegs, B11 uses volume, B14 uses carry, and A16 is the momentum comparison.
+**2. Original claim and local evidence.** Card records Griffin and Shams (2017–18 hourly sample), Ante et al. and Saggu as unchecked, and Kristoufek (2021) as counterevidence: no support for stablecoins pushing prices up. Event/intraday evidence does not establish the daily rule. Local same-date after-tax BTC/SPY returns, drawdown, failed checks and halts are not stated.
+**3. What has changed.** Issuance data may enable inquiry but cannot settle causation, overturn any historic verdict, or justify reopening the parked area by itself.
+**4. Test and use feasibility.** Card proposes reconstruction from mint/burn events from about 2019; complete chains, migrations, bridges, revisions, mint timestamps and availability need verification, including avoiding double counting. Compare after-tax return and drawdown against static BTC, A16 and SPY on common dates with realistic fills. No equity dead-stock selection universe applies.
+**5. Windows and prior attempts.** Griffin–Shams sample 2017–18 is recorded, exact endpoints unknown; remaining papers' dates and related local windows require source review. No fresh interval is established. Only sessions after registration count prospectively.
+**6. Open questions.** Verify competing studies and complete source coverage; set observation window, contraction threshold, trim, restore logic and execution in a brief.
+**Evidence.** [stablecoin-net-issuance-regime-contraction-de-risk-flag-crypto.md](stablecoin-net-issuance-regime-contraction-de-risk-flag-crypto.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), 2026-10-25 citation checks and B15 card; [next_steps.md](../../docs/next_steps.md), owner decisions.
+
+**Unknowns.** The missing source, data, rule and prior-result facts and the steps to resolve them are identified in questions 2 and 4–6 above.

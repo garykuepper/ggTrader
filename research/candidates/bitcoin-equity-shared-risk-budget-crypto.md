@@ -20,3 +20,22 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b9-bitcoinequity-share
 ## Original status
 
 Status: untriaged; only relevant if a BTC sleeve exists.
+
+## Candidate audit 2026-12-02
+
+- Type: overlay
+- Priority: low
+- Disposition: blocked
+- Next action: If the owner reopens crypto and a Bitcoin sleeve exists, specify the shared-risk budget and verify matched daily data and timestamps.
+
+**Priority rationale.** Potentially useful portfolio risk control, but no sleeve exists in the scope and a usable rule is unspecified.
+
+**1. What it is and what it is for.** Treat BTC and SPY as one risk source when rolling BTC sensitivity to equity is high; related to C10's BTC/SPY allocation and A16 BTC momentum.
+**2. Original claim and local evidence.** The card records Drexler, Guettler and Sun, Chicago Fed WP 2026-16, as finding rising, significant equity beta around 2020; that is a mechanism, not a test of this overlay. Local result, same-date SPY comparison, costs, taxes, drawdown, failed checks and halts are not stated.
+**3. What has changed.** The claimed rising beta informs a possible risk constraint; it does not overturn any historic verdict or establish an allocation improvement.
+**4. Test and use feasibility.** Free data are asserted; exact availability, date alignment of 24-hour BTC and SPY, decision/execution timing, exposures, costs, taxes and matching SPY return/drawdown are unverified. Obtain timestamped bars and define fill and tax assumptions before an authorized study. Dead-stock coverage is not relevant to a BTC/SPY-only allocation.
+**5. Windows and prior attempts.** Paper's exact sample and any local related evaluation windows are unknown; read paper and related raw artifacts. Fresh dates cannot be identified without that inventory. Only sessions after registration count prospectively.
+**6. Open questions.** Choose beta lookback, threshold, risk budget, rebalance cadence and allocation response in a proposed brief; verify source sample and data timestamps before identifying a holdout.
+**Evidence.** [bitcoin-equity-shared-risk-budget-crypto.md](bitcoin-equity-shared-risk-budget-crypto.md), Details and Original status; [WEB_RESEARCH_CANDIDATES.md](../WEB_RESEARCH_CANDIDATES.md), B9 and C10 cards; [next_steps.md](../../docs/next_steps.md), owner decisions.
+
+**Unknowns.** The missing source, data, rule and prior-result facts and the steps to resolve them are identified in questions 2 and 4–6 above.

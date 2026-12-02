@@ -30,7 +30,7 @@ The daily collector saves new prices as they arrive. That is data gathering, and
 
 ## Candidate backlog audit
 
-In progress: a separate [audit plan](superpowers/plans/2026-12-02-candidate-backlog-audit.md) is reviewing the candidate backlog and preserving existing verdicts. The generator and dated records for IDs 1–14, A1–A27 and B1–B8 are complete; 18 candidates remain. This audit is not a Phase 1 milestone, does not change phase status or queue a test.
+In progress: a separate [audit plan](superpowers/plans/2026-12-02-candidate-backlog-audit.md) is reviewing the candidate backlog and preserving existing verdicts. The generator and dated records for IDs 1–14, A1–A27 and B1–B15 are complete; 11 candidates remain. This audit is not a Phase 1 milestone, does not change phase status or queue a test.
 
 ## The six phases
 
