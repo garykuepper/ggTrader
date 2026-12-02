@@ -38,10 +38,26 @@
 
 ## Task 1: Inventory and audit record contract
 
-- [ ] Read next steps, roadmap, verdict roster, candidate backlog, window-use ledger and linked data limitations; inspect the generator and its tests. Regenerate the roster only if the required `research-snapshot` skill is available; otherwise record that limitation.
-- [ ] Enumerate candidate IDs and full-entry links from the actual backlog. Save an inventory with current status and detail path under `research/audits/candidate-backlog/`; report the observed count. Resolve or explicitly report duplicate IDs and broken links before auditing.
-- [ ] Define one dated `## Candidate audit` section in each reviewed detail page. Its machine-readable lines are `- Type: strategy|overlay|method`, `- Priority: high|medium|low`, `- Disposition: candidate for a test|needs investigation|blocked|retain existing conclusion|method to apply elsewhere`, and `- Next action: <single-line text>`. Below those lines, record the six design questions, evidence links, priority rationale and unknowns. A blocked disposition names the obstacle in the next action and evidence. Existing detail content stays intact.
-- [ ] Record the actual inventory count and starting state in the audit's own plan and relevant tracking docs, coordinating with concurrent edits. Commit only this task's files.
+- [x] Read next steps, roadmap, verdict roster, candidate backlog, window-use ledger and linked data limitations; inspect the generator and its tests. Regenerate the roster only if the required `research-snapshot` skill is available; otherwise record that limitation.
+- [x] Enumerate candidate IDs and full-entry links from the actual backlog. Save an inventory with current status and detail path under `research/audits/candidate-backlog/`; report the observed count. Resolve or explicitly report duplicate IDs and broken links before auditing.
+- [x] Define one dated `## Candidate audit` section in each reviewed detail page. Its machine-readable lines are `- Type: strategy|overlay|method`, `- Priority: high|medium|low`, `- Disposition: candidate for a test|needs investigation|blocked|retain existing conclusion|method to apply elsewhere`, and `- Next action: <single-line text>`. Below those lines, record the six design questions, evidence links, priority rationale and unknowns. A blocked disposition names the obstacle in the next action and evidence. Existing detail content stays intact.
+- [x] Record the actual inventory count and starting state in the audit's own plan and relevant tracking docs, coordinating with concurrent edits. Commit only this task's files.
+
+**Task 1 result, 2026-12-02.** The backlog held 67 numbered candidates: 15 `resolved`, 1
+`resolved, infeasible`, 47 `untriaged`, 2 `infeasible, checked`, 1 `built, blocked on live data`
+and 1 `parked`. No ID repeats, all 67 `Full entry` links resolve to the file the heading names,
+all 67 detail pages are linked exactly once, no orphan detail page exists and no candidate had an
+audit record. The list is [the inventory](../../../research/audits/candidate-backlog/2026-12-02-inventory.md)
+and the record format is
+[the template](../../../research/audits/candidate-backlog/TEMPLATE-candidate-audit-section.md).
+The 28 unnumbered `D. Parked hypotheses` bullets are outside the count and get no record, as the
+[audit README](../../../research/audits/candidate-backlog/README.md) sets out. The folder takes no
+`study.toml` or `code/run.py` because nothing here computes a return; the only script it changes is
+shared tooling with its tests under `tests/`. The `research-snapshot`
+skill is available, but a full roster regeneration is due by its own seven-day rule and was left
+out of this task: it rewrites three living documents and needs its own check and review. The roster
+is read as it stands, last fully regenerated 2026-11-20 with incremental updates to 2026-11-29.
+Nothing is queued, no card status changed and no backtest ran.
 
 ## Task 2: Generate the priority table
 

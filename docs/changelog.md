@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 (candidate backlog audit inventory)
+
+- Started the [candidate backlog audit](superpowers/plans/2026-12-02-candidate-backlog-audit.md). The [inventory](../research/audits/candidate-backlog/2026-12-02-inventory.md) lists the 67 numbered candidates as found: 15 `resolved`, 1 `resolved, infeasible`, 47 `untriaged`, 2 `infeasible, checked`, 1 `built, blocked on live data` and 1 `parked`. No ID repeats, all 67 `Full entry` links resolve, all 67 detail pages are linked exactly once and no orphan page exists. The 28 unnumbered `D. Parked hypotheses` bullets stay outside the count and get no record.
+- Fixed the [audit record format](../research/audits/candidate-backlog/TEMPLATE-candidate-audit-section.md): one dated `## Candidate audit` section per detail page, four machine-readable fields (type, priority, disposition, next action) and the six design questions written out below them. No candidate has a record yet, so the generated backlog table will list all 67 as not yet reviewed until the audit is done.
+- No card status changed, nothing is queued or registered, no backtest ran and the paper trader and its schedule stay stopped. The research snapshot was not regenerated: the `research-snapshot` skill is available, but a full regeneration is due by its own rule and belongs to its own change. The [audit README](../research/audits/candidate-backlog/README.md) records that limit.
+
 ## 2026-12-02 (cost-driven candidate list)
 
 - Added the [cost-driven list](../research/programme/cost-driven-candidates-2026-12-02.md): four rules and one check where trading cost is the main question, with yearly spread medians read from `market.spread_monthly`. It gives each a reason it could beat SPY after costs and tax and checks each against the research snapshot. No return was computed and no rule was registered. Only buying the least traded stocks and holding them a year or longer goes on to the Phase 3: Fast screen outlines. That milestone is Done. Phase 1: Find ideas reads Planned because the backlog still had 47 untriaged cards of 67, so a new milestone, Triage the backlog, was added.
