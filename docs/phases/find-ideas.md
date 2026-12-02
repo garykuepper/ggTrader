@@ -91,8 +91,6 @@ Status: Planned
 
 The [candidate backlog](../../research/WEB_RESEARCH_CANDIDATES.md) counted 67 candidates on 2026-12-02: 16 resolved, 47 untriaged, 2 infeasible, 1 built and 1 parked. An untriaged card has no plain reason yet for why it could beat SPY after costs and tax. This milestone ends when no card is untriaged. It is not started, and the owner asked on 2026-12-02 to clean up the work first.
 
-A separate [candidate backlog audit](../superpowers/plans/2026-12-02-candidate-backlog-audit.md) started on 2026-12-02. Its [inventory](../../research/audits/candidate-backlog/2026-12-02-inventory.md) lists all 67 candidates with their cards and detail pages, with no duplicate ID and no broken link, and its [template](../../research/audits/candidate-backlog/TEMPLATE-candidate-audit-section.md) fixes how a dated audit record is written. The audit recommends a priority, a disposition and a next action for each candidate. It changes no card's status and queues nothing, so this milestone stays Planned until the owner decides what to act on.
-
 1. [ ] Planned: give each untriaged card a status and a plain reason
    - Use the eight status labels in the backlog's status legend.
    - Write the reason as a hypothesis, the way the [cost-driven list](../../research/programme/cost-driven-candidates-2026-12-02.md) does.
