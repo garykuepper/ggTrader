@@ -26,3 +26,28 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#c10-wide-band-rebalanc
 ## Original status
 
 Status: untriaged.
+
+## Candidate audit 2026-12-02
+
+- Type: strategy
+- Priority: low
+- Disposition: needs investigation
+- Next action: Define an exploratory comparison against unrebalanced BTC/SPY and SPY after costs and taxes, subject to the parked crypto decision.
+
+**Priority rationale.** Low priority because data and mechanism evidence are unverified and crypto is parked.
+
+**1. What it is and what it is for.** Portfolio allocation/rebalance strategy; linked to C9 tax mechanics, B9 shared risk budget and A23 band concept. [wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto.md](wide-band-rebalanced-btc-sleeve-against-spy-diversification-return-crypto.md), Details.
+
+**2. Original claim and local evidence.** Fact: card proposes 5–10% BTC and bands, but states no local result; Willenbrock was not rechecked and Borri et al. was unchecked. Crisis/non-crisis correlations in the card are unchecked; do not repeat as verified. A23’s different asset does not validate BTC.
+
+**3. What has changed.** Inference: rebalancing could change risk, realized gains and turnover; its presence does not guarantee a return benefit. Existing crypto park remains in force.
+
+**4. Test and use feasibility.** Feasibility: card says Yahoo daily BTC-USD from 2014, but actual coverage, data provenance and action-time availability require checking; specify custody or ETF exposure, spreads, fees, tax lots, distributions and 24/7 vs equity-session timing. Compare initial weights, unrebalanced portfolio and SPY on exact same dates after costs and tax. Avoid assuming direct-coin tax handling.
+
+**5. Windows and prior attempts.** Paper samples and previously read BTC windows unknown; inspect primary sources and relevant study records. Data from 2014 are not automatically untouched. Only sessions beginning after registration count toward prospective scoring.
+
+**6. Open questions.** Unknown: target, bands, lot selection, current costs, stress behavior and available fresh dates; preregister a narrow design after source review if owner moves crypto from parked. Low priority because data and mechanism evidence are unverified and crypto is parked.
+
+**Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+
+**Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

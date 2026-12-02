@@ -18,3 +18,28 @@ A10–A12 brief. *Addition (batch 2026-09-28):* a cheap pre-screen
 before any WFO. A small SPY-funded sleeve raises book Sharpe only if its
 Sharpe exceeds ρ(sleeve, SPY) × SPY's Sharpe. This is the standard
 mean-variance condition; the report cited no source.
+
+## Candidate audit 2026-12-02
+
+- Type: method
+- Priority: medium
+- Disposition: method to apply elsewhere
+- Next action: Add exposure-matched, after-tax and post-publication comparisons to any A10–A12 or A14 study brief.
+
+**Priority rationale.** Medium priority because it is a reusable, low-build evaluation discipline.
+
+**1. What it is and what it is for.** Method: evaluate calendar/event sleeves by incremental whole-account value, exposure and post-publication data; linked A10–A12 and A14. [post-publication-exposure-adjusted-harness-for-calendar-sleeves.md](post-publication-exposure-adjusted-harness-for-calendar-sleeves.md), Details.
+
+**2. Original claim and local evidence.** Fact: local card cites Kurov et al. (2021), Uppal/Cederburg et al. (2020) and Allocate Smartly for weakening effects, but supplies no own method result or source samples. Its correlation-times-Sharpe screening formula lacks an attributed source; treat it as a conditional diagnostic, not a universal pass/fail rule. Inspect cited papers for assumptions.
+
+**3. What has changed.** Inference: same-date account comparisons and a reserved later period improve interpretation; this does not erase previous verdicts.
+
+**4. Test and use feasibility.** Feasibility: establish publication date separately from paper sample end, and exact event availability, execution time, invested exposure, costs and taxes. Include SPY and cash or funding comparator with matching dates, and dead securities if stock selection enters. Verify accessible histories.
+
+**5. Windows and prior attempts.** A10 configured 2021-01-31–2026-04-30; scored 2021-02-01–2026-04-30. Its 80/20 SPY/IEF overlay at 1 bp per side returned 14.6% CAGR versus SPY 14.7%, with drawdown −24.9% versus −24.5%. Its WFO scored 2022-01-31–2026-04-30, 5 bp/side slippage and zero fees: 3.1% versus 13.2% CAGR, Sharpe 0.61 versus 0.79, and drawdown −7.4% versus −22.1%. It passed 13/17 gates but the most frequent winner appeared only 5/17 folds; it halted in folds 8–12 and failed historical criteria 3, 4 and 5. Tax treatment is unknown, so these are not after-tax comparisons. Sources: [2026-09-24-month-end-treasury-sleeve-nogo.md](../allocation/month-end-treasury/2026-09-24-month-end-treasury-sleeve-nogo.md), §§1–2 and [_month_end_treasury_results.json](../allocation/month-end-treasury/_month_end_treasury_results.json), meta, primary, portfolio, wfo and verdict. Obtain each source paper’s sample and publication date; later data is not automatically untouched. Only sessions beginning after registration count toward prospective scoring.
+
+**6. Open questions.** Unknown: cash yield, exposure-matching, exact publication dates, covariance assumption and account constraints; resolve in each candidate brief. Medium priority because it is a reusable, low-build evaluation discipline.
+
+**Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+
+**Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (candidate backlog audit, C1–C11)
+
+- Added the last 11 candidate records and refreshed the inventory and generated table. All 67 records exist; evidence review, reconciliation, final report and roster regeneration remain pending. Existing statuses, the crypto pause and the production freeze remain unchanged. No backtest or broker order was made.
+
 ## 2026-12-02 (candidate backlog audit, B9–B15)
 
 - Added seven audit records and refreshed the table and inventory; 11 candidates remain. Crypto remains parked, original statuses and the production freeze remain unchanged, and the A24 leverage result is labeled above production leverage. No backtest, broker order or independent review was performed in this batch.
