@@ -135,3 +135,35 @@ def test_rejected_revision_is_atomic(change: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         book.settle(**(args | change))
     assert book.snapshot() == before
+
+
+@pytest.mark.parametrize("amounts", [{}, {"sale_proceeds_cents": 500}, {"sale_gain_cents": 0}])
+def test_sale_requires_explicit_proceeds_and_gain(amounts: dict[str, int]) -> None:
+    book = make_book()
+    before = book.snapshot()
+    with pytest.raises(ValueError, match="explicit"):
+        book.settle(
+            actual_payment="2025-01-10",
+            payment_observed="2025-01-15",
+            payment_source="synthetic:payment-1",
+            as_of="2025-01-17",
+            payment_date="2025-01-17",
+            sale_date="2025-01-16",
+            **amounts,
+        )
+    assert book.snapshot() == before
+
+
+def test_sale_accepts_explicit_zero_gain() -> None:
+    book = make_book()
+    book.settle(
+        actual_payment="2025-01-10",
+        payment_observed="2025-01-15",
+        payment_source="synthetic:payment-1",
+        as_of="2025-01-17",
+        payment_date="2025-01-17",
+        sale_date="2025-01-16",
+        sale_proceeds_cents=500,
+        sale_gain_cents=0,
+    )
+    assert book.snapshot().cash_cents == 1260

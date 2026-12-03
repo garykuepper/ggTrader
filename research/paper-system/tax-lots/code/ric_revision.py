@@ -98,14 +98,20 @@ class RicRevision:
         as_of: str,
         payment_date: str,
         sale_date: str | None = None,
-        sale_proceeds_cents: int = 0,
-        sale_gain_cents: int = 0,
+        sale_proceeds_cents: int | None = None,
+        sale_gain_cents: int | None = None,
     ) -> None:
         """Atomically recognize, revise and fully fund after payment evidence exists."""
         current = self._state
         if current.known_date is not None or not _source(payment_source):
             raise ValueError("Duplicate settlement or unsupported payment source")
         observed, now, paid_on = map(_date, (payment_observed, as_of, payment_date))
+        if sale_date is not None and (sale_proceeds_cents is None or sale_gain_cents is None):
+            raise ValueError("Funding sale needs explicit proceeds and gain")
+        if sale_date is None and (sale_proceeds_cents is not None or sale_gain_cents is not None):
+            raise ValueError("Funding sale needs a date")
+        if sale_date is None:
+            sale_proceeds_cents = sale_gain_cents = 0
         if (
             not observed <= paid_on <= now
             or paid_on.year != _date(self._facts["declaration"]).year + 1
@@ -118,10 +124,9 @@ class RicRevision:
             or sale_gain_cents < 0
         ):
             raise ValueError("Only nonnegative integer funding proceeds and gains are supported")
-        if sale_date is None:
-            if sale_proceeds_cents or sale_gain_cents:
-                raise ValueError("Funding sale needs a date")
-        elif not observed < _date(sale_date) < paid_on or _date(sale_date).year != paid_on.year:
+        if sale_date is not None and (
+            not observed < _date(sale_date) < paid_on or _date(sale_date).year != paid_on.year
+        ):
             raise ValueError("Ambiguous funding sale chronology")
         if sale_gain_cents > sale_proceeds_cents:
             raise ValueError("Funding gain exceeds proceeds")
