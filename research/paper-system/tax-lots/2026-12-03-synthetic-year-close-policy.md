@@ -36,3 +36,7 @@ Replay now requires a separate explicit attestation that no cash movements other
 ## 2026-12-03 event-order and buy-cash review fixes
 
 The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open.
+
+## Receivable integration hand checks, fixed before execution
+
+With one X share at $100 basis and no cash, credit $100 interest in 2024 and buy one Z share for $100. Record a $1 qualified X entitlement in December payable January 2, 2025. Assess 2024 on December 31: $24. Pay the receivable on January 2, sell X for $100 on January 3, and pay $24 on January 4. Cash is $77, the 2025 qualified dividend tax is $0.15, the sale gain is zero, and the original assessment and lot identity remain. A $24 payment without the sale fails and leaves the original assessment, receivable, cash and events untouched. A receivable payable after January 4 remains outstanding and is not cash; one due on a sale or tax payment date is rejected as ambiguous. An unknown source fails closed. These are synthetic assertions, not verified source data.
