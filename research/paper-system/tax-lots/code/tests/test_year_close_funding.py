@@ -35,6 +35,7 @@ def book_with_bill() -> object:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     book.interest(1000, pd.Timestamp("2024-12-01"))
@@ -112,6 +113,7 @@ def test_no_cash_or_shares_fails_without_closing() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     book.interest(100, pd.Timestamp("2024-12-01"))
@@ -197,6 +199,7 @@ def test_exact_costed_sale_funds_payment_without_negative_cash() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     book.interest(1937.5, pd.Timestamp("2024-12-01"))
@@ -249,6 +252,7 @@ def test_overflowing_funding_proceeds_roll_back() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     events = book.events
@@ -302,6 +306,7 @@ def test_overflowing_tax_assessment_rolls_back() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     book.interest(1e308, pd.Timestamp("2024-12-01"))
@@ -348,8 +353,10 @@ def test_cash_roundoff_is_recorded_and_reconciles() -> None:
     for event in book.events:
         if event.kind == "opening_history":
             cash += event.payload["cash"]
-        elif event.kind in {"interest", "cash_roundoff"}:
+        elif event.kind == "interest":
             cash += event.payload["amount"]
+        elif event.kind == "cash_roundoff":
+            cash = event.payload["target_cash"]
         elif event.kind == "buy":
             cash -= event.payload["qty"] * event.payload["price"]
         elif event.kind == "sell":
@@ -415,6 +422,7 @@ def test_replay_crosses_year_before_later_close() -> None:
         ],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     book.dividend("Y", 10, pd.Timestamp("2025-02-02"), True)
@@ -442,6 +450,7 @@ def test_cross_year_replay_rejects_unknown_prior_tax_history(attestation: object
             history=[],
             no_pending_prior_washes=True,
             complete_history=True,
+            no_unrepresented_cash_movements=True,
             zero_prior_tax_history=attestation,
         )
 
@@ -459,6 +468,7 @@ def test_roundoff_target_reconciles_at_binary_precision_and_rolls_back() -> None
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     book.interest(payment, pd.Timestamp("2024-12-01"))
@@ -498,6 +508,7 @@ def test_unattested_cross_year_history_fails_closed() -> None:
             history=[],
             no_pending_prior_washes=True,
             complete_history=True,
+            no_unrepresented_cash_movements=True,
         )
 
 
@@ -515,6 +526,7 @@ def test_replay_orders_december_31_and_each_empty_year() -> None:
         ],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     assert [(e.kind, e.date) for e in book.events if e.kind in {"buy", "tax_assessment"}] == [
@@ -547,6 +559,7 @@ def test_replay_rejects_reverse_month_or_year_order(dates: tuple[str, str]) -> N
             ],
             no_pending_prior_washes=True,
             complete_history=True,
+            no_unrepresented_cash_movements=True,
             zero_prior_tax_history=True,
         )
 
@@ -563,6 +576,7 @@ def test_same_year_import_cannot_assess_unknown_prior_tax_history() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
     )
     events = book.events
     with pytest.raises(ValueError, match="prior tax"):
@@ -582,6 +596,7 @@ def test_roundoff_correction_rolls_back_if_payment_exceeds_tax() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     before = (book.events, book.cash, book.unpaid_tax)

@@ -16,6 +16,8 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 
 Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, complete history, terminal integration and accounting acceptance remain open.
 
+Replay now requires a separate explicit attestation that no cash movements other than the recorded fills occurred during the history window, including tax payments, transfers, fees and income. Same-year imports without attested prior tax history reject reads of tax balances and loss carries. A versioned carry adjustment records each changed assessed-year carry even when tax dollars do not change. Cash-roundoff reconciliation treats target_cash as the authoritative balance. These synthetic fixes are self-reviewed; independent review, complete history, terminal integration and accounting acceptance remain open.
+
 ## Decisions for the owner
 
 1. The paper account: keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.

@@ -113,6 +113,31 @@ class _OpeningLedger(TaxLotBook):
         self._boundary = max(self._boundary, date)
         return seq
 
+    def _refresh_assessments(self, date: pd.Timestamp) -> None:
+        """Record carry changes even when the assessed tax stays the same."""
+        previous = {}
+        for event in self.events:
+            if event.kind in {"tax_assessment", "tax_adjustment", "carry_adjustment"}:
+                previous[event.payload["year"]] = (event.payload["cf_st"], event.payload["cf_lt"])
+        super()._refresh_assessments(date)
+        results = self._taxes()
+        for year, old in previous.items():
+            result = results[year]
+            if old != (result.cf_st, result.cf_lt):
+                self._append(
+                    "carry_adjustment",
+                    date,
+                    {
+                        "version": 1,
+                        "ref_seq": self._assessment_seqs[year],
+                        "year": year,
+                        "previous_cf_st": old[0],
+                        "previous_cf_lt": old[1],
+                        "cf_st": result.cf_st,
+                        "cf_lt": result.cf_lt,
+                    },
+                )
+
 
 class OpeningBook:
     """Expose guarded operations without exposing the underlying ledger interface."""
@@ -139,17 +164,25 @@ class OpeningBook:
     @property
     def unpaid_tax(self) -> float:
         """Return unpaid tax."""
+        self._require_tax_history()
         return self._book.unpaid_tax
 
     @property
     def cf_st(self) -> float:
         """Return short-term loss carryforward."""
+        self._require_tax_history()
         return self._book.cf_st
 
     @property
     def cf_lt(self) -> float:
         """Return long-term loss carryforward."""
+        self._require_tax_history()
         return self._book.cf_lt
+
+    def _require_tax_history(self) -> None:
+        """Do not present unknown opening tax balances as zero."""
+        if self._book.events[0].payload["zero_prior_tax_history"] is not True:
+            raise ValueError("Tax balances require attested zero prior tax history")
 
     def verify_chain(self) -> bool:
         """Verify the ledger chain."""
@@ -183,6 +216,7 @@ def import_opening_history(
     no_pending_prior_washes: bool,
     complete_history: bool,
     zero_prior_tax_history: bool = False,
+    no_unrepresented_cash_movements: bool = False,
 ) -> OpeningBook:
     """Seed a synthetic book and replay all fills before the evaluation window.
 
@@ -192,7 +226,10 @@ def import_opening_history(
     assessments and carryforwards are not imported. For replay across a year,
     attest there were no prior carryforwards, unpaid tax, or earlier taxable
     activity in the starting calendar year, and no omitted taxable activity
-    during replay. This attestation is also required before later assessments.
+    during replay. This attestation is also required before later assessments
+    or reading tax balances. Separately, attest that the replay interval has no
+    unrepresented cash movements, including tax payments, transfers, fees,
+    dividends or interest; only buy and sell fills are replayed.
     Nonzero prior history is unsupported. Slices of one purchase must share
     purchase_id and purchase_order; order is unique within a purchase date
     and follows the original purchase sequence. Ambiguous slice ties are refused.
@@ -204,6 +241,8 @@ def import_opening_history(
         raise ValueError("Complete history and no prior pending washes must be attested")
     if window.year > start.year and zero_prior_tax_history is not True:
         raise ValueError("Cross-year replay requires attested zero prior tax history")
+    if no_unrepresented_cash_movements is not True:
+        raise ValueError("Replay requires attested absence of unrepresented cash movements")
     book = _OpeningLedger(params, cash=cash, start=start)
     book._append(
         "opening_history",
@@ -214,6 +253,7 @@ def import_opening_history(
             "no_pending_prior_washes": True,
             "cash": book.cash,
             "zero_prior_tax_history": zero_prior_tax_history is True,
+            "no_unrepresented_cash_movements": True,
             "st_rate": params.st_rate,
             "lt_rate": params.lt_rate,
         },

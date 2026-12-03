@@ -38,6 +38,7 @@ def build(
         history=history,
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
         **overrides,
     )
@@ -112,6 +113,7 @@ def test_rejects_insufficient_history_and_invalid_order() -> None:
             history=[],
             no_pending_prior_washes=True,
             complete_history=True,
+            no_unrepresented_cash_movements=True,
         )
     with pytest.raises(ValueError):
         build([], [{"kind": "buy", "symbol": "XYZ", "qty": 1, "price": 1, "date": "2025-01-01"}])
@@ -125,6 +127,7 @@ def test_rejects_insufficient_history_and_invalid_order() -> None:
             history=[],
             no_pending_prior_washes=False,
             complete_history=True,
+            no_unrepresented_cash_movements=True,
         )
 
 
@@ -253,6 +256,7 @@ def test_opening_event_pins_tax_rates() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        no_unrepresented_cash_movements=True,
         zero_prior_tax_history=True,
     )
     assert book.events[0].payload["st_rate"] == 0.31
@@ -374,4 +378,66 @@ def test_successful_dividend_preserves_prior_sale_identity() -> None:
     book.dividend("XYZ", 1, pd.Timestamp("2025-01-03"), True)
     book.buy("XYZ", 5, 80, pd.Timestamp("2025-01-04"))
     assert book.loss_status(loss, pd.Timestamp("2025-01-05")) == "final"
+    assert book.verify_chain()
+
+
+def test_replay_rejects_unattested_cash_movements_including_paid_tax() -> None:
+    """A January tax payment after a December gain cannot be silently omitted."""
+    direct = TaxLotBook(TaxParams(), cash=1000)
+    direct.buy("XYZ", 10, 100, pd.Timestamp("2023-01-01"))
+    direct.sell("XYZ", 10, 200, pd.Timestamp("2024-12-31"))
+    assert direct.year_end(2024, pd.Timestamp("2024-12-31")) == 150
+    direct.pay_tax(150, pd.Timestamp("2025-01-02"))
+    assert direct.cash == 1850 and direct.unpaid_tax == 0
+    with pytest.raises(ValueError, match="cash movements"):
+        opening_history.import_opening_history(
+            TaxParams(),
+            cash=0,
+            history_start="2024-12-01",
+            window_start="2025-02-01",
+            lots=[seed()],
+            history=[
+                {"kind": "sell", "symbol": "XYZ", "qty": 10, "price": 200, "date": "2024-12-31"},
+            ],
+            no_pending_prior_washes=True,
+            complete_history=True,
+            zero_prior_tax_history=True,
+        )
+
+
+@pytest.mark.parametrize("name", ["cf_st", "cf_lt", "unpaid_tax"])
+def test_unattested_same_year_tax_properties_are_unknown(name: str) -> None:
+    book = opening_history.import_opening_history(
+        TaxParams(),
+        cash=0,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        no_unrepresented_cash_movements=True,
+    )
+    with pytest.raises(ValueError, match="prior tax"):
+        getattr(book, name)
+
+
+def test_december_loss_carry_adjustment_recorded_when_tax_unchanged() -> None:
+    book = build(
+        [seed()], [{"kind": "sell", "symbol": "XYZ", "qty": 10, "price": 70, "date": "2024-12-31"}]
+    )
+    assessment = next(e for e in book.events if e.kind == "tax_assessment")
+    assert (assessment.payload["amount"], assessment.payload["cf_lt"]) == (0, -300)
+    book.buy("XYZ", 5, 70, pd.Timestamp("2025-01-01"))
+    assert book.unpaid_tax == 0 and book.cf_lt == -150
+    adjustment = next(e for e in book.events if e.kind == "carry_adjustment")
+    assert adjustment.payload == {
+        "version": 1,
+        "ref_seq": assessment.seq,
+        "year": 2024,
+        "previous_cf_st": 0,
+        "previous_cf_lt": -300,
+        "cf_st": 0,
+        "cf_lt": -150,
+    }
     assert book.verify_chain()
