@@ -1,6 +1,6 @@
 # Candidate backlog audit
 
-**Status:** under way. Tasks 1 (inventory and record contract) and 2 (generated priority table) are done; Task 3
+**Status:** under way. The inventory, record contract and Task 2 (generated priority table) are done; Task 1 remains open for the full roster refresh. Task 3
 (audit every candidate) has 67 of 67 draft records. Evidence review and Task 4 (validation and
 handoff) are under way; the full roster regeneration remains outstanding.
 **Opened:** 2026-12-02. **Scope:** every candidate in
