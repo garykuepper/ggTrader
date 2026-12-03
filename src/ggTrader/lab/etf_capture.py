@@ -9,6 +9,7 @@ import os
 import tempfile
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -281,15 +282,15 @@ def _coverage_evidence(root: Path, record: dict[str, Any]) -> tuple[str, date, d
     return stream, evidence_start, evidence_end, events
 
 
-def _event_effective_date(
+def _event_action(
     root: Path,
     event_id: str,
     instrument: str,
     stream: str,
     source: str,
     action_records: dict[str, list[dict[str, Any]]],
-) -> date:
-    """Resolve one event identifier to a unique pinned record for its action."""
+) -> tuple[dict[str, str], date, Decimal, str | None]:
+    """Resolve a coverage event to its pinned record and economic action value."""
     matches = [
         event_record
         for event_record in action_records.get(event_id, [])
@@ -301,19 +302,37 @@ def _event_effective_date(
         raise CaptureError(f"missing action event {event_id} for {instrument}:{stream}")
     if len({item["raw_sha256"] for item in matches}) > 1:
         raise CaptureError(f"unresolved action revision conflict: {event_id}")
+    action_record = matches[-1]
+    action_value_key = "amount" if stream == "distribution" else "ratio"
     try:
-        effective_dates = {
-            date.fromisoformat(json.loads((root / item["raw_blob"]).read_bytes())["effective_date"])
-            for item in matches
-        }
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
-        raise CaptureError(f"invalid effective date for action event: {event_id}") from exc
-    if len(effective_dates) != 1:
-        raise CaptureError(f"unresolved action effective date: {event_id}")
-    return next(iter(effective_dates))
+        evidence = json.loads((root / action_record["raw_blob"]).read_bytes())
+        effective_date = date.fromisoformat(evidence["effective_date"])
+        raw_value = evidence[action_value_key]
+        if isinstance(raw_value, bool):
+            raise ValueError("boolean is not an action value")
+        action_value = Decimal(str(raw_value))
+    except (KeyError, TypeError, ValueError, InvalidOperation, json.JSONDecodeError) as exc:
+        raise CaptureError(f"invalid {action_value_key} for action event: {event_id}") from exc
+    if not action_value.is_finite() or action_value <= 0:
+        raise CaptureError(f"invalid {action_value_key} for action event: {event_id}")
+    tax_character = evidence.get("tax_character") if stream == "distribution" else None
+    if stream == "distribution" and (
+        not isinstance(tax_character, str) or not tax_character.strip()
+    ):
+        raise CaptureError(f"invalid tax character for action event: {event_id}")
+    if tax_character is not None:
+        tax_character = tax_character.strip().casefold()
+    identity = {
+        "instrument": action_record["instrument"],
+        "record_kind": action_record["record_kind"],
+        "source": action_record["source"],
+        "source_id": action_record["source_id"],
+        "record_sha256": action_record["record_sha256"],
+    }
+    return identity, effective_date, action_value, tax_character
 
 
-def _missing_action_coverage(coverage: dict[tuple[str, str], list[str]]) -> list[str]:
+def _missing_action_coverage(coverage: dict[tuple[str, str], list[dict[str, str]]]) -> list[str]:
     """List fixed-manifest action streams without complete dated evidence."""
     return [
         f"{instrument}:{stream}"
@@ -330,26 +349,26 @@ def _resolve_coverage_events(
     dates: tuple[date, date, date, date],
     events: list[str],
     action_records: dict[str, list[dict[str, Any]]],
-) -> list[tuple[str, date]]:
-    """Resolve a complete claim's event IDs through records from its own source."""
+) -> list[tuple[dict[str, str], date, Decimal, str | None]]:
+    """Resolve a complete claim's event IDs to records from its own source."""
     evidence_start, evidence_end, requested_start, requested_end = dates
-    resolved: list[tuple[str, date]] = []
+    resolved: list[tuple[dict[str, str], date, Decimal, str | None]] = []
     for event_id in events:
-        effective_date = _event_effective_date(
+        identity, effective_date, action_value, tax_character = _event_action(
             root, event_id, record["instrument"], stream, record["source"], action_records
         )
         if not evidence_start <= effective_date <= evidence_end:
             raise CaptureError(f"action event {event_id} is outside coverage dates")
         if requested_start <= effective_date <= requested_end:
-            resolved.append((event_id, effective_date))
+            resolved.append((identity, effective_date, action_value, tax_character))
     return resolved
 
 
 def _coverage_claims_conflict(
     source: str,
-    events: list[tuple[str, date]],
+    events: list[tuple[dict[str, str], date, Decimal, str | None]],
     other_source: str,
-    other_events: list[tuple[str, date]],
+    other_events: list[tuple[dict[str, str], date, Decimal, str | None]],
     shared_start: date,
     shared_end: date,
 ) -> bool:
@@ -357,9 +376,17 @@ def _coverage_claims_conflict(
     current_shared = [event for event in events if shared_start <= event[1] <= shared_end]
     other_shared = [event for event in other_events if shared_start <= event[1] <= shared_end]
     if source == other_source:
-        return sorted(current_shared) != sorted(other_shared)
-    return sorted(event_date for _, event_date in current_shared) != sorted(
-        event_date for _, event_date in other_shared
+        return sorted(
+            (item[0]["source_id"], item[1], item[2], item[3] or "") for item in current_shared
+        ) != sorted(
+            (item[0]["source_id"], item[1], item[2], item[3] or "") for item in other_shared
+        )
+    return sorted(
+        (event_date, action_value, tax_character or "")
+        for _, event_date, action_value, tax_character in current_shared
+    ) != sorted(
+        (event_date, action_value, tax_character or "")
+        for _, event_date, action_value, tax_character in other_shared
     )
 
 
@@ -377,8 +404,8 @@ def _parse_coverage_dates(start: str, end: str) -> tuple[date, date]:
 
 def require_action_coverage(
     root: Path, *, start: str, end: str, expected_pin: dict[str, Any]
-) -> dict[str, list[str]]:
-    """Read dated split and distribution coverage evidence and return action identifiers."""
+) -> dict[str, list[dict[str, str]]]:
+    """Read dated action coverage and return source-qualified pinned action identities."""
     requested_start, requested_end = _parse_coverage_dates(start, end)
     records = verify_ledger(root, expected_pin=expected_pin)
     action_records: dict[str, list[dict[str, Any]]] = {}
@@ -386,10 +413,17 @@ def require_action_coverage(
         if record["record_kind"] in ACTION_STREAMS:
             action_records.setdefault(record["source_id"], []).append(record)
 
-    coverage: dict[tuple[str, str], list[str]] = {}
+    coverage: dict[tuple[str, str], list[dict[str, str]]] = {}
     claims: dict[
         tuple[str, str],
-        list[tuple[str, date, date, list[tuple[str, date]]]],
+        list[
+            tuple[
+                str,
+                date,
+                date,
+                list[tuple[dict[str, str], date, Decimal, str | None]],
+            ]
+        ],
     ] = {}
     for record in records:
         if record["record_kind"] != "action_coverage":
@@ -429,12 +463,12 @@ def require_action_coverage(
         )
 
         if evidence_start <= requested_start and evidence_end >= requested_end:
-            coverage[key] = [event_id for event_id, _ in resolved_events]
+            coverage[key] = [identity for identity, _, _, _ in resolved_events]
 
     missing = _missing_action_coverage(coverage)
     if missing:
         raise CaptureError(f"missing dated action coverage: {', '.join(missing)}")
-    actions: dict[str, list[str]] = {}
+    actions: dict[str, list[dict[str, str]]] = {}
     for (instrument, stream), events in coverage.items():
         if events:
             actions[f"{instrument}:{stream}"] = events

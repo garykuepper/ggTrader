@@ -102,14 +102,140 @@ def test_action_coverage_resolves_ids_to_same_instrument_action_and_effective_da
         source="fixture issuer archive",
         source_id="SPY-div-1",
         observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-        raw=json.dumps({"effective_date": "2026-01-15", "amount": 1}).encode(),
+        raw=json.dumps(
+            {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+        ).encode(),
     )
     records.append(event_record)
 
     actions = require_action_coverage(
         tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
     )
-    assert actions["SPY:distribution"] == ["SPY-div-1"]
+    assert actions["SPY:distribution"] == [
+        {
+            "instrument": "SPY",
+            "record_kind": "distribution",
+            "source": "fixture issuer archive",
+            "source_id": "SPY-div-1",
+            "record_sha256": event_record["record_sha256"],
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("stream", "action_kind", "provider_a", "provider_b"),
+    [
+        (
+            "distribution",
+            "distribution",
+            {"amount": 1, "tax_character": "ordinary"},
+            {"amount": 2, "tax_character": "ordinary"},
+        ),
+        (
+            "distribution",
+            "distribution",
+            {"amount": 1, "tax_character": "ordinary"},
+            {"amount": 1, "tax_character": "qualified"},
+        ),
+        ("split", "split", {"ratio": 2}, {"ratio": 3}),
+    ],
+)
+def test_action_coverage_rejects_same_date_economic_disagreement(
+    tmp_path, stream, action_kind, provider_a, provider_b
+) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            covered_stream,
+            events=["same-date-action"] if instrument == "SPY" and covered_stream == stream else [],
+            source="provider A",
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for covered_stream in ("split", "distribution")
+    ]
+    records.append(
+        _capture_coverage(
+            tmp_path,
+            "SPY",
+            stream,
+            events=["same-date-action"],
+            source="provider B",
+        )
+    )
+    records.extend(
+        capture_raw(
+            tmp_path,
+            instrument="SPY",
+            record_kind=action_kind,
+            source=source,
+            source_id="same-date-action",
+            observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+            raw=json.dumps(
+                {
+                    "effective_date": "2026-01-15",
+                    **(provider_a if source == "provider A" else provider_b),
+                }
+            ).encode(),
+        )
+        for source in ("provider A", "provider B")
+    )
+
+    with pytest.raises(CaptureError, match="conflicting action coverage"):
+        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+
+
+def test_action_result_pins_source_when_providers_reuse_event_id(tmp_path) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=["reused-id"] if instrument == "SPY" and stream == "distribution" else [],
+            source="provider A" if instrument == "SPY" and stream == "distribution" else "archive",
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+    selected_record = capture_raw(
+        tmp_path,
+        instrument="SPY",
+        record_kind="distribution",
+        source="provider A",
+        source_id="reused-id",
+        observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+        raw=json.dumps(
+            {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+        ).encode(),
+    )
+    records.append(selected_record)
+    records.append(
+        capture_raw(
+            tmp_path,
+            instrument="SPY",
+            record_kind="distribution",
+            source="provider B",
+            source_id="reused-id",
+            observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+            raw=json.dumps(
+                {"effective_date": "2026-01-15", "amount": 2, "tax_character": "qualified"}
+            ).encode(),
+        )
+    )
+
+    actions = require_action_coverage(
+        tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
+    )
+
+    assert actions["SPY:distribution"] == [
+        {
+            "instrument": "SPY",
+            "record_kind": "distribution",
+            "source": "provider A",
+            "source_id": "reused-id",
+            "record_sha256": selected_record["record_sha256"],
+        }
+    ]
 
 
 def test_action_coverage_rejects_overlapping_narrower_empty_claim(tmp_path) -> None:
@@ -136,7 +262,9 @@ def test_action_coverage_rejects_overlapping_narrower_empty_claim(tmp_path) -> N
             source="fixture issuer archive",
             source_id="SPY-div-1",
             observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-            raw=json.dumps({"effective_date": "2026-01-15", "amount": 1}).encode(),
+            raw=json.dumps(
+                {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+            ).encode(),
         )
     )
 
@@ -174,7 +302,9 @@ def test_action_coverage_does_not_treat_reused_ids_as_same_event_across_sources(
                 source="provider A",
                 source_id="reused-id",
                 observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-                raw=json.dumps({"effective_date": "2026-01-15", "amount": 1}).encode(),
+                raw=json.dumps(
+                    {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+                ).encode(),
             ),
             capture_raw(
                 tmp_path,
@@ -183,7 +313,9 @@ def test_action_coverage_does_not_treat_reused_ids_as_same_event_across_sources(
                 source="provider B",
                 source_id="reused-id",
                 observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-                raw=json.dumps({"effective_date": "2026-01-20", "amount": 1}).encode(),
+                raw=json.dumps(
+                    {"effective_date": "2026-01-20", "amount": 1, "tax_character": "ordinary"}
+                ).encode(),
             ),
         ]
     )
@@ -224,7 +356,9 @@ def test_action_coverage_rejects_event_from_different_instrument_or_action(
             source="fixture issuer archive",
             source_id="wrong-target",
             observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-            raw=json.dumps({"effective_date": "2026-01-15", "amount": 1}).encode(),
+            raw=json.dumps(
+                {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+            ).encode(),
         )
     )
 
@@ -256,7 +390,9 @@ def test_action_coverage_rejects_event_with_wrong_action_or_date(tmp_path) -> No
             source="fixture issuer archive",
             source_id="outside-request",
             observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-            raw=json.dumps({"effective_date": "2026-02-01", "amount": 1}).encode(),
+            raw=json.dumps(
+                {"effective_date": "2026-02-01", "amount": 1, "tax_character": "ordinary"}
+            ).encode(),
         )
     )
 
@@ -621,7 +757,9 @@ def test_coverage_rejects_event_from_other_source(tmp_path) -> None:
             source="other provider",
             source_id="same-id",
             observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-            raw=json.dumps({"effective_date": "2026-01-15"}).encode(),
+            raw=json.dumps(
+                {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+            ).encode(),
         )
     )
     with pytest.raises(CaptureError, match="missing action event"):
@@ -647,7 +785,9 @@ def test_coverage_rejects_conflicting_claims(tmp_path) -> None:
             source="fixture issuer archive",
             source_id="div-1",
             observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
-            raw=json.dumps({"effective_date": "2026-01-15"}).encode(),
+            raw=json.dumps(
+                {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+            ).encode(),
         )
     )
     records.append(_capture_coverage(tmp_path, "SPY", "distribution"))

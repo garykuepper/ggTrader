@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (ETF capture overlap review fixes)
+
+- Overlapping complete action claims now reject differences in economic values as well as effective dates: distribution amounts and tax character, and split ratios, are required and compared across sources; numeric values must be finite and positive. Action coverage returns each resolved record's instrument, action type, source, source ID and pinned ledger hash, so provider-local IDs remain distinct even when only one provider supplied a coverage claim. Added regressions for same-date distribution amount and tax-character disagreements, split-ratio disagreement and reused provider IDs. The targeted synthetic capture suite passes 32 tests. Source completeness and registration remain blocked; no external data or live systems were used.
+
 ## 2026-12-03 (ETF capture recheck fixes)
 
 - Hardened Task 3 capture reads: action IDs resolve through the externally pinned ledger to an action record for the same instrument, action type and source. Every complete claim overlapping the requested dates is compared on shared dates, including event effective dates, so a narrower empty claim or provider-local ID reused on another date is rejected. Revision selection is pinned and cutoff-aware, ignores publication timestamps without a valid matching SHA-256 digest, and stops on unresolved same-cutoff conflicts. Order sizing now consumes one reference carrying price, raw basis and availability time. Interrupted-append recovery writes and syncs a temporary recovery file, publishes it atomically, syncs the recovery directory before truncating the ledger, then syncs the ledger directory; fault injection at the parent-directory sync confirms retry safety. The targeted capture suite passes 28 synthetic tests. Source completeness and registration remain blocked; no external data or live systems were used.
