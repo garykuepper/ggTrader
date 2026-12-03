@@ -43,10 +43,11 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | B5 and C8 full triage and testing | Running | [Programme audit and lane checklist](../research/audits/b5-c8-programme/README.md); [implementation plan](superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) |
 
 The accounting/allocation and B5 lanes are running. The [accounting audit](../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md) matched six synthetic examples. A study-local wrapper now rolls back terminal insolvency in a synthetic case; acceptance remains blocked on opening history, lot policy, chronological closing, tax funding, integration and independent review. This cross-phase milestone does not change
-the status of any phase by itself. Task 3 now has an isolated file-capture contract with dated
-per-instrument action coverage, revision-bound availability and externally pinned ledger
-verification. Its source-completeness and historical-availability evidence remain unproven, so ETF
-registration is still blocked. BIL remains a cash-instrument candidate, not a frozen choice.
+the status of any phase by itself. Task 3 now has an isolated file-capture contract with dated,
+record-resolved action coverage, decision-cutoff revision selection, a single dated raw-price sizing
+reference and retry-safe interrupted-append recovery. Its source-completeness and historical-
+availability evidence remain unproven, so ETF registration is still blocked. BIL remains a
+cash-instrument candidate, not a frozen choice.
 
 ## The six phases
 

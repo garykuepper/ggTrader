@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import os
+import tempfile
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -30,6 +31,15 @@ class PublishedRevision:
     raw_sha256: str
 
 
+@dataclass(frozen=True)
+class ExecutionReference:
+    """One decision-time price reference with its basis and availability time."""
+
+    price: float
+    price_basis: str
+    available_at: datetime
+
+
 def _utc(value: datetime) -> datetime:
     if value.tzinfo is None or value.utcoffset() is None:
         raise CaptureError("timestamps must include a timezone")
@@ -38,6 +48,25 @@ def _utc(value: datetime) -> datetime:
 
 def _canonical(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _is_sha256(value: Any) -> bool:
+    """Return whether a value is a nonempty, lowercase SHA-256 digest."""
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def _sync_directory(path: Path) -> None:
+    """Persist directory entry changes before dependent file mutations."""
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    descriptor = os.open(path, flags)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
 
 
 def _manifest_payload() -> dict[str, Any]:
@@ -84,14 +113,25 @@ def _recover_interrupted_append(root: Path) -> None:
     if fragment_path.exists() and fragment_path.read_bytes() != fragment:
         raise CaptureError("interrupted append recovery checksum collision")
     if not fragment_path.exists():
-        with fragment_path.open("xb") as stream:
-            stream.write(fragment)
-            stream.flush()
+        descriptor, temporary_name = tempfile.mkstemp(prefix=".recovery-", dir=recovery)
+        temporary_path = Path(temporary_name)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(fragment)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary_path, fragment_path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+    else:
+        with fragment_path.open("rb") as stream:
             os.fsync(stream.fileno())
+    _sync_directory(recovery)
     with ledger.open("r+b") as stream:
         stream.truncate(fragment_start)
         stream.flush()
         os.fsync(stream.fileno())
+    _sync_directory(root)
 
 
 def _verify_ledger(root: Path) -> list[dict[str, Any]]:
@@ -216,10 +256,71 @@ def verify_ledger(root: Path, *, expected_pin: dict[str, Any]) -> list[dict[str,
     return verified
 
 
-def require_action_coverage(
-    root: Path, *, start: str, end: str, expected_pin: dict[str, Any]
-) -> dict[str, list[str]]:
-    """Read dated split and distribution coverage evidence and return action identifiers."""
+def _coverage_evidence(root: Path, record: dict[str, Any]) -> tuple[str, date, date, list[str]]:
+    """Parse and validate one coverage record's source-backed interval."""
+    try:
+        evidence = json.loads((root / record["raw_blob"]).read_bytes())
+        stream = evidence["stream"]
+        evidence_start = date.fromisoformat(evidence["start_date"])
+        evidence_end = date.fromisoformat(evidence["end_date"])
+        events = evidence["events"]
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise CaptureError(f"invalid action coverage evidence: {record['source_id']}") from exc
+    if (
+        stream not in ACTION_STREAMS
+        or evidence.get("complete") is not True
+        or not isinstance(events, list)
+        or not all(isinstance(event, str) and event for event in events)
+        or not record.get("source")
+        or not record.get("source_id")
+    ):
+        raise CaptureError(f"incomplete action coverage evidence: {record['source_id']}")
+    if evidence_start > evidence_end:
+        raise CaptureError(f"invalid action coverage dates: {record['source_id']}")
+    return stream, evidence_start, evidence_end, events
+
+
+def _event_effective_date(
+    root: Path,
+    event_id: str,
+    instrument: str,
+    stream: str,
+    action_records: dict[str, list[dict[str, Any]]],
+) -> date:
+    """Resolve one event identifier to a unique pinned record for its action."""
+    matches = [
+        event_record
+        for event_record in action_records.get(event_id, [])
+        if event_record["instrument"] == instrument and event_record["record_kind"] == stream
+    ]
+    if not matches:
+        raise CaptureError(f"missing action event {event_id} for {instrument}:{stream}")
+    if len({item["raw_sha256"] for item in matches}) > 1:
+        raise CaptureError(f"unresolved action revision conflict: {event_id}")
+    try:
+        effective_dates = {
+            date.fromisoformat(json.loads((root / item["raw_blob"]).read_bytes())["effective_date"])
+            for item in matches
+        }
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise CaptureError(f"invalid effective date for action event: {event_id}") from exc
+    if len(effective_dates) != 1:
+        raise CaptureError(f"unresolved action effective date: {event_id}")
+    return next(iter(effective_dates))
+
+
+def _missing_action_coverage(coverage: dict[tuple[str, str], list[str]]) -> list[str]:
+    """List fixed-manifest action streams without complete dated evidence."""
+    return [
+        f"{instrument}:{stream}"
+        for instrument in INSTRUMENTS
+        for stream in ACTION_STREAMS
+        if (instrument, stream) not in coverage
+    ]
+
+
+def _parse_coverage_dates(start: str, end: str) -> tuple[date, date]:
+    """Parse and order requested coverage endpoints."""
     try:
         requested_start = date.fromisoformat(start)
         requested_end = date.fromisoformat(end)
@@ -227,38 +328,38 @@ def require_action_coverage(
         raise CaptureError("coverage dates must use YYYY-MM-DD") from exc
     if requested_start > requested_end:
         raise CaptureError("coverage start date must not follow end date")
+    return requested_start, requested_end
 
+
+def require_action_coverage(
+    root: Path, *, start: str, end: str, expected_pin: dict[str, Any]
+) -> dict[str, list[str]]:
+    """Read dated split and distribution coverage evidence and return action identifiers."""
+    requested_start, requested_end = _parse_coverage_dates(start, end)
     records = verify_ledger(root, expected_pin=expected_pin)
+    action_records: dict[str, list[dict[str, Any]]] = {}
+    for record in records:
+        if record["record_kind"] in ACTION_STREAMS:
+            action_records.setdefault(record["source_id"], []).append(record)
+
     coverage: dict[tuple[str, str], list[str]] = {}
     for record in records:
         if record["record_kind"] != "action_coverage":
             continue
-        try:
-            evidence = json.loads((root / record["raw_blob"]).read_bytes())
-            stream = evidence["stream"]
-            evidence_start = date.fromisoformat(evidence["start_date"])
-            evidence_end = date.fromisoformat(evidence["end_date"])
-            events = evidence["events"]
-        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
-            raise CaptureError(f"invalid action coverage evidence: {record['source_id']}") from exc
-        if (
-            stream not in ACTION_STREAMS
-            or evidence.get("complete") is not True
-            or not isinstance(events, list)
-            or not all(isinstance(event, str) and event for event in events)
-            or not record.get("source")
-            or not record.get("source_id")
-        ):
-            raise CaptureError(f"incomplete action coverage evidence: {record['source_id']}")
+        stream, evidence_start, evidence_end, events = _coverage_evidence(root, record)
         if evidence_start <= requested_start and evidence_end >= requested_end:
-            coverage[(record["instrument"], stream)] = events
+            resolved_events: list[str] = []
+            for event_id in events:
+                effective_date = _event_effective_date(
+                    root, event_id, record["instrument"], stream, action_records
+                )
+                if not evidence_start <= effective_date <= evidence_end:
+                    raise CaptureError(f"action event {event_id} is outside coverage dates")
+                if requested_start <= effective_date <= requested_end:
+                    resolved_events.append(event_id)
+            coverage[(record["instrument"], stream)] = resolved_events
 
-    missing = [
-        f"{instrument}:{stream}"
-        for instrument in INSTRUMENTS
-        for stream in ACTION_STREAMS
-        if (instrument, stream) not in coverage
-    ]
+    missing = _missing_action_coverage(coverage)
     if missing:
         raise CaptureError(f"missing dated action coverage: {', '.join(missing)}")
     actions: dict[str, list[str]] = {}
@@ -271,9 +372,13 @@ def require_action_coverage(
 def decision_available_at(record: dict[str, Any]) -> datetime:
     """Use publication time only when it identifies the exact captured revision."""
     published = record.get("published_at_utc")
-    exact_revision = published is not None and record.get(
-        "published_revision_sha256"
-    ) == record.get("raw_sha256")
+    revision_digest = record.get("published_revision_sha256")
+    exact_revision = (
+        published is not None
+        and _is_sha256(revision_digest)
+        and _is_sha256(record.get("raw_sha256"))
+        and revision_digest == record.get("raw_sha256")
+    )
     value = published if exact_revision else record["observed_at_utc"]
     return _utc(datetime.fromisoformat(value))
 
@@ -282,6 +387,37 @@ def require_as_of(record: dict[str, Any], decision_at: datetime) -> None:
     """Reject an input that was not demonstrably available by the decision cutoff."""
     if decision_available_at(record) > _utc(decision_at):
         raise CaptureError("record was not available by the decision timestamp")
+
+
+def select_revision(
+    root: Path,
+    *,
+    instrument: str,
+    source: str,
+    source_id: str,
+    record_kind: str,
+    decision_at: datetime,
+    expected_pin: dict[str, Any],
+) -> dict[str, Any]:
+    """Select the latest pinned revision available by the decision cutoff."""
+    cutoff = _utc(decision_at)
+    records = verify_ledger(root, expected_pin=expected_pin)
+    matching = [
+        record
+        for record in records
+        if record["instrument"] == instrument
+        and record["source"] == source
+        and record["source_id"] == source_id
+        and record["record_kind"] == record_kind
+    ]
+    eligible = [record for record in matching if decision_available_at(record) <= cutoff]
+    if not eligible:
+        raise CaptureError("no matching revision was available by the decision timestamp")
+    latest_available = max(decision_available_at(record) for record in eligible)
+    latest = [record for record in eligible if decision_available_at(record) == latest_available]
+    if len({record["raw_sha256"] for record in latest}) > 1:
+        raise CaptureError("unresolved revision conflict at the decision timestamp")
+    return latest[-1]
 
 
 def split_position(
@@ -317,11 +453,20 @@ def total_return_from_adjusted(
 
 
 def order_quantity(
-    target_dollars: float, known_reference_price: float, *, price_basis: str = "raw"
+    target_dollars: float, reference: ExecutionReference, *, decision_at: datetime
 ) -> int:
     """Size whole shares from a decision-time raw reference price, before any fill exists."""
-    if price_basis != "raw":
+    if not isinstance(reference, ExecutionReference):
+        raise CaptureError("an execution reference with price, basis and availability is required")
+    if reference.price_basis != "raw":
         raise CaptureError("execution prices must be raw")
-    if target_dollars < 0 or known_reference_price <= 0:
+    if (
+        not math.isfinite(target_dollars)
+        or target_dollars < 0
+        or not math.isfinite(reference.price)
+        or reference.price <= 0
+    ):
         raise CaptureError("target dollars must be non-negative and reference price positive")
-    return math.floor(target_dollars / known_reference_price)
+    if _utc(reference.available_at) > _utc(decision_at):
+        raise CaptureError("reference was not available by the decision timestamp")
+    return math.floor(target_dollars / reference.price)

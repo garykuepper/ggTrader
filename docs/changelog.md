@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (ETF capture recheck fixes)
+
+- Hardened Task 3 capture reads: action IDs must resolve through the externally pinned ledger to an action record for the same instrument and action type, and effective dates filter events to the requested period. Revision selection is pinned and cutoff-aware, ignores publication timestamps without a valid matching SHA-256 digest, and stops on unresolved same-cutoff conflicts. Order sizing now consumes one reference carrying price, raw basis and availability time. Interrupted-append recovery writes and syncs a temporary recovery file, publishes it atomically, syncs the recovery directory before truncating the ledger, then syncs the ledger directory. The targeted capture suite passes 23 synthetic tests. Source completeness and registration remain blocked; no external data or live systems were used.
+
 
 - 2026-12-03: The B5/C8 synthetic accounting audit pins both source and example fixture hashes, protects its original JSON during reproduction, and records the non-atomic insolvency state. Acceptance remains blocked.
 ## 2026-12-03 (B5/C8 terminal liquidation experiment)

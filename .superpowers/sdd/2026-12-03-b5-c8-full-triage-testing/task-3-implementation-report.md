@@ -119,3 +119,48 @@ describes the first implementation; this section is the current contract.
   deployment, registration or full test tier was used. No provider coverage claim has been
   verified. Registration remains blocked for SPY, SSO and provisional BIL; BIL is still not a
   selected cash instrument. This is self-review, not an independent review.
+
+## Recheck fixes (2026-12-03)
+
+The follow-up review required stricter event resolution, cutoff-aware revision choice, an indivisible
+decision price reference and crash-safe torn-append recovery. The implementation and fixtures now
+cover those requirements:
+
+- `require_action_coverage()` resolves every listed event ID from the externally pinned, verified
+  ledger to a raw action record with the same instrument and action kind. It reads that record's
+  effective date, rejects missing or conflicting action records, checks that the date belongs to the
+  source's claimed coverage interval and returns only events in the requested interval. A fixture
+  proves events from the wrong instrument or action stream cannot satisfy coverage, missing event
+  IDs fail, and wider evidence is filtered by effective date.
+- `select_revision()` reads only records in the verified, externally pinned ledger and selects the
+  latest matching instrument/source/source-ID/record-kind revision available by the decision cutoff.
+  Equal-cutoff records with different raw digests fail as unresolved conflicts. Publication time is
+  usable only when the publication digest is a valid nonempty SHA-256 and exactly matches the
+  captured raw digest; otherwise observed time controls availability. Tests prove an empty digest
+  does not advance availability, a valid exact revision does, late revisions are excluded, and an
+  unresolved same-cutoff conflict fails.
+- `order_quantity()` now accepts one `ExecutionReference` carrying its price, basis and availability
+  timestamp, plus the decision cutoff. It rejects a late or adjusted reference. A $2,000 target at
+  the available raw $100 reference produces 20 shares; later $90/$110 fills change cash cost to
+  $1,800/$2,200 without changing the share count.
+- Interrupted recovery writes the fragment to a temporary file, flushes and fsyncs it, atomically
+  publishes the digest-named recovery file, fsyncs the recovery directory, and only then truncates
+  and fsyncs the ledger. The containing directory is synced after truncation. An injected interruption
+  after publication proves the torn ledger remains intact with the recovery copy present; retry syncs
+  and reuses that copy before truncating, without losing the fragment.
+
+### Recheck commands and results
+
+- A pre-implementation targeted run reached collection and failed because the new
+  `ExecutionReference` API was absent. After the feature tests were in place, the focused malformed-
+  digest regression failed as expected (`require_as_of()` incorrectly accepted the matching but
+  non-SHA placeholder); the digest validation fix made it pass.
+- `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh
+  tests/lab/test_etf_capture.py -q` — **23 passed**, using the shared runner lock and 4G cap.
+- Ruff check passed on the module and fixture. Ruff format check passed. `git diff --check` passed.
+- Module SHA-256: `6c35b01ceaede0f7cccd9a7814dbb3650ee7b0f13b3122b0b64f7686306f33ae`.
+- Fixture SHA-256: `f6426a859a37094a428946e50e48956fcb6def679588a4a882b55c27b69761d0`.
+- No full test tier, real `.env`, external data, database access/write, broker call, production state
+  change, order, backtest, deployment or registration occurred. Source completeness and historical
+  point-in-time availability remain unproven for SPY, SSO and provisional BIL. This remains
+  self-review, not an independent review.
