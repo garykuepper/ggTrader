@@ -1,0 +1,56 @@
+# B5 and C8 programme audit
+
+Status: Running. This is a documentary index, not a registered study. The
+[approved design](../../../docs/superpowers/specs/2026-12-03-b5-c8-full-triage-testing-design.md)
+and [implementation plan](../../../docs/superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) govern the work.
+
+## Evidence and base
+
+The starting checkout is `189d7688772795186c203e3d1f38143e0901fac2`; the investigation
+commit `da673921527702d78838fdfc895f64d847ee4a49` is its ancestor. Local `main` was
+`55fa57c7` and has no commits absent from this checkout. Three subsequent commits add the
+approved design, its clarification and implementation plan. The worktree was clean at start;
+other local branches exist and are not incorporated or represented as reconciled. Shared tracking
+and Git index changes belong to the lead and must be serialized.
+
+The [investigation](../b5-c8-triage/2026-12-02-b5-c8-investigation.md),
+[B5 evidence](../b5-c8-triage/2026-12-02-b5-evidence.md),
+[C8 evidence](../b5-c8-triage/2026-12-02-c8-evidence.md) and
+[window-use ledger](../../programme/window-use-ledger.md) retain the evidence. B5's requested
+2011-03-01–2026-04-30 and 2021-02-01–2026-04-30 windows are diagnostic; exact scored
+dates and original rows remain unknown. A23's real and synthetic windows and A24's examined
+2007–2012 window are diagnostic. The single chronological TaxLotBook example does not accept
+either complete accounting engine. Preserve A24's historical NO-GO and the unresolved matched
+exposure comparison. No historical result is rescored here.
+
+## Work and phase mapping
+
+This separate programme milestone tracks cross-phase work without reopening the completed
+investigation. Both lanes are Running:
+
+- Accounting and allocation: Task 2 audits the accounting path; Task 3 establishes ETF and cash
+  data; Task 5 depends on both. Task 7 separately considers A24 after Task 5.
+- B5: Task 4 prepares the rule and sources independently; Task 6 depends on Tasks 3 and 4 and
+  accounting acceptance where needed.
+- Task 8 integrates the evidence. Shared documents, tests and commits are serialized by the lead.
+
+Triage corresponds to Phase 1, data feasibility to Phase 2, screening to Phase 3 and registered
+forward scoring to Phase 4. Existing phase milestones do not capture this cross-cutting programme;
+their statuses do not change merely because preparation has started. A phase becomes Running
+only when one of its own milestones is Running. No rule is registered or queued.
+
+## Registration and review obligations
+
+The [forward form](../../stock-signals/forward-check/2026-MM-DD-forward-check-registration-TEMPLATE.md)
+and [Phase 4 rules](../../../docs/phases/fresh-test.md) require a surviving fast screen, owner
+approval to register, coverage checks, fixed dates, a time-stamped registration and one scoring
+run. The form and phase text assume eligible stocks and coverage by the existing stock collector.
+That collector excludes ETFs and lacks the actions and yields required here: its coverage cannot
+be assumed for SPY, SSO or bills. Resolve the applicable registration wording and prove an
+appropriate complete ETF data path before relying on the form or registering; design approval is
+not registration approval. Count all rules and variants jointly considered in each study's family
+size, including inverse-volatility for B5 if considered. Do not reinstate retired gates.
+
+Independent reviews from two vendors and full checks are required before merge. Figure checks
+are required for reports; self-review is not independent. No merge, push, deployment, broker order
+or production state change is authorized by this programme.

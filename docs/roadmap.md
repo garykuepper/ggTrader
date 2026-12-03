@@ -36,6 +36,15 @@ Done: the separate [candidate backlog audit](../research/audits/candidate-backlo
 
 Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) and [combined report](../research/audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md) record the checked evidence and remaining unknowns. B5 remains needs-investigation; C8 remains a reusable method. A24's historical NO-GO and the unresolved exposure-matched comparison remain unchanged. The 2026-12-02 review clarification corrects the C8 tax-lot chronology and metric labels and records further accounting and source limits without changing the milestone or queueing a candidate.
 
+## B5 and C8 full triage and testing
+
+| Milestone | Status | Plan |
+|---|---|---|
+| B5 and C8 full triage and testing | Running | [Programme audit and lane checklist](../research/audits/b5-c8-programme/README.md); [implementation plan](superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) |
+
+The accounting/allocation and B5 lanes are running. This cross-phase milestone does not change
+the status of any phase by itself.
+
 ## The six phases
 
 Each phase name carries its number, and the number is never written alone.

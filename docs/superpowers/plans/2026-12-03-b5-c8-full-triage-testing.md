@@ -45,10 +45,10 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **Files:** Create `research/audits/b5-c8-programme/README.md` as a documentary audit home; update the roadmap, next steps and this plan together.
 
-- [ ] Verify the investigation commit and all links against the current checkout; record the base SHA, concurrent changes and which prior results are diagnostic.
-- [ ] Map workstreams to existing roadmap and phase rules, including the separate milestone if the phase tables do not fit. Record the two lanes as running and define the checklist without changing a completed historical plan.
-- [ ] Review the current forward registration template and phase rules; identify any conflict before relying on the template. Count all jointly considered variants in each study's family size, including B5 inverse-volatility if considered. Do not revive retired gates.
-- [ ] Commit the audit index and synchronized tracking updates; verify relative links and run targeted phase-format tests via `scripts/run_tests.sh tests/test_phase_format.py tests/test_phase_checkboxes.py`.
+- [x] Verify the investigation commit and all links against the current checkout; record the base SHA, concurrent changes and which prior results are diagnostic.
+- [x] Map workstreams to existing roadmap and phase rules, including the separate milestone if the phase tables do not fit. Record the two lanes as running and define the checklist without changing a completed historical plan.
+- [x] Review the current forward registration template and phase rules; identify any conflict before relying on the template. Count all jointly considered variants in each study's family size, including B5 inverse-volatility if considered. Do not revive retired gates.
+- [x] Commit the audit index and synchronized tracking updates; verify relative links and run targeted phase-format tests via `scripts/run_tests.sh tests/test_phase_format.py tests/test_phase_checkboxes.py`.
 
 **Done when:** The base, ownership, phase mapping and review obligations are recorded and both lanes can start independently.
 
