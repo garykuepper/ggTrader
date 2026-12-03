@@ -76,6 +76,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 review corrections:** Review corrections reject a funding window that skips the next year-end and an assessment dated before December 31, allow only a $0.0000000001 absolute cash-roundoff shortfall, and reject nonfinite aggregates atomically. The $500 sale at 7% costs funds $465 in the synthetic check. This is self-reviewed; independent review, integration and accounting acceptance remain open.
 
+**2026-12-03 focused recheck:** Every prior modeled year from the opening-history date must have a December 31 assessment. Tiny cash adjustments now have dated ledger events so recorded cash reconciles; shortages above the tolerance fail without mutation. These synthetic checks are self-reviewed; direct-action bypass, terminal integration, independent review and accounting acceptance remain open.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.

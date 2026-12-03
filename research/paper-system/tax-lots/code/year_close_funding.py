@@ -41,11 +41,17 @@ def close_and_fund(
         raise ValueError("Year close and payment chronology is invalid")
     if any(assessed > year for assessed in book._book._assessments):
         raise ValueError("A later year was already assessed")
-    if any(
-        event.kind == "tax_assessment" and event.payload["year"] == year and event.date != end
-        for event in book.events
-    ):
-        raise ValueError("Existing assessment was not made on year end")
+    opening = next(event for event in book.events if event.kind == "opening_history")
+    assessments = {
+        event.payload["year"]: event.date for event in book.events if event.kind == "tax_assessment"
+    }
+    for prior_year in range(opening.date.year, year + 1):
+        assessment_date = assessments.get(prior_year)
+        expected_date = pd.Timestamp(year=prior_year, month=12, day=31)
+        if (prior_year < year and assessment_date is None) or (
+            assessment_date is not None and assessment_date != expected_date
+        ):
+            raise ValueError(f"Missing or incorrectly dated assessment for {prior_year}")
     previous = end
     for sale in sales:
         _symbol(sale.symbol)
@@ -77,7 +83,9 @@ def close_and_fund(
         _check_balances(candidate)
     _check_balances(candidate)
     if candidate.cash < payment and payment - candidate.cash <= CASH_ROUNDOFF_TOLERANCE:
-        candidate._book.cash = payment  # snap the roundoff shortfall before the exact payment
+        correction = payment - candidate.cash
+        candidate._book._append("cash_roundoff", paid_on, {"amount": correction})
+        candidate._book.cash += correction
     candidate.pay_tax(payment, paid_on)
     _check_balances(candidate)
     book._book.__dict__.update(candidate._book.__dict__)

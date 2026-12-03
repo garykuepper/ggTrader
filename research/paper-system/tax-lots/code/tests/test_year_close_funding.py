@@ -306,3 +306,79 @@ def test_overflowing_tax_assessment_rolls_back() -> None:
     with pytest.raises(ValueError, match="nonfinite"):
         module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
     assert book.events == events and book.cash == 1e308 and book.unpaid_tax == 0
+
+
+def test_missing_prior_year_assessment_rolls_back() -> None:
+    """A later close cannot skip the year in which the imported history starts."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    events = book.events
+    with pytest.raises(ValueError, match="assessment"):
+        module.close_and_fund(book, 2025, 0, [], "2026-01-02", 0)
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 0
+
+
+def test_premature_prior_year_assessment_rolls_back() -> None:
+    """A partial-year assessment cannot satisfy a later close's prerequisite."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    book.year_end(2024, pd.Timestamp("2024-12-15"))
+    events = book.events
+    with pytest.raises(ValueError, match="assessment"):
+        module.close_and_fund(book, 2025, 0, [], "2026-01-02", 0)
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 240
+
+
+def test_cash_roundoff_is_recorded_and_reconciles() -> None:
+    """The dated correction makes cash derivable from the recorded events."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    shortfall = 5e-11
+    fills = [module.FundingSale("X", 2, (240 - shortfall) / 2, 0, "2025-01-02")]
+    module.close_and_fund(book, 2024, 240, fills, "2025-01-03", 1)
+    corrections = [e for e in book.events if e.kind == "cash_roundoff"]
+    assert len(corrections) == 1
+    assert corrections[0].date == pd.Timestamp("2025-01-03")
+    cash = 0.0
+    for event in book.events:
+        if event.kind == "opening_history":
+            cash += event.payload["cash"]
+        elif event.kind in {"interest", "cash_roundoff"}:
+            cash += event.payload["amount"]
+        elif event.kind == "buy":
+            cash -= event.payload["qty"] * event.payload["price"]
+        elif event.kind == "sell":
+            cash += event.payload["proceeds"]
+        elif event.kind == "tax_payment":
+            cash -= event.payload["amount"]
+    assert cash == book.cash == 0
+    assert 0 < corrections[0].payload["amount"] <= module.CASH_ROUNDOFF_TOLERANCE
+    assert book.verify_chain()
+
+
+def test_shortfall_just_above_tolerance_rolls_back() -> None:
+    """A shortage immediately outside the absolute tolerance remains unfunded."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    events = book.events
+    shortfall = 1.01e-10
+    fills = [module.FundingSale("X", 2, (240 - shortfall) / 2, 0, "2025-01-02")]
+    with pytest.raises(InsufficientCash):
+        module.close_and_fund(book, 2024, 240, fills, "2025-01-03", 1)
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 0
+    assert book.verify_chain()
+
+
+def test_consecutive_closes_start_at_imported_history() -> None:
+    """Older acquisition dates do not require assessments before import."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    assert module.close_and_fund(book, 2025, 0, [], "2026-01-02", 0) == 0
+    assert [
+        (e.payload["year"], e.date.year) for e in book.events if e.kind == "tax_assessment"
+    ] == [
+        (2024, 2024),
+        (2025, 2025),
+    ]
+    assert book.verify_chain()

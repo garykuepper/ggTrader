@@ -1,5 +1,7 @@
 # Changelog
 
+- The synthetic funding operation now rejects missing or premature assessments for every modeled year since import and records bounded cash-roundoff adjustments as dated events. Synthetic rollback and event-reconciliation checks pass; accounting acceptance and independent review remain open.
+
 - Hardened the synthetic year-close prototype against skipped year-ends, premature assessments and nonfinite aggregates. A $0.0000000001 absolute cash tolerance handles rounding on exact funding; larger shortfalls still fail atomically. Independent review and accounting acceptance remain open.
 
 - Added a synthetic chronological year-close and explicit funding-sale prototype with atomic failure, dated transaction costs and source-lot events. The 2024/2025 hand calculation and failure cases pass; direct actions can bypass the operation, terminal integration and independent review remain open. No accounting acceptance or trading result is claimed.
