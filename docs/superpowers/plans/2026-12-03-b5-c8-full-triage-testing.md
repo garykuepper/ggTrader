@@ -95,7 +95,7 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **Files:** `research/allocation/b5-volatility-overlay/` brief, driver, tests, raw JSON and report.
 
-- [ ] Require Tasks 3 and 4 and any accounting acceptance required by the selected implementation. Fix the calibration, static comparator and acceptable exposure mismatch before scoring. Count selected variants and update the window-use record.
+- [ ] Require Tasks 3 and 4 and any accounting acceptance required by the selected implementation. Fix the calibration, static comparator and acceptable exposure mismatch before scoring. Count every jointly considered variant, including any dropped variant, and update the window-use record.
 - [ ] Add synthetic tests for the lagged signal and executable fill, first trade costs, common post-warm-up dates, bill income, distributions, tax treatment and missing-input stop. Run the targeted wrapper tests.
 - [ ] Run a labeled historical diagnostic with pinned data, dates and JSON; record actual scoring endpoints, costs and tax assumptions. Do not claim it reproduces lost rows or is a fresh holdout.
 - [ ] Complete the applicable fast screen and registration process only if data coverage, rule and owner decisions are sufficient; otherwise report blocked. Score only registered future sessions on fixed dates and report same-date results, failed checks and uncertainty.

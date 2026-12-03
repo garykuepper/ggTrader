@@ -23,8 +23,9 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 
 5. The early-decades lock files: the early-decades test is scored. Its one-run lock files (`_early-A.claim`, `_early-B.claim` and `_early-C.claim`, which block a second scoring run on the same dates) stay in place until you decide what to do with them.
 
-6. Before either forward registration: choose the scoring end date and the meaningful risk/return trade-off, or choose to review the trade-off without a numerical pass bar, separately for B5 and the allocation comparison. The owner must also approve each registration after the applicable checks. ETF data coverage and accounting acceptance remain blockers.
-7. At the 2027-09-30 allocation checkpoint, review the completed evidence; the account's funding remains unverified. The 85/15 arm and illustrative existing-lot transition are research scenarios, not a policy change. A24 needs a separate decision after the allocation baseline; B13 is not automatically promoted.
+6. Before either forward registration: choose the scoring end date and the meaningful risk/return trade-off, or choose to review the trade-off without a numerical pass bar, separately for B5 and the allocation comparison. The owner must also approve each registration after the applicable checks. Verified ETF data coverage is required for both. Accounting acceptance blocks the allocation comparison and also B5 if B5 uses that accounting path.
+7. Which of the remaining candidate backlog audit recommendations to pursue beyond B5 and C8 remains an open owner decision.
+8. At the 2027-09-30 allocation checkpoint, review the completed evidence; the account's funding remains unverified. The 85/15 arm and illustrative existing-lot transition are research scenarios, not a policy change. A24 needs a separate decision after the allocation baseline; B13 is not automatically promoted.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
