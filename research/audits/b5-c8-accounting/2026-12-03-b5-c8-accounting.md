@@ -185,3 +185,16 @@ prototype rejects absent or nonmatching entitlement instead of crediting shares 
 as though they were entitled. It still cannot pay a differing entitlement: receivable modeling and
 independent verification of the caller's count remain open. Loss-status queries reject dates before
 the sale and do not change the action boundary.
+
+### Precommitted synthetic receivable examples, 2026-12-03
+
+Before implementation: one X share worth $100 on December 1 becomes worth $99 on
+December 2 (ex-date); one share entitled to $1 payable January 2 has a $1 receivable,
+so raw-price holdings plus receivable remain $100. Selling the share for $99 before
+payment leaves $99 cash plus $1 receivable; payment gives $100 cash. With two shares,
+selling one for $99 leaves $99 cash, $99 holdings and $2 receivable; selling both
+leaves $198 cash and $2 receivable, and payment gives $200 cash. A second payment,
+missing source evidence, unknown or late tax character, adjusted-price valuation,
+out-of-order events and terminal liquidation with an unpaid receivable must fail without
+mutation. This model assumes classification is known by ex-date and treats the payment
+as income in its payment calendar year; these are modeling assumptions, not a tax ruling.
