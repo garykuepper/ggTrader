@@ -80,3 +80,55 @@ def test_year_end_splits_interest_and_compounds() -> None:
     _, income = accrue(10000, instant(2024, 12, 31), instant(2025, 1, 2), [record], 5)
     assert income[2024] == pytest.approx(1.11676634, abs=1e-8)
     assert income[2025] == pytest.approx(1.11689105, abs=1e-8)
+
+
+@pytest.mark.parametrize(
+    "future",
+    [
+        quote(2, instant(2024, 1, 3, 16), float("nan"), "b"),
+        quote(1, instant(2024, 1, 3, 16), 5, "a"),
+    ],
+)
+def test_future_invalid_and_conflicting_quotes_do_not_affect_prior_day(future: Quote) -> None:
+    old = quote()
+    assert select_quote([old, future], date(2024, 1, 3), 5) == old
+    with pytest.raises(ValueError):
+        select_quote([old, future], date(2024, 1, 4), 5)
+
+
+def test_repeated_hour_distinct_instants_conflict_for_same_revision() -> None:
+    first = datetime(2024, 11, 3, 1, 30, tzinfo=EASTERN, fold=0)
+    second = datetime(2024, 11, 3, 1, 30, tzinfo=EASTERN, fold=1)
+    records = [Quote(date(2024, 11, 2), t, "a", 4) for t in (first, second)]
+    with pytest.raises(ValueError, match="Conflicting"):
+        select_quote(records, date(2024, 11, 4), 5)
+
+
+def test_intraday_release_changes_only_next_calendar_day() -> None:
+    old = quote()
+    new = quote(2, instant(2024, 1, 3, 12), 8, "b")
+    assert select_quote([old, new], date(2024, 1, 3), 5) == old
+    assert select_quote([old, new], date(2024, 1, 4), 5) == new
+    balance, _ = accrue(10000, instant(2024, 1, 3), instant(2024, 1, 4), [old, new], 5)
+    assert balance == pytest.approx(10001.11676634, abs=1e-8)
+
+
+def test_rejects_nonfinite_accrual_result() -> None:
+    record = quote(rate=399.9)
+    with pytest.raises(ValueError, match="finite"):
+        accrue(1.7976931348623157e308, instant(2024, 1, 3), instant(2024, 1, 4), [record], 5)
+
+
+def test_rejects_boolean_quote() -> None:
+    with pytest.raises(ValueError):
+        daily_factor(True)
+
+
+def test_rejects_boolean_balance() -> None:
+    with pytest.raises(ValueError):
+        accrue(True, instant(2024, 1, 3), instant(2024, 1, 4), [quote()], 5)
+
+
+def test_rejects_blank_revision() -> None:
+    with pytest.raises(ValueError):
+        select_quote([quote(revision="  ")], date(2024, 1, 3), 5)
