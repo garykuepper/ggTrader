@@ -48,6 +48,6 @@ Status: untriaged.
 
 **6. Open questions.** Unknown: target, bands, lot selection, current costs, stress behavior and available fresh dates; preregister a narrow design after source review if owner moves crypto from parked.
 
-**Evidence.** Related candidates: [B9](bitcoin-equity-shared-risk-budget-crypto.md), [A23](static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md), [C9](spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+**Evidence.** [Owner crypto pause](../../docs/next_steps.md#later). Related candidates: [B9](bitcoin-equity-shared-risk-budget-crypto.md), [A23](static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md), [C9](spot-coin-tax-loss-harvesting-without-wash-sale-disallowance-crypto-tax-mechanics.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

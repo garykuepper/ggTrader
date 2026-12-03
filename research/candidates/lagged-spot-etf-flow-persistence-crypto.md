@@ -45,4 +45,4 @@ the owner wants the option.
 **5. Windows and prior attempts.** Flow history starts 2024-01-11 as recorded; source and local study exact endpoints are unknown and require paper and raw-file checks. No untouched history is established. Only sessions beginning after prospective registration count as forward scoring.
 **6. Open questions.** Fix signal availability cutoff, missing-issuer policy, reduced weight, dead band, execution and rebalancing. Compare same-date after-tax return and drawdown to static BTC, A16 and SPY after reopening the owner-parked scope.
 
-**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.
+**Evidence and unknowns.** [Owner crypto pause](../../docs/next_steps.md#later). The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.

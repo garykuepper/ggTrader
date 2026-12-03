@@ -51,6 +51,6 @@ choice between spot coins and ETF follows from it.
 
 **6. Open questions.** Unknown: current law, adviser conclusion, spreads, custody and applicable tax basis; obtain professional advice and actual cost documentation only if allocation is considered.
 
-**Evidence.** The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
+**Evidence.** [Owner crypto pause](../../docs/next_steps.md#later). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.

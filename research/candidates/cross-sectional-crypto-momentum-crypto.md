@@ -39,4 +39,4 @@ Status: untriaged; low; A16 dominates it on the same evidence.
 **5. Windows and prior attempts.** Source and earlier local test endpoints are unknown despite the dated May and June reports linked above; retrieve papers and prior raw results. A fresh held-out range is not identified; only sessions after registration are forward scoring.
 **6. Open questions.** Freeze return horizon, liquidity measure, number held, BTC trend definition, cadence and execution venue; verify feasibility if the owner reopens crypto. Compare BTC and SPY over identical dates after costs and taxes.
 
-**Evidence and unknowns.** The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.
+**Evidence and unknowns.** [Owner crypto pause](../../docs/next_steps.md#later). The links above identify the local evidence; source-paper details, missing dates, data availability and other unresolved facts are identified with ways to verify them in the numbered answers.

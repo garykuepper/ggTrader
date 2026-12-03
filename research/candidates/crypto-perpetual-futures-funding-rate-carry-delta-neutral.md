@@ -47,7 +47,7 @@ engineering-effort problem).
 - Disposition: blocked
 - Next action: Keep crypto parked; if the owner reopens crypto research, check sufficiently deep funding and execution history for an accessible U.S. venue before proposing a carry test.
 
-**Priority rationale.** Potential diversification is offset by limited accessible execution history and instrument complexity.
+**Priority rationale.** The owner has paused crypto research ([next steps](../../docs/next_steps.md#later)); potential diversification is also offset by limited accessible execution history and instrument complexity.
 
 **1. What it is and what it is for.** Offset spot and perpetual futures exposures to collect funding; related to B14's use of funding as a risk indicator. [Phase 4](../../docs/archive/phase4_funding_carry.md) records a local trading test. On 2026-07-20 Kraken returned about one year, 8,912 hourly rows from 2025-07-13, and Binance.US did not offer perpetuals. Paper claims are venue/sample-dependent; reported later weakening is not a local result.
 
@@ -59,5 +59,8 @@ engineering-effort problem).
 
 - [2025 paper §3.9, Figure 2](https://arxiv.org/html/2510.14435v1)
 - [Detail](crypto-perpetual-futures-funding-rate-carry-delta-neutral.md#details)
+- [Phase 4 report](../../docs/archive/phase4_funding_carry.md)
+- [Funding carry verdict](../VERDICT_REGISTER.md#study-crypto-funding-carry)
+- [Owner crypto pause](../../docs/next_steps.md#later)
 
 **Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

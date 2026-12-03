@@ -55,5 +55,6 @@ the effort ordering.
 - [Later conference draft tables 2 and 6](https://www.conftool.org/cavalcade-asia-pacific-2025/index.php/Posselt-Anomaly-driven_demand-212.pdf?filename=Posselt-Anomaly-driven_demand-212.pdf&form_id=212&form_version=final&page=downloadPaper#page=39)
 - [earlier draft](https://www.conftool.net/sgf2025/index.php/Kj%C3%A6r-Kj%C3%A6r_Anomaly-driven_demand_256.pdf?filename=Kj%C3%A6r-Kj%C3%A6r_Anomaly-driven_demand_256.pdf&form_id=256&form_version=final&page=downloadPaper)
 - [window ledger](../programme/window-use-ledger.md)
+- [The 2026-12-02 predictor inventory](../programme/predictor-candidates-2026-12-02.md)
 
 **Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.

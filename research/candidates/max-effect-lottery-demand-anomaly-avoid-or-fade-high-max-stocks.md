@@ -39,10 +39,12 @@ remove from active backlog.
 
 **3. What has changed.** New literature offers alternative explanations, not proof this version warrants retest. **4. Test and use feasibility.** Daily prices are accessible, but time-valid universe, dead stocks, missing payouts and after-tax turnover need explicit treatment. **5. Windows and prior attempts.** Exact end and paper sample unknown; retrieve raw provenance and paper. The ledger separately describes the correlation check only as 2015–2026, distinct from the standalone start; its exact endpoints are unknown. Dates read are exploratory for future variants; prospective sessions begin after registration. **6. Open questions.** Distinguish overlay applied to existing weights from previously tested standalone portfolio; identify exact endpoints and tax/costs before any comparison.
 
-**Verdict reconciliation.** The [verdict register](../VERDICT_REGISTER.md) preserves the historical NO-GO and closure of this specification, while marking protocol and affected performance inference **UNRESOLVED**. It identifies duplicate SPY rows, anchor leakage and deflated-Sharpe unit issues, missing registration and raw evidence, and incomplete code verification; these limitations prevent validating or retrospectively rescoring the reported outcome. The register records code as unverifiable and no raw artifact for recomputation or a power calculation. The correlation is not a tested blend.
+**Verdict reconciliation.** The [verdict register](../VERDICT_REGISTER.md#study-stocks-max-effect) preserves the historical NO-GO and closure of this specification, while marking protocol and affected performance inference **UNRESOLVED**. It identifies duplicate SPY rows, anchor leakage and deflated-Sharpe unit issues, missing registration and raw evidence, and incomplete code verification; these limitations prevent validating or retrospectively rescoring the reported outcome. The register records code as unverifiable and no raw artifact for recomputation or a power calculation. The correlation is not a tested blend.
 
 **Evidence.**
 
 - [study](../stock-signals/max-effect/2026-07-17-max-effect-nogo.md#2-quantitative-performance-context)
+- [window ledger](../programme/window-use-ledger.md)
+- [verdict register](../VERDICT_REGISTER.md#study-stocks-max-effect)
 
 **Unknowns.** Exact day-level end dates and cost/tax provenance are unresolved where stated above; resolve them from original run artifacts. Source-paper samples and data availability are unknown where stated; retrieve the cited source papers and provider metadata before any new test.
