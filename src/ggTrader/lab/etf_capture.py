@@ -127,6 +127,7 @@ def _recover_interrupted_append(root: Path) -> None:
         with fragment_path.open("rb") as stream:
             os.fsync(stream.fileno())
     _sync_directory(recovery)
+    _sync_directory(root)
     with ledger.open("r+b") as stream:
         stream.truncate(fragment_start)
         stream.flush()
@@ -285,13 +286,16 @@ def _event_effective_date(
     event_id: str,
     instrument: str,
     stream: str,
+    source: str,
     action_records: dict[str, list[dict[str, Any]]],
 ) -> date:
     """Resolve one event identifier to a unique pinned record for its action."""
     matches = [
         event_record
         for event_record in action_records.get(event_id, [])
-        if event_record["instrument"] == instrument and event_record["record_kind"] == stream
+        if event_record["instrument"] == instrument
+        and event_record["record_kind"] == stream
+        and event_record["source"] == source
     ]
     if not matches:
         raise CaptureError(f"missing action event {event_id} for {instrument}:{stream}")
@@ -351,13 +355,16 @@ def require_action_coverage(
             resolved_events: list[str] = []
             for event_id in events:
                 effective_date = _event_effective_date(
-                    root, event_id, record["instrument"], stream, action_records
+                    root, event_id, record["instrument"], stream, record["source"], action_records
                 )
                 if not evidence_start <= effective_date <= evidence_end:
                     raise CaptureError(f"action event {event_id} is outside coverage dates")
                 if requested_start <= effective_date <= requested_end:
                     resolved_events.append(event_id)
-            coverage[(record["instrument"], stream)] = resolved_events
+            key = (record["instrument"], stream)
+            if key in coverage and set(coverage[key]) != set(resolved_events):
+                raise CaptureError(f"conflicting action coverage: {key}")
+            coverage[key] = resolved_events
 
     missing = _missing_action_coverage(coverage)
     if missing:

@@ -481,3 +481,56 @@ def test_capture_rejects_changed_manifest(tmp_path) -> None:
     (tmp_path / "manifest.json").write_text('{"instruments":["SPY"]}\n')
     with pytest.raises(CaptureError, match="manifest identity"):
         verify_ledger(tmp_path, expected_pin=ledger_pin([record]))
+
+
+def test_coverage_rejects_event_from_other_source(tmp_path) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=["same-id"] if instrument == "SPY" and stream == "distribution" else [],
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+    records.append(
+        capture_raw(
+            tmp_path,
+            instrument="SPY",
+            record_kind="distribution",
+            source="other provider",
+            source_id="same-id",
+            observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+            raw=json.dumps({"effective_date": "2026-01-15"}).encode(),
+        )
+    )
+    with pytest.raises(CaptureError, match="missing action event"):
+        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+
+
+def test_coverage_rejects_conflicting_claims(tmp_path) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=["div-1"] if instrument == "SPY" and stream == "distribution" else [],
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+    records.append(
+        capture_raw(
+            tmp_path,
+            instrument="SPY",
+            record_kind="distribution",
+            source="fixture issuer archive",
+            source_id="div-1",
+            observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+            raw=json.dumps({"effective_date": "2026-01-15"}).encode(),
+        )
+    )
+    records.append(_capture_coverage(tmp_path, "SPY", "distribution"))
+    with pytest.raises(CaptureError, match="conflicting action coverage"):
+        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
