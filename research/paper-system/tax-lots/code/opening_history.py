@@ -81,6 +81,8 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             for symbol in values["prices"]:
                 _symbol(symbol)
         if method.__name__ == "loss_status":
+            if date < values["realization"].date:
+                raise ValueError("Query date cannot precede the sale")
             return method(book, *args, **kwargs)
         if method.__name__ in {"year_end", "terminal_liquidate", "liquidation_value"}:
             opening = book.events[0]

@@ -179,3 +179,9 @@ same-symbol or outside-account replacement purchase changes a loss during the re
 wash window; cross-symbol and outside-account activity remain outside this model. Loss-status
 queries are read-only and do not advance the book's action boundary. Accounting acceptance remains
 open.
+
+The synthetic funding caller must explicitly supply the dividend's entitled share count. The
+prototype rejects absent or nonmatching entitlement instead of crediting shares held at payment
+as though they were entitled. It still cannot pay a differing entitlement: receivable modeling and
+independent verification of the caller's count remain open. Loss-status queries reject dates before
+the sale and do not change the action boundary.

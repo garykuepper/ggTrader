@@ -168,7 +168,7 @@ def test_close_includes_intervening_dividend_atomically() -> None:
     from year_close_funding import FundingDividend
 
     book = funded_book()
-    dividends = [FundingDividend("X", 5, False, "2025-01-02")]
+    dividends = [FundingDividend("X", 5, False, "2025-01-02", entitled_shares=2)]
     sales = [FundingSale("X", 2, 100, 0, "2025-01-10")]
     before = (book.events, book.cash, book._book._boundary)
     with pytest.raises(InsufficientCash):
@@ -206,7 +206,7 @@ def test_close_rejects_ambiguous_or_unsupported_actions() -> None:
             [sale],
             "2025-01-10",
             1,
-            dividends=[FundingDividend("X", 1, False, "2025-01-10")],
+            dividends=[FundingDividend("X", 1, False, "2025-01-10", entitled_shares=2)],
         )
     with pytest.raises(ValueError, match="Unsupported"):
         book.close_and_fund(2024, 0, [], "2025-01-10", 0, dividends=[object()])
@@ -219,7 +219,7 @@ def test_dividend_after_same_symbol_funding_sale_is_rejected() -> None:
     book = funded_book()
     before = book.events
     sales = [FundingSale("X", 2, 100, 0, "2025-01-09")]
-    dividends = [FundingDividend("X", 5, False, "2025-01-10")]
+    dividends = [FundingDividend("X", 5, False, "2025-01-10", entitled_shares=2)]
     with pytest.raises(ValueError, match="entitlement"):
         book.close_and_fund(2024, 200, sales, "2025-01-10", 1, dividends=dividends)
     assert book.events == before
@@ -231,3 +231,47 @@ def test_loss_status_queries_do_not_change_chronology() -> None:
     book.terminal_liquidate({}, pd.Timestamp("2024-12-01"))
     book.loss_status(loss, pd.Timestamp("2024-12-02"))
     assert book.loss_status(loss, pd.Timestamp("2024-12-01")) == "provisional"
+
+
+def test_prior_sale_dividend_requires_matching_entitled_shares() -> None:
+    from year_close_funding import FundingDividend
+
+    book = opening([lot("X", 2, 50, "2024-06-01", 1)])
+    book.sell("X", 1, 50, pd.Timestamp("2024-12-30"))
+    before = book.events
+    with pytest.raises(ValueError, match="entitlement"):
+        book.close_and_fund(
+            2024,
+            0,
+            [],
+            "2025-01-10",
+            0,
+            dividends=[FundingDividend("X", 5, False, "2025-01-10", entitled_shares=2)],
+        )
+    assert book.events == before
+
+
+def test_loss_status_before_sale_rejected_and_later_query_does_not_block_action() -> None:
+    book = opening([lot("X", 2, 100, "2023-01-01", 1)])
+    loss = book.sell("X", 1, 50, pd.Timestamp("2024-12-01"))[0]
+    with pytest.raises(ValueError, match="precede the sale"):
+        book.loss_status(loss, pd.Timestamp("2024-11-30"))
+    book.loss_status(loss, pd.Timestamp("2024-12-10"))
+    book.interest(1, pd.Timestamp("2024-12-02"))
+
+
+def test_funding_dividend_requires_explicit_entitlement() -> None:
+    from year_close_funding import FundingDividend
+
+    book = opening([lot("X", 1, 50, "2024-06-01", 1)])
+    before = book.events
+    with pytest.raises(ValueError, match="entitlement"):
+        book.close_and_fund(
+            2024,
+            0,
+            [],
+            "2025-01-10",
+            0,
+            dividends=[FundingDividend("X", 5, False, "2025-01-10")],
+        )
+    assert book.events == before

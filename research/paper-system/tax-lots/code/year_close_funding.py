@@ -30,6 +30,7 @@ class FundingDividend:
     per_share: float
     qualified: bool
     date: str
+    entitled_shares: float | None = None
 
 
 def close_and_fund(
@@ -120,6 +121,14 @@ def close_and_fund(
     for sale in actions:
         date = _day(sale.date)
         if isinstance(sale, FundingDividend):
+            held = sum(lot.qty for lot in candidate._book._lots if lot.symbol == sale.symbol)
+            if (
+                sale.entitled_shares is None
+                or not math.isfinite(sale.entitled_shares)
+                or sale.entitled_shares < 0
+                or sale.entitled_shares != held
+            ):
+                raise ValueError("Dividend entitlement must match held shares")
             candidate.dividend(sale.symbol, sale.per_share, date, sale.qualified)
             _check_balances(candidate)
             continue
