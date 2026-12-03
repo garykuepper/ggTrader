@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (synthetic accounting integration)
+
+- Connected the study-local guarded opening book to explicit year-close funding and exact fractional-lot atomic terminal liquidation. Six integration checks and 83 adjacent checks passed. Direct actions can bypass the funding operation; prior-history attestations need verification and independent review and accounting acceptance remain open. No production use or strategy result is claimed.
+
 ## 2026-12-03 (opening ledger rollback)
 
 The experimental OpeningBook stages guarded actions and rolls back failed terminal payments; the pinned tax book remains unchanged. A synthetic test checks cash, events, unpaid tax and the date boundary after insolvency. Fractional-lot integration and accounting acceptance remain open.

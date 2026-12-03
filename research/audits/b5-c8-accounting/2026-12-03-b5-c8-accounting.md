@@ -157,3 +157,8 @@ Cross-year opening replay now assesses each December 31 after that day’s fills
 ## 2026-12-03 event-order and buy-cash review fixes
 
 The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open.
+
+
+## Synthetic integration, 2026-12-03
+
+The study-local guarded book now exposes explicit close-and-fund and exact-lot atomic terminal liquidation, retaining the prior realization identity and event chain. The [precommitted examples](../../paper-system/tax-lots/2026-12-03-integrated-synthetic-examples.md) passed in six integration tests; the four targeted files passed 89 tests total. In example 3 the test sold X and Y for zero **before** the year close; the precommitted prose placed those sales after the close. Both leave the $240 interest tax and $10 terminal proceeds in this model, but this timing discrepancy means that particular chronology was not precommitted as executed. The tests are synthetic and self-reviewed, not independent review. Prior tax history other than the attested zero case remains unsupported, completeness attestations are unverified, and ordinary book actions can bypass the close-and-fund operation. Complete-path accounting acceptance remains blocked pending independent review and verified inputs. The pinned book and historical results were not changed.

@@ -3,12 +3,15 @@
 import math
 from copy import deepcopy
 from inspect import signature
-from typing import Any, Callable, TypedDict
+from typing import TYPE_CHECKING, Any, Callable, TypedDict
 
 import pandas as pd
 from tax_lots import WASH_WINDOW, LedgerEvent, TaxLotBook, TaxParams, _Lot
 
 from ggTrader.data.core.index_constituents import normalize_yf_ticker
+
+if TYPE_CHECKING:
+    from year_close_funding import FundingSale
 
 
 class OpeningLot(TypedDict):
@@ -88,7 +91,44 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         # Ledger methods can fail after a partial update; stage every action.
         memo = {id(sale.realization): sale.realization for sale in book._sales}
         candidate = deepcopy(book, memo)
-        result = method(candidate, *args, **kwargs)
+        if method.__name__ == "terminal_liquidate":
+            from atomic_liquidation import terminal_liquidate
+            from year_close_funding import _check_balances
+
+            assessments = {
+                event.payload["year"]: event
+                for event in book.events
+                if event.kind == "tax_assessment"
+            }
+            for year in range(book.events[0].date.year, date.year):
+                assessment = assessments.get(year)
+                end = pd.Timestamp(year=year, month=12, day=31)
+                if assessment is None or assessment.date != end:
+                    raise ValueError(f"Missing or incorrectly dated assessment for {year}")
+                if any(
+                    event.date == end
+                    and event.seq > assessment.seq
+                    and event.kind
+                    in {
+                        "buy",
+                        "sell",
+                        "split",
+                        "rename",
+                        "qualified_dividend",
+                        "unqualified_dividend",
+                        "interest",
+                        "tax_payment",
+                    }
+                    for event in book.events
+                ):
+                    raise ValueError(f"Assessment precedes a year-end action for {year}")
+            if date.year in assessments:
+                raise ValueError("Terminal year already has an assessment")
+            _check_balances(OpeningBook(candidate))
+            result = terminal_liquidate(candidate, values["prices"], date)
+            _check_balances(OpeningBook(candidate))
+        else:
+            result = method(candidate, *args, **kwargs)
         if not math.isfinite(candidate.cash):
             raise ValueError("Action would produce a nonfinite balance")
         candidate._boundary = max(candidate._boundary, date)
@@ -194,6 +234,19 @@ class OpeningBook:
     def amended_tax(self, year: int) -> float:
         """Return a year's tax amendment."""
         return self._book.amended_tax(year)
+
+    def close_and_fund(
+        self,
+        year: int,
+        payment: float,
+        sales: list["FundingSale"],
+        payment_date: str,
+        max_sales: int,
+    ) -> float:
+        """Close and fund a synthetic year using explicitly supplied fills."""
+        from year_close_funding import close_and_fund
+
+        return close_and_fund(self, year, payment, sales, payment_date, max_sales)
 
     buy = _guard(TaxLotBook.buy)
     sell = _guard(TaxLotBook.sell)
