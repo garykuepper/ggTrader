@@ -326,3 +326,18 @@ def test_tax_params_cannot_change_after_opening_event() -> None:
         book.params = TaxParams(st_rate=0.99)
     book.interest(100, pd.Timestamp("2025-01-02"))
     assert book.year_end(2025, pd.Timestamp("2025-12-31")) == 24
+
+
+def test_slash_ticker_cannot_bypass_wash_matching() -> None:
+    book = build([seed(symbol="BRK-B")], [])
+    with pytest.raises(ValueError):
+        book.buy("BRK/B", 1, 100, pd.Timestamp("2025-01-02"))
+
+
+def test_overflowing_dividend_does_not_mutate_book() -> None:
+    book = build([seed(qty=2)], [])
+    before = (book.cash, book.events)
+    with pytest.raises(ValueError):
+        book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-01"), True)
+    assert (book.cash, book.events) == before
+    book.interest(1, pd.Timestamp("2025-01-02"))

@@ -1,5 +1,6 @@
 """Import synthetic opening positions and their pre-window activity."""
 
+import math
 from inspect import signature
 from typing import Any, Callable, TypedDict
 
@@ -49,6 +50,7 @@ def _symbol(value: object) -> None:
         not isinstance(value, str)
         or not value
         or value != normalize_yf_ticker(value)
+        or "/" in value
         or any(char.isspace() for char in value)
     ):
         raise ValueError("Symbol must be in canonical Yahoo ticker form without whitespace")
@@ -70,6 +72,12 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         if "prices" in values:
             for symbol in values["prices"]:
                 _symbol(symbol)
+        if method.__name__ == "dividend":
+            amount = float(values["per_share"]) * sum(
+                lot.qty for lot in book._lots if lot.symbol == values["symbol"]
+            )
+            if not math.isfinite(amount) or not math.isfinite(book.cash + amount):
+                raise ValueError("Dividend would produce a nonfinite balance")
         result = method(book, *args, **kwargs)
         book._boundary = max(book._boundary, date)
         return result
