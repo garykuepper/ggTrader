@@ -37,10 +37,9 @@ liquidation at long-term rates.
 before terminal liquidation, is **−66% vs −55%** (2008–09), **−42% vs −34%**
 (2020), **−32% vs −25%** (2022); 995 vs 884 trading days to recover the 2007
 peak; and it **trailed SPY in 24% of all rolling 10-year windows since 1993**,
-worst by −3.3 pt/yr for the decade ending March 2009. Leverage also delivered
-**1.2 pt/yr less than beta alone predicts** (realized 12.71% pre-tax vs a
-beta-matched 13.94%): financing at T-bill + spread, SSO's 0.88% fee, and the
-daily-reset covariance drag are real and measured here, not assumed away.
+worst by −3.3 pt/yr for the decade ending March 2009. The account-value return was
+12.71% versus a beta-based comparison of 13.94%. Both reflect annual taxes; the difference
+does not isolate financing, fund fees, or daily-reset effects.
 
 **The A24 rider (60% SPY core + 40% sleeve switched SSO↔SPY on a 10-month SMA,
 ±2% buffer, monthly) is NO-GO as a return improvement.** Against its
@@ -63,7 +62,7 @@ Main window 2006-06-21 → 2026-09-29 (real SSO, 20.3 years), $100k start,
 1 bp/side, distributions reinvested, month-end band check traded next bar,
 tax paid the following April from the portfolio, terminal liquidation.
 
-| Book | Pre-tax CAGR | Account-value Sharpe | Account-value MaxDD | After-tax CAGR 24/15 | After-tax CAGR 40.8/23.8 | Terminal $ (24/15) | ST gains realized |
+| Book | Account-value CAGR before terminal liquidation | Account-value Sharpe | Account-value MaxDD | After-tax CAGR 24/15 | After-tax CAGR 40.8/23.8 | Terminal $ (24/15) | ST gains realized |
 |---|---|---|---|---|---|---|---|
 | **SPY buy-and-hold** | 11.10% | **0.64** | −55.3% | 10.40% | 9.78% | 741k | $0.7k |
 | Static 1.25x (75/25, ±8pp) | 12.48% | 0.61 | −64.7% | 11.80% | 11.11% | 908k | $0.9k |
@@ -84,14 +83,13 @@ on that bar enters the prior-year tax bucket. The effect on the saved results ha
 The Sharpe and drawdown values are unchanged; this clarification does not rerun the study or change
 its historical conclusions. The columns originally labeled pre-tax CAGR and the rolling-window comparison also use account values after annual tax payments and before terminal liquidation. The beta comparison uses that same tax-affected SPY return, so its pre-tax interpretation is not established.
 
-Beta-matched pre-tax expectation (rf 1.64% + β·(SPY − rf)): 1.3x → 13.94%,
-1.5x → 15.83%. Realized: 12.71% and 13.76%. **Shortfall 1.2 and 2.1 pt/yr** =
-the all-in cost of getting leverage through SSO.
+Beta-based comparison using tax-affected account values (rf 1.64% + β·(SPY − rf)): 1.3x → 13.94%,
+1.5x → 15.83%. Realized: 12.71% and 13.76%. **Differences 1.2 and 2.1 pt/yr** do not isolate the cost of leverage.
 
 Holdout 1993-02-01 → 2006-06-20 (**synthetic SSO**, 13.4 years; see §6 for how
 it was built and calibrated):
 
-| Book | Pre-tax CAGR | Account-value Sharpe | Account-value MaxDD | After-tax 24/15 | After-tax 40.8/23.8 |
+| Book | Account-value CAGR before terminal liquidation | Account-value Sharpe | Account-value MaxDD | After-tax 24/15 | After-tax 40.8/23.8 |
 |---|---|---|---|---|---|
 | SPY | 9.64% | 0.62 | −47.8% | 8.89% | 8.26% |
 | Static 1.3x | 10.33% | 0.55 | −60.1% | 9.53% | 8.97% |
@@ -117,7 +115,7 @@ Recovery to prior peak (trading days): after 2009-03-09 — SPY 884, 1.3x 995,
 1.5x 1,096, SSO 1,441, A24 889. After 2020-03-23 — SPY 100, 1.3x 110, 1.5x 112,
 A24 **195**.
 
-**Rolling 10-year CAGR vs SPY (pre-tax, all windows 1993–2026):** 1.3x behind SPY
+**Rolling 10-year CAGR vs SPY (account values after annual taxes, before terminal liquidation; all windows 1993–2026):** 1.3x behind SPY
 in **23.8%** of windows, worst **−3.3 pt/yr** (decade ending 2009-03); 1.5x
 26.5% / −6.0 pt; SSO 37.5% / −12.6 pt; A24 10.1% / −0.9 pt.
 
