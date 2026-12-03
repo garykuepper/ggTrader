@@ -34,31 +34,38 @@ return and need a separate accrual, reinvestment and tax model.
 
 The issuer pages demonstrate that useful public record types exist; they do not by themselves prove
 complete, point-in-time data. Tax files are retrospective, and current dynamic pages may change.
-The capture contract records source publication timestamps only when supplied; otherwise the
-conservative as-of time is the actual capture time. A backfill retrieved today cannot be treated
-as available on its historical event date.
+The capture contract uses actual observation time for availability unless a source publication
+timestamp is tied to the SHA-256 of the exact captured revision. A later correction that carries
+an earlier, unversioned publication timestamp therefore remains unavailable until its observed
+time. A backfill retrieved today cannot be treated as available on its historical event date.
 
 ## Read-only capture contract
 
 `src/ggTrader/lab/etf_capture.py` fixes the instrument manifest to `SPY`, `SSO`, `BIL`, with BIL
 marked provisional. A capture directory stores immutable raw response blobs by SHA-256 and an
 append-only hash-chained `observations.jsonl`. Records include instrument, record kind, source and
-source identifier, `observed_at_utc`, optional `published_at_utc`, raw digest and manifest identity.
-The verifier checks the manifest, record chain and raw blob hashes without changing files. This is
-separate from the normal stock collector, live paper-price chain and database.
+source identifier, `observed_at_utc`, optional revision-bound `published_at_utc`, raw digest and
+manifest identity. The verifier checks the manifest, record chain and raw blob hashes against a
+count and final-hash pin retained outside the capture directory; this detects removal of a valid
+ledger tail. Interrupted final writes are quarantined by digest before the next append. The reader
+checks dated coverage evidence separately for every instrument and split/distribution stream;
+coverage evidence names its source and source record, and a complete interval with an empty event
+list is the explicit no-action case. This is separate from the normal stock collector, live
+paper-price chain and database.
 
-A future research reader should use only local captured files, verify the manifest, hashes,
-coverage and time cutoffs, and stop before scoring if a required bar/action/tax/rate record is
-missing or a source conflict is unexplained. An empty action set is a verified zero only when the
-source interval is explicitly attested complete. A corrected source response is a new capture;
-old blobs and records remain untouched. Use one capture writer because concurrent append behavior
-has not been validated.
+A future research reader should use only local captured files, retain the count/hash pin separately,
+verify the manifest, ledger and raw blobs, then check dated coverage and time cutoffs. Stop before
+scoring if a required bar/action/tax/rate record is missing or a source conflict is unexplained. An
+empty action set is a verified zero only when source evidence attests the full interval for that
+instrument and action stream. A corrected source response is a new capture; old blobs and records
+remain untouched. Use one capture writer because concurrent append behavior has not been validated.
 
-Use raw execution prices with explicit distributions **or** a documented total-return adjusted
-series, never both in the same return. Use split events to convert shares, prices and per-share
-basis. Keep final tax character in the annual accounting layer. Size an order using the prior
-known reference price and a frozen cash buffer; a later fill can change realized cash and exposure,
-but cannot change the submitted quantity.
+Execution sizing accepts raw prices only. Use raw market prices with explicit distributions **or**
+a documented total-return adjusted series, never both in the same return; the helper rejects an
+adjusted close plus separate distributions. Use split events to convert shares, prices and
+per-share basis. Keep final tax character in the annual accounting layer. Size an order using a
+dated, available raw reference price and a frozen cash buffer; a later fill can change realized
+cash and exposure, but cannot change the submitted quantity.
 
 ## Registration gate
 

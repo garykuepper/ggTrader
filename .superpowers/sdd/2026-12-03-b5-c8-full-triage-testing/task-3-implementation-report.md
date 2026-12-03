@@ -74,3 +74,48 @@ automatically certify action-free intervals.
 Self-review only. Task 3's source inventory, capture-contract, fixture and status-recording
 deliverables are complete for this slice; demonstrable data completeness, cash-instrument choice
 and registration remain blocked.
+
+## Reviewer-finding fixes (2026-12-03)
+
+The implementation was tightened against the Task 3 review findings. The original result above
+describes the first implementation; this section is the current contract.
+
+- **Availability:** `published_at_utc` counts only when `PublishedRevision.raw_sha256` matches the
+  exact captured blob digest. Otherwise availability uses `observed_at_utc`. A later correction
+  cannot inherit an older publication timestamp for a previous revision; a fixture proves that
+  such a record is rejected before the later observation time.
+- **Coverage:** `require_action_coverage()` reads the verified local ledger and its immutable raw
+  blobs. The caller supplies the requested date range and an external ledger pin. The reader needs
+  complete dated evidence separately for SPY, SSO and provisional BIL and for each `split` and
+  `distribution` stream. Evidence records source and source identifier. A complete interval with an
+  empty event list is the explicit no-action result. Fixtures reject missing SPY split, SSO split,
+  and BIL distribution coverage, reject a short date interval, and accept a fully covered no-action
+  interval through this same read path.
+- **Ledger integrity and recovery:** Public verification requires an externally retained record
+  count and final record hash. Removing a valid tail fails that pin even though the remaining
+  prefix is internally hash-chain valid. Appending to an empty ledger works. A torn final append is
+  copied to a digest-named recovery file and synced before the incomplete bytes are removed from the
+  active ledger; the next full record then appends to the last verified head. Fixtures exercise two
+  successive records, tail removal, interrupted append recovery, changed manifest and raw-blob
+  corruption. Keep the pin outside the capture directory; one writer remains the supported mode.
+- **Price basis:** `order_quantity()` rejects non-raw execution prices. `total_return_from_adjusted()`
+  rejects a separate distribution because adjusted close already includes it. Split conversion is
+  exercised across a 2:1 boundary: the prior $80 close converts to $40, and a $40 post-split close
+  is a 0% return without a second split adjustment.
+- **Decision sizing:** The test records a $100 raw reference at 2026-12-10 20:00 UTC and a decision
+  at 21:00 UTC. It fixes the submitted quantity at 20 shares for a $2,000 target. Later fills at $90
+  and $110 produce $1,800 and $2,200 cash costs respectively without changing quantity.
+
+### Updated checks and hashes
+
+- Targeted: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh
+  tests/lab/test_etf_capture.py -q` — **13 passed** under the shared lock and 4G memory cap.
+- Ruff check passed for the module and fixture. Ruff format check passed. `git diff --check`
+  passed.
+- Current module SHA-256: `ee9ba4209f7b674a673bf7a658f7ece62d650466dd3d21567b8effc00ab5c6fe`.
+- Current fixture SHA-256:
+  `dd2f39d7c1bc0f0053ed05c99f120717224a78a7dad921d626263144fad15991`.
+- No external capture, broker call, DB access/write, production state change, order, backtest,
+  deployment, registration or full test tier was used. No provider coverage claim has been
+  verified. Registration remains blocked for SPY, SSO and provisional BIL; BIL is still not a
+  selected cash instrument. This is self-review, not an independent review.
