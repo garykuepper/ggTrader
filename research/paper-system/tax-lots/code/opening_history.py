@@ -70,7 +70,7 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             raise ValueError("Terminal book is sealed")
         values = sig.bind(book, *args, **kwargs).arguments
         date = _day(values.get("date", values.get("asof")))
-        if date < book._boundary:
+        if method.__name__ != "loss_status" and date < book._boundary:
             raise ValueError("Action predates the window or preceding action")
         for key in ("symbol", "old", "new"):
             if key in values:
@@ -80,6 +80,8 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         if "prices" in values:
             for symbol in values["prices"]:
                 _symbol(symbol)
+        if method.__name__ == "loss_status":
+            return method(book, *args, **kwargs)
         if method.__name__ in {"year_end", "terminal_liquidate", "liquidation_value"}:
             opening = book.events[0]
             if opening.payload["zero_prior_tax_history"] is not True:

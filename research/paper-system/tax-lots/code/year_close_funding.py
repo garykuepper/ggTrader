@@ -104,6 +104,12 @@ def close_and_fund(
         date = _day(dividend.date)
         if date <= end or date > paid_on:
             raise ValueError("Funding dividend chronology is invalid")
+    if any(
+        sale.symbol == dividend.symbol and _day(sale.date) < _day(dividend.date)
+        for sale in sales
+        for dividend in dividends
+    ):
+        raise ValueError("Dividend entitlement after a funding sale is unsupported")
     if {_day(sale.date) for sale in sales} & {_day(dividend.date) for dividend in dividends}:
         raise ValueError("Dividend and funding sale on the same day have ambiguous order")
     actions = sorted([*sales, *dividends], key=lambda action: _day(action.date))

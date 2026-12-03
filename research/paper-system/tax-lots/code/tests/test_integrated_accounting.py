@@ -211,3 +211,23 @@ def test_close_rejects_ambiguous_or_unsupported_actions() -> None:
     with pytest.raises(ValueError, match="Unsupported"):
         book.close_and_fund(2024, 0, [], "2025-01-10", 0, dividends=[object()])
     assert (book.events, book.cash, book._book._boundary) == before
+
+
+def test_dividend_after_same_symbol_funding_sale_is_rejected() -> None:
+    from year_close_funding import FundingDividend
+
+    book = funded_book()
+    before = book.events
+    sales = [FundingSale("X", 2, 100, 0, "2025-01-09")]
+    dividends = [FundingDividend("X", 5, False, "2025-01-10")]
+    with pytest.raises(ValueError, match="entitlement"):
+        book.close_and_fund(2024, 200, sales, "2025-01-10", 1, dividends=dividends)
+    assert book.events == before
+
+
+def test_loss_status_queries_do_not_change_chronology() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    loss = book.sell("X", 1, 50, pd.Timestamp("2024-12-01"))[0]
+    book.terminal_liquidate({}, pd.Timestamp("2024-12-01"))
+    book.loss_status(loss, pd.Timestamp("2024-12-02"))
+    assert book.loss_status(loss, pd.Timestamp("2024-12-01")) == "provisional"

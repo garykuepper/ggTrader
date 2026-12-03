@@ -169,3 +169,13 @@ The study-local guarded book now exposes explicit close-and-fund and exact-lot a
 Review fixes seal a successfully terminally liquidated book against further economic actions; a later replacement purchase could otherwise turn the illustrative $150 into a $12 tax liability. The atomic close can stage caller-supplied dated dividends before funding sales; same-day dividend and sale ordering is rejected. The insolvency test now closes 2024 before the 2025 loss sales. Direct book actions can still bypass the close operation, input completeness and classifications are caller attestations, and full accounting acceptance remains blocked. These fixes are self-reviewed.
 
 The insolvency case retains $240 unpaid, zero assessed carry, $150 unassessed 2025 short-term loss, and the Z holding before and after the failed terminal operation. The direct-action bypass remains; the atomic funding operation does not support arbitrary intervening actions. Same-day dividend and sale order is deliberately unsupported. The pinned ledger and historical evidence remain unchanged.
+
+### 2026-12-03 dividend entitlement and terminal assumption
+
+The synthetic funding operation rejects a dividend after a same-symbol funding sale: it does not
+model a separate entitlement receivable. Before using it in a comparison, establish entitlement
+on ex-date, payable-date cash, and valuation through liquidation. Terminal cash assumes no later
+same-symbol or outside-account replacement purchase changes a loss during the remaining 30-day
+wash window; cross-symbol and outside-account activity remain outside this model. Loss-status
+queries are read-only and do not advance the book's action boundary. Accounting acceptance remains
+open.
