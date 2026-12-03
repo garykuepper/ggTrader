@@ -9,8 +9,9 @@ report](../../../.superpowers/sdd/2026-12-03-b5-c8-full-triage-testing/task-3-im
 The file-backed capture path is technically feasible: it can retain immutable source bytes,
 observation time, source identifiers and hashes, and can reject missing required actions or
 records that were unavailable at the decision time. The synthetic tests establish those code
-contracts only. No real source record was collected, no provider coverage claim was validated
-against a complete history, and historical first-publication times remain unproven. Data
+contracts only. Public source files were downloaded to scratch for verification, but no record
+was ingested into the capture path, no provider coverage claim was validated against a complete
+history, and historical first-publication times remain unproven. Data
 completeness is therefore **not demonstrated** for SPY, SSO or BIL; do not register a comparison
 from this path yet.
 
@@ -52,6 +53,14 @@ do not register or score a historical comparison from them.
 The downloaded files were kept in `/tmp/b5c8-task3/`, not in the repository. Retrieval response
 dates were 2026-12-03 21:11–21:13 UTC. Exact issuer URLs and the remaining gaps are also itemized
 in the Task 3 source-verification work record.
+
+## Independent event and raw-price follow-up (2026-12-03)
+
+The [Options Clearing Corporation (OCC) notice 57588](https://infomemo.theocc.com/infomemos?number=57588), dated 2025-11-07, independently reports SSO's 2-for-1 split, ex-date 2025-11-20, record date 2025-11-18 and payable date 2025-11-19. The 2025-11-20 ratio and date agree with the current ProShares split CSV. The OCC document is an independent clearinghouse notice about the issuer-announced event; it is not an independent observation of every transaction or evidence of all other events. Its date does not establish an intraday publication time or prove availability before a particular decision. A direct download from OCC returned HTTP 403; the [MIAX-hosted copy](https://www.miaxglobal.com/sites/default/files/alert-files/SSO_Split_57588.pdf) was retrieved 2026-12-03 23:36:28 UTC, SHA-256 `8af553d46e26284fbc1657be066ed4c5cbb3e7704be2171ddbefcd699ca6a247c`. The matching [issuer CSV](https://accounts.profunds.com/etfdata/etf_splits.csv), retrieved 2026-12-03 23:36:21 UTC, SHA-256 `0b5de5b78ccefc166a57f6c16a2da779e701bf5f8db92009b15d86383ee7d7be`, contains four SSO events dated 2015-05-20 through 2025-11-20; this comparison checks one event only. The [SEC-hosted issuer announcement](https://www.sec.gov/Archives/edgar/data/1415311/000119312525264886/d904599dex991.htm) is dated 2025-11-04 and agrees on that split, but is the issuer's own statement, not an independent source. None of these establish a complete split history.
+
+[Alpha Vantage's API documentation](https://www.alphavantage.co/documentation/) states that `TIME_SERIES_DAILY` returns raw, as-traded daily open, high, low, close and volume; it says the free compact response covers the latest 100 observations, while full history needs a premium key. The adjusted endpoint, which also lists splits and dividends, is described as premium. The documentation snapshot was retrieved 2026-12-03 23:36:21 UTC, SHA-256 `8b1b935dcf3b7b845d8a2e2ae2871e3fadb6916f3ced5d5db47199ef1c25f322`. No ETF bars were downloaded or validated, and the documentation's present wording does not establish past publication time, historical revisions, complete fund coverage or an executable fill. Thus this source does not provide the needed free full diagnostic-window evidence. No decision-window dates have been frozen here.
+
+The [State Street distribution workbook](https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx) was retrieved again 2026-12-03 23:36:21 UTC and matches the prior snapshot SHA-256 `8a300282cc92565346d8e0a9d0bacda343524d6c6e168fe331e8f13deb139837`. Its observed SPY and BIL ranges remain those above; no independent primary-source distribution reconciliation or complete split ledger was established for either. No absence of an event is inferred from silence. All follow-up files are scratch-only under `/tmp/b5c8-task3-followup/`. This follow-up is self-reviewed, not independent review. Registration remains blocked for all three instruments, and BIL remains provisional. No backtest or live collector was run.
 
 ## Retrieval provenance
 
@@ -163,7 +172,7 @@ apparently verified accounting inputs. The next useful implementation needs a sp
 schema and independently supported field semantics, trustworthy time evidence, coverage rules,
 and a policy for tax classifications arriving after ex-date. First prove these with isolated
 fixtures, including missing payable dates, adjusted-price masquerading as raw, late revisions,
-incomplete coverage and conflicting events. Actual source capture or live collection requires
+incomplete coverage and conflicting events. Ingesting sources into the capture path or deploying live collection requires
 separate authorization. Existing synthetic APIs remain callable and do not themselves enforce this
 registration gate; callers must not treat them as verified integration.
 
