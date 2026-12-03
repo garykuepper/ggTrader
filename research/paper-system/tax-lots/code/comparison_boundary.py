@@ -1,5 +1,6 @@
 """Provide a restricted synthetic comparison interface."""
 
+import math
 from copy import deepcopy
 from typing import Any, Callable
 
@@ -54,15 +55,42 @@ class _ComparisonBook:
             raise AttributeError(name)
 
         def action(*args: Any, **kwargs: Any) -> Any:
+            if name == "close_and_fund" and kwargs.get("dividends"):
+                raise ValueError("Legacy dividend credits are unsupported by comparison")
             ledger = self.__book._book
             memo = {id(sale.realization): sale.realization for sale in ledger._sales}
             candidate = deepcopy(self.__book, memo)
             result = getattr(candidate, name)(*args, **kwargs)
+            new_events = candidate.events[len(self.__book.events) :]
+            assessments = {
+                event.payload["year"]: event.seq
+                for event in candidate.events
+                if event.kind == "tax_assessment"
+            }
+            sales = {sale.ref_seq: sale for sale in candidate._book._sales}
             if any(
                 event.kind in {"tax_adjustment", "carry_adjustment"}
-                for event in candidate.events[len(self.__book.events) :]
+                or (
+                    event.kind == "wash_adjustment"
+                    and assessments.get(
+                        sales[event.payload["ref_seq"]].realization.date.year, event.seq
+                    )
+                    < event.seq
+                )
+                for event in new_events
             ):
                 raise ValueError("Closed-year amendments are unsupported")
+            if name == "split" and (
+                any(
+                    not all(
+                        math.isfinite(value)
+                        for value in (lot.qty, lot.per_share, lot.qty * lot.per_share)
+                    )
+                    for lot in candidate._book._lots
+                )
+                or any(not math.isfinite(sale.split_factor) for sale in candidate._book._sales)
+            ):
+                raise ValueError("Nonfinite split holdings or wash quantity")
             if abs(candidate.unpaid_tax) > 1e-10:
                 raise ValueError("A comparison action must leave assessed tax fully paid")
             self.__book = candidate

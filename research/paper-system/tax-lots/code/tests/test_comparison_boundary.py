@@ -5,12 +5,12 @@ import importlib
 import pandas as pd
 import pytest
 from tax_lots import InsufficientCash, TaxParams
-from year_close_funding import FundingSale
+from year_close_funding import FundingDividend, FundingSale
 
 pytestmark = pytest.mark.study
 
 
-def make_book() -> object:
+def make_book(params: TaxParams | None = None) -> object:
     """Create the precommitted opening positions."""
     module = importlib.import_module("comparison_boundary")
     lots = [
@@ -27,7 +27,7 @@ def make_book() -> object:
         for symbol, qty, order in [("X", 2, 1), ("Y", 1, 2)]
     ]
     return module.open_comparison(
-        TaxParams(),
+        params or TaxParams(),
         cash=0,
         history_start="2024-10-01",
         window_start="2024-11-01",
@@ -70,7 +70,7 @@ def test_full_path_and_event_identity() -> None:
         (e.payload["year"], str(e.date.date())) for e in events if e.kind == "tax_assessment"
     ] == [(2024, "2024-12-31"), (2025, "2025-01-03")]
     assert book.unpaid_tax == 0 and book.verify_chain()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="sealed"):
         book.interest(1, pd.Timestamp("2025-01-04"))
 
 
@@ -120,6 +120,8 @@ def test_sale_identity_survives_staged_actions() -> None:
     realization = book.sell("X", 1, 40, pd.Timestamp("2024-12-01"))[0]
     book.interest(1, pd.Timestamp("2024-12-02"))
     assert book.loss_status(realization, pd.Timestamp("2024-12-02")) == "provisional"
+    book.buy("X", 1, 40, pd.Timestamp("2024-12-03"))
+    assert book.loss_status(realization, pd.Timestamp("2024-12-03")) == "final"
 
 
 def test_january_receivable_and_cross_year_opening_rejected() -> None:
@@ -162,3 +164,40 @@ def test_insolvent_terminal_leaves_ledger_unchanged() -> None:
         book.terminal_liquidate({"Z": 0}, pd.Timestamp("2024-12-03"))
     assert (book.events, book.cash) == before
     assert book.verify_chain()
+
+
+def test_legacy_funding_dividend_rejected_without_entitlement() -> None:
+    book = make_book()
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="[Ll]egacy dividend"):
+        book.close_and_fund(
+            2024,
+            0,
+            [],
+            "2025-02-03",
+            0,
+            dividends=[FundingDividend("X", 5, False, "2025-02-02", entitled_shares=2)],
+        )
+    assert (book.events, book.cash) == before
+
+
+def test_closed_year_wash_with_unchanged_tax_and_carry_is_rejected() -> None:
+    book = make_book(TaxParams(st_rate=0, lt_rate=0))
+    book.sell("X", 1, 40, pd.Timestamp("2024-12-30"))
+    book.sell("Y", 1, 100, pd.Timestamp("2024-12-30"))
+    book.close_and_fund(2024, 0, [], "2025-01-01", 0)
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="amend"):
+        book.buy("X", 1, 40, pd.Timestamp("2025-01-02"))
+    assert (book.events, book.cash) == before
+
+
+@pytest.mark.parametrize("ratio", [1e308, 1e-308])
+def test_split_nonfinite_holdings_rolls_back(ratio: float) -> None:
+    book = make_book()
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="[Nn]onfinite"):
+        book.split("X", ratio, pd.Timestamp("2024-12-01"))
+    assert (book.events, book.cash) == before
+    book.sell("X", 2, 50, pd.Timestamp("2024-12-02"))
+    assert book.cash == 100
