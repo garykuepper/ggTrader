@@ -28,7 +28,7 @@ def timeline(
     character: str,
     source: str,
 ) -> dict[str, int | str | None]:
-    """Separate synthetic entitlement, confirmed tax recognition and cash receipt."""
+    """Separate synthetic entitlement and cash; assume payment observed the same day."""
     declared, ex, recorded = map(_date, (declaration, ex_date, record))
     scheduled_day, observed = map(_date, (scheduled, as_of))
     paid = _date(actual_payment) if actual_payment is not None else None
@@ -51,7 +51,11 @@ def timeline(
         or observed < ex
     ):
         raise ValueError("Unsupported synthetic dividend facts")
-    if paid is not None and (paid <= recorded or paid.year != declared.year + 1 or paid.month != 1):
+    if (
+        paid is not None
+        and paid <= observed
+        and (paid <= recorded or paid.year != declared.year + 1 or paid.month != 1)
+    ):
         raise ValueError("Actual payment does not establish the January rule")
     confirmed = paid is not None and paid <= observed
     amount = shares * cents_per_share

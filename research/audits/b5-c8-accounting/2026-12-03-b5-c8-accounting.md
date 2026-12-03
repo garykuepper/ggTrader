@@ -1,5 +1,6 @@
 # B5/C8 accounting audit: comparison path remains blocked
 
+The isolated RIC/REIT timeline now ignores a future payment outcome until its date, including a later February payment. Synthetic fixtures assume payment is observed on the same day; delayed observation remains unsupported and prevents verified historical use. Accounting acceptance remains blocked. This correction is self-reviewed.
 
 Task 2 synthetic RIC/REIT timeline: hand-calculated examples were committed before tests and execution. An isolated, synthetic calculation separates entitlement, confirmed recognition on December 31 and actual January cash payment. It accepts only unclassified distributions and caller-asserted evidence; it is not connected to the ledger. The existing January guards stay in place. Accounting acceptance, verified facts, classification, lot-level holding periods and amendments remain open. This work is self-reviewed, not independently reviewed. See [the examples](../../paper-system/tax-lots/2026-12-03-synthetic-ric-dividend-timeline.md).
 

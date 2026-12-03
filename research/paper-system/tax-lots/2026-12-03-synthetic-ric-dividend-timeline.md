@@ -11,3 +11,5 @@ No assumptions are made about refund, tax amendments, investor holding periods, 
 ## Implementation result
 
 The isolated calculation matched both precommitted examples and rejects the listed unsupported facts. Before payment, including when a later payment date is supplied, it does not report confirmed recognition or cash. It requires whole synthetic shares and integer cents per share, an asserted source, a January scheduled date and declaration no later than ex-date; these conservative restrictions exclude some valid cases. The source is not verified. It does not model assessments, cash funding, refunds, amendments, distribution character or investor lot holding periods. Existing ledger January guards are unchanged; this is not accounting acceptance. Self-reviewed; independent review remains outstanding.
+
+The synthetic calculation assumes actual payment is observed on the payment date. A later-observed payment is not modeled and must not be used as point-in-time evidence. A future payment outcome, including a February payment, does not affect an earlier snapshot.

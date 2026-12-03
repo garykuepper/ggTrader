@@ -78,3 +78,25 @@ def test_reit_and_invalid_facts() -> None:
     ):
         with pytest.raises(ValueError):
             timeline(**(facts | change))
+
+
+def test_future_payment_outcomes_do_not_change_earlier_snapshot() -> None:
+    """An unseen February payment cannot change a December snapshot."""
+    from ric_dividend_timeline import timeline
+
+    facts = dict(
+        issuer="RIC",
+        declaration="2024-11-15",
+        ex_date="2024-12-02",
+        record="2024-12-03",
+        scheduled="2025-01-10",
+        shares=10,
+        cents_per_share=125,
+        character="unclassified",
+        source="synthetic-1",
+    )
+    pending = timeline(**facts, as_of="2024-12-31", actual_payment=None)
+    assert timeline(**facts, as_of="2024-12-31", actual_payment="2025-01-10") == pending
+    assert timeline(**facts, as_of="2024-12-31", actual_payment="2025-02-01") == pending
+    with pytest.raises(ValueError, match="January rule"):
+        timeline(**facts, as_of="2025-02-01", actual_payment="2025-02-01")
