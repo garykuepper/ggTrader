@@ -487,3 +487,19 @@ def test_overflowing_interest_cannot_poison_later_buys() -> None:
     assert (book.cash, book.events) == before
     book.buy("XYZ", 1, 1, pd.Timestamp("2025-01-03"))
     assert book.verify_chain()
+
+
+def test_terminal_insolvency_rolls_back_all_state_and_date() -> None:
+    from tax_lots import InsufficientCash
+
+    book = build([], [])
+    book.buy("X", 10, 100, pd.Timestamp("2025-01-02"))
+    book.sell("X", 10, 200, pd.Timestamp("2025-12-30"))
+    book.year_end(2025, pd.Timestamp("2025-12-31"))
+    book.buy("Y", 20, 100, pd.Timestamp("2026-01-02"))
+    before = (book.cash, book.events, book.unpaid_tax)
+    with pytest.raises(InsufficientCash):
+        book.terminal_liquidate({"Y": 1}, pd.Timestamp("2026-02-01"))
+    assert (book.cash, book.events, book.unpaid_tax) == before
+    assert book.liquidation_value({"Y": 100}, pd.Timestamp("2026-01-03")) > 0
+    assert book.verify_chain()
