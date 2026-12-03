@@ -1,5 +1,7 @@
 # Changelog
 
+
+- 2026-12-03: Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, complete history, terminal integration and accounting acceptance remain open.
 - The synthetic funding operation now rejects missing or premature assessments for every modeled year since import and records bounded cash-roundoff adjustments as dated events. Synthetic rollback and event-reconciliation checks pass; accounting acceptance and independent review remain open.
 
 - Hardened the synthetic year-close prototype against skipped year-ends, premature assessments and nonfinite aggregates. A $0.0000000001 absolute cash tolerance handles rounding on exact funding; larger shortfalls still fail atomically. Independent review and accounting acceptance remain open.

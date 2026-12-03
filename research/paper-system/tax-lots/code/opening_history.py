@@ -75,6 +75,10 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         if "prices" in values:
             for symbol in values["prices"]:
                 _symbol(symbol)
+        if method.__name__ in {"year_end", "terminal_liquidate", "liquidation_value"}:
+            opening = book.events[0]
+            if opening.payload["zero_prior_tax_history"] is not True:
+                raise ValueError("Assessment requires attested zero prior tax history")
         if method.__name__ == "dividend":
             amount = float(values["per_share"]) * sum(
                 lot.qty for lot in book._lots if lot.symbol == values["symbol"]
@@ -178,14 +182,19 @@ def import_opening_history(
     history: list[Fill],
     no_pending_prior_washes: bool,
     complete_history: bool,
+    zero_prior_tax_history: bool = False,
 ) -> OpeningBook:
     """Seed a synthetic book and replay all fills before the evaluation window.
 
     The caller attests that the starting lots already include prior adjustments,
     no earlier sale remains wash-eligible, and history contains every relevant
     same-symbol fill. Cash is the balance at history_start; earlier income,
-    assessments and carryforwards are not imported. Slices of one purchase must
-    share purchase_id and purchase_order; order is unique within a purchase date
+    assessments and carryforwards are not imported. For replay across a year,
+    attest there were no prior carryforwards, unpaid tax, or earlier taxable
+    activity in the starting calendar year, and no omitted taxable activity
+    during replay. This attestation is also required before later assessments.
+    Nonzero prior history is unsupported. Slices of one purchase must share
+    purchase_id and purchase_order; order is unique within a purchase date
     and follows the original purchase sequence. Ambiguous slice ties are refused.
     """
     start, window = _day(history_start), _day(window_start)
@@ -193,6 +202,8 @@ def import_opening_history(
         raise ValueError("At least 30 days of pre-window history are required")
     if no_pending_prior_washes is not True or complete_history is not True:
         raise ValueError("Complete history and no prior pending washes must be attested")
+    if window.year > start.year and zero_prior_tax_history is not True:
+        raise ValueError("Cross-year replay requires attested zero prior tax history")
     book = _OpeningLedger(params, cash=cash, start=start)
     book._append(
         "opening_history",
@@ -202,6 +213,7 @@ def import_opening_history(
             "complete_history": True,
             "no_pending_prior_washes": True,
             "cash": book.cash,
+            "zero_prior_tax_history": zero_prior_tax_history is True,
             "st_rate": params.st_rate,
             "lt_rate": params.lt_rate,
         },
@@ -276,6 +288,7 @@ def import_opening_history(
             },
         )
     previous = start
+    replay_year = start.year
     for fill in history:
         date = _day(fill["date"])
         if not previous <= date < window:
@@ -287,7 +300,13 @@ def import_opening_history(
         ):
             raise ValueError("History must contain named buy or sell fills")
         _symbol(fill["symbol"])
+        while replay_year < date.year:
+            book.year_end(replay_year, pd.Timestamp(year=replay_year, month=12, day=31))
+            replay_year += 1
         getattr(book, fill["kind"])(fill["symbol"], fill["qty"], fill["price"], date)
         previous = date
+    while replay_year < window.year:
+        book.year_end(replay_year, pd.Timestamp(year=replay_year, month=12, day=31))
+        replay_year += 1
     book._boundary = window
     return OpeningBook(book)

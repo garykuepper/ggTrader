@@ -38,6 +38,7 @@ def build(
         history=history,
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
         **overrides,
     )
 
@@ -64,6 +65,7 @@ def test_mixed_term_opening_lots_keep_basis_dates_and_audit() -> None:
         "opening_history",
         "opening_lot",
         "opening_lot",
+        "tax_assessment",
         "sell",
         "sell",
     ]
@@ -251,6 +253,7 @@ def test_opening_event_pins_tax_rates() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
     )
     assert book.events[0].payload["st_rate"] == 0.31
     assert book.events[0].payload["lt_rate"] == 0.12

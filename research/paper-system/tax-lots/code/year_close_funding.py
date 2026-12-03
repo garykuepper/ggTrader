@@ -84,8 +84,10 @@ def close_and_fund(
     _check_balances(candidate)
     if candidate.cash < payment and payment - candidate.cash <= CASH_ROUNDOFF_TOLERANCE:
         correction = payment - candidate.cash
-        candidate._book._append("cash_roundoff", paid_on, {"amount": correction})
-        candidate._book.cash += correction
+        candidate._book._append(
+            "cash_roundoff", paid_on, {"amount": correction, "target_cash": payment}
+        )
+        candidate._book.cash = payment
     candidate.pay_tax(payment, paid_on)
     _check_balances(candidate)
     book._book.__dict__.update(candidate._book.__dict__)

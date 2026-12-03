@@ -22,3 +22,8 @@ Hand check: a $500 sale at 7% cost yields $465. An opening $250 basis gives a $2
 ## Focused recheck corrections, 2026-12-03
 
 The operation now requires a December 31 assessment for every prior modeled year starting with the opening-history event, even for a year without income or sales. It rejects a missing or prematurely dated assessment without changing the book. Acquisition dates before the imported history do not create earlier modeled years; income and carryforwards before that history remain outside the import. The correction described above is now an explicit `cash_roundoff` event dated on the payment date, with its dollar amount included in cash arithmetic. This is a bounded numerical adjustment of at most $0.0000000001, not a modeled deposit; a larger shortage still fails atomically. Direct actions can bypass these checks, and terminal integration, independent review and accounting acceptance remain open.
+
+
+## 2026-12-03 replay and rounding review fixes
+
+Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, complete history, terminal integration and accounting acceptance remain open.

@@ -35,6 +35,7 @@ def book_with_bill() -> object:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
     )
     book.interest(1000, pd.Timestamp("2024-12-01"))
     book.buy("Z", 10, 100, pd.Timestamp("2024-12-01"))
@@ -111,6 +112,7 @@ def test_no_cash_or_shares_fails_without_closing() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
     )
     book.interest(100, pd.Timestamp("2024-12-01"))
     book.buy("X", 1, 100, pd.Timestamp("2024-12-01"))
@@ -195,6 +197,7 @@ def test_exact_costed_sale_funds_payment_without_negative_cash() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
     )
     book.interest(1937.5, pd.Timestamp("2024-12-01"))
     book.buy("Z", 19.375, 100, pd.Timestamp("2024-12-01"))
@@ -246,6 +249,7 @@ def test_overflowing_funding_proceeds_roll_back() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
     )
     events = book.events
     with pytest.raises(ValueError, match="nonfinite"):
@@ -298,6 +302,7 @@ def test_overflowing_tax_assessment_rolls_back() -> None:
         history=[],
         no_pending_prior_washes=True,
         complete_history=True,
+        zero_prior_tax_history=True,
     )
     book.interest(1e308, pd.Timestamp("2024-12-01"))
     book.buy("X", 1, 1e308, pd.Timestamp("2024-12-01"))
@@ -381,4 +386,206 @@ def test_consecutive_closes_start_at_imported_history() -> None:
         (2024, 2024),
         (2025, 2025),
     ]
+    assert book.verify_chain()
+
+
+def test_replay_crosses_year_before_later_close() -> None:
+    """Assess December sales before January fills, retaining the loss carry."""
+    module = importlib.import_module("year_close_funding")
+    book = import_opening_history(
+        TaxParams(),
+        cash=1000,
+        history_start="2024-12-01",
+        window_start="2025-02-01",
+        lots=[
+            {
+                "symbol": "X",
+                "qty": 2,
+                "basis_per_share": 100,
+                "acquired": "2024-01-01",
+                "purchased": "2024-01-01",
+                "replacement_used": False,
+                "purchase_id": "X",
+                "purchase_order": 1,
+            }
+        ],
+        history=[
+            {"kind": "sell", "symbol": "X", "qty": 1, "price": 50, "date": "2024-12-30"},
+            {"kind": "buy", "symbol": "Y", "qty": 1, "price": 50, "date": "2025-01-02"},
+        ],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        zero_prior_tax_history=True,
+    )
+    book.dividend("Y", 10, pd.Timestamp("2025-02-02"), True)
+    assert module.close_and_fund(book, 2025, 0, [], "2026-01-02", 0) == pytest.approx(1.5)
+    events = [(e.kind, e.date) for e in book.events]
+    assert (
+        events.index(("sell", pd.Timestamp("2024-12-30")))
+        < events.index(("tax_assessment", pd.Timestamp("2024-12-31")))
+        < events.index(("buy", pd.Timestamp("2025-01-02")))
+    )
+    assert book.cf_st == -50
+    assert book.verify_chain()
+
+
+@pytest.mark.parametrize("attestation", [None, False, 1, "yes"])
+def test_cross_year_replay_rejects_unknown_prior_tax_history(attestation: object) -> None:
+    """The initial zero carry and partial year must be expressly attested."""
+    with pytest.raises(ValueError, match="prior tax"):
+        import_opening_history(
+            TaxParams(),
+            cash=0,
+            history_start="2024-12-01",
+            window_start="2025-02-01",
+            lots=[],
+            history=[],
+            no_pending_prior_washes=True,
+            complete_history=True,
+            zero_prior_tax_history=attestation,
+        )
+
+
+def test_roundoff_target_reconciles_at_binary_precision_and_rolls_back() -> None:
+    """A float correction that cannot add exactly still records the target."""
+    module = importlib.import_module("year_close_funding")
+    payment = 2**-35 + 2**-87
+    book = import_opening_history(
+        TaxParams(st_rate=1),
+        cash=0,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        zero_prior_tax_history=True,
+    )
+    book.interest(payment, pd.Timestamp("2024-12-01"))
+    book.buy("X", 1, payment, pd.Timestamp("2024-12-01"))
+    book.interest(2**-88, pd.Timestamp("2024-12-02"))
+    before = (book.events, book.cash, book.unpaid_tax)
+    with pytest.raises(InsufficientCash):
+        module.close_and_fund(book, 2024, 1, [], "2025-01-02", 0)
+    assert (book.events, book.cash, book.unpaid_tax) == before
+    module.close_and_fund(book, 2024, payment, [], "2025-01-02", 0)
+    correction = next(e for e in book.events if e.kind == "cash_roundoff")
+    assert correction.payload["target_cash"] == payment
+    cash = 0.0
+    for event in book.events:
+        if event.kind == "interest":
+            cash += event.payload["amount"]
+        elif event.kind == "buy":
+            cash -= event.payload["qty"] * event.payload["price"]
+        elif event.kind == "cash_roundoff":
+            cash = event.payload["target_cash"]
+        elif event.kind == "tax_payment":
+            cash -= event.payload["amount"]
+    assert cash == book.cash
+    assert correction.date == pd.Timestamp("2025-01-02")
+    assert book.cash == 0 and book.verify_chain()
+
+
+def test_unattested_cross_year_history_fails_closed() -> None:
+    """Missing prior history cannot silently produce a zero carry."""
+    with pytest.raises(ValueError, match="prior tax"):
+        import_opening_history(
+            TaxParams(),
+            cash=0,
+            history_start="2024-12-01",
+            window_start="2025-02-01",
+            lots=[],
+            history=[],
+            no_pending_prior_washes=True,
+            complete_history=True,
+        )
+
+
+def test_replay_orders_december_31_and_each_empty_year() -> None:
+    """A last-day fill precedes its close; empty years still receive closes."""
+    book = import_opening_history(
+        TaxParams(),
+        cash=10,
+        history_start="2024-11-01",
+        window_start="2026-02-01",
+        lots=[],
+        history=[
+            {"kind": "buy", "symbol": "X", "qty": 1, "price": 1, "date": "2024-12-31"},
+            {"kind": "buy", "symbol": "Y", "qty": 1, "price": 1, "date": "2026-01-01"},
+        ],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        zero_prior_tax_history=True,
+    )
+    assert [(e.kind, e.date) for e in book.events if e.kind in {"buy", "tax_assessment"}] == [
+        ("buy", pd.Timestamp("2024-12-31")),
+        ("tax_assessment", pd.Timestamp("2024-12-31")),
+        ("tax_assessment", pd.Timestamp("2025-12-31")),
+        ("buy", pd.Timestamp("2026-01-01")),
+    ]
+    assert book.verify_chain()
+
+
+@pytest.mark.parametrize(
+    "dates",
+    [
+        ("2024-12-30", "2024-12-01"),
+        ("2025-01-02", "2024-12-31"),
+    ],
+)
+def test_replay_rejects_reverse_month_or_year_order(dates: tuple[str, str]) -> None:
+    """A reverse ordered fill cannot be hidden by a year-end close."""
+    with pytest.raises(ValueError, match="ordered"):
+        import_opening_history(
+            TaxParams(),
+            cash=10,
+            history_start="2024-11-01",
+            window_start="2025-02-01",
+            lots=[],
+            history=[
+                {"kind": "buy", "symbol": "X", "qty": 1, "price": 1, "date": date} for date in dates
+            ],
+            no_pending_prior_washes=True,
+            complete_history=True,
+            zero_prior_tax_history=True,
+        )
+
+
+def test_same_year_import_cannot_assess_unknown_prior_tax_history() -> None:
+    """Deferring assessment does not make an unknown opening carry zero."""
+    module = importlib.import_module("year_close_funding")
+    book = import_opening_history(
+        TaxParams(),
+        cash=0,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+    )
+    events = book.events
+    with pytest.raises(ValueError, match="prior tax"):
+        module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
+    assert book.events == events
+
+
+def test_roundoff_correction_rolls_back_if_payment_exceeds_tax() -> None:
+    """An error after the correction does not leak the candidate event or cash."""
+    module = importlib.import_module("year_close_funding")
+    book = import_opening_history(
+        TaxParams(st_rate=0, lt_rate=0),
+        cash=5e-11,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        zero_prior_tax_history=True,
+    )
+    before = (book.events, book.cash, book.unpaid_tax)
+    with pytest.raises(ValueError, match="assessed"):
+        module.close_and_fund(book, 2024, 1.4e-10, [], "2025-01-02", 0)
+    assert (book.events, book.cash, book.unpaid_tax) == before
     assert book.verify_chain()

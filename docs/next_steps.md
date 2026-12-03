@@ -14,6 +14,8 @@ Standing work, such as finding ideas and collecting prices, continues and is lis
 
 No forward rule is registered. A forward rule is one we commit to before its test dates arrive, so new prices can judge it. None exists, so the collected prices are not being scored against anything yet.
 
+Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, complete history, terminal integration and accounting acceptance remain open.
+
 ## Decisions for the owner
 
 1. The paper account: keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.
