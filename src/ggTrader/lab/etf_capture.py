@@ -523,7 +523,7 @@ def select_revision(
     latest = [record for record in eligible if decision_available_at(record) == latest_available]
     if len({record["raw_sha256"] for record in latest}) > 1:
         raise CaptureError("unresolved revision conflict at the decision timestamp")
-    return latest[-1]
+    return latest[0]
 
 
 def split_position(

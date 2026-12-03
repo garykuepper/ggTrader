@@ -864,3 +864,46 @@ def test_duplicate_action_pins_earliest_observation(tmp_path) -> None:
         expected_pin=pin,
     )
     assert result["SPY:distribution"][0]["record_sha256"] == selected["record_sha256"]
+
+
+def test_identical_revisions_with_shared_publication_use_same_pin(tmp_path) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=["event"] if instrument == "SPY" and stream == "distribution" else [],
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+    raw = b'{"effective_date":"2026-01-15","tax_character":"ordinary","amount":1}'
+    publication = PublishedRevision(
+        published_at=datetime(2026, 1, 9, tzinfo=timezone.utc),
+        raw_sha256=hashlib.sha256(raw).hexdigest(),
+    )
+    for day in (10, 20):
+        records.append(
+            capture_raw(
+                tmp_path,
+                instrument="SPY",
+                record_kind="distribution",
+                source="fixture issuer archive",
+                source_id="event",
+                observed_at=datetime(2026, 1, day, tzinfo=timezone.utc),
+                publication=publication,
+                raw=raw,
+            )
+        )
+    pin = ledger_pin(records)
+    result = require_action_coverage(tmp_path, start=START, end=END, expected_pin=pin)
+    selected = select_revision(
+        tmp_path,
+        instrument="SPY",
+        source="fixture issuer archive",
+        source_id="event",
+        record_kind="distribution",
+        decision_at=datetime(2026, 1, 15, tzinfo=timezone.utc),
+        expected_pin=pin,
+    )
+    assert result["SPY:distribution"][0]["record_sha256"] == selected["record_sha256"]
