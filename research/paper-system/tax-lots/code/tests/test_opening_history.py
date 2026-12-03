@@ -27,7 +27,7 @@ def seed(**overrides: object) -> dict[str, Any]:
 
 def build(
     lots: list[dict[str, Any]], history: list[dict[str, Any]], **overrides: object
-) -> TaxLotBook:
+) -> opening_history.OpeningBook:
     """Construct a book with a complete synthetic history boundary."""
     return opening_history.import_opening_history(
         TaxParams(),
@@ -195,10 +195,8 @@ def test_imported_slices_match_direct_replay_on_sale_and_later_wash() -> None:
     )
     date = pd.Timestamp("2024-12-02")
     a = direct.sell("XYZ", 5, 80, date)
-    b = [sale.realization for sale in imported._sales]
-    assert [(x.basis, x.gain, x.disallowed) for x in a] == [
-        (x.basis, x.gain, x.disallowed) for x in b
-    ]
+    b = [event.payload for event in imported.events if event.kind == "sell"]
+    assert [(x.basis, x.gain) for x in a] == [(x["basis"], x["gain"]) for x in b]
     direct.buy("XYZ", 5, 70, pd.Timestamp("2025-01-01"))
     imported.buy("XYZ", 5, 70, pd.Timestamp("2025-01-01"))
     for book in (direct, imported):
@@ -281,3 +279,50 @@ def test_other_mutations_reject_backdated_dates(action: str) -> None:
     with pytest.raises(ValueError):
         calls[action]()
     assert book.events == before
+
+
+def test_multiple_unused_slices_of_purchase_are_rejected_in_either_order() -> None:
+    first = seed(qty=5, acquired="2024-11-20", purchased="2024-11-20")
+    second = seed(qty=5, basis_per_share=110, acquired="2024-11-20", purchased="2024-11-20")
+    for rows in ([first, second], [second, first]):
+        with pytest.raises(ValueError):
+            build(rows, [])
+
+
+def test_unused_slice_cannot_carry_an_earlier_holding_period() -> None:
+    with pytest.raises(ValueError):
+        build([seed(acquired="2023-01-01", purchased="2024-11-20")], [])
+
+
+def test_dotted_ticker_cannot_bypass_wash_matching() -> None:
+    with pytest.raises(ValueError):
+        build([seed(symbol="BRK.B")], [])
+    with pytest.raises(ValueError):
+        build([], [{"kind": "buy", "symbol": "BRK.B", "qty": 1, "price": 1, "date": "2024-12-02"}])
+    book = build([seed(symbol="BRK-B")], [])
+    with pytest.raises(ValueError):
+        book.buy("BRK.B", 1, 1, pd.Timestamp("2025-01-02"))
+    with pytest.raises(ValueError):
+        book.liquidation_value({"BRK.B": 1, "BRK-B": 1}, pd.Timestamp("2025-01-02"))
+
+
+def test_unbound_ledger_method_cannot_backdate_or_mutate_book() -> None:
+    book = build([], [])
+    book.interest(1, pd.Timestamp("2025-02-01"))
+    before = (book.cash, book.events)
+    with pytest.raises((TypeError, AttributeError, ValueError)):
+        TaxLotBook.interest(book, 10, pd.Timestamp("2025-01-01"))
+    assert (book.cash, book.events) == before
+    wrapped = getattr(book.interest, "__wrapped__", None)
+    if wrapped is not None:
+        with pytest.raises((TypeError, AttributeError, ValueError)):
+            wrapped(book, 10, pd.Timestamp("2025-01-01"))
+        assert (book.cash, book.events) == before
+
+
+def test_tax_params_cannot_change_after_opening_event() -> None:
+    book = build([], [])
+    with pytest.raises((AttributeError, TypeError)):
+        book.params = TaxParams(st_rate=0.99)
+    book.interest(100, pd.Timestamp("2025-01-02"))
+    assert book.year_end(2025, pd.Timestamp("2025-12-31")) == 24

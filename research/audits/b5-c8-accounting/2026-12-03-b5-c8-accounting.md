@@ -126,3 +126,17 @@ Same-day action order is still supplied by the caller; completeness attestations
 transactions and earlier tax history remain unverified. Terminal liquidation is still non-atomic
 in the pinned book. This correction was self-reviewed and does not constitute independent
 review or accounting acceptance. No historical result or pinned source was changed.
+
+
+## 10. Opening-history recheck correction
+
+The importer rejects multiple unused slices of one purchase and unused slices with a transferred
+holding period, because their wash matching would depend on input order or contradict their status.
+It requires the repository's canonical Yahoo ticker form at import, replay, action and price-map
+boundaries. The returned interface contains a private ledger instead of inheriting its mutators;
+unbound pinned-book calls and wrapped-method access cannot bypass its public date checks, and its
+recorded immutable tax parameters cannot be replaced through the public interface. This is an
+internal Python interface, not a security boundary against deliberately accessing private state.
+The pinned book's terminal liquidation remains non-atomic, and the separate transactional prototype
+is not integrated. Complete history, lot policy, closing, tax funding and independent review remain
+open. This correction is self-reviewed and is not accounting acceptance.

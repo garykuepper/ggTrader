@@ -70,6 +70,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 opening-history review fixes:** The prototype now retains shared purchase identity across slices, requires explicit same-day purchase order, rejects ambiguous tied slices and malformed symbols, pins tax rates and guards dated caller actions from backdating. A synthetic direct-replay comparison and boundary checks pass. This is self-reviewed, not accounting acceptance; completeness, year closing, funding, integration and independent review remain open.
 
+**2026-12-03 opening-history recheck:** Ambiguous unused slices and transferred holding dates fail closed; canonical Yahoo tickers, a composition-based guarded interface and read-only tax parameters close the reported public-interface bypasses. Private Python state is not a security boundary, terminal liquidation remains non-atomic, and acceptance and independent review remain open.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.

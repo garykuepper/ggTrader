@@ -1,11 +1,12 @@
 """Import synthetic opening positions and their pre-window activity."""
 
-from functools import wraps
 from inspect import signature
 from typing import Any, Callable, TypedDict
 
 import pandas as pd
-from tax_lots import WASH_WINDOW, TaxLotBook, TaxParams, _Lot
+from tax_lots import WASH_WINDOW, LedgerEvent, TaxLotBook, TaxParams, _Lot
+
+from ggTrader.data.core.index_constituents import normalize_yf_ticker
 
 
 class OpeningLot(TypedDict):
@@ -47,34 +48,37 @@ def _symbol(value: object) -> None:
     if (
         not isinstance(value, str)
         or not value
-        or value != value.upper()
+        or value != normalize_yf_ticker(value)
         or any(char.isspace() for char in value)
     ):
-        raise ValueError("Symbol must be nonempty, uppercase and free of surrounding whitespace")
+        raise ValueError("Symbol must be in canonical Yahoo ticker form without whitespace")
 
 
 def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
     """Check caller actions before the pinned book can mutate state."""
     sig = signature(method)
 
-    @wraps(method)
     def checked(self: "OpeningBook", *args: Any, **kwargs: Any) -> Any:
-        values = sig.bind(self, *args, **kwargs).arguments
+        book = self._book
+        values = sig.bind(book, *args, **kwargs).arguments
         date = _day(values.get("date", values.get("asof")))
-        if date < self._boundary:
+        if date < book._boundary:
             raise ValueError("Action predates the window or preceding action")
         for key in ("symbol", "old", "new"):
             if key in values:
                 _symbol(values[key])
-        result = method(self, *args, **kwargs)
-        self._boundary = max(self._boundary, date)
+        if "prices" in values:
+            for symbol in values["prices"]:
+                _symbol(symbol)
+        result = method(book, *args, **kwargs)
+        book._boundary = max(book._boundary, date)
         return result
 
     return checked
 
 
-class OpeningBook(TaxLotBook):
-    """Enforce chronological, canonical-symbol actions after importing history."""
+class _OpeningLedger(TaxLotBook):
+    """Track the boundary even if an operation partly mutates before failing."""
 
     def __init__(self, params: TaxParams, cash: float, start: pd.Timestamp) -> None:
         """Start the action boundary at the beginning of replay."""
@@ -86,6 +90,52 @@ class OpeningBook(TaxLotBook):
         seq = super()._append(kind, date, payload)
         self._boundary = max(self._boundary, date)
         return seq
+
+
+class OpeningBook:
+    """Expose guarded operations without exposing the underlying ledger interface."""
+
+    def __init__(self, book: _OpeningLedger) -> None:
+        """Keep the mutable ledger private to the interface."""
+        self._book = book
+
+    @property
+    def params(self) -> TaxParams:
+        """Return the immutable rates recorded at opening."""
+        return self._book.params
+
+    @property
+    def cash(self) -> float:
+        """Return available cash."""
+        return self._book.cash
+
+    @property
+    def events(self) -> tuple[LedgerEvent, ...]:
+        """Return immutable ledger events."""
+        return self._book.events
+
+    @property
+    def unpaid_tax(self) -> float:
+        """Return unpaid tax."""
+        return self._book.unpaid_tax
+
+    @property
+    def cf_st(self) -> float:
+        """Return short-term loss carryforward."""
+        return self._book.cf_st
+
+    @property
+    def cf_lt(self) -> float:
+        """Return long-term loss carryforward."""
+        return self._book.cf_lt
+
+    def verify_chain(self) -> bool:
+        """Verify the ledger chain."""
+        return self._book.verify_chain()
+
+    def amended_tax(self, year: int) -> float:
+        """Return a year's tax amendment."""
+        return self._book.amended_tax(year)
 
     buy = _guard(TaxLotBook.buy)
     sell = _guard(TaxLotBook.sell)
@@ -110,7 +160,7 @@ def import_opening_history(
     history: list[Fill],
     no_pending_prior_washes: bool,
     complete_history: bool,
-) -> TaxLotBook:
+) -> OpeningBook:
     """Seed a synthetic book and replay all fills before the evaluation window.
 
     The caller attests that the starting lots already include prior adjustments,
@@ -125,7 +175,7 @@ def import_opening_history(
         raise ValueError("At least 30 days of pre-window history are required")
     if no_pending_prior_washes is not True or complete_history is not True:
         raise ValueError("Complete history and no prior pending washes must be attested")
-    book = OpeningBook(params, cash=cash, start=start)
+    book = _OpeningLedger(params, cash=cash, start=start)
     book._append(
         "opening_history",
         start,
@@ -141,6 +191,7 @@ def import_opening_history(
     purchases: dict[str, tuple[pd.Timestamp, int, str]] = {}
     order_keys: dict[tuple[pd.Timestamp, int], str] = {}
     slice_keys: set[tuple[str, pd.Timestamp, float]] = set()
+    unused_purchases: set[str] = set()
     for item in lots:
         purchase_id, order = item.get("purchase_id"), item.get("purchase_order")
         purchased = _day(item["purchased"])
@@ -152,7 +203,14 @@ def import_opening_history(
             or order < 0
         ):
             raise ValueError("Each purchase requires an ID and nonnegative original order")
-        slice_key = (purchase_id, _day(item["acquired"]), float(item["basis_per_share"]))
+        acquired = _day(item["acquired"])
+        if item["replacement_used"] is False:
+            if acquired != purchased or purchase_id in unused_purchases:
+                raise ValueError(
+                    "Unused purchase must have one slice and its original holding date"
+                )
+            unused_purchases.add(purchase_id)
+        slice_key = (purchase_id, acquired, float(item["basis_per_share"]))
         if slice_key in slice_keys:
             raise ValueError("Ambiguous same-purchase slice ordering")
         slice_keys.add(slice_key)
@@ -214,4 +272,4 @@ def import_opening_history(
         getattr(book, fill["kind"])(fill["symbol"], fill["qty"], fill["price"], date)
         previous = date
     book._boundary = window
-    return book
+    return OpeningBook(book)

@@ -1,5 +1,6 @@
 # Changelog
 
+- Opening-history recheck rejects multiple unused slices and inconsistent holding dates, requires canonical Yahoo tickers, and guards public actions and fixed tax parameters through a private-ledger interface. Terminal liquidation is still non-atomic; accounting acceptance remains blocked.
 - Hardened the synthetic opening-history importer after review: shared purchase IDs and explicit ordering preserve wash matching, dated actions reject backdating, symbols are checked and the opening event records rates. Ambiguous tied slices fail closed; accounting acceptance remains blocked. No broker or production state was touched.
 
 ## 2026-12-03 (ETF issuer source verification)
