@@ -739,3 +739,14 @@ def test_rendered_title_code_preserves_title_shortening_characters() -> None:
     html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
     assert "A1. Use <code>price(x) * y — [z] \\ path</code> now</a>" in html
     assert " — queued</a>" not in html
+
+
+def test_escaped_backtick_does_not_hide_real_code_span() -> None:
+    """Escaped backticks stay literal and do not prevent later title cleanup."""
+    from markdown_it import MarkdownIt
+
+    text = card_document(
+        "### A1. Quote \\` (method) and use `price(x) * y — z` now — queued\n- [ ] Status: queued"
+    )
+    html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
+    assert "A1. Quote ` and use <code>price(x) * y — z</code> now</a>" in html

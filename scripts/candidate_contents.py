@@ -19,6 +19,21 @@ CARD = re.compile(
     r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
 )
 MAX_NOTE = 32
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
+
+
+def code_spans(text: str) -> list[re.Match[str]]:
+    """Find code spans, ignoring opening backticks escaped by an odd number of slashes."""
+    matches: list[re.Match[str]] = []
+    position = 0
+    while match := CODE_SPAN.search(text, position):
+        preceding = len(text[: match.start()]) - len(text[: match.start()].rstrip("\\"))
+        if preceding % 2:
+            position = match.start() + len(match.group(1))
+        else:
+            matches.append(match)
+            position = match.end()
+    return matches
 
 
 def make_slug(heading: str, seen: dict[str, int]) -> str:
@@ -107,7 +122,9 @@ def clean_title(head: str) -> str:
         spans.append(match.group())
         return f"\x00{len(spans) - 1}\x00"
 
-    title = re.sub(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", mask_span, head)
+    title = head
+    for match in reversed(code_spans(head)):
+        title = title[: match.start()] + mask_span(match) + title[match.end() :]
     crypto = bool(re.search(r"\(crypto[,)]", title))
     title = re.sub(r"\*\([^)]*\)\*", "", title)
     title = title.split(" — ")[0] if " — " in title else title
@@ -265,17 +282,23 @@ def build(text: str) -> str:
         rank = {"high": 0, "medium": 1, "low": 2, "Not yet reviewed": 3}[priority]
 
         def escape(value: str, *, title: bool = False) -> str:
-            parts = re.split(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", value)
-            for index, part in enumerate(parts):
-                if index % 3 != 2:
-                    parts[index] = part.replace("\\", "\\\\")
-                    if title:
-                        parts[index] = parts[index].replace("[", "\\[").replace("]", "\\]")
-            # re.split consumes the closing delimiter; restore it around each code span.
-            value = "".join(
-                part + (parts[index - 1] if index % 3 == 2 else "")
-                for index, part in enumerate(parts)
-            )
+            def escape_text(part: str) -> str:
+                def escape_slashes(match: re.Match[str]) -> str:
+                    text = match.group()
+                    count = len(text.rstrip("`"))
+                    escaped_tick = text.endswith("`") and count % 2 == 1
+                    return "\\" * (2 * count - escaped_tick) + ("`" if text.endswith("`") else "")
+
+                part = re.sub(r"\\+`?", escape_slashes, part)
+                return part.replace("[", "\\[").replace("]", "\\]") if title else part
+
+            parts = []
+            position = 0
+            for match in code_spans(value):
+                parts.extend((escape_text(value[position : match.start()]), match.group()))
+                position = match.end()
+            parts.append(escape_text(value[position:]))
+            value = "".join(parts)
             return value.replace("|", "\\|")
 
         title = escape(clean_title(head), title=True)
