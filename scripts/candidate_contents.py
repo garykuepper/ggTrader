@@ -19,20 +19,24 @@ CARD = re.compile(
     r"( \d{4}-\d{2}-\d{2})?(?:; (.*))?$"
 )
 MAX_NOTE = 32
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
+BACKTICK_RUN = re.compile(r"`+")
+CODE_SPAN = re.compile(r"(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
 
 def code_spans(text: str) -> list[re.Match[str]]:
     """Find code spans, ignoring opening backticks escaped by an odd number of slashes."""
     matches: list[re.Match[str]] = []
     position = 0
-    while match := CODE_SPAN.search(text, position):
-        preceding = len(text[: match.start()]) - len(text[: match.start()].rstrip("\\"))
-        if preceding % 2:
-            position = match.start() + len(match.group(1))
-        else:
+    while run := BACKTICK_RUN.search(text, position):
+        start = run.start()
+        preceding = start - len(text[:start].rstrip("\\"))
+        # An escape consumes one backtick and leaves the rest of the run available.
+        start += preceding % 2
+        if start < run.end() and (match := CODE_SPAN.match(text, start)):
             matches.append(match)
             position = match.end()
+        else:
+            position = run.end()
     return matches
 
 

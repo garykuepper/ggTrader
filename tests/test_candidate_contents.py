@@ -750,3 +750,14 @@ def test_escaped_backtick_does_not_hide_real_code_span() -> None:
     )
     html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
     assert "A1. Quote ` and use <code>price(x) * y — z</code> now</a>" in html
+
+
+def test_backtick_after_escaped_backtick_opens_code_span() -> None:
+    """An adjacent unescaped backtick starts code after the literal backtick."""
+    from markdown_it import MarkdownIt
+
+    text = card_document(
+        "### A1. Quote \\``price(x) * y — z` now (method) — queued\n- [ ] Status: queued"
+    )
+    html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
+    assert "A1. Quote `<code>price(x) * y — z</code> now</a>" in html
