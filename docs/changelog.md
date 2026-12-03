@@ -2,6 +2,10 @@
 
 
 - 2026-12-03: The B5/C8 synthetic accounting audit pins both source and example fixture hashes, protects its original JSON during reproduction, and records the non-atomic insolvency state. Acceptance remains blocked.
+## 2026-12-03 (B5/C8 terminal liquidation experiment)
+
+- Added a study-local transactional wrapper around the pinned tax-lot book for synthetic terminal liquidation: failed payment leaves the original book untouched. This is a partial safeguard, not accounting acceptance; opening history, chronological closing, tax funding and independent review remain outstanding. No historical evidence or strategy result changed.
+
 ## 2026-12-03 (B5/C8 ETF capture contract)
 
 - Added a file-backed, append-only capture primitive for SPY, SSO and provisional BIL, with immutable raw blobs, manifest and ledger hashes, as-of checks, required-record coverage, and synthetic tests for actions, splits, adjusted-price accounting and quantity timing. Review fixes now use observation time unless publication time identifies the exact captured revision; require dated source evidence for split and distribution coverage per instrument; verify against an externally retained count/head pin; quarantine interrupted append fragments; reject adjusted execution prices and adjusted-close distribution double counting; and record reference/decision timing with fixed 20-share quantity and $1,800/$2,200 later fill values. No live source data was collected. Source completeness and point-in-time availability remain unproven for each instrument, BIL is not selected, and forward registration remains blocked.
