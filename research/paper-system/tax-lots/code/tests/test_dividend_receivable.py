@@ -428,3 +428,22 @@ def test_funding_january_legacy_dividend_fails_atomically() -> None:
             dividends=[FundingDividend("X", 1, False, "2025-01-02", entitled_shares=1)],
         )
     assert book.events == before and book.cash == 0
+
+
+def test_receivable_actions_require_prior_year_assessment() -> None:
+    """A missing year-end close cannot be hidden by a later entitlement or payment."""
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="assessment"):
+        book.entitle_dividend(
+            "d2", "X", 1, 1, "2025-02-01", "2025-02-10", True, "synthetic", "2025-01-31"
+        )
+    assert (book.events, book.cash) == before
+    entitlement(book)
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="assessment"):
+        book.pay_dividend("d1", "2025-02-02")
+    assert (book.events, book.cash) == before
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    book.pay_dividend("d1", "2025-02-02")
+    assert book.cash == 1

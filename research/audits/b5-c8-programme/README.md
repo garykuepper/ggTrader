@@ -1,5 +1,7 @@
 # B5 and C8 programme audit
 
+The synthetic receivable interface now requires each earlier modeled year to have an assessment dated December 31 before recording an entitlement or payment. A focused regression first failed because a 2025 entitlement was accepted without a 2024 close; after the guard, 84 targeted receivable, integrated accounting and funding checks passed. Rejected actions leave the ledger unchanged. This guard does not cover ordinary trades or prove that an assessment followed every same-day action. Source records, dividend qualification, January recognition, complete opening history, comprehensive chronology and independent review remain unresolved; accounting acceptance remains blocked. This is self-reviewed synthetic work.
+
 Status: Running. This is a documentary index, not a registered study. The
 [approved design](../../../docs/superpowers/specs/2026-12-03-b5-c8-full-triage-testing-design.md)
 and [implementation plan](../../../docs/superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) govern the work.

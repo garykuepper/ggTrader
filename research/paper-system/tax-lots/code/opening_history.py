@@ -279,6 +279,17 @@ class OpeningBook:
                 pending.pop(event.payload["id"])
         return pending
 
+    def _require_prior_assessments(self, day: pd.Timestamp) -> None:
+        """Require each modeled prior year to have its dated close."""
+        assessments = {
+            event.payload["year"]: event.date
+            for event in self.events
+            if event.kind == "tax_assessment"
+        }
+        for year in range(self.events[0].date.year, day.year):
+            if assessments.get(year) != pd.Timestamp(year=year, month=12, day=31):
+                raise ValueError(f"Missing or incorrectly dated assessment for {year}")
+
     def entitle_dividend(
         self,
         identifier: str,
@@ -299,6 +310,7 @@ class OpeningBook:
             raise ValueError("Invalid entitlement chronology")
         if payable.month == 1:
             raise ValueError("Unsupported January dividend tax treatment")
+        self._require_prior_assessments(ex)
         if any(ex > _day(item["payable"]) for item in self._receivables().values()):
             raise ValueError("Dividend payment is overdue")
         if any(
@@ -363,6 +375,7 @@ class OpeningBook:
         """Credit the original entitlement once, on its payable date."""
         day = _day(date)
         ledger = self._book
+        self._require_prior_assessments(day)
         pending = self._receivables()
         item = pending.get(identifier)
         if (
