@@ -302,10 +302,10 @@ def _event_action(
         raise CaptureError(f"missing action event {event_id} for {instrument}:{stream}")
     if len({item["raw_sha256"] for item in matches}) > 1:
         raise CaptureError(f"unresolved action revision conflict: {event_id}")
-    action_record = matches[-1]
+    action_record = min(matches, key=decision_available_at)
     action_value_key = "amount" if stream == "distribution" else "ratio"
     try:
-        evidence = json.loads((root / action_record["raw_blob"]).read_bytes())
+        evidence = json.loads((root / action_record["raw_blob"]).read_bytes(), parse_float=Decimal)
         effective_date = date.fromisoformat(evidence["effective_date"])
         raw_value = evidence[action_value_key]
         if isinstance(raw_value, bool):

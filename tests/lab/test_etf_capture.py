@@ -793,3 +793,74 @@ def test_coverage_rejects_conflicting_claims(tmp_path) -> None:
     records.append(_capture_coverage(tmp_path, "SPY", "distribution"))
     with pytest.raises(CaptureError, match="conflicting action coverage"):
         require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+
+
+def test_distinct_high_precision_action_values_conflict(tmp_path) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=["event"] if instrument == "SPY" and stream == "distribution" else [],
+            source="A",
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+    records.append(_capture_coverage(tmp_path, "SPY", "distribution", events=["event"], source="B"))
+    for source, amount in (("A", "1.00000000000000001"), ("B", "1.00000000000000002")):
+        records.append(
+            capture_raw(
+                tmp_path,
+                instrument="SPY",
+                record_kind="distribution",
+                source=source,
+                source_id="event",
+                observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+                raw=(
+                    '{"effective_date":"2026-01-15","tax_character":"ordinary","amount":'
+                    + amount
+                    + "}"
+                ).encode(),
+            )
+        )
+    with pytest.raises(CaptureError, match="conflicting action coverage"):
+        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+
+
+def test_duplicate_action_pins_earliest_observation(tmp_path) -> None:
+    records = [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=["event"] if instrument == "SPY" and stream == "distribution" else [],
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+    raw = b'{"effective_date":"2026-01-15","tax_character":"ordinary","amount":1}'
+    for day in (10, 20):
+        records.append(
+            capture_raw(
+                tmp_path,
+                instrument="SPY",
+                record_kind="distribution",
+                source="fixture issuer archive",
+                source_id="event",
+                observed_at=datetime(2026, 1, day, tzinfo=timezone.utc),
+                raw=raw,
+            )
+        )
+    pin = ledger_pin(records)
+    result = require_action_coverage(tmp_path, start=START, end=END, expected_pin=pin)
+    selected = select_revision(
+        tmp_path,
+        instrument="SPY",
+        source="fixture issuer archive",
+        source_id="event",
+        record_kind="distribution",
+        decision_at=datetime(2026, 1, 15, tzinfo=timezone.utc),
+        expected_pin=pin,
+    )
+    assert result["SPY:distribution"][0]["record_sha256"] == selected["record_sha256"]
