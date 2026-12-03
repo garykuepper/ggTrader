@@ -10,6 +10,8 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 None. No phase has a milestone under way right now.
 
+The separate [B5/C8 investigation](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) is running; its source and figure checks and hand calculation remain open. It does not change a phase milestone or queue a rule.
+
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 
 No forward rule is registered. A forward rule is one we commit to before its test dates arrive, so new prices can judge it. None exists, so the collected prices are not being scored against anything yet.

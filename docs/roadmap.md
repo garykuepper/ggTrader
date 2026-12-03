@@ -32,6 +32,10 @@ The daily collector saves new prices as they arrive. That is data gathering, and
 
 Done: the separate [candidate backlog audit](../research/audits/candidate-backlog/2026-12-02-candidate-audit.md) reviewed all 67 numbered candidates, preserved their verdicts and refreshed the research roster. Its recommendations do not change phase status or queue a test.
 
+## B5 and C8 follow-up investigation
+
+Running: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) records provisional evidence on the risk overlay and the separate accounting method. Source and figure checks and the hand calculation remain open. No candidate is queued.
+
 ## The six phases
 
 Each phase name carries its number, and the number is never written alone.
