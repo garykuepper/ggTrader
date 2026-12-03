@@ -22,16 +22,18 @@ def timeline(
     record: str,
     scheduled: str,
     actual_payment: str | None,
+    payment_observed: str | None,
     as_of: str,
     shares: int,
     cents_per_share: int,
     character: str,
     source: str,
 ) -> dict[str, int | str | None]:
-    """Separate synthetic entitlement and cash; assume payment observed the same day."""
+    """Separate synthetic entitlement, payment and its evidence availability."""
     declared, ex, recorded = map(_date, (declaration, ex_date, record))
     scheduled_day, observed = map(_date, (scheduled, as_of))
     paid = _date(actual_payment) if actual_payment is not None else None
+    evidence_day = _date(payment_observed) if payment_observed is not None else None
     if (
         issuer not in {"RIC", "REIT"}
         or character != "unclassified"
@@ -51,18 +53,16 @@ def timeline(
         or observed < ex
     ):
         raise ValueError("Unsupported synthetic dividend facts")
-    if (
-        paid is not None
-        and paid <= observed
-        and (paid <= recorded or paid.year != declared.year + 1 or paid.month != 1)
-    ):
+    if evidence_day is not None and (paid is None or evidence_day < paid):
+        raise ValueError("Payment evidence must follow an actual payment")
+    confirmed = paid is not None and evidence_day is not None and evidence_day <= observed
+    if confirmed and (paid <= recorded or paid.year != declared.year + 1 or paid.month != 1):
         raise ValueError("Actual payment does not establish the January rule")
-    confirmed = paid is not None and paid <= observed
     amount = shares * cents_per_share
     return {
         "entitlement_cents": amount,
         "recognized_date": date(declared.year, 12, 31).isoformat() if confirmed else None,
-        "recognition_known_date": paid.isoformat() if confirmed else None,
+        "recognition_known_date": evidence_day.isoformat() if confirmed else None,
         "cash_cents": amount if confirmed else 0,
         "cash_date": paid.isoformat() if confirmed else None,
     }
