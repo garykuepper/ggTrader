@@ -363,3 +363,12 @@ def test_loss_status_rejects_alias_without_advancing_boundary() -> None:
     with pytest.raises(ValueError):
         book.loss_status(replace(sale, symbol="BRK/B"), pd.Timestamp("2025-02-01"))
     book.interest(1, pd.Timestamp("2025-01-03"))
+
+
+def test_successful_dividend_preserves_prior_sale_identity() -> None:
+    book = build([seed(qty=10)], [])
+    loss = book.sell("XYZ", 5, 80, pd.Timestamp("2025-01-02"))[0]
+    book.dividend("XYZ", 1, pd.Timestamp("2025-01-03"), True)
+    book.buy("XYZ", 5, 80, pd.Timestamp("2025-01-04"))
+    assert book.loss_status(loss, pd.Timestamp("2025-01-05")) == "final"
+    assert book.verify_chain()
