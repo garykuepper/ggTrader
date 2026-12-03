@@ -215,3 +215,45 @@ def test_payment_requires_exact_payable_date_and_preserves_entitlement() -> None
     assert book.cash == 2
     assert book.year_end(2025, pd.Timestamp("2025-12-31")) == pytest.approx(0.30)
     assert book.unpaid_tax == pytest.approx(0.30)
+
+
+def test_early_assessment_cannot_strand_same_year_receivable() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    book.entitle_dividend("d1", "X", 1, 1, "2024-12-02", "2024-12-31", True, "s", "2024-12-01")
+    before = book.events
+    with pytest.raises(ValueError, match="receivable"):
+        book.year_end(2024, pd.Timestamp("2024-12-15"))
+    assert book.events == before
+    book.pay_dividend("d1", "2024-12-31")
+    assert book.year_end(2024, pd.Timestamp("2024-12-31")) == pytest.approx(0.15)
+
+
+def test_rename_with_pending_receivable_fails_closed() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    entitlement(book)
+    before = book.events
+    with pytest.raises(ValueError, match="receivable"):
+        book.rename("X", "Y", pd.Timestamp("2024-12-03"))
+    assert book.events == before
+
+
+def test_opening_replay_rejects_nonfinite_annual_loss() -> None:
+    lots = [lot("X", 1, 1e308, "2023-01-01", 1), lot("Y", 1, 1e308, "2023-01-01", 2)]
+    history = [
+        {"kind": "sell", "symbol": "X", "qty": 1, "price": 0, "date": "2024-10-02"},
+        {"kind": "sell", "symbol": "Y", "qty": 1, "price": 0, "date": "2024-10-03"},
+    ]
+    with pytest.raises(ValueError, match="nonfinite"):
+        import_opening_history(
+            TaxParams(),
+            cash=0,
+            history_start="2024-10-01",
+            window_start="2024-11-01",
+            lots=lots,
+            history=history,
+            no_pending_prior_washes=True,
+            complete_history=True,
+            no_unrepresented_cash_movements=True,
+            no_pre_window_unpaid_receivables=True,
+            zero_prior_tax_history=True,
+        )

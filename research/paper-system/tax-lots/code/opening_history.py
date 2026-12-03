@@ -74,9 +74,11 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         if method.__name__ in {"terminal_liquidate", "liquidation_value"} and outstanding:
             raise ValueError("Outstanding dividend receivable prevents liquidation")
         if method.__name__ == "year_end" and any(
-            date >= _day(item["payable"]) for item in outstanding.values()
+            _day(item["payable"]).year == values["year"] for item in outstanding.values()
         ):
             raise ValueError("Due dividend receivable must be paid before assessment")
+        if method.__name__ == "rename" and outstanding:
+            raise ValueError("Rename with outstanding dividend receivable is unsupported")
         if method.__name__ == "split" and any(
             event.kind == "dividend_entitlement"
             and event.date == date
@@ -590,6 +592,9 @@ def import_opening_history(
             book.year_end(replay_year, pd.Timestamp(year=replay_year, month=12, day=31))
             replay_year += 1
         getattr(book, fill["kind"])(fill["symbol"], fill["qty"], fill["price"], date)
+        from year_close_funding import _check_balances
+
+        _check_balances(OpeningBook(book))
         previous = date
     while replay_year < window.year:
         book.year_end(replay_year, pd.Timestamp(year=replay_year, month=12, day=31))
