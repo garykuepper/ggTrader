@@ -476,3 +476,14 @@ def test_snapped_buy_records_authoritative_cash_without_duplicate_fill(replay: b
             cash = event.payload["cash"]
     assert cash == book.cash == 0.0
     assert book.verify_chain()
+
+
+def test_overflowing_interest_cannot_poison_later_buys() -> None:
+    book = build([], [])
+    book.interest(1e308, pd.Timestamp("2025-01-02"))
+    before = (book.cash, book.events)
+    with pytest.raises(ValueError, match="nonfinite"):
+        book.interest(1e308, pd.Timestamp("2025-01-03"))
+    assert (book.cash, book.events) == before
+    book.buy("XYZ", 1, 1, pd.Timestamp("2025-01-03"))
+    assert book.verify_chain()

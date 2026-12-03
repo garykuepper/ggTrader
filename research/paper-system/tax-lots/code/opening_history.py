@@ -85,15 +85,14 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             )
             if not math.isfinite(amount) or not math.isfinite(book.cash + amount):
                 raise ValueError("Dividend would produce a nonfinite balance")
-        if method.__name__ == "dividend":
-            # Reassessment can fail after a cash mutation; only commit on success.
-            memo = {id(sale.realization): sale.realization for sale in book._sales}
-            candidate = deepcopy(book, memo)
-            result = method(candidate, *args, **kwargs)
-            book.__dict__.update(candidate.__dict__)
-        else:
-            result = method(book, *args, **kwargs)
-        book._boundary = max(book._boundary, date)
+        # Ledger methods can fail after a partial update; stage every action.
+        memo = {id(sale.realization): sale.realization for sale in book._sales}
+        candidate = deepcopy(book, memo)
+        result = method(candidate, *args, **kwargs)
+        if not math.isfinite(candidate.cash):
+            raise ValueError("Action would produce a nonfinite balance")
+        candidate._boundary = max(candidate._boundary, date)
+        book.__dict__.update(candidate.__dict__)
         return result
 
     return checked
