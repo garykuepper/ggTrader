@@ -106,3 +106,27 @@ def test_residual_lot_prevents_commit(monkeypatch: pytest.MonkeyPatch) -> None:
         terminal_liquidate(book, {"X": 2}, pd.Timestamp("2025-01-02"))
     assert book.events == events
     assert len(book._lots) == 2
+
+
+def test_exact_lot_liquidation_matches_pinned_book_for_whole_shares() -> None:
+    """Sale order, wash handling, events and taxes match the pinned book."""
+    from atomic_liquidation import terminal_liquidate
+
+    def seeded() -> TaxLotBook:
+        book = TaxLotBook(TaxParams(), cash=10000)
+        book.buy("X", 2, 100, pd.Timestamp("2023-01-02"))
+        book.buy("X", 2, 120, pd.Timestamp("2023-02-02"))
+        book.buy("X", 2, 120, pd.Timestamp("2024-06-01"))
+        book.buy("X", 3, 130, pd.Timestamp("2024-12-20"))
+        return book
+
+    date = pd.Timestamp("2025-01-02")
+    original, actual = seeded(), seeded()
+    expected_cash = original.terminal_liquidate({"X": 110}, date)
+    assert terminal_liquidate(actual, {"X": 110}, date) == pytest.approx(expected_cash)
+    assert actual.cash == pytest.approx(original.cash)
+    assert actual.unpaid_tax == pytest.approx(original.unpaid_tax)
+    assert actual.events == original.events
+    sales = [sale for sale in actual._sales if sale.realization.gain < 0]
+    assert sales
+    assert actual.loss_status(sales[-1].realization, date + pd.Timedelta(days=30)) == "provisional"
