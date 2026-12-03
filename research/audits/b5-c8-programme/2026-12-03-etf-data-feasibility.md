@@ -53,6 +53,46 @@ The downloaded files were kept in `/tmp/b5c8-task3/`, not in the repository. Ret
 dates were 2026-12-03 21:11–21:13 UTC. Exact issuer URLs and the remaining gaps are also itemized
 in the Task 3 source-verification work record.
 
+## Retrieval provenance
+
+The following metadata was captured contemporaneously; timestamps describe the retrieved file versions, not first availability of their individual rows. The downloaded files are not tracked.
+
+
+All paths below are under `/tmp/b5c8-task3/`. Retrieval response `Date` was 2026-12-03 21:11–21:13 UTC. `Last-Modified` and ETag below are HTTP metadata for the downloaded file version only, not event publication times.
+
+- `ssga-distributions.xlsx` — SHA-256 `8a300282cc92565346d8e0a9d0bacda343524d6c6e168fe331e8f13deb139837`; one `dividend` sheet, 13,554 rows including header. The downloaded file's SPY subset has 136 rows (oldest ex-date 1993-03-19; latest 2026-09-18), BIL has 234 (oldest 2007-07-02; latest 2026-12-01). HTTP `Last-Modified: Wed, 02 Dec 2026 05:32:45 GMT`; ETag `"0x8DF5035B1A49A9A"`.
+- `ssga-tax-primary.xlsx` — SHA-256 `16e471468cd1a66729837234c280799264232318bdb4b0928d6f7844b45bc3b0`; sheet `2025 ICI Primary`, 1,546 worksheet rows, title states 2025, report date 2026-01-20. HTTP `Last-Modified: Tue, 03 Feb 2026 21:24:53 GMT`; ETag `"0x8DE636AABAADA60"`.
+- `ssga-tax-secondary.xlsx` — SHA-256 `b3774a6fc951f299a1136adfd95db2c27c72bef82f964386d5777bad025cff86`; sheet `Secondary Layout`, title states 2025, report date 2026-01-27. HTTP `Last-Modified: Tue, 03 Feb 2026 21:33:51 GMT`; ETag `"0x8DE636BEC7D185E"`.
+- `proshares-splits.csv` — SHA-256 `0b5de5b78ccefc166a57f6c16a2da779e701bf5f8db92009b15d86383ee7d7be`; 379 rows including header, overall file's oldest split date 2010-04-15; four SSO rows, all forward ratio 2, dated 2015-05-20, 2020-08-18, 2022-01-13 and 2025-11-20. HTTP `Last-Modified: Thu, 03 Dec 2026 10:00:45 GMT`; ETag `"64ae-661b7d54d0a07"`.
+- `proshares-nav.csv` — SHA-256 `c3e9a00ecf734ceb31bf68d1ee64f86a9164a68f2050fd6e60433d802def98a1`; 534,806 rows including header; SSO subset 5,147 rows from 2006-06-19 through 2026-12-02. HTTP `Last-Modified: Thu, 03 Dec 2026 00:44:32 GMT`; ETag `"32932ac-661b0101f6297"`. This is NAV history, not market-price OHLC.
+- `proshares-tax-primary-2025.xlsx` — SHA-256 `e0361a74e3db274b9bbf55bbfcda24e235e4de50ee19c6fa9a6b7dc48b257e3f`; sheet `Tax Primary_Sum Formulas`, 1,015 rows. Four SSO rows for the 2025 ex-dates listed above. Its official source URL was retrievable directly even though the web viewer does not render XLSX files.
+
+## Exact issuer URLs checked
+
+- State Street current SPY fund page and linked documents: https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy
+- State Street current BIL fund page and linked documents: https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-bloomberg-1-3-month-t-bill-etf-bil
+- State Street distributions landing page: https://www.ssga.com/us/en/individual/resources/documents/etf-dividend-distributions
+
+
+- [State Street current SPY fund page and linked documents](https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy)
+- [State Street current BIL fund page and linked documents](https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-bloomberg-1-3-month-t-bill-etf-bil)
+- [State Street distributions landing page](https://www.ssga.com/us/en/individual/resources/documents/etf-dividend-distributions)
+- [State Street historical distribution workbook](https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx)
+- [State Street ICI tax primary workbook](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR_ICI_Tax_Summary_Primary.xlsx)
+- [State Street ICI tax secondary workbook](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR_ICI_Tax_Summary_Secondary.xlsx)
+- [BIL's linked 2017 Form 8937](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR-Bloomberg-Barclays-1-3-Month-T-Bill-ETF-2017-Form-8937.pdf)
+- [ProShares SSO fund page](https://www.proshares.com/our-etfs/leveraged-and-inverse/sso)
+- [ProShares data download catalog](https://www.proshares.com/resources/data-downloads)
+- [ProShares split history CSV](https://accounts.profunds.com/etfdata/etf_splits.csv)
+- [ProShares historical NAV CSV](https://accounts.profunds.com/etfdata/historical_nav.csv)
+- [ProShares tax supplement archive (2014–2025)](https://www.proshares.com/resources/tax-and-filing-documents/tax-supplements)
+- [ProShares 2025 ICI primary workbook](https://www.proshares.com/globalassets/proshares/documents/tax/ici_primary_2025.xlsx)
+- [ProShares 2025 ICI secondary workbook (linked by the archive)](https://www.proshares.com/globalassets/proshares/documents/tax/ici_secondary_2025.xlsx)
+- [ProShares distribution schedule](https://www.proshares.com/resources/distributions/distribution-schedule)
+- [ProShares distribution FAQs, including ex-date/record/payable meaning](https://www.proshares.com/resources/distributions/distribution-faqs-general)
+- [ProShares 2020 SSO split Form 8937](https://www.proshares.com/globalassets/proshares/form-8937/proshares_form_8937_82020_sso.pdf)
+- [ProShares December 2021 SSO split announcement (effective 2022-01-13)](https://www.proshares.com/press-releases/proshares-announces-etf-share-splits-122021)
+
 ## Instrument inventory
 
 | Input | Free public source evidence | What remains unproven |
