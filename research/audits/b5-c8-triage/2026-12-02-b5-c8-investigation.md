@@ -1,7 +1,59 @@
-# B5 and C8 documentary investigation — in progress
+# B5 and C8 documentary investigation — completed 2026-12-02
 
-B5 is a risk overlay: the saved exploratory output suggests a return/drawdown trade-off but does not establish an executable, same-dates after-tax result. Keep it under investigation. Its original sample bounds, adjustment basis and cash return remain unresolved. See [B5 evidence](2026-12-02-b5-evidence.md).
+## Recommendations
 
-C8 is a research method, not a trading rule. Retain its application to future leveraged-fund briefs. Its accounting validation remains open and the historical A24 NO-GO is unchanged. The historical and newer lot engines are separate; see [C8 evidence](2026-12-02-c8-evidence.md).
+**B5 — retain needs investigation.** This is a possible risk overlay, and its drawdown reduction
+may be useful. The printed overlay CAGR is 4.9 percentage points/year below the printed SPY CAGR
+on the shorter requested window and 4.5 points below on the longer one; because the overlay has a
+warm-up mask that the benchmark does not share, these differences are not proven same-date return
+gaps. They are pretax, zero-cash-yield exploratory comparisons with simplified turnover cost, not
+an executable same-dates taxable result. Both
+windows were already examined. The actual first scoring dates, stored SPY price adjustment basis,
+raw input rows, cash return and feasible fill are unresolved. Next: recover and pin the original
+source rows and adjustment basis, then write a same-date bill/cash/SPY comparison specification
+with dated data availability, execution, spreads, distributions and lot taxes. Owner choice:
+whether the risk/drawdown trade-off is important enough to spend effort on this follow-up. Nothing
+is queued.
 
-These are provisional findings. The source-paper checks, full accounting example, independent verification of raw figures and final reconciliation remain open. This work has not registered or scored a rule and does not authorize a paper order, deployment or production change.
+**C8 — retain as a reusable method; strategy test readiness remains separate.** The $10,000
+hand-worked example matched the separate `TaxLotBook` exactly for the given transactions: $201
+2024 tax, $90 2025 tax and $11,169 terminal cash. It does not validate the historical A23 `Book`,
+the whole TaxLotBook, or any past A23/A24 result. A24 remains NO-GO as a return improvement against
+its historical static 1.3× comparator. An exact exposure-matched comparator is still missing.
+Next: before a selected A23/A24/B13 strategy brief, identify which engine it uses and independently
+audit that engine's annual accounting/payment event order, then specify fill timing, costs,
+distributions, tax assumptions and the achievable comparator. Owner choice: which, if any, of those
+strategy candidates should receive a future brief. Nothing is queued.
+
+## Evidence coverage
+
+- [B5 evidence](2026-12-02-b5-evidence.md) inventories the script/output and checks their reported
+  values, variance/calibration, lag, cap, cost and cash assumptions. Exact original database
+  coverage and adjustment basis are unknown because the row snapshot and raw JSON do not exist in
+  the saved artifact. Literature coverage is incomplete; the adjacent gg-library article does not
+  substitute for the candidate's original papers.
+- [C8 evidence](2026-12-02-c8-evidence.md) maps `Book` and `TaxLotBook`, their tests, data generation
+  and event assumptions; includes the reproducible example and compares its isolated run against
+  the expected arithmetic. It checks cited A23/A24 figures against the raw JSON. The example only
+  checks `TaxLotBook`; it makes no validation claim about `Book` or historical performance.
+- Historical windows are used, not fresh. B5's labeled windows are 2021-02-01–2026-04-30 and
+  2011-03-01–2026-04-30. C8/A23's real SSO window is 2006-06-21–2026-09-29; its synthetic SSO
+  window is 1993-02-01–2006-06-20. Future scoring can count only sessions beginning after a new
+  rule registration.
+- B5's saved exploratory result is not after tax and has zero cash yield. C8's modeled tax rates
+  and financing/distribution sensitivities are assumptions, not observations of future rates.
+  C8 A23/A24 leverage exceeds production's 1.0x and is not deployed performance.
+- No database was queried or backtest run; no rule was registered, order sent or production state
+  changed. Targeted checks passed: 49 TaxLotBook study tests through `scripts/run_tests.sh`, 115
+  candidate-content/rewrite tests through the same wrapper, and `python3
+  scripts/candidate_contents.py --check`. A 1 GiB test cap was used with the required 4 GiB free
+  memory margin; the default 4 GiB cap preflight initially declined to start at 6,699 MiB free.
+  The production paper trader and cron remain frozen.
+
+## Decision and handoff
+
+The two recommendations preserve the existing candidate dispositions and historical verdicts.
+Reviewers should verify the code-to-claim mapping and figures; this builder's check is self-review,
+not either of the two independent vendor reviews required before merge. The current decision is
+only whether to pursue the named follow-ups. No paper-trading, deployment or account decision is
+implied.

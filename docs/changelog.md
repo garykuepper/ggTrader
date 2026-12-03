@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (B5/C8 triage investigation)
+
+- Completed the B5 risk-overlay and C8 accounting-method follow-up. B5 remains needs-investigation because the original price snapshot, adjustment basis, executable timing and dated cash return are not pinned; its reported return/drawdown trade-off stays pretax with zero cash yield. A synthetic hand calculation matched `TaxLotBook` for one example only. It does not validate historical A23 `Book` or A23/A24 results; A24's NO-GO and unresolved exposure match remain. Targeted wrapper checks passed (49 TaxLotBook tests and 115 candidate-content/rewrite tests). No backtest, broker order or rule registration occurred; the paper-trader freeze remains.
+
 ## 2026-12-02 (candidate audit completed)
 
 - Completed the 67-candidate audit and fully regenerated the research roster and both prompts. Sol and Neon reviewed the work; the lead also self-reviewed. No candidate was queued, no historical verdict changed, and no backtest or broker order was made. The targeted checks passed 133 tests; the full tier remains required before merge.

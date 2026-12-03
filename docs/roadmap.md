@@ -34,7 +34,7 @@ Done: the separate [candidate backlog audit](../research/audits/candidate-backlo
 
 ## B5 and C8 follow-up investigation
 
-Running: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) records provisional evidence on the risk overlay and the separate accounting method. Source and figure checks and the hand calculation remain open. No candidate is queued.
+Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) and [combined report](../research/audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md) record the checked evidence and remaining unknowns. B5 remains needs-investigation; C8 remains a reusable method. A24's historical NO-GO and the unresolved exposure-matched comparison remain unchanged. No candidate is queued.
 
 ## The six phases
 

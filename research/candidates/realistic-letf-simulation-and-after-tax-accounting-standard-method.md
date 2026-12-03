@@ -40,7 +40,7 @@ Status: untriaged; method; required for any brief from A23/A24/B13.
 - Type: method
 - Priority: high
 - Disposition: method to apply elsewhere
-- Next action: Check the existing lot engine against a hand-checked year and specify C8 timing and benchmarks in any A23, A24 or B13 brief.
+- Next action: Before a selected A23/A24/B13 brief uses an accounting engine, identify that engine and independently audit its year-level tax/payment event order; specify feasible fill timing and an exposure-matched benchmark.
 
 **Priority rationale.** High priority because this standard directly affects multiple leveraged studies and current taxable-account interpretation.
 
@@ -59,3 +59,17 @@ Status: untriaged; method; required for any brief from A23/A24/B13.
 **Evidence.** Related candidates: [A23](static-fractional-leverage-spy-sso-at-1-3-1-5x-with-band-rebalancing.md), [A24](core-satellite-slow-trend-on-the-leverage-sleeve-only-off-state-spy-not-cash.md), [B13](drawdown-controlled-de-leveraging-grossman-zhou-cppi-style-of-the-leverage-sleeve.md). The linked local card and studies above identify the relevant sections and results; source claims not independently checked remain qualified.
 
 **Unknowns.** The missing source samples, prior windows and feasibility details and how to resolve them are listed in questions 4–6 above.
+
+### Follow-up 2026-12-02
+
+The method disposition remains **method to apply elsewhere**; this does not mean any A23/A24/B13
+strategy is ready to test. An isolated synthetic TaxLotBook example matched the hand calculation:
+$201 tax on a $800 short-term gain and $60 qualified dividend, then $90 tax on $600 long-term
+gain, leaving $11,169 from $10,000. This checks one example only. The A23 historical `Book` is a
+different implementation and was not validated by it. A24 remains **NO-GO as a return improvement**
+against the report's static comparator; exact exposure matching remains unresolved. Before a
+future strategy brief uses either engine, name the engine and verify year-end assessment/payment
+event ordering, distributions, fill timing, costs, tax assumptions, and an achievable exposure
+matched benchmark. Wash-sale treatment is an uncertain modeling sensitivity, not a legal
+conclusion. See the [investigation](../audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md)
+and [C8 evidence](../audits/b5-c8-triage/2026-12-02-c8-evidence.md).

@@ -25,8 +25,10 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 - Implementation class: Retail.
 - Validation stage: Literature only.
 - Result as recorded: Sanity check, with c set to the expanding
-  median of past variance (no lookahead): Sharpe 1.02 vs 0.91 and MaxDD
-  -10.1% vs -24.5% on the pinned window, at the cost of CAGR (10.2% vs 15.1%).
+  median of past variance (no lookahead): output-labeled Sharpe 1.02 vs 0.91 and MaxDD
+  -10.1% vs -24.5% over the requested shorter window, at the cost of CAGR (10.2% vs 15.1%).
+  This is not a pinned or proven same-date comparison: the saved output has no raw data, actual
+  scoring endpoints after calibration are unknown, and the SPY benchmark does not apply the overlay's warm-up mask.
   The long window moved the same way.
 - Terms: MaxDD is maximum drawdown, the largest peak-to-trough loss. CAGR is compound annual growth rate. The expanding median uses past variance observations as they accumulate. Lookahead is the use of information that was unavailable on the decision date. See the [batch table](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control) for the two windows.
 - The check bears directly on the owner's open decision about how much to hold in SPY.
@@ -51,13 +53,13 @@ Status: untriaged; shortlist.
 - Type: overlay
 - Priority: high
 - Disposition: needs investigation
-- Next action: Reconcile the existing exploratory output and used windows, then specify a taxable cash-or-Treasury-bill comparison and a fresh evaluation design.
+- Next action: Recover and pin the original SPY rows and adjustment basis, then specify same-date bill/cash and SPY return, fill, cost and tax assumptions before proposing any fresh evaluation.
 
 **Priority rationale.** Directly relevant to core exposure, easy inputs and measured drawdown trade-off; prior evidence is exploratory and omitted taxes and cash yield.
 
 **1. Purpose (fact):** Limit SPY allocation to min(1, c/realized variance), holding the rest in bills; relates to B6/B12 and leverage-sleeve variant B13. [B5 detail, Mechanism](../candidates/volatility-managed-spy-holding-inverse-realized-variance-capped-1-0x.md#details).
 
-**2. Evidence (fact):** Local non-walk-forward check used lagged 21-day variance, expanding median calibration, zero-yield cash and a cost of 1 bp per unit of absolute daily change in SPY exposure. For 2021-02-01 through 2026-04-30, annualized return was 10.2% vs SPY 15.1% (4.9 percentage points lower), Sharpe 1.02 vs 0.91, and maximum drawdown −10.1% vs −24.5%. For 2011-03-01 through 2026-04-30 annualized return was 9.3% vs 13.8% (4.5 points lower), Sharpe 0.94 vs 0.84, drawdown −13.8% vs −33.7%. The inverse-volatility exploratory variant returned 12.1% vs SPY 15.1% annualized over 2021-02-01–2026-04-30 and 11.0% vs 13.8% over 2011-03-01–2026-04-30. These are not after-tax results; cash yield and taxes are omitted, and the database Yahoo close price-adjustment basis and point-in-time data provenance are unverified. No gate or halt is stated; do not imply checks passed. [Output](../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt), [script, stats and vol-managed calculation](../allocation/artifacts-2026-09-23-web-batch/sanity_checks.py).
+**2. Evidence (fact):** Local non-walk-forward check used lagged 21-day variance, expanding median calibration, zero-yield cash and a cost of 1 bp per unit of absolute daily change in SPY exposure. The output labels requested bounds 2021-02-01–2026-04-30 and 2011-03-01–2026-04-30; actual overlay scoring start after calibration is unknown, and its SPY benchmark does not apply the overlay warm-up mask, so exact matched-date differences are not established. On the shorter requested bounds the printed annualized return was 10.2% vs SPY 15.1%, Sharpe 1.02 vs 0.91, and maximum drawdown −10.1% vs −24.5%; on the longer requested bounds it was 9.3% vs 13.8%, Sharpe 0.94 vs 0.84, and drawdown −13.8% vs −33.7%. The inverse-volatility exploratory variant printed 12.1% vs 15.1% and 11.0% vs 13.8% on the same requested bounds. These are not after-tax results; cash yield and taxes are omitted, and database Yahoo close adjustment basis and point-in-time data provenance are unverified. No gate or halt is stated; do not imply checks passed. [Output](../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt), [script, stats and vol-managed calculation](../allocation/artifacts-2026-09-23-web-batch/sanity_checks.py).
 
 **3. Change (inference):** Better risk-adjusted results in this check suggest further inquiry, not proof of a superior taxable outcome. Cederburg counter-evidence and paper results are summarized in [B5 detail](../candidates/volatility-managed-spy-holding-inverse-realized-variance-capped-1-0x.md#details); verify papers directly.
 
@@ -66,3 +68,17 @@ Status: untriaged; shortlist.
 **5. Windows (fact/unknown):** Both listed windows are already read and overlap. The script requires 252 21-day variance values for its expanding median; their exact initialization dates and original papers' samples require data provenance and paper review. Later unseen observations and genuinely unused history must be identified before a held-out design.
 
 **6. Open:** Set cash instrument, lookback, calibration, rebalance, trading frictions and tax lots in advance; document bill yield and identify fresh data. This recommendation does not queue a run.
+
+### Follow-up 2026-12-02
+
+The documentary follow-up retains **needs investigation**. The saved script/output confirm the
+reported trade-off only on requested bounds: inverse-variance CAGR was 10.2% vs SPY 15.1%, with
+max drawdown −10.1% vs −24.5%, on 2021-02-01–2026-04-30; 9.3% vs 13.8% and −13.8% vs −33.7% on
+2011-03-01–2026-04-30. Both figures are pretax with zero cash yield and a 1 bp exposure-change
+cost proxy. Actual scoring endpoints after warm-up, exact matched return dates, stored close
+adjustment basis, and first usable calibration date cannot be recovered because the database
+rows and raw JSON were not saved. A prior-close signal still needs a specified executable fill.
+These windows are spent. Before proposing a test, pin source rows and split/distribution treatment,
+dated bill/cash return availability, costs, fill timing, and taxable lot/distribution assumptions.
+No test is queued. See the [investigation](../audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md)
+and [B5 evidence](../audits/b5-c8-triage/2026-12-02-b5-evidence.md).
