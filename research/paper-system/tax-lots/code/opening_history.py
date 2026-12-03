@@ -110,6 +110,10 @@ class _OpeningLedger(TaxLotBook):
     def _append(self, kind: str, date: pd.Timestamp, payload: Any) -> int:
         """Advance even if a multi-action operation fails after a partial mutation."""
         seq = super()._append(kind, date, payload)
+        if kind == "buy":
+            super()._append(
+                "buy_cash_balance", date, {"version": 1, "ref_seq": seq, "cash": self.cash}
+            )
         self._boundary = max(self._boundary, date)
         return seq
 

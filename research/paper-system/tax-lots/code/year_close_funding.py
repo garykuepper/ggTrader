@@ -43,15 +43,32 @@ def close_and_fund(
         raise ValueError("A later year was already assessed")
     opening = next(event for event in book.events if event.kind == "opening_history")
     assessments = {
-        event.payload["year"]: event.date for event in book.events if event.kind == "tax_assessment"
+        event.payload["year"]: event for event in book.events if event.kind == "tax_assessment"
     }
     for prior_year in range(opening.date.year, year + 1):
-        assessment_date = assessments.get(prior_year)
+        assessment = assessments.get(prior_year)
         expected_date = pd.Timestamp(year=prior_year, month=12, day=31)
-        if (prior_year < year and assessment_date is None) or (
-            assessment_date is not None and assessment_date != expected_date
+        if (prior_year < year and assessment is None) or (
+            assessment is not None and assessment.date != expected_date
         ):
             raise ValueError(f"Missing or incorrectly dated assessment for {prior_year}")
+        if assessment is not None and any(
+            event.date == expected_date
+            and event.seq > assessment.seq
+            and event.kind
+            in {
+                "buy",
+                "sell",
+                "split",
+                "rename",
+                "qualified_dividend",
+                "unqualified_dividend",
+                "interest",
+                "tax_payment",
+            }
+            for event in book.events
+        ):
+            raise ValueError(f"Assessment precedes a year-end action for {prior_year}")
     previous = end
     for sale in sales:
         _symbol(sale.symbol)

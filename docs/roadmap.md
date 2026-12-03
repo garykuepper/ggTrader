@@ -38,6 +38,8 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 
 ## B5 and C8 full triage and testing
 
+The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open.
+
 | Milestone | Status | Plan |
 |---|---|---|
 | B5 and C8 full triage and testing | Running | [Programme audit and lane checklist](../research/audits/b5-c8-programme/README.md); [implementation plan](superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) |

@@ -441,3 +441,38 @@ def test_december_loss_carry_adjustment_recorded_when_tax_unchanged() -> None:
         "cf_lt": -150,
     }
     assert book.verify_chain()
+
+
+@pytest.mark.parametrize("replay", [True, False])
+def test_snapped_buy_records_authoritative_cash_without_duplicate_fill(replay: bool) -> None:
+    """The book's exact snapped balance is replayable for historical and later buys."""
+    fill = {"kind": "buy", "symbol": "XYZ", "qty": 0.1, "price": 3, "date": "2024-12-02"}
+    book = opening_history.import_opening_history(
+        TaxParams(),
+        cash=0.3,
+        history_start="2024-12-01",
+        window_start="2025-01-01",
+        lots=[],
+        history=[fill] if replay else [],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        no_unrepresented_cash_movements=True,
+        zero_prior_tax_history=True,
+    )
+    if not replay:
+        book.buy("XYZ", 0.1, 3, pd.Timestamp("2025-01-02"))
+    buys = [e for e in book.events if e.kind == "buy"]
+    balances = [e for e in book.events if e.kind == "buy_cash_balance"]
+    assert len(buys) == len(balances) == 1
+    assert balances[0].date == buys[0].date
+    assert balances[0].payload == {"version": 1, "ref_seq": buys[0].seq, "cash": 0.0}
+    cash = 0.0
+    for event in book.events:
+        if event.kind == "opening_history":
+            cash += event.payload["cash"]
+        elif event.kind == "buy":
+            cash -= event.payload["qty"] * event.payload["price"]
+        elif event.kind == "buy_cash_balance":
+            cash = event.payload["cash"]
+    assert cash == book.cash == 0.0
+    assert book.verify_chain()

@@ -604,3 +604,34 @@ def test_roundoff_correction_rolls_back_if_payment_exceeds_tax() -> None:
         module.close_and_fund(book, 2024, 1.4e-10, [], "2025-01-02", 0)
     assert (book.events, book.cash, book.unpaid_tax) == before
     assert book.verify_chain()
+
+
+@pytest.mark.parametrize("action", ["sell", "dividend", "split"])
+def test_same_day_action_after_assessment_rejects_close_atomically(action: str) -> None:
+    """An assessment must follow every economic action on the close date."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    day = pd.Timestamp("2024-12-31")
+    book.year_end(2024, day)
+    if action == "sell":
+        book.sell("X", 1, 100, day)
+    elif action == "dividend":
+        book.dividend("X", 1, day, True)
+    else:
+        book.split("X", 2, day)
+    before = (book.events, book.cash, book.unpaid_tax)
+    with pytest.raises(ValueError, match="[Aa]ssessment"):
+        module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
+    assert (book.events, book.cash, book.unpaid_tax) == before
+    assert book.verify_chain()
+
+
+def test_same_day_sale_before_assessment_accepts_close() -> None:
+    """A final assessment after the last-day sale is a valid close."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    day = pd.Timestamp("2024-12-31")
+    book.sell("X", 1, 100, day)
+    assessed = book.year_end(2024, day)
+    assert module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0) == assessed
+    assert book.verify_chain()
