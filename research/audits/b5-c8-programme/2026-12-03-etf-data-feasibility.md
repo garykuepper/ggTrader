@@ -18,18 +18,53 @@ The approved design does not select a bill/cash instrument. BIL is a source cand
 Treasury bill rates are another possible input, but are not equivalent to an investable bill ETF
 return and need a separate accrual, reinvestment and tax model.
 
+## Issuer source verification (2026-12-03)
+
+The Task 3 read-only audit downloaded and locally checked the primary files named below. SHA-256
+and row/date checks identify the exact snapshots inspected; they do not establish complete
+provider coverage or when any historical row first became public. HTTP `Last-Modified` and ETag
+are response metadata for the current file version only. The public issuer pages confirm that
+these file types are offered: [State Street distributions](https://www.ssga.com/us/en/individual/resources/documents/etf-dividend-distributions),
+[State Street SPY page](https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy),
+[ProShares data downloads](https://www.proshares.com/resources/data-downloads), and
+[ProShares tax supplements](https://www.proshares.com/resources/tax-and-filing-documents/tax-supplements).
+The ProShares archive says annual ICI supplements are made available in late January for the
+prior tax year and lists 2014–2025. These are accessible issuer files, not verified complete,
+point-in-time event histories.
+
+| File snapshot | Locally verified scope | SHA-256 | What it supports / does not support |
+|---|---|---|---|
+| State Street historical distributions XLSX | `dividend` sheet, 13,554 rows including header; SPY 136 rows, ex-dates 1993-03-19–2026-09-18; BIL 234 rows, 2007-07-02–2026-12-01 | `8a300282cc92565346d8e0a9d0bacda343524d6c6e168fe331e8f13deb139837` | Dated event amounts and tax-gain columns in the current workbook. The file has no row publication timestamps; blank gain cells do not attest to zero or complete coverage. HTTP Last-Modified `2026-12-02 05:32:45 GMT`, ETag `0x8DF5035B1A49A9A`. |
+| State Street ICI primary XLSX | `2025 ICI Primary`, 1,546 worksheet rows; report date 2026-01-20 | `16e471468cd1a66729837234c280799264232318bdb4b0928d6f7844b45bc3b0` | 2025 retrospective tax allocation, with status-bearing rows and no per-row publication time. |
+| State Street ICI secondary XLSX | `Secondary Layout`, 3,932 worksheet rows; title states 2025, report date 2026-01-27 | `b3774a6fc951f299a1136adfd95db2c27c72bef82f964386d5777bad025cff86` | A second current tax layout, not a historical point-in-time archive. |
+| ProShares split-history CSV | 379 rows including header; four SSO records, each forward 2:1: 2015-05-20, 2020-08-18, 2022-01-13, 2025-11-20 | `0b5de5b78ccefc166a57f6c16a2da779e701bf5f8db92009b15d86383ee7d7be` | Confirms these SSO split rows in the inspected snapshot. It does not state SSO inception coverage or per-row publication time. No SPY or BIL split ledger or authoritative no-split attestation was found. |
+| ProShares historical NAV CSV | 534,806 rows including header; SSO 5,147 daily rows, 2006-06-19–2026-12-02 | `c3e9a00ecf734ceb31bf68d1ee64f86a9164a68f2050fd6e60433d802def98a1` | Fund NAV history only; it is not exchange OHLC or an executable market-price series. |
+| ProShares 2025 ICI primary XLSX | `Tax Primary_Sum Formulas`, 1,015 worksheet rows; four SSO entries dated 2025-03-26, 2025-06-25, 2025-09-24, 2025-12-24 | `e0361a74e3db274b9bbf55bbfcda24e235e4de50ee19c6fa9a6b7dc48b257e3f` | Current retrospective 2025 tax evidence. It cannot be projected into earlier decision dates; no row publication timestamps. |
+
+The SPY and BIL distribution XLSX rows are accessible evidence, but the observed ranges are not
+an issuer attestation that every event is present. SPY and BIL split coverage is specifically
+unresolved; an adjusted-price series cannot substitute for a dated split ledger. SSO has split
+events in the current CSV, but the issuer file does not establish complete inception coverage or
+historical availability. BIL remains **provisional** and is not the selected cash instrument.
+Until these scope and availability gaps close, use the snapshots for discovery or fixtures only;
+do not register or score a historical comparison from them.
+
+The downloaded files were kept in `/tmp/b5c8-task3/`, not in the repository. Retrieval response
+dates were 2026-12-03 21:11–21:13 UTC. Exact issuer URLs and the remaining gaps are also itemized
+in the Task 3 source-verification work record.
+
 ## Instrument inventory
 
 | Input | Free public source evidence | What remains unproven |
 |---|---|---|
 | SPY market prices | Yahoo history exposes daily OHLCV and adjusted price fields. The official [State Street SPY page](https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy) links tax and distribution material. | Raw-price field semantics and point-in-time vintages are not preserved by this capture implementation. No complete authoritative split ledger or no-split attestation was verified. |
 | SPY splits | Split effects can be reflected in vendor adjusted prices, but that is not an event ledger. | Full-history event coverage and first publication timestamps. |
-| SPY distributions/tax character | State Street's [historical distribution page](https://www.ssga.com/us/en/individual/resources/documents/etf-dividend-distributions) exposes ex-, record- and payable dates, amounts and capital-gain columns; its SPY page links annual ICI tax summaries. State Street states January payments declared in the prior October–December may be taxable in that earlier year. | The full downloadable history was not hashed and reconciled row-by-row. Historical source publication timestamps are absent from the visible event rows. Final annual tax character is retrospective. |
+| SPY distributions/tax character | State Street's [historical distribution page](https://www.ssga.com/us/en/individual/resources/documents/etf-dividend-distributions) exposes ex-, record- and payable dates, amounts and capital-gain columns; its SPY page links the current [ICI primary](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR_ICI_Tax_Summary_Primary.xlsx) and [secondary](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR_ICI_Tax_Summary_Secondary.xlsx) tax summaries. A downloaded workbook snapshot was hashed and its SPY rows/date bounds checked (see issuer source verification above). | Observed rows are not an issuer completeness attestation. Historical source publication timestamps are absent from event rows. Final annual tax character is retrospective. |
 | SSO market prices | Yahoo exposes daily market-price history. ProShares [Data Downloads](https://www.proshares.com/resources/data-downloads) lists historical NAV and performance data, but NAV is not an exchange-price fill series. | A complete, raw daily market-price series with captured point-in-time vintages and event linkage. |
-| SSO splits | ProShares offers a split-history CSV. Its official [2020 Form 8937](https://www.proshares.com/globalassets/proshares/form-8937/proshares_form_8937_82020_sso.pdf) documents a 2:1 split; the 2021 [split announcement](https://www.proshares.com/press-releases/proshares-announces-etf-share-splits-122021) includes SSO's 2:1 split before the 2022-01-13 open. | Full split CSV bytes, their complete coverage start and historical publication vintages have not been captured and verified. |
+| SSO splits | ProShares offers the [split-history CSV](https://accounts.profunds.com/etfdata/etf_splits.csv). Its official [2020 Form 8937](https://www.proshares.com/globalassets/proshares/form-8937/proshares_form_8937_82020_sso.pdf) documents a 2:1 split; the 2021 [split announcement](https://www.proshares.com/press-releases/proshares-announces-etf-share-splits-122021) includes SSO's 2:1 split before the 2022-01-13 open. The inspected CSV snapshot contained four 2:1 SSO events (see table above). | The snapshot does not state complete coverage from SSO inception or historical publication vintages. |
 | SSO distributions/tax character | ProShares [SSO page](https://www.proshares.com/our-etfs/leveraged-and-inverse/sso) displays ex-, record- and payable dates, distributions, capital-gain and return-of-capital fields. The [tax supplements](https://www.proshares.com/resources/tax-and-filing-documents/tax-supplements) are made available each year in late January for the prior tax year. | The distribution display is not a durable publication archive. No complete row-level reconciliation or first-publication vintage was demonstrated. Final tax character can arrive after the event year. |
 | BIL candidate prices | Yahoo history provides public daily price fields; the official [State Street BIL page](https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-bloomberg-1-3-month-t-bill-etf-bil) links historical distributions and tax documents. The historical distributions table displayed a dated BIL payment when checked. | BIL is not selected. Raw field semantics, point-in-time revisions and complete price/action coverage are not established. |
-| BIL candidate actions/tax | State Street distribution rows include event dates and cash amount; annual SPDR tax files are linked from the issuer page. | Complete split history or authoritative no-split attestation; all historical action rows and publication times; final tax character as known at each decision time. |
+| BIL candidate actions/tax | State Street distribution rows include event dates and cash amount; annual SPDR tax files are linked from the issuer page, with a [2017 Form 8937](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR-Bloomberg-Barclays-1-3-Month-T-Bill-ETF-2017-Form-8937.pdf) available. The inspected distribution workbook snapshot contains 234 BIL rows (see above). | Complete split history or authoritative no-split attestation; complete historical action rows and publication times; final tax character as known at each decision time. BIL remains provisional, not a chosen cash instrument. |
 | Treasury cash-rate alternative | Treasury's [CSV archive](https://home.treasury.gov/interest-rates-data-csv-archive/) lists daily bill-rate series, including dated archives through 2024; the [current rates page](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_t) is a separate live series. | A bill rate is not ETF price total return. Historical publication vintages, cash accrual convention, reinvestment, taxable treatment and source continuity still need a specified model. |
 
 The issuer pages demonstrate that useful public record types exist; they do not by themselves prove

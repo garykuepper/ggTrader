@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (ETF issuer source verification)
+
+- Verified local hashes, worksheet/CSV structure and dated fund coverage for current State Street distribution and tax workbooks and ProShares split, NAV and 2025 tax files. SPY and BIL distribution snapshots contain 136 rows from 1993-03-19 and 234 rows from 2007-07-02 respectively; the current ProShares split file lists four 2:1 SSO events through 2025-11-20, while its SSO NAV subset spans 2006-06-19–2026-12-02. The [feasibility report](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03) records the exact hashes and limits. Accessible issuer files do not prove complete history or historical first-publication times. SPY and BIL split coverage remains unresolved, BIL remains provisional, and registration remains blocked. Files were inspected from `/tmp`; no source capture, data store, broker, production state or backtest was used.
+
 ## 2026-12-03 (synthetic opening history)
 
 - Added a study-local synthetic lot import and chronological pre-window fill replay using the pinned tax-lot book. Mixed-term lots and same-symbol wash fixtures exercise the 30-day boundary and event chain. Completeness is an explicit caller attestation, not verified evidence; earlier tax history, funded sales and year closing remain outside this prototype. Accounting acceptance remains blocked.

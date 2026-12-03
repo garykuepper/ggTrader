@@ -190,3 +190,15 @@ complements the existing recovery-directory fsync fault fixture.
 - Module SHA-256: `405f7e9c49a84789e076a1764baae7a9db6740108995e46935269a30d03f9efa`.
 - Fixture SHA-256: `a0dad0d7c01b0c02c14ccffde91e7ed252c99c2db834aec399cb108a1c02abe6`.
 - No real `.env`, live data, database, broker, order, backtest, deployment or registration was used.
+
+## Issuer source verification addendum (2026-12-03)
+
+A separate read-only audit subsequently downloaded and verified current State Street and ProShares
+issuer files in `/tmp/b5c8-task3/`; this updates the earlier “no external data” status for the
+implementation work only. Exact SHA-256 hashes, worksheet/CSV row counts, fund-specific dated
+coverage and direct issuer links are in the [ETF feasibility record](../../../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03).
+The files establish accessible event/tax/NAV records for discovery, including SPY/BIL distribution
+snapshots and four SSO splits. They do not attest complete coverage or historical first-publication
+times; SPY and BIL split coverage remains unresolved and BIL remains provisional. Registration
+remains blocked. No capture-contract input, database, broker, production state, or backtest was
+touched.

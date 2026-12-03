@@ -46,9 +46,12 @@ The accounting/allocation and B5 lanes are running. [B5 triage](../research/allo
 the status of any phase by itself. Task 3 now has an isolated file-capture contract with dated,
 source-qualified pinned action identities, cross-source checks of effective dates, distribution
 amounts and tax character, and split ratios, decision-cutoff revision selection, a single dated raw-price
-sizing reference and retry-safe interrupted-append recovery. Its source-completeness and historical-
-availability evidence remain unproven, so ETF registration is still blocked. BIL remains a
-cash-instrument candidate, not a frozen choice.
+sizing reference and retry-safe interrupted-append recovery. The issuer-source audit verified
+hashed current snapshots: SPY and BIL distribution rows and four SSO split events, with dated
+coverage recorded in the [ETF data feasibility report](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03).
+Those accessible files do not prove complete histories or historical point-in-time availability;
+SPY and BIL split coverage is unresolved. ETF registration remains blocked, and BIL remains
+provisional rather than a frozen cash choice.
 
 ## The six phases
 
