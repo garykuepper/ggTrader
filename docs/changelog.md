@@ -1,5 +1,7 @@
 # Changelog
 
+- Added a synthetic chronological year-close and explicit funding-sale prototype with atomic failure, dated transaction costs and source-lot events. The 2024/2025 hand calculation and failure cases pass; direct actions can bypass the operation, terminal integration and independent review remain open. No accounting acceptance or trading result is claimed.
+
 - Opening-history recheck rejects multiple unused slices and inconsistent holding dates, requires canonical Yahoo tickers, and guards public actions and fixed tax parameters through a private-ledger interface. Terminal liquidation is still non-atomic; accounting acceptance remains blocked.
 - Hardened the synthetic opening-history importer after review: shared purchase IDs and explicit ordering preserve wash matching, dated actions reject backdating, symbols are checked and the opening event records rates. Ambiguous tied slices fail closed; accounting acceptance remains blocked. No broker or production state was touched.
 

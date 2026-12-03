@@ -140,3 +140,8 @@ internal Python interface, not a security boundary against deliberately accessin
 The pinned book's terminal liquidation remains non-atomic, and the separate transactional prototype
 is not integrated. Complete history, lot policy, closing, tax funding and independent review remain
 open. This correction is self-reviewed and is not accounting acceptance.
+
+
+## 11. Synthetic year close and funding prototype
+
+A study-local synthetic close-and-fund operation now closes December 31 before dated, caller-sized funding sales and a specified payment, committing all or none. It records costs and source lot identity; January gains are assessed in their actual year. The finite sale limit fails closed. Targeted examples passed, but direct book actions can bypass the operation, terminal liquidation is not integrated, and accounting acceptance and independent review remain open. The [frozen synthetic policy](../../paper-system/tax-lots/2026-12-03-synthetic-year-close-policy.md) records inputs, costs, limitations and prewritten hand calculations. In the two-asset case the 2024 tax is $240, January net proceeds are $270, remaining cash is $30 and 2025 tax on the $120 gain is $28.80; a $10 qualified January dividend adds $1.50. Insufficient cash, missing shares, invalid timing and the sale limit leave the original book unchanged. This work is self-reviewed and is not independent review or acceptance.
