@@ -41,7 +41,7 @@ def opening(lots: list[dict]) -> object:
 
 def entitlement(book: object, qty: float = 1) -> None:
     book.entitle_dividend(
-        "d1", "X", qty, 1, "2024-12-02", "2025-01-02", True, "synthetic-action", "2024-12-01"
+        "d1", "X", qty, 1, "2024-12-02", "2025-02-02", True, "synthetic-action", "2024-12-01"
     )
 
 
@@ -52,12 +52,12 @@ def test_ex_date_value_and_sale_before_payment() -> None:
     book.sell("X", 1, 99, pd.Timestamp("2024-12-03"))
     assert book.value_with_receivables({}, "2024-12-03", "raw") == 100
     book.year_end(2024, pd.Timestamp("2024-12-31"))
-    book.pay_dividend("d1", "2025-01-02")
+    book.pay_dividend("d1", "2025-02-02")
     assert book.cash == 100
     assert book._book._taxes()[2025].dividend_tax == pytest.approx(0.15)
     before = book.events
     with pytest.raises(ValueError):
-        book.pay_dividend("d1", "2025-01-02")
+        book.pay_dividend("d1", "2025-02-02")
     assert book.events == before and book.cash == 100
 
 
@@ -84,7 +84,7 @@ def test_missing_or_late_evidence_fails_atomically(
     book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     before = book.events
     with pytest.raises(ValueError):
-        book.entitle_dividend("d1", "X", 1, 1, "2024-12-02", "2025-01-02", qualified, source, known)
+        book.entitle_dividend("d1", "X", 1, 1, "2024-12-02", "2025-02-02", qualified, source, known)
     assert book.events == before and book.cash == 0
 
 
@@ -108,9 +108,9 @@ def test_bad_shares_and_overdue_actions_fail_without_mutation() -> None:
     entitlement(book)
     before = book.events
     with pytest.raises(ValueError):
-        book.sell("X", 1, 99, pd.Timestamp("2025-01-03"))
+        book.sell("X", 1, 99, pd.Timestamp("2025-02-03"))
     with pytest.raises(ValueError):
-        book.pay_dividend("d1", "2025-01-03")
+        book.pay_dividend("d1", "2025-02-03")
     assert book.events == before and book.cash == 0
 
 
@@ -141,7 +141,7 @@ def test_duplicate_economic_distribution_rejected() -> None:
     before = book.events
     with pytest.raises(ValueError, match="duplicate"):
         book.entitle_dividend(
-            "other", "X", 1, 1, "2024-12-02", "2025-01-02", True, "other source", "2024-12-01"
+            "other", "X", 1, 1, "2024-12-02", "2025-02-02", True, "other source", "2024-12-01"
         )
     assert book.events == before
 
@@ -205,7 +205,7 @@ def test_payment_requires_exact_payable_date_and_preserves_entitlement() -> None
         book.pay_dividend("d1", "2024-12-30")
     assert book.events == before and book.cash == 0
     book.year_end(2024, pd.Timestamp("2024-12-31"))
-    book.pay_dividend("d1", "2025-01-02")
+    book.pay_dividend("d1", "2025-02-02")
     assert book.cash == 2
     assert book.year_end(2025, pd.Timestamp("2025-12-31")) == pytest.approx(0.30)
     assert book.unpaid_tax == pytest.approx(0.30)
@@ -253,7 +253,7 @@ def test_opening_replay_rejects_nonfinite_annual_loss() -> None:
         )
 
 
-def funded_receivable(payable: str = "2025-01-02", source: str = "synthetic-action") -> object:
+def funded_receivable(payable: str = "2025-02-02", source: str = "synthetic-action") -> object:
     """Build the precommitted assessed synthetic book."""
     book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     book.interest(100, pd.Timestamp("2024-12-01"))
@@ -268,7 +268,7 @@ def test_assessed_year_receivable_funds_sale_and_payment_in_order() -> None:
 
     book = funded_receivable()
     assessment = [event for event in book.events if event.kind == "tax_assessment"][0]
-    book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+    book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-02-03")], "2025-02-04", 1)
     assert book.cash == pytest.approx(77)
     assert book.unpaid_tax == pytest.approx(0)
     assert book._book._taxes()[2025].dividend_tax == pytest.approx(0.15)
@@ -296,7 +296,7 @@ def test_insufficient_funding_rolls_back_receivable_payment() -> None:
     book = funded_receivable()
     before = book.events
     with pytest.raises(InsufficientCash):
-        book.close_and_fund(2024, 24, [], "2025-01-04", 0)
+        book.close_and_fund(2024, 24, [], "2025-02-04", 0)
     assert book.events == before and book.cash == 0
     assert set(book._receivables()) == {"d1"}
     assert book.verify_chain()
@@ -305,21 +305,21 @@ def test_insufficient_funding_rolls_back_receivable_payment() -> None:
 def test_later_receivable_remains_unpaid_after_funding() -> None:
     from year_close_funding import FundingSale
 
-    book = funded_receivable("2025-01-05")
-    book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+    book = funded_receivable("2025-02-05")
+    book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-02-03")], "2025-02-04", 1)
     assert book.cash == 76 and set(book._receivables()) == {"d1"}
-    book.pay_dividend("d1", "2025-01-05")
+    book.pay_dividend("d1", "2025-02-05")
     assert book.cash == 77
 
 
-@pytest.mark.parametrize("payable", ["2025-01-03", "2025-01-04"])
+@pytest.mark.parametrize("payable", ["2025-02-03", "2025-02-04"])
 def test_same_day_receivable_order_fails_atomically(payable: str) -> None:
     from year_close_funding import FundingSale
 
     book = funded_receivable(payable)
     before = book.events
     with pytest.raises(ValueError, match="ambiguous"):
-        book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+        book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-02-03")], "2025-02-04", 1)
     assert book.events == before and book.cash == 0
 
 
@@ -328,7 +328,7 @@ def test_unknown_receivable_source_fails_atomically() -> None:
     before = book.events
     with pytest.raises(ValueError):
         book.entitle_dividend(
-            "d1", "X", 1, 1, "2024-12-02", "2025-01-02", True, "unknown", "2024-12-01"
+            "d1", "X", 1, 1, "2024-12-02", "2025-02-02", True, "unknown", "2024-12-01"
         )
     assert book.events == before
 
@@ -337,11 +337,11 @@ def test_paid_receivable_cannot_be_duplicated_after_rename() -> None:
     book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     entitlement(book)
     book.year_end(2024, pd.Timestamp("2024-12-31"))
-    book.pay_dividend("d1", "2025-01-02")
-    book.rename("X", "Y", pd.Timestamp("2025-01-02"))
+    book.pay_dividend("d1", "2025-02-02")
+    book.rename("X", "Y", pd.Timestamp("2025-02-02"))
     before = book.events
     with pytest.raises(ValueError, match="conflict"):
-        book.dividend("Y", 1, pd.Timestamp("2025-01-02"), True)
+        book.dividend("Y", 1, pd.Timestamp("2025-02-02"), True)
     assert book.events == before
 
 
@@ -357,7 +357,7 @@ def test_replay_rejects_nonfinite_total_assessed_tax() -> None:
             TaxParams(st_rate=1, lt_rate=1),
             cash=0,
             history_start="2023-10-01",
-            window_start="2025-01-01",
+            window_start="2025-02-01",
             lots=lots,
             history=history,
             no_pending_prior_washes=True,
@@ -378,7 +378,26 @@ def test_funding_rolls_back_new_assessment_receipt_and_sale() -> None:
     entitlement(book)
     before = book.events
     with pytest.raises(InsufficientCash):
-        book.close_and_fund(2024, 200, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+        book.close_and_fund(2024, 200, [FundingSale("X", 1, 100, 0, "2025-02-03")], "2025-02-04", 1)
     assert book.events == before and book.cash == 0
     assert set(book._receivables()) == {"d1"}
     assert book.verify_chain()
+
+
+@pytest.mark.parametrize("qualified", [False, True])
+def test_cross_year_january_entitlement_fails_without_tax_year_facts(qualified: bool) -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    before = book.events
+    with pytest.raises(ValueError, match="cross-year January"):
+        book.entitle_dividend(
+            "d1", "X", 1, 1, "2024-12-02", "2025-01-02", qualified, "s", "2024-12-01"
+        )
+    assert book.events == before and book.cash == 0
+
+
+def test_same_year_january_payment_remains_supported() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    book.entitle_dividend("d1", "X", 1, 1, "2025-01-02", "2025-01-03", False, "s", "2025-01-01")
+    book.pay_dividend("d1", "2025-01-03")
+    assert book.cash == 1

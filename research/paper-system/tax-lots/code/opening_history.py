@@ -295,6 +295,8 @@ class OpeningBook:
         ledger = self._book
         if getattr(ledger, "_sealed", False) or ex < ledger._boundary or payable <= ex:
             raise ValueError("Invalid entitlement chronology")
+        if payable.month == 1 and payable.year > ex.year:
+            raise ValueError("Unsupported cross-year January dividend tax treatment")
         if any(ex > _day(item["payable"]) for item in self._receivables().values()):
             raise ValueError("Dividend payment is overdue")
         if any(
