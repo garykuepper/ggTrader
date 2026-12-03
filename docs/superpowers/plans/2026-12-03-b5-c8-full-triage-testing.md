@@ -1,5 +1,7 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+B5 proxy review: the proposed factor is selected strictly before Eastern midnight and held for that calendar day; intraday transfers accrue by elapsed fraction. A preliminary candidate ledger records both historic rules and the two selected cash cases, with final family size pending. Dated source coverage, precise execution timing, proxy friction, accounting acceptance and scoring dates remain open. This clarification is self-reviewed.
+
 Owner decision 2026-12-03: investigate BIL and a Treasury-bill rate proxy as separate B5 research cases, and show both studies’ drawdown and after-tax return trade-offs without a numerical pass bar. The proxy needs an explicit yield-to-return convention, availability timing and tax treatment. These choices do not approve registration, trades or an allocation change.
 
 2026-12-03 ETF source follow-up: an OCC notice independently matches the issuer's 2025 SSO 2-for-1 split; Alpha Vantage documents as-traded daily bars but reserves full history for premium access. This single-event check does not establish completeness, historic availability or free diagnostic-window price coverage. SPY, SSO and provisional BIL remain blocked; see the [evidence and hashes](../../../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#independent-event-and-raw-price-follow-up-2026-12-03). This follow-up is self-reviewed.
