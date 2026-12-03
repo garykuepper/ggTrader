@@ -201,3 +201,14 @@ def test_split_nonfinite_holdings_rolls_back(ratio: float) -> None:
     assert (book.events, book.cash) == before
     book.sell("X", 2, 50, pd.Timestamp("2024-12-02"))
     assert book.cash == 100
+
+
+def test_split_nonfinite_pending_wash_rolls_back() -> None:
+    book = make_book()
+    book.sell("X", 2, 40, pd.Timestamp("2024-12-01"))
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="[Nn]onfinite"):
+        book.split("X", 1e308, pd.Timestamp("2024-12-02"))
+    assert (book.events, book.cash) == before
+    book.buy("X", 2, 40, pd.Timestamp("2024-12-03"))
+    assert book.cash == 0

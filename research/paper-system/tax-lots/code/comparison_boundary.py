@@ -88,7 +88,10 @@ class _ComparisonBook:
                     )
                     for lot in candidate._book._lots
                 )
-                or any(not math.isfinite(sale.split_factor) for sale in candidate._book._sales)
+                or any(
+                    not math.isfinite(sale.split_factor) or not math.isfinite(sale.remaining)
+                    for sale in candidate._book._sales
+                )
             ):
                 raise ValueError("Nonfinite split holdings or wash quantity")
             if abs(candidate.unpaid_tax) > 1e-10:
