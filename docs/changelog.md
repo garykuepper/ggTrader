@@ -1,5 +1,7 @@
 # Changelog
 
+The synthetic accounting interface now rejects all January dividend payments, including direct and funding credits, until issuer, declaration, record-date and payment facts can establish the proper tax year. This conservative guard also rejects some valid January payments. Investor holding-period qualification and verified source provenance remain open; accounting acceptance remains blocked. This correction is self-reviewed.
+
 - 2026-12-03: The synthetic dividend receivable path rejects ambiguous cross-year January payments; separate tax-year/cash timing and investor holding-period qualification remain unimplemented and block accounting acceptance. Earlier synthetic results are retained as history.
 
 The synthetic path rejects unknown source labels, rejects mixing legacy dividend credits with receivable-based credits across the book, and checks finite tax aggregates after each replayed assessment. A staged close regression verifies rollback of a new assessment, dividend receipt and sale. Source identity and raw prices remain caller assertions; accounting acceptance remains blocked. These corrections are self-reviewed.

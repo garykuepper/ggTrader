@@ -169,14 +169,14 @@ def test_close_includes_intervening_dividend_atomically() -> None:
     from year_close_funding import FundingDividend
 
     book = funded_book()
-    dividends = [FundingDividend("X", 5, False, "2025-01-02", entitled_shares=2)]
-    sales = [FundingSale("X", 2, 100, 0, "2025-01-10")]
+    dividends = [FundingDividend("X", 5, False, "2025-02-02", entitled_shares=2)]
+    sales = [FundingSale("X", 2, 100, 0, "2025-02-10")]
     before = (book.events, book.cash, book._book._boundary)
     with pytest.raises(InsufficientCash):
-        book.close_and_fund(2024, 240, sales, "2025-01-10", 1, dividends=dividends)
+        book.close_and_fund(2024, 240, sales, "2025-02-10", 1, dividends=dividends)
     assert (book.events, book.cash, book._book._boundary) == before
-    sales.append(FundingSale("Y", 1, 100, 0, "2025-01-10"))
-    book.close_and_fund(2024, 240, sales, "2025-01-10", 2, dividends=dividends)
+    sales.append(FundingSale("Y", 1, 100, 0, "2025-02-10"))
+    book.close_and_fund(2024, 240, sales, "2025-02-10", 2, dividends=dividends)
     events = [
         e
         for e in book.events
@@ -184,14 +184,14 @@ def test_close_includes_intervening_dividend_atomically() -> None:
     ]
     assert [(e.kind, str(e.date.date())) for e in events] == [
         ("tax_assessment", "2024-12-31"),
-        ("unqualified_dividend", "2025-01-02"),
-        ("funding_sale", "2025-01-10"),
-        ("funding_sale", "2025-01-10"),
-        ("tax_payment", "2025-01-10"),
+        ("unqualified_dividend", "2025-02-02"),
+        ("funding_sale", "2025-02-10"),
+        ("funding_sale", "2025-02-10"),
+        ("tax_payment", "2025-02-10"),
     ]
     assert book.cash == 70
     with pytest.raises(ValueError):
-        book.close_and_fund(2024, 0, [], "2025-01-11", 0)
+        book.close_and_fund(2024, 0, [], "2025-02-11", 0)
 
 
 def test_close_rejects_ambiguous_or_unsupported_actions() -> None:
@@ -287,8 +287,8 @@ def test_fractional_entitlement_with_roundoff_is_accepted() -> None:
         2024,
         0,
         [],
-        "2025-01-10",
+        "2025-02-10",
         0,
-        dividends=[FundingDividend("X", 5, False, "2025-01-10", entitled_shares=0.2)],
+        dividends=[FundingDividend("X", 5, False, "2025-02-10", entitled_shares=0.2)],
     )
     assert any(event.kind == "unqualified_dividend" for event in book.events)

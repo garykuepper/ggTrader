@@ -70,6 +70,8 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             raise ValueError("Terminal book is sealed")
         values = sig.bind(book, *args, **kwargs).arguments
         date = _day(values.get("date", values.get("asof")))
+        if method.__name__ == "dividend" and date.month == 1:
+            raise ValueError("Unsupported January dividend tax treatment")
         outstanding = self._receivables()
         if method.__name__ in {"terminal_liquidate", "liquidation_value"} and outstanding:
             raise ValueError("Outstanding dividend receivable prevents liquidation")
@@ -295,8 +297,8 @@ class OpeningBook:
         ledger = self._book
         if getattr(ledger, "_sealed", False) or ex < ledger._boundary or payable <= ex:
             raise ValueError("Invalid entitlement chronology")
-        if payable.month == 1 and payable.year > ex.year:
-            raise ValueError("Unsupported cross-year January dividend tax treatment")
+        if payable.month == 1:
+            raise ValueError("Unsupported January dividend tax treatment")
         if any(ex > _day(item["payable"]) for item in self._receivables().values()):
             raise ValueError("Dividend payment is overdue")
         if any(

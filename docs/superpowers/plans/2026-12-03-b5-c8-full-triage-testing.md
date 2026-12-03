@@ -1,5 +1,7 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+The synthetic accounting interface now rejects all January dividend payments, including direct and funding credits, until issuer, declaration, record-date and payment facts can establish the proper tax year. This conservative guard also rejects some valid January payments. Investor holding-period qualification and verified source provenance remain open; accounting acceptance remains blocked. This correction is self-reviewed.
+
 The study-local receivable path now rejects every payment scheduled in January after the ex-date year, because issuer, declaration, record and actual payment facts are unavailable; this conservative guard also rejects cases that would not qualify for the IRS rule. Earlier January funding examples remain historical and do not establish correct tax-year treatment. Separating tax year from cash payment and supporting delayed, lot-level holding-period qualification remain accounting acceptance blockers. Caller character is an unverified synthetic assertion; direct dividend credits can bypass this guard. This change is self-reviewed.
 
 The synthetic path rejects unknown source labels, rejects mixing legacy dividend credits with receivable-based credits across the book, and checks finite tax aggregates after each replayed assessment. A staged close regression verifies rollback of a new assessment, dividend receipt and sale. Source identity and raw prices remain caller assertions; accounting acceptance remains blocked. These corrections are self-reviewed.

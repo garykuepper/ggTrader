@@ -356,14 +356,14 @@ def test_overflowing_dividend_does_not_mutate_book() -> None:
 
 def test_dividend_reassessment_overflow_does_not_mutate_book() -> None:
     book = build([seed(qty=1)], [])
-    book.dividend("XYZ", 1e308, pd.Timestamp("2025-01-02"), True)
-    book.buy("OTHER", 1, 1e308, pd.Timestamp("2025-01-03"))
-    book.year_end(2025, pd.Timestamp("2025-01-04"))
+    book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-02"), True)
+    book.buy("OTHER", 1, 1e308, pd.Timestamp("2025-02-03"))
+    book.year_end(2025, pd.Timestamp("2025-02-04"))
     before = (book.cash, book.events, book.unpaid_tax)
     with pytest.raises(ValueError):
-        book.dividend("XYZ", 1e308, pd.Timestamp("2025-01-06"), True)
+        book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-06"), True)
     assert (book.cash, book.events, book.unpaid_tax) == before
-    book.interest(1, pd.Timestamp("2025-01-05"))
+    book.interest(1, pd.Timestamp("2025-02-05"))
 
 
 def test_loss_status_rejects_alias_without_advancing_boundary() -> None:
@@ -378,10 +378,10 @@ def test_loss_status_rejects_alias_without_advancing_boundary() -> None:
 
 def test_successful_dividend_preserves_prior_sale_identity() -> None:
     book = build([seed(qty=10)], [])
-    loss = book.sell("XYZ", 5, 80, pd.Timestamp("2025-01-02"))[0]
-    book.dividend("XYZ", 1, pd.Timestamp("2025-01-03"), True)
-    book.buy("XYZ", 5, 80, pd.Timestamp("2025-01-04"))
-    assert book.loss_status(loss, pd.Timestamp("2025-01-05")) == "final"
+    loss = book.sell("XYZ", 5, 80, pd.Timestamp("2025-02-02"))[0]
+    book.dividend("XYZ", 1, pd.Timestamp("2025-02-03"), True)
+    book.buy("XYZ", 5, 80, pd.Timestamp("2025-02-04"))
+    assert book.loss_status(loss, pd.Timestamp("2025-02-05")) == "final"
     assert book.verify_chain()
 
 

@@ -128,23 +128,23 @@ def test_no_cash_or_shares_fails_without_closing() -> None:
     assert book.verify_chain()
 
 
-def test_january_dividend_follows_close_and_is_taxed_in_new_year() -> None:
-    """A January dividend is excluded from the already closed previous year."""
+def test_february_dividend_follows_close_and_is_taxed_in_new_year() -> None:
+    """A February dividend is excluded from the already closed previous year."""
     module = importlib.import_module("year_close_funding")
     book = book_with_bill()
     fills = [
-        module.FundingSale("X", 2, 100, 0.1, "2025-01-02"),
-        module.FundingSale("Y", 1, 100, 0.1, "2025-01-02"),
+        module.FundingSale("X", 2, 100, 0.1, "2025-02-02"),
+        module.FundingSale("Y", 1, 100, 0.1, "2025-02-02"),
     ]
-    module.close_and_fund(book, 2024, 240, fills, "2025-01-02", 2)
-    book.dividend("Z", 1, pd.Timestamp("2025-01-03"), True)
-    assert book.year_end(2024, pd.Timestamp("2025-01-03")) == 240
+    module.close_and_fund(book, 2024, 240, fills, "2025-02-02", 2)
+    book.dividend("Z", 1, pd.Timestamp("2025-02-03"), True)
+    assert book.year_end(2024, pd.Timestamp("2025-02-03")) == 240
     assert book.year_end(2025, pd.Timestamp("2025-12-31")) == pytest.approx(30.3)
     assert book.cash == pytest.approx(40)
     assert book.verify_chain()
 
 
-@pytest.mark.parametrize("date", ["2024-12-31", "2025-01-04"])
+@pytest.mark.parametrize("date", ["2024-12-31", "2025-02-04"])
 def test_sale_outside_funding_window_rejected(date: str) -> None:
     """Funding fills must occur after close and no later than payment."""
     module = importlib.import_module("year_close_funding")

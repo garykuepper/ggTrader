@@ -388,16 +388,43 @@ def test_funding_rolls_back_new_assessment_receipt_and_sale() -> None:
 def test_cross_year_january_entitlement_fails_without_tax_year_facts(qualified: bool) -> None:
     book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     before = book.events
-    with pytest.raises(ValueError, match="cross-year January"):
+    with pytest.raises(ValueError, match="January"):
         book.entitle_dividend(
             "d1", "X", 1, 1, "2024-12-02", "2025-01-02", qualified, "s", "2024-12-01"
         )
     assert book.events == before and book.cash == 0
 
 
-def test_same_year_january_payment_remains_supported() -> None:
+def test_same_year_february_payment_remains_supported() -> None:
     book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     book.year_end(2024, pd.Timestamp("2024-12-31"))
-    book.entitle_dividend("d1", "X", 1, 1, "2025-01-02", "2025-01-03", False, "s", "2025-01-01")
-    book.pay_dividend("d1", "2025-01-03")
+    book.entitle_dividend("d1", "X", 1, 1, "2025-02-02", "2025-02-03", False, "s", "2025-02-01")
+    book.pay_dividend("d1", "2025-02-03")
     assert book.cash == 1
+
+
+def test_january_entitlement_and_legacy_credit_fail_closed() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    before = book.events
+    with pytest.raises(ValueError, match="January"):
+        book.entitle_dividend("d1", "X", 1, 1, "2025-01-02", "2025-01-03", False, "s", "2025-01-01")
+    with pytest.raises(ValueError, match="January"):
+        book.dividend("X", 1, pd.Timestamp("2025-01-03"), False)
+    assert book.events == before and book.cash == 0
+
+
+def test_funding_january_legacy_dividend_fails_atomically() -> None:
+    from year_close_funding import FundingDividend
+
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    before = book.events
+    with pytest.raises(ValueError, match="January"):
+        book.close_and_fund(
+            2024,
+            0,
+            [],
+            "2025-01-10",
+            0,
+            dividends=[FundingDividend("X", 1, False, "2025-01-02", entitled_shares=1)],
+        )
+    assert book.events == before and book.cash == 0
