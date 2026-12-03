@@ -8,7 +8,7 @@ anything, or assume access to any codebase. Your job is research and
 recommendation only; someone else will implement and test whatever you find.
 
 Refresh the context below from the current research record whenever it is
-materially out of date — last context update 2026-11-26 (database consolidation, spent windows and dead-stock studies).
+materially out of date — last full context regeneration 2026-12-02.
 
 ---
 
@@ -35,27 +35,26 @@ factor/signal research.
 
 The system this feeds is a systematic US-equities research lab; crypto is parked. New work uses data the rule did not see while being chosen, information available on each date, and stocks that later stopped trading. Compare with the S&P 500 fund on identical dates after trading costs and taxes. Paper trading comes first and the owner decides when real money is earned. Previous fixed statistical thresholds and paper stages are retired for new work.
 
-**Stopped paper configuration and historical benchmark:** A majority-vote ensemble of
+**Historical daily-bar model and benchmark:** A majority-vote ensemble of
 five technical indicators (Bollinger Bands, RSI, EMA crossover, MACD
 divergence, volume-confirmed Bollinger Bands) buying individual S&P 500
-stocks on short-term mean-reversion with idle cash swept into an S&P 500 ETF.
+stocks on short-term mean-reversion with a modeled idle-cash sweep into an S&P 500 ETF. Actual paper-path environment settings are unknown.
 Earlier backtests suggested an edge, but a strict 2026-10-19 production-replica
 audit on daily bars over 2021-01-31 to 2026-04-30 found the then-configured daily-bar model was historically classified **NO-GO**: compound
-annual growth rate (CAGR) of 14.19% versus S&P 500 ETF (SPY) 14.83%, an excess
+annual growth rate (CAGR) before tax of 14.19% versus S&P 500 ETF (SPY) 14.83%, an excess
 of −0.64 percentage points per year, and an autocorrelation-adjusted t-statistic
-(Newey-West) of −0.69 showing no statistical edge (Sharpe ratio 0.925 versus
-SPY 0.903, maximum drawdown −21.44% versus −24.50%). Earlier reports of the
+(Newey-West) of −0.69, which did not establish a statistical edge (Sharpe ratio 0.925 versus
+SPY 0.903, maximum drawdown −21.44% versus −24.50%). The model halted trading on 83 days; no after-tax replay was run. Live parity was unverified (10 of 32 orders explained), and the older holdout stopped on data artifacts and is non-citable; that tainted model recorded 67 halted days. The root-cause investigation judged the result inconclusive for small effects: whole-account detectability was about 4.2 percentage points a year, conditional on an unmeasured price error. Earlier reports of the
 combined book beating or tying the index (including the earlier historical
 claim of a 0.80 Sharpe ratio versus 0.78 for SPY, which is now **void and
 superseded**) were based on selected backtest parameters rather than production
 rules. The stock-picking part on its own, re-run on newer simulation software over
 2022-01-31 to 2026-04-29, earned about 3.5% a year (Sharpe ratio 0.39) against about 13.0%
-(Sharpe 0.78) for the index over the same dates. Live operations are frozen and
-the paper-trading account stays switched off until the owner says otherwise. Focus on research and strategy evidence;
+(Sharpe 0.78) for the index over the same dates. Its historical fold checks passed 1 of 17; all 17 used the fallback, and a regime halt applied in folds 5–17, including the sole passing fold 12. The paper-path cash sweep is off by default and its actual environment settings are unknown. Live operations are frozen and
+the paper trader and cron stay stopped until the owner says otherwise. During the freeze use dry-run only, leave production paper state untouched, and send no orders to the paper broker; never place live orders. Focus on research and strategy evidence;
 the owner explicitly asks that we stop recommending retirement decisions,
 including retiring the stock-picking sleeve, and retirement accounts. The
-account is taxable only. **So nothing in
-this system currently beats simply holding the S&P 500.** The completed
+account is taxable only. **These findings do not establish a reliable after-cost and after-tax edge over holding the S&P 500.** The completed
 century-long momentum screen using Ken French's academic portfolio data is
 **NO-GO** for both large and small companies. Both failed the Holm test, which
 adjusts significance for testing two groups, and the required post-publication
@@ -67,7 +66,7 @@ so it must earn more than the index would have on the same days after all taxes
 and frictions. Treat any number this scout is given as provisional until it has
 passed that kind of scrutiny.
 
-**Data and recent studies:** Daily US stock history including companies that later stopped trading is now available from 1968 through 2024, alongside limited monthly company characteristics and partial filings from the SEC, the US Securities and Exchange Commission. The stock history lacks trading volume and the final payout when a stock stops trading; recent free prices do not cover all failed companies. Tests of monthly recent-winner selection, a fresh earlier period, random selections, payment assumptions and company filings are complete. The scoring periods 2000–2004, 2005–2019 and 2020–2024 are spent for those questions; early prices from August 1998 were also used. Earlier decades have prior portfolio studies and other limited uses, so they are not wholly untouched. Whether the broad US market return may replace SPY through July 1998 remains an owner decision. An alternative is to add free Yahoo SPY history for 1993–1999. No new study is authorized by this context.
+**Data and recent studies:** Daily US stock history including companies that later stopped trading is now available from 1968 through 2024, alongside limited monthly company characteristics and partial filings from the SEC, the US Securities and Exchange Commission. The stock history lacks trading volume and the final payout when a stock stops trading; recent free prices do not cover all failed companies. Tests of monthly recent-winner selection, a fresh earlier period, random selections, payment assumptions and company filings are complete. The scoring periods 2000–2004, 2005–2019 and 2020–2024 are spent for those questions; early prices from August 1998 were also used. Earlier decades have prior portfolio studies and other limited uses, so they are not wholly untouched. A frozen SPY price series now covers 1993–1999. The early-decades rule was scored on 1969-02-03–1998-07-31, with a non-investable broad-market stand-in before SPY existed. The registered split found 7 of 18 settings ahead before 1993 and none ahead of SPY after; because tax timing differs, a continuous-account comparison instead found 6 ahead before and 2 after. Under total assumed dead-stock loss and 0.5% cost per side, the monthly rule returned −4.7% a year versus the combined comparator’s 11.5%, with a 94.5% peak-to-trough fall. Actual payouts are unknown. Monthly estimated stock spreads, additional company measures and historical filing indexes have been loaded, but availability timing, spread units and trading capacity still need checking. The additional predictor file carries accounting values into future-labeled months through 2027-11; labels after 2025-12 are unusable until documented. In June 2015 only 88 of 209 measures covered at least half the stocks. An exploratory company-measure screen on 2001-02-01–2023-12-29 found two apparent leads concentrated in 2001–2002. At 0.183% cost per purchase or sale, the slice from 2002-12-31 closing values through 2023-12-29 returned 9.73% a year for SPY, 8.57%–9.44% for low dollar trading volume (0.29–1.16 percentage points less) and 7.29%–9.00% for low stock-specific volatility (0.73–2.44 points less), across assumed dead-stock losses of 0%, 50% and 100%. These are slices of continuing accounts, including final liquidation tax on earlier gains, not standalone backtests. The original scored raw and detail files were lost; a smoke copy survives. No candidate is queued or registered, and no new study is authorized by this context.
 
 **Historical results and tried ideas — don't propose close variants of these
 without a genuinely different mechanism:**
@@ -121,13 +120,12 @@ without a genuinely different mechanism:**
   mechanism.
 - A short-horizon rule on the S&P 500 ETF: buy the last half hour of the trading day
   when the ETF is up at 10:00 a.m. New York time, otherwise stay out. Tested once on
-  free one-minute bars from 2016 to 2026, it lost 1.46 basis points a day after costs
+  free one-minute bars from 2016-01-05 to 2026-09-30, excluding two missing-price days, it lost 1.46 basis points a day after costs
   (t = -3.48), lost money even before costs, and about three quarters of the loss
-  was trading cost. Any intraday idea on this ETF has to clear roughly 2 basis points
+  was trading cost. Six zero-capital-gain legs were accepted after inspection; a strict reading of the protocol would stop as unresolved. Any intraday idea on this ETF has to clear roughly 2 basis points
   per round trip.
 - A blunt volatility/VIX-level regime filter that blocks entries outright
-  during "risky" markets (didn't help — vol-aware *position sizing*, by
-  contrast, did help).
+  during "risky" markets (did not help in the tested version).
 - An overnight-gap mean-reversion signal, and a standalone
   low-idiosyncratic-volatility (defensive/low-vol factor) strategy — both
   underperformed on their own.
@@ -135,38 +133,20 @@ without a genuinely different mechanism:**
   trend-following-with-volatility-overlay version) — both lost to simply
   buying and holding the same leveraged ETF; leveraged-instrument decay in
   choppy markets is a real, hard-to-time cost.
-- **Nine additional U.S.-equity "diversification sleeve" ideas, each a
-  different fundamental/event-driven signal, were all tried and rejected**:
-  post-earnings-announcement drift, insider-buying clusters, mirroring
-  elected officials' stock trades, short-interest level, daily short-sale
-  volume, S&P 500 index-deletion overshoot, lottery-demand/skewness
-  avoidance, and long/short pairs mean-reversion. Every one either (a)
-  correlated too heavily with the existing signal to add real
-  diversification, or (b) looked genuinely strong on a long backtest window
-  but the strength was concentrated in an earlier period that doesn't
-  overlap with the period actually used to validate the current live
-  configuration — once tested on the matched, current-relevant window, the
-  edge mostly vanished and made the overall portfolio *worse*, not better.
-  **We now believe another cross-sectional signal on the same U.S.
-  large/mid-cap equity universe is unlikely to add real value — a genuinely
-  different asset class, geography, or holding-period horizon is a much
-  higher-value direction than another characteristic/event-driven sort on
-  the same stocks.**
+- **Prior equity sleeves and the fixed-default book.** Earlier event and stock signals did not establish a reliable incremental sleeve; some results have missing raw data, timing flaws or unmatched windows. The fixed-default stock-plus-index model also trailed SPY on the dates and pretax assumptions above. These findings do not rule out a small edge from a distinct stock-selection mechanism.
+- **Data and history flaws.** Historical results can be distorted by survivors-only universes, event dates used before disclosure, reused ticker symbols and bad price histories. Corrected data do not guarantee a rerun will fail; check availability and identity before drawing a conclusion.
 - Holding intermediate Treasuries (e.g. a 7–10 year Treasury ETF) only over
   the last few trading days of each month, a published month-end Treasury
   premium. The effect was genuinely there out of sample. But funding it by
   selling the index holding added nothing, because the stock index earns at
-  least as much over the same turn-of-month days. Variations on month-end
-  duration timing, or a month-end stock-to-bond rebalancing tilt, are
-  covered by this result. **General lesson: a calendar or flow premium in
+  least as much over the same turn-of-month days. Distinct two-way month-end and averaged-threshold stock-to-bond constructions remain untested; a one-sided single-band threshold and a separate one-sided month-end calendar rule were screened. **General lesson: a calendar or flow premium in
   one asset may simply overlap with a premium the index already collects on
   the same days.** Say which days your idea is invested, and why the index
   wouldn't already earn the same thing then.
-- **Tests that cannot tell a small effect from zero.** Our book is about 85% an
-  S&P 500 ETF and 9% individual stocks, so it cannot stray far from the index, and
+- **Tests that cannot tell a small effect from zero.** The historical replica averaged about 85% an
+  S&P 500 ETF and 9% individual stocks, so that model could not stray far from the index, and
   its stock part could only detect an excess above about 45 percentage points a
-  year. Of 72 earlier tests none is reliable and none shows an edge, but none rules
-  out an edge of 1 to 4 percentage points a year. No stock-selection test after 1994 reached the gap to doubling the index's total return. Only 2x leverage (more
+  year. The root-cause audit judged 72 earlier tests insufficient to establish a reliable edge; its classifications do not rescore historical verdicts or rule out an edge of 1 to 4 percentage points a year. No stock-selection test after 1994 reached the gap to doubling the index's total return. Only 2x leverage (more
   market exposure, not skill) and momentum before 1994 reached their window's gap. So say what
   size of effect your idea claims, and whether free data over a long history could
   resolve an effect that small.
@@ -192,32 +172,15 @@ without a genuinely different mechanism:**
   specific niches, it needs a materially better citation than "an industry
   report" or "a practitioner blog post" to be worth including.
 
-The throughline in most of these failures: technical, price-action-only
-signals on this specific universe are close to fully arbitraged (and the
-one that seemed to work owed its edge to a survivorship error), adding
-model complexity on top of a simple ensemble has consistently made things
-worse, and even genuinely different *signal categories* (fundamental,
-event-driven, behavioral) have failed to diversify the portfolio as long as
-they're still U.S. large/mid-cap equities. **The most valuable thing you can
-bring now is a genuinely different asset class, market, or time horizon** —
-not another variation on technical/price-action timing, and not another
-characteristic-based cross-sectional sort of the same large-cap U.S.
-equities, however different the underlying data source.
+Earlier findings should guide the next question, not rule out an entire asset class or stock-selection approach. Require a distinct mechanism, usable dated data and a fair comparison after costs and taxes.
 
 ## Constraints — keep recommendations realistic for a retail/home-lab setup
 
-- **Data cost**: assume free-or-cheap data sources only by default (e.g.
-  Yahoo Finance-class historical OHLCV, free/low-cost fundamentals or
-  earnings-calendar data). If a promising idea needs paid/institutional data
-  (deep historical options chains, tick-level data, alternative data feeds),
-  say so explicitly and flag it as a feasibility risk rather than skipping
-  it — some ideas are still worth flagging even if the data question needs
-  resolving first.
+- **Data cost**: use free data only. You may identify a paid source as unavailable evidence for feasibility, but do not recommend buying it.
 - **Instrument scope**: U.S. equities (large/mid/small-cap indices) remain in scope; crypto research is parked, not ended. Per the note above, ideas in
   **other liquid, retail-accessible asset classes** (developed-market
   international equities, Treasury/duration instruments, commodities,
-  currencies) reachable via common ETFs are now explicitly welcome and
-  probably higher-value than another U.S.-equity cross-sectional sort. Note
+  currencies) reachable via common ETFs are welcome alongside distinct U.S.-equity ideas. Note
   which asset class each idea is in.
 - **Execution realism**: this is a single retail-sized account, not a fund
   — avoid strategies that only work at institutional scale/capacity, or
@@ -303,7 +266,7 @@ material.
      Unrelated — did the source test *this exact* tradable rule, or just
      the underlying mechanism?
    - **Implementation class**: Retail / Professional / Institutional —
-     can retail-accessible instruments (ETFs, spot FX, major exchange
+     can retail-accessible instruments (ETFs, major exchange
      APIs) actually reproduce the studied effect, or does it need
      futures/forwards/swaps/institutional access this project doesn't
      have? Flag explicitly when a retail proxy is only an approximation
@@ -316,7 +279,7 @@ material.
    this edge should exist. Do not fold this silently into the mechanism
    description — call it out explicitly.
 6. **Data requirements** — what data it needs, and whether that's
-   free/cheap or a feasibility risk (see constraints above).
+   free or unavailable (see constraints above).
 7. **How it differs from what's already been tried** — one explicit
    sentence per candidate tying it back to the "don't re-propose" list
    above (both the technical-signal list and, if relevant, the specific

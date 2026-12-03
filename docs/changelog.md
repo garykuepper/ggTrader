@@ -1,8 +1,12 @@
 # Changelog
 
+## 2026-12-02 (candidate audit completed)
+
+- Completed the 67-candidate audit and fully regenerated the research roster and both prompts. Sol and Neon reviewed the work; the lead also self-reviewed. No candidate was queued, no historical verdict changed, and no backtest or broker order was made. The targeted checks passed 133 tests; the full tier remains required before merge.
+
 ## 2026-12-02 (candidate audit review corrections)
 
-- Incorporated independent review findings into the 67 candidate records and regenerated the priority table. Preserved original verdicts, historical data and test flaws, crypto pause and production freeze; corrected the separate count of 26 parked hypotheses. The audit report remains a draft while independent recheck and full roster regeneration are outstanding. No backtests or broker orders were made.
+- Incorporated independent review findings into the 67 candidate records and regenerated the priority table. Preserved original verdicts, historical data and test flaws, crypto pause and production freeze; corrected the separate count of 26 parked hypotheses. At that point, the audit report was a draft pending independent recheck and full roster regeneration. No backtests or broker orders were made.
 
 ## 2026-12-02 (candidate backlog audit, C1–C11)
 

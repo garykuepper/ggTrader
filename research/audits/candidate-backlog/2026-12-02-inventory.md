@@ -1,6 +1,6 @@
 # Candidate backlog inventory, 2026-12-02
 
-**Status:** Task 1 inventory is complete; audit batches 1–7 cover all 67 numbered candidates. Evidence review, the final report and roster regeneration remain pending. **Scope and limits:**
+**Status:** Done. Audit batches 1–7 cover all 67 numbered candidates; evidence review, the report and full roster regeneration are complete. **Scope and limits:**
 [README](README.md). **Plan:**
 [Candidate backlog audit plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
 
@@ -75,7 +75,7 @@ research priority. They are not counted among the 67 and receive no audit record
 
 ## The 67 candidates
 
-`Audit record` links the dated sections for all 67 candidates; reconciliation and evidence review remain pending. Detail and audit links are relative to this file.
+`Audit record` links the dated sections for all 67 candidates; reconciliation and evidence review are complete. Detail and audit links are relative to this file.
 
 | ID | Candidate | Batch | Group | Card status | Detail page | Audit record |
 |---|---|---|---|---|---|---|

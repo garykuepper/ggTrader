@@ -1,12 +1,12 @@
-# Candidate backlog audit — draft
+# Candidate backlog audit
 
-**Date:** 2026-12-02. **Status:** Draft for evidence checking and independent review; not a completed audit or an authorization to act. The [inventory](2026-12-02-inventory.md) links every dated candidate record, and the [generated backlog table](../../WEB_RESEARCH_CANDIDATES.md) gives each recommendation and next action. Records and figures below still need reconciliation with underlying artifacts and the review required by the [plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
+**Date:** 2026-12-02. **Status:** Done. The [inventory](2026-12-02-inventory.md) links all 67 dated candidate records, and the [generated backlog table](../../WEB_RESEARCH_CANDIDATES.md) gives each recommendation and next action. Sol and Neon independently reviewed the evidence and corrections; the lead also self-reviewed, which is not an independent review. No test or trading action is authorized by this audit.
 
 The candidate records favor investigating a capped volatility overlay and applying an after-tax leveraged-fund simulation method. Neither is ready for a new test on the present evidence. The records also identify distinct questions worth investigating around disclosure subgroups, corrected event timing and historical identifiers. These proposals do not overturn old findings. The paper trader and cron remain stopped; no broker orders or paper-state changes are authorized by this audit.
 
 ## Scope and counts
 
-The starting inventory contains 67 numbered candidates with 67 dated records. Five parked sections contain another 26 unnumbered hypotheses outside this inventory; three triage-summary bullets are not hypotheses; see the [inventory](2026-12-02-inventory.md). Counts below are independently tallied from the four fields in the dated records; final reconciliation with the generated table and validation of the records remain open.
+The starting inventory contains 67 numbered candidates with 67 dated records. Five parked sections contain another 26 unnumbered hypotheses outside this inventory; three triage-summary bullets are not hypotheses; see the [inventory](2026-12-02-inventory.md). Counts below were reconciled against the dated records and generated table.
 
 | Priority | Records | Interpretation |
 |---|---:|---|
@@ -52,4 +52,4 @@ Across the records, recurring constraints include dated release and revision his
 
 Crypto research remains parked under the owner direction recorded in [next steps](../../../docs/next_steps.md). Crypto-dependent strategies and methods remain blocked by the owner’s pause; their next actions are conditional on reopening that scope. Any reopening is an owner decision. The future parity-book rules and start are likewise unresolved; an allocation choice or this audit does not authorize a paper-trading restart.
 
-Before treating this draft as a completed audit, reconcile every record and table row, check the figures and representative evidence against original artifacts, resolve or document bounded data questions, regenerate the roster as required, run the plan's checks, and obtain the required independent reviews. The current roster may lag: its last full regeneration was 2026-11-20, and a focused context update is in progress; see the [roster](../../RESEARCH_SNAPSHOT.md). The owner can then choose which recommendations, if any, to pursue. No test, registration, deployment or order follows automatically from this draft.
+The roster and both research prompts were fully regenerated on 2026-12-02 and independently reviewed. The targeted validation passed 133 tests, the generator and dependency-lock checks passed, Ruff checks and formatting passed, and all 28 evidence pins resolved. The full test tier is required before a merge. Some original study artifacts, exact dates, cost and tax treatments remain unavailable as stated in the records. The owner can choose which recommendations, if any, to pursue. No test, registration, deployment or order follows automatically from this audit.

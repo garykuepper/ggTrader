@@ -1,8 +1,6 @@
 # Candidate backlog audit
 
-**Status:** under way. The inventory, record contract and Task 2 (generated priority table) are done; Task 1 remains open for the full roster refresh. Task 3
-(audit every candidate) has 67 of 67 draft records. Evidence review and Task 4 (validation and
-handoff) are under way; the full roster regeneration remains outstanding.
+**Status:** Done. All 67 candidate records, the generated table, report and full roster refresh were reviewed on 2026-12-02. Sol and Neon provided independent reviews; the lead also self-reviewed. The full test tier remains required before merge.
 **Opened:** 2026-12-02. **Scope:** every candidate in
 [research/WEB_RESEARCH_CANDIDATES.md](../../WEB_RESEARCH_CANDIDATES.md). **Plan:**
 [Candidate backlog audit plan](../../../docs/superpowers/plans/2026-12-02-candidate-backlog-audit.md).
@@ -61,12 +59,7 @@ below them as prose. Existing detail content stays intact and no historical verd
 
 ## Limitations recorded here rather than fixed
 
-- **The roster was not regenerated.** The `research-snapshot` skill is available in the repository,
-  and by its own rule a full regeneration is due (the last full run was 2026-11-20). It was not run
-  here: a full regeneration rewrites three living documents and needs its own verification and
-  review, and the plan for that work is separate from this audit. The roster is read as it stands,
-  last fully regenerated 2026-11-20; a focused 2026-12-02 context update is in progress, so it may lag later
-  reports. Task 3 cites the underlying reports, not the roster, wherever it can.
+- **Roster limits.** The roster and both research prompts were fully regenerated on 2026-12-02. Historical results with missing exact dates, costs, taxes or source files remain explicitly unverified; deployed environment settings were not checked.
 - **The parked hypothesis lists are outside the count.** Five parked sections hold 26 unnumbered hypotheses with no card, no identifier and no detail page. They are deliberately
   kept out of the backlog's contents list and are marked not research priorities. They are not part
   of the 67 and get no audit record; the audit notes the omission rather than inventing IDs for
@@ -76,11 +69,11 @@ below them as prose. Existing detail content stays intact and no historical verd
 
 ## Files
 
-The [draft audit report](2026-12-02-candidate-audit.md) summarizes the recommendations and remains under review.
+The [audit report](2026-12-02-candidate-audit.md) summarizes the reviewed recommendations.
 
 | File | What it holds |
 |---|---|
 | [2026-12-02-inventory.md](2026-12-02-inventory.md) | The 67 candidates as found, with status, detail page and audit-record column |
 | [TEMPLATE-candidate-audit-section.md](TEMPLATE-candidate-audit-section.md) | The dated audit section that Task 3 writes into each detail page |
 
-Task 4 adds the final report to this folder.
+The report records the review and remaining evidence limits.
