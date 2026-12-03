@@ -26,7 +26,16 @@ START = "2026-01-01"
 END = "2026-01-31"
 
 
-def _capture_coverage(tmp_path, instrument, stream, *, events=(), start=START, end=END):
+def _capture_coverage(
+    tmp_path,
+    instrument,
+    stream,
+    *,
+    events=(),
+    start=START,
+    end=END,
+    source="fixture issuer archive",
+):
     evidence = {
         "stream": stream,
         "start_date": start,
@@ -38,7 +47,7 @@ def _capture_coverage(tmp_path, instrument, stream, *, events=(), start=START, e
         tmp_path,
         instrument=instrument,
         record_kind="action_coverage",
-        source="fixture issuer archive",
+        source=source,
         source_id=f"{instrument}-{stream}-coverage-{start}-{end}",
         observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
         raw=json.dumps(evidence, sort_keys=True).encode(),
@@ -101,6 +110,86 @@ def test_action_coverage_resolves_ids_to_same_instrument_action_and_effective_da
         tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
     )
     assert actions["SPY:distribution"] == ["SPY-div-1"]
+
+
+def test_action_coverage_rejects_overlapping_narrower_empty_claim(tmp_path) -> None:
+    records = []
+    for instrument in ("SPY", "SSO", "BIL"):
+        for stream in ("split", "distribution"):
+            events = ["SPY-div-1"] if instrument == "SPY" and stream == "distribution" else []
+            records.append(_capture_coverage(tmp_path, instrument, stream, events=events))
+    records.append(
+        _capture_coverage(
+            tmp_path,
+            "SPY",
+            "distribution",
+            events=(),
+            start="2026-01-10",
+            end="2026-01-20",
+        )
+    )
+    records.append(
+        capture_raw(
+            tmp_path,
+            instrument="SPY",
+            record_kind="distribution",
+            source="fixture issuer archive",
+            source_id="SPY-div-1",
+            observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+            raw=json.dumps({"effective_date": "2026-01-15", "amount": 1}).encode(),
+        )
+    )
+
+    with pytest.raises(CaptureError, match="conflicting action coverage"):
+        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+
+
+def test_action_coverage_does_not_treat_reused_ids_as_same_event_across_sources(tmp_path) -> None:
+    records = []
+    for instrument in ("SPY", "SSO", "BIL"):
+        for stream in ("split", "distribution"):
+            events = ["reused-id"] if instrument == "SPY" and stream == "distribution" else []
+            records.append(
+                _capture_coverage(
+                    tmp_path,
+                    instrument,
+                    stream,
+                    events=events,
+                    source="provider A",
+                )
+            )
+    records.extend(
+        [
+            _capture_coverage(
+                tmp_path,
+                "SPY",
+                "distribution",
+                events=["reused-id"],
+                source="provider B",
+            ),
+            capture_raw(
+                tmp_path,
+                instrument="SPY",
+                record_kind="distribution",
+                source="provider A",
+                source_id="reused-id",
+                observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+                raw=json.dumps({"effective_date": "2026-01-15", "amount": 1}).encode(),
+            ),
+            capture_raw(
+                tmp_path,
+                instrument="SPY",
+                record_kind="distribution",
+                source="provider B",
+                source_id="reused-id",
+                observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+                raw=json.dumps({"effective_date": "2026-01-20", "amount": 1}).encode(),
+            ),
+        ]
+    )
+
+    with pytest.raises(CaptureError, match="conflicting action coverage"):
+        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
 
 
 def test_action_coverage_rejects_missing_event_record(tmp_path) -> None:
@@ -443,6 +532,36 @@ def test_recovery_publish_interruption_is_retry_safe_before_ledger_truncation(
 
     monkeypatch.setattr(capture, "_sync_directory", fail_first_recovery_directory_sync)
     with pytest.raises(OSError, match="simulated interruption"):
+        capture._recover_interrupted_append(tmp_path)
+    assert ledger.read_bytes() == b'{"interrupted":'
+    published = list((tmp_path / "recovery").glob("*.partial"))
+    assert len(published) == 1
+    assert published[0].read_bytes() == b'{"interrupted":'
+
+    capture._recover_interrupted_append(tmp_path)
+    assert ledger.read_bytes() == b""
+
+
+def test_recovery_parent_directory_sync_failure_keeps_ledger_for_retry(
+    tmp_path, monkeypatch
+) -> None:
+    import ggTrader.lab.etf_capture as capture
+
+    ledger = tmp_path / "observations.jsonl"
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_bytes(b'{"interrupted":')
+    real_sync = capture._sync_directory
+    interrupted = False
+
+    def fail_first_parent_directory_sync(path):
+        nonlocal interrupted
+        if path == tmp_path and not interrupted:
+            interrupted = True
+            raise OSError("simulated parent directory fsync failure")
+        real_sync(path)
+
+    monkeypatch.setattr(capture, "_sync_directory", fail_first_parent_directory_sync)
+    with pytest.raises(OSError, match="simulated parent directory fsync failure"):
         capture._recover_interrupted_append(tmp_path)
     assert ledger.read_bytes() == b'{"interrupted":'
     published = list((tmp_path / "recovery").glob("*.partial"))

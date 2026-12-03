@@ -164,3 +164,29 @@ cover those requirements:
   change, order, backtest, deployment or registration occurred. Source completeness and historical
   point-in-time availability remain unproven for SPY, SSO and provisional BIL. This remains
   self-review, not an independent review.
+
+## Overlapping coverage claim fixes (2026-12-03)
+
+`require_action_coverage()` now checks every complete claim that overlaps the requested dates.
+Claims are compared only on their shared dates. Each event ID resolves against action records from
+the claim's own source and carries its effective date into the comparison. Repeated claims from one
+source must agree on source-local IDs and dates; claims from different sources are compared by the
+dated event occurrences, so a provider-local ID reused for a different date is a conflict.
+
+New fixtures prove that a Jan 10–20 empty distribution claim conflicts with a January claim that
+contains a Jan 15 distribution, and that two providers reusing the same event ID for Jan 15 and Jan
+20 are rejected. A parent-directory fsync fault during first recovery also proves that the ledger
+remains untruncated, the recovery fragment is published, and a retry completes safely. This
+complements the existing recovery-directory fsync fault fixture.
+
+### Recheck commands and results
+
+- Before the code change, the targeted fixture run had **2 expected failures**: both new coverage
+  disagreement cases were accepted. The parent-directory fsync retry fixture passed against the
+  existing recovery ordering.
+- `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh
+  tests/lab/test_etf_capture.py -q` — **28 passed**, under the shared runner lock and 4G memory cap.
+- Ruff check and format check passed for the module and fixture. `git diff --check` passed.
+- Module SHA-256: `405f7e9c49a84789e076a1764baae7a9db6740108995e46935269a30d03f9efa`.
+- Fixture SHA-256: `a0dad0d7c01b0c02c14ccffde91e7ed252c99c2db834aec399cb108a1c02abe6`.
+- No real `.env`, live data, database, broker, order, backtest, deployment or registration was used.

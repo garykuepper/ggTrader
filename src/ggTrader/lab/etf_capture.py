@@ -323,6 +323,46 @@ def _missing_action_coverage(coverage: dict[tuple[str, str], list[str]]) -> list
     ]
 
 
+def _resolve_coverage_events(
+    root: Path,
+    record: dict[str, Any],
+    stream: str,
+    dates: tuple[date, date, date, date],
+    events: list[str],
+    action_records: dict[str, list[dict[str, Any]]],
+) -> list[tuple[str, date]]:
+    """Resolve a complete claim's event IDs through records from its own source."""
+    evidence_start, evidence_end, requested_start, requested_end = dates
+    resolved: list[tuple[str, date]] = []
+    for event_id in events:
+        effective_date = _event_effective_date(
+            root, event_id, record["instrument"], stream, record["source"], action_records
+        )
+        if not evidence_start <= effective_date <= evidence_end:
+            raise CaptureError(f"action event {event_id} is outside coverage dates")
+        if requested_start <= effective_date <= requested_end:
+            resolved.append((event_id, effective_date))
+    return resolved
+
+
+def _coverage_claims_conflict(
+    source: str,
+    events: list[tuple[str, date]],
+    other_source: str,
+    other_events: list[tuple[str, date]],
+    shared_start: date,
+    shared_end: date,
+) -> bool:
+    """Compare overlapping claims without treating provider-local IDs as global IDs."""
+    current_shared = [event for event in events if shared_start <= event[1] <= shared_end]
+    other_shared = [event for event in other_events if shared_start <= event[1] <= shared_end]
+    if source == other_source:
+        return sorted(current_shared) != sorted(other_shared)
+    return sorted(event_date for _, event_date in current_shared) != sorted(
+        event_date for _, event_date in other_shared
+    )
+
+
 def _parse_coverage_dates(start: str, end: str) -> tuple[date, date]:
     """Parse and order requested coverage endpoints."""
     try:
@@ -347,24 +387,49 @@ def require_action_coverage(
             action_records.setdefault(record["source_id"], []).append(record)
 
     coverage: dict[tuple[str, str], list[str]] = {}
+    claims: dict[
+        tuple[str, str],
+        list[tuple[str, date, date, list[tuple[str, date]]]],
+    ] = {}
     for record in records:
         if record["record_kind"] != "action_coverage":
             continue
         stream, evidence_start, evidence_end, events = _coverage_evidence(root, record)
-        if evidence_start <= requested_start and evidence_end >= requested_end:
-            resolved_events: list[str] = []
-            for event_id in events:
-                effective_date = _event_effective_date(
-                    root, event_id, record["instrument"], stream, record["source"], action_records
-                )
-                if not evidence_start <= effective_date <= evidence_end:
-                    raise CaptureError(f"action event {event_id} is outside coverage dates")
-                if requested_start <= effective_date <= requested_end:
-                    resolved_events.append(event_id)
-            key = (record["instrument"], stream)
-            if key in coverage and set(coverage[key]) != set(resolved_events):
+        overlap_start = max(evidence_start, requested_start)
+        overlap_end = min(evidence_end, requested_end)
+        if overlap_start > overlap_end:
+            continue
+
+        resolved_events = _resolve_coverage_events(
+            root,
+            record,
+            stream,
+            (evidence_start, evidence_end, overlap_start, overlap_end),
+            events,
+            action_records,
+        )
+
+        key = (record["instrument"], stream)
+        for other_source, other_start, other_end, other_events in claims.get(key, []):
+            shared_start = max(overlap_start, other_start)
+            shared_end = min(overlap_end, other_end)
+            if shared_start > shared_end:
+                continue
+            if _coverage_claims_conflict(
+                record["source"],
+                resolved_events,
+                other_source,
+                other_events,
+                shared_start,
+                shared_end,
+            ):
                 raise CaptureError(f"conflicting action coverage: {key}")
-            coverage[key] = resolved_events
+        claims.setdefault(key, []).append(
+            (record["source"], overlap_start, overlap_end, resolved_events)
+        )
+
+        if evidence_start <= requested_start and evidence_end >= requested_end:
+            coverage[key] = [event_id for event_id, _ in resolved_events]
 
     missing = _missing_action_coverage(coverage)
     if missing:
