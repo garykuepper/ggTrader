@@ -110,6 +110,16 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             if date < values["realization"].date:
                 raise ValueError("Query date cannot precede the sale")
             return method(book, *args, **kwargs)
+        self._require_prior_assessments(date)
+        if method.__name__ == "year_end":
+            year = values["year"]
+            if type(year) is not int or date != pd.Timestamp(year=year, month=12, day=31):
+                raise ValueError("assessment must be dated December 31 of its year")
+        elif method.__name__ not in {"liquidation_value"} and any(
+            event.kind == "tax_assessment" and event.payload["year"] == date.year
+            for event in book.events
+        ):
+            raise ValueError("Economic action cannot follow the year's assessment")
         if method.__name__ in {"year_end", "terminal_liquidate", "liquidation_value"}:
             opening = book.events[0]
             if opening.payload["zero_prior_tax_history"] is not True:
@@ -282,13 +292,32 @@ class OpeningBook:
     def _require_prior_assessments(self, day: pd.Timestamp) -> None:
         """Require each modeled prior year to have its dated close."""
         assessments = {
-            event.payload["year"]: event.date
-            for event in self.events
-            if event.kind == "tax_assessment"
+            event.payload["year"]: event for event in self.events if event.kind == "tax_assessment"
         }
         for year in range(self.events[0].date.year, day.year):
-            if assessments.get(year) != pd.Timestamp(year=year, month=12, day=31):
+            assessment = assessments.get(year)
+            end = pd.Timestamp(year=year, month=12, day=31)
+            if assessment is None or assessment.date != end:
                 raise ValueError(f"Missing or incorrectly dated assessment for {year}")
+            if any(
+                event.date == end
+                and event.seq > assessment.seq
+                and event.kind
+                in {
+                    "buy",
+                    "sell",
+                    "split",
+                    "rename",
+                    "qualified_dividend",
+                    "unqualified_dividend",
+                    "interest",
+                    "tax_payment",
+                    "dividend_entitlement",
+                    "dividend_payment",
+                }
+                for event in self.events
+            ):
+                raise ValueError(f"assessment precedes a year-end action for {year}")
 
     def entitle_dividend(
         self,

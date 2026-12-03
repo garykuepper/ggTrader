@@ -358,7 +358,6 @@ def test_dividend_reassessment_overflow_does_not_mutate_book() -> None:
     book = build([seed(qty=1)], [])
     book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-02"), True)
     book.buy("OTHER", 1, 1e308, pd.Timestamp("2025-02-03"))
-    book.year_end(2025, pd.Timestamp("2025-02-04"))
     before = (book.cash, book.events, book.unpaid_tax)
     with pytest.raises(ValueError):
         book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-06"), True)

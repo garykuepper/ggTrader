@@ -88,10 +88,9 @@ def test_rejects_close_after_new_year_action_and_missing_shares() -> None:
     """A late close or an unavailable asset cannot mutate the book."""
     module = importlib.import_module("year_close_funding")
     book = book_with_bill()
-    book.interest(1, pd.Timestamp("2025-01-01"))
     events = book.events
-    with pytest.raises(ValueError, match="chronolog"):
-        module.close_and_fund(book, 2024, 240, [], "2025-01-02", 0)
+    with pytest.raises(ValueError, match="assessment"):
+        book.interest(1, pd.Timestamp("2025-01-01"))
     assert book.events == events
     book = book_with_bill()
     events = book.events
@@ -138,7 +137,6 @@ def test_february_dividend_follows_close_and_is_taxed_in_new_year() -> None:
     ]
     module.close_and_fund(book, 2024, 240, fills, "2025-02-02", 2)
     book.dividend("Z", 1, pd.Timestamp("2025-02-03"), True)
-    assert book.year_end(2024, pd.Timestamp("2025-02-03")) == 240
     assert book.year_end(2025, pd.Timestamp("2025-12-31")) == pytest.approx(30.3)
     assert book.cash == pytest.approx(40)
     assert book.verify_chain()
@@ -169,13 +167,11 @@ def test_rejects_payment_after_next_year_end_without_mutation() -> None:
 
 def test_rejects_assessment_before_year_end_without_mutation() -> None:
     """An earlier partial-year assessment is not a December 31 close."""
-    module = importlib.import_module("year_close_funding")
     book = book_with_bill()
-    book.year_end(2024, pd.Timestamp("2024-12-15"))
     events = book.events
     with pytest.raises(ValueError, match="assess"):
-        module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
-    assert book.events == events and book.cash == 0 and book.unpaid_tax == 240
+        book.year_end(2024, pd.Timestamp("2024-12-15"))
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 0
 
 
 def test_exact_costed_sale_funds_payment_without_negative_cash() -> None:
@@ -337,11 +333,12 @@ def test_premature_prior_year_assessment_rolls_back() -> None:
     """A partial-year assessment cannot satisfy a later close's prerequisite."""
     module = importlib.import_module("year_close_funding")
     book = book_with_bill()
-    book.year_end(2024, pd.Timestamp("2024-12-15"))
     events = book.events
     with pytest.raises(ValueError, match="assessment"):
+        book.year_end(2024, pd.Timestamp("2024-12-15"))
+    with pytest.raises(ValueError, match="assessment"):
         module.close_and_fund(book, 2025, 0, [], "2026-01-02", 0)
-    assert book.events == events and book.cash == 0 and book.unpaid_tax == 240
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 0
 
 
 def test_cash_roundoff_is_recorded_and_reconciles() -> None:
@@ -622,19 +619,17 @@ def test_roundoff_correction_rolls_back_if_payment_exceeds_tax() -> None:
 @pytest.mark.parametrize("action", ["sell", "dividend", "split"])
 def test_same_day_action_after_assessment_rejects_close_atomically(action: str) -> None:
     """An assessment must follow every economic action on the close date."""
-    module = importlib.import_module("year_close_funding")
     book = book_with_bill()
     day = pd.Timestamp("2024-12-31")
     book.year_end(2024, day)
-    if action == "sell":
-        book.sell("X", 1, 100, day)
-    elif action == "dividend":
-        book.dividend("X", 1, day, True)
-    else:
-        book.split("X", 2, day)
     before = (book.events, book.cash, book.unpaid_tax)
-    with pytest.raises(ValueError, match="[Aa]ssessment"):
-        module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
+    with pytest.raises(ValueError, match="assessment"):
+        if action == "sell":
+            book.sell("X", 1, 100, day)
+        elif action == "dividend":
+            book.dividend("X", 1, day, True)
+        else:
+            book.split("X", 2, day)
     assert (book.events, book.cash, book.unpaid_tax) == before
     assert book.verify_chain()
 
@@ -648,3 +643,66 @@ def test_same_day_sale_before_assessment_accepts_close() -> None:
     assessed = book.year_end(2024, day)
     assert module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0) == assessed
     assert book.verify_chain()
+
+
+@pytest.mark.parametrize(
+    "action", ["buy", "sell", "split", "rename", "dividend", "interest", "pay_tax"]
+)
+def test_public_actions_require_prior_close_and_reject_after_same_day_close(action: str) -> None:
+    """Every economic action respects the same annual boundary atomically."""
+
+    def act(book: object, day: pd.Timestamp) -> None:
+        actions = {
+            "buy": lambda: book.buy("X", 1, 1, day),
+            "sell": lambda: book.sell("X", 1, 100, day),
+            "split": lambda: book.split("X", 2, day),
+            "rename": lambda: book.rename("X", "Q", day),
+            "dividend": lambda: book.dividend("X", 1, day, True),
+            "interest": lambda: book.interest(1, day),
+            "pay_tax": lambda: book.pay_tax(0, day),
+        }
+        actions[action]()
+
+    book = book_with_bill()
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="assessment"):
+        act(book, pd.Timestamp("2025-02-01"))
+    assert (book.events, book.cash) == before
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="assessment"):
+        act(book, pd.Timestamp("2024-12-31"))
+    assert (book.events, book.cash) == before
+
+
+@pytest.mark.parametrize(
+    "year,date", [(2024, "2024-12-15"), (2024, "2025-12-31"), (2025, "2025-12-31")]
+)
+def test_assessment_requires_exact_date_and_prior_closes(year: int, date: str) -> None:
+    """A close cannot be misdated or skip any earlier modeled year."""
+    book = book_with_bill()
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="assessment"):
+        book.year_end(year, pd.Timestamp(date))
+    assert (book.events, book.cash) == before
+
+
+def test_prior_close_followed_by_same_day_action_is_rejected() -> None:
+    """A legacy out-of-order ledger cannot pass a later chronological boundary."""
+    book = book_with_bill()
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    book._book.interest(1, pd.Timestamp("2024-12-31"))
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="assessment"):
+        book.interest(1, pd.Timestamp("2025-02-01"))
+    assert (book.events, book.cash) == before
+
+
+def test_misdated_older_assessment_rejects_later_action() -> None:
+    """A legacy misdated assessment cannot satisfy the following year's close."""
+    book = book_with_bill()
+    book._book.year_end(2024, pd.Timestamp("2024-12-15"))
+    before = (book.events, book.cash)
+    with pytest.raises(ValueError, match="incorrectly dated assessment"):
+        book.interest(1, pd.Timestamp("2026-02-01"))
+    assert (book.events, book.cash) == before

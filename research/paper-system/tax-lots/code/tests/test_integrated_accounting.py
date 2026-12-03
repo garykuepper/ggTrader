@@ -137,10 +137,10 @@ def test_terminal_rejects_nonfinite_tax_and_existing_current_assessment() -> Non
         book.terminal_liquidate({"X": 0}, pd.Timestamp("2024-12-03"))
     assert (book.events, book.cash) == before
     book = opening([])
-    book.year_end(2024, pd.Timestamp("2024-12-01"))
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
     before = book.events
-    with pytest.raises(ValueError, match="already has an assessment"):
-        book.terminal_liquidate({}, pd.Timestamp("2024-12-02"))
+    with pytest.raises(ValueError, match="assessment"):
+        book.terminal_liquidate({}, pd.Timestamp("2024-12-31"))
     assert book.events == before
 
 
@@ -160,8 +160,8 @@ def test_terminal_seals_against_later_wash_and_retains_sale_identity() -> None:
     unsealed = opening([lot("X", 1, 100, "2024-06-01", 1), lot("Y", 1, 50, "2024-06-01", 2)])
     unsealed.sell("Y", 1, 100, pd.Timestamp("2024-11-30"))
     unsealed.sell("X", 1, 50, pd.Timestamp("2024-12-01"))
-    unsealed.year_end(2024, pd.Timestamp("2024-12-01"))
     unsealed.buy("X", 1, 50, pd.Timestamp("2024-12-02"))
+    unsealed.year_end(2024, pd.Timestamp("2024-12-31"))
     assert unsealed.unpaid_tax == pytest.approx(12)
 
 
