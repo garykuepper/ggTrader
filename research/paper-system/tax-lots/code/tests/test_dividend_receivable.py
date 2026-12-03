@@ -324,8 +324,61 @@ def test_same_day_receivable_order_fails_atomically(payable: str) -> None:
 
 
 def test_unknown_receivable_source_fails_atomically() -> None:
-    book = funded_receivable(source="unknown")
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     before = book.events
-    with pytest.raises(ValueError, match="source"):
-        book.close_and_fund(2024, 0, [], "2025-01-04", 0)
+    with pytest.raises(ValueError):
+        book.entitle_dividend(
+            "d1", "X", 1, 1, "2024-12-02", "2025-01-02", True, "unknown", "2024-12-01"
+        )
+    assert book.events == before
+
+
+def test_paid_receivable_cannot_be_duplicated_after_rename() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    entitlement(book)
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    book.pay_dividend("d1", "2025-01-02")
+    book.rename("X", "Y", pd.Timestamp("2025-01-02"))
+    before = book.events
+    with pytest.raises(ValueError, match="conflict"):
+        book.dividend("Y", 1, pd.Timestamp("2025-01-02"), True)
+    assert book.events == before
+
+
+def test_replay_rejects_nonfinite_total_assessed_tax() -> None:
+    lots = [lot("X", 1, 0, "2023-01-01", 1), lot("Y", 1, 0, "2023-01-01", 2)]
+    history = [
+        {"kind": "sell", "symbol": "X", "qty": 1, "price": 1e308, "date": "2023-10-02"},
+        {"kind": "buy", "symbol": "Z", "qty": 1, "price": 1e308, "date": "2023-10-03"},
+        {"kind": "sell", "symbol": "Y", "qty": 1, "price": 1e308, "date": "2024-10-02"},
+    ]
+    with pytest.raises(ValueError, match="nonfinite"):
+        import_opening_history(
+            TaxParams(st_rate=1, lt_rate=1),
+            cash=0,
+            history_start="2023-10-01",
+            window_start="2025-01-01",
+            lots=lots,
+            history=history,
+            no_pending_prior_washes=True,
+            complete_history=True,
+            no_unrepresented_cash_movements=True,
+            no_pre_window_unpaid_receivables=True,
+            zero_prior_tax_history=True,
+        )
+
+
+def test_funding_rolls_back_new_assessment_receipt_and_sale() -> None:
+    from tax_lots import InsufficientCash
+    from year_close_funding import FundingSale
+
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    book.interest(100, pd.Timestamp("2024-12-01"))
+    book.buy("Z", 1, 100, pd.Timestamp("2024-12-01"))
+    entitlement(book)
+    before = book.events
+    with pytest.raises(InsufficientCash):
+        book.close_and_fund(2024, 200, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
     assert book.events == before and book.cash == 0
+    assert set(book._receivables()) == {"d1"}
+    assert book.verify_chain()

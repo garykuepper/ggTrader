@@ -91,8 +91,7 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         ):
             raise ValueError("Dividend payment is overdue")
         if method.__name__ == "dividend" and any(
-            event.kind == "dividend_entitlement" and event.payload["symbol"] == values["symbol"]
-            for event in book.events
+            event.kind == "dividend_entitlement" for event in book.events
         ):
             raise ValueError("Legacy dividend conflicts with recorded entitlement")
         if method.__name__ != "loss_status" and date < book._boundary:
@@ -309,9 +308,7 @@ class OpeningBook:
         ):
             raise ValueError("Entitlement cannot follow the year's assessment")
         if any(
-            event.kind in {"qualified_dividend", "unqualified_dividend"}
-            and event.payload.get("symbol") == symbol
-            for event in self.events
+            event.kind in {"qualified_dividend", "unqualified_dividend"} for event in self.events
         ):
             raise ValueError("Legacy dividend conflicts with recorded entitlement")
         if (
@@ -319,6 +316,7 @@ class OpeningBook:
             or not identifier.strip()
             or not isinstance(source, str)
             or not source.strip()
+            or source.strip().casefold() == "unknown"
             or type(qualified) is not bool
             or known > ex
             or any(
@@ -588,6 +586,9 @@ def import_opening_history(
         _symbol(fill["symbol"])
         while replay_year < date.year:
             book.year_end(replay_year, pd.Timestamp(year=replay_year, month=12, day=31))
+            from year_close_funding import _check_balances
+
+            _check_balances(OpeningBook(book))
             replay_year += 1
         getattr(book, fill["kind"])(fill["symbol"], fill["qty"], fill["price"], date)
         from year_close_funding import _check_balances
@@ -596,6 +597,9 @@ def import_opening_history(
         previous = date
     while replay_year < window.year:
         book.year_end(replay_year, pd.Timestamp(year=replay_year, month=12, day=31))
+        from year_close_funding import _check_balances
+
+        _check_balances(OpeningBook(book))
         replay_year += 1
     book._boundary = window
     return OpeningBook(book)
