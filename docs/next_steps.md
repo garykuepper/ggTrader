@@ -1,6 +1,8 @@
 # Next Steps
 
 
+Review fixes seal a successfully terminally liquidated book against further economic actions; a later replacement purchase could otherwise turn the illustrative $150 into a $12 tax liability. The atomic close can stage caller-supplied dated dividends before funding sales; same-day dividend and sale ordering is rejected. The insolvency test now closes 2024 before the 2025 loss sales. Direct book actions can still bypass the close operation, input completeness and classifications are caller attestations, and full accounting acceptance remains blocked. These fixes are self-reviewed.
+
 The study-local synthetic accounting interface now combines guarded opening history, close and funding, and exact-lot atomic terminal liquidation. Six new integration checks and 83 existing targeted checks passed. Direct actions can bypass the funding operation, inputs remain attestations, and independent review and accounting acceptance remain open; no production use is authorized.
 
 What needs a decision or a date right now. Last updated 2026-12-03. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).

@@ -11,7 +11,7 @@ from tax_lots import WASH_WINDOW, LedgerEvent, TaxLotBook, TaxParams, _Lot
 from ggTrader.data.core.index_constituents import normalize_yf_ticker
 
 if TYPE_CHECKING:
-    from year_close_funding import FundingSale
+    from year_close_funding import FundingDividend, FundingSale
 
 
 class OpeningLot(TypedDict):
@@ -66,6 +66,8 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
 
     def checked(self: "OpeningBook", *args: Any, **kwargs: Any) -> Any:
         book = self._book
+        if getattr(book, "_sealed", False) and method.__name__ != "loss_status":
+            raise ValueError("Terminal book is sealed")
         values = sig.bind(book, *args, **kwargs).arguments
         date = _day(values.get("date", values.get("asof")))
         if date < book._boundary:
@@ -127,6 +129,7 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             _check_balances(OpeningBook(candidate))
             result = terminal_liquidate(candidate, values["prices"], date)
             _check_balances(OpeningBook(candidate))
+            candidate._sealed = True
         else:
             result = method(candidate, *args, **kwargs)
         if not math.isfinite(candidate.cash):
@@ -242,11 +245,15 @@ class OpeningBook:
         sales: list["FundingSale"],
         payment_date: str,
         max_sales: int,
+        *,
+        dividends: list["FundingDividend"] | None = None,
     ) -> float:
         """Close and fund a synthetic year using explicitly supplied fills."""
         from year_close_funding import close_and_fund
 
-        return close_and_fund(self, year, payment, sales, payment_date, max_sales)
+        return close_and_fund(
+            self, year, payment, sales, payment_date, max_sales, dividends=dividends
+        )
 
     buy = _guard(TaxLotBook.buy)
     sell = _guard(TaxLotBook.sell)

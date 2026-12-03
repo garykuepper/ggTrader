@@ -62,3 +62,5 @@ size, including inverse-volatility for B5 if considered. Do not reinstate retire
 Independent reviews from two vendors and full checks are required before merge. Figure checks
 are required for reports; self-review is not independent. No merge, push, deployment, broker order
 or production state change is authorized by this programme.
+
+Accounting review corrections: terminal results are sealed, and the atomic close can include dated caller-supplied dividends before funding sales. Input verification, direct-action bypass and full accounting acceptance remain open; see the accounting audit.

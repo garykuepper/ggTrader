@@ -86,6 +86,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 integrated synthetic prototype:** `OpeningBook` now exposes the existing atomic year-close/funding operation and uses exact-lot atomic terminal liquidation under its chronology and prior-tax-history guards. Precommitted examples and 89 targeted checks pass; the insolvency example executed the zero-price X/Y sales before, rather than after, the close, as recorded in the audit. Direct ordinary actions can still bypass the close operation. This is self-reviewed, not independent review or complete-path acceptance; attested inputs remain unverified and unsupported prior tax history fails closed. Task 2 and its checkboxes remain open.
 
+**2026-12-03 integrated review fixes:** Terminal liquidation seals the book; staged caller-supplied dividends can precede funding sales in the atomic close. Same-day dividend/sale order and other intervening actions are unsupported. The insolvency test now follows the precommitted close-before-loss-sales order. Inputs remain unverified, direct actions still bypass the close operation, and acceptance and independent re-review remain open. These fixes are self-reviewed.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.

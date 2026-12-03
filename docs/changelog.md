@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (accounting review corrections)
+
+Review fixes seal a successfully terminally liquidated book against further economic actions; a later replacement purchase could otherwise turn the illustrative $150 into a $12 tax liability. The atomic close can stage caller-supplied dated dividends before funding sales; same-day dividend and sale ordering is rejected. The insolvency test now closes 2024 before the 2025 loss sales. Direct book actions can still bypass the close operation, input completeness and classifications are caller attestations, and full accounting acceptance remains blocked. These fixes are self-reviewed.
+
 ## 2026-12-03 (synthetic accounting integration)
 
 - Connected the study-local guarded opening book to explicit year-close funding and exact fractional-lot atomic terminal liquidation. Six integration checks and 83 adjacent checks passed. Direct actions can bypass the funding operation; prior-history attestations need verification and independent review and accounting acceptance remain open. No production use or strategy result is claimed.

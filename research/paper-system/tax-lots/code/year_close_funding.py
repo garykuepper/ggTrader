@@ -22,6 +22,16 @@ class FundingSale:
     date: str
 
 
+@dataclass(frozen=True)
+class FundingDividend:
+    """Supply a dated dividend and its caller-determined tax classification."""
+
+    symbol: str
+    per_share: float
+    qualified: bool
+    date: str
+
+
 def close_and_fund(
     book: OpeningBook,
     year: int,
@@ -29,8 +39,12 @@ def close_and_fund(
     sales: list[FundingSale],
     payment_date: str,
     max_sales: int,
+    *,
+    dividends: list[FundingDividend] | None = None,
 ) -> float:
     """Commit the annual close, explicit fills and payment together or not at all."""
+    if getattr(book._book, "_sealed", False):
+        raise ValueError("Terminal book is sealed")
     if type(year) is not int or type(max_sales) is not int or max_sales < 0:
         raise ValueError("Year and nonnegative sale limit must be integers")
     if len(sales) > max_sales:
@@ -71,6 +85,8 @@ def close_and_fund(
             raise ValueError(f"Assessment precedes a year-end action for {prior_year}")
     previous = end
     for sale in sales:
+        if not isinstance(sale, FundingSale):
+            raise ValueError("Unsupported funding action")
         _symbol(sale.symbol)
         date = _day(sale.date)
         if date <= end or date < previous or date > paid_on:
@@ -80,12 +96,27 @@ def close_and_fund(
         if not math.isfinite(sale.price) or sale.price <= 0:
             raise ValueError("Sale price must be finite and positive")
         previous = date
+    dividends = dividends or []
+    for dividend in dividends:
+        if not isinstance(dividend, FundingDividend) or type(dividend.qualified) is not bool:
+            raise ValueError("Unsupported funding action or dividend classification")
+        _symbol(dividend.symbol)
+        date = _day(dividend.date)
+        if date <= end or date > paid_on:
+            raise ValueError("Funding dividend chronology is invalid")
+    if {_day(sale.date) for sale in sales} & {_day(dividend.date) for dividend in dividends}:
+        raise ValueError("Dividend and funding sale on the same day have ambiguous order")
+    actions = sorted([*sales, *dividends], key=lambda action: _day(action.date))
     memo = {id(sale.realization): sale.realization for sale in book._book._sales}
     candidate = deepcopy(book, memo)
     _check_balances(candidate)
     assessed = candidate.year_end(year, end)
-    for sale in sales:
+    for sale in actions:
         date = _day(sale.date)
+        if isinstance(sale, FundingDividend):
+            candidate.dividend(sale.symbol, sale.per_share, date, sale.qualified)
+            _check_balances(candidate)
+            continue
         candidate._book._append(
             "funding_sale",
             date,
