@@ -39,6 +39,13 @@ forward scoring to Phase 4. Existing phase milestones do not capture this cross-
 their statuses do not change merely because preparation has started. A phase becomes Running
 only when one of its own milestones is Running. No rule is registered or queued.
 
+Task 3 now has a separate file-backed capture contract and isolated synthetic fixtures; see the
+[implementation report](../../../.superpowers/sdd/2026-12-03-b5-c8-full-triage-testing/task-3-implementation-report.md).
+The manifest fixes SPY, SSO and provisional BIL. This proves the capture mechanics only: no real
+source records were collected, the cash instrument is not selected, and per-instrument source
+completeness and historical point-in-time availability remain unproven. Registration stays
+blocked.
+
 ## Registration and review obligations
 
 The [forward form](../../stock-signals/forward-check/2026-MM-DD-forward-check-registration-TEMPLATE.md)

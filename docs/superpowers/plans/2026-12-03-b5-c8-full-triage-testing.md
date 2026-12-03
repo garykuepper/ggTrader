@@ -68,10 +68,12 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.
 
-- [ ] Inventory free sources for SPY, SSO and the selected bill/cash instrument, including raw prices, splits, distributions, tax character and availability timestamps. The existing forward collector excludes ETFs and lacks these actions and yields; do not assume coverage.
-- [ ] Specify a separate append-only, checksummed capture with a fixed instrument list, observed-at time, source identifiers and immutable raw records. Do not modify the live database. Document a compliant read-only research path and what happens when a required record is missing.
-- [ ] Add isolated fixture tests for missing distribution, split handling, adjusted-price double counting and data timestamp after decision time. Prove quantity is determined without a future fill price. Run only the corresponding targeted wrapper tests.
-- [ ] Record whether a capture path is feasible and demonstrably complete for each instrument. If not, stop registration and name the missing source or implementation. Any database load, live collector deployment or external action has its own authorization and backup gate. Commit the evidence and tracking update.
+- [x] Inventory free sources for SPY, SSO and the selected bill/cash instrument, including raw prices, splits, distributions, tax character and availability timestamps. The existing forward collector excludes ETFs and lacks these actions and yields; do not assume coverage.
+- [x] Specify a separate append-only, checksummed capture with a fixed instrument list, observed-at time, source identifiers and immutable raw records. Do not modify the live database. Document a compliant read-only research path and what happens when a required record is missing.
+- [x] Add isolated fixture tests for missing distribution, split handling, adjusted-price double counting and data timestamp after decision time. Prove quantity is determined without a future fill price. Run only the corresponding targeted wrapper tests.
+- [x] Record whether a capture path is feasible and demonstrably complete for each instrument. If not, stop registration and name the missing source or implementation. Any database load, live collector deployment or external action has its own authorization and backup gate. Commit the evidence and tracking update.
+
+**2026-12-03 result:** The dated inventory and append-only file capture contract are documented in the [Task 3 report](../../../.superpowers/sdd/2026-12-03-b5-c8-full-triage-testing/task-3-implementation-report.md). Synthetic targeted fixtures cover missing versus verified-zero action coverage, split basis/value, raw versus adjusted distribution accounting, as-of timing, and quantity sizing independent of later fills. SPY, SSO and provisional BIL remain blocked for registration because complete source coverage and historical point-in-time availability are unproven; BIL is not a frozen cash choice. No live capture or data source was accessed.
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 

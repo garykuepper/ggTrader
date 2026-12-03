@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (B5/C8 ETF capture contract)
+
+- Added a file-backed, append-only capture primitive for SPY, SSO and provisional BIL, with immutable raw blobs, manifest and ledger hashes, as-of checks, required-record coverage, and synthetic tests for actions, splits, adjusted-price accounting and quantity timing. No live source data was collected. Source completeness and point-in-time availability remain unproven for each instrument, BIL is not selected, and forward registration remains blocked.
+
 ## 2026-12-03 (B5/C8 accounting audit)
 
 - Added six reproducible synthetic tax-lot accounting checks. All matched their hand calculations; allocation accounting acceptance remains blocked on opening-lot history and tax-funding policy. No strategy backtest or historical result changed.
