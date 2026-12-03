@@ -54,7 +54,7 @@
 ## Task 1: Establish the evidence and decision checklist
 
 - [x] Read the shared roadmap, next steps, verdict roster, backlog and window-use ledger. Confirm the two lane assignments and the evidence-file ownership above; create the audit directory and record work starting in this plan and required tracking docs. Do not change the finished Phase 1 plan.
-- [x] Give each investigator the same evidence standard: inventory their linked sources, prior local studies, variants and windows; record evaluation dates, costs, taxes, evidence type, source locators and unknowns. Each checks relevant `gg-library` passages, compares dates with the window-use ledger, and maintains an item-specific checklist with verified, unresolved or not-applicable outcomes and reasons. Completed sequentially; unavailable/missing source evidence is recorded as unresolved, not inferred.
+- [x] Give each investigator the same evidence standard: inventory their linked sources, prior local studies, variants and windows; record evaluation dates, costs, taxes, evidence type, source locators and unknowns. Each checks relevant `gg-library` passages, compares dates with the window-use ledger, and maintains an item-specific checklist with verified, unresolved or not-applicable outcomes and reasons. Investigations ran in parallel; the write-up was completed sequentially. Unavailable/missing source evidence is recorded as unresolved, not inferred.
 
 **Done when:** Shared setup is recorded and both investigators can start independently. Their inventories and completed checklists are deliverables of Tasks 2 and 3, respectively.
 

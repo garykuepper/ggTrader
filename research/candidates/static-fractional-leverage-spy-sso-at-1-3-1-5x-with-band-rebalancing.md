@@ -66,7 +66,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#a23-static-fractional-
   - Acknowledge maximum drawdown of ≥1.3× SPY's.
   - Sharpe will be below SPY's.
   - The owner decides how much risk to accept. The lab does not determine the verdict.
-- Terms: Sharpe is return relative to volatility. The 24/15 and 40.8/23.8 scenarios give the short-term and long-term tax rates, respectively, in each pair. A holdout is a period reserved for testing. In the real, synthetic and stress windows, drawdown and Sharpe are based on account value after annual portfolio-funded taxes and before terminal liquidation. The rolling-window comparison is pre-tax. [Study report](../allocation/static-leverage/2026-09-30-static-fractional-leverage.md)
+- Terms: Sharpe is return relative to volatility. The 24/15 and 40.8/23.8 scenarios give the short-term and long-term tax rates, respectively, in each pair. A holdout is a period reserved for testing. In the real, synthetic and stress windows, drawdown and Sharpe are based on account value after annual portfolio-funded taxes and before terminal liquidation. The rolling-window comparison uses the same account values after annual tax payments and before terminal liquidation. [Study report](../allocation/static-leverage/2026-09-30-static-fractional-leverage.md)
 
 ## Original status
 

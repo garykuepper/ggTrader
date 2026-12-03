@@ -82,7 +82,7 @@ pending trades and distributions on the first bar of a new year before assessing
 the historical `Book` uses shared annual gain accumulators, so any sale realization or distribution
 on that bar enters the prior-year tax bucket. The effect on the saved results has not been measured.
 The Sharpe and drawdown values are unchanged; this clarification does not rerun the study or change
-its historical conclusions. The separate rolling-window comparison remains labeled pre-tax.
+its historical conclusions. The columns originally labeled pre-tax CAGR and the rolling-window comparison also use account values after annual tax payments and before terminal liquidation. The beta comparison uses that same tax-affected SPY return, so its pre-tax interpretation is not established.
 
 Beta-matched pre-tax expectation (rf 1.64% + β·(SPY − rf)): 1.3x → 13.94%,
 1.5x → 15.83%. Realized: 12.71% and 13.76%. **Shortfall 1.2 and 2.1 pt/yr** =

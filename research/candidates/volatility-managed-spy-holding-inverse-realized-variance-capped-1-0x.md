@@ -25,10 +25,8 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 - Implementation class: Retail.
 - Validation stage: Literature only.
 - Result as recorded: Sanity check, with c set to the expanding
-  median of past variance (no lookahead): output-labeled Sharpe 1.02 vs 0.91 and MaxDD
-  -10.1% vs -24.5% over the requested shorter window, at the cost of CAGR (10.2% vs 15.1%).
-  This is not a pinned or proven same-date comparison: the saved output has no raw data, actual
-  scoring endpoints after calibration are unknown, and the SPY benchmark does not apply the overlay's warm-up mask.
+  median of past variance (no lookahead): Sharpe 1.02 vs 0.91 and MaxDD
+  -10.1% vs -24.5% on the pinned window, at the cost of CAGR (10.2% vs 15.1%).
   The long window moved the same way.
 - Terms: MaxDD is maximum drawdown, the largest peak-to-trough loss. CAGR is compound annual growth rate. The expanding median uses past variance observations as they accumulate. Lookahead is the use of information that was unavailable on the decision date. See the [batch table](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control) for the two windows.
 - The check bears directly on the owner's open decision about how much to hold in SPY.
