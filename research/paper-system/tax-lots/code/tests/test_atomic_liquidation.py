@@ -58,7 +58,37 @@ def test_prior_loss_identity_and_events_survive_success() -> None:
     assert book.events[: len(events)] == events
 
 
-def test_residual_lot_prevents_commit() -> None:
+def test_fractional_full_sale_realizes_each_lot_exactly() -> None:
+    """A rounded total must not leave part of a selected fractional lot."""
+    from atomic_liquidation import terminal_liquidate
+
+    book = TaxLotBook(TaxParams(), cash=200)
+    book.buy("X", 1.0, 100, pd.Timestamp("2023-01-01"))
+    book.buy("X", 0.2, 50, pd.Timestamp("2023-01-02"))
+    result = terminal_liquidate(book, {"X": 150}, pd.Timestamp("2025-01-02"))
+    sales = [event for event in book.events if event.kind == "sell"]
+    assert [event.payload["qty"] for event in sales] == [1.0, 0.2]
+    assert result == pytest.approx(259.5)
+    assert not book._lots
+    assert book.verify_chain()
+
+
+def test_full_sale_does_not_wash_against_another_sold_lot() -> None:
+    """All selected lots are excluded from replacement matches, including tiny lots."""
+    from atomic_liquidation import terminal_liquidate
+
+    book = TaxLotBook(TaxParams(), cash=2000)
+    book.buy("X", 1000, 1, pd.Timestamp("2024-12-01"))
+    book.buy("X", 0.0000000005, 0.5, pd.Timestamp("2024-12-02"))
+    terminal_liquidate(book, {"X": 0.75}, pd.Timestamp("2024-12-03"))
+    sales = [event for event in book.events if event.kind == "sell"]
+    assert [event.payload["qty"] for event in sales] == [1000, 0.0000000005]
+    assert not any(event.kind == "wash_adjustment" for event in book.events)
+    assert not book._lots
+    assert book.verify_chain()
+
+
+def test_residual_lot_prevents_commit(monkeypatch: pytest.MonkeyPatch) -> None:
     """The wrapper must not claim liquidation if a tiny lot remains."""
     from atomic_liquidation import terminal_liquidate
 
@@ -66,6 +96,13 @@ def test_residual_lot_prevents_commit() -> None:
     book.buy("X", 1000, 1, pd.Timestamp("2023-01-01"))
     book.buy("X", 0.0000000005, 0.5, pd.Timestamp("2023-01-02"))
     events = book.events
+
+    def incomplete_sale(self: TaxLotBook, prices: object, date: object) -> float:
+        self._lots.pop(0)
+        return self.cash
+
+    monkeypatch.setattr(TaxLotBook, "terminal_liquidate", incomplete_sale)
     with pytest.raises(ValueError, match="residual holdings"):
         terminal_liquidate(book, {"X": 2}, pd.Timestamp("2025-01-02"))
     assert book.events == events
+    assert len(book._lots) == 2

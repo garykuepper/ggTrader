@@ -9,6 +9,7 @@
 ## 2026-12-03 (B5/C8 terminal liquidation experiment)
 
 - Added a study-local transactional wrapper around the pinned tax-lot book for synthetic terminal liquidation: failed payment leaves the original book untouched. This is a partial safeguard, not accounting acceptance; opening history, chronological closing, tax funding and independent review remain outstanding. No historical evidence or strategy result changed.
+- Corrected its full-sale selection to use each lot's exact quantity, including fractional and very small lots, while rejecting any actual residual holdings. The pinned tax-lot book and prior evidence remain unchanged.
 
 ## 2026-12-03 (B5/C8 ETF capture contract)
 
