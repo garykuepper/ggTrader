@@ -341,3 +341,25 @@ def test_overflowing_dividend_does_not_mutate_book() -> None:
         book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-01"), True)
     assert (book.cash, book.events) == before
     book.interest(1, pd.Timestamp("2025-01-02"))
+
+
+def test_dividend_reassessment_overflow_does_not_mutate_book() -> None:
+    book = build([seed(qty=1)], [])
+    book.dividend("XYZ", 1e308, pd.Timestamp("2025-01-02"), True)
+    book.buy("OTHER", 1, 1e308, pd.Timestamp("2025-01-03"))
+    book.year_end(2025, pd.Timestamp("2025-01-04"))
+    before = (book.cash, book.events, book.unpaid_tax)
+    with pytest.raises(ValueError):
+        book.dividend("XYZ", 1e308, pd.Timestamp("2025-01-06"), True)
+    assert (book.cash, book.events, book.unpaid_tax) == before
+    book.interest(1, pd.Timestamp("2025-01-05"))
+
+
+def test_loss_status_rejects_alias_without_advancing_boundary() -> None:
+    from dataclasses import replace
+
+    book = build([seed(symbol="BRK-B")], [])
+    sale = book.sell("BRK-B", 1, 80, pd.Timestamp("2025-01-02"))[0]
+    with pytest.raises(ValueError):
+        book.loss_status(replace(sale, symbol="BRK/B"), pd.Timestamp("2025-02-01"))
+    book.interest(1, pd.Timestamp("2025-01-03"))

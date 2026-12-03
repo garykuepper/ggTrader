@@ -1,6 +1,7 @@
 """Import synthetic opening positions and their pre-window activity."""
 
 import math
+from copy import deepcopy
 from inspect import signature
 from typing import Any, Callable, TypedDict
 
@@ -69,6 +70,8 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         for key in ("symbol", "old", "new"):
             if key in values:
                 _symbol(values[key])
+        if "realization" in values:
+            _symbol(values["realization"].symbol)
         if "prices" in values:
             for symbol in values["prices"]:
                 _symbol(symbol)
@@ -78,7 +81,14 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             )
             if not math.isfinite(amount) or not math.isfinite(book.cash + amount):
                 raise ValueError("Dividend would produce a nonfinite balance")
-        result = method(book, *args, **kwargs)
+        if method.__name__ == "dividend":
+            # Reassessment can fail after a cash mutation; only commit on success.
+            memo = {id(sale.realization): sale.realization for sale in book._sales}
+            candidate = deepcopy(book, memo)
+            result = method(candidate, *args, **kwargs)
+            book.__dict__.update(candidate.__dict__)
+        else:
+            result = method(book, *args, **kwargs)
         book._boundary = max(book._boundary, date)
         return result
 
