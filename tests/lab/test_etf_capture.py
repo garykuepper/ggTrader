@@ -917,3 +917,29 @@ def test_identical_revisions_with_shared_publication_use_same_pin(tmp_path) -> N
         expected_pin=pin,
     )
     assert result["SPY:distribution"][0]["record_sha256"] == selected["record_sha256"]
+
+
+def test_repeated_old_revision_does_not_override_new_revision(tmp_path) -> None:
+    records = []
+    for hour, raw in ((10, b"A"), (11, b"B"), (12, b"A")):
+        records.append(
+            capture_raw(
+                tmp_path,
+                instrument="SPY",
+                record_kind="daily_bar",
+                source="fixture",
+                source_id="same-event",
+                observed_at=datetime(2026, 1, 1, hour, tzinfo=timezone.utc),
+                raw=raw,
+            )
+        )
+    chosen = select_revision(
+        tmp_path,
+        instrument="SPY",
+        source="fixture",
+        source_id="same-event",
+        record_kind="daily_bar",
+        decision_at=datetime(2026, 1, 1, 13, tzinfo=timezone.utc),
+        expected_pin=ledger_pin(records),
+    )
+    assert chosen["record_sha256"] == records[1]["record_sha256"]

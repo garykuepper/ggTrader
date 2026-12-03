@@ -519,14 +519,19 @@ def select_revision(
     eligible = [record for record in matching if decision_available_at(record) <= cutoff]
     if not eligible:
         raise CaptureError("no matching revision was available by the decision timestamp")
-    latest_available = max(decision_available_at(record) for record in eligible)
-    latest = [record for record in eligible if decision_available_at(record) == latest_available]
+    earliest_by_digest: dict[str, dict[str, Any]] = {}
+    for record in eligible:
+        digest = record["raw_sha256"]
+        if digest not in earliest_by_digest or decision_available_at(
+            record
+        ) < decision_available_at(earliest_by_digest[digest]):
+            earliest_by_digest[digest] = record
+    distinct = list(earliest_by_digest.values())
+    latest_available = max(decision_available_at(record) for record in distinct)
+    latest = [record for record in distinct if decision_available_at(record) == latest_available]
     if len({record["raw_sha256"] for record in latest}) > 1:
         raise CaptureError("unresolved revision conflict at the decision timestamp")
-    return min(
-        (record for record in eligible if record["raw_sha256"] == latest[0]["raw_sha256"]),
-        key=decision_available_at,
-    )
+    return latest[0]
 
 
 def split_position(
