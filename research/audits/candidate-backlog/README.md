@@ -76,6 +76,8 @@ below them as prose. Existing detail content stays intact and no historical verd
 
 ## Files
 
+The [draft audit report](2026-12-02-candidate-audit.md) summarizes the recommendations and remains under review.
+
 | File | What it holds |
 |---|---|
 | [2026-12-02-inventory.md](2026-12-02-inventory.md) | The 67 candidates as found, with status, detail page and audit-record column |
