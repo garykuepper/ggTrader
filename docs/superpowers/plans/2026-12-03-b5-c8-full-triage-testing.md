@@ -68,6 +68,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 opening-history prototype:** A study-local importer seeds synthetic homogeneous lots with adjusted basis, acquisition and purchase dates and replacement-use status, then replays dated fills through the pinned book. It requires at least 30 days of history and explicit completeness and no-older-pending-wash attestations. Synthetic mixed-term and both backward and forward same-symbol wash fixtures pass. These attestations cannot prove completeness; prior income, tax assessments and loss carries are not imported. This is not acceptance; tax funding, year close, integration and independent reviews remain open.
 
+**2026-12-03 opening-history review fixes:** The prototype now retains shared purchase identity across slices, requires explicit same-day purchase order, rejects ambiguous tied slices and malformed symbols, pins tax rates and guards dated caller actions from backdating. A synthetic direct-replay comparison and boundary checks pass. This is self-reviewed, not accounting acceptance; completeness, year closing, funding, integration and independent review remain open.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.

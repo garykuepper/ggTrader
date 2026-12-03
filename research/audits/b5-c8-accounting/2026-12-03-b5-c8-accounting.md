@@ -110,3 +110,19 @@ checks are recorded in the [implementation report](../../../.superpowers/sdd/202
 The study-local [importer](../../paper-system/tax-lots/code/opening_history.py) seeds homogeneous lots at a history boundary, recording adjusted per-share basis, original purchase date, tax holding-period start and whether a replacement slice was already used. It records those assumptions in the hash chain and replays ordered same-symbol buys and sells before the window through the pinned ledger. It requires at least 30 days of history, and explicit caller attestations that the fill history is complete and no prior sale remains eligible for a wash match at the boundary. Seed basis and holding periods must already reflect earlier adjustments; splits and renames during replay are unsupported. Completeness and the assertions cannot be proven by the importer. Only buy and sell fills are accepted; opening cash is supplied at the boundary, and earlier income, tax assessments, loss carries and external or cross-symbol activity are not imported. The caller must enforce chronology after return.
 
 Targeted synthetic fixtures check mixed short- and long-term lots, the 30-day backward replacement boundary, a pre-window loss followed by a replacement purchase, invalid inputs and the event chain. The prototype does not establish complete comparison-path acceptance, real broker parity or tax-law compliance. Funded sales, chronological year closing, integration and independent review remain open. The original report, raw JSON, pinned book and historical Book remain unchanged.
+
+
+## 9. Opening-history review correction
+
+The prior description of caller-enforced chronology in section 8 records the original prototype.
+The revised importer enforces a window-start and nondecreasing calendar-date boundary on its
+public dated actions. It requires an original purchase ID and explicit same-day purchase order,
+keeps that identity across washed and unwashed slices, rejects duplicate slice basis/date ties
+whose original ordering cannot be established, rejects symbols with whitespace or lowercase,
+and records tax rates in the opening event. A synthetic direct replay confirms that a sale of
+five washed shares at $80 does not treat the five unwashed shares of the same purchase as
+replacement shares; a later purchase matches the $100 loss and refers to the sale event.
+Same-day action order is still supplied by the caller; completeness attestations, external
+transactions and earlier tax history remain unverified. Terminal liquidation is still non-atomic
+in the pinned book. This correction was self-reviewed and does not constitute independent
+review or accounting acceptance. No historical result or pinned source was changed.

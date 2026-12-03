@@ -19,6 +19,8 @@ def seed(**overrides: object) -> dict[str, Any]:
         "acquired": "2023-01-01",
         "purchased": "2023-01-01",
         "replacement_used": False,
+        "purchase_id": "first",
+        "purchase_order": 1,
         **overrides,
     }
 
@@ -42,7 +44,17 @@ def build(
 
 def test_mixed_term_opening_lots_keep_basis_dates_and_audit() -> None:
     book = build(
-        [seed(), seed(qty=5, basis_per_share=120, acquired="2024-06-01", purchased="2024-06-01")],
+        [
+            seed(),
+            seed(
+                qty=5,
+                basis_per_share=120,
+                acquired="2024-06-01",
+                purchased="2024-06-01",
+                purchase_id="second",
+                purchase_order=2,
+            ),
+        ],
         [],
     )
     sales = book.sell("XYZ", 6, 130, pd.Timestamp("2025-02-01"))
@@ -116,7 +128,17 @@ def test_rejects_insufficient_history_and_invalid_order() -> None:
 
 def test_boundary_replacement_is_matched_to_pre_window_sale() -> None:
     book = build(
-        [seed(), seed(qty=5, basis_per_share=80, acquired="2024-11-30", purchased="2024-11-30")],
+        [
+            seed(),
+            seed(
+                qty=5,
+                basis_per_share=80,
+                acquired="2024-11-30",
+                purchased="2024-11-30",
+                purchase_id="second",
+                purchase_order=2,
+            ),
+        ],
         [{"kind": "sell", "symbol": "XYZ", "qty": 10, "price": 70, "date": "2024-12-30"}],
     )
     replacement = book.sell("XYZ", 5, 110, pd.Timestamp("2025-02-01"))[0]
@@ -144,3 +166,118 @@ def test_rejects_missing_completeness_attestation_and_unordered_history() -> Non
                 {"kind": "sell", "symbol": "XYZ", "qty": 1, "price": 1, "date": "2024-12-02"},
             ],
         )
+
+
+def test_imported_slices_match_direct_replay_on_sale_and_later_wash() -> None:
+    direct = TaxLotBook(TaxParams(), cash=3000)
+    direct.buy("XYZ", 5, 100, pd.Timestamp("2023-01-01"))
+    direct.sell("XYZ", 5, 70, pd.Timestamp("2024-11-01"))
+    direct.buy("XYZ", 10, 70, pd.Timestamp("2024-11-20"))
+    imported = build(
+        [
+            seed(
+                qty=5,
+                basis_per_share=100,
+                acquired="2023-01-20",
+                purchased="2024-11-20",
+                replacement_used=True,
+                purchase_id="1",
+            ),
+            seed(
+                qty=5,
+                basis_per_share=70,
+                acquired="2024-11-20",
+                purchased="2024-11-20",
+                purchase_id="1",
+            ),
+        ],
+        [{"kind": "sell", "symbol": "XYZ", "qty": 5, "price": 80, "date": "2024-12-02"}],
+    )
+    date = pd.Timestamp("2024-12-02")
+    a = direct.sell("XYZ", 5, 80, date)
+    b = [sale.realization for sale in imported._sales]
+    assert [(x.basis, x.gain, x.disallowed) for x in a] == [
+        (x.basis, x.gain, x.disallowed) for x in b
+    ]
+    direct.buy("XYZ", 5, 70, pd.Timestamp("2025-01-01"))
+    imported.buy("XYZ", 5, 70, pd.Timestamp("2025-01-01"))
+    for book in (direct, imported):
+        adjustment = [e for e in book.events if e.kind == "wash_adjustment"][-1]
+        sale = book.events[adjustment.payload["ref_seq"] - 1]
+        assert sale.kind == "sell"
+        assert adjustment.payload["sold_lot_id"] == sale.payload["lot_id"]
+        assert adjustment.payload["disallowed"] == 100
+
+
+def test_same_day_purchases_follow_explicit_order_not_input_order() -> None:
+    a = seed(qty=5, acquired="2024-11-20", purchased="2024-11-20", purchase_id="a")
+    b = seed(
+        qty=5, acquired="2024-11-20", purchased="2024-11-20", purchase_id="b", purchase_order=2
+    )
+    results = []
+    for rows in ([a, b], [b, a]):
+        book = build(rows, [])
+        sold = book.sell("XYZ", 5, 80, pd.Timestamp("2025-01-01"))[0].lot_id
+        results.append(
+            next(
+                e.payload["purchase_id"]
+                for e in book.events
+                if e.kind == "opening_lot" and e.payload["lot_id"] == sold
+            )
+        )
+    assert results == ["a", "a"]
+    with pytest.raises((ValueError, KeyError)):
+        build([{key: value for key, value in seed().items() if key != "purchase_order"}], [])
+
+
+def test_boundary_rejects_backdated_and_noncanonical_actions() -> None:
+    book = build([seed(purchase_id="a")], [])
+    with pytest.raises(ValueError):
+        book.buy("XYZ", 1, 1, pd.Timestamp("2024-12-31"))
+    book.interest(1, pd.Timestamp("2025-01-03"))
+    with pytest.raises(ValueError):
+        book.sell("XYZ", 1, 1, pd.Timestamp("2025-01-02"))
+    with pytest.raises(ValueError):
+        book.buy("XYZ ", 1, 1, pd.Timestamp("2025-01-04"))
+    with pytest.raises(ValueError):
+        build([seed(symbol="XYZ ", purchase_id="a")], [])
+
+
+def test_opening_event_pins_tax_rates() -> None:
+    book = opening_history.import_opening_history(
+        TaxParams(st_rate=0.31, lt_rate=0.12),
+        cash=0,
+        history_start="2024-12-01",
+        window_start="2025-01-01",
+        lots=[],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+    )
+    assert book.events[0].payload["st_rate"] == 0.31
+    assert book.events[0].payload["lt_rate"] == 0.12
+
+
+def test_ambiguous_slices_and_duplicate_purchase_order_fail_closed() -> None:
+    with pytest.raises(ValueError):
+        build([seed(), seed(replacement_used=True)], [])
+    with pytest.raises(ValueError):
+        build([seed(), seed(purchase_id="different")], [])
+
+
+@pytest.mark.parametrize("action", ["split", "rename", "dividend", "year_end", "pay_tax"])
+def test_other_mutations_reject_backdated_dates(action: str) -> None:
+    book = build([seed()], [])
+    book.interest(1, pd.Timestamp("2025-02-01"))
+    date = pd.Timestamp("2025-01-31")
+    calls = {
+        "split": lambda: book.split("XYZ", 2, date),
+        "rename": lambda: book.rename("XYZ", "ABC", date),
+        "dividend": lambda: book.dividend("XYZ", 1, date, True),
+        "year_end": lambda: book.year_end(2024, date),
+        "pay_tax": lambda: book.pay_tax(0, date),
+    }
+    before = book.events
+    with pytest.raises(ValueError):
+        calls[action]()
+    assert book.events == before
