@@ -117,7 +117,8 @@ def test_exact_lot_liquidation_matches_pinned_book_for_whole_shares() -> None:
         book.buy("X", 2, 100, pd.Timestamp("2023-01-02"))
         book.buy("X", 2, 120, pd.Timestamp("2023-02-02"))
         book.buy("X", 2, 120, pd.Timestamp("2024-06-01"))
-        book.buy("X", 3, 130, pd.Timestamp("2024-12-20"))
+        book.buy("X", 3, 90, pd.Timestamp("2024-12-20"))
+        book.dividend("X", 10, pd.Timestamp("2024-12-21"), True)
         return book
 
     date = pd.Timestamp("2025-01-02")
@@ -127,6 +128,9 @@ def test_exact_lot_liquidation_matches_pinned_book_for_whole_shares() -> None:
     assert actual.cash == pytest.approx(original.cash)
     assert actual.unpaid_tax == pytest.approx(original.unpaid_tax)
     assert actual.events == original.events
+    assert any(
+        event.kind == "tax_payment" and event.payload["amount"] > 0 for event in actual.events
+    )
     sales = [sale for sale in actual._sales if sale.realization.gain < 0]
     assert sales
     assert actual.loss_status(sales[-1].realization, date + pd.Timedelta(days=30)) == "provisional"
