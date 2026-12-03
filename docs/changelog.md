@@ -1,5 +1,8 @@
 # Changelog
 
+2026-12-03 Task 2: prospective synthetic RIC recognition and assessment-revision cases are recorded before implementation; integration and accounting acceptance remain open.
+
+
 Owner decision 2026-12-03: use 2027-09-30 as the proposed forward end for both B5 and the allocation comparison. Registration must still be separately approved and must pin a prospective start, end and timestamp after data and accounting gates pass; the date does not authorize scoring or extension.
 
 - 2026-12-03: Corrected study-local B5 proxy selection to isolate later records and compare repeated-hour release instants in UTC; reject nonfinite accrual outputs and malformed numeric and revision inputs. Source completeness and accounting acceptance remain open; no scoring occurred. Self-reviewed.

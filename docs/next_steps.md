@@ -1,5 +1,8 @@
 # Next Steps
 
+2026-12-03 Task 2: prospective synthetic RIC recognition and assessment-revision cases are recorded before implementation; integration and accounting acceptance remain open.
+
+
 2026-12-03: B5 proxy review fixes isolate each day from later invalid or conflicting quotes, compare release instants in UTC and reject nonfinite accrual results, boolean numeric inputs and blank revision IDs. Source completeness and accounting acceptance remain unverified; Task 4 remains open. Self-reviewed.
 
 2026-12-03: A study-local synthetic bill-rate calculation now covers midnight selection, elapsed-time accrual and year splits against precommitted examples. It does not establish source completeness or accepted accounting; Task 4 remains open and no scoring or registration is authorized. Self-reviewed.

@@ -1,5 +1,8 @@
 # B5/C8 accounting audit: comparison path remains blocked
 
+2026-12-03 Task 2: prospective synthetic RIC recognition and assessment-revision cases are recorded before implementation; integration and accounting acceptance remain open.
+
+
 ## RIC gate review blocker, 2026-12-03
 
 **Task 2 remains open; the comparison facade is not accepted for comparisons.** The review found that a caller can catch a rejected registration, including one rejected while an ordinary receivable is outstanding, and then proceed to close. The current stop is an instance field outside the event chain. The underlying `TaxLotBook` stores its events in a Python list, and the comparison facade has no durable write, restart, replay or recovery contract. Reopening an attested book can therefore lose any stop. A hash-chained event by itself would document a call in that in-memory instance; it would not make the event durable or prove no entitlement was omitted.
