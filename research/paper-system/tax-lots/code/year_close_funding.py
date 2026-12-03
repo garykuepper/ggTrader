@@ -46,6 +46,8 @@ def close_and_fund(
     """Commit the annual close, explicit fills and payment together or not at all."""
     if getattr(book._book, "_sealed", False):
         raise ValueError("Terminal book is sealed")
+    if book._receivables():
+        raise ValueError("Close and fund cannot process outstanding dividend receivables")
     if type(year) is not int or type(max_sales) is not int or max_sales < 0:
         raise ValueError("Year and nonnegative sale limit must be integers")
     if len(sales) > max_sales:

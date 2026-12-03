@@ -198,3 +198,9 @@ missing source evidence, unknown or late tax character, adjusted-price valuation
 out-of-order events and terminal liquidation with an unpaid receivable must fail without
 mutation. This model assumes classification is known by ex-date and treats the payment
 as income in its payment calendar year; these are modeling assumptions, not a tax ruling.
+
+### Synthetic receivable implementation
+
+The study-local synthetic dividend path records an evidenced ex-date entitlement and values the unpaid receivable with raw prices; payable-date income uses the original shares even after sales. Unknown or late character, overdue payments, adjusted prices and terminal liquidation with an unpaid receivable fail closed. The model assumes character is known by ex-date and taxes income in the payment year. These are self-reviewed synthetic checks, not accounting acceptance; evidence completeness, direct-action bypasses, integration with funding, and independent review remain open. No strategy run or production use occurred.
+
+The source identifier and known date are caller-supplied, not independently verified. The raw-price valuation is before tax; terminal liquidation and the existing close-and-fund operation reject outstanding receivables. The legacy dividend method remains available outside this path; it cannot be mixed for a symbol with an entitlement. The caller must provide all events, avoid bypassing the guarded interface, and pay on the exact payable date. Receivable valuation does not advance the event boundary. The examples above were written before implementation and separately committed afterward, so the commit timestamp alone does not establish the original writing order. The pinned tax ledger and historical evidence remain unchanged.

@@ -70,6 +70,18 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             raise ValueError("Terminal book is sealed")
         values = sig.bind(book, *args, **kwargs).arguments
         date = _day(values.get("date", values.get("asof")))
+        outstanding = self._receivables()
+        if method.__name__ in {"terminal_liquidate", "liquidation_value"} and outstanding:
+            raise ValueError("Outstanding dividend receivable prevents liquidation")
+        if method.__name__ != "loss_status" and any(
+            date > _day(item["payable"]) for item in outstanding.values()
+        ):
+            raise ValueError("Dividend payment is overdue")
+        if method.__name__ == "dividend" and any(
+            event.kind == "dividend_entitlement" and event.payload["symbol"] == values["symbol"]
+            for event in book.events
+        ):
+            raise ValueError("Legacy dividend conflicts with recorded entitlement")
         if method.__name__ != "loss_status" and date < book._boundary:
             raise ValueError("Action predates the window or preceding action")
         for key in ("symbol", "old", "new"):
@@ -242,6 +254,146 @@ class OpeningBook:
         """Return a year's tax amendment."""
         return self._book.amended_tax(year)
 
+    def _receivables(self) -> dict[str, Any]:
+        """Derive outstanding entitlements from the ledger events."""
+        pending: dict[str, Any] = {}
+        for event in self.events:
+            if event.kind == "dividend_entitlement":
+                pending[event.payload["id"]] = event.payload
+            elif event.kind == "dividend_payment":
+                pending.pop(event.payload["id"])
+        return pending
+
+    def entitle_dividend(
+        self,
+        identifier: str,
+        symbol: str,
+        shares: float,
+        per_share: float,
+        ex_date: str,
+        payable_date: str,
+        qualified: bool,
+        source: str,
+        known_date: str,
+    ) -> None:
+        """Record an evidenced entitlement before ex-date trading."""
+        ex, payable, known = _day(ex_date), _day(payable_date), _day(known_date)
+        _symbol(symbol)
+        ledger = self._book
+        if getattr(ledger, "_sealed", False) or ex < ledger._boundary or payable <= ex:
+            raise ValueError("Invalid entitlement chronology")
+        if any(ex > _day(item["payable"]) for item in self._receivables().values()):
+            raise ValueError("Dividend payment is overdue")
+        if any(
+            event.date == ex and event.kind in {"buy", "sell", "split", "rename"}
+            for event in self.events
+        ):
+            raise ValueError("Entitlement must precede ex-date trading")
+        if any(
+            event.kind == "tax_assessment" and event.payload["year"] == ex.year
+            for event in self.events
+        ):
+            raise ValueError("Entitlement cannot follow the year's assessment")
+        if any(
+            event.kind in {"qualified_dividend", "unqualified_dividend"}
+            and event.payload.get("symbol") == symbol
+            for event in self.events
+        ):
+            raise ValueError("Legacy dividend conflicts with recorded entitlement")
+        if (
+            not isinstance(identifier, str)
+            or not identifier.strip()
+            or not isinstance(source, str)
+            or not source.strip()
+            or type(qualified) is not bool
+            or known > ex
+            or any(
+                event.kind == "dividend_entitlement" and event.payload["id"] == identifier
+                for event in self.events
+            )
+        ):
+            raise ValueError("Missing, duplicate or late dividend evidence")
+        held = sum(lot.qty for lot in ledger._lots if lot.symbol == symbol)
+        if (
+            not math.isfinite(shares)
+            or shares <= 0
+            or not math.isfinite(per_share)
+            or per_share <= 0
+            or not math.isfinite(shares * per_share)
+            or not math.isclose(shares, held, rel_tol=1e-12, abs_tol=0.0)
+        ):
+            raise ValueError("Invalid dividend amount or entitlement shares")
+        ledger._append(
+            "dividend_entitlement",
+            ex,
+            {
+                "id": identifier,
+                "symbol": symbol,
+                "shares": shares,
+                "per_share": per_share,
+                "amount": shares * per_share,
+                "payable": payable,
+                "qualified": qualified,
+                "source": source,
+                "known_date": known,
+            },
+        )
+
+    def pay_dividend(self, identifier: str, date: str) -> None:
+        """Credit the original entitlement once, on its payable date."""
+        day = _day(date)
+        ledger = self._book
+        pending = self._receivables()
+        item = pending.get(identifier)
+        if (
+            getattr(ledger, "_sealed", False)
+            or item is None
+            or day != _day(item["payable"])
+            or day < ledger._boundary
+            or any(day > _day(x["payable"]) for x in pending.values())
+            or any(
+                event.kind == "tax_assessment" and event.payload["year"] == day.year
+                for event in self.events
+            )
+        ):
+            raise ValueError("Invalid dividend payment chronology or identifier")
+        memo = {id(sale.realization): sale.realization for sale in ledger._sales}
+        candidate = deepcopy(ledger, memo)
+        amount = item["amount"]
+        if not math.isfinite(candidate.cash + amount):
+            raise ValueError("Dividend would produce a nonfinite balance")
+        kind = "qualified_dividend" if item["qualified"] else "unqualified_dividend"
+        candidate._income.append((day, kind, amount))
+        candidate.cash += amount
+        candidate._append(
+            "dividend_payment",
+            day,
+            {"id": identifier, "amount": amount, "kind": kind, "source": item["source"]},
+        )
+        candidate._refresh_assessments(day)
+        ledger.__dict__.update(candidate.__dict__)
+
+    def value_with_receivables(
+        self, prices: dict[str, float], date: str, price_basis: str
+    ) -> float:
+        """Value raw holdings, cash and outstanding dividends before tax."""
+        day = _day(date)
+        pending = self._receivables()
+        if (
+            price_basis != "raw"
+            or day < self._book._boundary
+            or any(day > _day(item["payable"]) for item in pending.values())
+        ):
+            raise ValueError("Raw prices and chronological, current receivables are required")
+        symbols = {lot.symbol for lot in self._book._lots}
+        if set(prices) != symbols or any(not math.isfinite(p) or p < 0 for p in prices.values()):
+            raise ValueError("A finite raw price is required for each holding")
+        value = self.cash + sum(lot.qty * prices[lot.symbol] for lot in self._book._lots)
+        value += sum(item["amount"] for item in pending.values())
+        if not math.isfinite(value):
+            raise ValueError("Nonfinite account value")
+        return value
+
     def close_and_fund(
         self,
         year: int,
@@ -255,6 +407,8 @@ class OpeningBook:
         """Close and fund a synthetic year using explicitly supplied fills."""
         from year_close_funding import close_and_fund
 
+        if self._receivables():
+            raise ValueError("Close and fund cannot process outstanding dividend receivables")
         return close_and_fund(
             self, year, payment, sales, payment_date, max_sales, dividends=dividends
         )

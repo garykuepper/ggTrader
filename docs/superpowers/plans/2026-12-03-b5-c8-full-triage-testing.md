@@ -88,6 +88,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 integrated review fixes:** Terminal liquidation seals the book; staged caller-supplied dividends can precede funding sales in the atomic close. Same-day dividend/sale order and other intervening actions are unsupported. The insolvency test now follows the precommitted close-before-loss-sales order. Inputs remain unverified, direct actions still bypass the close operation, and acceptance and independent re-review remain open. These fixes are self-reviewed.
 
+**2026-12-03 dividend receivable prototype:** The study-local synthetic dividend path records an evidenced ex-date entitlement and values the unpaid receivable with raw prices; payable-date income uses the original shares even after sales. Unknown or late character, overdue payments, adjusted prices and terminal liquidation with an unpaid receivable fail closed. The model assumes character is known by ex-date and taxes income in the payment year. These are self-reviewed synthetic checks, not accounting acceptance; evidence completeness, direct-action bypasses, integration with funding, and independent review remain open. No strategy run or production use occurred.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.
