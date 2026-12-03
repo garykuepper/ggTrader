@@ -1,5 +1,7 @@
 # Next Steps
 
+The precommitted synthetic checks now identify mixed-term sale lots, tie the pre-window wash adjustment to its purchase, verify funding event order, and retry terminal liquidation after insolvency. The January example tests rejection only; its full continuation remains unsupported. These assertion corrections are self-reviewed; accounting acceptance remains open.
+
 2026-12-03: Task 2 remains open after five separately precommitted synthetic comparison checks; the January dividend path remains unsupported and accounting unaccepted.
 
 The synthetic comparison facade also rejects splits that overflow an unmatched wash-sale quantity, even when no shares remain. The failed action rolls back. This focused correction is self-reviewed; accounting acceptance and verified inputs remain open.

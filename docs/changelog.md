@@ -1,5 +1,7 @@
 # Changelog
 
+The precommitted synthetic checks now identify mixed-term sale lots, tie the pre-window wash adjustment to its purchase, verify funding event order, and retry terminal liquidation after insolvency. The January example tests rejection only; its full continuation remains unsupported. These assertion corrections are self-reviewed; accounting acceptance remains open.
+
 2026-12-03: Added separately precommitted synthetic full-path checks for the accounting facade. Four paths matched; January dividend recognition failed closed, leaving its continuation unsupported. Accounting remains unaccepted.
 
 The synthetic comparison facade also rejects splits that overflow an unmatched wash-sale quantity, even when no shares remain. The failed action rolls back. This focused correction is self-reviewed; accounting acceptance and verified inputs remain open.

@@ -66,6 +66,16 @@ def test_mixed_term_terminal() -> None:
         ("LT", 100, 50),
         ("ST", 100, 50),
     ]
+    openings = {
+        e.payload["purchase_id"]: e.payload["lot_id"]
+        for e in book.events
+        if e.kind == "opening_lot"
+    }
+    by_id = {s["lot_id"]: s for s in sales}
+    assert (by_id[openings["1"]]["term"], by_id[openings["1"]]["qty"]) == ("LT", 1)
+    assert (by_id[openings["2"]]["term"], by_id[openings["2"]]["qty"]) == ("ST", 1)
+    assert [e.payload["amount"] for e in book.events if e.kind == "tax_assessment"] == [19.5]
+    assert [e.payload["amount"] for e in book.events if e.kind == "tax_payment"] == [19.5]
     assert book.unpaid_tax == 0 and book.verify_chain()
 
 
@@ -77,6 +87,12 @@ def test_pre_window_replacement() -> None:
     )
     book.sell("X", 1, 70, pd.Timestamp("2024-11-05"))
     assert book.cash == 70
+    purchase = next(
+        e for e in book.events if e.kind == "buy" and e.date == pd.Timestamp("2024-10-20")
+    )
+    adjustment = next(e for e in book.events if e.kind == "wash_adjustment")
+    assert adjustment.payload["replacement_lot_id"] == purchase.payload["lot_id"]
+    assert (adjustment.payload["disallowed"], adjustment.payload["basis_per_share"]) == (30, 110)
     assert book.terminal_liquidate({"X": 120}, pd.Timestamp("2024-12-02")) == pytest.approx(187.6)
     sales = [e.payload for e in book.events if e.kind == "sell"]
     assert [(s["basis"], s["gain"]) for s in sales] == [(100, -30), (110, 10)]
@@ -100,6 +116,19 @@ def test_funding_sale_gain_is_next_year() -> None:
     assert assessments == [(2024, 24), (2025, pytest.approx(8.4))]
     sale = next(e.payload for e in book.events if e.kind == "sell")
     assert sale["gain"] == pytest.approx(35)
+    actions = [
+        (e.kind, str(e.date.date()))
+        for e in book.events
+        if e.kind in {"tax_assessment", "funding_sale", "sell", "tax_payment"}
+    ]
+    assert actions == [
+        ("tax_assessment", "2024-12-31"),
+        ("funding_sale", "2025-01-02"),
+        ("sell", "2025-01-02"),
+        ("tax_payment", "2025-01-02"),
+        ("tax_assessment", "2025-01-03"),
+        ("tax_payment", "2025-01-03"),
+    ]
 
 
 def test_insolvent_terminal_rolls_back() -> None:
@@ -111,4 +140,8 @@ def test_insolvent_terminal_rolls_back() -> None:
     with pytest.raises(InsufficientCash):
         book.terminal_liquidate({"Z": 0}, pd.Timestamp("2024-12-03"))
     assert (book.events, book.cash) == before
+    assert book.unpaid_tax == 0
+    assert book.terminal_liquidate({"Z": 100}, pd.Timestamp("2024-12-03")) == pytest.approx(76)
+    sale = [e.payload for e in book.events if e.kind == "sell" and e.payload["symbol"] == "Z"]
+    assert [(s["qty"], s["basis"]) for s in sale] == [(1, 100)]
     assert book.verify_chain()
