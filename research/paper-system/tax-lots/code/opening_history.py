@@ -115,6 +115,8 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             year = values["year"]
             if type(year) is not int or date != pd.Timestamp(year=year, month=12, day=31):
                 raise ValueError("assessment must be dated December 31 of its year")
+            if year in book._assessments:
+                self._require_prior_assessments(date, include_current=True)
         elif method.__name__ not in {"liquidation_value"} and any(
             event.kind == "tax_assessment" and event.payload["year"] == date.year
             for event in book.events
@@ -289,12 +291,12 @@ class OpeningBook:
                 pending.pop(event.payload["id"])
         return pending
 
-    def _require_prior_assessments(self, day: pd.Timestamp) -> None:
-        """Require each modeled prior year to have its dated close."""
+    def _require_prior_assessments(self, day: pd.Timestamp, include_current: bool = False) -> None:
+        """Validate modeled prior closes and an existing current close when requested."""
         assessments = {
             event.payload["year"]: event for event in self.events if event.kind == "tax_assessment"
         }
-        for year in range(self.events[0].date.year, day.year):
+        for year in range(self.events[0].date.year, day.year + int(include_current)):
             assessment = assessments.get(year)
             end = pd.Timestamp(year=year, month=12, day=31)
             if assessment is None or assessment.date != end:

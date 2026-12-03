@@ -1,5 +1,6 @@
 """Check synthetic opening positions and the wash-history boundary."""
 
+from copy import deepcopy
 from typing import Any
 
 import opening_history
@@ -354,7 +355,7 @@ def test_overflowing_dividend_does_not_mutate_book() -> None:
     book.interest(1, pd.Timestamp("2025-01-02"))
 
 
-def test_dividend_reassessment_overflow_does_not_mutate_book() -> None:
+def test_annual_dividend_overflow_does_not_mutate_book() -> None:
     book = build([seed(qty=1)], [])
     book.dividend("XYZ", 1e308, pd.Timestamp("2025-02-02"), True)
     book.buy("OTHER", 1, 1e308, pd.Timestamp("2025-02-03"))
@@ -508,3 +509,51 @@ def test_terminal_insolvency_rolls_back_all_state_and_date() -> None:
     assert (book.cash, book.events, book.unpaid_tax) == before
     assert book.liquidation_value({"Y": 100}, pd.Timestamp("2026-01-03")) > 0
     assert book.verify_chain()
+
+
+def test_cross_year_wash_reassessment_overflow_rolls_back() -> None:
+    """A failed replacement must not alter a closed year's assessment or book."""
+    book = opening_history.import_opening_history(
+        TaxParams(),
+        cash=0,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[
+            seed(symbol="A", qty=1, basis_per_share=0, purchase_id="a", purchase_order=1),
+            seed(symbol="XYZ", qty=1, basis_per_share=1e308, purchase_id="x", purchase_order=2),
+            seed(symbol="B", qty=1, basis_per_share=0, purchase_id="b", purchase_order=3),
+        ],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+        no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
+        zero_prior_tax_history=True,
+    )
+    book.sell("A", 1, 1e308, pd.Timestamp("2024-12-01"))
+    book.buy("Q", 1, 1e308, pd.Timestamp("2024-12-02"))
+    book.sell("XYZ", 1, 0, pd.Timestamp("2024-12-03"))
+    book.sell("B", 1, 1e308, pd.Timestamp("2024-12-04"))
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    before = deepcopy(
+        (
+            book._book._assessments,
+            book._book._original_assessments,
+            book._book._lots,
+            book.cash,
+            book.events,
+            book._book._boundary,
+        )
+    )
+    with pytest.raises(ValueError, match="inf"):
+        book.buy("XYZ", 1, 0, pd.Timestamp("2025-01-02"))
+    assert (
+        book._book._assessments,
+        book._book._original_assessments,
+        book._book._lots,
+        book.cash,
+        book.events,
+        book._book._boundary,
+    ) == before
+    assert book.verify_chain()
+    book.interest(1, pd.Timestamp("2025-01-01"))

@@ -706,3 +706,18 @@ def test_misdated_older_assessment_rejects_later_action() -> None:
     with pytest.raises(ValueError, match="incorrectly dated assessment"):
         book.interest(1, pd.Timestamp("2026-02-01"))
     assert (book.events, book.cash) == before
+
+
+@pytest.mark.parametrize("corruption", ["misdated", "action_after"])
+def test_year_end_retry_rejects_invalid_existing_assessment(corruption: str) -> None:
+    """A retry cannot bless a misdated or prematurely recorded close."""
+    book = book_with_bill()
+    day = pd.Timestamp("2024-12-31")
+    book._book.year_end(2024, pd.Timestamp("2024-12-15") if corruption == "misdated" else day)
+    if corruption == "action_after":
+        book._book.interest(1, day)
+    before = (book.events, book.cash, book.unpaid_tax)
+    with pytest.raises(ValueError, match="assessment"):
+        book.year_end(2024, day)
+    assert (book.events, book.cash, book.unpaid_tax) == before
+    assert book.verify_chain()
