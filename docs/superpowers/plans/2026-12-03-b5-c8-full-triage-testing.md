@@ -1,0 +1,119 @@
+# B5 and C8 Full Triage and Testing Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Fully triage B5 and C8, prepare reliable allocation and overlay comparisons, and execute defensible tests where their data and registration gates can be met.
+
+**Architecture:** Two independent research lanes prepare B5 and an accounting/ETF-data foundation in parallel. The accounting and data acceptance records gate the 30% versus 15% SSO comparison; A24 follows only if it survives triage. Historical reconstructions and newly registered forward scoring are separate outputs.
+
+**Tech stack:** Existing Python 3.12 research tools, `ggTrader`, Markdown, `scripts/study.py`, `scripts/run_tests.sh` and the research library.
+
+**Spec:** [Approved design](../specs/2026-12-03-b5-c8-full-triage-testing-design.md).
+
+## Global constraints
+
+- Read the spec, `AGENTS.md`, `docs/next_steps.md`, roadmap, roster and backlog before work. Resolve current main against investigation commit `da673921`; preserve concurrent work.
+- Paper trader and cron stay stopped. Send no orders to Alpaca paper or live; do not change production state or deploy.
+- Preserve all historical verdicts, including A24 NO-GO. No new test changes an allocation or queues a rule automatically.
+- Use point-in-time inputs; save raw provenance-bearing JSON. Pin both dates, identical-date SPY comparisons, costs, taxes, failed checks and halts. Label leverage above production 1.0x.
+- Previously examined history is diagnostic. Call other history untouched only with documented evidence. Forward sessions count only if they begin after the committed registration timestamp; fix both dates before scoring.
+- Use free data; consult `gg-library` under Trading and Mathematics-Statistics for relevant fundamentals and record locators and coverage gaps.
+- Separate owner approval of this design from any approval required for a forward registration. Do not read or disclose private account data to delegates or commit it.
+- Use `scripts/run_tests.sh`, never bare pytest. One heavy job at a time, shared lock and caps; never use the real `.env`. Targeted tests for builders; full tier before merge. Two independent vendors review before merge.
+- Update the current plan, roadmap, phase plan, next steps and changelog together when a step, decision or result changes; respect checkboxes and status words. No merge or push is authorized by this plan.
+
+## Review focus
+
+- A first-January trade must not enter the previous year's tax calculation; test the year boundary in Task 2.
+- Existing lots must preserve acquisition dates, basis and pre-window wash context; test mixed-term seeds in Task 2.
+- Missing ETF distributions or a split must stop scoring rather than silently imply zero; test in Task 3.
+- A fill price unavailable when quantities are chosen must not influence the order; test signal and sizing timestamps in Tasks 3 and 5.
+- An exposure-matched benchmark chosen after seeing scored returns is descriptive only; verify freeze-time provenance in Tasks 5 and 7.
+
+## Files and ownership
+
+- Read: `research/audits/b5-c8-triage/2026-12-02-{b5,c8}-evidence.md`, `2026-12-02-b5-c8-investigation.md`, `research/TEMPLATE-brief.md`, `docs/phases/{fast-screen,fresh-test}.md`, and `research/programme/window-use-ledger.md`.
+- Accounting candidate: `research/paper-system/tax-lots/code/tax_lots.py`; historical baseline: `src/ggTrader/lab/a23_rebalance.py` and `research/allocation/_lib/a23_backtest.py`. If cross-category shared domain code is needed, propose `src/ggTrader/lab/tax_lots.py`, with move record and parity checks; do not silently change historical `Book`.
+- Create study homes using `scripts/study.py new` and the first matching placement rule in `research/README.md`: shared accounting reliability under `research/audits/`; ETF allocation and B5 studies under `research/allocation/`. Put each brief, driver, raw JSON and report in its own study home. Exact slugs are fixed by Tasks 2, 4 and 5.
+- Coordinate shared writes to `docs/roadmap.md`, `docs/next_steps.md`, affected phase plans, `docs/changelog.md`, candidate pages and `research/WEB_RESEARCH_CANDIDATES.md` through the lead.
+
+## Dependencies and parallelism
+
+Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel with separate files and no simultaneous Git index/commit operations. Task 5 needs Tasks 2 and 3; Task 6 needs Tasks 3 and 4, plus accounting acceptance if its selected taxable simulation uses that engine. Task 7 needs Task 5 and a separate A24 triage decision. Task 8 consolidates all evidence. Serialize tests and heavy drivers with the prescribed wrappers and shared lock.
+
+## Task 1: Pin evidence and establish tracking
+
+**Files:** Create `research/audits/b5-c8-programme/README.md` as a documentary audit home; update the roadmap, next steps and this plan together.
+
+- [ ] Verify the investigation commit and all links against the current checkout; record the base SHA, concurrent changes and which prior results are diagnostic.
+- [ ] Map workstreams to existing roadmap and phase rules, including the separate milestone if the phase tables do not fit. Record the two lanes as running and define the checklist without changing a completed historical plan.
+- [ ] Review the current forward registration template and phase rules; identify any conflict before relying on the template. Count all jointly considered variants in each study's family size, including B5 inverse-volatility if considered. Do not revive retired gates.
+- [ ] Commit the audit index and synchronized tracking updates; verify relative links and run targeted phase-format tests via `scripts/run_tests.sh tests/test_phase_format.py tests/test_phase_checkboxes.py`.
+
+**Done when:** The base, ownership, phase mapping and review obligations are recorded and both lanes can start independently.
+
+## Task 2: Accept a specific accounting path
+
+**Files:** Audit home `research/audits/b5-c8-accounting/`; proposed shared implementation `src/ggTrader/lab/tax_lots.py` only if cross-category use is actually needed; its tests and `research/CODEMOVED.csv` if moved.
+
+- [ ] Scaffold the audit with `scripts/study.py new audits b5-c8-accounting --kind <kind> --placement 3` using `--help` to choose the supported kind. Map historical `Book` and `TaxLotBook` interfaces, lot ordering, wash rules, yearly event order, income netting, payments, terminal liquidation and known defects.
+- [ ] Write and hand-calculate synthetic cases for a first-January sale and dividend, mixed-term seeded lots, a 30-day pre-window replacement, a tax-funded sale with its own gain, insufficient cash, and lot-term terminal liquidation. State exact chronological inputs, expected taxes, cash and remaining basis before execution.
+- [ ] Use only isolated synthetic inputs to compare each case with the candidate accounting path; record outputs and discrepancies. For any code changes, add focused failing tests first, implement the smallest fix, then rerun those tests through `scripts/run_tests.sh`.
+- [ ] If sharing code across categories, choose the `src/ggTrader/lab/` home, preserve the historical `Book` and its parity behavior, record old/new paths and hashes, and verify import boundaries and study pins. Do not import another study's private code.
+- [ ] Write a versioned acceptance record naming the exact code SHA, supported assumptions, test outputs and unresolved gaps. An unresolved material discrepancy blocks dependent comparisons. Commit the audit and matching tracking changes.
+
+## Task 3: Prove ETF, distribution and cash data
+
+**Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.
+
+- [ ] Inventory free sources for SPY, SSO and the selected bill/cash instrument, including raw prices, splits, distributions, tax character and availability timestamps. The existing forward collector excludes ETFs and lacks these actions and yields; do not assume coverage.
+- [ ] Specify a separate append-only, checksummed capture with a fixed instrument list, observed-at time, source identifiers and immutable raw records. Do not modify the live database. Document a compliant read-only research path and what happens when a required record is missing.
+- [ ] Add isolated fixture tests for missing distribution, split handling, adjusted-price double counting and data timestamp after decision time. Prove quantity is determined without a future fill price. Run only the corresponding targeted wrapper tests.
+- [ ] Record whether a capture path is feasible and demonstrably complete for each instrument. If not, stop registration and name the missing source or implementation. Any database load, live collector deployment or external action has its own authorization and backup gate. Commit the evidence and tracking update.
+
+## Task 4: Complete B5 triage and freeze a candidate rule
+
+**Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.
+
+- [ ] Use `scripts/study.py new` with the supported kind and placement row 7. Check whether any pre-2026-09-23 input backup exists without modifying it; otherwise label new inputs reconstruction and keep the original input and exact scored dates unknown.
+- [ ] Verify original paper claims and limitations using source locators; classify all examined windows as diagnostic and audit any proposed fresh history. Record the default inverse-variance rule and any other variants considered before deciding which one survives.
+- [ ] Write a proposed brief fixing variance, lookback, calibration, cap, rebalance cadence, SPY/bill instrument, signal and fill, all costs, distribution and tax assumptions. Fix a static SPY/bill comparator using only information available before scoring and report its realized exposure mismatch. State the owner-facing risk/return trade-off and unresolved decisions.
+- [ ] Update the candidate's dated triage annotation and generated backlog only after evidence is reconciled. If a rule or input cannot be specified, retain a blocker with its smallest next action; do not register a test. Commit the study and tracking updates.
+
+## Task 5: Compare 30% and 15% SSO
+
+**Files:** `research/allocation/sso-allocation-review/` brief, driver, tests, raw JSON and dated report.
+
+- [ ] Require accepted accounting (Task 2) and a usable, point-in-time data path (Task 3). Scaffold the study with placement row 7. Write two separately labeled scenarios: equal fresh starting amounts, and an illustrative existing 70/30 book transitioning to 85/15 with explicit lots and tax-funding sales; retain a no-transition arm. Include SPY on identical dates.
+- [ ] Freeze the incumbent 22–38% SSO band and proposed 85/15 band of 7–23% as research assumptions, fill and sizing conventions, initial holdings, costs, distributions, tax rates and timing, lot policy and terminal treatment. Document the advisory-helper versus annual-review wording mismatch without changing policy. Get the owner's needed decisions before registering.
+- [ ] Add tests for the 70/30-to-85/15 transition, tax-funded sale, no-transition control and identical-date benchmark alignment; use synthetic fixtures and targeted `scripts/run_tests.sh` only.
+- [ ] Run a pinned historical reconstruction only after the brief and provenance are saved; preserve old results and label the observed period used, assumptions and leverage. Save JSON next to the report and report any failed check or halt.
+- [ ] After a qualifying fast screen, coverage verification and any required owner approval, commit a registration with timestamp/time zone, family size, both dates and fixed decision criteria. Apply applicable one-run controls. If the data path is not available, record blocked; never score prior sessions as forward.
+- [ ] At the 2027-09-30 checkpoint report completed evidence and explicitly mark a short or calm forward period inconclusive for long-run or severe-drawdown claims. Commit evidence and tracking together.
+
+## Task 6: Test B5 if it survives
+
+**Files:** `research/allocation/b5-volatility-overlay/` brief, driver, tests, raw JSON and report.
+
+- [ ] Require Tasks 3 and 4 and any accounting acceptance required by the selected implementation. Fix the calibration, static comparator and acceptable exposure mismatch before scoring. Count selected variants and update the window-use record.
+- [ ] Add synthetic tests for the lagged signal and executable fill, first trade costs, common post-warm-up dates, bill income, distributions, tax treatment and missing-input stop. Run the targeted wrapper tests.
+- [ ] Run a labeled historical diagnostic with pinned data, dates and JSON; record actual scoring endpoints, costs and tax assumptions. Do not claim it reproduces lost rows or is a fresh holdout.
+- [ ] Complete the applicable fast screen and registration process only if data coverage, rule and owner decisions are sufficient; otherwise report blocked. Score only registered future sessions on fixed dates and report same-date results, failed checks and uncertainty.
+- [ ] Update B5's triage disposition only when evidence warrants it and preserve historical status and reports; regenerate the backlog if machine-readable fields change. Commit results and tracking together.
+
+## Task 7: Decide and, if justified, test A24
+
+**Files:** `research/allocation/` study home selected with placement row 7; A24 candidate page.
+
+- [ ] After Task 5, assess whether A24 merits a separate frozen brief; preserve its old NO-GO and state why a new test is or is not justified. Do not promote B13 implicitly.
+- [ ] If it proceeds, freeze an investable static comparator using earlier calibration data, exposure definition, allowed mismatch, fill timing and all cost/tax assumptions before scoring. An ex-post exposure match is explanatory only. Decompose timing, financing, costs, tax and off-state effects; count nearby variants considered.
+- [ ] Use diagnostic history honestly and follow the same data, accounting, fast-screen, approval and registration gates. Report inability to match or missing fresh evidence as unresolved. Commit any report and synchronized tracking updates.
+
+## Task 8: Synthesize and verify
+
+**Files:** `research/audits/b5-c8-programme/` final index, candidate pages, roadmap, next steps and changelog.
+
+- [ ] For B5, C8 and each attempted comparison, state decision, evidence, exact dates, return and drawdown versus SPY, taxes/costs, limits, failed checks and next action. Distinguish tested, blocked and inconclusive; do not claim an incomplete forward period is complete.
+- [ ] Verify all reported figures against raw artifacts and all relative links; run `scripts/study.py check` and `scripts/verify_pins.py` for applicable studies, plus `python3 scripts/candidate_contents.py --check` and targeted checks through the wrapper.
+- [ ] Obtain two independent vendor reviews before merge; lead reads each diff and reruns appropriate checks. Run `scripts/run_tests.sh --full` before any merge. Preserve the original reports and freeze.
+- [ ] Read roadmap and next steps and reconcile all statuses and owner decisions in the same commit. Hand the owner the concrete trade-offs and outstanding choices; no automatic allocation change, deployment or broker order.

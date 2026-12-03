@@ -1,6 +1,6 @@
 # B5 and C8: full triage and testing design
 
-Status: Draft for owner review. Date: 2026-12-03.
+Status: Approved by owner. Date: 2026-12-03.
 
 ## Purpose and decisions
 
