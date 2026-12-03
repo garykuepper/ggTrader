@@ -89,6 +89,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 2: Accept a specific accounting path
 
+2026-12-03: Five separately precommitted synthetic full-path checks passed through the comparison facade: mixed-term terminal $280.50; pre-window wash terminal $187.60; funding-sale terminal $202.60; insolvent terminal rollback; and January dividend rejection before the sale. The January continuation remains untested and unsupported. The accounting path is not accepted; verified inputs, dividend treatment, broader coverage and independent reviews remain open. See the [audit](../../../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md).
+
 **Files:** Audit home `research/audits/b5-c8-accounting/`; proposed shared implementation `src/ggTrader/lab/tax_lots.py` only if cross-category use is actually needed; its tests and `research/CODEMOVED.csv` if moved.
 
 - [x] Scaffold the audit with `scripts/study.py new audits b5-c8-accounting --kind <kind> --placement 3` using `--help` to choose the supported kind. Map historical `Book` and `TaxLotBook` interfaces, lot ordering, wash rules, yearly event order, income netting, payments, terminal liquidation and known defects.
