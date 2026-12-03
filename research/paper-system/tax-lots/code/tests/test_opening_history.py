@@ -39,6 +39,7 @@ def build(
         no_pending_prior_washes=True,
         complete_history=True,
         no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
         zero_prior_tax_history=True,
         **overrides,
     )
@@ -114,6 +115,7 @@ def test_rejects_insufficient_history_and_invalid_order() -> None:
             no_pending_prior_washes=True,
             complete_history=True,
             no_unrepresented_cash_movements=True,
+            no_pre_window_unpaid_receivables=True,
         )
     with pytest.raises(ValueError):
         build([], [{"kind": "buy", "symbol": "XYZ", "qty": 1, "price": 1, "date": "2025-01-01"}])
@@ -128,6 +130,7 @@ def test_rejects_insufficient_history_and_invalid_order() -> None:
             no_pending_prior_washes=False,
             complete_history=True,
             no_unrepresented_cash_movements=True,
+            no_pre_window_unpaid_receivables=True,
         )
 
 
@@ -257,6 +260,7 @@ def test_opening_event_pins_tax_rates() -> None:
         no_pending_prior_washes=True,
         complete_history=True,
         no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
         zero_prior_tax_history=True,
     )
     assert book.events[0].payload["st_rate"] == 0.31
@@ -417,6 +421,7 @@ def test_unattested_same_year_tax_properties_are_unknown(name: str) -> None:
         no_pending_prior_washes=True,
         complete_history=True,
         no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
     )
     with pytest.raises(ValueError, match="prior tax"):
         getattr(book, name)
@@ -457,6 +462,7 @@ def test_snapped_buy_records_authoritative_cash_without_duplicate_fill(replay: b
         no_pending_prior_washes=True,
         complete_history=True,
         no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
         zero_prior_tax_history=True,
     )
     if not replay:

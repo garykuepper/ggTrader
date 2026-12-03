@@ -21,6 +21,7 @@ def opening(lots: list[dict], *, attested: bool = True) -> object:
         no_pending_prior_washes=True,
         complete_history=True,
         no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
         zero_prior_tax_history=attested,
     )
 
@@ -130,7 +131,7 @@ def test_terminal_rejects_nonfinite_tax_and_existing_current_assessment() -> Non
     book = opening([])
     book.interest(1e308, pd.Timestamp("2024-12-01"))
     book.buy("X", 1, 1e308, pd.Timestamp("2024-12-01"))
-    book.interest(1e308, pd.Timestamp("2024-12-02"))
+    book._book.interest(1e308, pd.Timestamp("2024-12-02"))
     before = (book.events, book.cash)
     with pytest.raises(ValueError, match="nonfinite"):
         book.terminal_liquidate({"X": 0}, pd.Timestamp("2024-12-03"))

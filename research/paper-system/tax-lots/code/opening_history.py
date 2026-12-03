@@ -73,6 +73,17 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
         outstanding = self._receivables()
         if method.__name__ in {"terminal_liquidate", "liquidation_value"} and outstanding:
             raise ValueError("Outstanding dividend receivable prevents liquidation")
+        if method.__name__ == "year_end" and any(
+            date >= _day(item["payable"]) for item in outstanding.values()
+        ):
+            raise ValueError("Due dividend receivable must be paid before assessment")
+        if method.__name__ == "split" and any(
+            event.kind == "dividend_entitlement"
+            and event.date == date
+            and event.payload["symbol"] == values["symbol"]
+            for event in book.events
+        ):
+            raise ValueError("Same-day split and dividend is unsupported")
         if method.__name__ != "loss_status" and any(
             date > _day(item["payable"]) for item in outstanding.values()
         ):
@@ -148,8 +159,9 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
             candidate._sealed = True
         else:
             result = method(candidate, *args, **kwargs)
-        if not math.isfinite(candidate.cash):
-            raise ValueError("Action would produce a nonfinite balance")
+        from year_close_funding import _check_balances
+
+        _check_balances(OpeningBook(candidate))
         candidate._boundary = max(candidate._boundary, date)
         book.__dict__.update(candidate.__dict__)
         return result
@@ -308,7 +320,11 @@ class OpeningBook:
             or type(qualified) is not bool
             or known > ex
             or any(
-                event.kind == "dividend_entitlement" and event.payload["id"] == identifier
+                event.kind == "dividend_entitlement"
+                and (
+                    event.payload["id"] == identifier
+                    or (event.payload["symbol"] == symbol and event.date == ex)
+                )
                 for event in self.events
             )
         ):
@@ -371,6 +387,9 @@ class OpeningBook:
             {"id": identifier, "amount": amount, "kind": kind, "source": item["source"]},
         )
         candidate._refresh_assessments(day)
+        from year_close_funding import _check_balances
+
+        _check_balances(OpeningBook(candidate))
         ledger.__dict__.update(candidate.__dict__)
 
     def value_with_receivables(
@@ -438,6 +457,7 @@ def import_opening_history(
     complete_history: bool,
     zero_prior_tax_history: bool = False,
     no_unrepresented_cash_movements: bool = False,
+    no_pre_window_unpaid_receivables: bool = False,
 ) -> OpeningBook:
     """Seed a synthetic book and replay all fills before the evaluation window.
 
@@ -451,7 +471,9 @@ def import_opening_history(
     or reading tax balances. Separately, attest that the replay interval has no
     unrepresented cash movements, including tax payments, transfers, fees,
     dividends or interest; only buy and sell fills are replayed.
-    Nonzero prior history is unsupported. Slices of one purchase must share
+    The caller also attests no unpaid dividend receivables existed at window start;
+    importing those receivables is unsupported. Nonzero prior history is unsupported.
+    Slices of one purchase must share
     purchase_id and purchase_order; order is unique within a purchase date
     and follows the original purchase sequence. Ambiguous slice ties are refused.
     """
@@ -464,6 +486,8 @@ def import_opening_history(
         raise ValueError("Cross-year replay requires attested zero prior tax history")
     if no_unrepresented_cash_movements is not True:
         raise ValueError("Replay requires attested absence of unrepresented cash movements")
+    if no_pre_window_unpaid_receivables is not True:
+        raise ValueError("Absence of pre-window unpaid receivables must be attested")
     book = _OpeningLedger(params, cash=cash, start=start)
     book._append(
         "opening_history",
@@ -475,6 +499,7 @@ def import_opening_history(
             "cash": book.cash,
             "zero_prior_tax_history": zero_prior_tax_history is True,
             "no_unrepresented_cash_movements": True,
+            "no_pre_window_unpaid_receivables": True,
             "st_rate": params.st_rate,
             "lt_rate": params.lt_rate,
         },

@@ -34,6 +34,7 @@ def opening(lots: list[dict]) -> object:
         no_pending_prior_washes=True,
         complete_history=True,
         no_unrepresented_cash_movements=True,
+        no_pre_window_unpaid_receivables=True,
         zero_prior_tax_history=True,
     )
 
@@ -121,6 +122,96 @@ def test_legacy_dividend_and_funding_cannot_bypass_receivable() -> None:
     before = book.events
     with pytest.raises(ValueError):
         book.dividend("X", 1, pd.Timestamp("2024-12-03"), True)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="outstanding dividend receivables"):
         close_and_fund(book, 2024, 0, [], "2025-01-03", 0)
+    with pytest.raises(ValueError, match="outstanding dividend receivables"):
+        book.close_and_fund(2024, 0, [], "2025-01-03", 0)
     assert book.events == before and book.cash == 0
+
+
+def test_due_year_end_must_be_paid_before_public_assessment() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    book.entitle_dividend("d1", "X", 1, 1, "2024-12-02", "2024-12-31", True, "s", "2024-12-01")
+    before = book.events
+    with pytest.raises(ValueError, match="receivable"):
+        book.year_end(2024, pd.Timestamp("2024-12-31"))
+    assert book.events == before and book.cash == 0
+    book.pay_dividend("d1", "2024-12-31")
+    assert book.year_end(2024, pd.Timestamp("2024-12-31")) == pytest.approx(0.15)
+    assert book.unpaid_tax == pytest.approx(0.15)
+
+
+def test_duplicate_economic_distribution_rejected() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    entitlement(book)
+    before = book.events
+    with pytest.raises(ValueError, match="duplicate"):
+        book.entitle_dividend(
+            "other", "X", 1, 1, "2024-12-02", "2025-01-02", True, "other source", "2024-12-01"
+        )
+    assert book.events == before
+
+
+@pytest.mark.parametrize("split_first", [True, False])
+def test_same_day_split_and_entitlement_rejected(split_first: bool) -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    if split_first:
+        book.split("X", 2, pd.Timestamp("2024-12-02"))
+        before = book.events
+        with pytest.raises(ValueError):
+            entitlement(book, 2)
+    else:
+        entitlement(book)
+        before = book.events
+        with pytest.raises(ValueError):
+            book.split("X", 2, pd.Timestamp("2024-12-02"))
+    assert book.events == before
+
+
+def test_nonfinite_annual_income_rejected_atomically() -> None:
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    book.interest(1e308, pd.Timestamp("2024-12-01"))
+    before = book.events
+    with pytest.raises(ValueError, match="nonfinite"):
+        book.interest(1e308, pd.Timestamp("2024-12-02"))
+    assert book.events == before and book.cash == 1e308
+
+
+def test_opening_requires_no_pre_window_unpaid_receivables_attestation() -> None:
+    with pytest.raises(ValueError, match="receivables"):
+        import_opening_history(
+            TaxParams(),
+            cash=0,
+            history_start="2024-10-01",
+            window_start="2024-11-01",
+            lots=[],
+            history=[],
+            no_pending_prior_washes=True,
+            complete_history=True,
+            no_unrepresented_cash_movements=True,
+            zero_prior_tax_history=True,
+        )
+
+
+def test_annual_aggregate_overflow_with_finite_cash_is_atomic() -> None:
+    book = opening([])
+    book.interest(1e308, pd.Timestamp("2024-12-01"))
+    book.buy("X", 1, 1e308, pd.Timestamp("2024-12-02"))
+    before = book.events
+    with pytest.raises(ValueError, match="nonfinite"):
+        book.interest(1e308, pd.Timestamp("2024-12-03"))
+    assert book.events == before and book.cash == 0
+
+
+def test_payment_requires_exact_payable_date_and_preserves_entitlement() -> None:
+    book = opening([lot("X", 2, 100, "2023-01-01", 1)])
+    entitlement(book, 2)
+    before = book.events
+    with pytest.raises(ValueError, match="payment"):
+        book.pay_dividend("d1", "2024-12-30")
+    assert book.events == before and book.cash == 0
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    book.pay_dividend("d1", "2025-01-02")
+    assert book.cash == 2
+    assert book.year_end(2025, pd.Timestamp("2025-12-31")) == pytest.approx(0.30)
+    assert book.unpaid_tax == pytest.approx(0.30)
