@@ -1,5 +1,7 @@
 # ETF and cash data feasibility
 
+Owner decision 2026-12-03: investigate BIL and a Treasury-bill rate proxy as separate B5 research cases, and show both studies’ drawdown and after-tax return trade-offs without a numerical pass bar. The proxy needs an explicit yield-to-return convention, availability timing and tax treatment. These choices do not approve registration, trades or an allocation change.
+
 Checked 2026-12-03. This is a source inventory and capture-path assessment, not a registered
 study. The detailed implementation and fixtures are in the [Task 3 implementation
 report](../../../.superpowers/sdd/2026-12-03-b5-c8-full-triage-testing/task-3-implementation-report.md).
