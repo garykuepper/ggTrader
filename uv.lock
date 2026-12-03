@@ -502,8 +502,8 @@ requires-dist = [
     { name = "tqdm" },
     { name = "typer", specifier = ">=0.12" },
     { name = "typing-extensions" },
-    { name = "vectorbt", extras = ["rust"], specifier = "==1.2.0" },
-    { name = "vectorbt-rust", specifier = "==1.2.0" },
+    { name = "vectorbt", extras = ["rust"], specifier = "==1.2.2" },
+    { name = "vectorbt-rust", specifier = "==1.2.2" },
     { name = "xlrd", specifier = ">=2.0.1" },
     { name = "yfinance" },
 ]
@@ -1731,7 +1731,7 @@ wheels = [
 
 [[package]]
 name = "vectorbt"
-version = "1.2.0"
+version = "1.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anywidget" },
@@ -1753,9 +1753,9 @@ dependencies = [
     { name = "scipy" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/03/8d667c8afeb490e389e09c87f3250593aaf7abe27d7987e8d79cae717b65/vectorbt-1.2.0.tar.gz", hash = "sha256:f336deba190c4d249d37aaf7c65945769ea952836090e4128da73508af7b6de8", size = 573050, upload-time = "2026-10-19T13:19:06.577Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/f8/5cc3efabfe98ced8110a79ea6c10bf9c983b26b8a28423d49ce0d64eed18/vectorbt-1.2.2.tar.gz", hash = "sha256:8f266750b99b95e48035ec43cedefc8c066a44d4e5f32f757a7b963e0563f0a8", size = 604091, upload-time = "2026-11-28T13:02:20.114Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2f/4f/8c3c75a791336b637d50eb9a6893093c201b766f8bc084eae6c960e9a122/vectorbt-1.2.0-py3-none-any.whl", hash = "sha256:0f0bd9a5eaddbf168b8aafb75489e93a07dc2134ed3d0dab52b57cb1252cbe8d", size = 462717, upload-time = "2026-10-19T13:19:04.47Z" },
+    { url = "https://files.pythonhosted.org/packages/24/af/6e827acda7fd9b6c1efdf99bb33807030eb62d46ea98c48d36b83f80bf0a/vectorbt-1.2.2-py3-none-any.whl", hash = "sha256:baa55ade15769e3cac783f9a53924394c34efd2023b6ee9201efd4b0c8f3f794", size = 468331, upload-time = "2026-11-28T13:02:18.71Z" },
 ]
 
 [package.optional-dependencies]
@@ -1765,18 +1765,18 @@ rust = [
 
 [[package]]
 name = "vectorbt-rust"
-version = "1.2.0"
+version = "1.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0a/1d/6d5fc36ffc718fd57a61139336f4bb6d0f4f80ec64550080b0232dc4d8ca/vectorbt_rust-1.2.0.tar.gz", hash = "sha256:9adc3b3cad70f7428fb4714ddbfc64d34aa06c8626938b032e98d1b5733e56c5", size = 75191, upload-time = "2026-10-19T13:18:33.878Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/7a/54e590c448d755a14f78ede211ce3af9ca572f4455d306b719ea32abae48/vectorbt_rust-1.2.2.tar.gz", hash = "sha256:4e39397e826a061fdfb8a13004084d21366bf375ffa635efee47f29355299312", size = 76283, upload-time = "2026-11-28T13:02:00.738Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/ba/accd2f31a18398aa67c906a1a410501847259ed644b804c326d0f275786c/vectorbt_rust-1.2.0-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:12e8a275cede40224297c4eff3cb790e0ae72531271af880721dcb876756a94c", size = 906072, upload-time = "2026-10-19T13:18:11.713Z" },
-    { url = "https://files.pythonhosted.org/packages/2c/db/69a258250f11fac88c97dd8077a20866e6cf0d8f28547b6d3fdc82ce43d8/vectorbt_rust-1.2.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:2c074dbcb57ce958d9c7c18d07d764877871ab6d8bd1ae7e9fbe50d2885a9f00", size = 803776, upload-time = "2026-10-19T13:18:13.097Z" },
-    { url = "https://files.pythonhosted.org/packages/a8/e5/9588ac718110d1db295780770de90aa17b69b27040c206fc4f85f4060bb2/vectorbt_rust-1.2.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:642ba6d748e2939bc5958ca706bdd19c903e4491b8c0033145cdfeaeb2ea3f83", size = 812049, upload-time = "2026-10-19T13:18:14.798Z" },
-    { url = "https://files.pythonhosted.org/packages/4e/f9/1274a6246050eeb27fd33c61eff8a63c9ff1367183c5ca1aaf5a2e66f359/vectorbt_rust-1.2.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:5b6d5c0a87e36877c132d0e02a53c738967bf5da6bcd5e72292926836c694f67", size = 916998, upload-time = "2026-10-19T13:18:16.252Z" },
-    { url = "https://files.pythonhosted.org/packages/24/db/e4eb9d7f662efe8bf79bdb75f9992a2d2812058d3f87ec8a5ac4c29cdb28/vectorbt_rust-1.2.0-cp312-cp312-win_amd64.whl", hash = "sha256:2cfc835a31ac9f763ddaf78670f86a8e1324e84b8418d2aa75826ed813285107", size = 934903, upload-time = "2026-10-19T13:18:17.812Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/5f/0762efbde7bdb2f51bea59a90eb38a3a7b8e4a713fedac05c5711f277d0d/vectorbt_rust-1.2.2-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:c0ef0263d0038e5a53f8d05790e5ad62d20d0d192122a025d13774c44c927a8f", size = 906305, upload-time = "2026-11-28T13:01:39.308Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/ba/ddf866783b3681e4910b0db65429e6eee7c52e660150e6f18c2ff1495e93/vectorbt_rust-1.2.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:b4d90e7b0e2d99e8bde95d71f8c7f1389dac64beb9e1600c0a24ee153415a1f8", size = 806292, upload-time = "2026-11-28T13:01:40.52Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/17/bb2f79bc6fca72166526fdcab21bb91160d847a95e468d599bbd7765d0f0/vectorbt_rust-1.2.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:6f3f06950d3a22794eaf30798fddd26590eb20c337ab2537a8cc6f301d785d32", size = 814701, upload-time = "2026-11-28T13:01:42.332Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/9d/1d64e5daf90852612a494f0fd711c54fef211f11a7b3d9b89e98461c6d0a/vectorbt_rust-1.2.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:367227cba4337f7ad85fed9b4fade4b8653813f982ca0cb0cb788812b6a7e1bb", size = 918144, upload-time = "2026-11-28T13:01:43.732Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/6c/488a21d8ea67d7653793316e69790e366549283a9dc0b5ee6c4c8c027924/vectorbt_rust-1.2.2-cp312-cp312-win_amd64.whl", hash = "sha256:af4ad8cf3016a9236fd6f5957926b7dc4b23cecf9525801ee7c526dd783bda34", size = 938052, upload-time = "2026-11-28T13:01:45.12Z" },
 ]
 
 [[package]]
