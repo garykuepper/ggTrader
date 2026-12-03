@@ -7,7 +7,6 @@ from pathlib import Path
 
 from ggTrader.utils.binding import binding
 from ggTrader.utils.io import write_json
-from ggTrader.utils.paths import EVAL_END_17, EVAL_START_17
 from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
@@ -16,10 +15,10 @@ import b5_volatility_overlay  # noqa: E402  (found on sys.path through bootstrap
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """The command line: the evaluation window is pinned, never "today"."""
+    """Require explicitly selected evaluation dates."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--eval-start", default=EVAL_START_17, help="first evaluation date")
-    parser.add_argument("--eval-end", default=EVAL_END_17, help="last evaluation date")
+    parser.add_argument("--eval-start", required=True, help="first evaluation date")
+    parser.add_argument("--eval-end", required=True, help="last evaluation date")
     parser.add_argument(
         "--out",
         type=Path,

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-03: Clarified B5 triage: retained both historical variants and their limitations, moved realized exposure mismatch to a valid Task 6 run, and identified unresolved calibration, execution and accounting decisions. The draft and scoring remain blocked.
+
 ## 2026-12-03 (B5 proposed triage)
 
 - Documented a proposed capped inverse-variance B5 rule and 75/25 SPY/BIL comparator, the two jointly considered variants, spent windows and unknown original inputs. Data, accounting and owner decisions block registration and scoring. No strategy result changed.

@@ -46,12 +46,14 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 
 Status: untriaged; shortlist.
 
-## Candidate audit 2026-12-02
+## Candidate audit 2026-12-03
 
 - Type: overlay
 - Priority: high
 - Disposition: blocked
 - Next action: Verify point-in-time SPY/BIL prices, actions and tax character, and accept the accounting path before seeking owner decisions and separate registration.
+
+The 2026-12-02 audit classified this candidate as **needs investigation**, with the next action to recover and pin the original SPY rows and adjustment basis, then specify same-date bill/cash and SPY return, fill, cost and tax assumptions before proposing any fresh evaluation. The machine-readable record above reflects the later 2026-12-03 blocked disposition.
 
 **Priority rationale.** Directly relevant to core exposure, easy inputs and measured drawdown trade-off; prior evidence is exploratory and omitted taxes and cash yield.
 
