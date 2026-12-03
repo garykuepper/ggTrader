@@ -1,5 +1,8 @@
 # Next Steps
 
+2026-12-03 B5 rate-proxy research: a [source and accrual proposal](../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) specifies an illustrative 90-day conversion, calendar-day accrual and ordinary-income convention. H.15/ALFRED historical release and vintage completeness remain unverified; implementation, friction sensitivity and accounting acceptance remain open. BIL and the synthetic proxy are separate cases; no scoring or registration is authorized. Self-reviewed.
+
+
 2026-12-03 ETF source follow-up: an OCC notice independently matches the issuer's 2025 SSO 2-for-1 split; Alpha Vantage documents as-traded daily bars but reserves full history for premium access. This single-event check does not establish completeness, historic availability or free diagnostic-window price coverage. SPY, SSO and provisional BIL remain blocked; see the [evidence and hashes](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#independent-event-and-raw-price-follow-up-2026-12-03). This follow-up is self-reviewed.
 
 2026-12-03 RIC gate review: **Task 2 remains open; do not use this prototype for comparisons.** A caught failed registration can leave actions available, the stop is not persisted in the event chain, caller-supplied payment observations have no verified source or revision, and concurrent registration and staged actions can race. A durable, single-writer event store and replay contract and source-bound, point-in-time corporate-action coverage are acceptance blockers; an in-memory hash marker cannot establish either persistence or completeness. No fix or acceptance is claimed.

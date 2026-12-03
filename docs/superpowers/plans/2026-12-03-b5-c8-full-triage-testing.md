@@ -154,6 +154,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
+The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) records source, conversion, calendar accrual, tax and synthetic checks. Release-vintage coverage, implementation, friction sensitivity and accounting acceptance remain open; Task 4 remains open. Self-reviewed.
+
 **Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.
 
 - [ ] Use `scripts/study.py new` with the supported kind and placement row 7. Check whether any pre-2026-09-23 input backup exists without modifying it; otherwise label new inputs reconstruction and keep the original input and exact scored dates unknown.
