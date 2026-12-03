@@ -77,3 +77,11 @@ SPY/BIL mix at the rule's average equity share; a SPY/BIL mix cannot match expos
 Wash-sale treatment is an uncertain modeling sensitivity, not a legal conclusion. See the
 [investigation](../audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md)
 and [C8 evidence](../audits/b5-c8-triage/2026-12-02-c8-evidence.md).
+
+### Accounting clarification 2026-12-02
+
+The proposed blanket long-term rate on terminal liquidation is a policy assumption. Both examined
+books instead classify each sold lot by its actual holding period. Their capital-loss carryforwards,
+income netting, wash approximations and tax-payment funding differ; their effects on saved results
+are unmeasured. Real UPRO coverage and the synthetic-versus-real covariance gap remain unchecked.
+See the [detailed evidence](../audits/b5-c8-triage/2026-12-02-c8-evidence.md#additional-accounting-and-source-clarification-2026-12-02).

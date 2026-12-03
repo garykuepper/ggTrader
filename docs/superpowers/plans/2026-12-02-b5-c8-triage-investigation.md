@@ -92,3 +92,7 @@
 - [x] Read the roadmap and next steps once more, correct any stale facts, and commit the investigation and synchronized tracking updates. Present the two recommendations and outstanding decisions to the owner; nothing is automatically queued.
 
 **Done when:** B5 and C8 each have an evidence-backed triage recommendation and next action, all unresolved facts are visible, and the documents and required checks agree.
+
+### Review follow-up 2026-12-02
+
+Historical B5 wording was restored, with corrections in the dated follow-up. The evidence notes now describe the two books’ loss and payment differences, library coverage and remaining source and data gaps. No result was rerun or rescored; the milestone remains Done.

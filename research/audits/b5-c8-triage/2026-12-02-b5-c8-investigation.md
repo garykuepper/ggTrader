@@ -71,3 +71,12 @@ historical A23 `Book` also adds trades and distributions from the first new-year
 accumulators before assessing the prior year. The resulting tax impact has not been measured.
 B5's printed windows are requested bounds, not pinned scoring dates. These clarifications do not
 rescore a candidate, change a historical verdict, or queue work.
+
+### Further review clarification 2026-12-02
+
+The historical `Book` and separate `TaxLotBook` differ in loss carryforward, income netting, wash
+handling and how tax payments are funded. These are code-inspection findings, with no measured
+effect on the historical results. The C8 proposal's blanket terminal long-term rate is not how
+either book classifies actual lots. UPRO history and the proposed synthetic covariance-gap check
+remain unresolved. See the [C8 evidence](2026-12-02-c8-evidence.md#additional-accounting-and-source-clarification-2026-12-02)
+and [B5 provenance and exposure notes](2026-12-02-b5-evidence.md#additional-provenance-and-exposure-clarification-2026-12-02).
