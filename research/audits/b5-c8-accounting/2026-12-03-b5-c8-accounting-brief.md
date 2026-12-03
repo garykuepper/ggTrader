@@ -44,9 +44,9 @@ only after its one-year anniversary. Cash listed is after operations explicitly 
    assess 2024 on 2024-12-31 at $240; buy 20 Y at $100 on 2025-01-01. A 2025-01-02 payment of $240 must fail
    without changing zero cash, $2,000 remaining basis or $240 unpaid tax. If terminal
    liquidation is then attempted on 2025-01-02 at $1 per Y, the sale executes before the
-   payment fails: cash $20, no shares and $240 unpaid.
+   payment fails: this separate branch sells Y, assesses 2025, then attempts payment; cash is $20, no shares remain and $240 is unpaid.
 6. Start $1,300; buy 10 X at $50 on 2023-01-01 and 10 at $80 on 2024-12-01;
-   estimate and then liquidate at $100 on 2025-01-02; assess outstanding years on that date. Long-term tax $75 plus short-term tax $48 leaves
+   on 2025-01-02 estimate value, sell both lots at $100, assess 2025 tax of $123, then pay it. Long-term tax $75 plus short-term tax $48 leaves
    $1,877 cash and zero basis. Marked liquidation value and actual cash match here.
 
 ## 3. Decision and limits
