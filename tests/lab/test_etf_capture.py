@@ -864,6 +864,16 @@ def test_duplicate_action_pins_earliest_observation(tmp_path) -> None:
         expected_pin=pin,
     )
     assert result["SPY:distribution"][0]["record_sha256"] == selected["record_sha256"]
+    later = select_revision(
+        tmp_path,
+        instrument="SPY",
+        source="fixture issuer archive",
+        source_id="event",
+        record_kind="distribution",
+        decision_at=datetime(2026, 1, 25, tzinfo=timezone.utc),
+        expected_pin=pin,
+    )
+    assert result["SPY:distribution"][0]["record_sha256"] == later["record_sha256"]
 
 
 def test_identical_revisions_with_shared_publication_use_same_pin(tmp_path) -> None:
