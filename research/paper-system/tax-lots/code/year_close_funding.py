@@ -7,6 +7,9 @@ from dataclasses import dataclass
 import pandas as pd
 from opening_history import OpeningBook, _day, _symbol
 
+# Absolute dollar tolerance for a payment shortfall caused by float arithmetic.
+CASH_ROUNDOFF_TOLERANCE = 1e-10
+
 
 @dataclass(frozen=True)
 class FundingSale:
@@ -34,10 +37,15 @@ def close_and_fund(
         raise ValueError("Funding sale limit exceeded; no convergence")
     end = pd.Timestamp(year=year, month=12, day=31)
     paid_on = _day(payment_date)
-    if book._book._boundary > end or paid_on <= end:
+    if book._book._boundary > end or paid_on <= end or paid_on.year != year + 1:
         raise ValueError("Year close and payment chronology is invalid")
     if any(assessed > year for assessed in book._book._assessments):
         raise ValueError("A later year was already assessed")
+    if any(
+        event.kind == "tax_assessment" and event.payload["year"] == year and event.date != end
+        for event in book.events
+    ):
+        raise ValueError("Existing assessment was not made on year end")
     previous = end
     for sale in sales:
         _symbol(sale.symbol)
@@ -51,6 +59,7 @@ def close_and_fund(
         previous = date
     memo = {id(sale.realization): sale.realization for sale in book._book._sales}
     candidate = deepcopy(book, memo)
+    _check_balances(candidate)
     assessed = candidate.year_end(year, end)
     for sale in sales:
         date = _day(sale.date)
@@ -65,6 +74,22 @@ def close_and_fund(
             },
         )
         candidate.sell(sale.symbol, sale.qty, sale.price * (1 - sale.cost_rate), date)
+        _check_balances(candidate)
+    _check_balances(candidate)
+    if candidate.cash < payment and payment - candidate.cash <= CASH_ROUNDOFF_TOLERANCE:
+        candidate._book.cash = payment  # snap the roundoff shortfall before the exact payment
     candidate.pay_tax(payment, paid_on)
+    _check_balances(candidate)
     book._book.__dict__.update(candidate._book.__dict__)
     return assessed
+
+
+def _check_balances(book: OpeningBook) -> None:
+    """Reject nonfinite aggregate cash, tax, and yearly tax components."""
+    ledger = book._book
+    amounts = [ledger.cash, ledger._paid, sum(ledger._assessments.values())]
+    for result in ledger._taxes().values():
+        amounts.extend(vars(result).values())
+        amounts.append(result.total)
+    if not all(math.isfinite(amount) for amount in amounts):
+        raise ValueError("nonfinite aggregate balance")

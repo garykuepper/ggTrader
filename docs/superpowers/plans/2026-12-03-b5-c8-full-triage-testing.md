@@ -74,6 +74,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 synthetic close and funding:** A study-local synthetic close-and-fund operation now closes December 31 before dated, caller-sized funding sales and a specified payment, committing all or none. It records costs and source lot identity; January gains are assessed in their actual year. The finite sale limit fails closed. Targeted examples passed, but direct book actions can bypass the operation, terminal liquidation is not integrated, and accounting acceptance and independent review remain open. See the [policy and hand calculations](../../../research/paper-system/tax-lots/2026-12-03-synthetic-year-close-policy.md). This is self-reviewed; no acceptance decision or step completion is claimed.
 
+**2026-12-03 review corrections:** Review corrections reject a funding window that skips the next year-end and an assessment dated before December 31, allow only a $0.0000000001 absolute cash-roundoff shortfall, and reject nonfinite aggregates atomically. The $500 sale at 7% costs funds $465 in the synthetic check. This is self-reviewed; independent review, integration and accounting acceptance remain open.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.

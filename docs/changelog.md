@@ -1,5 +1,7 @@
 # Changelog
 
+- Hardened the synthetic year-close prototype against skipped year-ends, premature assessments and nonfinite aggregates. A $0.0000000001 absolute cash tolerance handles rounding on exact funding; larger shortfalls still fail atomically. Independent review and accounting acceptance remain open.
+
 - Added a synthetic chronological year-close and explicit funding-sale prototype with atomic failure, dated transaction costs and source-lot events. The 2024/2025 hand calculation and failure cases pass; direct actions can bypass the operation, terminal integration and independent review remain open. No accounting acceptance or trading result is claimed.
 
 - Opening-history recheck rejects multiple unused slices and inconsistent holding dates, requires canonical Yahoo tickers, and guards public actions and fixed tax parameters through a private-ledger interface. Terminal liquidation is still non-atomic; accounting acceptance remains blocked.

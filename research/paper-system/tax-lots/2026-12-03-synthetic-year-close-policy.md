@@ -12,3 +12,9 @@ The entire close, sales and payment commit together, or none do. Invalid chronol
 ## Inputs and scope
 
 The prototype was developed against commit `bccb933f4c659c96176aa9fae0a6c92bc0947b8e` and these SHA-256 file pins: `tax_lots.py` `e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3`, `opening_history.py` `db1b77cc172ff8281933c765223d0221efb9a9d1e1a69cad83190e49ed520312`, `atomic_liquidation.py` `4cbb5adfb0e4dfece684cbd490af20f6e12c2cb11586a2330cb4adba67068603`. The terminal wrapper is not integrated. The guarded opening book still permits direct actions without using this operation; callers must enforce year closure and account for all intervening years. This isolated operation does not establish full-path acceptance.
+
+## Review corrections, 2026-12-03
+
+Payment and all funding sales must be in the year immediately following the close, through December 31; otherwise the operation would skip an intervening year-end. An existing assessment is accepted only if its event is dated the required December 31. Nonfinite aggregate cash, payments, assessments or annual tax components fail without committing. When the requested payment exceeds available cash by at most $0.0000000001 (an absolute tolerance, without a relative allowance), the candidate cash is snapped to the payment before paying; larger shortfalls fail. This is a numerical roundoff convention, not outside funding.
+
+Hand check: a $500 sale at 7% cost yields $465. An opening $250 basis gives a $215 short-term gain in the following year. A $1,937.50 interest receipt at 24% creates the $465 bill, and spending the interest before the close leaves no cash. The December 31 assessment, January 2 sale and January 3 payment leave cash and unpaid tax at zero. Two finite $1e308 interest credits can overflow their annual sum; a $1e308 cash balance plus $1e308 sale proceeds can overflow cash. Both fail atomically. The existing pinned books remain unchanged.

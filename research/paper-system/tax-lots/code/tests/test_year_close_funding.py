@@ -149,3 +149,160 @@ def test_sale_outside_funding_window_rejected(date: str) -> None:
             book, 2024, 240, [module.FundingSale("X", 1, 100, 0, date)], "2025-01-02", 1
         )
     assert book.events == events
+
+
+def test_rejects_payment_after_next_year_end_without_mutation() -> None:
+    """A 2026 payment would skip the required 2025 close."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    events = book.events
+    with pytest.raises(ValueError, match="chronolog"):
+        module.close_and_fund(book, 2024, 0, [], "2026-01-01", 0)
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 0
+
+
+def test_rejects_assessment_before_year_end_without_mutation() -> None:
+    """An earlier partial-year assessment is not a December 31 close."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    book.year_end(2024, pd.Timestamp("2024-12-15"))
+    events = book.events
+    with pytest.raises(ValueError, match="assess"):
+        module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 240
+
+
+def test_exact_costed_sale_funds_payment_without_negative_cash() -> None:
+    """One share at $500 less 7% funds exactly $465."""
+    module = importlib.import_module("year_close_funding")
+    book = import_opening_history(
+        TaxParams(),
+        cash=0,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[
+            {
+                "symbol": "X",
+                "qty": 1,
+                "basis_per_share": 250,
+                "acquired": "2024-06-01",
+                "purchased": "2024-06-01",
+                "replacement_used": False,
+                "purchase_id": "X",
+                "purchase_order": 1,
+            }
+        ],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+    )
+    book.interest(1937.5, pd.Timestamp("2024-12-01"))
+    book.buy("Z", 19.375, 100, pd.Timestamp("2024-12-01"))
+    assert (
+        module.close_and_fund(
+            book,
+            2024,
+            465,
+            [module.FundingSale("X", 1, 500, 0.07, "2025-01-02")],
+            "2025-01-03",
+            1,
+        )
+        == 465
+    )
+    assert book.cash == 0 and book.unpaid_tax == 0
+    assert [
+        (e.kind, e.date)
+        for e in book.events
+        if e.kind in {"tax_assessment", "funding_sale", "sell", "tax_payment"}
+    ] == [
+        ("tax_assessment", pd.Timestamp("2024-12-31")),
+        ("funding_sale", pd.Timestamp("2025-01-02")),
+        ("sell", pd.Timestamp("2025-01-02")),
+        ("tax_payment", pd.Timestamp("2025-01-03")),
+    ]
+    assert book.verify_chain()
+
+
+def test_overflowing_funding_proceeds_roll_back() -> None:
+    """Finite inputs whose aggregate cash overflows cannot be committed."""
+    module = importlib.import_module("year_close_funding")
+    book = import_opening_history(
+        TaxParams(),
+        cash=1e308,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[
+            {
+                "symbol": "X",
+                "qty": 1,
+                "basis_per_share": 1,
+                "acquired": "2024-06-01",
+                "purchased": "2024-06-01",
+                "replacement_used": False,
+                "purchase_id": "X",
+                "purchase_order": 1,
+            }
+        ],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+    )
+    events = book.events
+    with pytest.raises(ValueError, match="nonfinite"):
+        module.close_and_fund(
+            book,
+            2024,
+            0,
+            [module.FundingSale("X", 1, 1e308, 0, "2025-01-02")],
+            "2025-01-02",
+            1,
+        )
+    assert book.events == events and book.cash == 1e308 and book.unpaid_tax == 0
+
+
+def test_cash_shortfall_above_tolerance_rolls_back() -> None:
+    """A real shortfall cannot be treated as floating-point roundoff."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    events = book.events
+    fills = [module.FundingSale("X", 2, 100, 0, "2025-01-02")]
+    with pytest.raises(InsufficientCash):
+        module.close_and_fund(book, 2024, 240, fills, "2025-01-02", 1)
+    assert book.events == events and book.cash == 0 and book.unpaid_tax == 0
+
+
+def test_existing_year_end_assessment_and_next_december_payment() -> None:
+    """A correctly dated assessment and payment by next December 31 are valid."""
+    module = importlib.import_module("year_close_funding")
+    book = book_with_bill()
+    book.year_end(2024, pd.Timestamp("2024-12-31"))
+    fills = [
+        module.FundingSale("X", 2, 100, 0, "2025-12-31"),
+        module.FundingSale("Y", 1, 100, 0, "2025-12-31"),
+    ]
+    assert module.close_and_fund(book, 2024, 240, fills, "2025-12-31", 2) == 240
+    assert book.cash == 60 and book.unpaid_tax == 0
+    assert len([event for event in book.events if event.kind == "tax_assessment"]) == 1
+    assert book.verify_chain()
+
+
+def test_overflowing_tax_assessment_rolls_back() -> None:
+    """Two finite interest credits can overflow their annual aggregate."""
+    module = importlib.import_module("year_close_funding")
+    book = import_opening_history(
+        TaxParams(),
+        cash=0,
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[],
+        history=[],
+        no_pending_prior_washes=True,
+        complete_history=True,
+    )
+    book.interest(1e308, pd.Timestamp("2024-12-01"))
+    book.buy("X", 1, 1e308, pd.Timestamp("2024-12-01"))
+    book.interest(1e308, pd.Timestamp("2024-12-02"))
+    events = book.events
+    with pytest.raises(ValueError, match="nonfinite"):
+        module.close_and_fund(book, 2024, 0, [], "2025-01-02", 0)
+    assert book.events == events and book.cash == 1e308 and book.unpaid_tax == 0
