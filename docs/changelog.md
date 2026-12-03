@@ -1,5 +1,7 @@
 # Changelog
 
+
+Task 2 synthetic RIC/REIT timeline: hand-calculated examples were precommitted before execution; implementation and accounting acceptance remain pending. The existing January guards stay in place. This work is self-reviewed. See [the examples](../research/paper-system/tax-lots/2026-12-03-synthetic-ric-dividend-timeline.md).
 The synthetic accounting interface now rejects all January dividend payments, including direct and funding credits, until issuer, declaration, record-date and payment facts can establish the proper tax year. This conservative guard also rejects some valid January payments. Investor holding-period qualification and verified source provenance remain open; accounting acceptance remains blocked. This correction is self-reviewed.
 
 - 2026-12-03: The synthetic dividend receivable path rejects ambiguous cross-year January payments; separate tax-year/cash timing and investor holding-period qualification remain unimplemented and block accounting acceptance. Earlier synthetic results are retained as history.
