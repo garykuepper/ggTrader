@@ -1,0 +1,98 @@
+# B5/C8 accounting audit: comparison path remains blocked
+
+**Classification:** Internal research and engineering audit
+
+**Date:** 2026-12-03
+
+**Audience:** Research collaborators and owner
+
+## 1. Executive summary and audit
+
+**Decision: not accepted for allocation comparisons.** Six isolated synthetic checks agree with
+hand calculations, but they do not provide an opening-lot and pre-window wash-history interface or
+a complete automatic tax-funding and insolvency path. Historical `Book` has material January
+sequencing and payment problems. The six examples are narrow checks, not acceptance of either
+complete accounting path, tax-law compliance or an actual personal return. No strategy result was
+calculated and no production state was accessed.
+
+The examined source is Git commit `f32a05f4d6d7e44b40b8f363f6c956b1e59ccab5`:
+[`tax_lots.py`](../../paper-system/tax-lots/code/tax_lots.py) SHA-256
+`e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3`, and
+[`a23_rebalance.py`](../../../src/ggTrader/lab/a23_rebalance.py) SHA-256
+`174a17e502b7e2fdb021af4bd5134b63009d544019347b3b3fc3331d58d139ba`.
+The new runner and examples are versioned with this audit; JSON identifies the base revision and
+truthfully marks the working tree dirty during execution. The runner checks the tax-lot source hash.
+The check was self-reviewed; it is not an independent vendor review.
+
+## 2. Synthetic observations
+
+The [brief](2026-12-03-b5-c8-accounting-brief.md) specifies each chronological input and arithmetic.
+Raw outputs are in [_b5_c8_accounting_results.json](_b5_c8_accounting_results.json). The overall
+synthetic date range is 2023-01-01 through 2025-12-31, not a performance evaluation against SPY.
+
+| Case | Expected and observed | Scope |
+|---|---|---|
+| January sale and dividend | 2024 tax $0; 2025 tax $16.20; cash $308; basis $800 | January items are dated in 2025. |
+| Mixed terms | Tax $24; cash $500; basis $900 | Highest basis first selects the short-term lot. |
+| Pre-window replacement | Tax $0; cash $700; basis $550; short-term carry −$150 | Purchase 30 days before sale was supplied as a historical buy; assumes no later replacement. |
+| Funding sale | 2024 tax $120; 2025 tax and unpaid $9; cash $0; basis $1,440 | The funding sale is a manually supplied fill. |
+| Insufficient cash | Payment rejected; cash $0; basis $2,000; unpaid $240 | A sale of Y could still be possible. |
+| Terminal liquidation | Estimated and actual cash $1,877; basis $0 | Both lot terms are used; no costs. |
+
+All six agree with the specified calculations. Rates are synthetic 24% short-term and ordinary,
+15% long-term and qualified; zero fees and no external transactions. The opening positions are
+created by synthetic buys, not imported lots. The runner reads private lot state only to inspect
+basis; that is not a supported seeding interface.
+
+## 3. Accounting map and discrepancies
+
+Historical [`Book`](../../../src/ggTrader/lab/a23_rebalance.py) accepts dollar buys and sells,
+charges one basis point per side, sorts long-term lots first and then highest basis, reinvests
+cash distributions and pools income with capital gains. Its date-only wash check does not match
+replacement quantities, does not handle later buys, can include future-dated recent buys and can
+assign basis to a lot that disappears. Its `year_end()` has undated annual buckets; the
+[allocation driver](../../allocation/_lib/a23_backtest.py) and
+[century driver](../../allocation/century-leverage/code/century_leverage.py) process first-session
+January trades and distributions before closing the preceding year. `pay_tax()` may leave negative
+cash; `liquidate()` sells by term, assesses and pays, but funding sales after assessment could create
+unassessed gains. Marked value does not subtract accrued unpaid tax.
+
+[`TaxLotBook`](../../paper-system/tax-lots/code/tax_lots.py) takes quantity and caller-priced fills;
+it orders highest basis first across holding terms and uses dated transactions. Dividends are paid in
+cash and classified by the caller; reinvestment requires a buy. Income is kept separate from capital
+losses, while short- and long-term capital gains and carries net by character. Same-symbol wash
+matching is quantity based across the 30-day window and can amend an assessed year. It does not
+cover substantially identical different symbols or outside-account purchases. `year_end(year, asof)`
+assesses; `pay_tax` requires cash and an existing assessment; `liquidation_value` estimates and
+`terminal_liquidate` sells, assesses and pays. Execution dates, costs and funding are the caller's
+responsibility. The private stock-signal driver has its own funding loop, which is not an accepted
+allocation driver.
+
+The books make different lot-selection and income-netting choices. In particular, a $100 short-term
+loss plus $100 qualified income produces zero in `Book`'s pooled model; the separate-income model
+would assess $15 and carry the $100 loss under these synthetic assumptions. This is an arithmetic
+example, not an additional executed case or a tax-law conclusion.
+
+## 4. Historical evidence
+
+Existing reports, results and the distinct historical `Book` remain unchanged. The preliminary
+one-year check and these six synthetic examples do not establish real broker-ledger parity.
+
+## 5. Next action
+
+Specify and implement a public opening-lot contract with complete pre-window wash history, choose a
+lot-order policy, and implement and test the complete dated tax-funding path, unpaid balances and
+insolvency behavior before allocation comparisons use it. Specify distribution entitlement,
+classification and timing, fees, same- and cross-symbol wash assumptions, year closure before January
+events, and terminal versus marked value. Test year-crossing wash amendments, loss plus qualified
+income, costs, opening lots and funding sales in the complete caller. Reconcile ETF data separately.
+
+## 6. Limits and reference context
+
+The read-only gg-library search covered Trading and Mathematics-Statistics. Georgia Tech's
+*Machine Learning for Trading*, Project 5 (Fall 2023 courseware; bundle
+`gatech-ml4t/880d0db5495ae78d.html`, SHA-256 `2a98b7e546`, segment 0 offset 5988)
+notes that transaction costs include tax considerations and models trading costs explicitly; this
+supports treating the zero-cost examples as unit checks only. The Mathematics-Statistics search
+did not yield a relevant tax source. The paper index was stale, 44 papers were unclassified and
+75 bundle items lacked searchable text. These library findings do not establish current tax law.

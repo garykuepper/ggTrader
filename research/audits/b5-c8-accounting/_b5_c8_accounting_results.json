@@ -1,0 +1,53 @@
+{
+  "study": "b5-c8-accounting",
+  "eval_start": "2023-01-01",
+  "eval_end": "2025-12-31",
+  "result": {
+    "tax_lots_sha256": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3",
+    "examples_sha256": "b83bc343cf70116d157084638fc9f76c258afdf7acfb684b0ebf93d2233b006c",
+    "cases": {
+      "funding": {
+        "basis": 1440.0,
+        "cash": 0.0,
+        "tax_2024": 120.0,
+        "tax_2025": 9.0,
+        "unpaid": 9.0
+      },
+      "insufficient": {
+        "basis": 2000.0,
+        "cash": 0.0,
+        "rejected": true,
+        "unpaid": 240.0
+      },
+      "january": {
+        "basis": 800.0,
+        "cash": 308.0,
+        "tax_2024": 0.0,
+        "tax_2025": 16.2
+      },
+      "mixed": {
+        "basis": 900.0,
+        "cash": 500.0,
+        "tax": 24.0
+      },
+      "replacement": {
+        "basis": 550.0,
+        "carry_st": -150.0,
+        "cash": 700.0,
+        "tax": 0.0
+      },
+      "terminal": {
+        "basis": 0,
+        "cash": 1877.0,
+        "estimate": 1877.0
+      }
+    }
+  },
+  "provenance": {
+    "git_sha": "f32a05f4d6d7e44b40b8f363f6c956b1e59ccab5",
+    "git_dirty": true,
+    "diff_sha256": "b21bb7d37a740487b3dbf2a8954a52b0e626dbe64735a7e8ffa929f7279ec579",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}
