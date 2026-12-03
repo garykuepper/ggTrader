@@ -727,3 +727,15 @@ def test_rendered_title_code_span_preserves_brackets() -> None:
     text = card_document("### A1. Use `[x]` now\n- [ ] Status: queued")
     html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
     assert '<a href="#a1-use-x-now">A1. Use <code>[x]</code> now</a>' in html
+
+
+def test_rendered_title_code_preserves_title_shortening_characters() -> None:
+    """Title shortening must leave literal code content inside its link intact."""
+    from markdown_it import MarkdownIt
+
+    text = card_document(
+        "### A1. Use `price(x) * y — [z] \\ path` now — queued\n- [ ] Status: queued"
+    )
+    html = MarkdownIt("commonmark").enable("table").render(MODULE.build(text))
+    assert "A1. Use <code>price(x) * y — [z] \\ path</code> now</a>" in html
+    assert " — queued</a>" not in html

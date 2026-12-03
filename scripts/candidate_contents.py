@@ -101,11 +101,19 @@ def classify(head: str, status: str | None) -> tuple[str, bool, str]:
 
 def clean_title(head: str) -> str:
     """Return a short title: no trailing status, no parentheses, a crypto tag kept."""
-    crypto = bool(re.search(r"\(crypto[,)]", head))
-    title = re.sub(r"\*\([^)]*\)\*", "", head)
+    spans: list[str] = []
+
+    def mask_span(match: re.Match[str]) -> str:
+        spans.append(match.group())
+        return f"\x00{len(spans) - 1}\x00"
+
+    title = re.sub(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", mask_span, head)
+    crypto = bool(re.search(r"\(crypto[,)]", title))
+    title = re.sub(r"\*\([^)]*\)\*", "", title)
     title = title.split(" — ")[0] if " — " in title else title
     title = re.sub(r"\s*\([^)]*\)", "", title).replace("*", "").strip()
     title = re.sub(r"^(\w+)\. ", r"\1. ", title)
+    title = re.sub(r"\x00(\d+)\x00", lambda match: spans[int(match.group(1))], title)
     return f"{title} (crypto)" if crypto else title
 
 
