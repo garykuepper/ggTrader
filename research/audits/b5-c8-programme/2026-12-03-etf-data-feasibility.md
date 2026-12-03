@@ -142,6 +142,31 @@ per-share basis. Keep final tax character in the annual accounting layer. Size a
 dated, available raw reference price and a frozen cash buffer; a later fill can change realized
 cash and exposure, but cannot change the submitted quantity.
 
+## Capture-to-accounting assessment (2026-12-03)
+
+**No verified bridge exists; registration and scoring remain blocked.** This assessment is
+self-reviewed. The current issuer snapshots have not been ingested as pinned capture records.
+The synthetic capture fixtures establish integrity and exercise selection, but they are not
+verified historical market evidence. Do not pass capture labels or caller-supplied `raw` labels
+into the synthetic accounting path as proof of provenance.
+
+| Boundary | What the existing code establishes | Gap before a verified bridge |
+|---|---|---|
+| Ledger and availability | `verify_ledger` checks the externally pinned chain, manifest and blob digests; `select_revision` selects a revision at a cutoff. | The writer supplies source identity, observation and optional publication metadata. Hashes prove the captured bytes did not change, not that their source, timestamps or contents are true. Establish trustworthy source and timestamp evidence; pin the selected revision and cutoff alongside every derived input. |
+| Action completeness | `require_action_coverage` resolves source-qualified action identities and compares overlapping claims. | A captured `complete: true` claim is an assertion, not independent proof of provider coverage; the function has no decision cutoff and may use a later coverage claim. Establish interval completeness and test availability of each selected event at the time it is used. Reconcile revisions and overlapping sources without treating a current backfill as historical knowledge. |
+| Distribution entitlement | The coverage parser checks an effective date, positive amount and nonempty tax-character string; it returns identities. | It does not require or validate a payable date, define whether effective date means ex-date, map tax character to the accounting model's Boolean classification, or prove that classification was known by ex-date. `OpeningBook.entitle_dividend` requires those fields, held shares and known date, but accepts caller-provided identifiers and source text. Bind validated, source-specific parsed fields and their revision to the accounting event; fail on missing, late, conflicting or unsupported classifications. The current retrospective annual tax files cannot simply be assumed known on ex-date. |
+| Splits and prices | Split claims include a ratio; `ExecutionReference` and `value_with_receivables` reject a price basis other than the string `raw`. | There is no verified parser or schema binding a daily-bar value, instrument, trading date and market-price basis to a selected raw blob. A label does not show that a vendor field is unadjusted or executable. Prove source-specific semantics and date/cutoff alignment, then apply each supported split chronologically to holdings and basis; reject missing or ambiguous records. NAV is not an exchange fill. |
+| Accounting integration | The synthetic book can record an entitlement and pay it on the payable date. | Direct actions can bypass its close-and-fund operation; opening receivables and nonzero prior tax history are unsupported, and a same-symbol same-ex-date second entitlement is rejected. A bridge must preserve accounting chronology, coverage, event identity and audit pins across the whole path, with atomic failure tests and independent review. |
+
+No adapter was added: accepting the present data shapes would turn unverified assumptions into
+apparently verified accounting inputs. The next useful implementation needs a specified provider
+schema and independently supported field semantics, trustworthy time evidence, coverage rules,
+and a policy for tax classifications arriving after ex-date. First prove these with isolated
+fixtures, including missing payable dates, adjusted-price masquerading as raw, late revisions,
+incomplete coverage and conflicting events. Actual source capture or live collection requires
+separate authorization. Existing synthetic APIs remain callable and do not themselves enforce this
+registration gate; callers must not treat them as verified integration.
+
 ## Registration gate
 
 - SPY: **blocked** — complete split/action coverage and historical publication availability are

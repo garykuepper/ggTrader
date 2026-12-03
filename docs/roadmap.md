@@ -73,6 +73,8 @@ Those accessible files do not prove complete histories or historical point-in-ti
 SPY and BIL split coverage is unresolved. ETF registration remains blocked, and BIL remains
 provisional rather than a frozen cash choice.
 
+The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) finds no verified bridge: source and raw-price labels are assertions, and payable dates, tax-character timing, completeness and decision-time coverage remain unproven. No adapter was added. Registration and accounting acceptance remain blocked; the assessment is self-reviewed.
+
 ## The six phases
 
 Each phase name carries its number, and the number is never written alone.

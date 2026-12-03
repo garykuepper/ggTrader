@@ -32,6 +32,8 @@ Cross-year opening replay now assesses each December 31 after that day’s fills
 
 Replay now requires a separate explicit attestation that no cash movements other than the recorded fills occurred during the history window, including tax payments, transfers, fees and income. Same-year imports without attested prior tax history reject reads of tax balances and loss carries. A versioned carry adjustment records each changed assessed-year carry even when tax dollars do not change. Cash-roundoff reconciliation treats target_cash as the authoritative balance. These synthetic fixes are self-reviewed; independent review, verified complete history and accounting acceptance remain open.
 
+The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) records why pinned capture records cannot yet supply verified prices and dividend entitlements to the synthetic book. No adapter was added; completeness, price semantics, payable dates, tax-character timing and availability still need evidence. Registration and accounting acceptance remain blocked. This assessment is self-reviewed.
+
 ## Decisions for the owner
 
 1. The paper account: keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.

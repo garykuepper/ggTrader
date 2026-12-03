@@ -110,6 +110,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 source verification:** Checked the downloaded State Street and ProShares issuer files against the Task 3 source inventory. SHA-256 and row/date coverage are recorded in the [ETF data feasibility report](../../../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03). SPY (136 rows, 1993-03-19–2026-09-18) and BIL (234 rows, 2007-07-02–2026-12-01) distribution records are accessible; the current ProShares split snapshot contains four 2:1 SSO events through 2025-11-20, and its NAV snapshot runs 2006-06-19–2026-12-02. These mutable issuer files do not establish complete histories or historical first-publication times. SPY and BIL split coverage is unresolved; BIL remains provisional. Registration remains blocked. Files were downloaded under `/tmp/b5c8-task3/`; no capture-contract input, database, broker, production state or backtest was touched.
 
+**2026-12-03 capture-to-accounting assessment:** No verified bridge was added: pinned bytes and action identities do not prove source semantics, payable dates, ex-date tax character, completeness, raw price basis or decision-time availability of coverage. The synthetic accounting API still accepts caller assertions. The [assessment](../../../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) records the exact gaps and required failure cases. Registration and accounting acceptance remain blocked; this assessment is self-reviewed.
+
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
 **Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.
