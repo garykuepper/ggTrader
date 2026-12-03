@@ -86,6 +86,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 - [ ] Write a proposed brief fixing variance, lookback, calibration, cap, rebalance cadence, SPY/bill instrument, signal and fill, all costs, distribution and tax assumptions. Fix a static SPY/bill comparator using only information available before scoring and report its realized exposure mismatch. State the owner-facing risk/return trade-off and unresolved decisions.
 - [ ] Update the candidate's dated triage annotation and generated backlog only after evidence is reconciled. If a rule or input cannot be specified, retain a blocker with its smallest next action; do not register a test. Commit the study and tracking updates.
 
+**2026-12-03 progress:** A [proposed B5 brief](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) and [triage evidence](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md) document the two considered variants and a proposed 75/25 comparator. Registration and scoring remain blocked by input coverage, accounting acceptance and owner decisions; realized exposure mismatch cannot be measured without a run. The original rows and scored endpoints remain unknown. Task 4 stays open because the rule is not frozen and the comparator has no realized mismatch.
+
 ## Task 5: Compare 30% and 15% SSO
 
 **Files:** `research/allocation/sso-allocation-review/` brief, driver, tests, raw JSON and dated report.

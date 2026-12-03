@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (B5 proposed triage)
+
+- Documented a proposed capped inverse-variance B5 rule and 75/25 SPY/BIL comparator, the two jointly considered variants, spent windows and unknown original inputs. Data, accounting and owner decisions block registration and scoring. No strategy result changed.
+
 ## 2026-12-03 (ETF capture overlap review fixes)
 
 - Overlapping complete action claims now reject differences in economic values as well as effective dates: distribution amounts and tax character, and split ratios, are required and compared across sources; numeric values must be finite and positive. Action coverage returns each resolved record's instrument, action type, source, source ID and pinned ledger hash, so provider-local IDs remain distinct even when only one provider supplied a coverage claim. Added regressions for same-date distribution amount and tax-character disagreements, split-ratio disagreement and reused provider IDs. The targeted synthetic capture suite passes 32 tests. Source completeness and registration remain blocked; no external data or live systems were used.

@@ -50,8 +50,8 @@ Status: untriaged; shortlist.
 
 - Type: overlay
 - Priority: high
-- Disposition: needs investigation
-- Next action: Recover and pin the original SPY rows and adjustment basis, then specify same-date bill/cash and SPY return, fill, cost and tax assumptions before proposing any fresh evaluation.
+- Disposition: blocked
+- Next action: Verify point-in-time SPY/BIL prices, actions and tax character, and accept the accounting path before seeking owner decisions and separate registration.
 
 **Priority rationale.** Directly relevant to core exposure, easy inputs and measured drawdown trade-off; prior evidence is exploratory and omitted taxes and cash yield.
 
@@ -89,3 +89,7 @@ benchmark does not share the overlay's warm-up mask. The 2026-12-02 candidate au
 printed bounds but did not establish a pinned same-date comparison. The reported return and
 drawdown figures remain an exploratory pretax, zero-cash-yield trade-off; they do not show that B5
 beat SPY after costs and taxes.
+
+### Follow-up 2026-12-03
+
+Triage is **blocked** for registration and scoring. The [evidence](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md) and [proposed brief](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) retain the spent windows, unknown original rows and actual dates, and both considered variants. The proposed 75% SPY / 25% BIL comparator uses past exploratory exposure, but is not approved or proven exposure matched. Data availability and accounting acceptance remain unresolved; the owner must decide dates, risk/return criteria and material assumptions before separate registration. No test is queued.

@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "b5-volatility-overlay"
+category = "allocation"
+placement_rule = 7
+question = "Can capped volatility-scaled SPY reduce drawdown enough to justify its after-tax growth trade-off?"
+kind = "prospective"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-03-b5-volatility-overlay-brief.md"
+reports = []
+results = []
+uses_lib = []
+allow_paper_imports = false

@@ -30,7 +30,7 @@ investigation. Both lanes are Running:
 
 - Accounting and allocation: Task 2 has six synthetic checks but [accounting acceptance remains blocked](../b5-c8-accounting/2026-12-03-b5-c8-accounting.md); Task 3 establishes ETF and cash
   data; Task 5 depends on both. Task 7 separately considers A24 after Task 5.
-- B5: Task 4 prepares the rule and sources independently; Task 6 depends on Tasks 3 and 4 and
+- B5: Task 4 has documented a [proposed rule and blocked triage](../../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md); Task 6 depends on Tasks 3 and 4 and
   accounting acceptance where needed.
 - Task 8 integrates the evidence. Shared documents, tests and commits are serialized by the lead.
 
