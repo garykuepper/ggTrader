@@ -46,8 +46,6 @@ def close_and_fund(
     """Commit the annual close, explicit fills and payment together or not at all."""
     if getattr(book._book, "_sealed", False):
         raise ValueError("Terminal book is sealed")
-    if book._receivables():
-        raise ValueError("Close and fund cannot process outstanding dividend receivables")
     if type(year) is not int or type(max_sales) is not int or max_sales < 0:
         raise ValueError("Year and nonnegative sale limit must be integers")
     if len(sales) > max_sales:
@@ -115,13 +113,34 @@ def close_and_fund(
         raise ValueError("Dividend entitlement after a funding sale is unsupported")
     if {_day(sale.date) for sale in sales} & {_day(dividend.date) for dividend in dividends}:
         raise ValueError("Dividend and funding sale on the same day have ambiguous order")
-    actions = sorted([*sales, *dividends], key=lambda action: _day(action.date))
+    pending = book._receivables()
+    if any(
+        not isinstance(item.get("source"), str)
+        or not item["source"].strip()
+        or item["source"].strip().casefold() == "unknown"
+        for item in pending.values()
+    ):
+        raise ValueError("Receivable source is unknown")
+    payments = [(_day(item["payable"]), identifier) for identifier, item in pending.items()]
+    if any(date <= end for date, _ in payments):
+        raise ValueError("Receivable due before assessment must already be paid")
+    due = [(date, identifier) for date, identifier in payments if date <= paid_on]
+    occupied = {_day(action.date) for action in [*sales, *dividends]} | {paid_on}
+    if any(date in occupied for date, _ in due) or len({date for date, _ in due}) != len(due):
+        raise ValueError("Receivable payment order is ambiguous")
+    actions = sorted(
+        [(_day(action.date), action) for action in [*sales, *dividends]] + due,
+        key=lambda action: action[0],
+    )
     memo = {id(sale.realization): sale.realization for sale in book._book._sales}
     candidate = deepcopy(book, memo)
     _check_balances(candidate)
     assessed = candidate.year_end(year, end)
-    for sale in actions:
-        date = _day(sale.date)
+    for date, sale in actions:
+        if isinstance(sale, str):
+            candidate.pay_dividend(sale, date)
+            _check_balances(candidate)
+            continue
         if isinstance(sale, FundingDividend):
             held = sum(lot.qty for lot in candidate._book._lots if lot.symbol == sale.symbol)
             if (

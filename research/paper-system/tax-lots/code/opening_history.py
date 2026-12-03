@@ -428,8 +428,6 @@ class OpeningBook:
         """Close and fund a synthetic year using explicitly supplied fills."""
         from year_close_funding import close_and_fund
 
-        if self._receivables():
-            raise ValueError("Close and fund cannot process outstanding dividend receivables")
         return close_and_fund(
             self, year, payment, sales, payment_date, max_sales, dividends=dividends
         )

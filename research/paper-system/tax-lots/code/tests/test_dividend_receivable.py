@@ -114,18 +114,12 @@ def test_bad_shares_and_overdue_actions_fail_without_mutation() -> None:
     assert book.events == before and book.cash == 0
 
 
-def test_legacy_dividend_and_funding_cannot_bypass_receivable() -> None:
-    from year_close_funding import close_and_fund
-
+def test_legacy_dividend_cannot_bypass_receivable() -> None:
     book = opening([lot("X", 1, 100, "2023-01-01", 1)])
     entitlement(book)
     before = book.events
     with pytest.raises(ValueError):
         book.dividend("X", 1, pd.Timestamp("2024-12-03"), True)
-    with pytest.raises(ValueError, match="outstanding dividend receivables"):
-        close_and_fund(book, 2024, 0, [], "2025-01-03", 0)
-    with pytest.raises(ValueError, match="outstanding dividend receivables"):
-        book.close_and_fund(2024, 0, [], "2025-01-03", 0)
     assert book.events == before and book.cash == 0
 
 
@@ -257,3 +251,81 @@ def test_opening_replay_rejects_nonfinite_annual_loss() -> None:
             no_pre_window_unpaid_receivables=True,
             zero_prior_tax_history=True,
         )
+
+
+def funded_receivable(payable: str = "2025-01-02", source: str = "synthetic-action") -> object:
+    """Build the precommitted assessed synthetic book."""
+    book = opening([lot("X", 1, 100, "2023-01-01", 1)])
+    book.interest(100, pd.Timestamp("2024-12-01"))
+    book.buy("Z", 1, 100, pd.Timestamp("2024-12-01"))
+    book.entitle_dividend("d1", "X", 1, 1, "2024-12-02", payable, True, source, "2024-12-01")
+    assert book.year_end(2024, pd.Timestamp("2024-12-31")) == pytest.approx(24)
+    return book
+
+
+def test_assessed_year_receivable_funds_sale_and_payment_in_order() -> None:
+    from year_close_funding import FundingSale
+
+    book = funded_receivable()
+    assessment = [event for event in book.events if event.kind == "tax_assessment"][0]
+    book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+    assert book.cash == pytest.approx(77)
+    assert book.unpaid_tax == pytest.approx(0)
+    assert book._book._taxes()[2025].dividend_tax == pytest.approx(0.15)
+    sale = next(event for event in book.events if event.kind == "sell")
+    original = next(
+        event
+        for event in book.events
+        if event.kind == "opening_lot" and event.payload["purchase_id"] == "X"
+    )
+    assert sale.payload["gain"] == 0 and sale.payload["lot_id"] == original.payload["lot_id"]
+    assert [event for event in book.events if event.kind == "tax_assessment"] == [assessment]
+    kinds = [event.kind for event in book.events]
+    assert (
+        kinds.index("tax_assessment")
+        < kinds.index("dividend_payment")
+        < kinds.index("funding_sale")
+    )
+    assert kinds.index("funding_sale") < kinds.index("tax_payment")
+    assert book.verify_chain()
+
+
+def test_insufficient_funding_rolls_back_receivable_payment() -> None:
+    from tax_lots import InsufficientCash
+
+    book = funded_receivable()
+    before = book.events
+    with pytest.raises(InsufficientCash):
+        book.close_and_fund(2024, 24, [], "2025-01-04", 0)
+    assert book.events == before and book.cash == 0
+    assert set(book._receivables()) == {"d1"}
+    assert book.verify_chain()
+
+
+def test_later_receivable_remains_unpaid_after_funding() -> None:
+    from year_close_funding import FundingSale
+
+    book = funded_receivable("2025-01-05")
+    book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+    assert book.cash == 76 and set(book._receivables()) == {"d1"}
+    book.pay_dividend("d1", "2025-01-05")
+    assert book.cash == 77
+
+
+@pytest.mark.parametrize("payable", ["2025-01-03", "2025-01-04"])
+def test_same_day_receivable_order_fails_atomically(payable: str) -> None:
+    from year_close_funding import FundingSale
+
+    book = funded_receivable(payable)
+    before = book.events
+    with pytest.raises(ValueError, match="ambiguous"):
+        book.close_and_fund(2024, 24, [FundingSale("X", 1, 100, 0, "2025-01-03")], "2025-01-04", 1)
+    assert book.events == before and book.cash == 0
+
+
+def test_unknown_receivable_source_fails_atomically() -> None:
+    book = funded_receivable(source="unknown")
+    before = book.events
+    with pytest.raises(ValueError, match="source"):
+        book.close_and_fund(2024, 0, [], "2025-01-04", 0)
+    assert book.events == before and book.cash == 0
