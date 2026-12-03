@@ -4,7 +4,7 @@
 
 **Goal:** Establish what is known, what is missing and the next decision for B5 and C8 so the owner can complete their triage.
 
-**Approach:** Investigate B5 as a risk overlay and C8 as a research method in parallel after a short shared setup. Review original sources and existing project evidence, perform bounded read-only feasibility checks, then reconcile separate recommendations; do not run a new strategy backtest or change a historical verdict.
+**Approach:** Investigate B5 as a risk overlay and C8 as a research method in parallel after a short shared setup. Once both lanes return, reconcile the findings and write the shared report, tracking pages and candidate updates sequentially; do not run a new strategy backtest or change a historical verdict.
 
 **Tools:** Existing Markdown records, Python and the project’s read-only research tools; the database is queried read-only only after inspecting its schema.
 
@@ -49,7 +49,7 @@
 
 ## Progress 2026-12-02
 
-**Done 2026-12-02.** Completed as a documentary investigation under the assigned no-delegation instruction. See the [combined report](../../research/audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md) and separate B5/C8 evidence. Unknown source rows, close adjustment and exposure matching are explicitly preserved as unresolved. No test or rule was registered. Two independent vendor reviews remain a separate pre-merge gate; this commit does not merge or push.
+**Done 2026-12-02.** The B5 and C8 investigations ran in parallel after shared setup. After both returned, the lead reconciled and wrote the shared report, tracking pages and candidate updates sequentially. See the [combined report](../../../research/audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md) and separate B5/C8 evidence. Unknown source rows, close adjustment and exposure matching are explicitly preserved as unresolved. No test or rule was registered. Two independent vendor reviews remain a separate pre-merge gate; this commit does not merge or push.
 
 ## Task 1: Establish the evidence and decision checklist
 

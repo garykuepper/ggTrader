@@ -82,3 +82,12 @@ These windows are spent. Before proposing a test, pin source rows and split/dist
 dated bill/cash return availability, costs, fill timing, and taxable lot/distribution assumptions.
 No test is queued. See the [investigation](../audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md)
 and [B5 evidence](../audits/b5-c8-triage/2026-12-02-b5-evidence.md).
+
+### Clarification 2026-12-02
+
+The dates printed by the exploratory output are requested evaluation bounds, not verified scoring
+dates: the source rows were not saved, the calibration warm-up's exact end is unknown, and the SPY
+benchmark does not share the overlay's warm-up mask. The 2026-12-02 candidate audit preserved those
+printed bounds but did not establish a pinned same-date comparison. The reported return and
+drawdown figures remain an exploratory pretax, zero-cash-yield trade-off; they do not show that B5
+beat SPY after costs and taxes.

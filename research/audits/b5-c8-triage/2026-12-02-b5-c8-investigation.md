@@ -16,10 +16,12 @@ whether the risk/drawdown trade-off is important enough to spend effort on this 
 is queued.
 
 **C8 — retain as a reusable method; strategy test readiness remains separate.** The $10,000
-hand-worked example matched the separate `TaxLotBook` exactly for the given transactions: $201
-2024 tax, $90 2025 tax and $11,169 terminal cash. It does not validate the historical A23 `Book`,
-the whole TaxLotBook, or any past A23/A24 result. A24 remains NO-GO as a return improvement against
-its historical static 1.3× comparator. An exact exposure-matched comparator is still missing.
+hand-worked example matched the separate `TaxLotBook` exactly for the given transactions when
+assessments, tax payments, sales, distributions and terminal liquidation were called in date order:
+$201 2024 tax, $90 2025 tax and $11,169 terminal cash. It does not validate the historical A23
+`Book`, the whole TaxLotBook, or any past A23/A24 result. A24 remains NO-GO as a return improvement
+against its historical static 1.3× comparator. An exact exposure-matched comparator is still
+missing.
 Next: before a selected A23/A24/B13 strategy brief, identify which engine it uses and independently
 audit that engine's annual accounting/payment event order, then specify fill timing, costs,
 distributions, tax assumptions and the achievable comparator. Owner choice: which, if any, of those
@@ -57,3 +59,15 @@ Reviewers should verify the code-to-claim mapping and figures; this builder's ch
 not either of the two independent vendor reviews required before merge. The current decision is
 only whether to pursue the named follow-ups. No paper-trading, deployment or account decision is
 implied.
+
+### Review clarification 2026-12-02
+
+The historical A23/A24 drawdown and Sharpe figures are account-value metrics after annual
+portfolio-funded tax payments and before terminal liquidation; they are not pretax, despite the
+saved Sharpe field name. The +2.5-point financing sensitivity on the real-SSO dates (2006-06-21–
+2026-09-29) returned 11.20% versus SPY at 10.40%, or +0.80 points per year, 0.20 points below the
+old study's 1.00-point hurdle; this old study-specific bar is not a current requirement. The
+historical A23 `Book` also adds trades and distributions from the first new-year bar to shared
+accumulators before assessing the prior year. The resulting tax impact has not been measured.
+B5's printed windows are requested bounds, not pinned scoring dates. These clarifications do not
+rescore a candidate, change a historical verdict, or queue work.

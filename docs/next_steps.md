@@ -10,8 +10,6 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 None. No phase has a milestone under way right now.
 
-The separate [B5/C8 investigation](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) is complete. B5 stays needs-investigation; C8 stays a reusable method. Their source gaps, hand calculation, recommendations and next actions are in the [combined report](../research/audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md). Neither changes a phase milestone or queues a rule.
-
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 
 No forward rule is registered. A forward rule is one we commit to before its test dates arrive, so new prices can judge it. None exists, so the collected prices are not being scored against anything yet.
@@ -26,8 +24,8 @@ No forward rule is registered. A forward rule is one we commit to before its tes
 5. The early-decades lock files: the early-decades test is scored. Its one-run lock files (`_early-A.claim`, `_early-B.claim` and `_early-C.claim`, which block a second scoring run on the same dates) stay in place until you decide what to do with them.
 
 6. Which audit recommendations to pursue. The [candidate backlog audit](../research/audits/candidate-backlog/2026-12-02-candidate-audit.md) reviewed all 67 candidates: 2 high, 23 medium and 42 low priority. None is marked ready for a test; the two high-priority entries are a risk-overlay investigation and a research method. Original statuses and verdicts remain unchanged, and nothing is queued or registered.
-7. Whether to pursue the B5 follow-up: recover and pin its original price rows and adjustment basis, then specify a taxable same-date bill/cash and SPY comparison. The saved figures show a drawdown/return trade-off, with zero cash yield and no tax. No test is queued.
-8. Which, if any, A23/A24/B13 strategy should receive a future brief under C8. The isolated hand example checked `TaxLotBook` only; the historical A23 `Book` remains separately unchecked, A24 remains NO-GO as a return improvement, and the exact exposure-matched comparison remains unresolved. No strategy is ready or queued by this investigation.
+7. Whether to pursue the B5 follow-up: recover and pin its original price rows and adjustment basis, then specify a taxable same-date bill/cash and SPY comparison. Its displayed evaluation bounds are not verified scoring dates; the saved figures show a drawdown/return trade-off, with zero cash yield and no tax. No test is queued.
+8. Which, if any, A23/A24/B13 strategy should receive a future brief under C8. The chronological hand example checked `TaxLotBook` only; the historical A23 `Book` remains separately unchecked and has an unmeasured first-new-year tax-bucket timing issue. A24 remains NO-GO as a return improvement, and the exact exposure-matched comparison remains unresolved. No strategy is ready or queued by this investigation.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
@@ -55,7 +53,7 @@ Each decision stands alone, so answering one does not answer the others. The rea
 
 Each item says what it waits for.
 
-- Before a rule uses a tax-lot engine, check that specific engine against a hand-checked year. The 2026-12-02 example matched `TaxLotBook` on one synthetic case; it does not validate that whole engine or the distinct historical A23 `Book`.
+- Before a rule uses a tax-lot engine, check that specific engine against a hand-checked year. The 2026-12-02 chronological example matched `TaxLotBook` on one synthetic case; it does not validate that whole engine or the distinct historical A23 `Book`.
 - When a study proposes walk-forward runs, review how they fall back when a fold fails, before that study runs. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
 - Design the two-symbol paper sweep (parking idle cash in two funds) only after paper trading has restarted and its orders have been compared with the backtest. Building it is a separate owner decision. Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.

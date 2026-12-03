@@ -27,13 +27,14 @@ SSO it earned **12.00% after tax vs SPY's 10.40%** at a 24%/15% bracket (+1.60
 pt/yr; +1.55 pt at 40.8%/23.8%), turning $100k into **$992k vs $741k** (+34%
 terminal wealth). On the synthetic 1993–2006 holdout it earned 9.53% vs 8.89%
 (+0.64 pt) — above SPY, below the main-window margin, because the holdout
-contains 2000–02. Pre-tax Sharpe is **0.61 vs 0.64** (worse, as predicted): this
+contains 2000–02. Account-value Sharpe is **0.61 vs 0.64** (worse, as predicted): this
 is compensation for holding more equity risk, not an edge. The lot-level tax
 engine confirms *why* it works after tax: the band-rebalanced book realized
 under $1k of short-term gains in 20 years; everything else deferred to terminal
 liquidation at long-term rates.
 
-**What it costs.** Max drawdown **−66% vs −55%** (2008–09), **−42% vs −34%**
+**What it costs.** Account-value max drawdown, after annual taxes paid from portfolio cash and
+before terminal liquidation, is **−66% vs −55%** (2008–09), **−42% vs −34%**
 (2020), **−32% vs −25%** (2022); 995 vs 884 trading days to recover the 2007
 peak; and it **trailed SPY in 24% of all rolling 10-year windows since 1993**,
 worst by −3.3 pt/yr for the decade ending March 2009. Leverage also delivered
@@ -62,7 +63,7 @@ Main window 2006-06-21 → 2026-09-29 (real SSO, 20.3 years), $100k start,
 1 bp/side, distributions reinvested, month-end band check traded next bar,
 tax paid the following April from the portfolio, terminal liquidation.
 
-| Book | Pre-tax CAGR | Pre-tax Sharpe | MaxDD | After-tax CAGR 24/15 | After-tax CAGR 40.8/23.8 | Terminal $ (24/15) | ST gains realized |
+| Book | Pre-tax CAGR | Account-value Sharpe | Account-value MaxDD | After-tax CAGR 24/15 | After-tax CAGR 40.8/23.8 | Terminal $ (24/15) | ST gains realized |
 |---|---|---|---|---|---|---|---|
 | **SPY buy-and-hold** | 11.10% | **0.64** | −55.3% | 10.40% | 9.78% | 741k | $0.7k |
 | Static 1.25x (75/25, ±8pp) | 12.48% | 0.61 | −64.7% | 11.80% | 11.11% | 908k | $0.9k |
@@ -72,6 +73,17 @@ tax paid the following April from the portfolio, terminal liquidation.
 | Idealized 1.3x daily rebalance | 12.24% | 0.59 | −67.4% | 11.75% | 10.89% | 953k | — |
 | A24 rider (60 core + 40 sleeve, 10m SMA ±2%) | 12.09% | 0.60 | −58.0% | 11.73% | 10.80% | 944k | **$87.2k** |
 
+**Clarification 2026-12-02 — account-value metrics and event order.** The Sharpe and maximum
+drawdown values reported for the real, synthetic, and stress windows come from daily account values
+after the loop's annual tax payments from portfolio cash and before terminal liquidation. They are
+tax-affected account-value metrics, not pretax statistics, despite the `pre_tax_sharpe` JSON field.
+In addition, the A23 driver applies
+pending trades and distributions on the first bar of a new year before assessing the prior year;
+the historical `Book` uses shared annual gain accumulators, so any sale realization or distribution
+on that bar enters the prior-year tax bucket. The effect on the saved results has not been measured.
+The Sharpe and drawdown values are unchanged; this clarification does not rerun the study or change
+its historical conclusions. The separate rolling-window comparison remains labeled pre-tax.
+
 Beta-matched pre-tax expectation (rf 1.64% + β·(SPY − rf)): 1.3x → 13.94%,
 1.5x → 15.83%. Realized: 12.71% and 13.76%. **Shortfall 1.2 and 2.1 pt/yr** =
 the all-in cost of getting leverage through SSO.
@@ -79,7 +91,7 @@ the all-in cost of getting leverage through SSO.
 Holdout 1993-02-01 → 2006-06-20 (**synthetic SSO**, 13.4 years; see §6 for how
 it was built and calibrated):
 
-| Book | Pre-tax CAGR | Sharpe | MaxDD | After-tax 24/15 | After-tax 40.8/23.8 |
+| Book | Pre-tax CAGR | Account-value Sharpe | Account-value MaxDD | After-tax 24/15 | After-tax 40.8/23.8 |
 |---|---|---|---|---|---|
 | SPY | 9.64% | 0.62 | −47.8% | 8.89% | 8.26% |
 | Static 1.3x | 10.33% | 0.55 | −60.1% | 9.53% | 8.97% |
@@ -89,7 +101,8 @@ it was built and calibrated):
 Full stitched 1993 → 2026 (33.7 years): SPY 10.08% / 1.3x **11.38%** / 1.5x
 12.05% / A24 11.40% after tax at 24/15.
 
-**Stress panel (pre-tax, peak-to-trough, full stitched series):**
+**Stress panel (account value after annual portfolio-funded taxes and before terminal liquidation,
+peak-to-trough, full stitched series):**
 
 | Episode | SPY | 1.3x | 1.5x | SSO | A24 |
 |---|---|---|---|---|---|

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 (B5/C8 review clarifications)
+
+- Corrected the C8 example to run all `TaxLotBook` events chronologically, documented the historical A23 `Book` first-new-year accumulator issue as unmeasured, and clarified that the A23/A24 main-window Sharpe and drawdown are tax-affected account-value metrics before terminal liquidation. Recorded the +2.5-point financing result from raw JSON (+0.80 points versus SPY, 0.20 below the old study-specific hurdle), the exposure limits of the benchmark ladder, and the B5 requested-bounds limitation. Corrected Bongaerts source hash and paper-only `gg-library` coverage counts. B5 remains needs-investigation; C8 remains a reusable method; no verdict or milestone changed and no candidate was queued.
+
 ## 2026-12-02 (B5/C8 triage investigation)
 
 - Completed the B5 risk-overlay and C8 accounting-method follow-up. B5 remains needs-investigation because the original price snapshot, adjustment basis, executable timing and dated cash return are not pinned; its reported return/drawdown trade-off stays pretax with zero cash yield. A synthetic hand calculation matched `TaxLotBook` for one example only. It does not validate historical A23 `Book` or A23/A24 results; A24's NO-GO and unresolved exposure match remain. Targeted wrapper checks passed (49 TaxLotBook tests and 115 candidate-content/rewrite tests). No backtest, broker order or rule registration occurred; the paper-trader freeze remains.
