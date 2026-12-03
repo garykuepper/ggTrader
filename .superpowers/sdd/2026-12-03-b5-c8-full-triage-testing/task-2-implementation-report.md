@@ -1,0 +1,42 @@
+# Task 2 implementation report
+
+Six independently recalculated synthetic examples match the pinned TaxLotBook source at base
+f32a05f4d6d7e44b40b8f363f6c956b1e59ccab5 (SHA-256 e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3).
+See research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md and its raw JSON. All values
+and source claims were self-reviewed, not independently reviewed. Accounting acceptance remains
+blocked: no public opening-lot/pre-window wash-history contract or complete dated tax-funding,
+unpaid-balance and insolvency path. The historical Book and tax-lot implementation were unchanged.
+The synthetic examples run beside the latter in its own study; the audit invokes that isolated
+script as a separate process, avoiding a cross-study private import and a premature shared-code move.
+
+Validation: targeted `scripts/run_tests.sh` passed 2 tests; audit `scripts/study.py check` passed;
+Ruff check and format check passed on the changed Python files; `git diff --check` passed. Checking
+the older paper-system/tax-lots folder separately reported `study.toml is missing` (pre-existing
+study lacks a card). The first red test failed at collection because its new examples module did not
+yet exist; no production code was changed. No full suite, independent vendor reviews, strategy
+backtests, broker operations, database writes, production changes, deploy, merge or push were run.
+The roster was consulted but not regenerated; the audit remains open and does not produce a new
+strategy verdict. The lead should reconcile this with the project-wide roster-refresh instruction.
+
+Commit: 7016403d (full SHA recorded by git).
+
+
+## 2026-12-03 audit fixes
+
+Clarified actual dates and ordering, the replacement case's 2025-01-01 window, and that a
+pre-execution commit of the calculations was not established. Completed scaffold and conditional
+sharing steps are checked; calculation and comparison steps remain open against their original
+wording, as does acceptance. Original JSON, examples fixture and historical Book are unchanged.
+The runner now checks both original hashes, requires an output path and refuses the evidence path.
+Case 5 terminal liquidation at $1 per Y sells 20 shares, then raises InsufficientCash with $20
+cash, no lots and $240 unpaid. This partial mutation needs a caller policy before acceptance.
+
+Checks (host virtualenv, PYTHONPATH=src, worktree source):
+- Initial `scripts/run_tests.sh` invocation failed before tests: worktree `.venv` missing.
+- `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/audits/b5-c8-accounting/code/tests/test_b5_c8_accounting.py research/paper-system/tax-lots/code/tests/test_b5_c8_examples.py`: before fix, 1 failed and 3 passed; altered fixture ran rather than being rejected. After fix, 5 passed, including rejection of original output path and terminal state. The wrapper used its shared lock and 4G cap.
+- `PYTHONPATH=src /home/flynn/ggTrader/.venv/bin/python research/audits/b5-c8-accounting/code/run.py --eval-start 2023-01-01 --eval-end 2025-12-31 --out /tmp/b5-c8-accounting-reproduction.json`: succeeded; JSON comparison confirmed all six values and both hashes match original.
+- `/home/flynn/ggTrader/.venv/bin/ruff check research/audits/b5-c8-accounting/code research/paper-system/tax-lots/code/tests/test_b5_c8_examples.py` and `ruff format --check` on those paths: passed.
+- `PYTHONPATH=src /home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/audits/b5-c8-accounting`: passed. Initial invocation with separate category and slug arguments failed with usage exit 2.
+- `git diff --check`: passed. No full suite or independent reviews; no backtests, broker orders, database writes, production changes, merge or push.
+- The first commit attempt stopped at the pre-commit hook because `ruff` was absent from PATH;
+  retrying with `/home/flynn/ggTrader/.venv/bin` on PATH passed the hook and committed.

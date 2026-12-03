@@ -1,5 +1,7 @@
 # Changelog
 
+
+- 2026-12-03: The B5/C8 synthetic accounting audit pins both source and example fixture hashes, protects its original JSON during reproduction, and records the non-atomic insolvency state. Acceptance remains blocked.
 ## 2026-12-03 (B5/C8 ETF capture contract)
 
 - Added a file-backed, append-only capture primitive for SPY, SSO and provisional BIL, with immutable raw blobs, manifest and ledger hashes, as-of checks, required-record coverage, and synthetic tests for actions, splits, adjusted-price accounting and quantity timing. No live source data was collected. Source completeness and point-in-time availability remain unproven for each instrument, BIL is not selected, and forward registration remains blocked.

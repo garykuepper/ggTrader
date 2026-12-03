@@ -21,12 +21,12 @@ The examined source is Git commit `f32a05f4d6d7e44b40b8f363f6c956b1e59ccab5`:
 [`a23_rebalance.py`](../../../src/ggTrader/lab/a23_rebalance.py) SHA-256
 `174a17e502b7e2fdb021af4bd5134b63009d544019347b3b3fc3331d58d139ba`.
 The new runner and examples are versioned with this audit; JSON identifies the base revision and
-truthfully marks the working tree dirty during execution. The runner checks the tax-lot source hash.
+truthfully marks the working tree dirty during execution. The runner now checks both the tax-lot source and original examples hashes.
 The check was self-reviewed; it is not an independent vendor review.
 
 ## 2. Synthetic observations
 
-The [brief](2026-12-03-b5-c8-accounting-brief.md) specifies each chronological input and arithmetic.
+The [brief](2026-12-03-b5-c8-accounting-brief.md) specifies the inputs, actual event order and arithmetic. The calculations were not established as committed before execution.
 Raw outputs are in [_b5_c8_accounting_results.json](_b5_c8_accounting_results.json). The overall
 synthetic date range is 2023-01-01 through 2025-12-31, not a performance evaluation against SPY.
 
@@ -36,7 +36,7 @@ synthetic date range is 2023-01-01 through 2025-12-31, not a performance evaluat
 | Mixed terms | Tax $24; cash $500; basis $900 | Highest basis first selects the short-term lot. |
 | Pre-window replacement | Tax $0; cash $700; basis $550; short-term carry −$150 | Purchase 30 days before sale was supplied as a historical buy; assumes no later replacement. |
 | Funding sale | 2024 tax $120; 2025 tax and unpaid $9; cash $0; basis $1,440 | The funding sale is a manually supplied fill. |
-| Insufficient cash | Payment rejected; cash $0; basis $2,000; unpaid $240 | A sale of Y could still be possible. |
+| Insufficient cash | Payment rejected; cash $0; basis $2,000; unpaid $240 | At $1 per Y, terminal liquidation sells all 20 shares before payment fails: cash $20, no shares, $240 unpaid. |
 | Terminal liquidation | Estimated and actual cash $1,877; basis $0 | Both lot terms are used; no costs. |
 
 All six agree with the specified calculations. Rates are synthetic 24% short-term and ordinary,
@@ -65,7 +65,8 @@ matching is quantity based across the 30-day window and can amend an assessed ye
 cover substantially identical different symbols or outside-account purchases. `year_end(year, asof)`
 assesses; `pay_tax` requires cash and an existing assessment; `liquidation_value` estimates and
 `terminal_liquidate` sells, assesses and pays. Execution dates, costs and funding are the caller's
-responsibility. The private stock-signal driver has its own funding loop, which is not an accepted
+responsibility. Terminal liquidation is not atomic on insolvency: fills and assessments can persist
+when payment raises `InsufficientCash`; a caller must handle this state before acceptance. The private stock-signal driver has its own funding loop, which is not an accepted
 allocation driver.
 
 The books make different lot-selection and income-netting choices. In particular, a $100 short-term
@@ -96,3 +97,10 @@ notes that transaction costs include tax considerations and models trading costs
 supports treating the zero-cost examples as unit checks only. The Mathematics-Statistics search
 did not yield a relevant tax source. The paper index was stale, 44 papers were unclassified and
 75 bundle items lacked searchable text. These library findings do not establish current tax law.
+
+## 7. Validation record
+
+The original targeted `scripts/run_tests.sh` run passed two tests; its exact arguments were not
+recorded. Its first red run failed during collection because the new examples module did not yet
+exist, so that failure did not demonstrate an accounting regression. The follow-up fix and exact
+checks are recorded in the [implementation report](../../../.superpowers/sdd/2026-12-03-b5-c8-full-triage-testing/task-2-implementation-report.md). Acceptance remains open.

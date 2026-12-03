@@ -22,8 +22,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--out",
         type=Path,
-        default=study_dir(__file__) / "_b5_c8_accounting_results.json",
-        help="results JSON to write",
+        required=True,
+        help="scratch results JSON to write; preserve the original evidence",
     )
     return parser
 
@@ -31,6 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """Run the study and write its results JSON with a provenance block."""
     args = build_parser().parse_args(argv)
+    original = study_dir(__file__) / "_b5_c8_accounting_results.json"
+    if args.out.resolve() == original.resolve():
+        raise ValueError("Output must be a scratch path, not the original evidence")
     result = b5_c8_accounting.run_study(args.eval_start, args.eval_end)
     payload = {
         "study": "b5-c8-accounting",

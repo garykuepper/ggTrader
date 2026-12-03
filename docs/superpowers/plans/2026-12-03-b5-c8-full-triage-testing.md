@@ -56,13 +56,13 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **Files:** Audit home `research/audits/b5-c8-accounting/`; proposed shared implementation `src/ggTrader/lab/tax_lots.py` only if cross-category use is actually needed; its tests and `research/CODEMOVED.csv` if moved.
 
-- [ ] Scaffold the audit with `scripts/study.py new audits b5-c8-accounting --kind <kind> --placement 3` using `--help` to choose the supported kind. Map historical `Book` and `TaxLotBook` interfaces, lot ordering, wash rules, yearly event order, income netting, payments, terminal liquidation and known defects.
+- [x] Scaffold the audit with `scripts/study.py new audits b5-c8-accounting --kind <kind> --placement 3` using `--help` to choose the supported kind. Map historical `Book` and `TaxLotBook` interfaces, lot ordering, wash rules, yearly event order, income netting, payments, terminal liquidation and known defects.
 - [ ] Write and hand-calculate synthetic cases for a first-January sale and dividend, mixed-term seeded lots, a 30-day pre-window replacement, a tax-funded sale with its own gain, insufficient cash, and lot-term terminal liquidation. State exact chronological inputs, expected taxes, cash and remaining basis before execution.
 - [ ] Use only isolated synthetic inputs to compare each case with the candidate accounting path; record outputs and discrepancies. For any code changes, add focused failing tests first, implement the smallest fix, then rerun those tests through `scripts/run_tests.sh`.
-- [ ] If sharing code across categories, choose the `src/ggTrader/lab/` home, preserve the historical `Book` and its parity behavior, record old/new paths and hashes, and verify import boundaries and study pins. Do not import another study's private code.
+- [x] If sharing code across categories, choose the `src/ggTrader/lab/` home, preserve the historical `Book` and its parity behavior, record old/new paths and hashes, and verify import boundaries and study pins. Do not import another study's private code.
 - [ ] Write a versioned acceptance record naming the exact code SHA, supported assumptions, test outputs and unresolved gaps. An unresolved material discrepancy blocks dependent comparisons. Commit the audit and matching tracking changes.
 
-**2026-12-03 progress:** Six synthetic checks matched; the [acceptance record](../../../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md) blocks acceptance pending an opening-lot and tax-funding path. Task 2 remains open; no code was shared or moved.
+**2026-12-03 progress:** Six synthetic checks matched; the [acceptance record](../../../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md) blocks acceptance pending an opening-lot and tax-funding path. Task 2 remains open; no code was shared or moved. The conditional sharing step is complete because sharing was not needed. The examples and comparison were completed, but the calculation record was not established before execution, and the initial red test failed at collection rather than demonstrating an accounting defect; those two steps remain open against their original wording.
 
 ## Task 3: Prove ETF, distribution and cash data
 
