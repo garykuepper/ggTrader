@@ -1,5 +1,7 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+2026-12-03: A study-local synthetic bill-rate calculation now covers midnight selection, elapsed-time accrual and year splits against precommitted examples. It does not establish source completeness or accepted accounting; Task 4 remains open and no scoring or registration is authorized. Self-reviewed.
+
 B5 proxy review: the proposed factor is selected strictly before Eastern midnight and held for that calendar day; intraday transfers accrue by elapsed fraction. A preliminary candidate ledger records both historic rules and the two selected cash cases, with final family size pending. Dated source coverage, precise execution timing, proxy friction, accounting acceptance and scoring dates remain open. This clarification is self-reviewed.
 
 Owner decision 2026-12-03: investigate BIL and a Treasury-bill rate proxy as separate B5 research cases, and show both studies’ drawdown and after-tax return trade-offs without a numerical pass bar. The proxy needs an explicit yield-to-return convention, availability timing and tax treatment. These choices do not approve registration, trades or an allocation change.
@@ -156,7 +158,7 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
-The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) records source, conversion, calendar accrual, tax and synthetic checks. Release-vintage coverage, implementation, friction sensitivity and accounting acceptance remain open; Task 4 remains open. Self-reviewed.
+The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) records source, conversion, calendar accrual, tax and synthetic checks. Release-vintage coverage, integration, source completeness, friction sensitivity and accounting acceptance remain open; Task 4 remains open. Self-reviewed.
 
 **Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.
 

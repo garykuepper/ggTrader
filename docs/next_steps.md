@@ -1,8 +1,10 @@
 # Next Steps
 
+2026-12-03: A study-local synthetic bill-rate calculation now covers midnight selection, elapsed-time accrual and year splits against precommitted examples. It does not establish source completeness or accepted accounting; Task 4 remains open and no scoring or registration is authorized. Self-reviewed.
+
 B5 proxy review: the proposed factor is selected strictly before Eastern midnight and held for that calendar day; intraday transfers accrue by elapsed fraction. A preliminary candidate ledger records both historic rules and the two selected cash cases, with final family size pending. Dated source coverage, precise execution timing, proxy friction, accounting acceptance and scoring dates remain open. This clarification is self-reviewed.
 
-2026-12-03 B5 rate-proxy research: a [source and accrual proposal](../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) specifies an illustrative 90-day conversion, calendar-day accrual and ordinary-income convention. H.15/ALFRED historical release and vintage completeness remain unverified; implementation, friction sensitivity and accounting acceptance remain open. BIL and the synthetic proxy are separate cases; no scoring or registration is authorized. Self-reviewed.
+2026-12-03 B5 rate-proxy research: a [source and accrual proposal](../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) specifies an illustrative 90-day conversion, calendar-day accrual and ordinary-income convention. H.15/ALFRED historical release and vintage completeness remain unverified; integration, source completeness, friction sensitivity and accounting acceptance remain open. BIL and the synthetic proxy are separate cases; no scoring or registration is authorized. Self-reviewed.
 
 
 2026-12-03 ETF source follow-up: an OCC notice independently matches the issuer's 2025 SSO 2-for-1 split; Alpha Vantage documents as-traded daily bars but reserves full history for premium access. This single-event check does not establish completeness, historic availability or free diagnostic-window price coverage. SPY, SSO and provisional BIL remain blocked; see the [evidence and hashes](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#independent-event-and-raw-price-follow-up-2026-12-03). This follow-up is self-reviewed.

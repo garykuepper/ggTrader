@@ -4147,3 +4147,5 @@ could still be edited and the reader function took 16 seconds for one company-ye
 now refuses changes like the others and a view `sec.index_entries_complete` answers the same
 question in milliseconds.
 
+
+- 2026-12-03: Added study-local synthetic B5 bill-rate conversion and event-interval accrual checks to exercise the proposed timing convention. Source-vintage coverage, accounting acceptance, integration and registration remain open; no backtest was run.
