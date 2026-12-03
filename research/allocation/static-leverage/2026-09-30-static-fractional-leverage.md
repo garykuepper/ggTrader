@@ -143,7 +143,8 @@ edge is real but thin, and it is a function of the bill rate: roughly
 the number that should drive the decision, not the historical +1.6.
 
 **Band vs daily rebalancing:** the ±8pp band beat idealized daily rebalancing by
-0.47 pt pre-tax and 0.25–0.44 pt after tax (momentum drift plus far fewer
+0.47 pt on account values after annual taxes and before terminal liquidation, and
+0.25–0.44 pt after terminal liquidation (momentum drift plus far fewer
 taxable sells). Banding is the right policy, and it is not a tuning knob here:
 one width per ratio, fixed in the brief.
 
