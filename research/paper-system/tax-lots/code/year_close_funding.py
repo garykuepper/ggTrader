@@ -126,7 +126,7 @@ def close_and_fund(
                 sale.entitled_shares is None
                 or not math.isfinite(sale.entitled_shares)
                 or sale.entitled_shares < 0
-                or sale.entitled_shares != held
+                or not math.isclose(sale.entitled_shares, held, rel_tol=1e-12, abs_tol=0.0)
             ):
                 raise ValueError("Dividend entitlement must match held shares")
             candidate.dividend(sale.symbol, sale.per_share, date, sale.qualified)

@@ -218,10 +218,10 @@ def test_dividend_after_same_symbol_funding_sale_is_rejected() -> None:
 
     book = funded_book()
     before = book.events
-    sales = [FundingSale("X", 2, 100, 0, "2025-01-09")]
-    dividends = [FundingDividend("X", 5, False, "2025-01-10", entitled_shares=2)]
+    sales = [FundingSale("X", 1, 100, 0, "2025-01-09")]
+    dividends = [FundingDividend("X", 5, False, "2025-01-10", entitled_shares=1)]
     with pytest.raises(ValueError, match="entitlement"):
-        book.close_and_fund(2024, 200, sales, "2025-01-10", 1, dividends=dividends)
+        book.close_and_fund(2024, 100, sales, "2025-01-10", 1, dividends=dividends)
     assert book.events == before
 
 
@@ -275,3 +275,19 @@ def test_funding_dividend_requires_explicit_entitlement() -> None:
             dividends=[FundingDividend("X", 5, False, "2025-01-10")],
         )
     assert book.events == before
+
+
+def test_fractional_entitlement_with_roundoff_is_accepted() -> None:
+    from year_close_funding import FundingDividend
+
+    book = opening([lot("X", 0.3, 50, "2024-06-01", 1)])
+    book.sell("X", 0.1, 50, pd.Timestamp("2024-12-30"))
+    book.close_and_fund(
+        2024,
+        0,
+        [],
+        "2025-01-10",
+        0,
+        dividends=[FundingDividend("X", 5, False, "2025-01-10", entitled_shares=0.2)],
+    )
+    assert any(event.kind == "unqualified_dividend" for event in book.events)
