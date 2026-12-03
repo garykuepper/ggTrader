@@ -66,6 +66,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 further progress:** A study-local experimental wrapper makes terminal liquidation transactional: it commits a copied book only when all sales, assessments and payments succeed. Full sales select exact lot quantities, avoiding fractional rounding residuals while still rejecting genuinely unsold holdings. Synthetic solvent and insolvent cases pass. The original pinned implementation and evidence remain unchanged. This is not an accepted comparison path; opening history, explicit lot policy, chronological closing, funded sales, parity and independent review remain outstanding. Cross-category use still requires a compliant shared home and preservation of the pinned source and evidence.
 
+**2026-12-03 opening-history prototype:** A study-local importer seeds synthetic homogeneous lots with adjusted basis, acquisition and purchase dates and replacement-use status, then replays dated fills through the pinned book. It requires at least 30 days of history and explicit completeness and no-older-pending-wash attestations. Synthetic mixed-term and both backward and forward same-symbol wash fixtures pass. These attestations cannot prove completeness; prior income, tax assessments and loss carries are not imported. This is not acceptance; tax funding, year close, integration and independent reviews remain open.
+
 ## Task 3: Prove ETF, distribution and cash data
 
 **Files:** `research/audits/b5-c8-programme/` data feasibility record; any capture code and tests in a separately scoped approved study or shared package.

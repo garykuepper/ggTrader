@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 (synthetic opening history)
+
+- Added a study-local synthetic lot import and chronological pre-window fill replay using the pinned tax-lot book. Mixed-term lots and same-symbol wash fixtures exercise the 30-day boundary and event chain. Completeness is an explicit caller attestation, not verified evidence; earlier tax history, funded sales and year closing remain outside this prototype. Accounting acceptance remains blocked.
+
 - 2026-12-03: Clarified B5 triage: retained both historical variants and their limitations, moved realized exposure mismatch to a valid Task 6 run, and identified unresolved calibration, execution and accounting decisions. The draft and scoring remain blocked.
 
 ## 2026-12-03 (B5 proposed triage)
