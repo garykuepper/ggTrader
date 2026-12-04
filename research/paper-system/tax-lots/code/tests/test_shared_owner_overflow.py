@@ -117,3 +117,14 @@ def test_cumulative_tax_overflow_rolls_back_close():
     with pytest.raises(ValueError, match="nonfinite"):
         account.close_and_fund(2024, "2025-01-02", "pin", [])
     assert account.snapshot() == before
+
+
+def test_january_issuer_must_exclude_reits_and_rics():
+    """A non-RIC alone could still be a REIT with prior-year recognition."""
+    account = ResearchAccounting(100, "pin")
+    account.fill("buy", "X", 1, 100, "2024-01-01", "pin")
+    before = account.snapshot()
+    with pytest.raises(ValueError):
+        account.entitle("d1", "X", 10, "2024-12-02", "2025-01-02", "pin", issuer="non_ric")
+    assert account.snapshot() == before
+    account.entitle("d1", "X", 10, "2024-12-02", "2025-01-02", "pin", issuer="non_ric_non_reit")

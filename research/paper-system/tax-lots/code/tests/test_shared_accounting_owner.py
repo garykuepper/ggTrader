@@ -307,7 +307,7 @@ def test_january_receipts_and_duplicate_distributions_fail_closed() -> None:
     assert owner.snapshot() == before
 
 
-def test_fictional_non_ric_january_distribution_and_sale() -> None:
+def test_fictional_non_ric_non_reit_january_distribution_and_sale() -> None:
     """The precommitted ordinary-income scenario taxes 2025 and ends at $145.60."""
     module = importlib.import_module("ggTrader.lab.research_accounting")
     owner = module.ResearchAccounting.from_lots(
@@ -319,7 +319,9 @@ def test_fictional_non_ric_january_distribution_and_sale() -> None:
         complete_opening=True,
         no_prior_wash_adjustments=True,
     )
-    owner.entitle("d1", "X", 10, "2024-12-02", "2025-01-02", "fixture-v1", issuer="non_ric")
+    owner.entitle(
+        "d1", "X", 10, "2024-12-02", "2025-01-02", "fixture-v1", issuer="non_ric_non_reit"
+    )
     assert owner.close_and_fund(2024, "2025-01-01", "fixture-v1", []) == {"tax": 0, "cash": 0}
     owner.receive("d1", "2025-01-02", "fixture-v1")
     owner.classify("d1", "unqualified", "2025-01-02", "fixture-v1")
@@ -347,3 +349,55 @@ def test_empty_opening_records_cash_source_and_rates_on_first_action() -> None:
         "source": "fixture-v1",
         "tax_params": {"st_rate": 0.24, "lt_rate": 0.15},
     }
+
+
+def test_split_preserves_basis_and_daily_value() -> None:
+    """A two-for-one split doubles shares without creating cash or basis."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2025-01-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-12-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.split("X", 2, "2025-02-01", "fixture-v1")
+    assert owner.mark({"X": 50}, "2025-02-01", "fixture-v1") == pytest.approx(100)
+    sale = owner.fill("sell", "X", 2, 75, "2025-03-01", "fixture-v1")
+    assert sale[0].basis == pytest.approx(100)
+    assert owner.close_year(2025, "2025-12-31", "fixture-v1")["cash"] == pytest.approx(138)
+
+
+def test_split_and_ex_date_same_day_are_rejected_in_both_orders() -> None:
+    """Unspecified corporate-action share units cannot change entitlement."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=100, source_pin="fixture-v1")
+    owner.fill("buy", "X", 1, 100, "2025-01-02", "fixture-v1")
+    owner.entitle("d", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+    with pytest.raises(ValueError, match="split"):
+        owner.split("X", 2, "2025-05-01", "fixture-v1")
+    other = module.ResearchAccounting(cash=100, source_pin="fixture-v1")
+    other.fill("buy", "X", 1, 100, "2025-01-02", "fixture-v1")
+    other.split("X", 2, "2025-05-01", "fixture-v1")
+    with pytest.raises(ValueError, match="Entitlement"):
+        other.entitle("d", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+
+
+def test_split_cannot_underflow_an_owned_lot() -> None:
+    """Finite split inputs cannot silently turn a positive holding into zero."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2025-01-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1e-200, "basis": 1e-200, "date": "2024-12-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="split|Split"):
+        owner.split("X", 1e-200, "2025-02-01", "fixture-v1")
+    assert owner.snapshot() == before

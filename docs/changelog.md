@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. The synthetic shared owner supports explicit split ratios and rejects ambiguous same-day dividend ex-dates. The January ordinary-income fixture now explicitly requires both non-RIC and non-REIT issuer assertions; a non-RIC label alone is insufficient. These fixtures do not verify actual issuer status, and accounting acceptance remains open. This slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. The shared synthetic owner now runs the precommitted fictional non-RIC January case: $0 tax for 2024, $14.40 for 2025 and $145.60 terminal cash. It pins an empty opening at the first modeled action and rejects underfilled sales before publication. Unknown-issuer and RIC January cases, verified source facts and accounting acceptance remain open. This slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. The synthetic shared owner now records same-year non-January unqualified distributions as separate entitlement, cash receipt and later classification events, and marks unpaid receivables alongside caller-asserted raw prices. The $1 receipt case pays $0.24 modeled tax. January and qualified character, verified prices, durable owner replay and accounting acceptance remain open. This slice is self-reviewed.

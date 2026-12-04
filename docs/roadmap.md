@@ -234,7 +234,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Prospective provider and capture contract | Running | [Task 2](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-2-specify-prospective-provider-and-capture-contract); [contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) |
 | Shared research accounting owner | Running | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) |
 
-The shared owner's attested opening lots pass the mixed-term synthetic hand case. A gain-only tax-funding sale also matches its hand case. A limited same-year unqualified dividend and the fictional non-RIC January case can be earned, received and classified separately. Historical replay, RIC and qualified dividends, broader funding and durable integration remain open.
+The shared owner's attested opening lots pass the mixed-term synthetic hand case. A gain-only tax-funding sale also matches its hand case. A limited same-year unqualified dividend and the fictional non-RIC and non-REIT January case can be earned, received and classified separately. Explicit synthetic splits adjust shares and basis. Historical replay, RIC and qualified dividends, broader funding and durable integration remain open.
 
 ## B5 and C8 full triage and testing
 

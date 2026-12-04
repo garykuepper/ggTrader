@@ -244,7 +244,7 @@ class ResearchAccounting:
         except (TypeError, ValueError) as error:
             raise ValueError("Invalid payable date") from error
         ordinary_january = (
-            issuer == "non_ric" and payable.year == day.year + 1 and payable.month == 1
+            issuer == "non_ric_non_reit" and payable.year == day.year + 1 and payable.month == 1
         )
         if (
             payable.isoformat() != pay_date
@@ -252,7 +252,7 @@ class ResearchAccounting:
             or ((payable.year != day.year or payable.month == 1) and not ordinary_january)
         ):
             raise ValueError("January or cross-year dividend timing is unsupported")
-        if issuer not in (None, "non_ric"):
+        if issuer not in (None, "non_ric_non_reit"):
             raise ValueError("Unsupported issuer classification")
         if (
             isinstance(per_share, bool)
@@ -405,6 +405,41 @@ class ResearchAccounting:
         self._book, self._date = book, parsed
         return result
 
+    def split(self, symbol: str, ratio: float, day: str, source_pin: str) -> None:
+        """Stage a split when its share units are unambiguous."""
+        parsed = self._check(day, source_pin)
+        if not isinstance(symbol, str) or not re.fullmatch(r"[A-Z0-9-]+", symbol):
+            raise ValueError("Invalid split symbol")
+        if any(
+            item["symbol"] == symbol and item["ex_date"] == parsed
+            for item in self._distributions.values()
+        ):
+            raise ValueError("Same-day split and dividend are unsupported")
+        if (
+            isinstance(ratio, bool)
+            or not isinstance(ratio, (int, float))
+            or not math.isfinite(ratio)
+            or ratio <= 0
+        ):
+            raise ValueError("Invalid split ratio")
+        book = self._staged(parsed)
+        book.split(symbol, ratio, pd.Timestamp(parsed))
+        _check_share_totals(book)
+        if any(lot.qty <= 0 for lot in book._lots):
+            raise ValueError("Split would underflow a holding")
+        if any(
+            old.remaining > 0 and new.remaining == 0
+            for old, new in zip(self._book._sales, book._sales, strict=True)
+        ):
+            raise ValueError("Split would underflow an unresolved sale")
+        if any(
+            not math.isfinite(value)
+            for lot in book._lots
+            for value in (lot.qty, lot.per_share, lot.qty * lot.per_share)
+        ) or any(not math.isfinite(sale.remaining) for sale in book._sales):
+            raise ValueError("Split would produce nonfinite account state")
+        self._book, self._date = book, parsed
+
     def interest(self, amount: float, day: str, source_pin: str) -> None:
         """Credit synthetic interest on its taxable and available date."""
         parsed = self._check(day, source_pin)
@@ -438,7 +473,7 @@ class ResearchAccounting:
         if any(
             not item["classified"]
             and not (
-                item["issuer"] == "non_ric"
+                item["issuer"] == "non_ric_non_reit"
                 and not item["received"]
                 and item["pay_date"].year == year + 1
                 and item["pay_date"] > payment
