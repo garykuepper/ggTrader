@@ -53,3 +53,15 @@ For selection, an observation dated January 2 available January 3 at exactly 00:
 Study-local functions now calculate the proposed 90-day factor, select a quote by observation date and release using the exact-time or date-only cutoff, reject conflicting identities and stale or missing eligible quotes, and accrue a constant balance between caller-supplied events across local days and tax years. They use actual elapsed seconds on daylight-saving days. Callers must split at each funding or withdrawal event and retain selected quote provenance; the functions do not verify release evidence, detect missing scheduled releases within the supplied age limit, assess tax, or integrate with an account. The 37% federal-income convention remains illustrative. These synthetic checks are self-reviewed, not accounting acceptance or a source-coverage audit. No scoring or registration is authorized.
 
 Daily selection checks values and conflicts only for records eligible before that day’s cutoff; exact timestamp evidence must be timezone-aware even for later records; date-only evidence retains its date without a time zone. Conflicts compare UTC instants, including the repeated daylight-saving hour. The prototype rejects nonfinite computed interest, balance and annual totals, boolean numeric inputs and blank revision IDs. A separate whole-file integrity and source-completeness audit remains necessary: selection does not establish that all releases are present or validate future records. These review fixes are self-reviewed and do not establish accounting acceptance.
+
+### Transfer-friction hand checks recorded before implementation
+
+All times below are Eastern, and all amounts are invented. The signed transfer principal is positive for a deposit and negative for a redemption. Five basis points are 0.0005 times the absolute principal. Start with $10,005 of reserve and $0 of proxy cash. These balance checks omit any reserve payment to a tax authority.
+
+| Event time | Gross transfer | Charge | Reserve after transfer | Proxy after transfer |
+|---|---:|---:|---:|---:|
+| 2024-12-31 09:30, initial deposit | $10,000 into proxy | $5 | $0 | $10,000 |
+| 2025-01-02 09:30, tax funding | $2,000 out of proxy | $1 | $1,999 | $8,000 |
+| 2025-01-03 16:00, terminal transfer | $8,000 out of proxy | $4 | $9,995 | $0 |
+
+This sequence uses zero accrual between events. The ending reserve is $10 below the starting reserve, the sum of all three charges. A reserve of $10,004.99 cannot fund the same initial deposit. A proxy balance of $8,000 cannot fund a gross redemption of $8,000.01. An isolated redemption of $8,000 out of $8,001.25 in proxy cash leaves $1.25 of proxy cash and incurs the same $4 fee: the fee is computed on the amount moved. Any interest posted by the accrual calculation carries no separate transfer charge. A zero transfer carries zero charge and changes neither balance. The calculation requires an exact timezone-aware instant.
