@@ -72,3 +72,83 @@ def test_boolean_trade_values_are_rejected() -> None:
         owner.fill("buy", "X", True, 10, "2025-01-01", "fixture-v1")
     with pytest.raises(ValueError):
         owner.fill("buy", "X", 1, True, "2025-01-01", "fixture-v1")
+
+
+def test_opening_lots_preserve_identity_and_mixed_term_tax() -> None:
+    """The hand case sells two distinct terms for $280.50 after tax."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2025-01-01",
+        lots=[
+            {"id": "long", "symbol": "X", "qty": 1, "basis": 100, "date": "2023-01-01"},
+            {"id": "short", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-12-01"},
+        ],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    sales = owner.fill("sell", "X", 2, 150, "2025-10-01", "fixture-v1")
+    assert {(sale.lot_id, sale.term, sale.qty) for sale in sales} == {
+        ("long", "LT", 1),
+        ("short", "ST", 1),
+    }
+    result = owner.close_year(2025, "2025-12-31", "fixture-v1")
+    assert result == {"tax": pytest.approx(19.5), "cash": pytest.approx(280.5)}
+
+
+def test_opening_requires_explicit_prior_history_attestation() -> None:
+    """Missing prior tax or wash facts cannot silently become zero."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    with pytest.raises(ValueError, match="attestation"):
+        module.ResearchAccounting.from_lots(
+            cash=0,
+            source_pin="fixture-v1",
+            start="2025-01-01",
+            lots=[],
+            no_prior_tax_or_pending_wash=False,
+            complete_opening=True,
+            no_prior_wash_adjustments=True,
+        )
+
+
+def test_opening_same_day_purchases_and_wash_adjustments_fail_closed() -> None:
+    """Unrepresented purchase ordering and prior wash slices cannot be inferred."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    arguments = {
+        "cash": 0,
+        "source_pin": "fixture-v1",
+        "start": "2025-01-01",
+        "lots": [
+            {"id": "a", "symbol": "X", "qty": 1, "basis": 80, "date": "2024-12-01"},
+            {"id": "b", "symbol": "X", "qty": 1, "basis": 90, "date": "2024-12-01"},
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    with pytest.raises(ValueError, match="order"):
+        module.ResearchAccounting.from_lots(**arguments)
+    arguments["lots"] = []
+    arguments["no_prior_wash_adjustments"] = False
+    with pytest.raises(ValueError, match="attestation"):
+        module.ResearchAccounting.from_lots(**arguments)
+
+
+def test_opening_rejects_nonfinite_aggregate_basis() -> None:
+    """Individually finite lots must not create an infinite starting basis."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    with pytest.raises(ValueError, match="basis"):
+        module.ResearchAccounting.from_lots(
+            cash=0,
+            source_pin="fixture-v1",
+            start="2025-01-01",
+            lots=[
+                {"id": "a", "symbol": "X", "qty": 1, "basis": 1e308, "date": "2024-01-01"},
+                {"id": "b", "symbol": "Y", "qty": 1, "basis": 1e308, "date": "2024-01-01"},
+            ],
+            no_prior_tax_or_pending_wash=True,
+            complete_opening=True,
+            no_prior_wash_adjustments=True,
+        )

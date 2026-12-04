@@ -108,11 +108,14 @@ not a move or a claim that the two copies will remain interchangeable after
 future changes. Tests pin both file hashes. Any later shared
 version must document its own changes and preserve the historical pin.
 
-The initial `ResearchAccounting` slice accepts a zero-history cash opening,
-synthetic pinned same-year fills, and a fully funded December 31 final close
+The initial `ResearchAccounting` slice accepts a zero-history cash opening or
+explicitly attested opening lots without earlier wash adjustments, synthetic
+pinned same-year fills, and a fully funded December 31 final close
 after all shares are sold and same-symbol wash windows are resolved. It stops
 on carried losses, unsettled positions, multiple tax years and unsupported
 operations. Its source pin is a caller assertion, not verified provenance.
-It has no dividend, split, durable replay, opening-lot import or daily account
+Same-day purchase ties are unsupported because original ordering is unknown.
+The attestations remain caller assertions. The owner has no dividend, split,
+funding, durable replay, pre-window fill replay or daily account
 value interface, and does not connect to the separate durable caller yet.
 It is not comparison-ready and has not received independent review.

@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Added explicitly attested opening lots to the shared synthetic owner and reject nonfinite fill and opening aggregates. The mixed-term hand case preserves both lot identities and yields $280.50 after $19.50 tax. The targeted shared and historical tax-lot checks passed 62 tests. This is a self-reviewed synthetic slice; source verification, pre-window fill replay and accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. Added a limited shared accounting owner and a provenance-pinned fork of the historical tax-lot primitive. The owner covers empty synthetic openings, same-year fills and fully liquidated final closes; 57 focused checks passed. This self-reviewed slice does not provide dividends, opening lots, funding, split handling, daily values or durable replay, and accounting acceptance remains open.
 
 2026-12-03 blocker-resolution Task 3. Precommitted a shared research accounting contract and hand calculations, then added a synthetic durable caller that persists the journal head and pending request. The targeted caller and independent-head checks passed 20 tests. This self-reviewed prerequisite is not a unified tax implementation or accounting acceptance; source verification and independent review remain open.
