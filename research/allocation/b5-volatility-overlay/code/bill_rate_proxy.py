@@ -10,10 +10,10 @@ EASTERN = ZoneInfo("America/New_York")
 
 @dataclass(frozen=True)
 class Quote:
-    """An observation with an evidenced release instant and revision identity."""
+    """An observation with an Eastern release date or exact instant and source revision."""
 
     observation: date
-    available: datetime
+    available: date | datetime
     revision: str
     percent: float
 
@@ -30,35 +30,43 @@ def select_quote(records: list[Quote], day: date, max_age_days: int) -> Quote:
     if not isinstance(max_age_days, int) or isinstance(max_age_days, bool) or max_age_days < 0:
         raise ValueError("Maximum age must be a nonnegative number of calendar days")
     cutoff = datetime.combine(day, time.min, EASTERN).astimezone(UTC)
-    identities: dict[tuple[date, str], tuple[datetime, float]] = {}
-    releases: dict[tuple[date, datetime], tuple[str, float]] = {}
-    eligible = []
+    identities: dict[tuple[date, str], tuple[date, datetime | None, float]] = {}
+    releases: dict[tuple[date, date], dict[datetime | None, tuple[str, float]]] = {}
+    eligible: list[tuple[tuple[date, date, datetime | None], Quote]] = []
     for record in records:
-        if record.available.tzinfo is None or record.available.utcoffset() is None:
-            raise ValueError("Quote availability must have a timezone")
-        available = record.available.astimezone(UTC)
-        if available >= cutoff:
-            continue
-        if (
-            record.observation > record.available.astimezone(EASTERN).date()
-            or not record.revision.strip()
-        ):
+        released = record.available
+        instant = None
+        if isinstance(released, datetime):
+            if released.tzinfo is None or released.utcoffset() is None:
+                raise ValueError("Quote availability must have a timezone")
+            instant = released.astimezone(UTC)
+            if instant >= cutoff:
+                continue
+            release_day = released.astimezone(EASTERN).date()
+        else:
+            release_day = released
+            if release_day >= day:
+                continue
+        if record.observation > release_day or not record.revision.strip():
             raise ValueError("Invalid observation date or revision identity")
         daily_factor(record.percent)
         identity = (record.observation, record.revision)
-        release = (record.observation, available)
-        identity_value = (available, record.percent)
+        identity_value = (release_day, instant, record.percent)
+        same_day = releases.setdefault((record.observation, release_day), {})
         release_value = (record.revision, record.percent)
         if (identity in identities and identities[identity] != identity_value) or (
-            release in releases and releases[release] != release_value
+            instant in same_day and same_day[instant] != release_value
         ):
             raise ValueError("Conflicting quote revision")
+        # An unknown time cannot order distinct revisions of the same observation on one day.
+        if same_day and instant not in same_day and (instant is None or None in same_day):
+            raise ValueError("Conflicting quote revisions without a known release order")
         identities[identity] = identity_value
-        releases[release] = release_value
-        eligible.append(record)
+        same_day[instant] = release_value
+        eligible.append(((record.observation, release_day, instant), record))
     if not eligible:
         raise ValueError("No quote available before midnight")
-    selected = max(eligible, key=lambda r: (r.observation, r.available.astimezone(UTC)))
+    _, selected = max(eligible, key=lambda entry: entry[0])
     if (day - selected.observation).days > max_age_days:
         raise ValueError("Selected quote is stale")
     return selected

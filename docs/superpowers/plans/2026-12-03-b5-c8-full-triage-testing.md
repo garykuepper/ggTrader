@@ -78,6 +78,8 @@ Owner decision 2026-12-03: use 2027-09-30 as the proposed forward end for both B
 
 2026-12-03 B5 triage specifies a proposed 273-close calibration anchor, whole-share next-open fills, monthly 75/25 comparators in separate cash cases, and a 5-basis-point proxy-transfer sensitivity. Five considered constructions are recorded. Task 4 remains open pending data coverage, execution feasibility, accounting acceptance and owner acceptance of the material assumptions. Separate registration remains blocked.
 
+2026-12-03: The B5 synthetic bill-rate prototype now uses an evidenced Eastern release date from the following calendar midnight. Exact timestamps still require release strictly before the cutoff. Synthetic tests cover a holiday weekend, source revision identity, and same-day revisions whose order cannot be established. Task 4 remains open pending release evidence, source coverage, integration and accounting acceptance. Self-reviewed.
+
 2026-12-03: B5 proxy review fixes isolate each day from later invalid or conflicting quotes, compare release instants in UTC and reject nonfinite accrual results, boolean numeric inputs and blank revision IDs. Source completeness and accounting acceptance remain unverified; Task 4 remains open. Self-reviewed.
 
 2026-12-03: A study-local synthetic bill-rate calculation now covers midnight selection, elapsed-time accrual and year splits against precommitted examples. It does not establish source completeness or accepted accounting; Task 4 remains open and no scoring or registration is authorized. Self-reviewed.

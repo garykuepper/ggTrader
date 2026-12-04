@@ -132,3 +132,40 @@ def test_rejects_boolean_balance() -> None:
 def test_rejects_blank_revision() -> None:
     with pytest.raises(ValueError):
         select_quote([quote(revision="  ")], date(2024, 1, 3), 5)
+
+
+def test_date_evidence_and_exact_midnight_have_different_cutoffs() -> None:
+    old = quote()
+    date_evidence = Quote(date(2024, 1, 2), date(2024, 1, 3), "source:vintage-1", 5)
+    exact_midnight = quote(2, instant(2024, 1, 4), 6, "source:vintage-2")
+    records = [exact_midnight, old, date_evidence]
+    assert select_quote(records, date(2024, 1, 3), 7) is old
+    assert select_quote(records, date(2024, 1, 4), 7) is date_evidence
+    assert select_quote(records, date(2024, 1, 5), 7) is exact_midnight
+
+
+def test_date_evidence_applies_through_holiday_weekend() -> None:
+    record = Quote(date(2024, 1, 11), date(2024, 1, 12), "source:vintage-1", 4)
+    balance, income = accrue(10000, instant(2024, 1, 13), instant(2024, 1, 16), [record], 7)
+    assert balance == pytest.approx(10003.35067318, abs=1e-8)
+    assert income[2024] == pytest.approx(3.35067318, abs=1e-8)
+
+
+def test_date_evidence_preserves_source_revision_identity() -> None:
+    release = date(2024, 1, 3)
+    record = Quote(date(2024, 1, 2), release, "source:vintage-1", 5)
+    duplicate = Quote(date(2024, 1, 2), release, "source:vintage-1", 5)
+    assert select_quote([record, duplicate], date(2024, 1, 4), 7) is record
+    conflicting = Quote(date(2024, 1, 2), date(2024, 1, 4), "source:vintage-1", 5)
+    with pytest.raises(ValueError, match="Conflicting"):
+        select_quote([record, conflicting], date(2024, 1, 5), 7)
+
+
+@pytest.mark.parametrize("availability", [date(2024, 1, 3), instant(2024, 1, 3, 16)])
+def test_same_day_revisions_without_known_order_are_rejected(availability: date) -> None:
+    records = [
+        Quote(date(2024, 1, 2), date(2024, 1, 3), "source:vintage-1", 5),
+        Quote(date(2024, 1, 2), availability, "source:vintage-2", 6),
+    ]
+    with pytest.raises(ValueError, match="Conflicting"):
+        select_quote(records, date(2024, 1, 4), 7)
