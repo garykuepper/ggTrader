@@ -390,3 +390,5 @@ Synthetic journal v20 runs an in-year qualified RIC dividend case; independent r
 Synthetic journal v21 exercises late-year RIC qualification after a provisional close; review remains open.
 
 Synthetic v22 fails closed on post-entitlement wash-adjusted lots; v21 late-classification bypasses now fail closed on replay. Review remains open.
+
+A terminal-sale case with next-year classification of a December RIC dividend is precommitted.
