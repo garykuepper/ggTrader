@@ -288,3 +288,5 @@ The precommitted synthetic costed-fill case runs in journal version 9 and yields
 The v10 execution-cost precision guard rejects unsupported magnitude and roundoff rather than silently losing cost. V9 preserves its old behavior; v10 and the full accounting path need independent review.
 
 V11 extends the cost precision guard to annual and RIC tax funding; v10 preserves its earlier funding replay and is not comparison-ready. Independent review remains open.
+
+The precommitted terminal receivable case awaits implementation and independent review.

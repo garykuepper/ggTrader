@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Precommitted a synthetic terminal sale before dividend receipt; implementation and accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. Synthetic journal v11 extends cost precision checks to annual and RIC funding sales; v10 preserves its previous funding behavior. This is self-reviewed and accounting acceptance remains open.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal v10 rejects costed fills whose gross or cash balance exceeds $10^15 or whose costed price or cash movement misses the stated amount by more than $0.000000001. Version 9 retains its old rounding behavior. This fix is self-reviewed; accounting acceptance remains open.
