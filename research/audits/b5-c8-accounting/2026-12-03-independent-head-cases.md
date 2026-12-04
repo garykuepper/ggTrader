@@ -36,3 +36,25 @@ These are existing regression checks on the unchanged unpinned implementation, n
 4. Replay rejects a rehashed stop whose version, original ID, command hash, predecessor or original receipt relationship is invalid; it also rejects a binding attached to a non-conflict transaction or one that does not cause the durable receipt block. Invalid records cannot be read or transacted and are not rewritten.
 
 This slice does not implement a caller-held head or authorize comparison. Task 2 remains open.
+
+### Prerequisite result — 2026-12-03
+
+The version 1 `conflict_origin` field is included in the transaction hash and binds the original caller ID, canonical changed-command hash and immediate predecessor. Replay checks the original was a previously committed receipt with different canonical input, the generated ID is the first available candidate, and applying the command produces a durable receipt stop. An exact retry of the bound original request re-syncs before reporting the stop. A generated-looking ID belonging to another caller or a legacy unbound stop cannot establish that retry; the conflict is rejected without a write or sync. Older records remain readable, ordinary exact-ID retries retain their existing behavior, and no provenance is fabricated. Older code will reject entries carrying the new field. Rewriting or truncating a journal can still evade an internal hash chain: independently held head verification and explicit uncertain-retry handling are not implemented. Source authenticity, completeness, accounting acceptance and independent review remain open. This is self-review.
+
+The cases were committed in `4adb0c6e` before tests. Initial targeted execution produced eight expected failures: absent binding, collision and legacy retries incorrectly acknowledged, and absent binding in the five replay-tampering variants. The extra ordinary-transaction validation and strengthened collision, retry and legacy assertions were added after implementation and were not independently observed failing. All work used synthetic files only.
+
+Initial failing-first command, under the shared lock and 4G no-swap cap:
+
+```text
+GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py -k 'conflict_stop_binds or generated_looking_caller or unbound_historical_conflict or rehashed_false_conflict_origin'
+8 failed, 41 deselected in 0.42s
+```
+
+Final targeted verification under the shared lock, 4G memory cap and no swap:
+
+```text
+GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py research/paper-system/tax-lots/code/tests/test_comparison_journal.py research/paper-system/tax-lots/code/tests/test_comparison_boundary.py
+96 passed in 2.16s
+```
+
+`/home/flynn/ggTrader/.venv/bin/ruff check .`, `ruff format --check .` and `git diff --check` passed. No full suite, independent reviews, backtest, database access, live collection, broker, production, merge, push or delegates. The verdict roster was consulted but not regenerated; this slice closes no study or strategy verdict.

@@ -375,9 +375,10 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         if not book.verify_chain() or book.events[-1].hash != data["opening_event_head"]:
             raise ValueError("Invalid opening event chain")
         previous = opening_hash
-        seen: set[str] = set()
+        seen: dict[str, dict[str, Any]] = {}
         for entry in data["transactions"]:
-            if set(entry) != {"id", "command", "input_hash", "previous", "result", "hash"}:
+            fields = {"id", "command", "input_hash", "previous", "result", "hash"}
+            if set(entry) not in (fields, fields | {"conflict_origin"}):
                 raise ValueError("Invalid transaction fields")
             identifier = entry["id"]
             if not isinstance(identifier, str) or not identifier.strip() or identifier in seen:
@@ -387,13 +388,49 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
             unsigned = {key: value for key, value in entry.items() if key != "hash"}
             if entry["hash"] != _hash(unsigned):
                 raise ValueError("Invalid transaction hash")
+            origin = entry.get("conflict_origin")
+            if "conflict_origin" in entry:
+                if not isinstance(origin, dict) or set(origin) != {
+                    "version",
+                    "caller_id",
+                    "command_hash",
+                    "previous",
+                }:
+                    raise ValueError("Invalid conflict origin")
+                caller_id = origin["caller_id"]
+                original = seen.get(caller_id) if isinstance(caller_id, str) else None
+                if (
+                    type(origin["version"]) is not int
+                    or origin["version"] != 1
+                    or original is None
+                    or original["command"].get("kind") != "receipt"
+                    or entry["command"].get("kind") != "receipt"
+                    or original["input_hash"] == entry["input_hash"]
+                    or origin["command_hash"] != entry["input_hash"]
+                    or origin["previous"] != previous
+                    or state is None
+                    or "ric" not in state
+                    or state["receipt"] is None
+                ):
+                    raise ValueError("Invalid conflict origin")
+                base = "receipt-conflict:" + _hash({"id": caller_id, "command": entry["command"]})
+                candidate = base
+                suffix = 0
+                while candidate in seen:
+                    suffix += 1
+                    candidate = f"{base}:{suffix}"
+                if identifier != candidate:
+                    raise ValueError("Invalid conflict stop ID")
             if state is None:
                 _action(book, entry["command"])
+                error = None
             else:
-                _guard(book, entry["command"], events, state)
+                error = _guard(book, entry["command"], events, state)
+            if origin is not None and (error != "Invalid receipt" or not state["blocked"]):
+                raise ValueError("Invalid conflict stop")
             if entry["result"] != _snapshot(book, state) or not book.verify_chain():
                 raise ValueError("Replay differs from recorded event chain")
-            seen.add(identifier)
+            seen[identifier] = entry
             previous = entry["hash"]
         return book, previous, state
     except (KeyError, TypeError, AttributeError, OverflowError) as error:
@@ -465,6 +502,7 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
     command = json.loads(_encoded(command))
     with _locked(path):
         data, book, previous, state = _load(path)
+        conflict_origin = None
         for entry in data["transactions"]:
             if entry["id"] == identifier:
                 if entry["input_hash"] != _hash(command):
@@ -483,6 +521,13 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
                             prior = occupied[candidate]
                             if (
                                 state["blocked"]
+                                and prior.get("conflict_origin")
+                                == {
+                                    "version": 1,
+                                    "caller_id": identifier,
+                                    "command_hash": _hash(command),
+                                    "previous": prior["previous"],
+                                }
                                 and prior["input_hash"] == _hash(command)
                                 and prior["result"].get("blocked")
                             ):
@@ -491,6 +536,12 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
                             suffix += 1
                             candidate = f"{base}:{suffix}"
                         if not state["blocked"]:
+                            conflict_origin = {
+                                "version": 1,
+                                "caller_id": identifier,
+                                "command_hash": _hash(command),
+                                "previous": previous,
+                            }
                             identifier = candidate
                             break
                     raise ValueError("Conflicting transaction ID")
@@ -513,6 +564,8 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
             "previous": previous,
             "result": _snapshot(book, state),
         }
+        if conflict_origin is not None:
+            entry["conflict_origin"] = conflict_origin
         entry["hash"] = _hash(entry)
         data["transactions"].append(entry)
         _write(path, data)

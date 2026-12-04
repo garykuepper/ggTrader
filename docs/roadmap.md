@@ -1,6 +1,7 @@
 # Roadmap
 
-2026-12-03 Task 2: origin-bound conflict-stop cases are fixed before tests; implementation, independent head, review and accounting acceptance remain open.
+2026-12-03 Task 2 conflict-stop prerequisite: generated receipt-conflict stops now bind a versioned original caller ID, canonical command hash and predecessor, validated during replay. Unbound historical stops remain readable, but cannot establish a conflict retry; their bytes are not migrated. The journal still has no caller-held independent head, and accounting acceptance and independent review remain open. This synthetic work is self-reviewed.
+
 
 The synthetic RIC receipt comparison preserves exact integer input precision when applying the absolute tolerance, preventing a large integer mismatch from disappearing during float conversion. This correction is self-reviewed; independent review and accounting acceptance remain open.
 
@@ -149,7 +150,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 
 ## B5 and C8 full triage and testing
 
-2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. Receipt-conflict stops currently store a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. One possible fix is a replay-validated, hashed origin binding and a compatibility rule for older stops before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. The journal still has no independent external head; source authenticity, completeness, independent review and accounting acceptance remain open. This is self-reviewed.
+2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. At that attempt, receipt-conflict stops stored a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. A replay-validated origin binding and a compatibility rule for older stops were identified as prerequisites before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. The journal still has no independent external head; source authenticity, completeness, independent review and accounting acceptance remain open. This is self-reviewed.
 
 The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open.
 

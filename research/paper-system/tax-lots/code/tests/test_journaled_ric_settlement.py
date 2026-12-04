@@ -532,6 +532,11 @@ def test_conflict_id_cannot_collide_with_existing_caller_id(tmp_path: object) ->
     with pytest.raises(ValueError, match="receipt"):
         module.transact(path, "settle", changed)
     assert module.read(path)["blocked"]
+    import json
+
+    entries = json.loads(path.read_text())["transactions"]
+    assert entries[-1]["id"] == collision + ":1"
+    assert entries[-1]["conflict_origin"]["caller_id"] == "settle"
 
 
 def test_conflict_retry_syncs_directory_after_uncertain_replace(
@@ -550,8 +555,10 @@ def test_conflict_retry_syncs_directory_after_uncertain_replace(
     monkeypatch.setattr(module, "_sync_directory", uncertain)
     with pytest.raises(OSError, match="sync failed"):
         module.transact(path, "settle", changed)
+    before = path.read_bytes()
     with pytest.raises(OSError, match="sync failed"):
         module.transact(path, "settle", changed)
+    assert path.read_bytes() == before
     monkeypatch.setattr(module, "_sync_directory", original)
     with pytest.raises(ValueError, match="receipt"):
         module.transact(path, "settle", changed)
@@ -603,4 +610,136 @@ def test_receipt_rejects_large_integer_dollar_mismatch(tmp_path: object) -> None
     before = path.read_bytes()
     with pytest.raises(ValueError, match="amount"):
         module.transact(path, "settle", item)
+    assert path.read_bytes() == before
+
+
+def test_conflict_stop_binds_original_request_and_predecessor(tmp_path: object) -> None:
+    import json
+
+    path = tmp_path / "journal"
+    module = prepared(path)
+    settled = module.transact(path, "settle", receipt())
+    before = json.loads(path.read_text())
+    predecessor = before["transactions"][-1]["hash"]
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    entry = json.loads(path.read_text())["transactions"][-1]
+    assert entry.get("conflict_origin") == {
+        "version": 1,
+        "caller_id": "settle",
+        "command_hash": module._hash(changed),
+        "previous": predecessor,
+    }
+    assert module.read(path)["cash"] == settled["cash"]
+
+
+def test_generated_looking_caller_stop_is_not_another_request_retry(
+    tmp_path: object, monkeypatch: object
+) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    collision = "receipt-conflict:" + module._hash({"id": "settle", "command": changed})
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, collision, changed)
+    before = path.read_bytes()
+
+    def no_sync(directory: object) -> None:
+        raise AssertionError("unrelated stop must not be acknowledged")
+
+    monkeypatch.setattr(module, "_sync_directory", no_sync)
+    with pytest.raises(ValueError, match="Conflicting transaction ID"):
+        module.transact(path, "settle", changed)
+    assert path.read_bytes() == before
+
+
+def test_unbound_historical_conflict_is_readable_but_cannot_prove_retry(
+    tmp_path: object, monkeypatch: object
+) -> None:
+    import json
+
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    data = json.loads(path.read_text())
+    entry = data["transactions"][-1]
+    entry.pop("conflict_origin", None)
+    entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
+    path.write_bytes(module._encoded(data))
+    before = path.read_bytes()
+    assert module.read(path)["blocked"]
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, entry["id"], changed)
+    assert path.read_bytes() == before
+
+    def no_sync(directory: object) -> None:
+        raise AssertionError("unbound stop must not be acknowledged")
+
+    monkeypatch.setattr(module, "_sync_directory", no_sync)
+    with pytest.raises(ValueError, match="Conflicting transaction ID"):
+        module.transact(path, "settle", changed)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("change", ["version", "caller_id", "command_hash", "previous", "relation"])
+def test_replay_rejects_rehashed_false_conflict_origin(tmp_path: object, change: str) -> None:
+    import json
+
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    data = json.loads(path.read_text())
+    entry = data["transactions"][-1]
+    assert "conflict_origin" in entry
+    origin = entry["conflict_origin"]
+    if change == "relation":
+        origin["caller_id"] = data["transactions"][0]["id"]
+    else:
+        origin[change] = {
+            "version": 2,
+            "caller_id": "missing",
+            "command_hash": "0" * 64,
+            "previous": "0" * 64,
+        }[change]
+    entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
+    path.write_bytes(module._encoded(data))
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        module.read(path)
+    with pytest.raises(ValueError):
+        module.transact(path, "another", changed)
+    assert path.read_bytes() == before
+
+
+def test_replay_rejects_conflict_origin_on_normal_transaction(tmp_path: object) -> None:
+    import json
+
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    data = json.loads(path.read_text())
+    entry = data["transactions"][-1]
+    entry["conflict_origin"] = {
+        "version": 1,
+        "caller_id": data["transactions"][0]["id"],
+        "command_hash": entry["input_hash"],
+        "previous": entry["previous"],
+    }
+    entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
+    path.write_bytes(module._encoded(data))
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        module.read(path)
     assert path.read_bytes() == before
