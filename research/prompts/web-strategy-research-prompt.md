@@ -8,7 +8,7 @@ anything, or assume access to any codebase. Your job is research and
 recommendation only; someone else will implement and test whatever you find.
 
 Refresh the context below from the current research record whenever it is
-materially out of date — last full context regeneration 2026-12-02.
+materially out of date — last context refresh 2026-12-03.
 
 ---
 
@@ -40,7 +40,7 @@ five technical indicators (Bollinger Bands, RSI, EMA crossover, MACD
 divergence, volume-confirmed Bollinger Bands) buying individual S&P 500
 stocks on short-term mean-reversion with a modeled idle-cash sweep into an S&P 500 ETF. Actual paper-path environment settings are unknown.
 Earlier backtests suggested an edge, but a strict 2026-10-19 production-replica
-audit on daily bars over 2021-01-31 to 2026-04-30 found the then-configured daily-bar model was historically classified **NO-GO**: compound
+audit configured for 2021-01-31–2026-04-30, with paired return dates 2021-02-01–2026-04-29, found the then-configured daily-bar model was historically classified **NO-GO**: compound
 annual growth rate (CAGR) before tax of 14.19% versus S&P 500 ETF (SPY) 14.83%, an excess
 of −0.64 percentage points per year, and an autocorrelation-adjusted t-statistic
 (Newey-West) of −0.69, which did not establish a statistical edge (Sharpe ratio 0.925 versus
@@ -49,8 +49,8 @@ combined book beating or tying the index (including the earlier historical
 claim of a 0.80 Sharpe ratio versus 0.78 for SPY, which is now **void and
 superseded**) were based on selected backtest parameters rather than production
 rules. The stock-picking part on its own, re-run on newer simulation software over
-2022-01-31 to 2026-04-29, earned about 3.5% a year (Sharpe ratio 0.39) against about 13.0%
-(Sharpe 0.78) for the index over the same dates. Its historical fold checks passed 1 of 17; all 17 used the fallback, and a regime halt applied in folds 5–17, including the sole passing fold 12. The paper-path cash sweep is off by default and its actual environment settings are unknown. Live operations are frozen and
+2022-01-31 to 2026-04-29, earned 3.50% a year (Sharpe ratio 0.3905) against 13.02%
+(Sharpe 0.7792) for the index over the same dates. Its historical fold checks passed 1 of 17; all 17 used the fallback, and a regime halt applied in folds 5–17, including the sole passing fold 12. The paper-path cash sweep is off by default and its actual environment settings are unknown. Live operations are frozen and
 the paper trader and cron stay stopped until the owner says otherwise. During the freeze use dry-run only, leave production paper state untouched, and send no orders to the paper broker; never place live orders. Focus on research and strategy evidence;
 the owner explicitly asks that we stop recommending retirement decisions,
 including retiring the stock-picking sleeve, and retirement accounts. The
@@ -65,6 +65,10 @@ Any new idea is effectively funded by selling an S&P 500 index holding,
 so it must earn more than the index would have on the same days after all taxes
 and frictions. Treat any number this scout is given as provisional until it has
 passed that kind of scrutiny.
+
+**Allocation evidence.** On 2006-06-21–2026-09-29, modeled after-tax CAGR was 10.40% for SPY, 12.00% for static 70/30 SPY/SSO and 11.73% for the timing rider. Drawdowns were −55.34%, −66.39% and −58.04%, respectively. Sharpe was 0.64 for SPY and 0.61 for the static mix. Drawdown and Sharpe use account values after annual tax payments funded from each portfolio and before terminal liquidation. The historical engine could count first-new-year sales and distributions in the prior year's tax calculation. The impact is unmeasured. The static mix's approximately 1.3x exposure exceeds production's 1.0x. The volatility-sizing study and allocation comparison remain blocked for registration and scoring pending verified data and accepted accounting. The owner chose separate BIL and Treasury-bill rate proxy cases for volatility sizing and proposed 2027-09-30 as the forward end for both studies. Report after-tax return and drawdown trade-offs without a numerical pass bar. The earlier 80% SPY / 20% protection comparison is separate.
+
+**Signal history length.** Over 125 sessions (2026-03-30–2026-09-25), 120 calendar days of signal history produced 4.0% entry, 3.4% exit and 7.0% last-exit mismatches against full history. A 365-day window had zero mismatches in that sample. The code now defaults to 365 days. Actual deployment settings remain unknown.
 
 **Data and recent studies:** Daily US stock history including companies that later stopped trading is now available from 1968 through 2024, alongside limited monthly company characteristics and partial filings from the SEC, the US Securities and Exchange Commission. The stock history lacks trading volume and the final payout when a stock stops trading; recent free prices do not cover all failed companies. Tests of monthly recent-winner selection, a fresh earlier period, random selections, payment assumptions and company filings are complete. The scoring periods 2000–2004, 2005–2019 and 2020–2024 are spent for those questions; early prices from August 1998 were also used. Earlier decades have prior portfolio studies and other limited uses, so they are not wholly untouched. A frozen SPY price series now covers 1993–1999. The early-decades rule was scored on 1969-02-03–1998-07-31, with a non-investable broad-market stand-in before SPY existed. The registered split found 7 of 18 settings ahead before 1993 and none ahead of SPY after; because tax timing differs, a continuous-account comparison instead found 6 ahead before and 2 after. Under total assumed dead-stock loss and 0.5% cost per side, the monthly rule returned −4.7% a year versus the combined comparator’s 11.5%, with a 94.5% peak-to-trough fall. Actual payouts are unknown. Monthly estimated stock spreads, additional company measures and historical filing indexes have been loaded, but availability timing, spread units and trading capacity still need checking. The additional predictor file carries accounting values into future-labeled months through 2027-11; labels after 2025-12 are unusable until documented. In June 2015 only 88 of 209 measures covered at least half the stocks. An exploratory company-measure screen on 2001-02-01–2023-12-29 found two apparent leads concentrated in 2001–2002. At 0.183% cost per purchase or sale, the slice from 2002-12-31 closing values through 2023-12-29 returned 9.73% a year for SPY, 8.57%–9.44% for low dollar trading volume (0.29–1.16 percentage points less) and 7.29%–9.00% for low stock-specific volatility (0.73–2.44 points less), across assumed dead-stock losses of 0%, 50% and 100%. These are slices of continuing accounts, including final liquidation tax on earlier gains, not standalone backtests. The original scored raw and detail files were lost; a smoke copy survives. No candidate is queued or registered, and no new study is authorized by this context.
 
@@ -111,8 +115,8 @@ without a genuinely different mechanism:**
   accounting-quality score, low accruals and expected investment growth. None passed
   both the significance bar (adjusted t of at least 3) and the post-1994 bar (at least
   +1.0 percentage point a year). The closest, expected investment growth, earned
-  +2.63 percentage points a year since 1994 but only t = 2.73 over the full history;
-  the accounting score and research-spending portfolios looked strong in older decades
+  +2.63 percentage points a year since 1994 but only t = 2.73 over the full history.
+  The research-spending screen was exploratory and had no independent registration. The accounting score and research-spending portfolios looked strong in older decades
   but trailed recently and fell 74% to 79% at their worst month-end. A published
   portfolio is not a list of stocks you can buy: a stock-level version still needs
   verified dated identities, market values and filing-availability times. Do not propose another sort
@@ -133,6 +137,7 @@ without a genuinely different mechanism:**
   trend-following-with-volatility-overlay version) — both lost to simply
   buying and holding the same leveraged ETF; leveraged-instrument decay in
   choppy markets is a real, hard-to-time cost.
+- **Correlated equity diversification.** Blending several U.S. equity universes trailed the stock core in the historical tests, even with risk-based weights. Other diversification sleeves failed because of shared market exposure, mismatched evaluation dates or weak signals at the available data quality.
 - **Prior equity sleeves and the fixed-default book.** Earlier event and stock signals did not establish a reliable incremental sleeve; some results have missing raw data, timing flaws or unmatched windows. The fixed-default stock-plus-index model also trailed SPY on the dates and pretax assumptions above. These findings do not rule out a small edge from a distinct stock-selection mechanism.
 - **Data and history flaws.** Historical results can be distorted by survivors-only universes, event dates used before disclosure, reused ticker symbols and bad price histories. Corrected data do not guarantee a rerun will fail; check availability and identity before drawing a conclusion.
 - Holding intermediate Treasuries (e.g. a 7–10 year Treasury ETF) only over
