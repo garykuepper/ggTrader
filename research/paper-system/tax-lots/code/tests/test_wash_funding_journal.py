@@ -220,7 +220,7 @@ def test_unknown_manifest_version_fails_closed(tmp_path: Path) -> None:
     """Reject an unsupported manifest before writing a journal."""
     journal, path = JournalClient(), tmp_path / "journal"
     with pytest.raises(ValueError, match="Unsupported manifest"):
-        journal.create(path, *_opening(version=11))
+        journal.create(path, *_opening(version=12))
     assert not path.exists()
 
 

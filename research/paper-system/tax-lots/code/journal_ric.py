@@ -11,15 +11,43 @@ from ric_dividend_timeline import timeline
 from tax_lots import _Sale
 from year_close_funding import _check_balances
 
+ORDINARY_SOURCE = "synthetic-ordinary-january-v1"
 RECEIPT_ABS_TOLERANCE = 1e-9  # Dollars; no relative tolerance.
 SHARE_ABS_TOLERANCE = 1e-12
 SHARE_REL_TOLERANCE = 1e-12
 
 
-def validate_event(event: dict[str, Any], *, same_day: bool = False) -> None:
-    """Require timely synthetic facts for one supported RIC event."""
+def validate_event(
+    event: dict[str, Any], *, same_day: bool = False, ordinary: bool = False
+) -> None:
+    """Require timely facts for a supported synthetic distribution."""
     from comparison_journal import _date
 
+    if ordinary:
+        declaration, known, ex, record, scheduled, earliest = (
+            _date(event[k])
+            for k in (
+                "declaration",
+                "known_date",
+                "ex_date",
+                "record",
+                "scheduled",
+                "earliest_cash_date",
+            )
+        )
+        if (
+            event["issuer"] != "synthetic_non_ric_non_reit"
+            or event["character"] != "ordinary_on_receipt"
+            or event["source"] != ORDINARY_SOURCE
+            or event["earliest_source"] != ORDINARY_SOURCE
+            or not declaration <= known <= ex <= record < scheduled
+            or scheduled != earliest
+            or (scheduled.year, scheduled.month) != (ex.year + 1, 1)
+            or type(event["cents_per_share"]) is not int
+            or event["cents_per_share"] <= 0
+        ):
+            raise ValueError("Unsupported synthetic ordinary January distribution")
+        return
     qualified_mode = "security_type" in event
     if (
         event["issuer"] != "RIC"
@@ -51,7 +79,7 @@ def validate_event(event: dict[str, Any], *, same_day: bool = False) -> None:
     )
 
 
-def register(book: OpeningBook, event: dict[str, Any]) -> dict[str, Any]:
+def register(book: OpeningBook, event: dict[str, Any], *, ordinary: bool = False) -> dict[str, Any]:
     """Record held ex-date lot slices before any ex-date actions."""
     ex = pd.Timestamp(event["ex_date"])
     ledger = book._book
@@ -91,7 +119,7 @@ def register(book: OpeningBook, event: dict[str, Any]) -> dict[str, Any]:
         "source": event["source"],
         "known_date": event["known_date"],
     }
-    ledger._append("ric_entitlement", ex, item)
+    ledger._append("ordinary_entitlement" if ordinary else "ric_entitlement", ex, item)
     return item
 
 
@@ -114,8 +142,9 @@ def settle(
     *,
     same_day: bool = False,
     allow_wash: bool = False,
+    ordinary: bool = False,
 ) -> dict[str, Any]:
-    """Book receipt, revise the prior assessment and fully pay it with real fills."""
+    """Book receipt using the manifest's supported synthetic recognition rule."""
     from comparison_journal import _date
 
     ledger = book._book
@@ -149,6 +178,7 @@ def settle(
         or not isinstance(source, str)
         or not source.strip()
         or source.strip().casefold() == "unknown"
+        or (ordinary and source != ORDINARY_SOURCE)
         or not isinstance(values["sales"], list)
     ):
         raise ValueError("Unsupported receipt chronology or evidence")
@@ -199,7 +229,7 @@ def settle(
         raise ValueError("Invalid receipt amount")
     ledger.cash += amount
     ledger._append(
-        "ric_receipt",
+        "ordinary_receipt" if ordinary else "ric_receipt",
         pd.Timestamp(actual),
         {
             "id": event["id"],
@@ -212,6 +242,28 @@ def settle(
             "as_of": values["as_of"],
         },
     )
+    receipt_record = entitlement | {
+        "actual_date": values["actual_date"],
+        "observed_date": values["observed_date"],
+        "receipt_source": source,
+        "amount": amount,
+    }
+    if ordinary:
+        recognition = pd.Timestamp(actual)
+        ledger._income.append((recognition, "unqualified_dividend", amount))
+        ledger._append(
+            "ordinary_income",
+            recognition,
+            {
+                "id": event["id"],
+                "amount": amount,
+                "recognition_date": recognition,
+                "character": event["character"],
+                "source": source,
+            },
+        )
+        _check_balances(book)
+        return receipt_record
     recognition = pd.Timestamp(year=year, month=12, day=31)
     qualified_amount = 0.0
     details = {}
@@ -336,13 +388,4 @@ def settle(
         last = day
     book.pay_tax(due, pd.Timestamp(payment))
     _check_balances(book)
-    return (
-        entitlement
-        | details
-        | {
-            "actual_date": values["actual_date"],
-            "observed_date": values["observed_date"],
-            "receipt_source": source,
-            "amount": amount,
-        }
-    )
+    return receipt_record | details

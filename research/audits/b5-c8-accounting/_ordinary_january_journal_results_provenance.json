@@ -1,0 +1,20 @@
+{
+  "artifact": "evidence/_ordinary_january_journal_results.json",
+  "eval_start": "2024-11-01",
+  "eval_end": "2025-12-31",
+  "provenance": {
+    "kind": "synthetic accounting journal",
+    "artifact_sha256": "25dcb50b4aab942151d162b048f755870a8261a07e9e742268df91502bca6ac2",
+    "code_sha256": {
+      "research/paper-system/tax-lots/code/comparison_journal.py": "4ef361b6e61e6b14abcbb45e8c5937d2d1dd9386a1809f61e56efe1f4befcc28",
+      "research/paper-system/tax-lots/code/comparison_boundary.py": "3c06fe2008706bc70469a3420b5b14a016fc5e78741142eb385130bb8b6b8591",
+      "research/paper-system/tax-lots/code/journal_ric.py": "ceb3b2495a2e44fff1a07f9613390c5c9eb4c02a1677ede49157561baed48e40",
+      "research/paper-system/tax-lots/code/opening_history.py": "3bf2a032e92858e51e7a3b48de0e3d056312359e21bbb5c59f4c5538b3bbb572",
+      "research/paper-system/tax-lots/code/tax_lots.py": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3",
+      "research/paper-system/tax-lots/code/year_close_funding.py": "993f65b8cd3147464ff341162b98d9fea7245abf39344371dbb0a475276a0bf3",
+      "research/paper-system/tax-lots/code/atomic_liquidation.py": "4cbb5adfb0e4dfece684cbd490af20f6e12c2cb11586a2330cb4adba67068603",
+      "research/paper-system/tax-lots/code/tests/tax_lot_test_support.py": "a971030da3b6906402d1e1557ff036ec6ff59dabaeaea08839c265f3b615968a",
+      "research/paper-system/tax-lots/code/tests/test_ordinary_january_journal.py": "6be11892f98aeb91b398de850bbe00088cdacd76edb511d306105ce1503910b3"
+    }
+  }
+}

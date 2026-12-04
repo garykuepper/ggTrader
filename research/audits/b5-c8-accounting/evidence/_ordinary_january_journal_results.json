@@ -1,0 +1,340 @@
+{
+  "eval_start": "2024-11-01",
+  "eval_end": "2025-12-31",
+  "manifest_version": 11,
+  "head": "0df8b1671e29e1d05a9be353b3573cfffcba59e7937003be52d287feafb9a1a9",
+  "journal": {
+    "manifest": {
+      "events": [
+        {
+          "cents_per_share": 1000,
+          "character": "ordinary_on_receipt",
+          "declaration": "2024-11-29",
+          "earliest_cash_date": "2025-01-02",
+          "earliest_source": "synthetic-ordinary-january-v1",
+          "ex_date": "2024-12-02",
+          "id": "ordinary-X",
+          "issuer": "synthetic_non_ric_non_reit",
+          "known_date": "2024-11-29",
+          "record": "2024-12-03",
+          "revision": "r1",
+          "scheduled": "2025-01-02",
+          "source": "synthetic-ordinary-january-v1",
+          "symbol": "X"
+        }
+      ],
+      "version": 11
+    },
+    "opening": {
+      "cash": 0,
+      "complete_history": true,
+      "history": [],
+      "history_start": "2024-10-01",
+      "lots": [
+        {
+          "acquired": "2024-06-01",
+          "basis_per_share": 100,
+          "purchase_id": "X",
+          "purchase_order": 1,
+          "purchased": "2024-06-01",
+          "qty": 1,
+          "replacement_used": false,
+          "symbol": "X"
+        }
+      ],
+      "no_pending_prior_washes": true,
+      "no_pre_window_unpaid_receivables": true,
+      "no_unrepresented_cash_movements": true,
+      "params": {
+        "lt_rate": 0.15,
+        "st_rate": 0.24
+      },
+      "window_start": "2024-11-01",
+      "zero_prior_tax_history": true
+    },
+    "opening_event_head": "2a349c4e25af516486668d0a5b8db3a0e48e71fc910b2edf553d8a39dbfaa094",
+    "opening_hash": "837cf21490c5be0ba15fe3b9121241e5689c92d282073992dbce7efa3083dbff",
+    "transactions": [
+      {
+        "command": {
+          "inputs": {
+            "date": "2024-12-02",
+            "id": "ordinary-X",
+            "revision": "r1"
+          },
+          "kind": "register_event"
+        },
+        "hash": "79c74a7fa9c551fae4c15c7ae57c4d30976fe25363ca777dac8e0ad35f081308",
+        "id": "register",
+        "input_hash": "8f12373f1afe07af6b2860694e2ad68cf98fb48930feb0c0537cad03c32f674a",
+        "previous": "837cf21490c5be0ba15fe3b9121241e5689c92d282073992dbce7efa3083dbff",
+        "result": {
+          "assessments": {},
+          "blocked": false,
+          "cash": 0.0,
+          "event_count": 3,
+          "event_head": "46d5b02c6ef0870456c875f5a3dde7e6e86874796e0a6131e1c0738d2e406d68",
+          "ordinary_distribution": [
+            {
+              "cents_per_share": 1000,
+              "id": "ordinary-X",
+              "known_date": "2024-11-29",
+              "lots": [
+                {
+                  "lot_id": "L000001",
+                  "qty": 1.0
+                }
+              ],
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "synthetic-ordinary-january-v1",
+              "symbol": "X"
+            }
+          ],
+          "paid": 0.0,
+          "registered": [
+            "ordinary-X"
+          ],
+          "remaining_basis": 100.0,
+          "sales": []
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2024-12-31",
+            "payment": 0,
+            "year": 2024
+          },
+          "kind": "close_and_fund"
+        },
+        "hash": "55489a53950880179abd58c45b29a6c450e9f51fc92203689ef418f4d0353946",
+        "id": "close",
+        "input_hash": "dfc24501d5f7ef74904e28deb97d48ba45c8b6a7c7466005b9ab8ae08e8c5896",
+        "previous": "79c74a7fa9c551fae4c15c7ae57c4d30976fe25363ca777dac8e0ad35f081308",
+        "result": {
+          "assessments": {
+            "2024": 0.0
+          },
+          "blocked": false,
+          "cash": 0.0,
+          "event_count": 4,
+          "event_head": "0a4dab696bb4a1c649ecd122331ed9abd598d64a80173ca2ac0be14af6ecc35f",
+          "ordinary_distribution": [
+            {
+              "cents_per_share": 1000,
+              "id": "ordinary-X",
+              "known_date": "2024-11-29",
+              "lots": [
+                {
+                  "lot_id": "L000001",
+                  "qty": 1.0
+                }
+              ],
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "synthetic-ordinary-january-v1",
+              "symbol": "X"
+            }
+          ],
+          "paid": 0.0,
+          "registered": [
+            "ordinary-X"
+          ],
+          "remaining_basis": 100.0,
+          "sales": []
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "actual_date": "2025-01-02",
+            "as_of": "2025-01-02",
+            "id": "ordinary-X",
+            "observed_amount": 10,
+            "observed_date": "2025-01-02",
+            "payment_date": "2025-01-02",
+            "receipt_id": "receipt-id-1",
+            "receipt_revision": "rev-1",
+            "revision": "r1",
+            "sales": [],
+            "source": "synthetic-ordinary-january-v1"
+          },
+          "kind": "receipt"
+        },
+        "hash": "612dd9a14fea02e5d0dd177946b8b1bbd1da8e448f0ca1f2e763171ca259d3df",
+        "id": "receipt",
+        "input_hash": "6d48ab0e08bd429d6f889dbe2f027ef3d7dfb9eb1b57e6feee7b647d0f361a20",
+        "previous": "55489a53950880179abd58c45b29a6c450e9f51fc92203689ef418f4d0353946",
+        "result": {
+          "assessments": {
+            "2024": 0.0
+          },
+          "blocked": false,
+          "cash": 10.0,
+          "event_count": 6,
+          "event_head": "9de29235a80d175f883eee1dfe52013bd746cdf2a65f9a093c2d2ca3cb7c1ebc",
+          "ordinary_distribution": [
+            {
+              "actual_date": "2025-01-02",
+              "amount": 10.0,
+              "cents_per_share": 1000,
+              "id": "ordinary-X",
+              "known_date": "2024-11-29",
+              "lots": [
+                {
+                  "lot_id": "L000001",
+                  "qty": 1.0
+                }
+              ],
+              "observed_date": "2025-01-02",
+              "receipt_source": "synthetic-ordinary-january-v1",
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "synthetic-ordinary-january-v1",
+              "symbol": "X"
+            }
+          ],
+          "paid": 0.0,
+          "registered": [
+            "ordinary-X"
+          ],
+          "remaining_basis": 100.0,
+          "sales": []
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2025-01-02",
+            "price": 150,
+            "qty": 1,
+            "symbol": "X"
+          },
+          "kind": "sell"
+        },
+        "hash": "bbeff7f369b5b0de0303ab333838c8876df5ec543087354a8000a84508434dec",
+        "id": "sell",
+        "input_hash": "cbb64f7835426f0f1d3e3306d461a512b81705cec05145e827c279e3a2734322",
+        "previous": "612dd9a14fea02e5d0dd177946b8b1bbd1da8e448f0ca1f2e763171ca259d3df",
+        "result": {
+          "assessments": {
+            "2024": 0.0
+          },
+          "blocked": false,
+          "cash": 160.0,
+          "event_count": 7,
+          "event_head": "3e73ade570f4915cf62cbb3cc99d62b0ffce3e970c5adb22eb9447b267b696f2",
+          "ordinary_distribution": [
+            {
+              "actual_date": "2025-01-02",
+              "amount": 10.0,
+              "cents_per_share": 1000,
+              "id": "ordinary-X",
+              "known_date": "2024-11-29",
+              "lots": [
+                {
+                  "lot_id": "L000001",
+                  "qty": 1.0
+                }
+              ],
+              "observed_date": "2025-01-02",
+              "receipt_source": "synthetic-ordinary-january-v1",
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "synthetic-ordinary-january-v1",
+              "symbol": "X"
+            }
+          ],
+          "paid": 0.0,
+          "registered": [
+            "ordinary-X"
+          ],
+          "remaining_basis": 0,
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2025-01-02T00:00:00",
+              "disallowed": 0.0,
+              "gain": 50.0,
+              "lot_id": "L000001",
+              "proceeds": 150.0,
+              "qty": 1.0,
+              "seq": 7,
+              "status": "final",
+              "symbol": "X",
+              "term": "ST"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2025-12-31",
+            "price_kind": "raw",
+            "prices": {},
+            "source": "synthetic-ordinary-january-v1"
+          },
+          "kind": "terminal_liquidate"
+        },
+        "hash": "0df8b1671e29e1d05a9be353b3573cfffcba59e7937003be52d287feafb9a1a9",
+        "id": "terminal",
+        "input_hash": "67dfa0b015111cf17bcf237c92d85a84d32785aac663384b49c0ed6e3da2572e",
+        "previous": "bbeff7f369b5b0de0303ab333838c8876df5ec543087354a8000a84508434dec",
+        "result": {
+          "assessments": {
+            "2024": 0.0,
+            "2025": 14.4
+          },
+          "blocked": false,
+          "cash": 145.6,
+          "event_count": 9,
+          "event_head": "227b8fee91f93a1e876076e88a056d21ecdf4e94305cc0e1b927e49900b67a43",
+          "ordinary_distribution": [
+            {
+              "actual_date": "2025-01-02",
+              "amount": 10.0,
+              "cents_per_share": 1000,
+              "id": "ordinary-X",
+              "known_date": "2024-11-29",
+              "lots": [
+                {
+                  "lot_id": "L000001",
+                  "qty": 1.0
+                }
+              ],
+              "observed_date": "2025-01-02",
+              "receipt_source": "synthetic-ordinary-january-v1",
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "synthetic-ordinary-january-v1",
+              "symbol": "X"
+            }
+          ],
+          "paid": 14.4,
+          "registered": [
+            "ordinary-X"
+          ],
+          "remaining_basis": 0,
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2025-01-02T00:00:00",
+              "disallowed": 0.0,
+              "gain": 50.0,
+              "lot_id": "L000001",
+              "proceeds": 150.0,
+              "qty": 1.0,
+              "seq": 7,
+              "status": "final",
+              "symbol": "X",
+              "term": "ST"
+            }
+          ]
+        }
+      }
+    ],
+    "version": 1
+  }
+}

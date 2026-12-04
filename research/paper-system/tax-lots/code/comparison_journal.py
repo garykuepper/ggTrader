@@ -18,9 +18,10 @@ from tax_lots import WASH_WINDOW, TaxParams
 from year_close_funding import FundingSale
 
 WASH_FUNDING_VERSIONS = (8, 9, 10)
-OPEN_TERMINAL_VERSIONS = (7, *WASH_FUNDING_VERSIONS)
+ORDINARY_VERSION = 11
+OPEN_TERMINAL_VERSIONS = (7, *WASH_FUNDING_VERSIONS, ORDINARY_VERSION)
 SAME_DAY_VERSIONS = (6, *OPEN_TERMINAL_VERSIONS)
-RIC_VERSIONS = (4, 5, *SAME_DAY_VERSIONS)
+DISTRIBUTION_VERSIONS = (4, 5, *SAME_DAY_VERSIONS)
 
 
 def _encoded(value: Any) -> bytes:
@@ -106,7 +107,7 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError("Unsupported manifest")
     if (
         type(value["version"]) is not int
-        or value["version"] not in (2, 3, *RIC_VERSIONS)
+        or value["version"] not in (2, 3, *DISTRIBUTION_VERSIONS)
         or not isinstance(value["events"], list)
     ):
         raise ValueError("Unsupported manifest")
@@ -114,12 +115,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError(
             "Manifest version 3 requires independent evidence for compatibility; replay unsupported"
         )
-    if value["version"] in RIC_VERSIONS and len(value["events"]) != 1:
-        raise ValueError("One synthetic RIC event is required")
+    if value["version"] in DISTRIBUTION_VERSIONS and len(value["events"]) != 1:
+        raise ValueError("One synthetic distribution event is required")
     seen = set()
     for event in value["events"]:
         fields = {"id", "revision", "symbol", "ex_date", "earliest_cash_date", "earliest_source"}
-        if value["version"] in RIC_VERSIONS:
+        if value["version"] in DISTRIBUTION_VERSIONS:
             fields |= {
                 "issuer",
                 "declaration",
@@ -142,12 +143,16 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
             raise ValueError("Duplicate event or invalid cash date")
         seen.add(event["id"])
-        if value["version"] in RIC_VERSIONS:
+        if value["version"] in DISTRIBUTION_VERSIONS:
             from journal_ric import validate_event
             from opening_history import _symbol
 
             _symbol(event["symbol"])
-            validate_event(event, same_day=value["version"] in SAME_DAY_VERSIONS)
+            validate_event(
+                event,
+                same_day=value["version"] in SAME_DAY_VERSIONS,
+                ordinary=value["version"] == ORDINARY_VERSION,
+            )
     return value["events"]
 
 
@@ -165,7 +170,7 @@ def _guard(
         raise ValueError("Invalid command")
     kind, values = command["kind"], command["inputs"]
     if "ric" in state:
-        return _guard_ric(book, command, events[0], state)
+        return _guard_distribution(book, command, events[0], state)
     if kind in {"register_event", "receipt"}:
         event = next((e for e in events if e["id"] == values.get("id")), None)
         try:
@@ -207,10 +212,10 @@ def _guard(
     return None
 
 
-def _guard_ric(
+def _guard_distribution(
     book: Any, command: dict[str, Any], event: dict[str, Any], state: dict[str, Any]
 ) -> str | None:
-    """Apply one synthetic RIC command to a freshly replayed journal book."""
+    """Apply one synthetic distribution command to a freshly replayed journal book."""
     from journal_ric import register, settle, unsupported_loss
 
     kind, values = command["kind"], command["inputs"]
@@ -228,7 +233,7 @@ def _guard_ric(
         if state["registered"]:
             raise ValueError("duplicate registration")
         try:
-            state["ric"].append(register(owner, event))
+            state["ric"].append(register(owner, event, ordinary=state["ordinary"]))
         except ValueError:
             state["blocked"] = True
             return "Invalid registration"
@@ -287,9 +292,12 @@ def _guard_ric(
             values,
             same_day=same_day,
             allow_wash=state.get("wash_funding", False),
+            ordinary=state["ordinary"],
         )
         state["receipt"] = values
         return None
+    if state["ordinary"] and kind in {"entitle_dividend", "pay_dividend"}:
+        raise ValueError("Synthetic ordinary distribution requires manifest commands")
     if (
         kind == "entitle_dividend"
         and values.get("symbol") == event["symbol"]
@@ -477,10 +485,10 @@ def _snapshot(book: Any, state: dict[str, Any] | None = None) -> dict[str, Any]:
         if "ric" in state:
             ledger = book._journal_opening_book()._book
             result.update(
-                ric=state["ric"],
                 assessments={str(k): v for k, v in ledger._assessments.items()},
                 paid=ledger._paid,
             )
+            result["ordinary_distribution" if state["ordinary"] else "ric"] = state["ric"]
             if state["open_terminal"]:
                 result["remaining_basis"] = sum(lot.qty * lot.per_share for lot in ledger._lots)
             if state.get("wash_funding"):
@@ -524,8 +532,10 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         events = _manifest(data["manifest"])
         _check_opening(data["opening"], events)
         version = data["manifest"]["version"]
-        state = {"blocked": False, "registered": []} if version in (2, *RIC_VERSIONS) else None
-        if version in RIC_VERSIONS:
+        state = (
+            {"blocked": False, "registered": []} if version in (2, *DISTRIBUTION_VERSIONS) else None
+        )
+        if version in DISTRIBUTION_VERSIONS:
             state.update(
                 ric=[],
                 receipt=None,
@@ -533,6 +543,7 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
                 open_terminal=version in OPEN_TERMINAL_VERSIONS,
                 wash_funding=version in WASH_FUNDING_VERSIONS,
                 terminal_losses=version == 10,
+                ordinary=version == ORDINARY_VERSION,
             )
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
