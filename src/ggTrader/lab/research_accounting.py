@@ -866,6 +866,48 @@ class ResearchAccounting:
         self._book, self._date, self._closed = book, parsed, True
         return {"tax": tax, "cash": book.cash}
 
+    def terminal_liquidate(self, prices: dict[str, float], day: str, source_pin: str) -> float:
+        """Sell all positions, assess and pay tax atomically, then seal the book."""
+        parsed = self._check(day, source_pin)
+        if any(not item["classified"] for item in self._distributions.values()):
+            raise ValueError("Outstanding distribution classification or receipt")
+        symbols = {lot.symbol for lot in self._book._lots}
+        if not isinstance(prices, dict) or set(prices) != symbols:
+            raise ValueError("Complete terminal prices are required")
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or value < 0
+            for value in prices.values()
+        ):
+            raise ValueError("Invalid terminal prices")
+        book = self._staged(parsed)
+        if any(
+            sale.realization.gain < 0
+            and sale.remaining > REL_TOL * sale.realization.qty
+            and pd.Timestamp(parsed) - sale.realization.date <= WASH_WINDOW
+            for sale in book._sales
+        ):
+            raise ValueError("Unresolved wash window")
+        terminal_sales = []
+        for symbol in sorted(symbols):
+            quantity = sum(lot.qty for lot in book._lots if lot.symbol == symbol)
+            sales = book.sell(symbol, quantity, prices[symbol], pd.Timestamp(parsed))
+            if sum(sale.qty for sale in sales) != quantity:
+                raise ValueError("Terminal sale underfill is unsupported")
+            terminal_sales.extend(sales)
+        _check_tax_totals(book)
+        book.year_end(parsed.year, pd.Timestamp(parsed))
+        _check_tax_totals(book)
+        book.pay_tax(book.unpaid_tax, pd.Timestamp(parsed))
+        if any(sale.gain < 0 for sale in terminal_sales) or book.cf_st or book.cf_lt:
+            raise ValueError("Terminal losses and carry are unsupported")
+        if not math.isfinite(book.cash):
+            raise ValueError("Nonfinite terminal cash")
+        self._book, self._date, self._closed = book, parsed, True
+        return book.cash
+
     def snapshot(self) -> dict[str, Any]:
         """Return limited balances and event identity for rollback checks."""
         return {"cash": self._book.cash, "events": tuple(event.hash for event in self._book.events)}

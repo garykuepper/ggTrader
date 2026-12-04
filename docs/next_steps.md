@@ -209,7 +209,7 @@ Task 3 is Running. Its [accounting contract and hand cases](../research/audits/b
 
 The manifest review fixes now check intervening events through settlement's as-of date, enforce earlier registrations, and preserve an origin-bound conflict stop even when the reused ID belongs to another command. They need independent re-review.
 
-The shared journal now exposes dated lot and tax audit events. Its durable synthetic tests cover the precommitted mixed-term, day-30/day-31 wash, costed funding gain and insufficient-funding rollback cases. A close mark blocks later same-day economic actions. Real input verification and independent review remain required.
+The shared journal now exposes dated lot and tax audit events. Its durable synthetic tests cover the precommitted mixed-term, day-30/day-31 wash, costed funding gain and insufficient-funding rollback cases. Atomic terminal liquidation and an atomic year-end mark plus January funding are supported under limited synthetic rules; terminal losses remain unsupported. A separate close mark blocks later same-day economic actions. Real input verification and independent review remain required.
 
 The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo EOD as a candidate but does not verify its instrument-specific timing, price semantics or warm-up. Newly captured sessions alone would reach 273 closes in January 2028 under the stated calendar assumptions. The end date remains unchanged; no collection or registration is authorized by the contract.
 

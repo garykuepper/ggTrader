@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Added synthetic atomic terminal liquidation and an atomic year-end value plus January funding operation. The terminal mixed-term fixture leaves $280.50; insolvency rolls back and a solvent retry leaves $76. The year-end fixture records $200 before January tax payment and $176 afterward. Terminal losses, source verification and accounting acceptance remain open. This slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Added journaled audit events and exercised the precommitted mixed-term, wash-boundary, tax-funding gain and insufficient-funding cases through the durable shared path. The close-mark guard now rejects same-day economic actions after a saved mark. The synthetic journal and mark tests passed 26 checks; real source verification and independent accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. The shared synthetic journal now records and replays daily marks including unpaid receivables, and rejects later actions backdated before a saved mark. Prices labeled raw remain caller assertions; source verification and accounting acceptance are open. This slice is self-reviewed.

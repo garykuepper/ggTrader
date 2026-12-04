@@ -117,6 +117,7 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
     owner._journal_mark = None
     owner._journal_mark_date = None
     owner._journal_audit = None
+    owner._journal_close_mark = None
     return owner
 
 
@@ -178,6 +179,25 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
             raise ValueError("Expected event overlaps opening replay")
 
 
+def _close_mark(
+    owner: ResearchAccounting, inputs: dict[str, Any], mark: Any
+) -> dict[str, Any] | None:
+    """Compute a year-end mark before any next-year funding action."""
+    if mark is None:
+        return None
+    if (
+        not isinstance(mark, dict)
+        or set(mark) != {"prices", "price_basis"}
+        or type(inputs.get("year")) is not int
+    ):
+        raise ValueError("Invalid year-end mark")
+    close_day = f"{inputs['year']:04d}-12-31"
+    value = owner.mark(
+        mark["prices"], close_day, inputs.get("source_pin"), price_basis=mark["price_basis"]
+    )
+    return {"day": close_day, "value": value}
+
+
 def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, Any]:
     """Replay a limited explicit set of owner operations."""
     if not isinstance(command, dict) or set(command) != {"kind", "inputs"}:
@@ -193,11 +213,14 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "classify",
         "close_and_fund",
         "close_year",
+        "terminal_liquidate",
         "mark",
         "audit",
     }
     if not isinstance(kind, str) or kind not in allowed or not isinstance(inputs, dict):
         raise ValueError("Unsupported command")
+    inputs = dict(inputs)
+    close_mark = inputs.pop("close_mark", None) if kind == "close_and_fund" else None
     action_date = inputs.get(
         "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))
     )
@@ -212,6 +235,7 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         )
     ):
         raise ValueError("Action precedes or coincides with a saved mark")
+    computed_close_mark = _close_mark(owner, inputs, close_mark)
     if kind == "audit":
         if set(inputs) != {"day", "source_pin"} or inputs["source_pin"] != owner._source_pin:
             raise ValueError("Invalid audit request")
@@ -236,10 +260,11 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         except TypeError as error:
             raise ValueError("Invalid command inputs") from error
     owner._journal_audit = result if kind == "audit" else None
+    owner._journal_close_mark = computed_close_mark
     if kind == "mark":
         owner._journal_mark = {"day": inputs["day"], "value": result}
         owner._journal_mark_date = inputs["day"]
-    else:
+    elif kind != "audit":
         owner._journal_mark = None
     return _snapshot(owner)
 
@@ -251,6 +276,8 @@ def _snapshot(owner: ResearchAccounting) -> dict[str, Any]:
         snapshot["mark"] = owner._journal_mark
     if owner._journal_audit is not None:
         snapshot["audit"] = json.loads(_encode(owner._journal_audit))
+    if owner._journal_close_mark is not None:
+        snapshot["close_mark"] = owner._journal_close_mark
     return snapshot
 
 

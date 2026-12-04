@@ -43,6 +43,11 @@ def test_trade_after_close_mark_requires_later_date_and_survives_replay(tmp_path
             },
         },
     )
+    audited = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-01-05", "source_pin": "s1"}}
+    )
+    assert audited["mark"] == mark["mark"]
+    assert DurableCaller(state, journal).read() == audited
     sale = {
         "kind": "fill",
         "inputs": {
@@ -56,6 +61,6 @@ def test_trade_after_close_mark_requires_later_date_and_survives_replay(tmp_path
     }
     with pytest.raises(ValueError, match="mark"):
         caller.transact("sale", sale)
-    assert DurableCaller(state, journal).read() == mark
+    assert DurableCaller(state, journal).read() == audited
     sale["inputs"]["day"] = "2025-01-06"
     assert caller.transact("sale", sale)["cash"] == 110

@@ -169,4 +169,12 @@ The precommitted four-share qualification example recognizes $7.50 qualified
 and $12.50 ordinary income, $4.125 tax and $21.875 cash. It is replayed through
 the shared journal. This fixture assumes no trading between earliest possible
 cash and settlement; it does not establish a complete continuous comparison.
+
+An atomic terminal operation now stages sales, assessment and payment, seals
+the account on success, and rolls back insolvency. Terminal losses and prior
+unresolved wash windows remain unsupported. The journal can record a December
+31 value in the same atomic operation that funds tax the following January;
+the December value precedes that payment, while subsequent marks reflect the
+cash debit. Missing marks abort the whole operation. These rules are synthetic
+and require independent review.
 It is not comparison-ready and has not received independent review.

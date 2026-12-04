@@ -1147,3 +1147,125 @@ def test_shared_journal_funding_gain_tax_year(tmp_path) -> None:
     ]
     assert assessments == pytest.approx([24, 8.4])
     assert result["cash"] == pytest.approx(202.6)
+
+
+def test_shared_journal_terminal_liquidation_replays(tmp_path) -> None:
+    """The mixed-term terminal example liquidates atomically and survives restart."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2025-01-01",
+        "lots": [
+            {"id": "long", "symbol": "X", "qty": 1, "basis": 100, "date": "2023-01-01"},
+            {"id": "short", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-12-01"},
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "book.json", backend, opening, {"version": 1, "events": []}
+    )
+    result = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {"prices": {"X": 150}, "day": "2025-10-01", "source_pin": "s1"},
+        },
+    )
+    assert result["cash"] == pytest.approx(280.5)
+    assert DurableCaller(state, backend).read() == result
+    with pytest.raises(ValueError, match="closed"):
+        caller.transact(
+            "later",
+            {"kind": "interest", "inputs": {"amount": 1, "day": "2025-10-02", "source_pin": "s1"}},
+        )
+
+
+def test_year_end_value_and_january_payment_are_separate(tmp_path) -> None:
+    """One atomic close records year-end value before the next-year tax debit."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-10-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-09-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "book.json", backend, opening, {"version": 1, "events": []}
+    )
+    caller.transact(
+        "income",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-10-10", "source_pin": "s1"}},
+    )
+    closed = caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {
+                "year": 2024,
+                "payment_date": "2025-01-01",
+                "source_pin": "s1",
+                "sales": [],
+                "close_mark": {"prices": {"X": 100}, "price_basis": "raw"},
+            },
+        },
+    )
+    assert closed["close_mark"] == {"day": "2024-12-31", "value": 200}
+    assert closed["cash"] == pytest.approx(76)
+    assert DurableCaller(state, backend).read() == closed
+    later = caller.transact(
+        "mark",
+        {"kind": "mark", "inputs": {"prices": {"X": 100}, "day": "2025-01-02", "source_pin": "s1"}},
+    )
+    assert later["mark"]["value"] == pytest.approx(176)
+
+
+def test_year_end_mark_failure_rolls_back_close(tmp_path) -> None:
+    """An incomplete raw-price mark cannot commit an assessment or payment."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 1, "events": []},
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2024-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    before = caller.read()
+    with pytest.raises(ValueError, match="raw"):
+        caller.transact(
+            "close",
+            {
+                "kind": "close_and_fund",
+                "inputs": {
+                    "year": 2024,
+                    "payment_date": "2025-01-01",
+                    "source_pin": "s1",
+                    "sales": [],
+                    "close_mark": {"prices": {}, "price_basis": "raw"},
+                },
+            },
+        )
+    assert caller.read() == before
