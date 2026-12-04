@@ -6,6 +6,7 @@ from math import expm1, isfinite, log1p
 from zoneinfo import ZoneInfo
 
 EASTERN = ZoneInfo("America/New_York")
+PROXY_TRANSFER_FEE_RATE = 0.0005
 
 
 @dataclass(frozen=True)
@@ -99,3 +100,37 @@ def accrue(
             raise ValueError("Accrual results must be finite")
         cursor = stop
     return balance, income
+
+
+@dataclass(frozen=True)
+class ProxyTransfer:
+    """A synthetic transfer instant, signed principal, charge and resulting balances."""
+
+    at: datetime
+    principal: float
+    fee: float
+    reserve: float
+    proxy: float
+
+
+def transfer_with_friction(
+    *, reserve: float, proxy: float, principal: float, at: datetime
+) -> ProxyTransfer:
+    """Apply the 5 bp sensitivity to balances already accrued through the transfer."""
+    if at.tzinfo is None or at.utcoffset() is None:
+        raise ValueError("Transfer time must have a timezone")
+    if any(isinstance(value, bool) or not isfinite(value) for value in (reserve, proxy, principal)):
+        raise ValueError("Transfer balances and principal must be finite numbers")
+    if reserve < 0 or proxy < 0:
+        raise ValueError("Transfer balances must be nonnegative")
+
+    fee = abs(principal) * PROXY_TRANSFER_FEE_RATE
+    reserve -= principal + fee
+    proxy += principal
+    if not isfinite(reserve) or not isfinite(proxy):
+        raise ValueError("Resulting balances must be finite")
+    if reserve < 0:
+        raise ValueError("Deposit and fee exceed available reserve")
+    if proxy < 0:
+        raise ValueError("Gross redemption exceeds available proxy balance")
+    return ProxyTransfer(at.astimezone(UTC), principal, fee, reserve, proxy)

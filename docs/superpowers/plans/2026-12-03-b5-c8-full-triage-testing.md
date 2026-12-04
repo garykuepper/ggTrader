@@ -249,7 +249,7 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
-The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-amendment.md) records source, conversion, calendar accrual, tax and synthetic checks. Release-vintage coverage, integration, source completeness, friction implementation and accounting acceptance remain open; Task 4 remains open. Self-reviewed.
+The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-amendment.md) records source, conversion, calendar accrual, tax and synthetic checks. The study-local 5-basis-point transfer calculation passed the precommitted synthetic checks for initial, tax-funding and terminal transfers. Release-vintage coverage, source completeness, execution, integration and accounting acceptance remain open. Task 4 stays open. Self-reviewed.
 
 **Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.
 

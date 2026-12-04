@@ -6,6 +6,7 @@
 
 - [Evidence and triage](2026-12-03-b5-volatility-overlay.md)
 - [Proposed brief, not registered](2026-12-03-b5-volatility-overlay-brief.md)
+- [Bill-rate proxy and synthetic checks](2026-12-03-b5-volatility-overlay-amendment.md)
 - [Study card](study.toml)
 
-The scaffolded code is a nonfunctional stub. No data or result has been produced. The brief intentionally leaves both evaluation dates pending; the study checker requires valid dates, so it cannot pass until those dates are properly selected before registration.
+The scoring driver is a scaffold. The study-local proxy code has synthetic accrual and transfer checks. No market data or strategy result has been produced. The brief intentionally leaves both evaluation dates pending; the study checker requires valid dates, so it cannot pass until those dates are properly selected before registration.

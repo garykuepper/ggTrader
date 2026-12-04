@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 B5 transfer sensitivity: a study-local calculation matched the precommitted $5, $1 and $4 charges for initial, tax-funding and terminal transfers at 5 basis points of gross principal. Task 4 remains open pending source coverage, execution feasibility, accounting integration and acceptance. Registration and scoring remain blocked. Self-reviewed. [Synthetic transfer results](../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-amendment.md#transfer-friction-check-results).
+
 2026-12-03 source follow-up: The issuer documents a 1-for-2 BIL reverse split effective 2017-11-30. The saved A23 BIL close matches the post-split equivalent rather than the contemporaneous pre-split price, so it is not proven usable as an as-traded execution price. Complete point-in-time action and raw-price coverage remains unverified; registration stays blocked. See the ETF feasibility audit.
 
 
