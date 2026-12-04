@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Synthetic journal v9 supports explicit ordinary and terminal execution costs; the precommitted example yields $136.20 terminal cash. Cost inputs are optional and unverified. Post-terminal receivables, independent review and accounting acceptance remain open; this slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic costed-fill and terminal-sale hand case; implementation and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Synthetic shared journal version 8 permits successive RIC classification adjustments with recorded provenance and preserves earlier version behavior. Durable regressions cover insolvency retry, mixed-term lot identity, incomplete opening and wrong source pins. Execution costs and post-terminal receipts remain open; this slice is self-reviewed.

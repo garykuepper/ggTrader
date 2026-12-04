@@ -2159,3 +2159,83 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
         ("short", "ST", 1),
     }
     assert DurableCaller(state, backend).read() == audit
+
+
+def test_v9_costed_buy_and_terminal_fill(tmp_path) -> None:
+    """The precommitted $136.20 terminal value includes both execution costs."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 102, "source_pin": "s1"}, {"version": 9, "events": []}
+    )
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError):
+        caller.transact(
+            "bad-buy",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "buy",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 100,
+                    "cost": 3,
+                    "day": "2024-01-02",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    bought = caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "cost": 2,
+                "day": "2024-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert bought["cash"] == 0
+    before_terminal, terminal_bytes = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="cost"):
+        caller.transact(
+            "bad-terminal",
+            {
+                "kind": "terminal_liquidate",
+                "inputs": {
+                    "prices": {"X": 150},
+                    "costs": {"X": 151},
+                    "day": "2024-10-02",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before_terminal and journal.read_bytes() == terminal_bytes
+    terminal = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {
+                "prices": {"X": 150},
+                "costs": {"X": 3},
+                "day": "2024-10-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert terminal["cash"] == pytest.approx(136.2)
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2024-10-01", "source_pin": "s1"}}
+    )
+    sale = next(event["payload"] for event in audit["audit"] if event["kind"] == "sell")
+    assert sale["basis"] == pytest.approx(102)
+    assert sale["gain"] == pytest.approx(45)
+    costs = [event["payload"] for event in audit["audit"] if event["kind"] == "execution_cost"]
+    assert [item["cost"] for item in costs] == [2, 3]
+    assert DurableCaller(state, backend).read() == audit

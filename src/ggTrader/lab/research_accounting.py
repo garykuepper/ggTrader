@@ -892,7 +892,15 @@ class ResearchAccounting:
         return total
 
     def fill(
-        self, side: str, symbol: str, qty: float, price: float, day: str, source_pin: str
+        self,
+        side: str,
+        symbol: str,
+        qty: float,
+        price: float,
+        day: str,
+        source_pin: str,
+        *,
+        cost: float | None = None,
     ) -> Any:
         """Stage a same-year synthetic trade and retain its realized lot identity."""
         parsed = self._check(day, source_pin)
@@ -905,7 +913,31 @@ class ResearchAccounting:
         ):
             raise ValueError("Unsupported side or noncanonical symbol")
         book = self._staged(parsed)
-        result = getattr(book, side)(symbol, qty, price, pd.Timestamp(parsed))
+        actual_price = price
+        if cost is not None:
+            if any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                for value in (qty, price, cost)
+            ) or (
+                qty <= 0
+                or price < 0
+                or cost < 0
+                or not math.isfinite(qty * price)
+                or (side == "sell" and cost > qty * price)
+            ):
+                raise ValueError("Invalid execution cost")
+            actual_price = (qty * price + (cost if side == "buy" else -cost)) / qty
+            if not math.isfinite(actual_price):
+                raise ValueError("Invalid costed price")
+        result = getattr(book, side)(symbol, qty, actual_price, pd.Timestamp(parsed))
+        if cost is not None:
+            book._append(
+                "execution_cost",
+                pd.Timestamp(parsed),
+                {"side": side, "symbol": symbol, "qty": qty, "gross": qty * price, "cost": cost},
+            )
         if side == "sell" and sum(item.qty for item in result) != qty:
             raise ValueError("Sale underfill is unsupported")
         _check_share_totals(book)
@@ -1072,7 +1104,14 @@ class ResearchAccounting:
         self._book, self._date, self._closed = book, parsed, True
         return {"tax": tax, "cash": book.cash}
 
-    def terminal_liquidate(self, prices: dict[str, float], day: str, source_pin: str) -> float:
+    def terminal_liquidate(
+        self,
+        prices: dict[str, float],
+        day: str,
+        source_pin: str,
+        *,
+        costs: dict[str, float] | None = None,
+    ) -> float:
         """Sell all positions, assess and pay tax atomically, then seal the book."""
         parsed = self._check(day, source_pin)
         if any(not item["classified"] for item in self._distributions.values()):
@@ -1088,6 +1127,8 @@ class ResearchAccounting:
             for value in prices.values()
         ):
             raise ValueError("Invalid terminal prices")
+        if costs is not None and (not isinstance(costs, dict) or set(costs) != symbols):
+            raise ValueError("Complete terminal costs are required")
         book = self._staged(parsed)
         if any(
             sale.realization.gain < 0
@@ -1099,7 +1140,33 @@ class ResearchAccounting:
         terminal_sales = []
         for symbol in sorted(symbols):
             quantity = sum(lot.qty for lot in book._lots if lot.symbol == symbol)
-            sales = book.sell(symbol, quantity, prices[symbol], pd.Timestamp(parsed))
+            price = prices[symbol]
+            if costs is not None:
+                cost = costs[symbol]
+                gross = quantity * price
+                if (
+                    isinstance(cost, bool)
+                    or not isinstance(cost, (int, float))
+                    or not math.isfinite(cost)
+                    or not math.isfinite(gross)
+                    or cost < 0
+                    or cost > gross
+                ):
+                    raise ValueError("Invalid terminal execution cost")
+                price = (gross - cost) / quantity
+            sales = book.sell(symbol, quantity, price, pd.Timestamp(parsed))
+            if costs is not None:
+                book._append(
+                    "execution_cost",
+                    pd.Timestamp(parsed),
+                    {
+                        "side": "sell",
+                        "symbol": symbol,
+                        "qty": quantity,
+                        "gross": gross,
+                        "cost": cost,
+                    },
+                )
             if sum(sale.qty for sale in sales) != quantity:
                 raise ValueError("Terminal sale underfill is unsupported")
             terminal_sales.extend(sales)

@@ -230,3 +230,10 @@ recorded classification. The two-distribution hand case produces $15.20 cash
 after two $2.40 tax payments. This is synthetic and self-reviewed. Ordinary
 and terminal execution costs, post-terminal receivable settlement, distinct
 same-symbol same-day distributions and source verification remain open.
+
+Version 9 accepts explicit execution costs for ordinary fills and terminal
+liquidation, incorporating buy costs in basis and sell costs in proceeds.
+The precommitted case yields $136.20 terminal cash. Costs remain optional
+caller assertions. The implementation does not support settlement of a
+receivable after terminal liquidation; that and source verification remain
+open and block accounting acceptance. This slice is self-reviewed.

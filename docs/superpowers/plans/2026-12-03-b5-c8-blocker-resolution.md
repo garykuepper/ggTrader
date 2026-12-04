@@ -112,4 +112,4 @@ Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import
 - [ ] **Planned:** After Task 6, decide whether a separate A24 brief is justified without changing its historical NO-GO or automatically promoting B13. Record the decision and reasons.
 - [ ] **Planned:** Obtain two independent vendor reviews and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
 
-A synthetic costed ordinary-fill and terminal-fill hand case is precommitted before implementation; it is not an accepted result.
+Synthetic journal version 9 now supports explicit ordinary-fill and terminal-fill costs in the precommitted hand case, producing $136.20 terminal cash. Cost inputs are optional and caller-asserted; post-terminal receivables and independent review remain open.
