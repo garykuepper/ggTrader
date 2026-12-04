@@ -91,8 +91,10 @@ Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import
 
 ## Task 5: Accounting acceptance
 
-- [ ] **Planned:** For the exact shared code revision and verified inputs, independently reconcile precommitted full-path outputs and failures, including daily after-tax value versus separately settled terminal wealth. Resolve any material discrepancy before comparison use.
-- [ ] **Planned:** Record a versioned acceptance or blocked decision with code/input hashes, supported assumptions, tests, independent reviewer findings and named exclusions. A blocked result leaves dependent comparisons unrun.
+- [ ] **Running:** For the exact shared code revision and verified inputs, independently reconcile precommitted full-path outputs and failures, including daily after-tax value versus separately settled terminal wealth. Resolve any material discrepancy before comparison use.
+- [x] **Done:** Record the initial versioned blocked decision with the reviewed code revision, available input hashes, supported assumptions, tests, independent reviewer findings and named exclusions. A later acceptance requires a new decision after reconciliation. A blocked result leaves dependent comparisons unrun.
+
+The [Task 5 v1 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) is **BLOCKED** for real accounting acceptance. The synthetic owner is scoped and reviewed; real inputs, the provider bridge, reconciliation and excluded tax cases remain open.
 
 ## Task 6: Allocation comparison
 

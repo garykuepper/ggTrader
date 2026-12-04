@@ -233,10 +233,11 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Audit free historical sources | Done | [Task 1](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-1-audit-free-historical-evidence) |
 | Prospective provider and capture contract | Running | [Task 2](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-2-specify-prospective-provider-and-capture-contract); [contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) |
 | Shared research accounting owner | Done | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) |
+| Accounting acceptance | Running | [Task 5](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-5-accounting-acceptance); [blocked decision v1](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) |
 
 The shared owner's attested opening lots pass the mixed-term synthetic hand case, and same-year pre-window fills support the precommitted replacement example. A gain-only tax-funding sale also matches its hand case. Fictional ordinary and narrow RIC January cases, including a later lot-level qualification fixture, run through the shared journal, whose version 2 pins asserted entitlement terms and blocks conflicting registration. Explicit synthetic splits adjust shares and basis, and daily marks are journaled. Cross-year opening replay, verified event completeness and raw-price semantics, qualified post-entitlement splits and broader funding remain open.
 
-The shared manifest now checks settlement's as-of date and earlier registrations, and records a recoverable origin-bound stop for conflicting evidence even if its reused ID belongs to another command. These corrections await independent re-review.
+The shared manifest checks settlement's as-of date and earlier registrations, and records a recoverable origin-bound stop for conflicting evidence even if its reused ID belongs to another command. The scoped synthetic path was independently re-reviewed at `52a5ded8`.
 
 Precommitted mixed-term, wash-boundary, funding-gain and insufficient-funding cases now run through the durable shared journal with dated audit events. A close mark blocks later same-day economic actions. This remains synthetic evidence, not accounting acceptance.
 

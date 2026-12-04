@@ -207,7 +207,9 @@ The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5
 
 Task 3 is Done for the scoped synthetic shared owner and its independent whole-path re-review at `52a5ded8`. Its [contract and exclusions](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) remain applicable. Verified sources, integration, unsupported tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked by their stated gates.
 
-The manifest review fixes now check intervening events through settlement's as-of date, enforce earlier registrations, and preserve an origin-bound conflict stop even when the reused ID belongs to another command. They need independent re-review.
+Task 5 is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
+
+The manifest checks intervening events through settlement's as-of date, enforces earlier registrations, and preserves an origin-bound conflict stop even when the reused ID belongs to another command. The scoped synthetic path was independently re-reviewed at `52a5ded8`.
 
 The shared journal now exposes dated lot and tax audit events. Its durable synthetic tests cover the precommitted mixed-term, day-30/day-31 wash, costed funding gain and insufficient-funding rollback cases. Atomic terminal liquidation and an atomic year-end mark plus January funding are supported under limited synthetic rules; version 3 reports both gross value and after-tax value net of accrued modeled liability. Terminal losses remain unsupported. A separate close mark blocks later same-day economic actions. Real input verification and independent review remain required.
 

@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 5. Recorded a versioned blocked accounting decision tied to reviewed synthetic revision `52a5ded8`. Real inputs, the source bridge, reconciliation and excluded tax cases remain unresolved; comparisons remain gated.
+
 2026-12-04 blocker-resolution Task 3. Marked the scoped synthetic shared owner Done after targeted verification and independent whole-path re-review at `52a5ded8`. Verified provider inputs, integration, excluded tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked on their gates.
 
 2026-12-04 blocker-resolution Task 3. Strengthened the fictional January and funding examples to assert tax-year allocation and event order. Whole-path re-review and accounting acceptance remain open.
