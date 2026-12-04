@@ -44,3 +44,30 @@ no funding sales, and a sealed flat-book close at the end of the actual receipt 
 manifest contracts retain their existing behavior. The synthetic sources and ordering are
 caller assertions. Source verification, complete case coverage and independent review remain
 open, and Task 2 acceptance remains blocked.
+
+## Prospective version 7 journal calculations
+
+The original independent cases stay as written. This continuation changes the synthetic opening
+to retain one Y share bought January 2, 2023 for $100 alongside the original X share. Use the
+same October 1, 2024 opening history, November 1, 2024 evaluation start, RIC evidence and tax
+rates as the January journal continuation. Register on December 2, assess $0 on December 31,
+then on January 2, 2025 receive and settle $10, pay $2.40 for 2024 and sell X for $150.
+The X sale realizes a $50 short-term gain. Buy one Y share for $100 on January 2 after
+the X sale. Cash is now $57.60 and Y has $200 total basis across two distinct lots.
+
+On December 31, 2025, liquidate both open Y shares at $150 each with zero transaction cost.
+The old Y contributes $50 long-term gain and the new Y contributes $50 short-term gain.
+Together with the X sale, 2025 tax is $100 × 24% + $50 × 15% = $31.50. Cash goes from $57.60
+to $357.60 before payment and $326.10 after payment. Cumulative tax paid is $33.90, with
+zero remaining basis. Stipulate unadjusted terminal prices from one named synthetic source,
+all effective and known on the action date, and retain the journal head independently.
+
+An independent retry case starts from the same $57.60 cash and $200 Y basis. On December 30,
+2025 receive $100 interest and buy one Z share for $157.60, leaving zero cash and $357.60
+total basis. At zero December 31 marks the capital losses offset the January gain under
+the modeled rules, while the $100 ordinary interest still incurs $24. With no cash the
+terminal operation must fail before publication, preserving both the journal and its head.
+A solvent zero-loss retry uses Y at $150 and Z at $157.60. It brings in $457.60 and pays
+$55.50 tax for 2025, leaving $402.10 and zero basis. A loss with enough cash to pay tax is
+still unsupported. Missing or adjusted marks, incomplete symbol coverage, an unsettled
+receipt, an out-of-order close or the wrong caller-held head must fail without publication.
