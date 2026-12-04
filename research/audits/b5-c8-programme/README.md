@@ -1,5 +1,7 @@
 # B5 and C8 programme audit
 
+2026-12-03 Task 2: the versioned evidence record accepts arithmetic for the specified synthetic fixtures. Both v9 fractional journals replayed against fixed heads and matched a separate decimal calculation. The original January continuation remains unexecuted. Task 2 stays open pending broader supported cases, verified sources, durable caller state and two independent reviews. Self-reviewed. [Evidence record](../b5-c8-accounting/2026-12-03-synthetic-accounting-acceptance-v1.md).
+
 2026-12-03 fractional wash check. Synthetic manifest v9 closes a matched fractional sale with zero tax and replays the January receipt and $0.24 payment for 2024. Version 8 whole-share records replay against their original heads. Task 2 remains open pending verified sources, an independently durable caller head, independent review and accounting acceptance. [Version 9 results](../b5-c8-accounting/2026-12-03-b5-c8-accounting-amendment.md#version-9-fractional-wash-journal-results).
 
 2026-12-03 earlier January journal check. Synthetic manifest v6 settled a $10 nonqualified RIC dividend on January 2 before the same-day owned sale. It revised 2024 tax to $2.40, assessed $12 for 2025, and closed the flat book with $145.60 cash and zero basis. The original January case lacked issuer evidence and its continuation remains unexecuted. Task 2 remains open pending verified sources, broader coverage and independent review. This check was self-reviewed. [Hand calculation and scope](../b5-c8-accounting/2026-12-03-b5-c8-accounting-amendment.md).
