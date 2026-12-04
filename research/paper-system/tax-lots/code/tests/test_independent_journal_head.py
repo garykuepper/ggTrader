@@ -315,28 +315,25 @@ def test_rehashed_valid_alternate_transaction_rejected_by_retained_head(tmp_path
 
 
 def test_unbound_legacy_stop_requires_direct_caller_and_retained_pin(tmp_path: object) -> None:
-    import json
+    from pathlib import Path
 
     from test_journaled_ric_settlement import receipt
 
     module = importlib.import_module("comparison_journal")
     path = tmp_path / "journal"
-    predecessor = _settled(module, path)
+    fixture = Path(__file__).with_name("fixtures") / "legacy-unbound-stop.json"
+    before = fixture.read_bytes()
+    path.write_bytes(before)
+    # Captured from the independently run 59599859 reader, not derived from this journal.
+    predecessor = "b4ed8da9c229659c6acd570eb4956673715064adeb7d230777466d625d83aca8"
+    legacy_head = "fa9b8d8cb68236fd5c736113019a816e1f46cf9701a06b6fa264b26e89725e7d"
+    stop_id = "receipt-conflict:5ecda7119dfd968c6f916fcb158b8a96525d776232df0d3e41521515c23b8871"
     changed = receipt()
     changed["inputs"]["source"] = "changed"
-    with pytest.raises(module.JournalBlocked):
-        module.transact(path, "settle", changed, predecessor)
-    data = json.loads(path.read_bytes())
-    entry = data["transactions"][-1]
-    entry.pop("conflict_origin")
-    entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
-    legacy_head = entry["hash"]
-    path.write_bytes(module._encoded(data))
-    before = path.read_bytes()
     assert module.read(path, legacy_head)["blocked"]
     with pytest.raises(ValueError, match="head"):
         module.transact(path, "settle", changed, predecessor, uncertain_retry=True)
     with pytest.raises(module.JournalBlocked) as blocked:
-        module.transact(path, entry["id"], changed, predecessor, uncertain_retry=True)
+        module.transact(path, stop_id, changed, predecessor, uncertain_retry=True)
     assert blocked.value.result["head"] == legacy_head
     assert path.read_bytes() == before

@@ -656,25 +656,21 @@ def test_generated_looking_caller_stop_is_not_another_request_retry(
 def test_unbound_historical_conflict_is_readable_but_cannot_prove_retry(
     tmp_path: object, monkeypatch: object
 ) -> None:
-    import json
+    from pathlib import Path
+
+    from journal_client import JournalClient
 
     path = tmp_path / "journal"
-    module = prepared(path)
-    module.transact(path, "settle", receipt())
+    before = (Path(__file__).with_name("fixtures") / "legacy-unbound-stop.json").read_bytes()
+    path.write_bytes(before)
+    module = JournalClient()
+    module.heads[str(path)] = "fa9b8d8cb68236fd5c736113019a816e1f46cf9701a06b6fa264b26e89725e7d"
+    stop_id = "receipt-conflict:5ecda7119dfd968c6f916fcb158b8a96525d776232df0d3e41521515c23b8871"
     changed = receipt()
-    changed["inputs"]["source"] = "other-source"
-    with pytest.raises(ValueError, match="receipt"):
-        module.transact(path, "settle", changed)
-    data = json.loads(path.read_text())
-    entry = data["transactions"][-1]
-    entry.pop("conflict_origin", None)
-    entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
-    path.write_bytes(module._encoded(data))
-    module.heads[str(path)] = entry["hash"]
-    before = path.read_bytes()
+    changed["inputs"]["source"] = "changed"
     assert module.read(path)["blocked"]
     with pytest.raises(ValueError, match="transaction"):
-        module.transact(path, entry["id"], changed)
+        module.transact(path, stop_id, changed)
     assert path.read_bytes() == before
 
     def no_sync(directory: object) -> None:
@@ -713,9 +709,9 @@ def test_replay_rejects_rehashed_false_conflict_origin(tmp_path: object, change:
     entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
     path.write_bytes(module._encoded(data))
     before = path.read_bytes()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid conflict origin"):
         module.read(path)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid conflict origin"):
         module.transact(path, "another", changed)
     assert path.read_bytes() == before
 
@@ -737,7 +733,7 @@ def test_replay_rejects_conflict_origin_on_normal_transaction(tmp_path: object) 
     entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
     path.write_bytes(module._encoded(data))
     before = path.read_bytes()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid conflict origin"):
         module.read(path)
     assert path.read_bytes() == before
 
