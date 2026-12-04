@@ -144,4 +144,4 @@ Synthetic journal v21 supports a provisional close for a paid late-year in-year 
 
 Synthetic v22 rejects qualified classification when a post-entitlement wash adjustment changes an entitled lot. V21 now also rejects ordinary classification after assessment and revision dates at or before a saved mark. Previously accepted v21 bypass journals fail closed on replay; bytes are not migrated. Independent review and authoritative wash treatment remain open.
 
-A terminal-sale case with a paid-December RIC distribution classified next year is precommitted; implementation and review remain open.
+Synthetic v23 runs the precommitted terminal-sale case with a paid-December RIC distribution classified next year. Its original $110 provisional scoring mark stays separate from $108.05 final cash; trading remains sealed. Independent review and accounting acceptance remain open.

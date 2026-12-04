@@ -980,7 +980,11 @@ class ResearchAccounting:
         sales: list[dict[str, Any]],
     ) -> None:
         """Revise a provisional prior year after in-year RIC classification."""
-        payment = self._check(payment_date, source_pin)
+        payment = self._check(
+            payment_date,
+            source_pin,
+            settlement=self._terminal_pending and getattr(self, "_manifest_version", 0) >= 23,
+        )
         item = self._distributions.get(ident)
         if (
             item is None

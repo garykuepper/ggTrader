@@ -311,3 +311,8 @@ ordinary classification after the income year has been assessed and rejects
 a classification revision on or before a saved mark. A v21 journal that used
 either previously accepted bypass fails replay; its bytes are not migrated.
 Independent tax review and accounting acceptance remain open.
+
+Version 23 permits the in-year RIC prior-year classification revision while
+a terminal sale remains sealed. The precommitted case retains its $110
+provisional scoring mark and yields $108.05 final cash. Source and holding
+history are asserted; this slice is self-reviewed and not accepted accounting.

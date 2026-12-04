@@ -315,4 +315,4 @@ Synthetic v21 runs the late-year in-year RIC qualification case, yielding $108.0
 
 V22 rejects qualification on a post-entitlement wash-adjusted lot; v21 also rejects classification bypasses. Previously accepted v21 bypass journals fail closed on replay. Independent review remains open.
 
-The terminal-sale late-year RIC classification case awaits implementation and review.
+The synthetic v23 terminal-sale late-year RIC case yields $108.05 final cash and retains its $110 provisional scoring mark; independent review remains open.
