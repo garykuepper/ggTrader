@@ -260,3 +260,196 @@ def test_ric_receipt_revision_survives_journal_replay(tmp_path) -> None:
         result = caller.transact(str(index), {"kind": kind, "inputs": inputs})
     assert result["cash"] == pytest.approx(145.6)
     assert DurableCaller(tmp_path / "caller.json", backend).read() == result
+
+
+def test_pinned_manifest_requires_entitlement_before_ex_date_action(tmp_path) -> None:
+    """An expected event cannot be skipped while trading past its ex-date."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    event = {
+        "revision": "r1",
+        "known_date": "2025-04-01",
+        "inputs": {
+            "ident": "d",
+            "symbol": "X",
+            "per_share": 1,
+            "ex_date": "2025-05-01",
+            "pay_date": "2025-05-15",
+            "source_pin": "s1",
+        },
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    before = caller.read()
+    with pytest.raises(ValueError, match="entitlement"):
+        caller.transact(
+            "skip",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "sell",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 100,
+                    "day": "2025-05-01",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before
+    caller.transact(
+        "event",
+        {
+            "kind": "entitle",
+            "inputs": {
+                "ident": "d",
+                "symbol": "X",
+                "per_share": 1,
+                "ex_date": "2025-05-01",
+                "pay_date": "2025-05-15",
+                "source_pin": "s1",
+                "manifest_revision": "r1",
+            },
+        },
+    )
+    caller.transact(
+        "sell",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 99,
+                "day": "2025-05-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert DurableCaller(tmp_path / "caller.json", backend).read()["cash"] == pytest.approx(99)
+
+
+def test_conflicting_expected_event_persists_block(tmp_path) -> None:
+    """An invalid asserted revision creates a retained stop across restart."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    event = {
+        "revision": "r1",
+        "known_date": "2025-04-01",
+        "inputs": {
+            "ident": "d",
+            "symbol": "X",
+            "per_share": 1,
+            "ex_date": "2025-05-01",
+            "pay_date": "2025-05-15",
+            "source_pin": "s1",
+        },
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact(
+            "bad",
+            {
+                "kind": "entitle",
+                "inputs": {
+                    "ident": "d",
+                    "symbol": "X",
+                    "per_share": 1,
+                    "ex_date": "2025-05-01",
+                    "pay_date": "2025-05-15",
+                    "source_pin": "s1",
+                    "manifest_revision": "r2",
+                },
+            },
+        )
+    assert DurableCaller(tmp_path / "caller.json", backend).read()["blocked"] is True
+
+
+def test_conflict_stop_uncertain_commit_recovers_with_same_request(tmp_path, monkeypatch) -> None:
+    """A lost blocked reply is recovered from the exact retained request."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    event = {
+        "revision": "r1",
+        "known_date": "2025-04-01",
+        "inputs": {
+            "ident": "d",
+            "symbol": "X",
+            "per_share": 1,
+            "ex_date": "2025-05-01",
+            "pay_date": "2025-05-15",
+            "source_pin": "s1",
+        },
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "book.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    actual_write = backend._write
+
+    def lost_response(path, value):
+        actual_write(path, value)
+        raise OSError("uncertain stop")
+
+    monkeypatch.setattr(backend, "_write", lost_response)
+    command = {"kind": "entitle", "inputs": {**event["inputs"], "manifest_revision": "r2"}}
+    with pytest.raises(OSError, match="uncertain"):
+        caller.transact("bad", command)
+    monkeypatch.setattr(backend, "_write", actual_write)
+    caller = DurableCaller(state, backend)
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact("bad", command)
+    assert caller.read()["blocked"] is True
+    assert len(json.loads(journal.read_text())["transactions"]) == 1
+
+
+def test_manifest_rejects_changed_economic_terms_even_with_same_revision(tmp_path) -> None:
+    """A matching event ID and revision do not authorize different cash terms."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    event = {"revision": "r1", "known_date": "2025-04-01", "inputs": inputs}
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    changed = {**inputs, "per_share": 2, "manifest_revision": "r1"}
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact("event", {"kind": "entitle", "inputs": changed})
+    assert caller.read()["cash"] == 100
+    assert caller.read()["blocked"] is True

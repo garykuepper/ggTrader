@@ -6,6 +6,7 @@ import json
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -65,24 +66,81 @@ def initial_head(opening: dict[str, Any], manifest: dict[str, Any]) -> str:
 
 
 def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounting:
-    """Open only supported synthetic inputs and an explicitly empty manifest."""
-    if (
-        not isinstance(manifest, dict)
-        or manifest != {"version": 1, "events": []}
-        or type(manifest.get("version")) is not int
-    ):
-        raise ValueError("Only the empty synthetic manifest is supported")
+    """Open supported synthetic inputs with a pinned event manifest."""
+    _validate_manifest(manifest, opening)
     if not isinstance(opening, dict):
         raise ValueError("Invalid opening")
     values = dict(opening)
     kind = values.pop("kind", "cash")
     if kind == "cash":
-        return ResearchAccounting(**values)
-    if kind == "lots":
-        return ResearchAccounting.from_lots(**values)
-    if kind == "history":
-        return ResearchAccounting.from_history(**values)
-    raise ValueError("Unsupported opening")
+        owner = ResearchAccounting(**values)
+    elif kind == "lots":
+        owner = ResearchAccounting.from_lots(**values)
+    elif kind == "history":
+        owner = ResearchAccounting.from_history(**values)
+    else:
+        raise ValueError("Unsupported opening")
+    owner._journal_blocked = False
+    owner._manifest_version = manifest["version"]
+    return owner
+
+
+def _validate_manifest(manifest: Any, opening: Any) -> None:
+    """Validate versioned caller-asserted expected event identities and dates."""
+    if (
+        not isinstance(manifest, dict)
+        or set(manifest) != {"version", "events"}
+        or type(manifest["version"]) is not int
+        or manifest["version"] not in (1, 2)
+        or not isinstance(manifest["events"], list)
+        or not isinstance(opening, dict)
+    ):
+        raise ValueError("Invalid synthetic manifest")
+    if manifest["version"] == 1 and manifest["events"]:
+        raise ValueError("Version 1 requires an empty placeholder manifest")
+    seen = set()
+    for event in manifest["events"]:
+        if not isinstance(event, dict) or set(event) != {"revision", "known_date", "inputs"}:
+            raise ValueError("Invalid expected event")
+        values = event["inputs"]
+        if not isinstance(values, dict) or not {
+            "ident",
+            "symbol",
+            "per_share",
+            "ex_date",
+            "pay_date",
+            "source_pin",
+        } <= set(values):
+            raise ValueError("Invalid expected event inputs")
+        if any(
+            not isinstance(value, str) or not value.strip()
+            for value in (
+                values["ident"],
+                values["symbol"],
+                values["source_pin"],
+                event["revision"],
+            )
+        ):
+            raise ValueError("Invalid expected event identity")
+        if values["source_pin"] != opening.get("source_pin") or values["ident"] in seen:
+            raise ValueError("Mismatched source or duplicate expected event")
+        seen.add(values["ident"])
+        try:
+            ex_date, known = (
+                date.fromisoformat(values["ex_date"]),
+                date.fromisoformat(event["known_date"]),
+            )
+        except (ValueError, TypeError) as error:
+            raise ValueError("Invalid expected event date") from error
+        if (
+            ex_date.isoformat() != values["ex_date"]
+            or known.isoformat() != event["known_date"]
+            or known > ex_date
+        ):
+            raise ValueError("Expected event was unavailable at ex-date")
+        boundary = opening.get("window_start", opening.get("start"))
+        if boundary is not None and ex_date <= date.fromisoformat(boundary):
+            raise ValueError("Expected event overlaps opening replay")
 
 
 def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, Any]:
@@ -108,6 +166,47 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     except TypeError as error:
         raise ValueError("Invalid command inputs") from error
     return json.loads(_encode(owner.snapshot()))
+
+
+def _apply(
+    owner: ResearchAccounting, manifest: dict[str, Any], command: dict[str, Any]
+) -> dict[str, Any]:
+    """Enforce asserted expected events before an operation may advance."""
+    if manifest["version"] == 1:
+        return _execute(owner, command)
+    if owner._journal_blocked:
+        raise ValueError("Journal is blocked")
+    if not isinstance(command, dict) or not isinstance(command.get("inputs"), dict):
+        raise ValueError("Invalid command")
+    kind, inputs = command.get("kind"), dict(command["inputs"])
+    events = manifest["events"]
+    if kind == "entitle":
+        expected = next((e for e in events if e["inputs"]["ident"] == inputs.get("ident")), None)
+        if expected is None:
+            raise ValueError("Entitlement is not in the manifest")
+        revision = inputs.pop("manifest_revision", None)
+        if revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"]):
+            owner._journal_blocked = True
+            return {**json.loads(_encode(owner.snapshot())), "blocked": True}
+        command = {"kind": kind, "inputs": inputs}
+    else:
+        day = inputs.get("day", inputs.get("payment_date", inputs.get("actual_date")))
+        if not isinstance(day, str):
+            raise ValueError("Command date is required")
+        for event in events:
+            if (
+                event["inputs"]["ident"] not in owner._distributions
+                and event["inputs"]["ex_date"] <= day
+            ):
+                raise ValueError("Expected entitlement must be registered first")
+    try:
+        result = _execute(owner, command)
+    except ValueError:
+        if kind != "entitle" or inputs.get("ident") in owner._distributions:
+            raise
+        owner._journal_blocked = True
+        return {**json.loads(_encode(owner.snapshot())), "blocked": True}
+    return {**result, "blocked": False}
 
 
 def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
@@ -137,7 +236,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
         payload = {key: record[key] for key in ("id", "command", "previous", "result")}
         if record["previous"] != head or record["hash"] != _hash(payload):
             raise ValueError("Invalid transaction hash")
-        if _execute(owner, record["command"]) != record["result"]:
+        if _apply(owner, data["manifest"], record["command"]) != record["result"]:
             raise ValueError("Journal replay result mismatch")
         head = record["hash"]
     return data, owner, head
@@ -145,7 +244,10 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
-    return {**json.loads(_encode(owner.snapshot())), "head": head}
+    snapshot = json.loads(_encode(owner.snapshot()))
+    if owner._manifest_version == 2:
+        snapshot["blocked"] = owner._journal_blocked
+    return {**snapshot, "head": head}
 
 
 def create(
@@ -214,12 +316,18 @@ def transact(
             ):
                 raise ValueError("Expected journal head mismatch")
             _sync_directory(path.parent)
-            return _result(owner, head)
+            result = _result(owner, head)
+            if result.get("blocked"):
+                raise JournalBlocked("Invalid expected entitlement", result)
+            return result
         if any(item["id"] == identifier for item in data["transactions"]):
             raise ValueError("Conflicting transaction ID")
-        result = _execute(owner, command)
+        result = _apply(owner, data["manifest"], command)
         record = {"id": identifier, "command": command, "previous": head, "result": result}
         record["hash"] = _hash(record)
         data["transactions"].append(record)
         _write(path, data)
-        return {**result, "head": record["hash"]}
+        result = {**result, "head": record["hash"]}
+        if result.get("blocked"):
+            raise JournalBlocked("Invalid expected entitlement", result)
+        return result

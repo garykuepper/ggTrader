@@ -134,7 +134,10 @@ A new shared journal replays supported owner commands and verifies an independen
 retained caller head. Its durable caller records requests before publication and
 recovers an exact uncertain successor. The fictional January example replays to
 $145.60 through this path. The journal only accepts an empty, caller-asserted
-distribution manifest; it cannot prove completeness or detect an omitted event.
+distribution manifest in version 1. Version 2 pins asserted expected entitlement
+terms and revisions, refuses ex-date actions until registration, and retains a
+blocked outcome for a conflicting registration. Neither version independently
+proves completeness or detects an event omitted from the manifest.
 It does not capture daily marks or enforce external evidence. The shared owner
 and journal now exercise a narrow synthetic RIC
 case with a declared and record-dated fourth-quarter distribution, actual
@@ -144,7 +147,7 @@ year. The initial cash date is an asserted lower bound that blocks intermediate
 actions. Classification is asserted fully unqualified at receipt observation;
 losses and existing amendments are unsupported. The 2024 tax revision is
 $2.40, 2025 tax is $12 and final cash is $145.60 in the hand case. The source,
-amount and timing remain unverified caller assertions; conflicts do not yet
-create a durable blocked record. Independent review and accounting acceptance
+amount and timing remain unverified caller assertions; conflicting receipt
+evidence does not yet create a durable blocked record. Independent review and accounting acceptance
 remain open.
 It is not comparison-ready and has not received independent review.
