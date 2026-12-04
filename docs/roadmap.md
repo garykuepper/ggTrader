@@ -395,4 +395,4 @@ Synthetic v23 handles a terminal-sale case with next-year classification of a pa
 
 The shared owner passed targeted verification at `ae875717`; a scoped whole-path audit and verified inputs remain open.
 
-A synthetic multi-year RIC composition case is precommitted.
+Synthetic v24 exercises multi-year RIC composition and effective classification timing; review remains open.

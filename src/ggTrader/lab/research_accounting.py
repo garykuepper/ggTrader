@@ -192,6 +192,23 @@ def _check_cost_cash(
         raise ValueError("Execution cost cash movement cannot be represented")
 
 
+def _assessment_scope(book: TaxLotBook, year: int, version: int) -> bool:
+    """Accept funded earlier modeled years only for the composed version."""
+    years = set(book._assessments)
+    return years == {year} if version < 24 else year in years and all(y <= year for y in years)
+
+
+def _ric_adjustments_only(book: TaxLotBook) -> bool:
+    """Recognize only adjustments immediately caused by supported classifications."""
+    return all(
+        index > 0
+        and book.events[index - 1].kind
+        in ("ric_classification_observed", "in_year_ric_classification")
+        for index, event in enumerate(book.events)
+        if event.kind == "tax_adjustment"
+    )
+
+
 def _fund_sale(
     book: TaxLotBook, sale: dict[str, Any], previous: date, payment: date, *, strict_cost: bool
 ) -> date:
@@ -695,7 +712,10 @@ class ResearchAccounting:
             raise ValueError("Receipt identity already belongs to another distribution")
         _match_receipt(observed_amount, item["amount"])
         book = self._staged(observed)
-        if set(book._assessments) != {year} or book.unpaid_tax != 0:
+        if (
+            not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
+            or book.unpaid_tax != 0
+        ):
             raise ValueError("A fully funded prior-year assessment is required")
         book.cash += item["amount"]
         if not math.isfinite(book.cash):
@@ -760,14 +780,24 @@ class ResearchAccounting:
             raise ValueError("Classification source and revision are required")
         year = item["ex_date"].year
         book = self._staged(available)
-        if set(book._assessments) != {year} or book.unpaid_tax != 0 or book.cf_st or book.cf_lt:
+        if (
+            not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
+            or book.unpaid_tax != 0
+            or book.cf_st
+            or book.cf_lt
+        ):
             raise ValueError("A fully funded prior-year assessment is required")
         prior_adjustments = [
             index for index, event in enumerate(book.events) if event.kind == "tax_adjustment"
         ]
-        recognized_adjustments = getattr(self, "_manifest_version", 0) >= 8 and all(
-            index > 0 and book.events[index - 1].kind == "ric_classification_observed"
-            for index in prior_adjustments
+        recognized_adjustments = (
+            getattr(self, "_manifest_version", 0) >= 24
+            and _ric_adjustments_only(book)
+            or getattr(self, "_manifest_version", 0) >= 8
+            and all(
+                index > 0 and book.events[index - 1].kind == "ric_classification_observed"
+                for index in prior_adjustments
+            )
         )
         if any(sale.realization.gain < 0 for sale in book._sales) or (
             prior_adjustments and not recognized_adjustments
@@ -997,10 +1027,16 @@ class ResearchAccounting:
         if payment.year != year + 1 or not isinstance(sales, list):
             raise ValueError("Invalid classification payment year or funding sales")
         book = self._staged(payment)
-        if set(book._assessments) != {year} or book.unpaid_tax != 0 or book.cf_st or book.cf_lt:
+        if (
+            not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
+            or book.unpaid_tax != 0
+            or book.cf_st
+            or book.cf_lt
+        ):
             raise ValueError("A fully funded provisional prior-year assessment is required")
-        if any(sale.realization.gain < 0 for sale in book._sales) or any(
-            event.kind == "tax_adjustment" for event in book.events
+        if any(sale.realization.gain < 0 for sale in book._sales) or (
+            any(event.kind == "tax_adjustment" for event in book.events)
+            and not (getattr(self, "_manifest_version", 0) >= 24 and _ric_adjustments_only(book))
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
         qualified, revision = _qualified_ric(book, item, classification, item["pay_date"], payment)

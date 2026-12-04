@@ -3516,3 +3516,267 @@ def test_v23_terminal_late_in_year_ric_classification(tmp_path) -> None:
     assert final["cash"] == pytest.approx(108.05)
     assert final["scoring_mark"] == sold["scoring_mark"]
     assert DurableCaller(state, backend).read() == final
+
+
+def test_v24_composes_ric_classifications_across_prior_years(tmp_path) -> None:
+    """Earlier funded years and successive RIC classifications reconcile together."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    ordinary = [
+        {
+            "ident": symbol,
+            "economic_id": "issuer-" + symbol,
+            "symbol": symbol,
+            "per_share": 10,
+            "ex_date": "2024-12-15",
+            "pay_date": "2024-12-20",
+            "source_pin": "s1",
+            "issuer": "ric_in_year",
+        }
+        for symbol in ("X", "Y")
+    ]
+    ric = {
+        "ident": "Z",
+        "economic_id": "issuer-Z",
+        "symbol": "Z",
+        "per_share": 10,
+        "ex_date": "2024-12-16",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-17",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    items = [*ordinary, ric]
+    manifest = {
+        "version": 24,
+        "events": [
+            {"revision": "r1", "known_date": "2024-11-15", "inputs": item} for item in items
+        ],
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "journal.json", backend, {"cash": 300, "source_pin": "s1"}, manifest
+    )
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2023-11-01", "source_pin": "s1"}},
+    )
+    for symbol in ("X", "Y", "Z"):
+        caller.transact(
+            "buy-" + symbol,
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "buy",
+                    "symbol": symbol,
+                    "qty": 1,
+                    "price": 100,
+                    "cost": 0,
+                    "day": "2023-11-02",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    caller.transact(
+        "close-2023",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2023, "payment_date": "2024-01-02", "source_pin": "s1", "sales": []},
+        },
+    )
+    for item in items:
+        caller.transact(
+            "entitle-" + item["ident"],
+            {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}},
+        )
+    for item in ordinary:
+        caller.transact(
+            "receive-" + item["ident"],
+            {
+                "kind": "receive",
+                "inputs": {"ident": item["ident"], "day": "2024-12-20", "source_pin": "s1"},
+            },
+        )
+    caller.transact(
+        "close-2024",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-02", "source_pin": "s1", "sales": []},
+        },
+    )
+    caller.transact(
+        "observe",
+        {
+            "kind": "observe_ric",
+            "inputs": {
+                "ident": "Z",
+                "actual_date": "2025-01-10",
+                "observed_date": "2025-01-15",
+                "source_pin": "s1",
+                "observed_amount": 10,
+                "receipt_id": "receipt-Z",
+                "revision": "r1",
+            },
+        },
+    )
+    caller.transact(
+        "classify-Z",
+        {
+            "kind": "classify_ric",
+            "inputs": {
+                "ident": "Z",
+                "available_date": "2025-02-01",
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "character": "unqualified",
+                "classification_source": "issuer-tax",
+                "revision": "r1",
+            },
+        },
+    )
+    for index, item in enumerate(ordinary):
+        available = f"2025-02-{14 + 2 * index}"
+        payment = f"2025-02-{15 + 2 * index}"
+        facts = {
+            "eligible_fraction": 0.5,
+            "available": available,
+            "source": "issuer-tax",
+            "revision": "r1",
+            "ordinary": True,
+            "complete_holding_history": True,
+            "no_diminished_risk": True,
+        }
+        result = caller.transact(
+            "classify-" + item["ident"],
+            {
+                "kind": "classify_in_year_ric",
+                "inputs": {
+                    "ident": item["ident"],
+                    "classification": facts,
+                    "payment_date": payment,
+                    "source_pin": "s1",
+                    "sales": [],
+                },
+            },
+        )
+    assert result["cash"] == pytest.approx(23.7)
+    final = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {
+                "prices": {"X": 100, "Y": 100, "Z": 100},
+                "costs": {"X": 0, "Y": 0, "Z": 0},
+                "day": "2025-03-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert final["cash"] == pytest.approx(323.7)
+    assert DurableCaller(state, backend).read() == final
+
+
+def test_v24_ric_mark_uses_effective_revision_date(tmp_path) -> None:
+    """Qualified holding-window completion can occur after an earlier mark."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "r",
+        "economic_id": "issuer-r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-15",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-17",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-01-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        opening,
+        {"version": 24, "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}]},
+    )
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2024-11-01", "source_pin": "s1"}},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-02", "source_pin": "s1", "sales": []},
+        },
+    )
+    caller.transact(
+        "observe",
+        {
+            "kind": "observe_ric",
+            "inputs": {
+                "ident": "r",
+                "actual_date": "2025-01-10",
+                "observed_date": "2025-01-15",
+                "source_pin": "s1",
+                "observed_amount": 10,
+                "receipt_id": "receipt",
+                "revision": "r1",
+            },
+        },
+    )
+    caller.transact(
+        "mark",
+        {"kind": "mark", "inputs": {"prices": {"X": 100}, "day": "2025-02-12", "source_pin": "s1"}},
+    )
+    before, data = caller.read(), journal.read_bytes()
+    common = {
+        "ident": "r",
+        "available_date": "2025-01-16",
+        "payment_date": "2025-02-13",
+        "source_pin": "s1",
+        "classification_source": "issuer-tax",
+        "revision": "r1",
+    }
+    with pytest.raises(ValueError, match="mark"):
+        caller.transact(
+            "backdated", {"kind": "classify_ric", "inputs": {**common, "character": "unqualified"}}
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    facts = {
+        "eligible_fraction": 1,
+        "available": "2025-01-16",
+        "source": "issuer-tax",
+        "revision": "r1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    result = caller.transact(
+        "qualified",
+        {
+            "kind": "classify_ric",
+            "inputs": {**common, "character": "qualified", "classification": facts},
+        },
+    )
+    assert result["cash"] == pytest.approx(8.5)
+    assert DurableCaller(state, backend).read() == result

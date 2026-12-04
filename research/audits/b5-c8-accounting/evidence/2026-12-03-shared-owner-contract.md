@@ -316,3 +316,9 @@ Version 23 permits the in-year RIC prior-year classification revision while
 a terminal sale remains sealed. The precommitted case retains its $110
 provisional scoring mark and yields $108.05 final cash. Source and holding
 history are asserted; this slice is self-reviewed and not accepted accounting.
+
+Version 24 permits earlier fully funded assessments and consecutive supported
+RIC classification adjustments, and compares the effective revision date
+against saved marks. The synthetic multi-year example yields $323.70 final
+cash. Unrelated amendments, losses, carries, source verification and independent
+whole-path accounting acceptance remain open. This slice is self-reviewed.
