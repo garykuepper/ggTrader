@@ -83,7 +83,7 @@ error and preserved the preceding bytes, head and $357.60 basis. A solvent retry
 same head paid $55.50 in 2025 tax, leaving $402.10 cash and zero basis. Both successful
 histories were replayed against their caller-held heads. The raw journals retain the
 accepted inputs and replay results, including the pre-insolvency state and successful retry.
-The rejected attempt has no committed entry. [Raw journal results](_mixed_term_journal_results.json).
+The rejected attempt has no committed entry. The separate [insolvency diagnostic](_mixed_term_insolvency_attempt.json) records the attempted marks, exception, and unchanged head, cash, basis and journal bytes. [Raw journal results](_mixed_term_journal_results.json).
 
 The same entry point handles the dividend, sales, receipt-year assessment and terminal
 liquidation in this synthetic case. It requires exact held-symbol coverage and a named

@@ -1,0 +1,31 @@
+{
+  "after": {
+    "cash": 0.0,
+    "head": "ae8bab63aaeca4befdd2fd54727375c654ce79aa89691abf054a8db1cdd2a4fb",
+    "remaining_basis": 357.6
+  },
+  "attempt": {
+    "inputs": {
+      "date": "2025-12-31",
+      "price_kind": "raw",
+      "prices": {
+        "Y": 0,
+        "Z": 0
+      },
+      "source": "hand-case"
+    },
+    "kind": "terminal_liquidate"
+  },
+  "before": {
+    "cash": 0.0,
+    "head": "ae8bab63aaeca4befdd2fd54727375c654ce79aa89691abf054a8db1cdd2a4fb",
+    "remaining_basis": 357.6
+  },
+  "error": {
+    "message": "Tax payment exceeds book cash; provide a separate sale fill",
+    "type": "InsufficientCash"
+  },
+  "eval_end": "2025-12-31",
+  "eval_start": "2024-11-01",
+  "journal_bytes_unchanged": true
+}
