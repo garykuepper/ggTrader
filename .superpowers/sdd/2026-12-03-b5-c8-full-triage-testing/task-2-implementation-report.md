@@ -158,3 +158,47 @@ was unavailable in the installed skill roots and no verdict was changed. No full
 review, broker, production, DB write, live collection, backtest, merge, push or delegates were used.
 
 A further targeted red test exposed acceptance of classification availability before declaration; the guard now rejects it. Repository-wide Ruff check and format check passed.
+
+## 2026-12-03 qualified RIC review corrections
+
+Version 5 retains the actual receipt observation and issuer classification dates independently.
+The income and assessment revision date is the latest of receipt observation, classification
+availability and the end of the holding window; funding sales and payment must follow that date.
+Manifest facts must be known between declaration and ex-date inclusive. A later compound close
+cannot assess December 31 before the accepted receipt as-of cutoff. Its payment-date check remains
+in place. For compatibility these new manifest and compound-close checks apply to version 5;
+version 4 retains its earlier behavior, including its earlier compound-close cutoff limitation.
+The historical tax-lot ledger and stored evidence were not modified.
+
+Version 5 checks original lot totals against entitlement shares with 1e-12 absolute and relative
+share tolerances, rejects material mismatch, tolerates only bounded per-lot disposal roundoff,
+and allocates qualified and ordinary amounts from the same gross. Old version 5 journal bytes
+are not migrated; some previously recorded version 5 snapshots may fail replay where corrected
+float arithmetic changes results. Version 4's pinned legacy journal replay is covered by the
+existing tests. These synthetic checks do not verify source completeness or tax-law treatment.
+
+- Initial targeted red run (`GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src
+  scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_qualified_ric.py -k
+  'receipt_observation_precedes or manifest_rejects_known or close_cannot_assess or
+  fractional_lot_sales or material_entitlement'`): four failed for the reported defects, two
+  passed (the ex-date upper bound and one fractional sale sequence already worked).
+- Separate red run with `-k fractional_roundoff`: one failed because ordinary income was
+  -2.220446049250313e-16. The fractional fixture introduces a one-ULP mismatch at the internal
+  entitlement boundary; the material-mismatch regression similarly uses an internal synthetic
+  mismatch. Both are checked alongside a real journal fractional-sale sequence.
+- After implementation, the first qualified-file run had two failures in tests that assumed the
+  old receipt/qualification coupling. They were changed to test observation before actual cash
+  and payment before the end of the holding window. The full targeted rerun is recorded below.
+- `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh` on
+  `test_qualified_ric.py`, `test_journaled_ric_settlement.py`, `test_comparison_journal.py`,
+  `test_comparison_boundary.py`, and `test_independent_journal_head.py`: 130 passed, shared lock,
+  MemoryMax=4G and no swap.
+- Repository-wide `/home/flynn/ggTrader/.venv/bin/ruff check .` and `ruff format --check .`
+  passed; `git diff --check` passed.
+- The research roster and backlog were consulted. Contrary to an earlier implementation report,
+  `.claude/skills/research-snapshot/SKILL.md` does exist. A full regeneration was not performed:
+  its broad survey and required parallel delegates conflict with this bounded no-delegation task;
+  105 research commits since 2026-12-02 make a complete incremental survey unverified. No strategy
+  verdict or research comparison was changed. The lead should arrange the required refresh.
+- Self-reviewed only; independent vendor reviews, complete sources and accounting acceptance
+  remain open. No full tier, backtest, database, broker, production, merge, push or delegates.

@@ -294,6 +294,12 @@ def _guard_ric(
     if kind == "close_and_fund":
         if set(values) != {"year", "payment", "date"}:
             raise ValueError("Invalid close")
+        if (
+            "security_type" in event
+            and state["receipt"] is not None
+            and date(values["year"], 12, 31) < _date(state["receipt"]["as_of"])
+        ):
+            raise ValueError("Assessment predates receipt as_of")
         book.close_and_fund(values["year"], values["payment"], [], values["date"], 0)
     else:
         _action(book, command)

@@ -11,6 +11,8 @@ from ric_dividend_timeline import timeline
 from year_close_funding import _check_balances
 
 RECEIPT_ABS_TOLERANCE = 1e-9  # Dollars; no relative tolerance.
+SHARE_ABS_TOLERANCE = 1e-12
+SHARE_REL_TOLERANCE = 1e-12
 
 
 def validate_event(event: dict[str, Any]) -> None:
@@ -26,6 +28,8 @@ def validate_event(event: dict[str, Any]) -> None:
         raise ValueError("Unsupported RIC character or issuer")
     if _date(event["known_date"]) > _date(event["ex_date"]):
         raise ValueError("RIC facts unavailable at ex-date")
+    if qualified_mode and _date(event["known_date"]) < _date(event["declaration"]):
+        raise ValueError("RIC facts predate declaration")
     if _date(event["earliest_cash_date"]) > _date(event["scheduled"]):
         raise ValueError("Earliest cash date follows scheduled payment")
     timeline(
@@ -136,6 +140,19 @@ def settle(
     ):
         raise ValueError("Unsupported assessment, loss, wash or amendment history")
     amount = entitlement["shares"] * event["cents_per_share"] / 100
+    if "security_type" in event:
+        lot_shares = math.fsum(lot["qty"] for lot in entitlement["lots"])
+        if (
+            lot_shares <= 0
+            or not math.isfinite(lot_shares)
+            or not math.isclose(
+                lot_shares,
+                entitlement["shares"],
+                rel_tol=SHARE_REL_TOLERANCE,
+                abs_tol=SHARE_ABS_TOLERANCE,
+            )
+        ):
+            raise ValueError("Entitlement shares do not match lot quantities")
     if (
         type(values["observed_amount"]) not in (int, float)
         or not math.isfinite(values["observed_amount"])
@@ -163,6 +180,7 @@ def settle(
     recognition = pd.Timestamp(year=year, month=12, day=31)
     qualified_amount = 0.0
     details = {}
+    revision_date = observed
     if "security_type" in event:
         fraction = values["eligible_fraction"]
         ex = _date(event["ex_date"])
@@ -174,9 +192,7 @@ def settle(
             or values["no_diminished_risk"] is not True
             or values["complete_holding_history"] is not True
             or values["distribution_character"] != "ordinary"
-            or observed < end
             or _date(values["character_available"]) < _date(event["declaration"])
-            or _date(values["character_available"]) > observed
             or any(
                 not isinstance(values[key], str)
                 or not values[key].strip()
@@ -185,6 +201,9 @@ def settle(
             )
         ):
             raise ValueError("Unavailable or invalid issuer classification")
+        revision_date = max(observed, _date(values["character_available"]), end)
+        if payment <= revision_date or as_of < revision_date:
+            raise ValueError("Qualification evidence is unavailable before payment")
         qualified_shares = 0.0
         for lot in entitlement["lots"]:
             acquired = _date(lot["acquired"])
@@ -200,11 +219,25 @@ def settle(
                 remaining -= qty
                 if (min(disposed, end) - max(acquired, start - timedelta(days=1))).days > 60:
                     qualified_shares += qty
-            if remaining < 0:
+            if remaining < 0 and not math.isclose(
+                remaining,
+                0,
+                rel_tol=0,
+                abs_tol=max(SHARE_ABS_TOLERANCE, lot["qty"] * SHARE_REL_TOLERANCE),
+            ):
                 raise ValueError("Disposition exceeds original entitlement")
+            remaining = max(remaining, 0.0)
             if (end - max(acquired, start - timedelta(days=1))).days > 60:
                 qualified_shares += remaining
-        qualified_amount = qualified_shares * event["cents_per_share"] / 100 * fraction
+        if qualified_shares > lot_shares and not math.isclose(
+            qualified_shares,
+            lot_shares,
+            rel_tol=SHARE_REL_TOLERANCE,
+            abs_tol=SHARE_ABS_TOLERANCE,
+        ):
+            raise ValueError("Qualified shares exceed entitlement")
+        qualified_shares = min(qualified_shares, lot_shares)
+        qualified_amount = amount * (qualified_shares / lot_shares) * fraction
         details = {
             "qualified_shares": qualified_shares,
             "qualified_income": qualified_amount,
@@ -222,7 +255,7 @@ def settle(
         ledger._income.append((recognition, "qualified_dividend", qualified_amount))
     ledger._append(
         "ric_income",
-        pd.Timestamp(observed),
+        pd.Timestamp(revision_date),
         {
             "id": event["id"],
             "amount": amount,
@@ -233,11 +266,11 @@ def settle(
         | details,
     )
     previous = ledger._assessments[year]
-    ledger._refresh_assessments(pd.Timestamp(observed))
+    ledger._refresh_assessments(pd.Timestamp(revision_date))
     due = ledger._assessments[year] - previous
     if due < 0 or ledger.unpaid_tax < 0 or not math.isfinite(due):
         raise ValueError("Refund is unsupported")
-    last = observed
+    last = revision_date
     for sale in values["sales"]:
         if not isinstance(sale, dict) or set(sale) != {
             "symbol",

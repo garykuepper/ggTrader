@@ -75,7 +75,7 @@ def test_later_character_and_partial_sales_qualify_original_shares(tmp_path: obj
         ("character_source", "unknown"),
         ("character_available", "2025-02-02"),
         ("character_available", "2024-11-14"),
-        ("observed_date", "2025-01-30"),
+        ("observed_date", "2025-01-09"),
         ("no_diminished_risk", False),
         ("complete_holding_history", False),
         ("distribution_character", "unknown"),
@@ -145,14 +145,169 @@ def test_last_window_day_required_for_newest_eligible_share(tmp_path: object) ->
     book.transact(path, "close", command("close_and_fund", year=2024, payment=0, date="2025-01-09"))
     item = classified_receipt()
     item["inputs"].update(
-        observed_amount=5, observed_date="2025-01-30", character_available="2025-01-30"
+        observed_amount=5,
+        observed_date="2025-01-30",
+        character_available="2025-01-30",
+        payment_date="2025-01-31",
     )
     before = path.read_bytes()
     with pytest.raises(ValueError):
         book.transact(path, "early", item)
     assert path.read_bytes() == before
-    item["inputs"].update(observed_date="2025-01-31", character_available="2025-01-31")
+    item["inputs"].update(payment_date="2025-02-01")
     result = book.transact(path, "receipt", item)
     assert result["ric"][0]["qualified_shares"] == 1
     assert result["assessments"]["2024"] == pytest.approx(0.975)
     assert result["cash"] == pytest.approx(4.025)
+
+
+def test_receipt_observation_precedes_later_classification_and_revision(tmp_path: object) -> None:
+    from comparison_journal import _load
+
+    path = tmp_path / "journal"
+    book = setup_qualified(path)
+    item = classified_receipt()
+    item["inputs"]["observed_date"] = "2025-01-15"
+    result = book.transact(path, "receipt", item)
+    assert result["ric"][0]["observed_date"] == "2025-01-15"
+    assert result["ric"][0]["character_available"] == "2025-02-01"
+    events = _load(path)[1]._journal_opening_book().events
+    assert (
+        next(e for e in events if e.kind == "ric_receipt").payload["observed_date"] == "2025-01-15"
+    )
+    assert next(e for e in events if e.kind == "ric_income").date.date().isoformat() == "2025-02-01"
+    assert (
+        next(e for e in events if e.kind == "tax_adjustment").date.date().isoformat()
+        == "2025-02-01"
+    )
+    assert book.read(path) == result
+
+
+@pytest.mark.parametrize("known", ["2024-11-14", "2024-12-03"])
+def test_v5_manifest_rejects_known_date_outside_declaration_and_ex_date(
+    tmp_path: object, known: str
+) -> None:
+    values, manifest = fixture()
+    manifest["version"] = 5
+    manifest["events"][0].update(character="unclassified", security_type="common", known_date=known)
+    with pytest.raises(ValueError):
+        JournalClient().create(tmp_path / "journal", values, manifest)
+
+
+def test_close_cannot_assess_before_receipt_as_of(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    book = setup_qualified(path)
+    item = classified_receipt()
+    item["inputs"]["as_of"] = "2026-02-01"
+    book.transact(path, "receipt", item)
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        book.transact(
+            path, "close2025", command("close_and_fund", year=2025, payment=0, date="2026-02-02")
+        )
+    assert path.read_bytes() == before
+
+
+def test_fractional_lot_sales_reconcile_with_gross(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    book = JournalClient()
+    values, manifest = fixture()
+    values.update(cash=0.9, lots=[])
+    manifest["version"] = 5
+    manifest["events"][0].update(character="unclassified", security_type="common")
+    book.create(path, values, manifest)
+    book.transact(path, "buy", command("buy", symbol="X", qty=0.3, price=3, date="2024-11-02"))
+    book.transact(
+        path, "register", command("register_event", id="ric-X", revision="r1", date="2024-12-02")
+    )
+    book.transact(path, "close", command("close_and_fund", year=2024, payment=0, date="2025-01-01"))
+    book.transact(path, "sale1", command("sell", symbol="X", qty=0.1, price=3, date="2025-01-02"))
+    book.transact(path, "sale2", command("sell", symbol="X", qty=0.2, price=3, date="2025-01-03"))
+    item = classified_receipt()
+    item["inputs"].update(observed_amount=1.5, eligible_fraction=1)
+    result = book.transact(path, "receipt", item)
+    ric = result["ric"][0]
+    assert ric["qualified_income"] == pytest.approx(1.5)
+    assert ric["ordinary_income"] >= 0
+    assert ric["qualified_income"] + ric["ordinary_income"] == ric["amount"]
+    assert book.read(path) == result
+
+
+def test_material_entitlement_lot_mismatch_is_rejected(tmp_path: object) -> None:
+    from comparison_journal import _load
+    from journal_ric import settle
+
+    path = tmp_path / "journal"
+    setup_qualified(path)
+    data, book, _, state = _load(path)
+    entitlement = dict(state["ric"][0], shares=4.1)
+    item = classified_receipt()["inputs"]
+    item["observed_amount"] = 20.5
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        settle(book._journal_opening_book(), data["manifest"]["events"][0], entitlement, item)
+    assert path.read_bytes() == before
+
+
+def test_fractional_roundoff_does_not_create_negative_ordinary_income(tmp_path: object) -> None:
+    import math
+
+    from comparison_journal import _load
+    from journal_ric import settle
+
+    path = tmp_path / "journal"
+    book = JournalClient()
+    values, manifest = fixture()
+    values["lots"][0]["qty"] = 0.3
+    manifest["version"] = 5
+    manifest["events"][0].update(character="unclassified", security_type="common")
+    book.create(path, values, manifest)
+    book.transact(
+        path, "register", command("register_event", id="ric-X", revision="r1", date="2024-12-02")
+    )
+    book.transact(path, "close", command("close_and_fund", year=2024, payment=0, date="2025-01-09"))
+    data, replayed, _, state = _load(path)
+    entitlement = dict(state["ric"][0], shares=math.nextafter(0.3, 0))
+    item = classified_receipt()["inputs"]
+    item.update(observed_amount=1.5, eligible_fraction=1)
+    result = settle(
+        replayed._journal_opening_book(), data["manifest"]["events"][0], entitlement, item
+    )
+    assert result["ordinary_income"] >= 0
+    assert result["qualified_income"] + result["ordinary_income"] == result["amount"]
+
+
+def test_receipt_revision_waits_for_latest_observation_and_funding(tmp_path: object) -> None:
+    from comparison_journal import _load
+
+    path = tmp_path / "journal"
+    book = setup_qualified(path)
+    item = classified_receipt()
+    item["inputs"].update(
+        observed_date="2025-02-03",
+        character_available="2025-01-15",
+        payment_date="2025-02-05",
+        as_of="2025-02-05",
+        sales=[dict(symbol="X", lot_id="L000001", qty=1, price=3, cost_rate=0, date="2025-02-02")],
+    )
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        book.transact(path, "early-sale", item)
+    assert path.read_bytes() == before
+    item["inputs"]["sales"][0]["date"] = "2025-02-04"
+    book.transact(path, "receipt", item)
+    events = _load(path)[1]._journal_opening_book().events
+    assert next(e for e in events if e.kind == "ric_income").date.date().isoformat() == "2025-02-03"
+
+
+def test_close_assessment_on_receipt_as_of_is_allowed(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    book = setup_qualified(path)
+    item = classified_receipt()
+    item["inputs"]["as_of"] = "2025-12-31"
+    book.transact(path, "receipt", item)
+    result = book.transact(
+        path, "close2025", command("close_and_fund", year=2025, payment=0, date="2026-01-02")
+    )
+    assert result["assessments"]["2025"] == 0
+    assert book.read(path) == result
