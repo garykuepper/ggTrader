@@ -14,7 +14,7 @@ def fixture() -> tuple[dict, dict]:
     values["cash"] = 0
     values["lots"][0].update(qty=2, basis_per_share=3)
     manifest = {
-        "version": 3,
+        "version": 4,
         "events": [
             {
                 "id": "ric-X",
@@ -480,3 +480,104 @@ def test_cutoff_prevents_actions_using_future_knowledge(tmp_path: object) -> Non
     with pytest.raises(ValueError, match="as.of"):
         module.transact(path, "early", command("interest", amount=1, date="2025-01-18"))
     assert path.read_bytes() == before
+
+
+def test_fractional_receipt_accepts_roundoff_but_rejects_real_mismatch(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    values["lots"][0]["qty"] = 0.1 + 0.2
+    manifest["events"][0]["cents_per_share"] = 100
+    module.create(path, values, manifest)
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    module.transact(
+        path, "close", command("close_and_fund", year=2024, payment=0, date="2025-01-09")
+    )
+    item = receipt()
+    item["inputs"]["observed_amount"] = 0.300001
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="amount"):
+        module.transact(path, "settle", item)
+    assert path.read_bytes() == before
+    item["inputs"]["observed_amount"] = 0.30
+    result = module.transact(path, "settle", item)
+    assert result["cash"] == pytest.approx(0.228)
+    assert module.read(path) == result
+
+
+def test_same_id_numeric_representation_conflict_persists_stop(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    result = module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["observed_amount"] = 10.0
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    assert module.read(path)["blocked"]
+    assert module.read(path)["cash"] == result["cash"]
+
+
+def test_conflict_id_cannot_collide_with_existing_caller_id(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    collision = "receipt-conflict:" + module._hash({"id": "settle", "command": changed})
+    module.transact(path, collision, command("interest", amount=1, date="2025-01-09"))
+    module.transact(path, "settle", receipt())
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    assert module.read(path)["blocked"]
+
+
+def test_conflict_retry_syncs_directory_after_uncertain_replace(
+    tmp_path: object, monkeypatch: object
+) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    original = module._sync_directory
+
+    def uncertain(directory: object) -> None:
+        raise OSError("sync failed")
+
+    monkeypatch.setattr(module, "_sync_directory", uncertain)
+    with pytest.raises(OSError, match="sync failed"):
+        module.transact(path, "settle", changed)
+    with pytest.raises(OSError, match="sync failed"):
+        module.transact(path, "settle", changed)
+    monkeypatch.setattr(module, "_sync_directory", original)
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    assert module.read(path)["blocked"]
+
+
+@pytest.mark.parametrize("name", ["manifest_v3_settled.json", "manifest_v3_original_settled.json"])
+def test_legacy_v3_fails_closed_without_changing_bytes(tmp_path: object, name: str) -> None:
+    from pathlib import Path
+
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    path.write_bytes((Path(__file__).parent / "fixtures" / name).read_bytes())
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="version 3.*independent evidence"):
+        module.read(path)
+    with pytest.raises(ValueError, match="version 3.*independent evidence"):
+        module.transact(path, "later", command("interest", amount=1, date="2025-01-18"))
+    assert path.read_bytes() == before
+
+
+def test_legacy_v3_create_rejected(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    manifest["version"] = 3
+    path = tmp_path / "journal"
+    with pytest.raises(ValueError, match="version 3.*independent evidence"):
+        module.create(path, values, manifest)
+    assert not path.exists()

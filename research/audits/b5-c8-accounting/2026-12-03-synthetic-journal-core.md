@@ -1,5 +1,7 @@
 # Synthetic journal core — partial Task 2 slice
 
+2026-12-03 Task 2 settlement recheck: the synthetic journal uses manifest version 4, compares receipt amounts within an absolute $0.000000001 tolerance, and durably blocks canonical receipt conflicts with collision-safe transaction IDs. All version 3 journals fail closed pending independent evidence; their bytes are preserved. Versions 1 and 2 retain their existing limited behavior. This is self-reviewed synthetic work; source completeness, an independent external head, independent review and accounting acceptance remain open.
+
 2026-12-03 Task 2 settlement review fixes: the synthetic journal rejects duplicate symbol/ex-date entitlements and any unpaid initial close; receipt evidence now requires a source-qualified identity and revision, matching observed amount and an as-of date covering payment and preceding evidence and fills. Conflicting receipt retries persist a replayable stop without repeating cash. Existing receipt commands without the new evidence cannot be replayed by this revised prototype; historical pinned evidence was not modified. Source completeness, independent external head, review and accounting acceptance remain open. Self-reviewed.
 
 
@@ -41,3 +43,29 @@ Cases were committed in `180c6421` before test execution. Initial targeted run: 
 Known events dated on or before the opening window are rejected on creation and replay, conservatively including events before the history start. Opening replay cannot register them or enforce their cash cutoff. Ordinary entitlement and payment commands reject all pinned identities. Registration validates revision, date and command fields before the duplicate check; a conflicting fresh transaction commits the blocked state even after a valid registration, while an exact transaction-ID retry preserves existing hashes. The version 2 manifest has no evidence-availability timestamp at ex-date: its source is only an assertion for the earliest cash date. No real source completeness is established. There is no independent external head, so truncation or coordinated rewriting can go undetected. Receipt settlement and accounting acceptance remain open.
 
 Nine focused cases failed before this fix; the payment case already failed for a missing receivable but not because its identity was reserved. The valid-first two-process test coordinates the writers to establish ordering and verifies the persisted block on reopen. The journal, comparison boundary and precommitted full-path files passed 50 tests with the shared lock and 4G no-swap cap. This is self-review, not independent review. Historical pinned evidence was not changed.
+
+## Settlement recheck and format compatibility, 2026-12-03
+
+Manifest version 4 identifies the current single-event synthetic RIC rules. Its receipt
+compares the observed dollar amount to the computed entitlement using an absolute $0.000000001
+tolerance, with no relative tolerance. The ledger books the computed amount, not a rounded
+receipt; the tolerance permits small differences including differences from binary arithmetic.
+Receipt retries use canonical JSON identity, so `10` and `10.0` are different inputs even though
+Python considers them equal. A conflicting receipt is recorded with a collision-checked ID.
+If replacement succeeds but directory sync fails, retrying that conflict repeats the sync
+before reporting the persisted stop.
+
+Manifest version 1 still supports only the empty-event synthetic journal; version 2 retains its
+known-event guard and does not support settlement. All version 3 journals, including empty or
+pre-receipt transaction histories and journals written under either previous rule set, fail
+closed on create, read and transact with a compatibility error. Even a version 3 file produced
+under the later rules does not uniquely identify those rules. The error requires independent
+evidence for any future compatibility work; no automatic migration or inference of missing
+receipt, entitlement or close evidence from dates is provided. Existing files remain byte-for-byte
+unchanged. Fixtures reproduce settled version 3 journals using commits 51c0f486 and 735333c4.
+
+The targeted regression first produced five expected failures; after the change, the journal,
+RIC settlement and comparison-boundary tests passed 86 checks through the capped, locked test
+wrapper. Source identities and completeness remain caller assertions, and no independent head,
+independent review or accounting acceptance is claimed. No broker, production, database, live
+collection or backtest activity was performed.

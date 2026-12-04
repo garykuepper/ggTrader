@@ -52,3 +52,37 @@ Checks (shared lock, 4G cap):
 - First shell edit attempt used unavailable `python` and did not edit; repeated with `python3`.
 
 No broker, database writes, production, external collection, backtest, merge, push or delegates.
+
+## 2026-12-03 settlement review fixes, round 2
+
+- New synthetic manifest version 4 uses an absolute $0.000000001 receipt comparison tolerance
+  (zero relative tolerance) and books the computed entitlement amount. A fractional 0.1 + 0.2
+  share entitlement at $1 per share accepts an observed $0.30; $0.300001 fails without mutation.
+- Canonical JSON now governs duplicate receipt comparison, so an altered `10` to `10.0` under
+  the same transaction ID records a stop. Generated stop IDs probe for existing IDs and choose
+  an unused suffix; after replacement but failed directory sync, a conflict retry syncs the
+  directory before returning the stop. Tests cover a caller-supplied colliding ID and injected
+  failure after replacement, including repeated sync failure.
+- All version 3 manifests fail closed at create/read/transact with an explicit independent-
+  evidence compatibility error; no missing evidence is inferred from dates, and no old bytes are
+  changed. Synthetic settled fixtures reproduce version 3 at commits 51c0f486 and 735333c4.
+  Version 1 empty manifests and version 2 event-guard behavior remain supported as before;
+  version 2 does not settle receipts. The audit states the full compatibility boundary.
+- Initial test-first run of the five new cases: five failed for the intended defects. Following
+  fixes, the five passed. Final targeted `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python
+  PYTHONPATH=src scripts/run_tests.sh` with `test_journaled_ric_settlement.py`,
+  `test_comparison_journal.py` and `test_comparison_boundary.py`: 86 passed under the shared lock,
+  4G memory cap and no swap. Ruff check and format check on changed Python files and
+  `git diff --check` passed.
+- This is self-reviewed; source completeness, an independently verified external head,
+  independent reviews and accounting acceptance remain open. No production, broker, database,
+  live collection, backtest, merge, push or delegate activity occurred. Full test tiers were not
+  run under this targeted implementation brief. The research roster was consulted but not
+  regenerated; this slice closes no research arc or strategy verdict, and the requested snapshot
+  workflow requires a broad independent research survey outside this bounded delegated slice.
+- `PYTHONPATH=src /home/flynn/ggTrader/.venv/bin/python scripts/study.py check
+  research/audits/b5-c8-accounting` failed with four existing problems: three historical report
+  names do not match the study naming rule, and the existing audit test uses a hand-rolled path.
+  All four paths/lines existed at 735333c4; they were not changed or moved in this slice.
+- Repository-wide `/home/flynn/ggTrader/.venv/bin/ruff check .` passed, and `ruff format --check .`
+  passed for 884 files.

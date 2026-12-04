@@ -8,6 +8,8 @@ from opening_history import OpeningBook
 from ric_dividend_timeline import timeline
 from year_close_funding import _check_balances
 
+RECEIPT_ABS_TOLERANCE = 1e-9  # Dollars; no relative tolerance.
+
 
 def validate_event(event: dict[str, Any]) -> None:
     """Require explicit, timely synthetic facts for a single nonqualified RIC."""
@@ -119,7 +121,9 @@ def settle(
     if (
         type(values["observed_amount"]) not in (int, float)
         or not math.isfinite(values["observed_amount"])
-        or values["observed_amount"] != amount
+        or not math.isclose(
+            values["observed_amount"], amount, rel_tol=0, abs_tol=RECEIPT_ABS_TOLERANCE
+        )
         or not math.isfinite(amount)
         or not math.isfinite(ledger.cash + amount)
     ):

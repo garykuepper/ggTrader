@@ -99,16 +99,20 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError("Unsupported manifest")
     if (
         type(value["version"]) is not int
-        or value["version"] not in (2, 3)
+        or value["version"] not in (2, 3, 4)
         or not isinstance(value["events"], list)
     ):
         raise ValueError("Unsupported manifest")
-    if value["version"] == 3 and len(value["events"]) != 1:
+    if value["version"] == 3:
+        raise ValueError(
+            "Manifest version 3 requires independent evidence for compatibility; replay unsupported"
+        )
+    if value["version"] == 4 and len(value["events"]) != 1:
         raise ValueError("One synthetic RIC event is required")
     seen = set()
     for event in value["events"]:
         fields = {"id", "revision", "symbol", "ex_date", "earliest_cash_date", "earliest_source"}
-        if value["version"] == 3:
+        if value["version"] == 4:
             fields |= {
                 "issuer",
                 "declaration",
@@ -129,7 +133,7 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
             raise ValueError("Duplicate event or invalid cash date")
         seen.add(event["id"])
-        if value["version"] == 3:
+        if value["version"] == 4:
             from journal_ric import validate_event
             from opening_history import _symbol
 
@@ -222,7 +226,7 @@ def _guard_ric(
         return None
     if kind == "receipt":
         if state["receipt"] is not None:
-            if state["receipt"] == values:
+            if _encoded(state["receipt"]) == _encoded(values):
                 raise ValueError("duplicate receipt")
             state["blocked"] = True
             return "Invalid receipt"
@@ -359,8 +363,8 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         events = _manifest(data["manifest"])
         _check_opening(data["opening"], events)
         version = data["manifest"]["version"]
-        state = {"blocked": False, "registered": []} if version in (2, 3) else None
-        if version == 3:
+        state = {"blocked": False, "registered": []} if version in (2, 4) else None
+        if version == 4:
             state.update(ric=[], receipt=None)
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
@@ -467,15 +471,28 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
                     if (
                         state is not None
                         and "ric" in state
-                        and not state["blocked"]
                         and entry["command"].get("kind") == "receipt"
                         and command.get("kind") == "receipt"
                         and state["receipt"] is not None
                     ):
-                        identifier = "receipt-conflict:" + _hash(
-                            {"id": identifier, "command": command}
-                        )
-                        break
+                        base = "receipt-conflict:" + _hash({"id": identifier, "command": command})
+                        occupied = {item["id"]: item for item in data["transactions"]}
+                        candidate = base
+                        suffix = 0
+                        while candidate in occupied:
+                            prior = occupied[candidate]
+                            if (
+                                state["blocked"]
+                                and prior["input_hash"] == _hash(command)
+                                and prior["result"].get("blocked")
+                            ):
+                                _sync_directory(path.parent)
+                                raise ValueError("Invalid receipt")
+                            suffix += 1
+                            candidate = f"{base}:{suffix}"
+                        if not state["blocked"]:
+                            identifier = candidate
+                            break
                     raise ValueError("Conflicting transaction ID")
                 _sync_directory(path.parent)
                 if entry["result"].get("blocked"):
