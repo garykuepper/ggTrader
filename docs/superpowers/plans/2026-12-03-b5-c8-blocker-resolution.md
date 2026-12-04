@@ -131,3 +131,5 @@ Version 16 retains the original scoring-day mark separately through later receip
 Synthetic journal v17 runs the precommitted cross-year RIC terminal-sale case: the December 15 scoring mark remains $107.60 provisional, and January receipt and later classification lead to $105.20 final cash. Trading remains sealed. Independent review, verified inputs and accounting acceptance remain open.
 
 The conservative-version guard now rejects legacy RIC settlement in v17 as intended. A v17 journal that previously recorded the unsupported bypass will fail replay; its bytes are not migrated. Versions 1–16 retain their prior guard behavior. Review remains open.
+
+A synthetic same-symbol same-ex-date case with two asserted economic event IDs is precommitted; implementation and source verification remain open.

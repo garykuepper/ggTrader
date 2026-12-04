@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Precommitted a synthetic same-day distinct-distribution case; implementation and independent source verification remain open.
+
 2026-12-03 blocker-resolution Task 3. The conservative RIC guard now rejects legacy settlement in v17. A v17 journal that used the unsupported bypass fails closed on replay; its bytes are unchanged. This fix is self-reviewed and accounting acceptance remains open.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal v17 supports the precommitted cross-year RIC terminal case: the original $107.60 provisional scoring mark remains separate from $105.20 final cash after receipt and tax revision. Verified sources, independent review and accounting acceptance remain open; this slice is self-reviewed.
