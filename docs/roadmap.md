@@ -358,3 +358,5 @@ Put real money behind a rule. This is the owner's decision alone.
 The shared accounting owner passed its targeted synthetic checks at `c97a1926`; source verification and accounting acceptance remain open. See the [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md).
 
 Synthetic journal v8 supports successive RIC classifications and adds durable rollback and lot-identity checks. Execution costs, post-terminal receivables and distinct same-symbol same-day distributions remain open; Task 3 is Running.
+
+A synthetic costed ordinary-fill and terminal-fill hand case is precommitted; execution-cost support remains Running.
