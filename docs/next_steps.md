@@ -205,7 +205,7 @@ None. No phase has a milestone under way right now. The separate [B5 and C8 prog
 
 The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) is Running. The historical source audit is complete. Verified price, action and publication history still blocks registration and scoring. The proposed September 30, 2027 end remains conditional on a verified historical B5 warm-up or a later owner decision.
 
-Task 3 is Running. Its [accounting contract and hand cases](../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) precede a synthetic durable caller and a limited shared owner. The owner handles attested opening lots and same-year pre-window fills, splits, gain-only tax funding, unqualified same-year distributions, fictional January ordinary and narrow RIC examples including later lot-level classification, raw-price daily values and a final close. A shared journal replays supported commands and marks and pins asserted entitlement terms, but cannot independently verify manifest completeness or raw-price semantics. Cross-year opening replay, qualified post-entitlement splits, funding losses and verified source completeness remain open. Independent accounting review also remains open.
+Task 3 is Running. Its [accounting contract and hand cases](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) precede a synthetic durable caller and a limited shared owner. The owner handles attested opening lots and same-year pre-window fills, splits, gain-only tax funding, unqualified same-year distributions, fictional January ordinary and narrow RIC examples including later lot-level classification, raw-price daily values and a final close. A shared journal replays supported commands and marks and pins asserted entitlement terms, but cannot independently verify manifest completeness or raw-price semantics. Cross-year opening replay, qualified post-entitlement splits, funding losses and verified source completeness remain open. Independent accounting review also remains open.
 
 The manifest review fixes now check intervening events through settlement's as-of date, enforce earlier registrations, and preserve an origin-bound conflict stop even when the reused ID belongs to another command. They need independent re-review.
 
@@ -215,7 +215,7 @@ Version 4 daily marks now report gross, accrued modeled tax and after-tax value,
 
 The v3 year-end mark's provisional rule now preserves pre-v4 replay, checked against a frozen tiny-wash fixture and separately retained head. Independent re-review remains required.
 
-The [continuous RIC hand case](../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative nonspendable-receivable rule. Synthetic journal version 5 now exercises it with separately observed receipt and later unqualified classification; qualified character, losses, funded RIC tax sales and verified sources remain open.
+The [continuous RIC hand case](../research/audits/b5-c8-accounting/evidence/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative nonspendable-receivable rule. Synthetic journal version 5 now exercises it with separately observed receipt and later unqualified classification; qualified character, losses, funded RIC tax sales and verified sources remain open.
 
 The second continuous RIC hand case now runs through the shared owner with later qualified classification and a gain-only tax-funded sale. Its synthetic after-tax value is $31.395; this remains self-reviewed and is not accounting acceptance.
 
@@ -278,3 +278,5 @@ Each item says what it waits for.
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
 - The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.
 - After the next finished study closes, whatever its result, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).
+
+Shared accounting Task 3 verification at `c97a1926`: 97 targeted accounting and 12 import-boundary/surface tests passed; 28 evidence pins and the accounting study layout passed. The [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) retains the exclusions. Accounting acceptance and verified sources remain open.

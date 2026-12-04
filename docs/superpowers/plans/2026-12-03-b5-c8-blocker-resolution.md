@@ -61,7 +61,7 @@ The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-p
 - [ ] **Running:** Implement the smallest versioned path and targeted failing-first tests proving every case through the same public entry point, including atomic rollback, crash/retry, source-pin mismatch, delayed dividend classification and incomplete opening history. Do not move pinned historical files without verified move records.
 - [ ] **Planned:** Run targeted tax-lot tests, `scripts/study.py check research/audits/b5-c8-accounting`, `scripts/verify_pins.py --summary`, and relevant import-boundary checks. Record tested code SHA, fixture inputs, outputs and remaining exclusions; obtain scoped independent review. Do not label real accounting accepted while provider and cross-study gates remain open.
 
-The [contract and hand cases](../../../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) were committed before this implementation. A durable caller persists a confirmed head and exact pending request separately from the journal. Its narrow synthetic tests use the existing study journal; it is not yet the common accounting path. Independent review and accounting acceptance remain open.
+The [contract and hand cases](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) were committed before this implementation. A durable caller persists a confirmed head and exact pending request separately from the journal. Its narrow synthetic tests use the existing study journal; it is not yet the common accounting path. Independent review and accounting acceptance remain open.
 
 The first shared owner handles attested synthetic opening lots and same-year pre-window fills, splits, gain-only tax funding, unqualified same-year distributions, fictional January ordinary and narrow RIC examples including later lot-level classification, raw-price daily values and fully liquidated final closes. Its versioned tax core is a provenance-pinned fork of the preserved historical source. A shared synthetic journal and caller replay supported owner operations and daily marks under an independently retained head. Version 2 pins expected entitlement terms and blocks conflicting registration, but completeness and raw-price semantics are caller assertions. Cross-year opening replay, verified event completeness, qualified post-entitlement splits, funding losses and general continuous trading across delayed RIC settlement remain unsupported. This limited slice does not complete Task 3.
 
@@ -73,11 +73,13 @@ Version 4 synthetic daily marks also deduct accrued modeled liability and label 
 
 The v3 year-end replay fix preserves its original provisional rule; a pre-v4 tiny-wash journal and its separately retained head verify unchanged replay. Independent re-review remains required.
 
-The [continuous RIC hand case](../../../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative cash rule and expected values before implementation. Synthetic version 5 keeps unobserved cash nonspendable and permits trading with confirmed cash; it remains hypothetical and excludes qualified character, losses and funded RIC tax sales.
+The [continuous RIC hand case](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative cash rule and expected values before implementation. Synthetic version 5 keeps unobserved cash nonspendable and permits trading with confirmed cash; it remains hypothetical and excludes qualified character, losses and funded RIC tax sales.
 
 The second continuous RIC hand case now runs through the shared owner with later qualified classification and a gain-only tax-funded sale. Its synthetic after-tax value is $31.395; failed funding and unsupported qualification roll back. Source verification, loss handling, independent review and accounting acceptance remain open.
 
 Version 7 stops and records reuse of the same source and receipt ID across entitlements regardless of revision. Versions 5 and 6 preserve earlier duplicate-credit replay behavior and are not comparison-ready.
+
+Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import-boundary and study-surface tests, and all 28 evidence pins. The accounting study layout passes after moving two support documents unchanged into `evidence/`. The [verification record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) states the scope and exclusions; Task 3 remains Running.
 
 ## Task 4: Bind verified source records to accounting
 

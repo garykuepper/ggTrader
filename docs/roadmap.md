@@ -232,7 +232,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 |---|---|---|
 | Audit free historical sources | Done | [Task 1](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-1-audit-free-historical-evidence) |
 | Prospective provider and capture contract | Running | [Task 2](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-2-specify-prospective-provider-and-capture-contract); [contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) |
-| Shared research accounting owner | Running | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) |
+| Shared research accounting owner | Running | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) |
 
 The shared owner's attested opening lots pass the mixed-term synthetic hand case, and same-year pre-window fills support the precommitted replacement example. A gain-only tax-funding sale also matches its hand case. Fictional ordinary and narrow RIC January cases, including a later lot-level qualification fixture, run through the shared journal, whose version 2 pins asserted entitlement terms and blocks conflicting registration. Explicit synthetic splits adjust shares and basis, and daily marks are journaled. Cross-year opening replay, verified event completeness and raw-price semantics, qualified post-entitlement splits and broader funding remain open.
 
@@ -354,3 +354,5 @@ Put real money behind a rule. This is the owner's decision alone.
 
 - Writing the test down before running it is a rule that runs through Phase 3: Fast screen.
 - Independent review is a requirement. Before anything is merged, two reviews from different vendors are needed, and every figure that reaches a report is checked. An exploratory screen is not held up by it.
+
+The shared accounting owner passed its targeted synthetic checks at `c97a1926`; source verification and accounting acceptance remain open. See the [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md).
