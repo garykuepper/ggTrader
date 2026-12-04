@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Precommitted synthetic multi-year RIC composition and mark-date cases; implementation and accounting acceptance remain open.
+
 2026-12-04 blocker-resolution Task 3. Targeted synthetic shared-accounting verification passed at `ae875717`: 125 accounting tests, 12 import-boundary/surface tests, study layout and 28 evidence pins. A scoped whole-path audit and verified inputs remain open.
 
 2026-12-04 blocker-resolution Task 3. Synthetic journal v23 supports late-year in-year RIC classification after terminal sale; its precommitted case retains a $110 provisional scoring mark and yields $108.05 final cash. Independent review and accounting acceptance remain open; this slice is self-reviewed.

@@ -147,3 +147,5 @@ Synthetic v22 rejects qualified classification when a post-entitlement wash adju
 Synthetic v23 runs the precommitted terminal-sale case with a paid-December RIC distribution classified next year. Its original $110 provisional scoring mark stays separate from $108.05 final cash; trading remains sealed. Independent review and accounting acceptance remain open.
 
 At exact code revision `ae875717`, the targeted shared accounting suite passed 125 tests, import-boundary/surface checks passed 12, the accounting study layout passed and all 28 evidence pins matched. The [verification record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) records exclusions. A scoped whole-path audit and verified inputs remain open; Task 3 stays Running.
+
+A combined multi-year RIC classification and effective-mark-date case is precommitted; implementation and review remain open.

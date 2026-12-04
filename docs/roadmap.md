@@ -394,3 +394,5 @@ Synthetic v22 fails closed on post-entitlement wash-adjusted lots; v21 late-clas
 Synthetic v23 handles a terminal-sale case with next-year classification of a paid-December RIC dividend; review remains open.
 
 The shared owner passed targeted verification at `ae875717`; a scoped whole-path audit and verified inputs remain open.
+
+A synthetic multi-year RIC composition case is precommitted.
