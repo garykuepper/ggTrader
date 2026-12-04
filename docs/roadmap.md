@@ -374,3 +374,5 @@ Synthetic journal v14 records a fully settled terminal scoring mark for the cost
 Synthetic journal v15 preserves the terminal scoring mark across audit and reopen; review remains open.
 
 Synthetic journal v16 retains the original scoring-day mark through later settlement; review remains open.
+
+A cross-year RIC terminal-sale and settlement hand case is precommitted; implementation remains open.

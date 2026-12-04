@@ -298,3 +298,5 @@ The v14 fully settled terminal scoring mark yields $136.20 in the costed example
 V15 preserves the terminal scoring mark across audit and reopen. Review and accounting acceptance remain open.
 
 V16 retains the original scoring-day mark separately through later settlement; review and accounting acceptance remain open.
+
+The cross-year RIC terminal-sale hand case awaits implementation and review.

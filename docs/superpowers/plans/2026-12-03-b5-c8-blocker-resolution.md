@@ -127,3 +127,5 @@ Synthetic journal v14 records a fully settled terminal scoring mark atomically a
 Version 15 preserves the terminal scoring mark across a read-only audit and reopen; earlier versions keep their recorded replay behavior. Independent review remains open.
 
 Version 16 retains the original scoring-day mark separately through later receipt, classification and final settlement; the final cash result and later close mark remain separate. Independent review remains open.
+
+A cross-year RIC terminal-sale and settlement hand case is precommitted; implementation and review remain open.

@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Precommitted a synthetic cross-year RIC terminal-sale and settlement case; implementation and accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. Synthetic journal v16 retains the original scoring-day mark through later receipt, classification and final settlement. Older replay remains unchanged. Independent review and accounting acceptance remain open; this slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal v15 preserves its terminal scoring mark across audit and reopen; v14 replay remains unchanged. Independent review and accounting acceptance remain open; this correction is self-reviewed.
