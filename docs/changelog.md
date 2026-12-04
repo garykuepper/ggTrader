@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 Task 3. ETF action coverage now requires a timezone-aware decision timestamp. The reader verifies the full pinned ledger before filtering both coverage claims and action records by availability. A conflict stops coverage once the conflicting records are available. All 43 targeted synthetic tests passed. Verified source completeness and registration remain open. Self-reviewed.
+
 2026-12-03 Task 2: Synthetic manifest v10 netted mixed-term terminal losses through the owned journal. From November 1, 2024 through December 31, 2025, it closed with $230.40 cash, $9.60 total tax paid and zero basis. A recent same-symbol purchase preserved the prior journal and head. The v10 funding and insolvency cases also passed. Task 2 remains open pending verified sources, durable caller state and independent review. Self-reviewed. [Evidence record](../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-accounting-acceptance-v2.md).
 
 2026-12-03 Task 2: Prospective hand calculations cover a terminal netting case and rollback when the loss symbol has a purchase within 30 days. Accounting acceptance remains open. [Prospective cases](../research/audits/b5-c8-accounting/evidence/2026-12-03-terminal-loss-hand-cases.md).
@@ -205,7 +207,7 @@ The experimental OpeningBook stages guarded actions and rolls back failed termin
 
 ## 2026-12-03 (ETF capture-to-accounting assessment)
 
-- Assessed the pinned capture and synthetic accounting interfaces. No verified adapter is supported yet: hashes do not establish source truth or raw-price semantics, action coverage is an assertion without a decision-time check, and entitlement needs payable dates and timely tax classification not guaranteed by the capture schema. The [assessment](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) records further gaps and required failure cases. Registration and accounting acceptance remain blocked. Self-reviewed; no capture, backtest or production action.
+- Assessed the pinned capture and synthetic accounting interfaces. No verified adapter is supported yet: hashes do not establish source truth or raw-price semantics, the assessment found that action coverage lacked a decision-time check, and entitlement needs payable dates and timely tax classification not guaranteed by the capture schema. The [assessment](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) records further gaps and required failure cases. Registration and accounting acceptance remain blocked. Self-reviewed; no capture, backtest or production action.
 
 ## 2026-12-03 (ETF issuer source verification)
 

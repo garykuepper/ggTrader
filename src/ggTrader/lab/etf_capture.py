@@ -403,13 +403,20 @@ def _parse_coverage_dates(start: str, end: str) -> tuple[date, date]:
 
 
 def require_action_coverage(
-    root: Path, *, start: str, end: str, expected_pin: dict[str, Any]
+    root: Path, *, start: str, end: str, decision_at: datetime, expected_pin: dict[str, Any]
 ) -> dict[str, list[dict[str, str]]]:
-    """Read dated action coverage and return source-qualified pinned action identities."""
+    """Resolve source-qualified action identities available by the decision cutoff."""
+    cutoff = _utc(decision_at)
     requested_start, requested_end = _parse_coverage_dates(start, end)
     records = verify_ledger(root, expected_pin=expected_pin)
+    eligible = [
+        record
+        for record in records
+        if record["record_kind"] in ("action_coverage", *ACTION_STREAMS)
+        and decision_available_at(record) <= cutoff
+    ]
     action_records: dict[str, list[dict[str, Any]]] = {}
-    for record in records:
+    for record in eligible:
         if record["record_kind"] in ACTION_STREAMS:
             action_records.setdefault(record["source_id"], []).append(record)
 
@@ -425,7 +432,7 @@ def require_action_coverage(
             ]
         ],
     ] = {}
-    for record in records:
+    for record in eligible:
         if record["record_kind"] != "action_coverage":
             continue
         stream, evidence_start, evidence_end, events = _coverage_evidence(root, record)

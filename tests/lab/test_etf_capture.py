@@ -3,6 +3,8 @@
 import hashlib
 import json
 from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -24,6 +26,8 @@ from ggTrader.lab.etf_capture import (
 
 START = "2026-01-01"
 END = "2026-01-31"
+DECISION_AT = datetime(2026, 2, 1, tzinfo=timezone.utc)
+LATER = datetime(2026, 2, 2, tzinfo=timezone.utc)
 
 
 def _capture_coverage(
@@ -35,6 +39,7 @@ def _capture_coverage(
     start=START,
     end=END,
     source="fixture issuer archive",
+    observed_at=DECISION_AT,
 ):
     evidence = {
         "stream": stream,
@@ -49,7 +54,7 @@ def _capture_coverage(
         record_kind="action_coverage",
         source=source,
         source_id=f"{instrument}-{stream}-coverage-{start}-{end}",
-        observed_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+        observed_at=observed_at,
         raw=json.dumps(evidence, sort_keys=True).encode(),
     )
 
@@ -57,11 +62,23 @@ def _capture_coverage(
 def test_missing_split_and_distribution_fail_through_verified_read_path(tmp_path) -> None:
     records = [_capture_coverage(tmp_path, "SPY", "distribution")]
     with pytest.raises(CaptureError, match="SPY:split"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
     records.append(_capture_coverage(tmp_path, "SPY", "split"))
     with pytest.raises(CaptureError, match="SSO:split"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
     records.extend(
         _capture_coverage(tmp_path, instrument, stream)
@@ -72,7 +89,13 @@ def test_missing_split_and_distribution_fail_through_verified_read_path(tmp_path
         )
     )
     with pytest.raises(CaptureError, match="BIL:distribution"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_explicit_no_action_interval_is_covered_by_same_read_path(tmp_path) -> None:
@@ -82,7 +105,7 @@ def test_explicit_no_action_interval_is_covered_by_same_read_path(tmp_path) -> N
             records.append(_capture_coverage(tmp_path, instrument, stream))
 
     actions = require_action_coverage(
-        tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=ledger_pin(records)
     )
     assert actions == {}
 
@@ -109,7 +132,7 @@ def test_action_coverage_resolves_ids_to_same_instrument_action_and_effective_da
     records.append(event_record)
 
     actions = require_action_coverage(
-        tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=ledger_pin(records)
     )
     assert actions["SPY:distribution"] == [
         {
@@ -182,7 +205,13 @@ def test_action_coverage_rejects_same_date_economic_disagreement(
     )
 
     with pytest.raises(CaptureError, match="conflicting action coverage"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_action_result_pins_source_when_providers_reuse_event_id(tmp_path) -> None:
@@ -224,7 +253,7 @@ def test_action_result_pins_source_when_providers_reuse_event_id(tmp_path) -> No
     )
 
     actions = require_action_coverage(
-        tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=ledger_pin(records)
     )
 
     assert actions["SPY:distribution"] == [
@@ -269,7 +298,13 @@ def test_action_coverage_rejects_overlapping_narrower_empty_claim(tmp_path) -> N
     )
 
     with pytest.raises(CaptureError, match="conflicting action coverage"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_action_coverage_does_not_treat_reused_ids_as_same_event_across_sources(tmp_path) -> None:
@@ -321,7 +356,13 @@ def test_action_coverage_does_not_treat_reused_ids_as_same_event_across_sources(
     )
 
     with pytest.raises(CaptureError, match="conflicting action coverage"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_action_coverage_rejects_missing_event_record(tmp_path) -> None:
@@ -332,7 +373,13 @@ def test_action_coverage_rejects_missing_event_record(tmp_path) -> None:
             records.append(_capture_coverage(tmp_path, instrument, stream, events=events))
 
     with pytest.raises(CaptureError, match="missing action event.*missing-event"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 @pytest.mark.parametrize(("instrument", "record_kind"), [("SSO", "distribution"), ("SPY", "split")])
@@ -363,7 +410,13 @@ def test_action_coverage_rejects_event_from_different_instrument_or_action(
     )
 
     with pytest.raises(CaptureError, match="missing action event.*wrong-target"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_action_coverage_rejects_event_with_wrong_action_or_date(tmp_path) -> None:
@@ -397,7 +450,7 @@ def test_action_coverage_rejects_event_with_wrong_action_or_date(tmp_path) -> No
     )
 
     actions = require_action_coverage(
-        tmp_path, start=START, end=END, expected_pin=ledger_pin(records)
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=ledger_pin(records)
     )
     assert "SPY:distribution" not in actions
 
@@ -405,7 +458,13 @@ def test_action_coverage_rejects_event_with_wrong_action_or_date(tmp_path) -> No
 def test_action_coverage_requires_dated_interval_and_source_evidence(tmp_path) -> None:
     records = [_capture_coverage(tmp_path, "SPY", "split", start="2026-01-10", end=END)]
     with pytest.raises(CaptureError, match="SPY:split"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_split_preserves_position_value_and_aggregate_basis() -> None:
@@ -763,7 +822,13 @@ def test_coverage_rejects_event_from_other_source(tmp_path) -> None:
         )
     )
     with pytest.raises(CaptureError, match="missing action event"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_coverage_rejects_conflicting_claims(tmp_path) -> None:
@@ -792,7 +857,13 @@ def test_coverage_rejects_conflicting_claims(tmp_path) -> None:
     )
     records.append(_capture_coverage(tmp_path, "SPY", "distribution"))
     with pytest.raises(CaptureError, match="conflicting action coverage"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_distinct_high_precision_action_values_conflict(tmp_path) -> None:
@@ -825,7 +896,13 @@ def test_distinct_high_precision_action_values_conflict(tmp_path) -> None:
             )
         )
     with pytest.raises(CaptureError, match="conflicting action coverage"):
-        require_action_coverage(tmp_path, start=START, end=END, expected_pin=ledger_pin(records))
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
 
 
 def test_duplicate_action_pins_earliest_observation(tmp_path) -> None:
@@ -853,7 +930,9 @@ def test_duplicate_action_pins_earliest_observation(tmp_path) -> None:
             )
         )
     pin = ledger_pin(records)
-    result = require_action_coverage(tmp_path, start=START, end=END, expected_pin=pin)
+    result = require_action_coverage(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+    )
     selected = select_revision(
         tmp_path,
         instrument="SPY",
@@ -906,7 +985,9 @@ def test_identical_revisions_with_shared_publication_use_same_pin(tmp_path) -> N
             )
         )
     pin = ledger_pin(records)
-    result = require_action_coverage(tmp_path, start=START, end=END, expected_pin=pin)
+    result = require_action_coverage(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+    )
     selected = select_revision(
         tmp_path,
         instrument="SPY",
@@ -943,3 +1024,121 @@ def test_repeated_old_revision_does_not_override_new_revision(tmp_path) -> None:
         expected_pin=ledger_pin(records),
     )
     assert chosen["record_sha256"] == records[1]["record_sha256"]
+
+
+def _cutoff_coverage(
+    tmp_path: Path,
+    *,
+    spy_distribution_events: tuple[str, ...] = (),
+    spy_distribution_at: datetime = DECISION_AT,
+) -> list[dict[str, Any]]:
+    """Capture each required stream with configurable SPY distribution evidence."""
+    return [
+        _capture_coverage(
+            tmp_path,
+            instrument,
+            stream,
+            events=spy_distribution_events
+            if (instrument, stream) == ("SPY", "distribution")
+            else (),
+            observed_at=(
+                spy_distribution_at
+                if (instrument, stream) == ("SPY", "distribution")
+                else DECISION_AT
+            ),
+        )
+        for instrument in ("SPY", "SSO", "BIL")
+        for stream in ("split", "distribution")
+    ]
+
+
+def _cutoff_distribution(
+    tmp_path: Path, observed_at: datetime, *, amount: int = 1
+) -> dict[str, Any]:
+    """Capture a revision of one SPY distribution."""
+    return capture_raw(
+        tmp_path,
+        instrument="SPY",
+        record_kind="distribution",
+        source="fixture issuer archive",
+        source_id="div-1",
+        observed_at=observed_at,
+        raw=json.dumps(
+            {"effective_date": "2026-01-15", "amount": amount, "tax_character": "ordinary"}
+        ).encode(),
+    )
+
+
+def test_late_empty_claim_does_not_supply_earlier_coverage(tmp_path: Path) -> None:
+    pin = ledger_pin(_cutoff_coverage(tmp_path, spy_distribution_at=LATER))
+    with pytest.raises(CaptureError, match="missing dated action coverage: SPY:distribution"):
+        require_action_coverage(
+            tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+        )
+
+
+def test_early_claim_cannot_resolve_late_event(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
+    records.append(_cutoff_distribution(tmp_path, LATER))
+    with pytest.raises(CaptureError, match="missing action event div-1"):
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
+
+
+@pytest.mark.parametrize("conflict", ["claim", "event"])
+def test_future_conflict_rejected_only_once_available(tmp_path: Path, conflict: str) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
+    original = _cutoff_distribution(tmp_path, DECISION_AT)
+    records.append(original)
+    if conflict == "claim":
+        records.append(_capture_coverage(tmp_path, "SPY", "distribution", observed_at=LATER))
+        message = "conflicting action coverage"
+    else:
+        records.append(_cutoff_distribution(tmp_path, LATER, amount=2))
+        message = "unresolved action revision conflict"
+    pin = ledger_pin(records)
+
+    actions = require_action_coverage(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+    )
+    assert actions["SPY:distribution"][0]["record_sha256"] == original["record_sha256"]
+    with pytest.raises(CaptureError, match=message):
+        require_action_coverage(tmp_path, start=START, end=END, decision_at=LATER, expected_pin=pin)
+
+
+def test_action_coverage_accepts_claim_and_event_exactly_at_cutoff(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
+    event = _cutoff_distribution(tmp_path, DECISION_AT)
+    records.append(event)
+    actions = require_action_coverage(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=ledger_pin(records)
+    )
+    assert actions["SPY:distribution"][0]["record_sha256"] == event["record_sha256"]
+
+
+def test_action_coverage_verifies_blob_for_future_record(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path)
+    future = _cutoff_distribution(tmp_path, LATER)
+    records.append(future)
+    pin = ledger_pin(records)
+    (tmp_path / future["raw_blob"]).write_bytes(b"corrupt")
+    with pytest.raises(CaptureError, match="raw blob checksum mismatch"):
+        require_action_coverage(
+            tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+        )
+
+
+def test_action_coverage_rejects_naive_cutoff(tmp_path: Path) -> None:
+    with pytest.raises(CaptureError, match="timestamps must include a timezone"):
+        require_action_coverage(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT.replace(tzinfo=None),
+            expected_pin=ledger_pin(_cutoff_coverage(tmp_path)),
+        )

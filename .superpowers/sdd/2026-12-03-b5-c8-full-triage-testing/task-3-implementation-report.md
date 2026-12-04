@@ -202,3 +202,9 @@ snapshots and four SSO splits. They do not attest complete coverage or historica
 times; SPY and BIL split coverage remains unresolved and BIL remains provisional. Registration
 remains blocked. No capture-contract input, database, broker, production state, or backtest was
 touched.
+
+## Action coverage cutoff follow-up (2026-12-03)
+
+`require_action_coverage` now requires a timezone-aware decision timestamp. It checks the full ledger against the external pin, then uses claims and candidate events available at or before that timestamp. Eligible conflicts still fail and resolved events retain their source-qualified pinned identities.
+
+With the new argument wired but before applying the filter, five behavioral checks failed. Late empty coverage and late referenced events were accepted, future claim and event conflicts affected an earlier cutoff, and a timezone-free timestamp was accepted. Exact-boundary availability and future blob integrity already passed with the argument wired. After the fix all 43 targeted synthetic tests passed through the shared 4 GiB test runner. Ruff passed. Source completeness, historical availability and registration remain open. This implementation is self-reviewed.

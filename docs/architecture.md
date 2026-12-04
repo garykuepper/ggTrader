@@ -51,7 +51,7 @@ src/ggTrader/
 ├── lab/                          # The Research & Simulation Engine
 │   ├── cli.py                   # Command-line entry point for running simulations (ggt lab)
 │   ├── data.py                  # Loads stock lists and historical prices; `fetch_stock_ohlcv` is a thin wrapper over data/live/fetch_chain.py
-│   ├── etf_capture.py           # Isolated append-only file capture primitives for ETF inputs; no DB or broker wiring
+│   ├── etf_capture.py           # Isolated append-only ETF capture with decision-time action coverage; no DB or broker wiring
 │   ├── persist.py               # Saves blend results to database tables
 │   ├── strategy.py              # LabConfig (shared research settings)
 │   ├── universe.py              # Vectorised point-in-time universe mask and optional exit policies
