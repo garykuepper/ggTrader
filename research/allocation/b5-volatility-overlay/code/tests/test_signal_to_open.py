@@ -268,3 +268,26 @@ def test_low_level_split_requires_timely_and_confirmed_evidence() -> None:
     order = size_at_close(**inputs, split=action)
     with pytest.raises(ValueError, match="split confirmation"):
         fill_next_open(order, OPEN.event_at, OPEN.prices, CASH, True, split_pending=False)
+    for invalid in (replace(action, new_shares=True), replace(action, cash_in_lieu=0)):
+        with pytest.raises(ValueError, match="split|cash-in-lieu"):
+            fill_next_open(
+                order,
+                OPEN.event_at,
+                OPEN.prices,
+                CASH,
+                True,
+                split_pending=False,
+                confirmed_split=invalid,
+            )
+    later_order = replace(order, next_session=NEXT + timedelta(days=1))
+    later_open = OPEN.event_at + timedelta(days=1)
+    with pytest.raises(ValueError, match="effective time"):
+        fill_next_open(
+            later_order,
+            later_open,
+            OPEN.prices,
+            CASH,
+            True,
+            split_pending=False,
+            confirmed_split=action,
+        )

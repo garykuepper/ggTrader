@@ -203,6 +203,16 @@ def fill_next_open(
     if split_pending is not False:
         raise ValueError("Unchanged share units are required for the synthetic split-free path")
     submitted_split = order.split.evidence if order.split is not None else None
+    if confirmed_split is not None:
+        if not isinstance(confirmed_split, SplitEvidence):
+            raise ValueError("Invalid opening split confirmation")
+        confirmed_split.ratio()
+        if (
+            not isinstance(confirmed_split.effective_at, datetime)
+            or confirmed_split.effective_at.utcoffset() is None
+            or confirmed_split.effective_at.astimezone(UTC) != regular_open.astimezone(UTC)
+        ):
+            raise ValueError("Opening split confirmation has the wrong effective time")
     if confirmed_split != submitted_split:
         raise ValueError("Opening split confirmation must match the submitted order")
     if type(sale_proceeds_eligible) is not bool:
