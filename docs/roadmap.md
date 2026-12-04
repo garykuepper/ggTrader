@@ -366,3 +366,5 @@ Synthetic journal v10 adds execution-cost precision guards; v9 retains its origi
 Synthetic journal v11 applies the cost precision guard to annual and RIC funding sales; independent review remains open.
 
 Synthetic journal v12 exercises a same-year ordinary dividend received and classified after terminal sale. RIC and cross-year settlement and independent review remain open.
+
+A terminal-sale scoring-day mark hand case is precommitted; implementation remains open.
