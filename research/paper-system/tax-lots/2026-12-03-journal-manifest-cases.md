@@ -1,0 +1,7 @@
+# Synthetic journal manifest cases — 2026-12-03
+
+Precommitted inputs, before implementation or execution. These are synthetic assertions, not evidence of source completeness. Opening: $100 cash and one X share with $50 basis. Manifest version 2 pins event `synthetic-X-1`, revision `r1`, ex-date 2024-11-05, earliest possible cash date 2024-11-10, and an independently asserted earliest-date source `synthetic-calendar-1`. Registration identifies the exact pinned event and revision before an action on ex-date.
+
+- $20 interest on November 4 is allowed: cash $120. An ex-date sale without registration is rejected; after exact registration, sale of one share for $60 on November 5 leaves $180 and $10 gain. Reopen preserves the state. Repeated transaction ID with identical inputs is a retry; a different input conflicts. A second registration of the same event is rejected.
+- On or after November 10, all economic actions are rejected until settlement. Settlement is unsupported. A reported actual receipt dated November 9 or inconsistent with the manifest must invalidate the run persistently, including after reopen; no cash is booked. A failed expected-event registration also persists a block, including when an ordinary receivable is pending.
+- Duplicate event identities, conflicting revisions or dates, and malformed manifests are rejected. A manifest cannot establish that an omitted real event does not exist. The journal has no external head pin and remains unaccepted for comparisons.

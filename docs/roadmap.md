@@ -1,5 +1,8 @@
 # Roadmap
 
+2026-12-03 Task 2: synthetic dividend manifest guard cases were precommitted before execution; implementation and accounting acceptance remain open.
+
+
 The synthetic journal refuses a symbolic-link lock path so another journal cannot replace the inode being locked. This is a self-reviewed local safeguard; independent head verification, RIC integration and accounting acceptance remain open.
 
 2026-12-03 journal review fixes: reject journal names ending in `.lock`, duplicate JSON keys, non-integer versions and noncanonical command dates on apply and replay. The synthetic remaining share was verified by a subsequent sale of one share with $40 basis. Empty manifests only; an independent external head, source completeness and RIC support are not implemented. Accounting acceptance and independent reviews remain open. See the [journal report](../research/audits/b5-c8-accounting/2026-12-03-synthetic-journal-core.md).
