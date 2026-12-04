@@ -70,7 +70,8 @@ The journal variants provide separate evidence with different inputs:
   gives $0.40 cash and shifts the $0.40 loss to 0.1 and 0.3 replacement shares. Their
   $1.20 adjusted basis plus $100 in Y gives $101.20 retained basis, with zero tax paid
   and no assessment yet. Saved fixtures contain the binary-float values. The exact
-  decimal cash, basis and paid totals matched both replays within $0.000000000001.
+  decimal cash, basis and paid totals matched both replays within $0.000000000001. The
+  earlier rejected December close is recorded in the [accounting amendment](../2026-12-03-b5-c8-accounting-amendment.md).
 
 ## Verification and artifact pins
 
