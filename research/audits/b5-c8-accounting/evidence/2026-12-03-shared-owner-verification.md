@@ -63,3 +63,26 @@ and explicit trustworthy execution-cost and source coverage remain restricted
 or unsupported. The event identities are caller assertions. Cost inputs remain
 optional and a comparison cannot infer that zero costs are correct. No real
 strategy run, broker or production action was performed.
+
+## Verification at the later v23 revision
+
+On 2026-12-04, code revision `ae875717d0c7420f792cdfc5aae66e522aabfe1f`
+passed the same seven targeted shared-accounting paths: 125 tests. The same
+import-boundary and study-surface paths passed 12 tests. The accounting study
+layout passed, and all 28 evidence pins matched. The commands and runner
+constraints are listed above. Focused independent reviews reported no material
+defect after corrections for the v19 terminal-event safeguard, v21/v22
+classification and wash stops, and v23 terminal late-year case. Those scoped
+reviews are not a whole-path accounting acceptance.
+
+The cases exercise precommitted lot, wash, terminal, funding, RIC timing,
+delayed qualification and cash examples with explicit synthetic inputs.
+Remaining limits include unverified issuer, raw-price and tax-classification
+records and completeness; caller-attested event identity and holding history;
+optional caller-asserted transaction costs; cross-year opening replay; general
+loss, refund and qualified post-entitlement split handling; and models that
+fail closed on unsupported wash-adjusted entitlement snapshots. The current
+path must receive a scoped independent whole-path audit at this revision before
+a broader synthetic completion decision. Real comparison acceptance also
+requires source and integration gates. No real strategy backtest, broker or
+production operation was performed.

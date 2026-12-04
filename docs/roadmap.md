@@ -392,3 +392,5 @@ Synthetic journal v21 exercises late-year RIC qualification after a provisional 
 Synthetic v22 fails closed on post-entitlement wash-adjusted lots; v21 late-classification bypasses now fail closed on replay. Review remains open.
 
 Synthetic v23 handles a terminal-sale case with next-year classification of a paid-December RIC dividend; review remains open.
+
+The shared owner passed targeted verification at `ae875717`; a scoped whole-path audit and verified inputs remain open.
