@@ -44,7 +44,7 @@ and $100.30 basis over 2024-11-01–2025-01-02. The separate combined v8 fixture
 $18 funding attempt preserved the prior journal. In the original January scenario, the
 dividend entitlement was rejected before any continuation, leaving events and $0 cash
 unchanged. That scenario was intended to end on 2025-12-31. A separate scenario with
-stipulated RIC facts does not supply the original scenario's missing evidence. The failures
+stipulated RIC facts does not supply the original scenario's missing evidence. The facade insolvency case over 2024-11-01–2024-12-03 rejected liquidation with $0 cash and preserved the prior state; a $100-mark retry left $76. The v7 journal case over 2024-11-01–2025-12-31 rejected zero-mark liquidation with $0 cash and $357.60 basis unchanged; its funded retry paid $55.50 tax and left $402.10. The v9 fractional case also recorded an earlier rejected December close before the corrected replay. The failures
 are accounting stops inside fixtures. Portfolio return, SPY drawdown and market regime
 halts are outside these fixtures. [Base results](../b5-c8-accounting/_b5_c8_accounting_results.json),
 [acceptance scope and failed cases](../b5-c8-accounting/evidence/2026-12-03-synthetic-accounting-acceptance-v1.md),
@@ -74,7 +74,7 @@ assessment. The size of that effect remains unknown. The synthetic SSO period em
 returns in price and uses calibration from later real SSO. A23's roughly 1.3× exposure exceeds
 production's 1.0×. On the real SSO window, its higher modeled financing sensitivity returned
 11.20% after tax with −66.49% drawdown, compared with 10.40% and −55.34% for SPY. That
-0.80-point gain missed the old study's 1.00-point financing-stress hurdle. Historical A24
+0.80-point gain used the historical all-long-term/qualified distribution assumption and missed the old study's 1.00-point financing-stress hurdle. A mixed-character distribution sensitivity gave 11.17% versus 10.40%, a 0.77-point gain that also missed that historical hurdle. Historical A24
 remains NO-GO for improving returns: it trailed the static mix by 0.27 points per year in
 the real window and 0.53 points in the higher 40.8%/23.8% tax case. An exact exposure match
 remains unresolved. Decide on a separate A24 test after Task 5. [Original report](../../allocation/static-leverage/2026-09-30-static-fractional-leverage.md),
