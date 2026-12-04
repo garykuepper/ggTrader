@@ -379,4 +379,4 @@ Synthetic journal v17 runs the precommitted cross-year RIC terminal-sale case; r
 
 V17 now rejects legacy RIC settlement; journals that previously used the bypass fail closed on replay. Review remains open.
 
-A synthetic distinct same-day distribution case is precommitted; identity verification remains open.
+Synthetic journal v18 distinguishes asserted economic event IDs for same-day distributions; source identity verification and accounting acceptance remain open.

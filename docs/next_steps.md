@@ -303,4 +303,4 @@ Synthetic v17 runs the cross-year RIC terminal-sale case with $105.20 final cash
 
 The v17 legacy RIC settlement bypass is rejected; any v17 journal that used it fails closed on replay. Independent review remains open.
 
-The distinct same-day distribution hand case awaits implementation; source identities remain unverified.
+The synthetic distinct same-day distribution case runs in journal v18 and yields $99.88 final cash; economic IDs and source completeness remain unverified.

@@ -281,3 +281,9 @@ self-reviewed; verified evidence and accounting acceptance remain open.
 The v17 conservative RIC guard rejects the legacy settlement command. A v17
 journal that previously used that unsupported bypass fails closed on replay;
 its bytes are not migrated. Earlier version guards retain their behavior.
+
+Version 18 accepts distinct caller-asserted source-qualified economic event
+IDs for distributions sharing a symbol and ex-date, and rejects repeated IDs
+even across revisions. The synthetic hand case yields $99.88 final cash. The
+model does not verify those identities or source completeness; independent
+review and accounting acceptance remain open.

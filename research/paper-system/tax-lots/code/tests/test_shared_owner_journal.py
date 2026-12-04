@@ -2804,3 +2804,93 @@ def test_v17_cross_year_ric_terminal_settlement(tmp_path) -> None:
         for value in (close, observed, classified, final)
     )
     assert DurableCaller(state, backend).read() == final
+
+
+def test_v18_distinct_same_day_distributions(tmp_path) -> None:
+    """Two source-qualified economic events can share an ex-date without duplication."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    base = {"symbol": "X", "ex_date": "2024-02-01", "pay_date": "2024-02-10", "source_pin": "s1"}
+    first = {**base, "ident": "d1", "economic_id": "issuer-1", "per_share": 1}
+    second = {**base, "ident": "d2", "economic_id": "issuer-2", "per_share": 2}
+    events = [
+        {"revision": "r1", "known_date": "2024-01-15", "inputs": item} for item in (first, second)
+    ]
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-01-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 90, "date": "2023-12-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    duplicate = [
+        events[0],
+        {**events[1], "revision": "r2", "inputs": {**second, "economic_id": "issuer-1"}},
+    ]
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    with pytest.raises(ValueError, match="economic"):
+        DurableCaller.create(state, journal, backend, opening, {"version": 18, "events": duplicate})
+    assert not state.exists() and not journal.exists()
+    missing = [
+        {
+            **events[0],
+            "inputs": {key: value for key, value in first.items() if key != "economic_id"},
+        }
+    ]
+    with pytest.raises(ValueError, match="economic"):
+        DurableCaller.create(state, journal, backend, opening, {"version": 18, "events": missing})
+    assert not state.exists() and not journal.exists()
+    caller = DurableCaller.create(
+        state, journal, backend, opening, {"version": 18, "events": events}
+    )
+    for item in (first, second):
+        caller.transact(
+            "entitle-" + item["ident"],
+            {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}},
+        )
+    for item in (first, second):
+        caller.transact(
+            "receive-" + item["ident"],
+            {
+                "kind": "receive",
+                "inputs": {"ident": item["ident"], "day": "2024-02-10", "source_pin": "s1"},
+            },
+        )
+        result = caller.transact(
+            "classify-" + item["ident"],
+            {
+                "kind": "classify",
+                "inputs": {
+                    "ident": item["ident"],
+                    "character": "unqualified",
+                    "day": "2024-02-10",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert result["cash"] == pytest.approx(3)
+    final = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {
+                "prices": {"X": 100},
+                "costs": {"X": 0},
+                "day": "2024-03-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert final["cash"] == pytest.approx(99.88)
+    assert DurableCaller(state, backend).read() == final
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2024-03-01", "source_pin": "s1"}}
+    )
+    identities = [
+        event["payload"]["economic_id"]
+        for event in audit["audit"]
+        if event["kind"] == "distribution_entitlement"
+    ]
+    assert identities == ["issuer-1", "issuer-2"]

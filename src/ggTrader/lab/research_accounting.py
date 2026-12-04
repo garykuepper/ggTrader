@@ -461,7 +461,7 @@ class ResearchAccounting:
             )
         return book
 
-    def entitle(
+    def entitle(  # noqa: PLR0912, PLR0913
         self,
         ident: str,
         symbol: str,
@@ -472,6 +472,7 @@ class ResearchAccounting:
         *,
         issuer: str | None = None,
         ric_facts: dict[str, str] | None = None,
+        economic_id: str | None = None,
     ) -> None:
         """Record an ex-date receivable before the day's trading."""
         day = self._check(ex_date, source_pin)
@@ -479,7 +480,18 @@ class ResearchAccounting:
             raise ValueError("Invalid or duplicate distribution ID")
         if not isinstance(symbol, str) or not re.fullmatch(r"[A-Z0-9-]+", symbol):
             raise ValueError("Invalid distribution symbol")
-        if any(
+        if getattr(self, "_manifest_version", 0) >= 18:
+            if (
+                not isinstance(economic_id, str)
+                or not economic_id.strip()
+                or economic_id != economic_id.strip()
+                or economic_id.strip().casefold() == "unknown"
+                or any(
+                    item.get("economic_id") == economic_id for item in self._distributions.values()
+                )
+            ):
+                raise ValueError("Invalid or duplicate economic event identity")
+        elif economic_id is not None or any(
             item["symbol"] == symbol and item["ex_date"] == day
             for item in self._distributions.values()
         ):
@@ -556,6 +568,7 @@ class ResearchAccounting:
                 "amount": amount,
                 "pay_date": pay_date,
                 "issuer": issuer,
+                **({"economic_id": economic_id} if economic_id is not None else {}),
                 **({"ric_facts": ric_facts} if issuer == "ric" else {}),
             },
         )
@@ -569,6 +582,7 @@ class ResearchAccounting:
             "classified": False,
             "issuer": issuer,
             "earliest_cash": earliest_cash,
+            **({"economic_id": economic_id} if economic_id is not None else {}),
             **(
                 {
                     "declaration": declaration,

@@ -104,11 +104,7 @@ def _expected_conflict(
     manifest: dict[str, Any], owner: ResearchAccounting, old: Any, new: Any
 ) -> bool:
     """Identify changed known-event evidence under an occupied caller ID."""
-    if (
-        manifest["version"] in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
-        and isinstance(new, dict)
-        and _receipt_conflict(owner, new)
-    ):
+    if manifest["version"] >= 5 and isinstance(new, dict) and _receipt_conflict(owner, new):
         return _encode(old) != _encode(new)
     if (
         not isinstance(new, dict)
@@ -199,7 +195,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or manifest["version"] not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
+        or not 1 <= manifest["version"] <= 18
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -207,6 +203,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
     if manifest["version"] == 1 and manifest["events"]:
         raise ValueError("Version 1 requires an empty placeholder manifest")
     seen = set()
+    seen_economic = set()
     for event in manifest["events"]:
         if not isinstance(event, dict) or set(event) != {"revision", "known_date", "inputs"}:
             raise ValueError("Invalid expected event")
@@ -230,6 +227,17 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
             )
         ):
             raise ValueError("Invalid expected event identity")
+        if manifest["version"] >= 18:
+            economic = values.get("economic_id")
+            if (
+                not isinstance(economic, str)
+                or not economic.strip()
+                or economic != economic.strip()
+                or economic.strip().casefold() == "unknown"
+                or (values["source_pin"], economic) in seen_economic
+            ):
+                raise ValueError("Invalid or duplicate economic event identity")
+            seen_economic.add((values["source_pin"], economic))
         if values["source_pin"] != opening.get("source_pin") or values["ident"] in seen:
             raise ValueError("Mismatched source or duplicate expected event")
         seen.add(values["ident"])
@@ -473,9 +481,7 @@ def _apply(
         raise ValueError("Invalid command")
     kind, inputs = command.get("kind"), dict(command["inputs"])
     events = manifest["events"]
-    if manifest["version"] in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17) and _receipt_conflict(
-        owner, command
-    ):
+    if manifest["version"] >= 5 and _receipt_conflict(owner, command):
         owner._journal_blocked = True
         return {**_snapshot(owner), "blocked": True}
     if kind == "entitle":
@@ -530,8 +536,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
         origin = record.get("origin")
         if origin is not None:
             if (
-                data["manifest"]["version"]
-                not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
+                data["manifest"]["version"] < 2
                 or not isinstance(origin, dict)
                 or set(origin) != {"caller_id", "command_hash", "previous"}
                 or origin["previous"] != head
@@ -558,7 +563,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
     snapshot = _snapshot(owner)
-    if owner._manifest_version in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+    if owner._manifest_version >= 2:
         snapshot["blocked"] = owner._journal_blocked
     return {**snapshot, "head": head}
 
@@ -645,8 +650,7 @@ def transact(
         origin = None
         if prior is not None:
             if not (
-                data["manifest"]["version"]
-                in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
+                data["manifest"]["version"] >= 2
                 and _expected_conflict(data["manifest"], owner, prior["command"], command)
                 and not owner._journal_blocked
             ):

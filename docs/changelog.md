@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Synthetic journal v18 accepts separately identified same-day distributions and rejects repeated economic IDs across revisions. The precommitted case yields $99.88 final cash. Source identities and completeness remain unverified; review and accounting acceptance remain open. This slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic same-day distinct-distribution case; implementation and independent source verification remain open.
 
 2026-12-03 blocker-resolution Task 3. The conservative RIC guard now rejects legacy settlement in v17. A v17 journal that used the unsupported bypass fails closed on replay; its bytes are unchanged. This fix is self-reviewed and accounting acceptance remains open.
