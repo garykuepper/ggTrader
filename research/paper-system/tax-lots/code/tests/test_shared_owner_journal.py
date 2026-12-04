@@ -1812,3 +1812,161 @@ def test_receipt_identity_cannot_be_reused_for_another_entitlement(
     after = DurableCaller(state, backend).read()
     assert after["blocked"] is blocked
     assert after["cash"] == pytest.approx(10 if blocked else 20)
+
+
+def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path) -> None:
+    """The precommitted qualification and $2 funding gain survive full replay."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    entitlement = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 5,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    event = {"revision": "r1", "known_date": "2024-11-15", "inputs": entitlement}
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state,
+        tmp_path / "book.json",
+        backend,
+        {"cash": 12, "source_pin": "s1"},
+        {"version": 7, "events": [event]},
+    )
+    actions = [
+        ("policy", "enable_conservative_ric", {"day": "2024-11-01", "source_pin": "s1"}),
+        (
+            "buy",
+            "fill",
+            {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 4,
+                "price": 3,
+                "day": "2024-11-02",
+                "source_pin": "s1",
+            },
+        ),
+        ("entitle", "entitle", {**entitlement, "manifest_revision": "r1"}),
+        (
+            "close",
+            "close_and_fund",
+            {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        ),
+        (
+            "sell60",
+            "fill",
+            {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 3,
+                "day": "2025-01-01",
+                "source_pin": "s1",
+            },
+        ),
+        (
+            "sell61",
+            "fill",
+            {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 3,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        ),
+        (
+            "observe",
+            "observe_ric",
+            {
+                "ident": "r",
+                "actual_date": "2025-01-10",
+                "observed_date": "2025-01-15",
+                "source_pin": "s1",
+                "observed_amount": 20,
+                "receipt_id": "rcpt",
+                "revision": "r1",
+            },
+        ),
+        (
+            "spend",
+            "fill",
+            {
+                "side": "buy",
+                "symbol": "Z",
+                "qty": 1,
+                "price": 25,
+                "day": "2025-01-20",
+                "source_pin": "s1",
+            },
+        ),
+        (
+            "classify",
+            "classify_ric",
+            {
+                "ident": "r",
+                "available_date": "2025-02-01",
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "character": "qualified",
+                "classification_source": "tax",
+                "revision": "r1",
+                "classification": {
+                    "eligible_fraction": 0.5,
+                    "available": "2025-02-01",
+                    "source": "tax",
+                    "revision": "r1",
+                    "ordinary": True,
+                    "complete_holding_history": True,
+                    "no_diminished_risk": True,
+                },
+                "sales": [{"symbol": "X", "qty": 1, "price": 5, "cost": 0, "date": "2025-02-02"}],
+            },
+        ),
+    ]
+    for ident, kind, values in actions[:-1]:
+        result = caller.transact(ident, {"kind": kind, "inputs": values})
+    before = caller.read()
+    _, kind, values = actions[-1]
+    with pytest.raises(ValueError, match="cash"):
+        caller.transact("no-funding", {"kind": kind, "inputs": {**values, "sales": []}})
+    assert caller.read() == before
+    invalid = {
+        **values,
+        "classification": {**values["classification"], "no_diminished_risk": False},
+    }
+    with pytest.raises(ValueError, match="qualification"):
+        caller.transact("bad-history", {"kind": kind, "inputs": invalid})
+    assert caller.read() == before
+    result = caller.transact("classify", {"kind": kind, "inputs": values})
+    assert result["cash"] == pytest.approx(1.875)
+    marked = caller.transact(
+        "mark",
+        {
+            "kind": "mark",
+            "inputs": {"prices": {"X": 5, "Z": 25}, "day": "2025-02-03", "source_pin": "s1"},
+        },
+    )
+    assert marked["mark"]["gross_value"] == pytest.approx(31.875)
+    assert marked["mark"]["tax_liability"] == pytest.approx(0.48)
+    assert marked["mark"]["value"] == pytest.approx(31.395)
+    assert DurableCaller(state, backend).read() == marked
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-02-03", "source_pin": "s1"}}
+    )
+    adjusted = next(event for event in audit["audit"] if event["kind"] == "tax_adjustment")
+    assert adjusted["payload"]["year"] == 2024
+    assert adjusted["payload"]["amount"] == pytest.approx(4.125)
+    funding_sale = [event for event in audit["audit"] if event["kind"] == "sell"][-1]
+    assert funding_sale["date"] == "2025-02-02"
+    assert funding_sale["payload"]["gain"] == pytest.approx(2)

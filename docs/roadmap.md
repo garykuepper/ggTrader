@@ -246,7 +246,7 @@ Version 4 synthetic daily marks also deduct accrued modeled liability and label 
 
 A version 3 replay correction preserves its prior year-end provisional rule for a frozen tiny-wash fixture; independent re-review remains open.
 
-A hypothetical continuous RIC case now runs with a conservative rule that keeps unobserved cash nonspendable while allowing trades using confirmed cash. Qualified character, losses, RIC tax-funding sales and verified evidence remain open.
+Synthetic continuous RIC cases keep unobserved cash nonspendable while allowing trades using confirmed cash. A precommitted qualified case now includes a later gain-only tax-funding sale. Losses, verified evidence and accounting acceptance remain open.
 
 A second hypothetical case precommits qualified classification and a tax-funded sale; it has not yet been implemented.
 

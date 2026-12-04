@@ -217,7 +217,7 @@ The v3 year-end mark's provisional rule now preserves pre-v4 replay, checked aga
 
 The [continuous RIC hand case](../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative nonspendable-receivable rule. Synthetic journal version 5 now exercises it with separately observed receipt and later unqualified classification; qualified character, losses, funded RIC tax sales and verified sources remain open.
 
-A second continuous RIC hand case specifies qualified classification and a tax-funded sale before implementation; it remains hypothetical.
+The second continuous RIC hand case now runs through the shared owner with later qualified classification and a gain-only tax-funded sale. Its synthetic after-tax value is $31.395; this remains self-reviewed and is not accounting acceptance.
 
 Shared journal version 7 durably stops reuse of the same source and receipt ID for different entitlements regardless of revision. Versions 5 and 6 keep earlier duplicate-credit behavior for replay and are not comparison-ready.
 

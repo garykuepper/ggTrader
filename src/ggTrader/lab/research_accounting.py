@@ -652,7 +652,7 @@ class ResearchAccounting:
             "source_pin": source_pin,
         }
 
-    def classify_ric(  # noqa: PLR0913
+    def classify_ric(  # noqa: PLR0912, PLR0913
         self,
         ident: str,
         available_date: str,
@@ -662,6 +662,8 @@ class ResearchAccounting:
         character: str,
         classification_source: str,
         revision: str,
+        classification: dict[str, Any] | None = None,
+        sales: list[dict[str, Any]] | None = None,
     ) -> None:
         """Post and fund a later synthetic RIC classification without backdating knowledge."""
         payment = self._check(payment_date, source_pin)
@@ -669,9 +671,11 @@ class ResearchAccounting:
         item = self._distributions.get(ident)
         if item is None or item["issuer"] != "ric" or not item["received"] or item["classified"]:
             raise ValueError("Missing, unobserved or classified RIC entitlement")
-        if not self._conservative_ric or character != "unqualified":
+        if not self._conservative_ric or character not in ("unqualified", "qualified"):
             raise ValueError("Unsupported RIC character or cash policy")
-        if self._date is None or not (item["observed_date"] <= self._date <= available <= payment):
+        if self._date is None or not (
+            item["observed_date"] <= self._date <= payment and available <= payment
+        ):
             raise ValueError("Unsupported classification chronology")
         if any(
             not isinstance(value, str) or not value.strip() or value.strip().casefold() == "unknown"
@@ -686,13 +690,34 @@ class ResearchAccounting:
             event.kind == "tax_adjustment" for event in book.events
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
+        if (character == "qualified") != (classification is not None):
+            raise ValueError("Qualified classification evidence is required")
+        qualified, revision_date = 0.0, max(item["observed_date"], available)
+        if classification is not None:
+            if not isinstance(classification, dict):
+                raise ValueError("Invalid classification evidence")
+            if (
+                classification.get("available") != available_date
+                or classification.get("source") != classification_source
+                or classification.get("revision") != revision
+            ):
+                raise ValueError("Conflicting classification evidence")
+            qualified, revision_date = _qualified_ric(
+                book, item, classification, item["observed_date"], payment
+            )
+        if revision_date < self._date:
+            raise ValueError("Classification predates the last account action")
+        if sales is not None and not isinstance(sales, list):
+            raise ValueError("Funding sales must be a list")
         book._income.append(
-            (pd.Timestamp(date(year, 12, 31)), "unqualified_dividend", item["amount"])
+            (pd.Timestamp(date(year, 12, 31)), "unqualified_dividend", item["amount"] - qualified)
         )
+        if classification is not None:
+            book._income.append((pd.Timestamp(date(year, 12, 31)), "qualified_dividend", qualified))
         _check_tax_totals(book)
         book._append(
             "ric_classification_observed",
-            pd.Timestamp(available),
+            pd.Timestamp(revision_date),
             {
                 "id": ident,
                 "amount": item["amount"],
@@ -700,9 +725,21 @@ class ResearchAccounting:
                 "character": character,
                 "source": classification_source,
                 "revision": revision,
+                **(
+                    {
+                        "qualified_amount": qualified,
+                        "unqualified_amount": item["amount"] - qualified,
+                        "classification": classification,
+                    }
+                    if classification is not None
+                    else {}
+                ),
             },
         )
-        book._refresh_assessments(pd.Timestamp(available))
+        book._refresh_assessments(pd.Timestamp(revision_date))
+        previous = revision_date
+        for sale in sales or []:
+            previous = _fund_sale(book, sale, previous, payment)
         book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
         _check_tax_totals(book)
         self._book, self._date = book, payment

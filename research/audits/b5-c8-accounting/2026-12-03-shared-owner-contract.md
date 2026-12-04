@@ -214,3 +214,12 @@ and independently retained head
 `603c9b33e1c7e242068d4ff808f8715ee93439a0dc0b6c30d23d3e71ab4fbdfd`.
 Its December tiny-unmatched-wash mark replays without changing the bytes.
 It is not comparison-ready and has not received independent review.
+
+The precommitted continuous qualified RIC case now also runs through the shared
+owner. A later classification allocates $7.50 qualified and $12.50 ordinary
+income, then a gain-only owned-lot sale funds the $4.125 prior-year tax. The
+result is $31.395 of modeled after-tax value, including $0.48 of current-year
+accrued tax. Failed funding and unsupported qualification leave the journal
+unchanged. This synthetic slice is self-reviewed; real source completeness,
+loss and refund handling, independent review and accounting acceptance remain
+open.

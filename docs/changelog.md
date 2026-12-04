@@ -1,5 +1,7 @@
 # Changelog
 
+
+2026-12-03 blocker-resolution Task 3. The precommitted continuous RIC qualified case now uses the shared journal for later lot-level classification and a gain-only tax-funded sale. It produces $31.395 in synthetic after-tax value; failed funding and unsupported qualification roll back. Verified sources, broader tax cases, independent review and accounting acceptance remain open. This slice is self-reviewed.
 2026-12-03 blocker-resolution Task 3. Shared journal version 7 treats different revisions of the same source and receipt ID as the same identity and durably stops cross-entitlement reuse. Versions 5 and 6 retain their earlier duplicate-credit behavior for replay and remain unsuitable for comparisons. Source authenticity and accounting acceptance remain open; this fix is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. Shared journal version 6 durably rejects reuse of a `(source, receipt ID, revision)` for a second RIC entitlement. Version 5 retains its earlier duplicate-credit behavior for replay and is not comparison-ready. Source identity remains a caller assertion; independent re-review and accounting acceptance remain open.
