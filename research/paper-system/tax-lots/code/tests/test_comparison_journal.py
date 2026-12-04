@@ -524,3 +524,27 @@ def test_valid_first_two_writers_persist_conflicting_registration(tmp_path: obje
     assert result["blocked"] and result["cash"] == 100
     assert [entry["id"] for entry in entries] == ["valid", "conflict"]
     assert entries[1]["previous"] == entries[0]["hash"]
+
+
+def test_reopen_legacy_midnight_opening_preserves_hash(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    values = opening()
+    values["window_start"] = "2024-11-01T00:00:00"
+    manifest_value = {"version": 1, "events": []}
+    ledger = module._opening(values)
+    opening_hash = module._hash({"version": 1, "opening": values, "manifest": manifest_value})
+    data = {
+        "version": 1,
+        "opening": values,
+        "manifest": manifest_value,
+        "opening_hash": opening_hash,
+        "opening_event_head": ledger.events[-1].hash,
+        "transactions": [],
+    }
+    path = tmp_path / "legacy.json"
+    path.write_bytes(module._encoded(data))
+    assert module.read(path)["cash"] == 100
+    module.transact(path, "one", command("interest", amount=20, date="2024-11-02"))
+    import json
+
+    assert json.loads(path.read_text())["opening_hash"] == opening_hash

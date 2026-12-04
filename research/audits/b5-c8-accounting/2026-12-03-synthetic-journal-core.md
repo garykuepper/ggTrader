@@ -1,5 +1,7 @@
 # Synthetic journal core — partial Task 2 slice
 
+The synthetic journal accepts previously valid midnight-form opening dates when checking manifest overlap, without changing the stored opening or its hash. Command dates retain their stricter format. This compatibility fix is self-reviewed; source and accounting acceptance remain open.
+
 The synthetic journal refuses a symbolic-link lock path so another journal cannot replace the inode being locked. This is a self-reviewed local safeguard; independent head verification, RIC integration and accounting acceptance remain open.
 
 Status: **Task 2 open; accounting path not accepted**. This self-reviewed experiment is not an independent review and is not suitable for a RIC comparison. Hand cases were committed first at `0e2c8c6c` on base `26193589`; the historical ledger and results were not modified.

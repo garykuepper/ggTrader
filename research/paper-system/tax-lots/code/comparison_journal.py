@@ -12,6 +12,7 @@ from typing import Any, Iterator
 
 import pandas as pd
 from comparison_boundary import open_comparison
+from opening_history import _day
 from tax_lots import TaxParams
 
 
@@ -292,7 +293,7 @@ def _load(path: Path) -> tuple[dict[str, Any], Any, str, dict[str, Any] | None]:
 
 def _check_opening(opening: dict[str, Any], events: list[dict[str, Any]]) -> None:
     """Reject known events whose controls would be bypassed during opening replay."""
-    window = _date(opening["window_start"])
+    window = _day(opening["window_start"]).date()
     if any(_date(event["ex_date"]) <= window for event in events):
         raise ValueError("Known event overlaps opening replay")
 
