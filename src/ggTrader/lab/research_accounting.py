@@ -45,6 +45,11 @@ def _match_receipt(observed: Any, expected: float) -> None:
         raise ValueError("Observed receipt amount mismatch")
 
 
+def _receipt_key(source: str, ident: str, revision: str, independent: bool) -> tuple[str, ...]:
+    """Treat revisions as versions of an identity when requested."""
+    return (source, ident) if independent else (source, ident, revision)
+
+
 def _check_share_totals(book: TaxLotBook) -> None:
     """Reject positions whose combined share count cannot be represented."""
     totals: dict[str, float] = {}
@@ -210,6 +215,7 @@ class ResearchAccounting:
         self._distributions: dict[str, dict[str, Any]] = {}
         self._conservative_ric = False
         self._enforce_receipt_unique = True
+        self._receipt_revision_independent = True
 
     @classmethod
     def from_lots(
@@ -599,14 +605,17 @@ class ResearchAccounting:
             for value in (receipt_id, revision)
         ):
             raise ValueError("Receipt identity and revision are required")
-        identity = (source_pin, receipt_id, revision)
+        identity = _receipt_key(
+            source_pin, receipt_id, revision, self._receipt_revision_independent
+        )
         if self._enforce_receipt_unique and any(
             other is not item
             and other.get("receipt_evidence") is not None
-            and (
+            and _receipt_key(
                 other["receipt_evidence"]["source_pin"],
                 other["receipt_evidence"]["receipt_id"],
                 other["receipt_evidence"]["revision"],
+                self._receipt_revision_independent,
             )
             == identity
             for other in self._distributions.values()

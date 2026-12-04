@@ -1724,9 +1724,12 @@ def test_conservative_ric_conflicting_observed_amount_persists_stop(tmp_path) ->
     assert after["cash"] == before["cash"]
 
 
-@pytest.mark.parametrize(("version", "blocked"), [(5, False), (6, True)])
+@pytest.mark.parametrize(
+    ("version", "second_revision", "blocked"),
+    [(5, "r1", False), (6, "r1", True), (6, "r2", False), (7, "r1", True), (7, "r2", True)],
+)
 def test_receipt_identity_cannot_be_reused_for_another_entitlement(
-    tmp_path, version, blocked
+    tmp_path, version, second_revision, blocked
 ) -> None:
     """One observed source revision cannot credit two separate distributions."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -1798,6 +1801,7 @@ def test_receipt_identity_cannot_be_reused_for_another_entitlement(
         "revision": "r1",
     }
     caller.transact("receipt-1", {"kind": "observe_ric", "inputs": {"ident": "d1", **receipt}})
+    receipt["revision"] = second_revision
     if blocked:
         with pytest.raises(backend.JournalBlocked):
             caller.transact(

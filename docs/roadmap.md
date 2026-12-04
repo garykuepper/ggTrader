@@ -250,7 +250,7 @@ A hypothetical continuous RIC case now runs with a conservative rule that keeps 
 
 A second hypothetical case precommits qualified classification and a tax-funded sale; it has not yet been implemented.
 
-Journal version 6 stops reuse of one asserted receipt identity for two entitlements; version 5 preserves its earlier duplicate-credit behavior for replay and remains unsuitable for comparison.
+Journal version 7 stops reuse of one asserted source and receipt ID for two entitlements regardless of revision; versions 5 and 6 preserve earlier duplicate-credit behavior for replay and remain unsuitable for comparison.
 
 ## B5 and C8 full triage and testing
 

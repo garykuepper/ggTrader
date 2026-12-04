@@ -185,7 +185,10 @@ strategy results or accounting acceptance.
 Version 6 also rejects and durably blocks reuse of a `(source, receipt ID,
 revision)` tuple for a second entitlement. Version 5 retains its historical
 replay behavior, which permits that duplicate credit and is not suitable for
-comparisons. Neither version verifies that the caller's identity is authentic.
+comparisons. A revision is a version of the same receipt, so version 6 still
+allows a second entitlement to reuse the same source and receipt ID under a
+different revision. Version 7 blocks that case regardless of revision. Neither
+version verifies that the caller's identity is authentic.
 
 An atomic terminal operation now stages sales, assessment and payment, seals
 the account on success, and rolls back insolvency. Terminal losses and prior

@@ -77,7 +77,7 @@ The [continuous RIC hand case](../../../research/audits/b5-c8-accounting/2026-12
 
 A second continuous RIC hand case now precommits later qualified classification and a tax-funded sale. It is a calculation awaiting implementation, not an accepted result.
 
-Version 6 stops and records reuse of a source-qualified receipt identity across entitlements. Version 5 preserves its earlier duplicate-credit replay behavior and is not comparison-ready.
+Version 7 stops and records reuse of the same source and receipt ID across entitlements regardless of revision. Versions 5 and 6 preserve earlier duplicate-credit replay behavior and are not comparison-ready.
 
 ## Task 4: Bind verified source records to accounting
 

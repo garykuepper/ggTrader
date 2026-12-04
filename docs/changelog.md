@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Shared journal version 7 treats different revisions of the same source and receipt ID as the same identity and durably stops cross-entitlement reuse. Versions 5 and 6 retain their earlier duplicate-credit behavior for replay and remain unsuitable for comparisons. Source authenticity and accounting acceptance remain open; this fix is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Shared journal version 6 durably rejects reuse of a `(source, receipt ID, revision)` for a second RIC entitlement. Version 5 retains its earlier duplicate-credit behavior for replay and is not comparison-ready. Source identity remains a caller assertion; independent re-review and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic continuous RIC qualified-classification and tax-funded-sale hand case. It is not an implemented or accepted result.
