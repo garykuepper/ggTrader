@@ -65,6 +65,8 @@ The [contract and hand cases](../../../research/audits/b5-c8-accounting/2026-12-
 
 The first shared owner handles attested synthetic opening lots and same-year pre-window fills, splits, gain-only tax funding, unqualified same-year distributions, fictional January ordinary and narrow RIC examples, raw-price daily values and fully liquidated final closes. Its versioned tax core is a provenance-pinned fork of the preserved historical source. A shared synthetic journal and caller replay supported owner operations under an independently retained head. Version 2 pins expected entitlement terms and blocks conflicting registration, but completeness is caller-asserted and daily marks are not journaled. Cross-year opening replay, verified event completeness, qualified distributions, later RIC classification and funding losses remain unsupported. This limited slice does not complete Task 3.
 
+Review corrections enforce earlier expected registrations, check settlement's as-of date and bind same-ID conflict stops to their original request for recovery. Independent re-review remains required.
+
 ## Task 4: Bind verified source records to accounting
 
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.

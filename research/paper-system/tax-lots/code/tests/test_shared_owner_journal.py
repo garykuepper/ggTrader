@@ -453,3 +453,179 @@ def test_manifest_rejects_changed_economic_terms_even_with_same_revision(tmp_pat
         caller.transact("event", {"kind": "entitle", "inputs": changed})
     assert caller.read()["cash"] == 100
     assert caller.read()["blocked"] is True
+
+
+def test_manifest_reused_id_conflict_durably_blocks(tmp_path) -> None:
+    """A revised event cannot evade the stop by reusing its registration ID."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    event = {"revision": "r1", "known_date": "2025-04-01", "inputs": inputs}
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    command = {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r1"}}
+    caller.transact("event", command)
+    conflict = {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r2"}}
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact("event", conflict)
+    assert DurableCaller(tmp_path / "caller.json", backend).read()["blocked"] is True
+
+
+def test_reused_id_stop_recovery_binds_original_request(tmp_path, monkeypatch) -> None:
+    """A lost conflicting-stop response recovers only its own exact request."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    event = {"revision": "r1", "known_date": "2025-04-01", "inputs": inputs}
+    state, journal = tmp_path / "caller.json", tmp_path / "book.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    caller.transact("event", {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r1"}})
+    original = backend._write
+
+    def lost_response(path, value):
+        original(path, value)
+        raise OSError("uncertain conflict")
+
+    monkeypatch.setattr(backend, "_write", lost_response)
+    conflict = {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r2"}}
+    with pytest.raises(OSError, match="uncertain"):
+        caller.transact("event", conflict)
+    monkeypatch.setattr(backend, "_write", original)
+    caller = DurableCaller(state, backend)
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact("event", conflict)
+    saved = json.loads(journal.read_text())
+    assert saved["transactions"][-1]["origin"]["caller_id"] == "event"
+    assert caller.read()["blocked"] is True
+    origin = saved["transactions"][-1]["origin"]
+    first = backend._conflict_id(origin, set())
+    assert backend._conflict_id(origin, {first}) == first + ":1"
+
+
+def test_later_expected_registration_cannot_skip_earlier_event(tmp_path) -> None:
+    """An event registered late cannot advance past a missing earlier event."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    first = {
+        "ident": "a",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    later = {
+        "ident": "b",
+        "symbol": "Y",
+        "per_share": 1,
+        "ex_date": "2025-05-02",
+        "pay_date": "2025-05-16",
+        "source_pin": "s1",
+    }
+    events = [{"revision": "r1", "known_date": "2025-04-01", "inputs": x} for x in (first, later)]
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": events},
+    )
+    with pytest.raises(ValueError, match="earlier entitlement"):
+        caller.transact(
+            "later", {"kind": "entitle", "inputs": {**later, "manifest_revision": "r1"}}
+        )
+    assert caller.read()["blocked"] is False
+
+
+def test_ric_as_of_cannot_skip_intervening_expected_event(tmp_path) -> None:
+    """Settlement cannot advance past an unregistered ex-date after cash receipt."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    ric = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    later = {
+        "ident": "later",
+        "symbol": "Y",
+        "per_share": 1,
+        "ex_date": "2025-01-15",
+        "pay_date": "2025-02-01",
+        "source_pin": "s1",
+    }
+    events = [{"revision": "r1", "known_date": "2024-11-15", "inputs": x} for x in (ric, later)]
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 2, "events": events},
+    )
+    caller.transact("ric", {"kind": "entitle", "inputs": {**ric, "manifest_revision": "r1"}})
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        },
+    )
+    before = caller.read()
+    with pytest.raises(ValueError, match="entitlement"):
+        caller.transact(
+            "receipt",
+            {
+                "kind": "settle_ric",
+                "inputs": {
+                    "ident": "r",
+                    "actual_date": "2025-01-10",
+                    "observed_date": "2025-01-11",
+                    "payment_date": "2025-01-12",
+                    "as_of": "2025-01-17",
+                    "observed_amount": 10,
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before

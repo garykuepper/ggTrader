@@ -28,6 +28,30 @@ def _hash(value: Any) -> str:
     return hashlib.sha256(_encode(value)).hexdigest()
 
 
+def _conflict_id(origin: dict[str, Any], occupied: set[str]) -> str:
+    """Allocate a deterministic collision-safe internal conflict identifier."""
+    base = "event-conflict:" + _hash(origin)
+    candidate = base
+    suffix = 0
+    while candidate in occupied:
+        suffix += 1
+        candidate = f"{base}:{suffix}"
+    return candidate
+
+
+def _same_event_conflict(old: Any, new: Any) -> bool:
+    """Identify a changed entitlement for the same originally registered event."""
+    return bool(
+        isinstance(old, dict)
+        and isinstance(new, dict)
+        and old.get("kind") == new.get("kind") == "entitle"
+        and isinstance(old.get("inputs"), dict)
+        and isinstance(new.get("inputs"), dict)
+        and old["inputs"].get("ident") == new["inputs"].get("ident")
+        and _encode(old) != _encode(new)
+    )
+
+
 def _path(path: str | Path) -> Path:
     """Reserve sidecar names against conflicting journal paths."""
     original = Path(path)
@@ -168,6 +192,16 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     return json.loads(_encode(owner.snapshot()))
 
 
+def _check_earlier(owner: ResearchAccounting, events: list[dict[str, Any]], ex_date: str) -> None:
+    """Do not advance an entitlement past an unregistered earlier event."""
+    if any(
+        event["inputs"]["ident"] not in owner._distributions
+        and event["inputs"]["ex_date"] < ex_date
+        for event in events
+    ):
+        raise ValueError("An earlier entitlement must be registered first")
+
+
 def _apply(
     owner: ResearchAccounting, manifest: dict[str, Any], command: dict[str, Any]
 ) -> dict[str, Any]:
@@ -184,13 +218,16 @@ def _apply(
         expected = next((e for e in events if e["inputs"]["ident"] == inputs.get("ident")), None)
         if expected is None:
             raise ValueError("Entitlement is not in the manifest")
+        _check_earlier(owner, events, expected["inputs"]["ex_date"])
         revision = inputs.pop("manifest_revision", None)
         if revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"]):
             owner._journal_blocked = True
             return {**json.loads(_encode(owner.snapshot())), "blocked": True}
         command = {"kind": kind, "inputs": inputs}
     else:
-        day = inputs.get("day", inputs.get("payment_date", inputs.get("actual_date")))
+        day = inputs.get(
+            "as_of", inputs.get("day", inputs.get("payment_date", inputs.get("actual_date")))
+        )
         if not isinstance(day, str):
             raise ValueError("Command date is required")
         for event in events:
@@ -219,25 +256,44 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
     head = initial_head(data["opening"], data["manifest"])
     if data["opening_hash"] != head or not isinstance(data["transactions"], list):
         raise ValueError("Invalid opening hash")
-    seen: set[str] = set()
+    seen: dict[str, dict[str, Any]] = {}
     for record in data["transactions"]:
-        if not isinstance(record, dict) or set(record) != {
-            "id",
-            "command",
-            "previous",
-            "result",
-            "hash",
-        }:
+        if not isinstance(record, dict) or set(record) not in (
+            {
+                "id",
+                "command",
+                "previous",
+                "result",
+                "hash",
+            },
+            {"id", "command", "previous", "result", "hash", "origin"},
+        ):
             raise ValueError("Invalid journal record")
         ident = record["id"]
         if not isinstance(ident, str) or not ident.strip() or ident in seen:
             raise ValueError("Invalid or duplicate transaction ID")
-        seen.add(ident)
         payload = {key: record[key] for key in ("id", "command", "previous", "result")}
+        origin = record.get("origin")
+        if origin is not None:
+            if (
+                data["manifest"]["version"] != 2
+                or not isinstance(origin, dict)
+                or set(origin) != {"caller_id", "command_hash", "previous"}
+                or origin["previous"] != head
+                or origin["command_hash"] != _hash(record["command"])
+                or origin["caller_id"] not in seen
+                or not _same_event_conflict(seen[origin["caller_id"]]["command"], record["command"])
+                or ident != _conflict_id(origin, set(seen))
+            ):
+                raise ValueError("Invalid conflict origin")
+            payload["origin"] = origin
         if record["previous"] != head or record["hash"] != _hash(payload):
             raise ValueError("Invalid transaction hash")
         if _apply(owner, data["manifest"], record["command"]) != record["result"]:
             raise ValueError("Journal replay result mismatch")
+        if origin is not None and not record["result"].get("blocked"):
+            raise ValueError("Conflict origin must produce a blocked result")
+        seen[ident] = record
         head = record["hash"]
     return data, owner, head
 
@@ -307,11 +363,18 @@ def transact(
         data, owner, head = _load(path)
         if expected_head != head:
             last = data["transactions"][-1] if data["transactions"] else None
+            origin = last.get("origin") if last else None
+            direct = last and last["id"] == identifier and origin is None
+            bound = origin == {
+                "caller_id": identifier,
+                "command_hash": _hash(command),
+                "previous": expected_head,
+            }
             if not (
                 uncertain_retry
                 and last
                 and last["previous"] == expected_head
-                and last["id"] == identifier
+                and (direct or bound)
                 and _encode(last["command"]) == _encode(command)
             ):
                 raise ValueError("Expected journal head mismatch")
@@ -320,10 +383,22 @@ def transact(
             if result.get("blocked"):
                 raise JournalBlocked("Invalid expected entitlement", result)
             return result
-        if any(item["id"] == identifier for item in data["transactions"]):
-            raise ValueError("Conflicting transaction ID")
+        occupied = {item["id"]: item for item in data["transactions"]}
+        prior = occupied.get(identifier)
+        origin = None
+        if prior is not None:
+            if not (
+                data["manifest"]["version"] == 2
+                and _same_event_conflict(prior["command"], command)
+                and not owner._journal_blocked
+            ):
+                raise ValueError("Conflicting transaction ID")
+            origin = {"caller_id": identifier, "command_hash": _hash(command), "previous": head}
+            identifier = _conflict_id(origin, set(occupied))
         result = _apply(owner, data["manifest"], command)
         record = {"id": identifier, "command": command, "previous": head, "result": result}
+        if origin is not None:
+            record["origin"] = origin
         record["hash"] = _hash(record)
         data["transactions"].append(record)
         _write(path, data)

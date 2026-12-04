@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Corrected three synthetic manifest bypasses involving settlement as-of dates, skipped earlier registrations and conflicting reused transaction IDs. Conflict-stop recovery binds the original request and predecessor. Focused journal and caller checks passed 25 tests; independent re-review and real source completeness remain open.
+
 2026-12-03 blocker-resolution Task 3. Shared journal manifest version 2 pins asserted dividend entitlement terms and revisions, stops ex-date actions before expected registration, and persists conflicting-registration blocks across restart. The version 1 empty placeholder remains readable. Manifest completeness and source availability remain caller assertions; the path is synthetic and not accepted for comparison.
 
 2026-12-03 blocker-resolution Task 3. The shared synthetic owner and journal now run a narrow unqualified RIC January hand case: a provisional 2024 assessment is revised by $2.40 after payment evidence, 2025 tax is $12 and final cash is $145.60. The asserted earliest cash date blocks intervening actions. The empty manifest, source assertions, lack of later classification and lack of durable conflict stops block comparison acceptance. This slice is self-reviewed.

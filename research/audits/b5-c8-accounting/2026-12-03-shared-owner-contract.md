@@ -138,6 +138,9 @@ distribution manifest in version 1. Version 2 pins asserted expected entitlement
 terms and revisions, refuses ex-date actions until registration, and retains a
 blocked outcome for a conflicting registration. Neither version independently
 proves completeness or detects an event omitted from the manifest.
+Registration of a later event cannot skip an earlier one; settlement checks its
+as-of date for intervening events. A conflicting registration that reuses its
+original transaction ID produces an origin-bound stop with collision-safe ID.
 It does not capture daily marks or enforce external evidence. The shared owner
 and journal now exercise a narrow synthetic RIC
 case with a declared and record-dated fourth-quarter distribution, actual
