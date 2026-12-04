@@ -56,10 +56,12 @@ The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-p
 
 ## Task 3: Specify and validate one accounting owner
 
-- [ ] **Planned:** Write a versioned contract for one common research entry point: inputs, output events and fixed source pins; durable independent head/pending-request storage; chronological close/funding; lot identity; dividends, splits and tax characterization; supported opening history, losses, carries, refunds and wash scope. Preserve all unsupported cases as explicit stops.
-- [ ] **Planned:** Before implementation, commit hand figures for the original January scenario with explicitly stated fictional issuer facts, day-30/day-31 replacement boundaries, mixed-term lots, taxable funding sale, insufficient cash and terminal liquidation. Keep the original issuer-unknown case unsupported and unchanged.
-- [ ] **Planned:** Implement the smallest versioned path and targeted failing-first tests proving every case through the same public entry point, including atomic rollback, crash/retry, source-pin mismatch, delayed dividend classification and incomplete opening history. Do not move pinned historical files without verified move records.
+- [x] **Done:** Write a versioned contract for one common research entry point: inputs, output events and fixed source pins; durable independent head/pending-request storage; chronological close/funding; lot identity; dividends, splits and tax characterization; supported opening history, losses, carries, refunds and wash scope. Preserve all unsupported cases as explicit stops.
+- [x] **Done:** Before implementation, commit hand figures for the original January scenario with explicitly stated fictional issuer facts, day-30/day-31 replacement boundaries, mixed-term lots, taxable funding sale, insufficient cash and terminal liquidation. Keep the original issuer-unknown case unsupported and unchanged.
+- [ ] **Running:** Implement the smallest versioned path and targeted failing-first tests proving every case through the same public entry point, including atomic rollback, crash/retry, source-pin mismatch, delayed dividend classification and incomplete opening history. Do not move pinned historical files without verified move records.
 - [ ] **Planned:** Run targeted tax-lot tests, `scripts/study.py check research/audits/b5-c8-accounting`, `scripts/verify_pins.py --summary`, and relevant import-boundary checks. Record tested code SHA, fixture inputs, outputs and remaining exclusions; obtain scoped independent review. Do not label real accounting accepted while provider and cross-study gates remain open.
+
+The [contract and hand cases](../../../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) were committed before this implementation. A durable caller persists a confirmed head and exact pending request separately from the journal. Its narrow synthetic tests use the existing study journal; it is not yet the common accounting path. Independent review and accounting acceptance remain open.
 
 ## Task 4: Bind verified source records to accounting
 
