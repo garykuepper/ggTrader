@@ -1,5 +1,7 @@
 # B5/C8 accounting audit: comparison path remains blocked
 
+2026-12-03: Synthetic qualified RIC holding-period and delayed-character hand cases are recorded before testing. Implementation and accounting acceptance remain open; no research comparison is authorized.
+
 2026-12-03 independent-head implementation: the synthetic journal now requires a caller-retained head for creation, reads and transactions and returns the next head, including with a durable blocked outcome. Explicit uncertain retries accept only the matching immediate successor and re-sync the directory; bound receipt conflicts require the original caller ID. The caller must durably and independently retain and serialize the head and pending request. Versions 1, 2 and 4 keep their existing supported replay; version 3 remains rejected. Source authenticity, completeness, independent review and accounting acceptance remain open; this synthetic implementation is self-reviewed and is not authorized for comparisons.
 
 Earlier dated entries describe the state at that time.
