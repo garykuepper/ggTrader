@@ -152,3 +152,77 @@ def test_opening_rejects_nonfinite_aggregate_basis() -> None:
             complete_opening=True,
             no_prior_wash_adjustments=True,
         )
+
+
+def test_tax_funding_sale_gain_belongs_to_new_year() -> None:
+    """Close 2024, fund tax in January, and settle the new year's gain."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2024-10-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-09-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.interest(100, "2024-10-10", "fixture-v1")
+    funding = owner.close_and_fund(
+        2024,
+        "2025-01-02",
+        "fixture-v1",
+        [{"symbol": "X", "qty": 1, "price": 150, "cost": 15, "date": "2025-01-02"}],
+    )
+    assert funding == {"tax": pytest.approx(24), "cash": pytest.approx(211)}
+    terminal = owner.close_year(2025, "2025-12-31", "fixture-v1")
+    assert terminal == {"tax": pytest.approx(8.4), "cash": pytest.approx(202.6)}
+    events = owner.audit_events()
+    sequence = [(event.kind, event.date.date().isoformat()) for event in events]
+    assert (
+        sequence.index(("tax_assessment", "2024-12-31"))
+        < sequence.index(("sell", "2025-01-02"))
+        < sequence.index(("tax_payment", "2025-01-02"))
+    )
+    cost = next(event for event in events if event.kind == "funding_cost")
+    assert cost.payload == {"gross": 150, "cost": 15}
+
+
+def test_tax_funding_insolvency_rolls_back() -> None:
+    """An underfunded close preserves state and permits a correctly dated retry."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=0, source_pin="fixture-v1")
+    owner.interest(100, "2024-06-01", "fixture-v1")
+    owner.fill("buy", "X", 1, 100, "2024-07-01", "fixture-v1")
+    before = owner.snapshot()
+    with pytest.raises(ValueError):
+        owner.close_and_fund(2024, "2025-01-02", "fixture-v1", [])
+    assert owner.snapshot() == before
+    assert owner.close_and_fund(
+        2024,
+        "2025-01-02",
+        "fixture-v1",
+        [{"symbol": "X", "qty": 1, "price": 100, "cost": 0, "date": "2025-01-02"}],
+    )["cash"] == pytest.approx(76)
+
+
+def test_finite_cash_does_not_hide_annual_gain_overflow() -> None:
+    """The aggregate tax bucket remains finite after separately finite sales."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2025-01-01",
+        lots=[
+            {"id": "x", "symbol": "X", "qty": 1, "basis": 0, "date": "2024-12-01"},
+            {"id": "y", "symbol": "Y", "qty": 1, "basis": 0, "date": "2024-12-01"},
+        ],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.fill("sell", "X", 1, 1e308, "2025-01-02", "fixture-v1")
+    owner.fill("buy", "Z", 1, 1e308, "2025-01-03", "fixture-v1")
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="nonfinite"):
+        owner.fill("sell", "Y", 1, 1e308, "2025-01-04", "fixture-v1")
+    assert owner.snapshot() == before

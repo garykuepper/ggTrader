@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. The synthetic shared owner now stages interest, a year close, costed gain-only funding sales and tax payment atomically. The hand case pays $24 for 2024, then $8.40 for the 2025 funding gain and leaves $202.60. Funding losses, amendments, missing evidence and accounting acceptance remain open. This slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Added explicitly attested opening lots to the shared synthetic owner and reject nonfinite fill and opening aggregates. The mixed-term hand case preserves both lot identities and yields $280.50 after $19.50 tax. The targeted shared and historical tax-lot checks passed 62 tests. This is a self-reviewed synthetic slice; source verification, pre-window fill replay and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Added a limited shared accounting owner and a provenance-pinned fork of the historical tax-lot primitive. The owner covers empty synthetic openings, same-year fills and fully liquidated final closes; 57 focused checks passed. This self-reviewed slice does not provide dividends, opening lots, funding, split handling, daily values or durable replay, and accounting acceptance remains open.

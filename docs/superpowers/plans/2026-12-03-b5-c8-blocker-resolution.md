@@ -63,7 +63,7 @@ The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-p
 
 The [contract and hand cases](../../../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) were committed before this implementation. A durable caller persists a confirmed head and exact pending request separately from the journal. Its narrow synthetic tests use the existing study journal; it is not yet the common accounting path. Independent review and accounting acceptance remain open.
 
-The first shared owner handles attested synthetic opening lots, same-year fills and fully liquidated final closes. Its versioned tax core is a provenance-pinned fork of the preserved historical source. The owner does not yet implement pre-window fills, dividends, splits, funding, daily values or durable replay; this limited slice does not complete Task 3.
+The first shared owner handles attested synthetic opening lots, fills, a gain-only tax-funding sale and fully liquidated final closes. Its versioned tax core is a provenance-pinned fork of the preserved historical source. The owner does not yet implement pre-window fills, dividends, splits, funding losses, daily values or durable replay; this limited slice does not complete Task 3.
 
 ## Task 4: Bind verified source records to accounting
 
