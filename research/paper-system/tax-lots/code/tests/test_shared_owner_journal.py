@@ -1,0 +1,162 @@
+"""Exercise persistent caller and shared accounting through one journal."""
+
+import importlib
+import importlib.util
+import json
+
+import pytest
+
+from ggTrader.lab.research_accounting_caller import DurableCaller
+
+pytestmark = pytest.mark.study
+
+
+def test_owner_journal_reopens_with_retained_independent_head(tmp_path) -> None:
+    """A cash opening and sale survive replay through the public caller."""
+    name = "ggTrader.lab.research_accounting_journal"
+    assert importlib.util.find_spec(name) is not None, "Shared journal is missing"
+    backend = importlib.import_module(name)
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 100, "source_pin": "s1"}, {"version": 1, "events": []}
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    result = caller.transact(
+        "sell",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 120,
+                "day": "2025-02-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert result["cash"] == pytest.approx(120)
+    reopened = DurableCaller(state, backend)
+    assert reopened.read() == result
+    saved = json.loads(journal.read_text())
+    saved["transactions"] = saved["transactions"][:-1]
+    journal.write_text(json.dumps(saved))
+    with pytest.raises(ValueError, match="head"):
+        reopened.read()
+
+
+def test_uncertain_commit_retries_only_exact_request(tmp_path, monkeypatch) -> None:
+    """A committed journal write followed by a lost response is applied once."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 100, "source_pin": "s1"}, {"version": 1, "events": []}
+    )
+    actual_write = backend._write
+
+    def lost_response(path, data):
+        actual_write(path, data)
+        raise OSError("uncertain journal commit")
+
+    monkeypatch.setattr(backend, "_write", lost_response)
+    command = {
+        "kind": "interest",
+        "inputs": {"amount": 20, "day": "2025-01-02", "source_pin": "s1"},
+    }
+    with pytest.raises(OSError, match="uncertain"):
+        caller.transact("interest", command)
+    monkeypatch.setattr(backend, "_write", actual_write)
+    caller = DurableCaller(state, backend)
+    with pytest.raises(ValueError, match="recovery"):
+        caller.transact("other", command)
+    assert caller.transact("interest", command)["cash"] == pytest.approx(120)
+    assert len(json.loads(journal.read_text())["transactions"]) == 1
+
+
+def test_non_ric_january_case_replays_through_durable_owner(tmp_path) -> None:
+    """A fictional ordinary distribution and its tax survive full journal replay."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 1, "events": []},
+    )
+    commands = [
+        (
+            "entitle",
+            {
+                "ident": "d",
+                "symbol": "X",
+                "per_share": 10,
+                "ex_date": "2024-12-02",
+                "pay_date": "2025-01-02",
+                "source_pin": "s1",
+                "issuer": "non_ric_non_reit",
+            },
+        ),
+        (
+            "close_and_fund",
+            {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        ),
+        ("receive", {"ident": "d", "day": "2025-01-02", "source_pin": "s1"}),
+        (
+            "classify",
+            {"ident": "d", "character": "unqualified", "day": "2025-01-02", "source_pin": "s1"},
+        ),
+        (
+            "fill",
+            {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 150,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        ),
+        ("close_year", {"year": 2025, "day": "2025-12-31", "source_pin": "s1"}),
+    ]
+    for index, (kind, inputs) in enumerate(commands):
+        result = caller.transact(str(index), {"kind": kind, "inputs": inputs})
+    assert result["cash"] == pytest.approx(145.6)
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == result
+
+
+def test_bad_command_does_not_strand_durable_caller(tmp_path) -> None:
+    """A deterministic invalid request leaves no pending retry behind."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 1, "events": []},
+    )
+    with pytest.raises(ValueError):
+        caller.transact("bad", {"kind": "fill", "inputs": {}})
+    assert caller.read()["cash"] == pytest.approx(100)

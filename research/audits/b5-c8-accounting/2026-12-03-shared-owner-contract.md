@@ -126,7 +126,15 @@ classification remain unsupported. Empty-cash openings are pinned on the first
 actual action, without inventing an earlier date. Explicit splits update share
 quantities and basis; same-day split and ex-date combinations stop. A complete,
 attested pre-window fill history can be replayed for at least 30 days within one
-tax year. Cross-year opening replay and nonzero prior tax or wash adjustments
-remain unsupported. The owner has no durable replay and does not connect to the
-separate durable caller yet.
+tax year. Replay also requires explicit attestations that no cash movements were
+omitted and no earlier same-year taxable activity is missing. Cross-year opening
+replay and nonzero prior tax or wash adjustments remain unsupported.
+
+A new shared journal replays supported owner commands and verifies an independently
+retained caller head. Its durable caller records requests before publication and
+recovers an exact uncertain successor. The fictional January example replays to
+$145.60 through this path. The journal only accepts an empty, caller-asserted
+distribution manifest; it cannot prove completeness or detect an omitted event.
+It does not capture daily marks, enforce external evidence or support RIC
+settlement. Independent review and accounting acceptance remain open.
 It is not comparison-ready and has not received independent review.

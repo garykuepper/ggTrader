@@ -128,3 +128,23 @@ def test_january_issuer_must_exclude_reits_and_rics():
         account.entitle("d1", "X", 10, "2024-12-02", "2025-01-02", "pin", issuer="non_ric")
     assert account.snapshot() == before
     account.entitle("d1", "X", 10, "2024-12-02", "2025-01-02", "pin", issuer="non_ric_non_reit")
+
+
+def test_history_requires_and_records_absence_of_omitted_activity():
+    """Fill-only replay needs explicit cash and earlier tax history assertions."""
+    attestations = {
+        "complete_history": True,
+        "no_prior_tax_or_pending_wash": True,
+        "no_prior_wash_adjustments": True,
+    }
+    with pytest.raises(ValueError, match="attestation"):
+        ResearchAccounting.from_history(0, "pin", "2024-10-01", "2024-11-01", [], [], attestations)
+    attestations.update(
+        no_unrepresented_cash_movements=True, no_earlier_same_year_taxable_activity=True
+    )
+    account = ResearchAccounting.from_history(
+        0, "pin", "2024-10-01", "2024-11-01", [], [], attestations
+    )
+    payload = account.audit_events()[-1].payload
+    assert payload["no_unrepresented_cash_movements"] is True
+    assert payload["no_earlier_same_year_taxable_activity"] is True

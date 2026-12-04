@@ -415,6 +415,8 @@ def test_pre_window_replacement_keeps_adjusted_purchase_basis() -> None:
         fills=[{"side": "buy", "symbol": "X", "qty": 1, "price": 80, "date": "2024-10-20"}],
         attestations={
             "complete_history": True,
+            "no_unrepresented_cash_movements": True,
+            "no_earlier_same_year_taxable_activity": True,
             "no_prior_tax_or_pending_wash": True,
             "no_prior_wash_adjustments": True,
         },

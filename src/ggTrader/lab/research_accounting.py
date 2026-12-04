@@ -191,7 +191,14 @@ class ResearchAccounting:
         attestations: dict[str, bool],
     ) -> "ResearchAccounting":
         """Replay an attested same-year history before opening the window."""
-        if not isinstance(attestations, dict) or attestations.get("complete_history") is not True:
+        if not isinstance(attestations, dict) or any(
+            attestations.get(key) is not True
+            for key in (
+                "complete_history",
+                "no_unrepresented_cash_movements",
+                "no_earlier_same_year_taxable_activity",
+            )
+        ):
             raise ValueError("Complete history attestation required")
         try:
             start = date.fromisoformat(history_start)
@@ -242,6 +249,8 @@ class ResearchAccounting:
                 "window": window_start,
                 "complete": True,
                 "fill_count": len(fills),
+                "no_unrepresented_cash_movements": True,
+                "no_earlier_same_year_taxable_activity": True,
             },
         )
         account._date = window
