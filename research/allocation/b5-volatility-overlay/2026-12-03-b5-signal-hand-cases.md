@@ -29,3 +29,13 @@ is ((20a/21)^2 + 20(a/21)^2 = 20a^2/21). Dividing by 20 and multiplying by
 The calendar and return inputs are invented. The checked calculation begins
 with supplied total returns and does not derive them from closes or corporate
 actions.
+
+## Synthetic check results
+
+The fixture matched the variance, median and weights above. It also rejected
+an extra return on the decision date and showed that future return values and
+release times could not change the earlier result. All 19 signal checks passed
+among 78 B5 study tests under the shared 4G wrapper. These checks use a fixed
+16:00 Eastern close on each synthetic session and require each return by its
+own session cutoff. Self-reviewed. Historical release evidence, complete return
+construction and execution and accounting integration remain open.
