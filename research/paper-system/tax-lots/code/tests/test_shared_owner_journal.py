@@ -2741,6 +2741,24 @@ def test_v17_cross_year_ric_terminal_settlement(tmp_path) -> None:
         },
     )
     assert close["cash"] == pytest.approx(97.6)
+    before_legacy, bytes_before_legacy = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="conservative RIC receipt path"):
+        caller.transact(
+            "legacy-settlement",
+            {
+                "kind": "settle_ric",
+                "inputs": {
+                    "ident": "r",
+                    "actual_date": "2025-01-10",
+                    "observed_date": "2025-01-15",
+                    "payment_date": "2025-01-16",
+                    "source_pin": "s1",
+                    "observed_amount": 10,
+                    "as_of": "2025-01-16",
+                },
+            },
+        )
+    assert caller.read() == before_legacy and journal.read_bytes() == bytes_before_legacy
     observed = caller.transact(
         "observe",
         {

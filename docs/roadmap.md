@@ -376,3 +376,5 @@ Synthetic journal v15 preserves the terminal scoring mark across audit and reope
 Synthetic journal v16 retains the original scoring-day mark through later settlement; review remains open.
 
 Synthetic journal v17 runs the precommitted cross-year RIC terminal-sale case; review and accounting acceptance remain open.
+
+V17 now rejects legacy RIC settlement; journals that previously used the bypass fail closed on replay. Review remains open.

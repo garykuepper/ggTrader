@@ -277,3 +277,7 @@ the prior year before the receipt and recording the later tax revision. The
 precommitted synthetic example retains its $107.60 provisional scoring mark
 and yields $105.20 final cash. Trading remains sealed. This slice is
 self-reviewed; verified evidence and accounting acceptance remain open.
+
+The v17 conservative RIC guard rejects the legacy settlement command. A v17
+journal that previously used that unsupported bypass fails closed on replay;
+its bytes are not migrated. Earlier version guards retain their behavior.

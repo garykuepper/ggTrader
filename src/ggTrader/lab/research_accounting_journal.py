@@ -302,26 +302,11 @@ def _close_mark(
 
 def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[str, Any]) -> None:
     """Validate the operation's format version and last saved close boundary."""
-    if kind in (
-        "enable_conservative_ric",
-        "observe_ric",
-        "classify_ric",
-    ) and owner._manifest_version not in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
-        raise ValueError("Conservative RIC operations require manifest version 5 or later")
-    if kind == "settle_ric" and owner._manifest_version in (
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
+    if kind in ("enable_conservative_ric", "observe_ric", "classify_ric") and (
+        owner._manifest_version < 5
     ):
+        raise ValueError("Conservative RIC operations require manifest version 5 or later")
+    if kind == "settle_ric" and owner._manifest_version >= 5:
         raise ValueError("Version 5 and later require the conservative RIC receipt path")
     action_date = inputs.get(
         "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))

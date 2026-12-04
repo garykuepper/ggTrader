@@ -300,3 +300,5 @@ V15 preserves the terminal scoring mark across audit and reopen. Review and acco
 V16 retains the original scoring-day mark separately through later settlement; review and accounting acceptance remain open.
 
 Synthetic v17 runs the cross-year RIC terminal-sale case with $105.20 final cash and a separately retained $107.60 provisional scoring mark. Review and accounting acceptance remain open.
+
+The v17 legacy RIC settlement bypass is rejected; any v17 journal that used it fails closed on replay. Independent review remains open.
