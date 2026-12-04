@@ -6,13 +6,17 @@ is unchanged. The required 273-close SPY warm-up is not verified.
 
 ## Candidate sources
 
-Tiingo is a candidate for observed daily bars. Its [EOD documentation](https://www.tiingo.com/documentation/end-of-day)
+Tiingo's free Starter plan is not eligible for the proposed persistent capture: its current terms
+prohibit retaining the data and derived products in durable storage. Its paid Power plan also has
+deletion and independent-reconciliation restrictions, so paying does not by itself clear the gate.
+See the [dated provider follow-up](2026-12-04-etf-price-provider-follow-up.md).
+Tiingo's [EOD documentation](https://www.tiingo.com/documentation/end-of-day)
 describes `open` and `close` separately from `adjOpen` and `adjClose`; the latter reflect splits and
 distributions. The vendor says most data is available at 5:30 p.m. EST and updated for corrections
 until 8 p.m. EST. These statements do not establish that SPY, SSO and BIL are available by a
 20:00 Eastern cutoff, that the bar is the auction price, or when past revisions first appeared.
-Verify these instrument by instrument. The free individual tier is for internal personal use;
-verify the [license](https://www.tiingo.com/pricing) before retaining or sharing raw artifacts.
+These unresolved questions require instrument-specific evidence from a source whose license permits
+the planned capture and research use.
 
 [Massive's aggregate schema](https://massive.com/docs/rest/stocks/aggregates/custom-bars) offers
 `adjusted=false` and an aggregate-window start time; its

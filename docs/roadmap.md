@@ -1,5 +1,9 @@
 # Roadmap
 
+2026-12-04 source update: Tiingo Starter cannot support the proposed durable ETF capture under its
+current terms. The [provider follow-up](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md)
+records remaining free-source and paid-plan limits; the research data gates remain blocked.
+
 2026-12-03. The owner approved the [blocker-resolution implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md). Task 1 is Done. The [historical source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#historical-source-audit-for-the-blocker-resolution-plan-2026-12-03-eastern) found no complete as-traded price and publication history for any case. Registration and scoring remain blocked.
 
 

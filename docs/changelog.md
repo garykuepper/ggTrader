@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-04: Documented Tiingo's Starter storage restriction and paid-plan retention and
+  reconciliation limits. The proposed reproducible ETF capture remains blocked pending an eligible
+  source and verified price and action coverage; no provider data was ingested.
+
 
 2026-12-04 blocker-resolution Task 5. Recorded a versioned blocked accounting decision tied to reviewed synthetic revision `52a5ded8`. Real inputs, the source bridge, reconciliation and excluded tax cases remain unresolved; comparisons remain gated.
 
