@@ -7,8 +7,8 @@
 - [Evidence and triage](2026-12-03-b5-volatility-overlay.md)
 - [Proposed brief, not registered](2026-12-03-b5-volatility-overlay-brief.md)
 - [Bill-rate proxy and synthetic checks](2026-12-03-b5-volatility-overlay-amendment.md)
-- [Synthetic opening execution cases](2026-12-03-b5-opening-hand-cases.md)
-- [Synthetic volatility signal cases](2026-12-03-b5-signal-hand-cases.md)
+- [Synthetic opening execution cases](evidence/2026-12-03-b5-opening-hand-cases.md)
+- [Synthetic volatility signal cases](evidence/2026-12-03-b5-signal-hand-cases.md)
 - [Study card](study.toml)
 
 The scoring driver is a scaffold. Study-local code covers synthetic signal, accrual, transfer and ETF opening checks. No market data or strategy result has been produced. The brief intentionally leaves both evaluation dates pending; the study checker requires valid dates, so it cannot pass until those dates are properly selected before registration.

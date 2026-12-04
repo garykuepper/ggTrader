@@ -81,6 +81,6 @@ most in the 10¹⁸ place. A submitted reserve may have three additional decimal
 places to carry the product of close equity and the reserve rate. Settled and resulting cash accept encoded exponents from −44 through +36 and a leading digit at most in the 10³⁶ place, allowing an exact returned balance to enter a later call; results outside those limits fail closed. Share
 holdings and signed order quantities are bounded to 10¹⁸ shares in magnitude.
 Invalid numbers and orders raise errors before a result is returned. These
-bounds belong to the synthetic checker. The [opening hand cases](2026-12-03-b5-opening-hand-cases.md#reserve-and-decimal-boundary-review)
+bounds belong to the synthetic checker. The [opening hand cases](evidence/2026-12-03-b5-opening-hand-cases.md#reserve-and-decimal-boundary-review)
 record the reproduced error and corrected fills. Settlement units and policy,
 verified inputs, split handling and ledger integration remain open.
