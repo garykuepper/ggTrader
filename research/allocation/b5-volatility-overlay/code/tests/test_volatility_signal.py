@@ -74,7 +74,11 @@ def test_future_rows_do_not_change_an_earlier_decision() -> None:
 def test_future_row_cannot_hide_stale_or_invalid_session() -> None:
     sessions, rows = fixture_returns(extra=2)
     decision = sessions[272]
-    for extra in (rows[271], object()):
+    for extra in (
+        rows[271],
+        object(),
+        replace(rows[273], session=sessions[-1] + timedelta(days=1)),
+    ):
         with pytest.raises(ValueError, match="session"):
             calculate_signal(sessions, rows[:273] + [extra], decision, cutoff(decision))
     sessions[-1] = decision

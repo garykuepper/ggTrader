@@ -89,10 +89,11 @@ def calculate_signal(
     if previous != decision:
         raise ValueError("decision session is missing from the synthetic calendar")
     last_session = decision
+    calendar = set(sessions)
     for row in returns[len(values) :]:
         if not isinstance(row, DatedReturn) or type(row.session) is not date:
             raise ValueError("invalid future return session")
-        if row.session <= last_session:
+        if row.session <= last_session or row.session not in calendar:
             raise ValueError("unexpected out-of-order return session")
         last_session = row.session
     if len(values) < RETURN_COUNT + MIN_ESTIMATES - 1:
