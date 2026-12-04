@@ -12,7 +12,7 @@ in both exploratory windows. These bounds are the requested dates. The actual fi
 scored dates, original rows and common SPY coverage are unknown. The printed output survives
 without raw JSON. The return series began at the signal close, cash earned zero, taxes were
 omitted, and the only cost was one basis point per absolute change in equity weight, excluding
-the initial change. The output documents no gate or halt. [Printed output](../../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt)
+the first in-window change after slicing. The stored close adjustment basis is unknown. The output documents no gate or halt. [Printed output](../../allocation/artifacts-2026-09-23-web-batch/sanity_checks_output.txt)
 and [provenance audit](../b5-c8-triage/2026-12-02-b5-evidence.md).
 
 | Requested dates | Inverse variance, annualized return / drawdown | Inverse volatility, separate variant | SPY, annualized return / drawdown |
@@ -72,7 +72,7 @@ used account values after annual portfolio-funded tax payments and before termin
 The historical book can put first-new-year trades or distributions into the previous year's
 assessment. The size of that effect remains unknown. The synthetic SSO period embeds all
 returns in price and uses calibration from later real SSO. A23's roughly 1.3× exposure exceeds
-production's 1.0×. On the real SSO window, its higher modeled financing sensitivity returned
+production's 1.0×. On the real SSO window, its financing sensitivity with bill funding raised by 2.5 percentage points returned
 11.20% after tax with −66.49% drawdown, compared with 10.40% and −55.34% for SPY. That
 0.80-point gain used the historical all-long-term/qualified distribution assumption and missed the old study's 1.00-point financing-stress hurdle. A mixed-character distribution sensitivity gave 11.17% versus 10.40%, a 0.77-point gain that also missed that historical hurdle. Historical A24
 remains NO-GO for improving returns: it trailed the static mix by 0.27 points per year in
