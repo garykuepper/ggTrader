@@ -30,3 +30,18 @@ unavailable issuer information, unproven no-hedge assertion, incomplete prior hi
 earlier amendment, conflicting disposition, or stock without a definite acquisition date must
 be rejected rather than classified by inference. Existing v4 journal bytes and replay must remain
 unchanged. These examples are hypothetical and do not establish source completeness.
+
+Additional prospective case: buy one share on 2024-10-02 and one on 2024-10-03, both
+held on the December 2 ex-date and both sold on that date after registration. The October 2
+share is held in the window October 3 through December 2 inclusive, 61 days; the October 3
+share counts October 4 through December 2, 60 days. At $5 per share and a 50% issuer-eligible
+fraction, qualified income is $2.50, ordinary income $7.50, tax $.375 + $1.80 = $2.175.
+Sales at cost create no gain. This also checks that the acquisition date is excluded. Separately,
+a share bought December 1 and held through January 31 has 61 window days; as of January 30 it
+has only 60, so a 50%-eligible $5 dividend remains unresolved until January 31, then has $2.50
+qualified and $2.50 ordinary income, tax $.975. These are future synthetic checks.
+
+The delayed issuer evidence must explicitly identify the full payment as an ordinary dividend;
+an eligible percentage alone cannot rule out return of capital or other unsupported components.
+The no-diminished-risk and complete-history assertions cover the entire window and are made only
+at or after its end, not predicted in the opening manifest.
