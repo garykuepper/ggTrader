@@ -77,11 +77,115 @@ def _opening(data: dict[str, Any]) -> Any:
     return open_comparison(params, **values)
 
 
+def _date(value: Any) -> date:
+    """Require a canonical calendar date."""
+    if not isinstance(value, str):
+        raise ValueError("Date must be ISO YYYY-MM-DD")
+    try:
+        result = date.fromisoformat(value)
+    except ValueError as error:
+        raise ValueError("Date must be ISO YYYY-MM-DD") from error
+    if result.isoformat() != value:
+        raise ValueError("Date must be ISO YYYY-MM-DD")
+    return result
+
+
+def _manifest(value: Any) -> list[dict[str, Any]]:
+    """Validate synthetic event identities and independent date assertions."""
+    if value == {"version": 1, "events": []} and type(value.get("version")) is int:
+        return []
+    if not isinstance(value, dict) or set(value) != {"version", "events"}:
+        raise ValueError("Unsupported manifest")
+    if (
+        type(value["version"]) is not int
+        or value["version"] != 2
+        or not isinstance(value["events"], list)
+    ):
+        raise ValueError("Unsupported manifest")
+    seen = set()
+    for event in value["events"]:
+        if not isinstance(event, dict) or set(event) != {
+            "id",
+            "revision",
+            "symbol",
+            "ex_date",
+            "earliest_cash_date",
+            "earliest_source",
+        }:
+            raise ValueError("Invalid manifest event")
+        if any(
+            not isinstance(event[k], str) or not event[k].strip()
+            for k in ("id", "revision", "symbol", "earliest_source")
+        ):
+            raise ValueError("Invalid manifest identity")
+        if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
+            raise ValueError("Duplicate event or invalid cash date")
+        seen.add(event["id"])
+    return value["events"]
+
+
+def _guard(
+    book: Any, command: dict[str, Any], events: list[dict[str, Any]], state: dict[str, Any]
+) -> str | None:
+    """Apply journal controls; return an error to persist a permanent stop."""
+    if state["blocked"]:
+        raise ValueError("Journal blocked")
+    if (
+        not isinstance(command, dict)
+        or set(command) != {"kind", "inputs"}
+        or not isinstance(command["inputs"], dict)
+    ):
+        raise ValueError("Invalid command")
+    kind, values = command["kind"], command["inputs"]
+    if kind in {"register_event", "receipt"}:
+        event = next((e for e in events if e["id"] == values.get("id")), None)
+        if kind == "register_event" and event and event["id"] in state["registered"]:
+            raise ValueError("duplicate registration")
+        try:
+            valid = (
+                set(values) == {"id", "revision", "date"}
+                and event is not None
+                and values["revision"] == event["revision"]
+            )
+            day = _date(values.get("date"))
+            if kind == "register_event":
+                valid = valid and day == _date(event["ex_date"])
+                valid = valid and not any(e.date >= pd.Timestamp(day) for e in book.events)
+            else:
+                valid = valid and day >= _date(event["earliest_cash_date"])
+        except (ValueError, TypeError, KeyError):
+            valid = False
+        if not valid:
+            state["blocked"] = True
+            return "Invalid registration" if kind == "register_event" else "Invalid receipt"
+        if kind == "receipt":
+            raise ValueError("Receipt settlement unsupported")
+        state["registered"].append(event["id"])
+        return None
+    action_date = _date(values.get("ex_date") if kind == "entitle_dividend" else values.get("date"))
+    for event in events:
+        if action_date >= _date(event["earliest_cash_date"]):
+            raise ValueError("Earliest possible cash date blocks actions")
+        if action_date >= _date(event["ex_date"]) and event["id"] not in state["registered"]:
+            raise ValueError("Must register expected event before ex-date action")
+    _action(book, command)
+    return None
+
+
 def _action(book: Any, command: dict[str, Any]) -> None:
     """Replay only the explicitly supported commands."""
-    if set(command) != {"kind", "inputs"} or command["kind"] not in {"interest", "buy", "sell"}:
+    if set(command) != {"kind", "inputs"} or command["kind"] not in {
+        "interest",
+        "buy",
+        "sell",
+        "entitle_dividend",
+        "pay_dividend",
+    }:
         raise ValueError("Unsupported journal command")
     values = dict(command["inputs"])
+    if command["kind"] == "entitle_dividend":
+        getattr(book, command["kind"])(**values)
+        return
     value = values["date"]
     if not isinstance(value, str):
         raise ValueError("Command date must be ISO YYYY-MM-DD")
@@ -95,17 +199,20 @@ def _action(book: Any, command: dict[str, Any]) -> None:
     getattr(book, command["kind"])(**values)
 
 
-def _snapshot(book: Any) -> dict[str, Any]:
+def _snapshot(book: Any, state: dict[str, Any] | None = None) -> dict[str, Any]:
     """Return replay-derived cash, sale event IDs and event-chain head."""
-    return {
+    result = {
         "cash": book.cash,
         "event_count": len(book.events),
         "event_head": book.events[-1].hash,
         "sales": [{"seq": e.seq, **e.payload} for e in book.events if e.kind == "sell"],
     }
+    if state is not None:
+        result.update(blocked=state["blocked"], registered=list(state["registered"]))
+    return result
 
 
-def _replay(data: dict[str, Any]) -> tuple[Any, str]:
+def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
     """Validate all pins and replay every transaction in recorded order."""
     try:
         if set(data) != {
@@ -117,14 +224,10 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str]:
             "transactions",
         }:
             raise ValueError("Invalid journal fields")
-        if (
-            type(data["version"]) is not int
-            or data["version"] != 1
-            or not isinstance(data["manifest"], dict)
-            or type(data["manifest"].get("version")) is not int
-            or data["manifest"] != {"version": 1, "events": []}
-        ):
-            raise ValueError("Unsupported journal or manifest")
+        if type(data["version"]) is not int or data["version"] != 1:
+            raise ValueError("Unsupported journal")
+        events = _manifest(data["manifest"])
+        state = {"blocked": False, "registered": []} if data["manifest"]["version"] == 2 else None
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
         )
@@ -146,12 +249,15 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str]:
             unsigned = {key: value for key, value in entry.items() if key != "hash"}
             if entry["hash"] != _hash(unsigned):
                 raise ValueError("Invalid transaction hash")
-            _action(book, entry["command"])
-            if entry["result"] != _snapshot(book) or not book.verify_chain():
+            if state is None:
+                _action(book, entry["command"])
+            else:
+                _guard(book, entry["command"], events, state)
+            if entry["result"] != _snapshot(book, state) or not book.verify_chain():
                 raise ValueError("Replay differs from recorded event chain")
             seen.add(identifier)
             previous = entry["hash"]
-        return book, previous
+        return book, previous, state
     except (KeyError, TypeError, AttributeError, OverflowError) as error:
         raise ValueError("Invalid journal") from error
 
@@ -166,13 +272,13 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _load(path: Path) -> tuple[dict[str, Any], Any, str]:
+def _load(path: Path) -> tuple[dict[str, Any], Any, str, dict[str, Any] | None]:
     """Load a complete existing journal without creating one."""
     try:
         with path.open("r", encoding="utf-8") as stream:
             data = json.load(stream, object_pairs_hook=_unique_object)
-        book, head = _replay(data)
-        return data, book, head
+        book, head, state = _replay(data)
+        return data, book, head, state
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise ValueError("Corrupt journal") from error
 
@@ -192,17 +298,17 @@ def create(path: str | Path, opening: dict[str, Any], manifest: dict[str, Any]) 
             "opening_event_head": book.events[-1].hash,
             "transactions": [],
         }
-        book, _ = _replay(data)
+        book, _, state = _replay(data)
         _write(path, data)
-        return _snapshot(book)
+        return _snapshot(book, state)
 
 
 def read(path: str | Path) -> dict[str, Any]:
     """Replay an existing journal and return its verified snapshot."""
     path = _path(path)
     with _locked(path):
-        _, book, _ = _load(path)
-        return _snapshot(book)
+        _, book, _, state = _load(path)
+        return _snapshot(book, state)
 
 
 def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict[str, Any]:
@@ -212,22 +318,33 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
         raise ValueError("Invalid transaction ID")
     command = json.loads(_encoded(command))
     with _locked(path):
-        data, book, previous = _load(path)
+        data, book, previous, state = _load(path)
         for entry in data["transactions"]:
             if entry["id"] == identifier:
                 if entry["input_hash"] != _hash(command):
                     raise ValueError("Conflicting transaction ID")
                 _sync_directory(path.parent)
-                return _snapshot(book)
-        _action(book, command)
+                if entry["result"].get("blocked"):
+                    kind = entry["command"]["kind"]
+                    raise ValueError(
+                        "Invalid registration" if kind == "register_event" else "Invalid receipt"
+                    )
+                return _snapshot(book, state)
+        if state is None:
+            _action(book, command)
+            error = None
+        else:
+            error = _guard(book, command, _manifest(data["manifest"]), state)
         entry = {
             "id": identifier,
             "command": command,
             "input_hash": _hash(command),
             "previous": previous,
-            "result": _snapshot(book),
+            "result": _snapshot(book, state),
         }
         entry["hash"] = _hash(entry)
         data["transactions"].append(entry)
         _write(path, data)
-        return _snapshot(book)
+        if error:
+            raise ValueError(error)
+        return _snapshot(book, state)

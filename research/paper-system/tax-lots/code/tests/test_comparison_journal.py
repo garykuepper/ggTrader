@@ -279,3 +279,131 @@ def test_lock_symlink_to_other_journal_is_rejected(tmp_path: object) -> None:
     with pytest.raises(OSError):
         module.create(target, opening(), {"version": 1, "events": []})
     assert other.read_bytes() == original and not target.exists()
+
+
+def manifest() -> dict:
+    """Return the separately precommitted synthetic manifest."""
+    return {
+        "version": 2,
+        "events": [
+            {
+                "id": "synthetic-X-1",
+                "revision": "r1",
+                "symbol": "X",
+                "ex_date": "2024-11-05",
+                "earliest_cash_date": "2024-11-10",
+                "earliest_source": "synthetic-calendar-1",
+            }
+        ],
+    }
+
+
+def test_manifest_requires_registration_and_blocks_cash_boundary(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), manifest())
+    module.transact(path, "interest", command("interest", amount=20, date="2024-11-04"))
+    sale = command("sell", symbol="X", qty=1, price=60, date="2024-11-05")
+    with pytest.raises(ValueError, match="register"):
+        module.transact(path, "sale", sale)
+    registration = command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05")
+    module.transact(path, "register", registration)
+    result = module.transact(path, "sale", sale)
+    assert result["cash"] == 180
+    assert result["sales"][-1]["gain"] == 10
+    assert module.read(path) == result
+    assert module.transact(path, "register", registration) == result
+    with pytest.raises(ValueError, match="duplicate"):
+        module.transact(path, "again", registration)
+    with pytest.raises(ValueError, match="cash"):
+        module.transact(path, "later", command("interest", amount=1, date="2024-11-10"))
+
+
+def test_failed_registration_with_pending_receivable_persists_block(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), manifest())
+    module.transact(
+        path,
+        "ordinary",
+        command(
+            "entitle_dividend",
+            identifier="ordinary",
+            symbol="X",
+            shares=1,
+            per_share=1,
+            ex_date="2024-11-02",
+            payable_date="2024-11-20",
+            qualified=False,
+            source="synthetic",
+            known_date="2024-11-01",
+        ),
+    )
+    with pytest.raises(ValueError, match="registration"):
+        module.transact(
+            path,
+            "bad",
+            command("register_event", id="synthetic-X-1", revision="wrong", date="2024-11-05"),
+        )
+    assert module.read(path)["blocked"]
+    with pytest.raises(ValueError, match="registration"):
+        module.transact(
+            path,
+            "bad",
+            command("register_event", id="synthetic-X-1", revision="wrong", date="2024-11-05"),
+        )
+    with pytest.raises(ValueError, match="blocked"):
+        module.transact(path, "later", command("interest", amount=1, date="2024-11-06"))
+
+
+def test_early_receipt_invalidates_after_reopen(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), manifest())
+    module.transact(
+        path,
+        "register",
+        command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05"),
+    )
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(
+            path,
+            "receipt",
+            command("receipt", id="synthetic-X-1", revision="r1", date="2024-11-09"),
+        )
+    assert module.read(path)["blocked"]
+    with pytest.raises(ValueError, match="blocked"):
+        module.transact(path, "later", command("interest", amount=1, date="2024-11-06"))
+
+
+def test_manifest_rejects_duplicate_identity(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    value = manifest()
+    value["events"].append(dict(value["events"][0], revision="r2"))
+    with pytest.raises(ValueError):
+        module.create(tmp_path / "journal", opening(), value)
+
+
+def test_conflicting_receipt_invalidates_and_valid_receipt_is_unsupported(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), manifest())
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05"),
+    )
+    with pytest.raises(ValueError, match="unsupported"):
+        module.transact(
+            path,
+            "valid",
+            command("receipt", id="synthetic-X-1", revision="r1", date="2024-11-10"),
+        )
+    assert not module.read(path)["blocked"]
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(
+            path,
+            "conflict",
+            command("receipt", id="synthetic-X-1", revision="r2", date="2024-11-10"),
+        )
+    assert module.read(path)["blocked"]
