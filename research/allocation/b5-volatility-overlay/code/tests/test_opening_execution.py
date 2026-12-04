@@ -212,7 +212,22 @@ def test_affordability_handles_wide_cash_to_price_ratio() -> None:
         True,
         split_pending=False,
     )
-    assert next_result.cash >= Decimal("5")
+    assert next_result.filled == (7, 4)
+    assert next_result.cash == Decimal("599.59989999999999999999999999998598599650")
+
+
+@pytest.mark.parametrize("eligible", [True, False])
+def test_sale_proceeds_outside_cash_bounds_fail_closed(eligible: bool) -> None:
+    order = CloseOrder(NEXT, (-(10**18), -(10**18)), Decimal("0"))
+    with pytest.raises(ValueError, match="Resulting cash"):
+        fill_next_open(
+            order,
+            OPEN,
+            (Decimal("9e18"), Decimal("9e18")),
+            Decimal("0"),
+            eligible,
+            split_pending=False,
+        )
 
 
 def test_close_sizing_is_independent_of_caller_precision() -> None:
