@@ -294,8 +294,8 @@ def _guard_ric(
     if kind == "close_and_fund":
         if set(values) != {"year", "payment", "date"}:
             raise ValueError("Invalid close")
-        if type(values["year"]) is not int:
-            raise ValueError("Year must be an integer")
+        if type(values["year"]) is not int or not 1 <= values["year"] <= 9999:
+            raise ValueError("Year must be an integer between 1 and 9999")
         if (
             "security_type" in event
             and state["receipt"] is not None

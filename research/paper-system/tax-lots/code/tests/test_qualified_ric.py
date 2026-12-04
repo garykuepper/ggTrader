@@ -224,7 +224,8 @@ def test_close_cannot_assess_before_receipt_as_of(tmp_path: object) -> None:
     assert path.read_bytes() == before
 
 
-def test_close_rejects_noninteger_year_after_receipt(tmp_path: object) -> None:
+@pytest.mark.parametrize("year", ["2025", 0, 10000, 10**20])
+def test_close_rejects_invalid_year_after_receipt(tmp_path: object, year: object) -> None:
     path = tmp_path / "journal"
     book = setup_qualified(path)
     book.transact(path, "receipt", classified_receipt())
@@ -233,7 +234,7 @@ def test_close_rejects_noninteger_year_after_receipt(tmp_path: object) -> None:
         book.transact(
             path,
             "invalid-close",
-            command("close_and_fund", year="2025", payment=0, date="2026-02-02"),
+            command("close_and_fund", year=year, payment=0, date="2026-02-02"),
         )
     assert path.read_bytes() == before
 
