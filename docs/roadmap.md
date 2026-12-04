@@ -244,6 +244,8 @@ Atomic terminal liquidation now rolls back insolvency. A version 3 combined year
 
 Version 4 synthetic daily marks also deduct accrued modeled liability and label unresolved tax facts provisional; source semantics and completeness are unverified.
 
+A version 3 replay correction preserves its prior year-end provisional rule for a frozen tiny-wash fixture; independent re-review remains open.
+
 A hypothetical continuous RIC case now pins its conservative cash rule and hand values before implementation; the existing trading pause remains in effect.
 
 ## B5 and C8 full triage and testing

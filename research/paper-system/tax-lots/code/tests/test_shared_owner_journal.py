@@ -1,8 +1,10 @@
 """Exercise persistent caller and shared accounting through one journal."""
 
+import hashlib
 import importlib
 import importlib.util
 import json
+from pathlib import Path
 
 import pytest
 
@@ -1478,3 +1480,21 @@ def test_version_three_daily_mark_remains_gross(tmp_path) -> None:
     )
     assert result["mark"] == {"day": "2024-06-02", "value": 100}
     assert DurableCaller(tmp_path / "caller.json", backend).read() == result
+
+
+def test_pre_v4_v3_wash_mark_replays_with_original_head(tmp_path) -> None:
+    """The pre-change v3 mark keeps its old provisional rule and original bytes."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    fixture = Path(__file__).parent / "fixtures" / "pre-v4-v3-wash-mark.json"
+    data = fixture.read_bytes()
+    assert (
+        hashlib.sha256(data).hexdigest()
+        == "12057bf56977fda880c5edfa2c60186a49d012bc83a0021a4b5c631564e97ef8"
+    )
+    journal = tmp_path / "legacy.json"
+    journal.write_bytes(data)
+    result = backend.read(
+        journal, "603c9b33e1c7e242068d4ff808f8715ee93439a0dc0b6c30d23d3e71ab4fbdfd"
+    )
+    assert result["close_mark"]["provisional"] is False
+    assert journal.read_bytes() == data

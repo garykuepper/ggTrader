@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Corrected a v3 year-end mark replay break introduced with v4 provisional flags. A frozen pre-v4 tiny-wash journal replays with its separately retained head and unchanged bytes. Version 4 keeps its expanded provisional flags. The fix is self-reviewed; independent re-review and accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic continuous RIC receipt case using a nonspendable receivable until evidence arrives. It is a hand calculation, not an implemented or accepted comparison.
 
 2026-12-03 blocker-resolution Task 3. Shared journal version 4 daily marks report gross value, accrued modeled tax and after-tax value, flagging unresolved distributions, washes and unsupported loss carries. A $100 interest fixture stays at $76 after tax before and after its $24 payment. Earlier journal versions retain their original daily mark semantics. This is synthetic, self-reviewed work; source verification and accounting acceptance remain open.

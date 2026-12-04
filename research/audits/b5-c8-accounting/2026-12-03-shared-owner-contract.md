@@ -185,4 +185,12 @@ Version 4 daily marks deduct known modeled accrued tax and flag unresolved
 distribution character, pending wash losses and unsupported loss carries as
 provisional. Versions 1–3 preserve their earlier daily gross marks. Real source
 semantics and a complete daily comparison remain unverified.
+
+Version 3 year-end marks retain their original provisional rule (unclassified
+distributions only); version 4 adds wash and carry flags. A fixture generated
+from `bb0be74b` has SHA-256
+`12057bf56977fda880c5edfa2c60186a49d012bc83a0021a4b5c631564e97ef8`
+and independently retained head
+`603c9b33e1c7e242068d4ff808f8715ee93439a0dc0b6c30d23d3e71ab4fbdfd`.
+Its December tiny-unmatched-wash mark replays without changing the bytes.
 It is not comparison-ready and has not received independent review.

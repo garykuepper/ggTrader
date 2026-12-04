@@ -187,16 +187,18 @@ def _after_tax_mark(owner: ResearchAccounting, day: str, gross: float) -> dict[s
     liability = sum(result.total for result in years.values()) - owner._book._paid
     if not math.isfinite(liability) or liability < 0 or not math.isfinite(gross - liability):
         raise ValueError("Invalid modeled tax liability")
-    provisional = (
-        any(not item["classified"] for item in owner._distributions.values())
-        or any(result.cf_st or result.cf_lt for result in years.values())
-        or any(
-            sale.realization.gain < 0
-            and sale.remaining > 0
-            and calendar_day - sale.realization.date.date() <= timedelta(days=30)
-            for sale in owner._book._sales
+    provisional = any(not item["classified"] for item in owner._distributions.values())
+    if owner._manifest_version >= 4:
+        provisional = (
+            provisional
+            or any(result.cf_st or result.cf_lt for result in years.values())
+            or any(
+                sale.realization.gain < 0
+                and sale.remaining > 0
+                and calendar_day - sale.realization.date.date() <= timedelta(days=30)
+                for sale in owner._book._sales
+            )
         )
-    )
     return {
         "day": day,
         "gross_value": gross,
