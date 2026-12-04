@@ -10,7 +10,7 @@ from ggTrader.lab.etf_capture import CaptureError
 def raw_tiingo_prices(row: dict[str, Any]) -> tuple[float, float]:
     """Select documented raw fields from a synthetic Tiingo record."""
     values = (row.get("open"), row.get("close"))
-    if row.get("adjusted") is True or any(
+    if ("adjusted" in row and row["adjusted"] is not False) or any(
         isinstance(value, bool)
         or not isinstance(value, (int, float))
         or not math.isfinite(value)

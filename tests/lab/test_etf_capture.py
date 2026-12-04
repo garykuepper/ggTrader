@@ -38,6 +38,10 @@ def test_tiingo_raw_fields_cannot_be_replaced_with_adjusted_fields() -> None:
         raw_tiingo_prices({"adjOpen": 49, "adjClose": 50})
     with pytest.raises(CaptureError, match="raw open and close"):
         raw_tiingo_prices({"open": 49, "close": 50, "adjusted": True})
+    for label in ("true", 1, None):
+        with pytest.raises(CaptureError, match="raw open and close"):
+            raw_tiingo_prices({"open": 49, "close": 50, "adjusted": label})
+    assert raw_tiingo_prices({"open": 98, "close": 100, "adjusted": False}) == (98, 100)
     assert raw_tiingo_prices({"open": 98, "close": 100, "adjOpen": 49, "adjClose": 50}) == (98, 100)
 
 
