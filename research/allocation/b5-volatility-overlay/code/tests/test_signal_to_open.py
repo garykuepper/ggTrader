@@ -15,10 +15,16 @@ DECISION = date(2025, 1, 15)
 NEXT = date(2025, 1, 16)
 CUTOFF = datetime.combine(DECISION, time(20), EASTERN)
 CLOSE = MarketEvidence(
-    datetime.combine(DECISION, time(16), EASTERN), (Decimal("100"), Decimal("50")), False
+    datetime.combine(DECISION, time(16), EASTERN),
+    datetime.combine(DECISION, time(16), EASTERN),
+    (Decimal("100"), Decimal("50")),
+    False,
 )
 OPEN = MarketEvidence(
-    datetime.combine(NEXT, time(9, 30), EASTERN), (Decimal("125"), Decimal("75")), False
+    datetime.combine(NEXT, time(9, 30), EASTERN),
+    datetime.combine(NEXT, time(9, 30), EASTERN),
+    (Decimal("125"), Decimal("75")),
+    False,
 )
 CASH = Decimal("1000")
 
@@ -80,7 +86,11 @@ def test_prior_session_cannot_order_with_only_251_estimates(
     history: tuple[list[date], list[DatedReturn]],
 ) -> None:
     cutoff = datetime.combine(PRIOR, time(20), EASTERN)
-    close = replace(CLOSE, available_at=datetime.combine(PRIOR, time(16), EASTERN))
+    close = replace(
+        CLOSE,
+        event_at=datetime.combine(PRIOR, time(16), EASTERN),
+        available_at=datetime.combine(PRIOR, time(16), EASTERN),
+    )
     with pytest.raises(ValueError, match="252"):
         prepare_synthetic_order(*history, PRIOR, cutoff, close, CASH, (0, 0))
 
@@ -89,6 +99,7 @@ def test_prior_session_cannot_order_with_only_251_estimates(
     ("close", "message"),
     [
         (None, "close evidence"),
+        (replace(CLOSE, event_at=CLOSE.event_at - timedelta(days=1)), "close evidence"),
         (replace(CLOSE, available_at=CUTOFF + timedelta(seconds=1)), "close evidence"),
         (replace(CLOSE, available_at=CLOSE.available_at - timedelta(seconds=1)), "close evidence"),
         (replace(CLOSE, split_pending=None), "split"),
@@ -106,6 +117,7 @@ def test_require_timely_split_free_close_evidence(
     ("opening", "message"),
     [
         (None, "opening evidence"),
+        (replace(OPEN, event_at=CLOSE.event_at), "opening evidence"),
         (replace(OPEN, available_at=OPEN.available_at + timedelta(seconds=1)), "opening evidence"),
         (replace(OPEN, available_at=OPEN.available_at - timedelta(seconds=1)), "opening evidence"),
         (replace(OPEN, split_pending=None), "split"),

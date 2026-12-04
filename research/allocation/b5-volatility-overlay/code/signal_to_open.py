@@ -15,6 +15,7 @@ _SYNTHETIC_OPEN = time(9, 30)
 class MarketEvidence:
     """Assert synthetic raw SPY/BIL prices and share units at a given stage."""
 
+    event_at: datetime
     available_at: datetime
     prices: tuple[Decimal, Decimal]
     split_pending: bool | None
@@ -26,6 +27,9 @@ def _require_prices(
     """Require the input pair and share-unit assertion within the stage window."""
     if (
         not isinstance(evidence, MarketEvidence)
+        or not isinstance(evidence.event_at, datetime)
+        or evidence.event_at.utcoffset() is None
+        or evidence.event_at.astimezone(UTC) != earliest.astimezone(UTC)
         or not isinstance(evidence.available_at, datetime)
         or evidence.available_at.utcoffset() is None
         or not earliest.astimezone(UTC)
