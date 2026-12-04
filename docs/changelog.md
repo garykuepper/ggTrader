@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. The shared synthetic owner and journal now exercise the precommitted RIC lot-level qualification case with separately dated receipt observation and later issuer classification. Three of four shares qualify, yielding $7.50 qualified income, $12.50 ordinary income, $4.125 tax and $21.875 cash. Complete holding history, no diminished risk, issuer evidence and source completeness remain caller assertions. The case remains self-reviewed and accounting acceptance is open.
+
 2026-12-03 blocker-resolution Task 3. Shared manifest conflict stops now cover IDs previously used by unrelated actions or other events, and conflicting evidence is checked before earlier-event order. Focused journal and caller checks passed 28 tests. Independent review and source completeness remain open.
 
 2026-12-03 blocker-resolution Task 3. Corrected three synthetic manifest bypasses involving settlement as-of dates, skipped earlier registrations and conflicting reused transaction IDs. Conflict-stop recovery binds the original request and predecessor. Focused journal and caller checks passed 25 tests; independent re-review and real source completeness remain open.

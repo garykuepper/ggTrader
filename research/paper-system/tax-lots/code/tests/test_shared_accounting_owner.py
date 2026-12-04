@@ -590,3 +590,156 @@ def test_ric_receipt_requires_available_matching_evidence() -> None:
         as_of="2025-01-16",
     )
     assert owner.snapshot()["cash"] == pytest.approx(7.6)
+
+
+def test_delayed_ric_qualification_uses_each_lot_holding_period() -> None:
+    """The precommitted partial sale case qualifies three of four shares."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=12, source_pin="fixture-v1")
+    owner.fill("buy", "X", 4, 3, "2024-11-02", "fixture-v1")
+    owner.entitle(
+        "d",
+        "X",
+        5,
+        "2024-12-02",
+        "2025-01-10",
+        "fixture-v1",
+        issuer="ric",
+        ric_facts={
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    )
+    owner.close_and_fund(2024, "2025-01-01", "fixture-v1", [])
+    owner.fill("sell", "X", 1, 3, "2025-01-01", "fixture-v1")
+    owner.fill("sell", "X", 1, 3, "2025-01-02", "fixture-v1")
+    classification = {
+        "eligible_fraction": 0.5,
+        "available": "2025-02-01",
+        "source": "synthetic-tax",
+        "revision": "r1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="not yet available"):
+        owner.settle_ric(
+            "d",
+            "2025-01-10",
+            "2025-01-15",
+            "2025-01-31",
+            "fixture-v1",
+            observed_amount=20,
+            as_of="2025-01-31",
+            classification=classification,
+        )
+    assert owner.snapshot() == before
+    owner.settle_ric(
+        "d",
+        "2025-01-10",
+        "2025-01-15",
+        "2025-02-02",
+        "fixture-v1",
+        observed_amount=20,
+        as_of="2025-02-02",
+        classification=classification,
+    )
+    assert owner.snapshot()["cash"] == pytest.approx(21.875)
+    event = next(
+        event for event in owner.audit_events() if event.kind == "distribution_classification"
+    )
+    assert event.date.date().isoformat() == "2025-02-01"
+    assert event.payload["qualified_amount"] == pytest.approx(7.5)
+    assert event.payload["unqualified_amount"] == pytest.approx(12.5)
+    receipt = next(event for event in owner.audit_events() if event.kind == "distribution_receipt")
+    assert receipt.date.date().isoformat() == "2025-01-10"
+    assert receipt.payload["observed_date"] == "2025-01-15"
+
+
+def test_qualified_ric_rejects_post_entitlement_split() -> None:
+    """Changed share units cannot be mistaken for original entitlement shares."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=3, source_pin="fixture-v1")
+    owner.fill("buy", "X", 1, 3, "2024-11-02", "fixture-v1")
+    owner.entitle(
+        "d",
+        "X",
+        5,
+        "2024-12-02",
+        "2025-01-10",
+        "fixture-v1",
+        issuer="ric",
+        ric_facts={
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    )
+    owner.split("X", 2, "2024-12-03", "fixture-v1")
+    owner.close_and_fund(2024, "2025-01-01", "fixture-v1", [])
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="split"):
+        owner.settle_ric(
+            "d",
+            "2025-01-10",
+            "2025-01-15",
+            "2025-02-02",
+            "fixture-v1",
+            observed_amount=5,
+            as_of="2025-02-02",
+            classification={
+                "eligible_fraction": 0.5,
+                "available": "2025-02-01",
+                "source": "tax",
+                "revision": "r1",
+                "ordinary": True,
+                "complete_holding_history": True,
+                "no_diminished_risk": True,
+            },
+        )
+    assert owner.snapshot() == before
+
+
+def test_zero_share_ric_entitlement_can_settle_without_tax() -> None:
+    """An expected event remains auditable even with no shares on the ex-date."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=0, source_pin="fixture-v1")
+    owner.entitle(
+        "d",
+        "X",
+        5,
+        "2024-12-02",
+        "2025-01-10",
+        "fixture-v1",
+        issuer="ric",
+        ric_facts={
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    )
+    owner.close_and_fund(2024, "2025-01-01", "fixture-v1", [])
+    owner.settle_ric(
+        "d",
+        "2025-01-10",
+        "2025-01-15",
+        "2025-02-02",
+        "fixture-v1",
+        observed_amount=0,
+        as_of="2025-02-02",
+        classification={
+            "eligible_fraction": 0.5,
+            "available": "2025-02-01",
+            "source": "tax",
+            "revision": "r1",
+            "ordinary": True,
+            "complete_holding_history": True,
+            "no_diminished_risk": True,
+        },
+    )
+    assert owner.snapshot()["cash"] == 0

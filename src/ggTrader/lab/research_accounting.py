@@ -33,6 +33,18 @@ def _calendar(value: Any) -> date:
     return result
 
 
+def _match_receipt(observed: Any, expected: float) -> None:
+    """Check the observed cash amount without rounding large integers."""
+    if isinstance(observed, bool) or not isinstance(observed, (int, float)):
+        raise ValueError("Invalid observed receipt amount")
+    try:
+        difference = abs(Decimal(str(observed)) - Decimal(str(expected)))
+    except InvalidOperation as error:
+        raise ValueError("Invalid observed receipt amount") from error
+    if not difference.is_finite() or difference > Decimal("0.000000001"):
+        raise ValueError("Observed receipt amount mismatch")
+
+
 def _check_share_totals(book: TaxLotBook) -> None:
     """Reject positions whose combined share count cannot be represented."""
     totals: dict[str, float] = {}
@@ -57,6 +69,86 @@ def _check_tax_totals(book: TaxLotBook) -> None:
         or not math.isfinite(book._paid)
     ):
         raise ValueError("nonfinite aggregate tax bucket")
+
+
+def _qualified_lot(book: TaxLotBook, lot: dict[str, Any], ex_date: date) -> float:
+    """Count the shares of one entitlement lot meeting the holding rule."""
+    start, end = ex_date - timedelta(days=60), ex_date + timedelta(days=60)
+    if lot["acquired"] != lot["purchased"] or lot["replacement_used"]:
+        raise ValueError("Unsupported qualification lot history")
+    remaining, qualified = lot["qty"], 0.0
+    for sale in book._sales:
+        if sale.realization.lot_id != lot["id"] or sale.realization.date.date() < ex_date:
+            continue
+        disposed = sale.realization.date.date()
+        remaining -= sale.realization.qty
+        if (min(disposed, end) - max(lot["acquired"], start - timedelta(days=1))).days > 60:
+            qualified += sale.realization.qty
+    tolerance = max(1e-12, abs(lot["qty"]) * 1e-12)
+    if remaining < -tolerance:
+        raise ValueError("Disposition exceeds entitlement")
+    if (end - max(lot["acquired"], start - timedelta(days=1))).days > 60:
+        qualified += max(remaining, 0.0)
+    return qualified
+
+
+def _qualified_ric(
+    book: TaxLotBook, item: dict[str, Any], facts: dict[str, Any], observed: date, payment: date
+) -> tuple[float, date]:
+    """Compute qualified income after complete lot-level holding evidence."""
+    if any(
+        event.kind == "split"
+        and event.payload["symbol"] == item["symbol"]
+        and event.date.date() >= item["ex_date"]
+        for event in book.events
+    ):
+        raise ValueError("Qualification after a split is unsupported")
+    required = {
+        "eligible_fraction",
+        "available",
+        "source",
+        "revision",
+        "ordinary",
+        "complete_holding_history",
+        "no_diminished_risk",
+    }
+    if not isinstance(facts, dict) or set(facts) != required:
+        raise ValueError("Incomplete dividend classification")
+    fraction = facts["eligible_fraction"]
+    if (
+        isinstance(fraction, bool)
+        or not isinstance(fraction, (int, float))
+        or not math.isfinite(fraction)
+        or not 0 <= fraction <= 1
+        or facts["ordinary"] is not True
+        or facts["complete_holding_history"] is not True
+        or facts["no_diminished_risk"] is not True
+    ):
+        raise ValueError("Unsupported dividend qualification facts")
+    if any(
+        not isinstance(facts[key], str)
+        or not facts[key].strip()
+        or facts[key].strip().casefold() == "unknown"
+        for key in ("source", "revision")
+    ):
+        raise ValueError("Missing dividend classification source")
+    available = _calendar(facts["available"])
+    if available < item["declaration"]:
+        raise ValueError("Classification predates declaration")
+    end = item["ex_date"] + timedelta(days=60)
+    revision = max(observed, available, end)
+    if payment < revision:
+        raise ValueError("Qualification evidence is not yet available")
+    lots = item["lots"]
+    if not lots and item["amount"] == 0:
+        return 0.0, revision
+    if not lots or len({lot["id"] for lot in lots}) != len(lots):
+        raise ValueError("Unsupported entitlement lot identity")
+    total = math.fsum(lot["qty"] for lot in lots)
+    qualified = sum(_qualified_lot(book, lot, item["ex_date"]) for lot in lots)
+    if not math.isfinite(total) or total <= 0 or qualified > total + max(1e-12, total * 1e-12):
+        raise ValueError("Invalid qualified share total")
+    return item["amount"] * (min(qualified, total) / total) * fraction, revision
 
 
 def _fund_sale(book: TaxLotBook, sale: dict[str, Any], previous: date, payment: date) -> date:
@@ -416,6 +508,24 @@ class ResearchAccounting:
             "classified": False,
             "issuer": issuer,
             "earliest_cash": earliest_cash,
+            **(
+                {
+                    "declaration": declaration,
+                    "lots": [
+                        {
+                            "id": lot.lot_id,
+                            "qty": lot.qty,
+                            "acquired": lot.acquired.date(),
+                            "purchased": lot.purchased.date(),
+                            "replacement_used": lot.replacement_used,
+                        }
+                        for lot in book._lots
+                        if lot.symbol == symbol
+                    ],
+                }
+                if issuer == "ric"
+                else {}
+            ),
         }
 
     def receive(self, ident: str, day: str, source_pin: str) -> None:
@@ -438,7 +548,7 @@ class ResearchAccounting:
         self._book, self._date = book, parsed
         item["received"] = True
 
-    def settle_ric(
+    def settle_ric(  # noqa: PLR0913
         self,
         ident: str,
         actual_date: str,
@@ -448,6 +558,7 @@ class ResearchAccounting:
         *,
         observed_amount: float,
         as_of: str,
+        classification: dict[str, Any] | None = None,
     ) -> None:
         """Atomically book an evidenced synthetic January RIC payment and revision."""
         if self._closed or source_pin != self._source_pin:
@@ -469,14 +580,7 @@ class ResearchAccounting:
             and self._date <= actual
         ):
             raise ValueError("Unsupported RIC settlement chronology")
-        if isinstance(observed_amount, bool) or not isinstance(observed_amount, (int, float)):
-            raise ValueError("Invalid observed receipt amount")
-        try:
-            difference = abs(Decimal(str(observed_amount)) - Decimal(str(item["amount"])))
-        except InvalidOperation as error:
-            raise ValueError("Invalid observed receipt amount") from error
-        if not difference.is_finite() or difference > Decimal("0.000000001"):
-            raise ValueError("Observed receipt amount mismatch")
+        _match_receipt(observed_amount, item["amount"])
         if any(
             other is not item and not other["classified"] for other in self._distributions.values()
         ):
@@ -488,29 +592,40 @@ class ResearchAccounting:
             event.kind == "tax_adjustment" for event in book.events
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
+        qualified, revision = (0.0, observed)
+        if classification is not None:
+            qualified, revision = _qualified_ric(book, item, classification, observed, payment)
         book.cash += item["amount"]
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite dividend cash")
-        book._append(
-            "distribution_receipt", pd.Timestamp(actual), {"id": ident, "amount": item["amount"]}
-        )
+        receipt = {"id": ident, "amount": item["amount"]}
+        if classification is not None:
+            receipt["observed_date"] = observed_date
+        book._append("distribution_receipt", pd.Timestamp(actual), receipt)
         book._income.append(
-            (pd.Timestamp(date(year, 12, 31)), "unqualified_dividend", item["amount"])
+            (pd.Timestamp(date(year, 12, 31)), "unqualified_dividend", item["amount"] - qualified)
         )
+        if classification is not None:
+            book._income.append((pd.Timestamp(date(year, 12, 31)), "qualified_dividend", qualified))
         _check_tax_totals(book)
-        book._append(
-            "distribution_classification",
-            pd.Timestamp(observed),
-            {
-                "id": ident,
-                "character": "unqualified",
-                "amount": item["amount"],
-                "tax_year": year,
-                "actual_date": actual_date,
-                "observed_amount": observed_amount,
-            },
-        )
-        book._refresh_assessments(pd.Timestamp(observed))
+        details = {
+            "id": ident,
+            "character": "unqualified" if classification is None else "mixed",
+            "amount": item["amount"],
+            "tax_year": year,
+            "actual_date": actual_date,
+            "observed_amount": observed_amount,
+        }
+        if classification is not None:
+            details.update(
+                {
+                    "qualified_amount": qualified,
+                    "unqualified_amount": item["amount"] - qualified,
+                    "classification": classification,
+                }
+            )
+        book._append("distribution_classification", pd.Timestamp(revision), details)
+        book._refresh_assessments(pd.Timestamp(revision))
         due = book.unpaid_tax
         if not math.isfinite(due):
             raise ValueError("Nonfinite RIC tax adjustment")

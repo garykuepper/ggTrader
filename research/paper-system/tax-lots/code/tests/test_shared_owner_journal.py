@@ -738,3 +738,94 @@ def test_conflict_reuses_other_entitlement_id(tmp_path) -> None:
             "event-a", {"kind": "entitle", "inputs": {**later, "manifest_revision": "wrong"}}
         )
     assert DurableCaller(tmp_path / "caller.json", backend).read()["blocked"] is True
+
+
+def test_delayed_ric_classification_survives_shared_journal_replay(tmp_path) -> None:
+    """The precommitted lot-level qualification survives restart and pinning."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "book.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 12, "source_pin": "s1"}, {"version": 1, "events": []}
+    )
+    commands = [
+        (
+            "fill",
+            {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 4,
+                "price": 3,
+                "day": "2024-11-02",
+                "source_pin": "s1",
+            },
+        ),
+        (
+            "entitle",
+            {
+                "ident": "d",
+                "symbol": "X",
+                "per_share": 5,
+                "ex_date": "2024-12-02",
+                "pay_date": "2025-01-10",
+                "source_pin": "s1",
+                "issuer": "ric",
+                "ric_facts": {
+                    "declaration": "2024-11-15",
+                    "record": "2024-12-03",
+                    "known_date": "2024-11-15",
+                    "earliest_cash_date": "2025-01-10",
+                },
+            },
+        ),
+        (
+            "close_and_fund",
+            {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        ),
+        (
+            "fill",
+            {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 3,
+                "day": "2025-01-01",
+                "source_pin": "s1",
+            },
+        ),
+        (
+            "fill",
+            {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 3,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        ),
+        (
+            "settle_ric",
+            {
+                "ident": "d",
+                "actual_date": "2025-01-10",
+                "observed_date": "2025-01-15",
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "observed_amount": 20,
+                "as_of": "2025-02-02",
+                "classification": {
+                    "eligible_fraction": 0.5,
+                    "available": "2025-02-01",
+                    "source": "synthetic-tax",
+                    "revision": "r1",
+                    "ordinary": True,
+                    "complete_holding_history": True,
+                    "no_diminished_risk": True,
+                },
+            },
+        ),
+    ]
+    for index, (kind, inputs) in enumerate(commands):
+        result = caller.transact(str(index), {"kind": kind, "inputs": inputs})
+    assert result["cash"] == pytest.approx(21.875)
+    assert DurableCaller(state, backend).read() == result

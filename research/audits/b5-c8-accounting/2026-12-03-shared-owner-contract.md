@@ -149,10 +149,19 @@ case with a declared and record-dated fourth-quarter distribution, actual
 January cash and later observed evidence. The preceding assessment explicitly
 excludes pending receipt; after evidence, the model revises and funds the prior
 year. The initial cash date is an asserted lower bound that blocks intermediate
-actions. Classification is asserted fully unqualified at receipt observation;
-losses and existing amendments are unsupported. The 2024 tax revision is
+actions. A synthetic optional later classification separates issuer eligibility
+from each original lot's 61-day holding-period requirement; it requires complete,
+unhedged holding history and source/revision assertions. Receipt observation and
+classification dates remain separate. A post-entitlement split stops qualified
+calculation because share units are unsupported. Losses and existing amendments
+are unsupported. The 2024 tax revision is
 $2.40, 2025 tax is $12 and final cash is $145.60 in the hand case. The source,
 amount and timing remain unverified caller assertions; conflicting receipt
 evidence does not yet create a durable blocked record. Independent review and accounting acceptance
 remain open.
+
+The precommitted four-share qualification example recognizes $7.50 qualified
+and $12.50 ordinary income, $4.125 tax and $21.875 cash. It is replayed through
+the shared journal. This fixture assumes no trading between earliest possible
+cash and settlement; it does not establish a complete continuous comparison.
 It is not comparison-ready and has not received independent review.
