@@ -253,6 +253,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
+2026-12-03 Task 4: Synthetic SPY/BIL checks matched the dated order sizing, next-open sales and buy priority, cash reserve, and canceled quantities. The dated weight and sale-proceeds eligibility were supplied as fixture inputs. Task 4 remains open pending verified inputs, settlement policy, split handling, accounting integration and owner acceptance. Self-reviewed. [Opening hand cases and results](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-opening-hand-cases.md).
+
 The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-amendment.md) records source, conversion, calendar accrual, tax and synthetic checks. The study-local 5-basis-point transfer calculation passed the precommitted synthetic checks for initial, tax-funding and terminal transfers. Release-vintage coverage, source completeness, execution, integration and accounting acceptance remain open. Task 4 stays open. Self-reviewed.
 
 **Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.

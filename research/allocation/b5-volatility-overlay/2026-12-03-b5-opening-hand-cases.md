@@ -35,3 +35,17 @@ supplies the fixture calendar, whole-share holdings, marked close equity and
 settled opening cash. The fixture does not establish input availability,
 calculate the variance signal, cover split execution, choose a settlement
 policy or exercise accounting integration.
+
+## Result
+
+Fourteen targeted cases passed on the study-local execution functions. Eligible
+sale proceeds funded five SPY shares and left $18.90. With the same opening
+prints and proceeds unavailable, the model canceled all seven SPY shares and
+kept $20 spendable and $549.4501375 unsettled. Separate purchase cases checked
+SPY priority and the original order ceilings at lower opening prices.
+
+The implementation uses a dated weight supplied by the caller and demands an
+explicit settlement eligibility input and split-free opening. Rounding to cash
+settlement units, split handling, verifying consecutive regular sessions and
+availability, variance calculation, proxy event ordering, and the ledger
+integration still need validation for the comparison. Self-reviewed.
