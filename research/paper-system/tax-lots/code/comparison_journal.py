@@ -37,7 +37,8 @@ def _path(path: str | Path) -> Path:
 @contextmanager
 def _locked(path: Path) -> Iterator[None]:
     """Hold the sidecar lock through reload, replay and publication."""
-    with open(str(path) + ".lock", "a+b") as lock:
+    descriptor = os.open(str(path) + ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, "a+b") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             yield

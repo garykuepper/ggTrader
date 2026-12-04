@@ -267,3 +267,15 @@ def test_existing_lock_named_journal_and_alias_are_rejected(tmp_path: object) ->
         with pytest.raises(ValueError):
             module.transact(candidate, "x", command("interest", amount=1, date="2024-11-02"))
     assert forbidden.read_bytes() == original
+
+
+def test_lock_symlink_to_other_journal_is_rejected(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    other = tmp_path / "other.json"
+    target = tmp_path / "journal.json"
+    module.create(other, opening(), {"version": 1, "events": []})
+    original = other.read_bytes()
+    (tmp_path / "journal.json.lock").symlink_to(other)
+    with pytest.raises(OSError):
+        module.create(target, opening(), {"version": 1, "events": []})
+    assert other.read_bytes() == original and not target.exists()

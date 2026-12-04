@@ -1,5 +1,7 @@
 # Synthetic journal core — partial Task 2 slice
 
+The synthetic journal refuses a symbolic-link lock path so another journal cannot replace the inode being locked. This is a self-reviewed local safeguard; independent head verification, RIC integration and accounting acceptance remain open.
+
 Status: **Task 2 open; accounting path not accepted**. This self-reviewed experiment is not an independent review and is not suitable for a RIC comparison. Hand cases were committed first at `0e2c8c6c` on base `26193589`; the historical ledger and results were not modified.
 
 The study-local `comparison_journal` offers `create(path, opening, manifest)`, `read(path)` and `transact(path, transaction_id, command)`. `create` explicitly creates a new journal and refuses an existing one; `read` and `transact` require an existing journal. The only accepted manifest is the version 1 empty synthetic list, which is an assertion, not proof of completeness. The only supported commands are `interest`, `buy` and `sell` with named arguments and ISO date strings. It reconstructs the existing guarded comparison book for every operation and rejects all other commands. Its snapshots contain cash, sale events with ledger sequence IDs, and event count and head; there is no replay interface accepting Python realization objects. Its versioned opening pins inputs and manifest, and checks the initial event head. Each transaction records the ID, command, input hash, predecessor, resulting event head and a hash of the transaction.
