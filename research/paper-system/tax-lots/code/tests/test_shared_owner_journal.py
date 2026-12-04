@@ -1972,7 +1972,8 @@ def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path) -> None:
     assert funding_sale["payload"]["gain"] == pytest.approx(2)
 
 
-def test_two_ric_classifications_revise_same_year(tmp_path) -> None:
+@pytest.mark.parametrize("version", [7, 8])
+def test_two_ric_classifications_revise_same_year(tmp_path, version: int) -> None:
     """Two distinct receipts each contribute their own incremental tax."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     facts = {
@@ -2010,7 +2011,7 @@ def test_two_ric_classifications_revise_same_year(tmp_path) -> None:
     }
     state = tmp_path / "caller.json"
     caller = DurableCaller.create(
-        state, tmp_path / "book.json", backend, opening, {"version": 8, "events": events}
+        state, tmp_path / "book.json", backend, opening, {"version": version, "events": events}
     )
     caller.transact(
         "policy",
@@ -2045,6 +2046,26 @@ def test_two_ric_classifications_revise_same_year(tmp_path) -> None:
             },
         )
     for index, item in enumerate(inputs):
+        if version == 7 and index == 1:
+            before = caller.read()
+            with pytest.raises(ValueError, match="earlier amendments"):
+                caller.transact(
+                    "legacy-second",
+                    {
+                        "kind": "classify_ric",
+                        "inputs": {
+                            "ident": item["ident"],
+                            "available_date": "2025-02-03",
+                            "payment_date": "2025-02-04",
+                            "source_pin": "s1",
+                            "character": "unqualified",
+                            "classification_source": "tax",
+                            "revision": "r1",
+                        },
+                    },
+                )
+            assert DurableCaller(state, backend).read() == before
+            return
         result = caller.transact(
             "classify" + item["ident"],
             {
@@ -2062,6 +2083,16 @@ def test_two_ric_classifications_revise_same_year(tmp_path) -> None:
         )
         assert result["cash"] == pytest.approx(17.6 - 2.4 * index)
     assert DurableCaller(state, backend).read() == result
+    audit = caller.transact(
+        "audit",
+        {"kind": "audit", "inputs": {"day": "2025-02-04", "source_pin": "s1"}},
+    )
+    adjustments = [
+        event["payload"] for event in audit["audit"] if event["kind"] == "tax_adjustment"
+    ]
+    assert [item["amount"] for item in adjustments] == pytest.approx([2.4, 2.4])
+    assert adjustments[0]["ref_seq"] == adjustments[1]["ref_seq"]
+    assert [item["year"] for item in adjustments] == [2024, 2024]
 
 
 def test_v8_terminal_insolvency_retry_and_source_pin(tmp_path) -> None:
