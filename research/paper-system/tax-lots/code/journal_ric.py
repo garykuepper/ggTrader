@@ -1,6 +1,7 @@
 """Apply a narrow synthetic RIC settlement to the journal-owned ledger."""
 
 import math
+from decimal import Decimal
 from typing import Any
 
 import pandas as pd
@@ -121,10 +122,9 @@ def settle(
     if (
         type(values["observed_amount"]) not in (int, float)
         or not math.isfinite(values["observed_amount"])
-        or not math.isclose(
-            values["observed_amount"], amount, rel_tol=0, abs_tol=RECEIPT_ABS_TOLERANCE
-        )
         or not math.isfinite(amount)
+        or abs(Decimal(values["observed_amount"]) - Decimal(amount))
+        > Decimal(str(RECEIPT_ABS_TOLERANCE))
         or not math.isfinite(ledger.cash + amount)
     ):
         raise ValueError("Invalid receipt amount")

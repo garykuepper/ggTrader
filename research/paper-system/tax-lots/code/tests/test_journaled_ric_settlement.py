@@ -581,3 +581,26 @@ def test_legacy_v3_create_rejected(tmp_path: object) -> None:
     with pytest.raises(ValueError, match="version 3.*independent evidence"):
         module.create(path, values, manifest)
     assert not path.exists()
+
+
+def test_receipt_rejects_large_integer_dollar_mismatch(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    values["lots"][0]["qty"] = 2**53
+    manifest["events"][0]["cents_per_share"] = 100
+    module.create(path, values, manifest)
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    module.transact(
+        path, "close", command("close_and_fund", year=2024, payment=0, date="2025-01-09")
+    )
+    item = receipt()
+    item["inputs"]["observed_amount"] = 2**53 + 1
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="amount"):
+        module.transact(path, "settle", item)
+    assert path.read_bytes() == before
