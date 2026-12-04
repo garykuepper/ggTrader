@@ -1,11 +1,9 @@
 """Check that the audit refuses an unregistered synthetic date window."""
 
-from pathlib import Path
-
 import pytest
 from b5_c8_accounting import run_study
 
-from ggTrader.utils.study import load_driver
+from ggTrader.utils.study import load_driver, study_dir
 
 pytestmark = pytest.mark.study
 
@@ -29,7 +27,7 @@ def test_rejects_altered_examples(tmp_path, monkeypatch) -> None:
 
 def test_rejects_original_evidence_output() -> None:
     """Reproduction cannot overwrite the historical JSON."""
-    main = load_driver(Path(__file__).resolve().parents[1] / "run.py").main
+    main = load_driver(study_dir(__file__) / "code" / "run.py").main
 
     with pytest.raises(ValueError, match="scratch path"):
         main(["--out", "research/audits/b5-c8-accounting/_b5_c8_accounting_results.json"])

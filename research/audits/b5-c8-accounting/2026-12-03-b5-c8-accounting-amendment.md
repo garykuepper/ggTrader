@@ -27,3 +27,20 @@ This case uses explicit simulated transaction order within January 2 and assumes
 observation and prior characterization. It does not model actual intraday broker timestamps,
 delayed observation, qualified dividends, tax-funded sales inside receipt, or verified issuer
 or brokerage sources. See [IRS Publication 550, Dividends received in January](https://www.irs.gov/publications/p550).
+
+## Observed outcome
+
+The owned journal replay matched the prior calculation. The original assessment was $0 on
+December 31. The January 2 evidence produced $10 cash and a $2.40 revision for 2024, with $7.60
+cash remaining after payment. The journal then sold lot L000001 for $150, realizing a $50
+short-term gain on $100 basis. At the December 31, 2025 close it paid $12, sealed the flat
+book and returned $145.60 cash. Receipt, income revision and sale retained their event order.
+The original case's $0 and $14.40 tax-year split remains untested and is unsupported by these
+hypothetical RIC facts.
+
+The case was committed at `bd8f5495` before tests. Manifest v6 enables the case with a zero
+initial assessment on December 31, an atomic scheduled same-day receipt/revision/payment with
+no funding sales, and a sealed flat-book close at the end of the actual receipt year. Earlier
+manifest contracts retain their existing behavior. The synthetic sources and ordering are
+caller assertions. Source verification, complete case coverage and independent review remain
+open, and Task 2 acceptance remains blocked.

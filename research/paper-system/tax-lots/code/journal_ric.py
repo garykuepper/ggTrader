@@ -15,7 +15,7 @@ SHARE_ABS_TOLERANCE = 1e-12
 SHARE_REL_TOLERANCE = 1e-12
 
 
-def validate_event(event: dict[str, Any]) -> None:
+def validate_event(event: dict[str, Any], *, same_day: bool = False) -> None:
     """Require timely synthetic facts for one supported RIC event."""
     from comparison_journal import _date
 
@@ -28,7 +28,9 @@ def validate_event(event: dict[str, Any]) -> None:
         raise ValueError("Unsupported RIC character or issuer")
     if _date(event["known_date"]) > _date(event["ex_date"]):
         raise ValueError("RIC facts unavailable at ex-date")
-    if qualified_mode and _date(event["known_date"]) < _date(event["declaration"]):
+    if same_day and event["earliest_source"].strip().casefold() == "unknown":
+        raise ValueError("Missing earliest cash evidence")
+    if (qualified_mode or same_day) and _date(event["known_date"]) < _date(event["declaration"]):
         raise ValueError("RIC facts predate declaration")
     if _date(event["earliest_cash_date"]) > _date(event["scheduled"]):
         raise ValueError("Earliest cash date follows scheduled payment")
@@ -93,7 +95,12 @@ def register(book: OpeningBook, event: dict[str, Any]) -> dict[str, Any]:
 
 
 def settle(
-    book: OpeningBook, event: dict[str, Any], entitlement: dict[str, Any], values: dict[str, Any]
+    book: OpeningBook,
+    event: dict[str, Any],
+    entitlement: dict[str, Any],
+    values: dict[str, Any],
+    *,
+    same_day: bool = False,
 ) -> dict[str, Any]:
     """Book receipt, revise the prior assessment and fully pay it with real fills."""
     from comparison_journal import _date
@@ -105,12 +112,18 @@ def settle(
     as_of = _date(values["as_of"])
     year = _date(event["ex_date"]).year
     source = values["source"]
+    if same_day and (
+        actual != _date(event["scheduled"])
+        or not actual == observed == payment == as_of
+        or values["sales"] != []
+    ):
+        raise ValueError("Same-day receipt requires observed cash and payment before other actions")
     if (
         actual < _date(event["earliest_cash_date"])
         or actual.month != 1
         or actual.year != year + 1
         or observed < actual
-        or payment <= observed
+        or (not same_day and payment <= observed)
         or payment.year != year + 1
         or as_of < payment
         or any(

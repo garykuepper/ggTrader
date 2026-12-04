@@ -202,3 +202,42 @@ existing tests. These synthetic checks do not verify source completeness or tax-
   verdict or research comparison was changed. The lead should arrange the required refresh.
 - Self-reviewed only; independent vendor reviews, complete sources and accounting acceptance
   remain open. No full tier, backtest, database, broker, production, merge, push or delegates.
+
+## 2026-12-03 January journal continuation
+
+Precommitted the synthetic issuer facts, dates and calculations in `bd8f5495`. Manifest v6
+runs the new case through the owned journal using the existing RIC settlement, assessment and
+terminal liquidation paths. The January 2 cash receipt and evidence precede the same-day sale
+in the simulated sequence. The $10 dividend produces a $2.40 assessment revision for 2024.
+The $150 sale of the $100-basis share produces a $50 short-term gain and $12 tax for 2025.
+December 31, 2025 terminal cash is $145.60 with no remaining basis. The original case still
+lacks issuer facts. Its rejection was preserved and its hypothetical $0/$14.40 year split
+was not executed. See the tracked audit amendment for the assumptions and results.
+
+The journal only accepts scheduled cash actually observed and applied to the revision that
+day in this manifest. Compound funding sales, other issuer classes, unresolved character and
+unsettled or non-flat terminal cases fail closed. Version 6 reuses the caller-held head and
+prior-year amendment safeguards. Existing manifests retain their behavior. The chosen fixture
+assumes immediate observation, contemporaneous nonqualified classification and explicit
+synthetic command order, with no verified intraday or source data. Task 2 stays open. This
+work was self-reviewed and does not establish accounting acceptance.
+
+- Red run of `scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_january_ric_path.py`
+  produced two failures because v6 was unsupported. The first implementation run then hit the
+  old next-year-only payment guard on the initial assessment. The two cases passed after
+  adding the zero initial assessment and flat-book terminal path. Further checks of ordering
+  and terminal sealing were added after first green. The first broader run exposed a test
+  assertion that treated a serialized date as a timestamp. Corrected the assertion.
+- Final targeted command, using `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src`,
+  ran `scripts/run_tests.sh` with `test_january_ric_path.py`, `test_qualified_ric.py`,
+  `test_journaled_ric_settlement.py`, `test_comparison_journal.py`,
+  `test_comparison_boundary.py`, `test_independent_journal_head.py` and
+  `test_b5_c8_accounting.py --tb=short`. All 140 passed under the shared lock, 4G cap and no swap.
+- Repository-wide Ruff check and format check (888 files) and `git diff --check` passed.
+  `PYTHONPATH=src /home/flynn/ggTrader/.venv/bin/python scripts/study.py check
+  research/audits/b5-c8-accounting` no longer reports the test path construction. Five
+  historical report filenames still fail the study naming rule. Their names and inbound
+  references were preserved. The new hand case was moved to the allowed audit amendment name.
+- The research roster and backlog were consulted. Their strategy verdicts did not change.
+  The broad snapshot refresh was not run under this no-delegation brief. No full test tier,
+  backtest, database write, broker, production, merge, push or delegate activity occurred.

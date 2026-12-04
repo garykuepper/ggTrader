@@ -99,7 +99,7 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError("Unsupported manifest")
     if (
         type(value["version"]) is not int
-        or value["version"] not in (2, 3, 4, 5)
+        or value["version"] not in (2, 3, 4, 5, 6)
         or not isinstance(value["events"], list)
     ):
         raise ValueError("Unsupported manifest")
@@ -107,12 +107,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError(
             "Manifest version 3 requires independent evidence for compatibility; replay unsupported"
         )
-    if value["version"] in (4, 5) and len(value["events"]) != 1:
+    if value["version"] in (4, 5, 6) and len(value["events"]) != 1:
         raise ValueError("One synthetic RIC event is required")
     seen = set()
     for event in value["events"]:
         fields = {"id", "revision", "symbol", "ex_date", "earliest_cash_date", "earliest_source"}
-        if value["version"] in (4, 5):
+        if value["version"] in (4, 5, 6):
             fields |= {
                 "issuer",
                 "declaration",
@@ -135,12 +135,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
             raise ValueError("Duplicate event or invalid cash date")
         seen.add(event["id"])
-        if value["version"] in (4, 5):
+        if value["version"] in (4, 5, 6):
             from journal_ric import validate_event
             from opening_history import _symbol
 
             _symbol(event["symbol"])
-            validate_event(event)
+            validate_event(event, same_day=value["version"] == 6)
     return value["events"]
 
 
@@ -208,6 +208,7 @@ def _guard_ric(
 
     kind, values = command["kind"], command["inputs"]
     owner = book._journal_opening_book()
+    same_day = state["same_day"]
     if kind == "register_event":
         if (
             set(values) != {"id", "revision", "date"}
@@ -272,7 +273,7 @@ def _guard_ric(
         if not state["registered"]:
             state["blocked"] = True
             return "Invalid receipt"
-        state["ric"][0] = settle(owner, event, state["ric"][0], values)
+        state["ric"][0] = settle(owner, event, state["ric"][0], values, same_day=same_day)
         state["receipt"] = values
         return None
     if (
@@ -297,12 +298,28 @@ def _guard_ric(
         if type(values["year"]) is not int or not 1 <= values["year"] <= 9999:
             raise ValueError("Year must be an integer between 1 and 9999")
         if (
-            "security_type" in event
+            (same_day or "security_type" in event)
             and state["receipt"] is not None
             and date(values["year"], 12, 31) < _date(state["receipt"]["as_of"])
         ):
             raise ValueError("Assessment predates receipt as_of")
-        book.close_and_fund(values["year"], values["payment"], [], values["date"], 0)
+        end = date(values["year"], 12, 31)
+        if same_day and action_date == end and state["receipt"] is None:
+            if type(values["payment"]) not in (int, float) or values["payment"] != 0:
+                raise ValueError("Same-day initial assessment requires zero payment")
+            owner.year_end(values["year"], pd.Timestamp(end))
+        else:
+            book.close_and_fund(values["year"], values["payment"], [], values["date"], 0)
+    elif same_day and kind == "terminal_liquidate":
+        receipt = state["receipt"]
+        if (
+            set(values) != {"date"}
+            or receipt is None
+            or action_date != date(_date(receipt["actual_date"]).year, 12, 31)
+            or owner._book._lots
+        ):
+            raise ValueError("Terminal close requires a settled receipt and a flat year-end book")
+        book.terminal_liquidate({}, pd.Timestamp(action_date))
     else:
         _action(book, command)
     owner = book._journal_opening_book()
@@ -383,9 +400,9 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         events = _manifest(data["manifest"])
         _check_opening(data["opening"], events)
         version = data["manifest"]["version"]
-        state = {"blocked": False, "registered": []} if version in (2, 4, 5) else None
-        if version in (4, 5):
-            state.update(ric=[], receipt=None)
+        state = {"blocked": False, "registered": []} if version in (2, 4, 5, 6) else None
+        if version in (4, 5, 6):
+            state.update(ric=[], receipt=None, same_day=version == 6)
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
         )
