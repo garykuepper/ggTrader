@@ -4,7 +4,7 @@ import math
 import re
 from copy import deepcopy
 from dataclasses import asdict
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import pandas as pd
@@ -177,6 +177,74 @@ class ResearchAccounting:
             },
         )
         account._date = day
+        return account
+
+    @classmethod
+    def from_history(
+        cls,
+        cash: float,
+        source_pin: str,
+        history_start: str,
+        window_start: str,
+        lots: list[dict[str, Any]],
+        fills: list[dict[str, Any]],
+        attestations: dict[str, bool],
+    ) -> "ResearchAccounting":
+        """Replay an attested same-year history before opening the window."""
+        if not isinstance(attestations, dict) or attestations.get("complete_history") is not True:
+            raise ValueError("Complete history attestation required")
+        try:
+            start = date.fromisoformat(history_start)
+            window = date.fromisoformat(window_start)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Invalid history dates") from error
+        if (
+            start.isoformat() != history_start
+            or window.isoformat() != window_start
+            or window - start < timedelta(days=30)
+            or start.year != window.year
+        ):
+            raise ValueError("History requires at least 30 days in one tax year")
+        if not isinstance(fills, list):
+            raise ValueError("History fills must be a list")
+        account = cls.from_lots(
+            cash,
+            source_pin,
+            history_start,
+            lots,
+            attestations.get("no_prior_tax_or_pending_wash", False),
+            True,
+            attestations.get("no_prior_wash_adjustments", False),
+        )
+        for item in fills:
+            if not isinstance(item, dict) or set(item) != {
+                "side",
+                "symbol",
+                "qty",
+                "price",
+                "date",
+            }:
+                raise ValueError("Invalid history fill")
+            try:
+                fill_date = date.fromisoformat(item["date"])
+            except (TypeError, ValueError) as error:
+                raise ValueError("Invalid history fill date") from error
+            if not start <= fill_date < window:
+                raise ValueError("History fill falls outside replay interval")
+            account.fill(
+                item["side"], item["symbol"], item["qty"], item["price"], item["date"], source_pin
+            )
+        account._book._append(
+            "history_complete",
+            pd.Timestamp(window),
+            {
+                "start": history_start,
+                "window": window_start,
+                "complete": True,
+                "fill_count": len(fills),
+            },
+        )
+        account._date = window
         return account
 
     def _check(self, value: str, source_pin: str) -> date:
@@ -427,6 +495,11 @@ class ResearchAccounting:
         _check_share_totals(book)
         if any(lot.qty <= 0 for lot in book._lots):
             raise ValueError("Split would underflow a holding")
+        if any(
+            old.per_share > 0 and new.per_share == 0
+            for old, new in zip(self._book._lots, book._lots, strict=True)
+        ):
+            raise ValueError("Split would underflow per-share basis")
         if any(
             old.remaining > 0 and new.remaining == 0
             for old, new in zip(self._book._sales, book._sales, strict=True)

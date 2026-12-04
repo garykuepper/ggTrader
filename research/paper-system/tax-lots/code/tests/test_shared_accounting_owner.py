@@ -401,3 +401,64 @@ def test_split_cannot_underflow_an_owned_lot() -> None:
     with pytest.raises(ValueError, match="split|Split"):
         owner.split("X", 1e-200, "2025-02-01", "fixture-v1")
     assert owner.snapshot() == before
+
+
+def test_pre_window_replacement_keeps_adjusted_purchase_basis() -> None:
+    """The 16-day replacement gains $30 of basis before terminal sale."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_history(
+        cash=80,
+        source_pin="fixture-v1",
+        history_start="2024-10-01",
+        window_start="2024-11-01",
+        lots=[{"id": "old", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-08-01"}],
+        fills=[{"side": "buy", "symbol": "X", "qty": 1, "price": 80, "date": "2024-10-20"}],
+        attestations={
+            "complete_history": True,
+            "no_prior_tax_or_pending_wash": True,
+            "no_prior_wash_adjustments": True,
+        },
+    )
+    first = owner.fill("sell", "X", 1, 70, "2024-11-05", "fixture-v1")
+    assert first[0].disallowed == pytest.approx(30)
+    second = owner.fill("sell", "X", 1, 120, "2024-12-02", "fixture-v1")
+    assert second[0].basis == pytest.approx(110)
+    result = owner.close_year(2024, "2024-12-31", "fixture-v1")
+    assert result == {"tax": pytest.approx(2.4), "cash": pytest.approx(187.6)}
+
+
+def test_pre_window_replay_rejects_incomplete_history() -> None:
+    """The importer cannot infer omitted prior actions or a short wash window."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    with pytest.raises(ValueError, match="history"):
+        module.ResearchAccounting.from_history(
+            cash=0,
+            source_pin="fixture-v1",
+            history_start="2024-10-01",
+            window_start="2024-11-01",
+            lots=[],
+            fills=[],
+            attestations={
+                "complete_history": False,
+                "no_prior_tax_or_pending_wash": True,
+                "no_prior_wash_adjustments": True,
+            },
+        )
+
+
+def test_split_cannot_underflow_positive_basis() -> None:
+    """A finite ratio cannot erase the cost basis of a retained lot."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2025-01-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1e8, "basis": 1e-40, "date": "2024-12-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="Split"):
+        owner.split("X", 1e300, "2025-02-01", "fixture-v1")
+    assert owner.snapshot() == before

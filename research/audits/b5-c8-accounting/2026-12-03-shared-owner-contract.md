@@ -124,6 +124,9 @@ the shared owner records $0 for 2024, $14.40 for 2025 and $145.60 cash. Other
 January or cross-year payments, qualified or mixed character, and missing
 classification remain unsupported. Empty-cash openings are pinned on the first
 actual action, without inventing an earlier date. Explicit splits update share
-quantities and basis; same-day split and ex-date combinations stop. The owner has no durable replay or
-pre-window fill replay, and does not connect to the separate durable caller yet.
+quantities and basis; same-day split and ex-date combinations stop. A complete,
+attested pre-window fill history can be replayed for at least 30 days within one
+tax year. Cross-year opening replay and nonzero prior tax or wash adjustments
+remain unsupported. The owner has no durable replay and does not connect to the
+separate durable caller yet.
 It is not comparison-ready and has not received independent review.
