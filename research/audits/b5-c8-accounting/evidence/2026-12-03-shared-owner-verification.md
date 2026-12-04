@@ -41,3 +41,25 @@ GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G script
 /home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/audits/b5-c8-accounting
 /home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary
 ```
+
+## Verification at the later v18 revision
+
+On 2026-12-04, code revision `2b91b824f62141f24dcbeba1ca0e3e91574aef98`
+passed the same seven targeted shared-accounting paths above: 117 tests. The
+same import-boundary and study-surface paths passed 12 tests. The accounting
+study layout passed, and evidence pin verification reported 28 pins with zero
+failures. The runs used `scripts/run_tests.sh` with the shared lock and 4 GB
+no-swap cap; the exact command paths are listed above.
+
+Later synthetic slices cover successive RIC classifications, costed terminal
+sale, separate and retained scoring value, cross-year RIC terminal settlement,
+and distinct asserted same-date distribution IDs. Focused independent reviews
+reported no material defect in those individual slices after corrections. The
+complete shared path has not had its required scoped whole-path audit and is not
+accepted for real comparisons. Real issuer, price, dividend and tax-character
+records and their completeness are still unverified. Cross-year opening replay,
+general loss and refund treatment, post-entitlement qualified-share splits,
+and explicit trustworthy execution-cost and source coverage remain restricted
+or unsupported. The event identities are caller assertions. Cost inputs remain
+optional and a comparison cannot infer that zero costs are correct. No real
+strategy run, broker or production action was performed.

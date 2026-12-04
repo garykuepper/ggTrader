@@ -133,3 +133,5 @@ Synthetic journal v17 runs the precommitted cross-year RIC terminal-sale case: t
 The conservative-version guard now rejects legacy RIC settlement in v17 as intended. A v17 journal that previously recorded the unsupported bypass will fail replay; its bytes are not migrated. Versions 1–16 retain their prior guard behavior. Review remains open.
 
 Synthetic journal v18 supports the precommitted two-distribution same-ex-date case with unique source-qualified asserted economic IDs and rejects duplicate IDs across revisions. The example yields $99.88 final cash. The source labels and completeness remain unverified; independent review and accounting acceptance remain open.
+
+At exact code revision `2b91b824`, the targeted shared accounting suite passed 117 tests, the import-boundary/surface checks passed 12, the accounting study layout passed and all 28 evidence pins matched. The [verification record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) lists scope and exclusions. A scoped whole-path audit and verified inputs remain open; Task 3 stays Running.
