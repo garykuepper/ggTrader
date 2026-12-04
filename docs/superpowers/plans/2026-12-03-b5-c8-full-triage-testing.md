@@ -213,6 +213,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 2: Accept a specific accounting path
 
+2026-12-03 Task 2: Prospective hand calculations cover a terminal netting case and rollback when the loss symbol has a purchase within 30 days. Accounting acceptance remains open. [Prospective cases](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-terminal-loss-hand-cases.md).
+
 2026-12-03 Task 2: the versioned evidence record accepts arithmetic for the specified synthetic fixtures. Both v9 fractional journals replayed against fixed heads and matched a separate decimal calculation. The original January continuation remains unexecuted. Task 2 stays open pending broader supported cases, verified sources, durable caller state and two independent reviews. Self-reviewed. [Evidence record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-accounting-acceptance-v1.md).
 
 2026-12-03: Five separately precommitted synthetic full-path checks passed through the comparison facade: mixed-term terminal $280.50; pre-window wash terminal $187.60; funding-sale terminal $202.60; insolvent terminal rollback; and January dividend rejection before the sale. The January continuation remains untested and unsupported. The accounting path is not accepted; verified inputs, dividend treatment, broader coverage and independent reviews remain open. See the [audit](../../../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md).
