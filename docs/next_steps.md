@@ -1,5 +1,7 @@
 # Next Steps
 
+2026-12-03 Task 4: The synthetic B5 signal set the SPY/BIL share ceilings at the prior close. The next open reduced the BIL fill to preserve the cash reserve. The test rejects missing or late inputs and unsupported splits. Task 4 remains open for verified source coverage, settlement, accounting and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Hand case and results](../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-to-open.md).
+
 2026-12-03: The synthetic B5 signal validates session ordering across the supplied calendar and return suffix, while ignoring future return values and availability times. Malformed or out-of-order session identities fail closed. Real calendar and source validation remain open.
 
 

@@ -30,3 +30,25 @@ To isolate the reserve, hold the SPY open at $125 and use $74.50 for BIL.
 Ten BIL would leave $4.0047512500 cash, below the reserve. Nine BIL at
 $74.537250 with a $0.3354176250 fee leave $78.5792698750 cash and cancel
 five, with the same 14-share ceiling.
+
+## Synthetic check results
+
+The fixture matched the hand calculation at the January 15 decision and
+January 16 fill, including the reserve-binding and cheaper opens. The order
+stage accepts no opening prices. The fill stage only uses its immutable
+share ceilings. January 14 failed with 251 estimates. Missing or late
+returns, missing or mistimed price evidence and missing or affirmative split
+flags stopped the relevant stage. The tests declare source dates and share
+units, supply close equity and cash directly, and provide sale-proceeds
+eligibility as an input. They do not verify a real calendar or price source,
+establish any settlement policy, or integrate tax and dividends. The
+float-based signal is passed to the decimal share sizer as its string
+representation. The case uses a 25% target away from an integer-share
+rounding boundary.
+
+The test-first run failed at collection because the integration module
+was absent. The full B5 study directory then passed 92 tests with
+`scripts/run_tests.sh` under the shared 4 GB cap with swap disabled.
+The combined B5 and phase-document run passed 106 tests.
+This check was self-reviewed. Task 4 remains open, and registration and
+scoring remain blocked.

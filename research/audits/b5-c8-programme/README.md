@@ -40,6 +40,7 @@ investigation. Both lanes are Running:
   data; Task 5 depends on both. Task 7 separately considers A24 after Task 5.
 - B5: Task 4 has documented a [proposed rule and blocked triage](../../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md); Task 6 depends on Tasks 3 and 4 and
   accounting acceptance where needed.
+  The [synthetic signal-to-open case](../../allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-to-open.md) connects the prior-close SPY/BIL signal and orders to cash-limited next-open fills. Task 4 remains open.
 - Task 8 integrates the evidence. Shared documents, tests and commits are serialized by the lead.
 
 Triage corresponds to Phase 1, data feasibility to Phase 2, screening to Phase 3 and registered

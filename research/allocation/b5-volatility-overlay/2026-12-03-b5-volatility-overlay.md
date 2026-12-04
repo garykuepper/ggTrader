@@ -28,6 +28,8 @@ Implementer self-check: the original paper abstracts and the calculation and pri
 
 ## Proposed protocol and registration blockers
 
+2026-12-03 Task 4: The synthetic B5 signal set the SPY/BIL share ceilings at the prior close. The next open reduced the BIL fill to preserve the cash reserve. The test rejects missing or late inputs and unsupported splits. Task 4 remains open for verified source coverage, settlement, accounting and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Hand case and results](evidence/2026-12-03-b5-signal-to-open.md).
+
 The [brief](2026-12-03-b5-volatility-overlay-brief.md) now selects one daily inverse-variance rule, two separate cash cases and a family of five considered constructions, including a required proxy-transfer friction sensitivity. It proposes a 273-close calibration anchor available before registration, an Eastern decision cutoff, whole-share and cash-limited opening fills, and monthly rebalancing of the 75/25 comparisons. The five-percentage-point tolerance describes mean SPY exposure comparability. It does not set a performance threshold. The owner chose to review drawdown and after-tax return without a numerical pass bar and chose 2027-09-30 as the proposed forward end.
 
 Source completeness, opening and settlement feasibility, tax/accounting acceptance, separate owner registration and verified dates remain open. The first action is to reconcile dated ETF records and proof of availability for the calibration span and demonstrate the proxy release manifest. Actual exposure mismatch will be reported only if an eligible comparison runs. This update was self-reviewed.
