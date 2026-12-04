@@ -43,11 +43,10 @@ only when one of its own milestones is Running. No rule is registered or queued.
 
 Task 3 has a separate file-backed capture contract and isolated synthetic fixtures; see the
 [implementation report](../../../.superpowers/sdd/2026-12-03-b5-c8-full-triage-testing/task-3-implementation-report.md).
-The manifest fixes SPY, SSO and provisional BIL. The [issuer-source audit](2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03)
+The ETF capture manifest covers SPY, SSO and BIL. The [issuer-source audit](2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03)
 now verifies hashed current files, including SPY and BIL distribution row coverage and four SSO
 split events. This establishes accessible issuer evidence, not complete event coverage or
-historical point-in-time availability. SPY and BIL split coverage remains unresolved; the cash
-instrument is not selected, and registration stays blocked.
+historical point-in-time availability. SPY and BIL split coverage remains unresolved. The owner selected BIL and a Treasury-bill rate proxy as separate B5 research cases. The proposed forward end is 2027-09-30, with drawdown and after-tax return reviewed together without a numerical pass bar. Registration stays blocked.
 
 ## Registration and review obligations
 

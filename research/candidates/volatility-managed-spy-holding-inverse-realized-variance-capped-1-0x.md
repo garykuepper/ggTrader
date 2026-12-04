@@ -26,7 +26,7 @@ Back to the [backlog entry](../WEB_RESEARCH_CANDIDATES.md#b5-volatility-managed-
 - Validation stage: Literature only.
 - Result as recorded: Sanity check, with c set to the expanding
   median of past variance (no lookahead): Sharpe 1.02 vs 0.91 and MaxDD
-  -10.1% vs -24.5% on the pinned window, at the cost of CAGR (10.2% vs 15.1%).
+  -10.1% vs -24.5% within the shorter requested bounds, with actual scoring dates unknown, at the cost of CAGR (10.2% vs 15.1%).
   The long window moved the same way.
 - Terms: MaxDD is maximum drawdown, the largest peak-to-trough loss. CAGR is compound annual growth rate. The expanding median uses past variance observations as they accumulate. Lookahead is the use of information that was unavailable on the decision date. See the [batch table](../WEB_RESEARCH_CANDIDATES.md#2026-09-23-batch--treasury-calendar-flows-spy-sizing-overlays-crypto-exposure-control) for the two windows.
 - The check bears directly on the owner's open decision about how much to hold in SPY.
@@ -51,7 +51,7 @@ Status: untriaged; shortlist.
 - Type: overlay
 - Priority: high
 - Disposition: blocked
-- Next action: Verify point-in-time SPY/BIL prices, actions and tax character, and accept the accounting path before seeking owner decisions and separate registration.
+- Next action: Verify the 273-close SPY calibration inputs, dated SPY/BIL prices and actions, and the bill proxy release manifest before accepting execution and accounting and seeking separate registration.
 
 The 2026-12-02 audit classified this candidate as **needs investigation**, with the next action to recover and pin the original SPY rows and adjustment basis, then specify same-date bill/cash and SPY return, fill, cost and tax assumptions before proposing any fresh evaluation. The machine-readable record above reflects the later 2026-12-03 blocked disposition.
 
@@ -94,4 +94,8 @@ beat SPY after costs and taxes.
 
 ### Follow-up 2026-12-03
 
-Triage is **blocked** for registration and scoring. The [evidence](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md) and [proposed brief](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) retain the spent windows, unknown original rows and actual dates, and both considered variants. The proposed 75% SPY / 25% BIL comparator uses past exploratory exposure, but is not approved or proven exposure matched. Data availability and accounting acceptance remain unresolved; the owner must decide dates, risk/return criteria and material assumptions before separate registration. No test is queued.
+Triage is **blocked** for registration and scoring. The [evidence](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md) and [proposed brief](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) retain the spent windows, unknown original rows and actual dates, and both considered variants. The proposed 75% SPY / 25% BIL comparator uses past exploratory exposure, but is not approved or proven exposure matched. At that point data availability, accounting acceptance and owner decisions remained unresolved. The proposed protocol below records the later owner choices. No test is queued.
+
+### Proposed protocol 2026-12-03
+
+The proposed daily capped inverse-variance rule compares separately with 75% SPY / 25% BIL and 75% SPY / 25% synthetic Treasury-bill accrual. The draft specifies calibration, next-open execution, costs, exposure reporting and a proxy transfer-cost sensitivity. The owner chose to review drawdown and after-tax return without a numerical pass bar, with 2027-09-30 as the proposed forward end. The separate registration still requires verified source coverage, accepted opening execution and accounting, and approved prospective dates. [Proposed brief](../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md).

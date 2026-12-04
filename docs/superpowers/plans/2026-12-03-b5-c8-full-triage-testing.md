@@ -71,11 +71,13 @@ The isolated RIC revision prototype now requires explicit funding-sale proceeds 
 
 Owner decision 2026-12-03: use 2027-09-30 as the proposed forward end for both B5 and the allocation comparison. Registration must still be separately approved and must pin a prospective start, end and timestamp after data and accounting gates pass; the date does not authorize scoring or extension.
 
+2026-12-03 B5 triage specifies a proposed 273-close calibration anchor, whole-share next-open fills, monthly 75/25 comparators in separate cash cases, and a 5-basis-point proxy-transfer sensitivity. Five considered constructions are recorded. Task 4 remains open pending data coverage, execution feasibility, accounting acceptance and owner acceptance of the material assumptions. Separate registration remains blocked.
+
 2026-12-03: B5 proxy review fixes isolate each day from later invalid or conflicting quotes, compare release instants in UTC and reject nonfinite accrual results, boolean numeric inputs and blank revision IDs. Source completeness and accounting acceptance remain unverified; Task 4 remains open. Self-reviewed.
 
 2026-12-03: A study-local synthetic bill-rate calculation now covers midnight selection, elapsed-time accrual and year splits against precommitted examples. It does not establish source completeness or accepted accounting; Task 4 remains open and no scoring or registration is authorized. Self-reviewed.
 
-B5 proxy review: the proposed factor is selected strictly before Eastern midnight and held for that calendar day; intraday transfers accrue by elapsed fraction. A preliminary candidate ledger records both historic rules and the two selected cash cases, with final family size pending. Dated source coverage, precise execution timing, proxy friction, accounting acceptance and scoring dates remain open. This clarification is self-reviewed.
+B5 proxy review: the proposed factor is selected strictly before Eastern midnight and held for that calendar day; intraday transfers accrue by elapsed fraction. At that point a preliminary candidate ledger recorded the two historic rules and two selected cash cases. The later triage note records the proposed family size, execution timing and proxy friction. This clarification is self-reviewed.
 
 Owner decision 2026-12-03: investigate BIL and a Treasury-bill rate proxy as separate B5 research cases, and show both studies’ drawdown and after-tax return trade-offs without a numerical pass bar. The proxy needs an explicit yield-to-return convention, availability timing and tax treatment. These choices do not approve registration, trades or an allocation change.
 
@@ -231,16 +233,16 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
-The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-bill-rate-proxy.md) records source, conversion, calendar accrual, tax and synthetic checks. Release-vintage coverage, integration, source completeness, friction sensitivity and accounting acceptance remain open; Task 4 remains open. Self-reviewed.
+The [rate-proxy research proposal](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-amendment.md) records source, conversion, calendar accrual, tax and synthetic checks. Release-vintage coverage, integration, source completeness, friction implementation and accounting acceptance remain open; Task 4 remains open. Self-reviewed.
 
 **Files:** `research/allocation/b5-volatility-overlay/` and the B5 candidate detail page.
 
-- [ ] Use `scripts/study.py new` with the supported kind and placement row 7. Check whether any pre-2026-09-23 input backup exists without modifying it; otherwise label new inputs reconstruction and keep the original input and exact scored dates unknown.
-- [ ] Verify original paper claims and limitations using source locators; classify all examined windows as diagnostic and audit any proposed fresh history. Record the default inverse-variance rule and any other variants considered before deciding which one survives.
+- [x] Use `scripts/study.py new` with the supported kind and placement row 7. Check whether any pre-2026-09-23 input backup exists without modifying it; otherwise label new inputs reconstruction and keep the original input and exact scored dates unknown.
+- [x] Verify original paper claims and limitations using source locators; classify all examined windows as diagnostic and audit any proposed fresh history. Record the default inverse-variance rule and any other variants considered before deciding which one survives.
 - [ ] Write a proposed brief fixing variance, lookback, calibration, cap, rebalance cadence, SPY/bill instrument, signal and fill, all costs, distribution and tax assumptions. Propose a static SPY/bill comparator using only information available before scoring, and specify the exposure measure and tolerance before any scoring; Task 6 reports realized mismatch if a valid run occurs. State the owner-facing risk/return trade-off and unresolved decisions.
-- [ ] Update the candidate's dated triage annotation and generated backlog only after evidence is reconciled. If a rule or input cannot be specified, retain a blocker with its smallest next action; do not register a test. Commit the study and tracking updates.
+- [x] Update the candidate's dated triage annotation and generated backlog only after evidence is reconciled. If a rule or input cannot be specified, retain a blocker with its smallest next action; do not register a test. Commit the study and tracking updates.
 
-**2026-12-03 progress:** A [proposed B5 brief](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) and [triage evidence](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md) document the two considered variants and a proposed 75/25 comparator. Registration and scoring remain blocked by input coverage, accounting acceptance and owner decisions; realized exposure mismatch cannot be measured without a run. The original rows and scored endpoints remain unknown. Task 4 stays open because the rule and execution and accounting choices are not frozen. Realized mismatch is a Task 6 result if a valid run occurs, not a Task 4 prerequisite.
+**2026-12-03 progress:** A [proposed B5 brief](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) and [triage evidence](../../../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md) document the two considered variants and a proposed 75/25 comparator. Registration and scoring remain blocked by input coverage, accounting acceptance and owner decisions; realized exposure mismatch cannot be measured without a run. The original rows and scored endpoints remain unknown. Task 4 stays open because the proposed execution and tax assumptions still require verification and acceptance. Realized mismatch is a Task 6 result if a valid run occurs, not a Task 4 prerequisite.
 
 ## Task 5: Compare 30% and 15% SSO
 
