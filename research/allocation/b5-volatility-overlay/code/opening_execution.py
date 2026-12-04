@@ -1,7 +1,7 @@
 """Check proposed whole-share SPY/BIL opening execution on synthetic inputs."""
 
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from decimal import (
     Context,
     Decimal,
@@ -142,6 +142,17 @@ def size_at_close(
     references = [Fraction(price) for price in raw_closes]
     position = None
     if split is not None:
+        cutoff = datetime.combine(decision_session, time(20), _EASTERN)
+        opening = datetime.combine(next_session, time(9, 30), _EASTERN)
+        if (
+            not isinstance(split.effective_at, datetime)
+            or split.effective_at.utcoffset() is None
+            or split.effective_at.astimezone(UTC) != opening.astimezone(UTC)
+            or not isinstance(split.available_at, datetime)
+            or split.available_at.utcoffset() is None
+            or split.available_at.astimezone(UTC) > cutoff.astimezone(UTC)
+        ):
+            raise ValueError("Synthetic split timing is invalid")
         ratio = split.ratio()
         leg = _SYMBOLS.index(split.symbol)
         post_shares = held[leg] * ratio
@@ -175,6 +186,7 @@ def fill_next_open(
     sale_proceeds_eligible: bool | None,
     *,
     split_pending: bool,
+    confirmed_split: SplitEvidence | None = None,
 ) -> OpenResult:
     """Apply sell orders before SPY then BIL buys, limited to spendable cash."""
     if (
@@ -190,6 +202,9 @@ def fill_next_open(
         raise ValueError("Expected the scheduled regular open")
     if split_pending is not False:
         raise ValueError("Unchanged share units are required for the synthetic split-free path")
+    submitted_split = order.split.evidence if order.split is not None else None
+    if confirmed_split != submitted_split:
+        raise ValueError("Opening split confirmation must match the submitted order")
     if type(sale_proceeds_eligible) is not bool:
         raise ValueError("Sale-proceeds eligibility must be explicit")
     spy_open, bil_open = raw_opens

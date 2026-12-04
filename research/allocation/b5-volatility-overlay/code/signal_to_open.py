@@ -124,4 +124,5 @@ def fill_synthetic_open(
         settled_cash,
         sale_proceeds_eligible,
         split_pending=False,
+        confirmed_split=submitted_split,
     )

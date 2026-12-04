@@ -6,7 +6,7 @@ from decimal import Decimal
 from fractions import Fraction
 
 import pytest
-from opening_execution import SplitEvidence, Trade
+from opening_execution import SplitEvidence, Trade, fill_next_open, size_at_close
 from signal_to_open import MarketEvidence, fill_synthetic_open, prepare_synthetic_order
 from volatility_signal import EASTERN, DatedReturn
 
@@ -187,6 +187,9 @@ def test_split_sizing_in_post_split_units(
 
     alternate = replace(opening, prices=(Decimal("500"), Decimal("100")))
     alt_fill = fill_synthetic_open(order, alternate, Decimal("700"), sale_proceeds_eligible=True)
+    if ratio == (1, 2):
+        assert alt_fill.filled == (1, 1)
+        assert alt_fill.canceled == (1, 4)
     assert (
         tuple(sum(pair) for pair in zip(alt_fill.filled, alt_fill.canceled, strict=True))
         == expected
@@ -242,3 +245,26 @@ def test_open_must_confirm_submitted_split(history: tuple[list[date], list[Dated
     ):
         with pytest.raises(ValueError, match="split"):
             fill_synthetic_open(order, opening, CASH, sale_proceeds_eligible=True)
+
+
+def test_low_level_split_requires_timely_and_confirmed_evidence() -> None:
+    action = SplitEvidence("BIL", 1, 2, OPEN.event_at, CUTOFF, False)
+    inputs = dict(
+        decision_session=DECISION,
+        next_session=NEXT,
+        signal_session=DECISION,
+        spy_weight=Decimal("0.25"),
+        close_equity=CASH,
+        raw_closes=CLOSE.prices,
+        held=(0, 4),
+        split_basis=Decimal("160"),
+    )
+    for invalid in (
+        replace(action, effective_at=action.effective_at + timedelta(days=1)),
+        replace(action, available_at=action.available_at + timedelta(seconds=1)),
+    ):
+        with pytest.raises(ValueError, match="split timing"):
+            size_at_close(**inputs, split=invalid)
+    order = size_at_close(**inputs, split=action)
+    with pytest.raises(ValueError, match="split confirmation"):
+        fill_next_open(order, OPEN.event_at, OPEN.prices, CASH, True, split_pending=False)
