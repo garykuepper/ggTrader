@@ -262,6 +262,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
+2026-12-03 Task 4: Precommitted a synthetic next-open split check for whole entitlements. The fractional entitlement and cash-in-lieu policy remains open. Task 4, registration and scoring remain blocked. [Hand cases](../../../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-split-hand-cases.md).
+
 2026-12-03 Task 4: The synthetic B5 signal set the SPY/BIL share ceilings at the prior close. The next open reduced the BIL fill to preserve the cash reserve. The test rejects missing or late inputs and unsupported splits. Task 4 remains open for verified source coverage, settlement, accounting and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Hand case and results](../../../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-to-open.md).
 
 2026-12-03 Task 4: A study-local B5 fixture matched the proposed inverse-variance calculation on synthetic dated returns. It checked the 252-estimate minimum, expanding median, 100% cap and 20:00 Eastern availability. Task 4 remains open for verified inputs, execution, accounting integration and acceptance. Registration and scoring remain blocked. Self-reviewed. [Signal hand cases and results](../../../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-hand-cases.md).

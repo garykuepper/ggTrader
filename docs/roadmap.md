@@ -1,5 +1,7 @@
 # Roadmap
 
+2026-12-03 Task 4: Precommitted a synthetic next-open split check for whole entitlements. The fractional entitlement and cash-in-lieu policy remains open. Task 4, registration and scoring remain blocked. [Hand cases](../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-split-hand-cases.md).
+
 2026-12-03: The synthetic signal-to-open path now requires an event timestamp as well as availability: the declared close and open must match their respective session events. This is caller-asserted fixture evidence; real source identity and coverage remain open.
 
 
