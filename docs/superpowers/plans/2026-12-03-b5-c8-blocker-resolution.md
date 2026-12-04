@@ -128,4 +128,4 @@ Version 15 preserves the terminal scoring mark across a read-only audit and reop
 
 Version 16 retains the original scoring-day mark separately through later receipt, classification and final settlement; the final cash result and later close mark remain separate. Independent review remains open.
 
-A cross-year RIC terminal-sale and settlement hand case is precommitted; implementation and review remain open.
+Synthetic journal v17 runs the precommitted cross-year RIC terminal-sale case: the December 15 scoring mark remains $107.60 provisional, and January receipt and later classification lead to $105.20 final cash. Trading remains sealed. Independent review, verified inputs and accounting acceptance remain open.

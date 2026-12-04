@@ -271,3 +271,9 @@ correction is self-reviewed and accounting acceptance remains open.
 Version 16 exposes the original scoring mark independently of later receipt,
 classification and final-settlement marks. Earlier journal outputs retain their
 recorded behavior. This synthetic change is self-reviewed.
+
+Version 17 supports a conservative RIC receipt after a terminal sale, closing
+the prior year before the receipt and recording the later tax revision. The
+precommitted synthetic example retains its $107.60 provisional scoring mark
+and yields $105.20 final cash. Trading remains sealed. This slice is
+self-reviewed; verified evidence and accounting acceptance remain open.

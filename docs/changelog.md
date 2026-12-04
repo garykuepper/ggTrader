@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Synthetic journal v17 supports the precommitted cross-year RIC terminal case: the original $107.60 provisional scoring mark remains separate from $105.20 final cash after receipt and tax revision. Verified sources, independent review and accounting acceptance remain open; this slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic cross-year RIC terminal-sale and settlement case; implementation and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal v16 retains the original scoring-day mark through later receipt, classification and final settlement. Older replay remains unchanged. Independent review and accounting acceptance remain open; this slice is self-reviewed.

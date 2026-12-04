@@ -625,7 +625,11 @@ class ResearchAccounting:
         """Move an observed synthetic RIC receivable into spendable cash."""
         if not self._conservative_ric:
             raise ValueError("Conservative RIC cash policy is required")
-        observed = self._check(observed_date, source_pin)
+        observed = self._check(
+            observed_date,
+            source_pin,
+            settlement=self._terminal_pending and getattr(self, "_manifest_version", 0) >= 17,
+        )
         actual = _calendar(actual_date)
         item = self._distributions.get(ident)
         if item is None or item["issuer"] != "ric" or item["received"]:
@@ -704,7 +708,11 @@ class ResearchAccounting:
         sales: list[dict[str, Any]] | None = None,
     ) -> None:
         """Post and fund a later synthetic RIC classification without backdating knowledge."""
-        payment = self._check(payment_date, source_pin)
+        payment = self._check(
+            payment_date,
+            source_pin,
+            settlement=self._terminal_pending and getattr(self, "_manifest_version", 0) >= 17,
+        )
         available = _calendar(available_date)
         item = self._distributions.get(ident)
         if item is None or item["issuer"] != "ric" or not item["received"] or item["classified"]:
@@ -1079,7 +1087,11 @@ class ResearchAccounting:
         """Close a modeled year, stage costed gain-only sales and pay its tax."""
         if type(year) is not int or not 1 <= year <= 9998:
             raise ValueError("Invalid close year")
-        self._check(f"{year:04d}-12-31", source_pin)
+        self._check(
+            f"{year:04d}-12-31",
+            source_pin,
+            settlement=self._terminal_pending and getattr(self, "_manifest_version", 0) >= 17,
+        )
         try:
             payment = date.fromisoformat(payment_date)
         except (TypeError, ValueError) as error:
@@ -1167,7 +1179,14 @@ class ResearchAccounting:
         if (
             not self._distributions
             or any(
-                item["issuer"] == "ric" or item["pay_date"].year != parsed.year
+                not (
+                    item["issuer"] != "ric"
+                    and item["pay_date"].year == parsed.year
+                    or getattr(self, "_manifest_version", 0) >= 17
+                    and item["issuer"] == "ric"
+                    and self._conservative_ric
+                    and item["pay_date"].year == parsed.year + 1
+                )
                 for item in self._distributions.values()
                 if not item["classified"]
             )

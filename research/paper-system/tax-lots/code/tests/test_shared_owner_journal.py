@@ -2652,3 +2652,137 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
         assert final["scoring_mark"] == sold["scoring_mark"]
         assert final["close_mark"]["day"] == "2024-02-12"
     assert DurableCaller(state, backend).read() == final
+
+
+def test_v17_cross_year_ric_terminal_settlement(tmp_path) -> None:
+    """A terminal RIC receipt revises the prior year while scoring stays fixed."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 90, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    manifest = {
+        "version": 17,
+        "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}],
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(state, journal, backend, opening, manifest)
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2024-11-01", "source_pin": "s1"}},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    sold = caller.transact(
+        "sell",
+        {
+            "kind": "begin_terminal",
+            "inputs": {
+                "prices": {"X": 100},
+                "costs": {"X": 0},
+                "day": "2024-12-15",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert sold["scoring_mark"]["value"] == pytest.approx(107.6)
+    assert sold["scoring_mark"]["provisional"] is True
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="sealed"):
+        caller.transact(
+            "blocked-buy",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "buy",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 1,
+                    "cost": 0,
+                    "day": "2024-12-16",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    with pytest.raises(ValueError, match="Outstanding"):
+        caller.transact(
+            "early-final",
+            {
+                "kind": "terminal_liquidate",
+                "inputs": {"prices": {}, "costs": {}, "day": "2024-12-16", "source_pin": "s1"},
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    close = caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-02", "source_pin": "s1", "sales": []},
+        },
+    )
+    assert close["cash"] == pytest.approx(97.6)
+    observed = caller.transact(
+        "observe",
+        {
+            "kind": "observe_ric",
+            "inputs": {
+                "ident": "r",
+                "actual_date": "2025-01-10",
+                "observed_date": "2025-01-15",
+                "source_pin": "s1",
+                "observed_amount": 10,
+                "receipt_id": "rcpt",
+                "revision": "r1",
+            },
+        },
+    )
+    assert observed["cash"] == pytest.approx(107.6)
+    classified = caller.transact(
+        "classify",
+        {
+            "kind": "classify_ric",
+            "inputs": {
+                "ident": "r",
+                "available_date": "2025-02-01",
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "character": "unqualified",
+                "classification_source": "tax",
+                "revision": "r1",
+            },
+        },
+    )
+    assert classified["cash"] == pytest.approx(105.2)
+    final = caller.transact(
+        "final",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {"prices": {}, "costs": {}, "day": "2025-02-03", "source_pin": "s1"},
+        },
+    )
+    assert final["cash"] == pytest.approx(105.2)
+    assert all(
+        value["scoring_mark"] == sold["scoring_mark"]
+        for value in (close, observed, classified, final)
+    )
+    assert DurableCaller(state, backend).read() == final
