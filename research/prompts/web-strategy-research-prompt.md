@@ -8,7 +8,7 @@ anything, or assume access to any codebase. Your job is research and
 recommendation only; someone else will implement and test whatever you find.
 
 Refresh the context below from the current research record whenever it is
-materially out of date — last context refresh 2026-12-03.
+materially out of date — last context refresh 2026-12-04.
 
 ---
 
@@ -46,8 +46,7 @@ of −0.64 percentage points per year, and an autocorrelation-adjusted t-statist
 (Newey-West) of −0.69, which did not establish a statistical edge (Sharpe ratio 0.925 versus
 SPY 0.903, maximum drawdown −21.44% versus −24.50%). The model halted trading on 83 days; no after-tax replay was run. Live parity was unverified (10 of 32 orders explained), and the older holdout stopped on data artifacts and is non-citable; that tainted model recorded 67 halted days. The root-cause investigation judged the result inconclusive for small effects: whole-account detectability was about 4.2 percentage points a year, conditional on an unmeasured price error. Earlier reports of the
 combined book beating or tying the index (including the earlier historical
-claim of a 0.80 Sharpe ratio versus 0.78 for SPY, which is now **void and
-superseded**) were based on selected backtest parameters rather than production
+claim of a 0.80 Sharpe ratio versus 0.78 for SPY) were based on selected backtest parameters rather than production
 rules. The stock-picking part on its own, re-run on newer simulation software over
 2022-01-31 to 2026-04-29, earned 3.50% a year (Sharpe ratio 0.3905) against 13.02%
 (Sharpe 0.7792) for the index over the same dates. Its historical fold checks passed 1 of 17; all 17 used the fallback, and a regime halt applied in folds 5–17, including the sole passing fold 12. The paper-path cash sweep is off by default and its actual environment settings are unknown. Live operations are frozen and
@@ -67,6 +66,10 @@ and frictions. Treat any number this scout is given as provisional until it has
 passed that kind of scrutiny.
 
 **Allocation evidence.** A23 is the owner’s allocation choice, with funding unverified and no change authorized; A24 was a historical NO-GO as a return improvement. The models used 24% short-term and ordinary-income tax, 15% long-term and qualified-dividend tax, and 1 basis point per trade side. On 2006-06-21–2026-09-29, modeled after-tax CAGR was 10.40% for SPY, 12.00% for static 70/30 SPY/SSO and 11.73% for the timing rider. Drawdowns were −55.34%, −66.39% and −58.04%, respectively. Sharpe was 0.64 for SPY and 0.61 for the static mix. Drawdown and Sharpe use account values after annual tax payments funded from each portfolio and before terminal liquidation. The historical engine could count first-new-year sales and distributions in the prior year's tax calculation. The impact is unmeasured. The static mix's approximately 1.3x exposure exceeds production's 1.0x. The volatility-sizing study and allocation comparison remain blocked for registration and scoring pending verified data and accepted accounting. The owner chose separate BIL and Treasury-bill rate proxy cases for volatility sizing and proposed 2027-09-30 as the forward end for both studies. Report after-tax return and drawdown trade-offs without a numerical pass bar. The earlier 80% SPY / 20% protection comparison is separate.
+
+The selected accounting path passed synthetic checks; real-input acceptance remains blocked.
+The free source investigated most closely does not permit the durable data capture this research
+requires under its current terms.
 
 **Signal history length.** Over 125 sessions (2026-03-30–2026-09-25), 120 calendar days of signal history produced 4.0% entry, 3.4% exit and 7.0% last-exit mismatches against full history. A 365-day window had zero mismatches in that sample. The code now defaults to 365 days. Actual deployment settings remain unknown.
 
