@@ -312,6 +312,8 @@ The [rate-proxy research proposal](../../../research/allocation/b5-volatility-ov
 
 **Files:** `research/audits/b5-c8-programme/` final index, candidate pages, roadmap, next steps and changelog.
 
+**2026-12-03 progress.** The [interim evidence note](../../../research/audits/b5-c8-programme/2026-12-03-interim-evidence.md) reconciles the synthetic checks, failed fixture cases, ETF data gaps and historical comparison figures. Task 8 remains open pending the dependent comparisons, their registration decisions and independent review.
+
 - [ ] For B5, C8 and each attempted comparison, state decision, evidence, exact dates, return and drawdown versus SPY, taxes/costs, limits, failed checks and next action. Distinguish tested, blocked and inconclusive; do not claim an incomplete forward period is complete.
 - [ ] Verify all reported figures against raw artifacts and all relative links; run `scripts/study.py check` and `scripts/verify_pins.py` for applicable studies, plus `python3 scripts/candidate_contents.py --check` and targeted checks through the wrapper.
 - [ ] Obtain two independent vendor reviews before merge; lead reads each diff and reruns appropriate checks. Run `scripts/run_tests.sh --full` before any merge. Preserve the original reports and freeze.

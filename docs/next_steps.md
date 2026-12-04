@@ -177,7 +177,7 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 ## Running phases
 
-None. No phase has a milestone under way right now. The separate [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running, with accounting/allocation and B5 preparation in parallel.
+None. No phase has a milestone under way right now. The separate [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running, with accounting/allocation and B5 preparation in parallel. The [interim evidence note](../research/audits/b5-c8-programme/2026-12-03-interim-evidence.md) records which synthetic checks ran and why real comparisons remain blocked.
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 

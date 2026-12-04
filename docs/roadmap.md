@@ -214,7 +214,7 @@ The synthetic close now rejects an existing December 31 assessment followed by a
 
 | Milestone | Status | Plan |
 |---|---|---|
-| B5 and C8 full triage and testing | Running | [Programme audit and lane checklist](../research/audits/b5-c8-programme/README.md); [implementation plan](superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) |
+| B5 and C8 full triage and testing | Running | [Programme audit and lane checklist](../research/audits/b5-c8-programme/README.md), [interim evidence and blockers](../research/audits/b5-c8-programme/2026-12-03-interim-evidence.md), [implementation plan](superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md) |
 
 Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, verified complete history and accounting acceptance remain open.
 
