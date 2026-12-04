@@ -141,6 +141,8 @@ proves completeness or detects an event omitted from the manifest.
 Registration of a later event cannot skip an earlier one; settlement checks its
 as-of date for intervening events. A conflicting registration that reuses its
 original transaction ID produces an origin-bound stop with collision-safe ID.
+The same stop applies when the reused ID belongs to an unrelated command or
+another event, and conflicting known evidence is checked before event order.
 It does not capture daily marks or enforce external evidence. The shared owner
 and journal now exercise a narrow synthetic RIC
 case with a declared and record-dated fourth-quarter distribution, actual

@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Shared manifest conflict stops now cover IDs previously used by unrelated actions or other events, and conflicting evidence is checked before earlier-event order. Focused journal and caller checks passed 28 tests. Independent review and source completeness remain open.
+
 2026-12-03 blocker-resolution Task 3. Corrected three synthetic manifest bypasses involving settlement as-of dates, skipped earlier registrations and conflicting reused transaction IDs. Conflict-stop recovery binds the original request and predecessor. Focused journal and caller checks passed 25 tests; independent re-review and real source completeness remain open.
 
 2026-12-03 blocker-resolution Task 3. Shared journal manifest version 2 pins asserted dividend entitlement terms and revisions, stops ex-date actions before expected registration, and persists conflicting-registration blocks across restart. The version 1 empty placeholder remains readable. Manifest completeness and source availability remain caller assertions; the path is synthetic and not accepted for comparison.

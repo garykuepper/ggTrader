@@ -629,3 +629,112 @@ def test_ric_as_of_cannot_skip_intervening_expected_event(tmp_path) -> None:
             },
         )
     assert caller.read() == before
+
+
+def test_conflict_reusing_unrelated_buy_id_still_blocks(tmp_path) -> None:
+    """Conflicting known evidence cannot hide behind an unrelated caller ID."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    event = {"revision": "r1", "known_date": "2025-04-01", "inputs": inputs}
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    caller.transact(
+        "used",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact(
+            "used", {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "wrong"}}
+        )
+    assert caller.read()["blocked"] is True
+
+
+def test_conflicting_later_event_blocks_before_earlier_registration(tmp_path) -> None:
+    """Earlier omitted events cannot suppress a conflicting later observation."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    first = {
+        "ident": "a",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    later = {
+        "ident": "b",
+        "symbol": "Y",
+        "per_share": 1,
+        "ex_date": "2025-05-02",
+        "pay_date": "2025-05-16",
+        "source_pin": "s1",
+    }
+    events = [{"revision": "r1", "known_date": "2025-04-01", "inputs": x} for x in (first, later)]
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": events},
+    )
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact(
+            "later", {"kind": "entitle", "inputs": {**later, "manifest_revision": "wrong"}}
+        )
+    assert caller.read()["blocked"] is True
+
+
+def test_conflict_reuses_other_entitlement_id(tmp_path) -> None:
+    """A conflict for event B also stops when it reuses event A's caller ID."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    first = {
+        "ident": "a",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    later = {
+        "ident": "b",
+        "symbol": "Y",
+        "per_share": 1,
+        "ex_date": "2025-05-02",
+        "pay_date": "2025-05-16",
+        "source_pin": "s1",
+    }
+    events = [{"revision": "r1", "known_date": "2025-04-01", "inputs": x} for x in (first, later)]
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": events},
+    )
+    caller.transact("event-a", {"kind": "entitle", "inputs": {**first, "manifest_revision": "r1"}})
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact(
+            "event-a", {"kind": "entitle", "inputs": {**later, "manifest_revision": "wrong"}}
+        )
+    assert DurableCaller(tmp_path / "caller.json", backend).read()["blocked"] is True

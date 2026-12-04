@@ -39,16 +39,24 @@ def _conflict_id(origin: dict[str, Any], occupied: set[str]) -> str:
     return candidate
 
 
-def _same_event_conflict(old: Any, new: Any) -> bool:
-    """Identify a changed entitlement for the same originally registered event."""
-    return bool(
-        isinstance(old, dict)
-        and isinstance(new, dict)
-        and old.get("kind") == new.get("kind") == "entitle"
-        and isinstance(old.get("inputs"), dict)
-        and isinstance(new.get("inputs"), dict)
-        and old["inputs"].get("ident") == new["inputs"].get("ident")
-        and _encode(old) != _encode(new)
+def _expected_conflict(manifest: dict[str, Any], old: Any, new: Any) -> bool:
+    """Identify changed known-event evidence under an occupied caller ID."""
+    if (
+        not isinstance(new, dict)
+        or new.get("kind") != "entitle"
+        or not isinstance(new.get("inputs"), dict)
+    ):
+        return False
+    inputs = dict(new["inputs"])
+    expected = next(
+        (event for event in manifest["events"] if event["inputs"]["ident"] == inputs.get("ident")),
+        None,
+    )
+    if expected is None:
+        return False
+    revision = inputs.pop("manifest_revision", None)
+    return _encode(old) != _encode(new) and (
+        revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"])
     )
 
 
@@ -218,11 +226,11 @@ def _apply(
         expected = next((e for e in events if e["inputs"]["ident"] == inputs.get("ident")), None)
         if expected is None:
             raise ValueError("Entitlement is not in the manifest")
-        _check_earlier(owner, events, expected["inputs"]["ex_date"])
         revision = inputs.pop("manifest_revision", None)
         if revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"]):
             owner._journal_blocked = True
             return {**json.loads(_encode(owner.snapshot())), "blocked": True}
+        _check_earlier(owner, events, expected["inputs"]["ex_date"])
         command = {"kind": kind, "inputs": inputs}
     else:
         day = inputs.get(
@@ -282,7 +290,9 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
                 or origin["previous"] != head
                 or origin["command_hash"] != _hash(record["command"])
                 or origin["caller_id"] not in seen
-                or not _same_event_conflict(seen[origin["caller_id"]]["command"], record["command"])
+                or not _expected_conflict(
+                    data["manifest"], seen[origin["caller_id"]]["command"], record["command"]
+                )
                 or ident != _conflict_id(origin, set(seen))
             ):
                 raise ValueError("Invalid conflict origin")
@@ -389,7 +399,7 @@ def transact(
         if prior is not None:
             if not (
                 data["manifest"]["version"] == 2
-                and _same_event_conflict(prior["command"], command)
+                and _expected_conflict(data["manifest"], prior["command"], command)
                 and not owner._journal_blocked
             ):
                 raise ValueError("Conflicting transaction ID")

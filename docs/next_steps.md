@@ -207,7 +207,7 @@ The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5
 
 Task 3 is Running. Its [accounting contract and hand cases](../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) precede a synthetic durable caller and a limited shared owner. The owner handles attested opening lots and same-year pre-window fills, splits, gain-only tax funding, unqualified same-year distributions, fictional January ordinary and narrow RIC examples, raw-price daily values and a final close. A shared journal replays supported commands and pins asserted entitlement terms, but cannot independently verify manifest completeness. Cross-year opening replay, qualified dividends, later RIC classification, funding losses, journaled marks and verified source completeness remain open. Independent accounting review also remains open.
 
-The manifest review fixes now check intervening events through settlement's as-of date, enforce earlier registrations, and preserve an origin-bound same-ID conflict stop. They need independent re-review.
+The manifest review fixes now check intervening events through settlement's as-of date, enforce earlier registrations, and preserve an origin-bound conflict stop even when the reused ID belongs to another command. They need independent re-review.
 
 The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo EOD as a candidate but does not verify its instrument-specific timing, price semantics or warm-up. Newly captured sessions alone would reach 273 closes in January 2028 under the stated calendar assumptions. The end date remains unchanged; no collection or registration is authorized by the contract.
 

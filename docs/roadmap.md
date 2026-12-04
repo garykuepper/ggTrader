@@ -236,7 +236,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 
 The shared owner's attested opening lots pass the mixed-term synthetic hand case, and same-year pre-window fills support the precommitted replacement example. A gain-only tax-funding sale also matches its hand case. Fictional ordinary and narrow RIC January cases run through the shared journal, whose version 2 pins asserted entitlement terms and blocks conflicting registration. Explicit synthetic splits adjust shares and basis. Cross-year opening replay, verified event completeness, qualified and later RIC classification, broader funding and journaled daily marks remain open.
 
-The shared manifest now checks settlement's as-of date and earlier registrations, and records a recoverable origin-bound stop for a conflicting reused ID. These corrections await independent re-review.
+The shared manifest now checks settlement's as-of date and earlier registrations, and records a recoverable origin-bound stop for conflicting evidence even if its reused ID belongs to another command. These corrections await independent re-review.
 
 ## B5 and C8 full triage and testing
 
