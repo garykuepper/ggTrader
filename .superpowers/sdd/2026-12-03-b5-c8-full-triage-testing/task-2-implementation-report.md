@@ -114,3 +114,47 @@ Commands and observations (host virtualenv; the test wrapper held the shared loc
 - `/home/flynn/ggTrader/.venv/bin/ruff check .` passed. `/home/flynn/ggTrader/.venv/bin/ruff format --check .` passed for 886 files. `git diff --check` passed before this report update.
 - The research roster and candidate backlog were consulted. The requested `research-snapshot` skill was not available in the installed skill roots; the roster was not regenerated and no verdict changed. No full tier or independent review was run under this targeted sub-agent brief. No backtest, broker, production, DB write, live collection, merge, push or delegate was used.
 - The first staging command returned nonzero because `.superpowers` is ignored even though the report itself is already tracked; the requested files were staged. Updated the tracked report with `git add -u` and retried the commit with the repository virtualenv on `PATH`.
+
+## 2026-12-03 delayed RIC character and lot holding period
+
+Synthetic manifest v5 adds one common-share RIC event whose ordinary character and issuer-eligible
+fraction may arrive after ex-date. Registration records each unambiguous original lot quantity and
+purchase date. Replay uses subsequent recorded sales of those lot IDs to determine the eligible
+quantity, excluding acquisition day and including disposal day within the 121-day window. After
+window end the receipt must supply ordinary character, issuer fraction, source, revision, source
+availability, and explicit complete-history and no-diminished-risk attestations. Settlement books
+qualified and ordinary amounts separately, revises the already paid prior-year assessment, and
+fully pays the increase atomically. Receipt is dated at actual cash payment, recognition at
+December 31, and evidence at the later observed date. Version 4 retains its prior nonqualified
+contract; version 3 still fails closed. No historical source, journal, ledger or result was edited.
+
+In the precommitted four-share example, one sale at 60 days does not qualify, one at 61 days and
+two held shares do. The $20 receipt contains $7.50 qualified and $12.50 ordinary income, tax
+$4.125, and ending cash $21.875 with $6 remaining basis. The acquisition-window test has one of
+two shares qualify, $2.175 tax and $13.825 cash; the latest permissible purchase held through the
+last window day has $0.975 tax and $4.025 cash. Synthetic examples only; no strategy results.
+
+Scope is deliberately narrower than general tax accounting. Earliest cash blocks intervening
+trading until settlement, and qualification waits for the entire window. Losses, wash adjustments,
+seeded replacement/ambiguous lots, hedges, reduced-risk positions, unknown or non-ordinary
+character, incomplete histories, refunds, earlier amendments, preferred shares and multiple events
+are unsupported. Attestations do not verify completeness or source authenticity, and the caller
+must retain the independent journal head and pending request. No data adapter, tax-law acceptance
+or independent review is claimed. Existing comparisons and Task 2 remain blocked.
+
+Hand calculations were committed before their tests in 43537be6 and ec3ef0d4. The first new test
+failed because v5 was unsupported, then passed after implementation. A second red run failed on
+the old future-looking risk assertion schema; the assertion was moved into later evidence. A third
+red run failed on the missing ordinary-character and complete-history schema. The two additional
+boundary examples and several negative assertions were added after implementation and were not
+individually observed failing. The primary test was later strengthened to check lot identity,
+partial sales and the remaining basis. This is self-review, not independent review.
+
+`GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh` with
+`test_qualified_ric.py`, `test_journaled_ric_settlement.py`, `test_comparison_journal.py`,
+`test_comparison_boundary.py` and `test_independent_journal_head.py` passed 121 checks under the
+shared lock, 4G cap and no swap. Research roster and backlog were consulted; `research-snapshot`
+was unavailable in the installed skill roots and no verdict was changed. No full tier, independent
+review, broker, production, DB write, live collection, backtest, merge, push or delegates were used.
+
+A further targeted red test exposed acceptance of classification availability before declaration; the guard now rejects it. Repository-wide Ruff check and format check passed.

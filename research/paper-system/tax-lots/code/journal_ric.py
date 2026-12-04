@@ -1,6 +1,7 @@
 """Apply a narrow synthetic RIC settlement to the journal-owned ledger."""
 
 import math
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -13,10 +14,15 @@ RECEIPT_ABS_TOLERANCE = 1e-9  # Dollars; no relative tolerance.
 
 
 def validate_event(event: dict[str, Any]) -> None:
-    """Require explicit, timely synthetic facts for a single nonqualified RIC."""
+    """Require timely synthetic facts for one supported RIC event."""
     from comparison_journal import _date
 
-    if event["character"] != "nonqualified" or event["issuer"] != "RIC":
+    qualified_mode = "security_type" in event
+    if (
+        event["issuer"] != "RIC"
+        or event["character"] != ("unclassified" if qualified_mode else "nonqualified")
+        or (qualified_mode and event["security_type"] != "common")
+    ):
         raise ValueError("Unsupported RIC character or issuer")
     if _date(event["known_date"]) > _date(event["ex_date"]):
         raise ValueError("RIC facts unavailable at ex-date")
@@ -52,6 +58,17 @@ def register(book: OpeningBook, event: dict[str, Any]) -> dict[str, Any]:
         for lot in ledger._lots
         if lot.symbol == event["symbol"]
     ]
+    if "security_type" in event:
+        owned = [lot for lot in ledger._lots if lot.symbol == event["symbol"]]
+        if len({lot.lot_id for lot in owned}) != len(owned) or any(
+            lot.acquired != lot.purchased or lot.replacement_used or lot.purchased >= ex
+            for lot in owned
+        ):
+            raise ValueError("Unsupported lot history for qualification")
+        lots = [
+            {"lot_id": lot.lot_id, "qty": lot.qty, "acquired": lot.purchased.date().isoformat()}
+            for lot in owned
+        ]
     if not lots or any(not math.isfinite(item["qty"]) or item["qty"] <= 0 for item in lots):
         raise ValueError("RIC requires owned lots")
     shares = sum(item["qty"] for item in lots)
@@ -144,7 +161,65 @@ def settle(
         },
     )
     recognition = pd.Timestamp(year=year, month=12, day=31)
-    ledger._income.append((recognition, "unqualified_dividend", amount))
+    qualified_amount = 0.0
+    details = {}
+    if "security_type" in event:
+        fraction = values["eligible_fraction"]
+        ex = _date(event["ex_date"])
+        start, end = ex - timedelta(days=60), ex + timedelta(days=60)
+        if (
+            type(fraction) not in (int, float)
+            or not math.isfinite(fraction)
+            or not 0 <= fraction <= 1
+            or values["no_diminished_risk"] is not True
+            or values["complete_holding_history"] is not True
+            or values["distribution_character"] != "ordinary"
+            or observed < end
+            or _date(values["character_available"]) < _date(event["declaration"])
+            or _date(values["character_available"]) > observed
+            or any(
+                not isinstance(values[key], str)
+                or not values[key].strip()
+                or values[key].strip().casefold() == "unknown"
+                for key in ("character_source", "character_revision")
+            )
+        ):
+            raise ValueError("Unavailable or invalid issuer classification")
+        qualified_shares = 0.0
+        for lot in entitlement["lots"]:
+            acquired = _date(lot["acquired"])
+            remaining = lot["qty"]
+            sales = [
+                sale
+                for sale in ledger._sales
+                if sale.realization.lot_id == lot["lot_id"] and sale.realization.date.date() >= ex
+            ]
+            for sale in sales:
+                disposed = sale.realization.date.date()
+                qty = sale.realization.qty
+                remaining -= qty
+                if (min(disposed, end) - max(acquired, start - timedelta(days=1))).days > 60:
+                    qualified_shares += qty
+            if remaining < 0:
+                raise ValueError("Disposition exceeds original entitlement")
+            if (end - max(acquired, start - timedelta(days=1))).days > 60:
+                qualified_shares += remaining
+        qualified_amount = qualified_shares * event["cents_per_share"] / 100 * fraction
+        details = {
+            "qualified_shares": qualified_shares,
+            "qualified_income": qualified_amount,
+            "ordinary_income": amount - qualified_amount,
+            "eligible_fraction": fraction,
+            "character_source": values["character_source"],
+            "character_revision": values["character_revision"],
+            "character_available": values["character_available"],
+            "no_diminished_risk": True,
+            "complete_holding_history": True,
+            "distribution_character": "ordinary",
+        }
+    ledger._income.append((recognition, "unqualified_dividend", amount - qualified_amount))
+    if "security_type" in event:
+        ledger._income.append((recognition, "qualified_dividend", qualified_amount))
     ledger._append(
         "ric_income",
         pd.Timestamp(observed),
@@ -152,9 +227,10 @@ def settle(
             "id": event["id"],
             "amount": amount,
             "recognition_date": recognition,
-            "character": "nonqualified",
+            "character": "mixed" if "security_type" in event else "nonqualified",
             "source": source,
-        },
+        }
+        | details,
     )
     previous = ledger._assessments[year]
     ledger._refresh_assessments(pd.Timestamp(observed))
@@ -192,9 +268,13 @@ def settle(
         last = day
     book.pay_tax(due, pd.Timestamp(payment))
     _check_balances(book)
-    return entitlement | {
-        "actual_date": values["actual_date"],
-        "observed_date": values["observed_date"],
-        "receipt_source": source,
-        "amount": amount,
-    }
+    return (
+        entitlement
+        | details
+        | {
+            "actual_date": values["actual_date"],
+            "observed_date": values["observed_date"],
+            "receipt_source": source,
+            "amount": amount,
+        }
+    )

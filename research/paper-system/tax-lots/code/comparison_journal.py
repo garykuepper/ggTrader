@@ -99,7 +99,7 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError("Unsupported manifest")
     if (
         type(value["version"]) is not int
-        or value["version"] not in (2, 3, 4)
+        or value["version"] not in (2, 3, 4, 5)
         or not isinstance(value["events"], list)
     ):
         raise ValueError("Unsupported manifest")
@@ -107,12 +107,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError(
             "Manifest version 3 requires independent evidence for compatibility; replay unsupported"
         )
-    if value["version"] == 4 and len(value["events"]) != 1:
+    if value["version"] in (4, 5) and len(value["events"]) != 1:
         raise ValueError("One synthetic RIC event is required")
     seen = set()
     for event in value["events"]:
         fields = {"id", "revision", "symbol", "ex_date", "earliest_cash_date", "earliest_source"}
-        if value["version"] == 4:
+        if value["version"] in (4, 5):
             fields |= {
                 "issuer",
                 "declaration",
@@ -123,6 +123,8 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
                 "source",
                 "known_date",
             }
+        if value["version"] == 5:
+            fields |= {"security_type"}
         if not isinstance(event, dict) or set(event) != fields:
             raise ValueError("Invalid manifest event")
         if any(
@@ -133,7 +135,7 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
             raise ValueError("Duplicate event or invalid cash date")
         seen.add(event["id"])
-        if value["version"] == 4:
+        if value["version"] in (4, 5):
             from journal_ric import validate_event
             from opening_history import _symbol
 
@@ -243,6 +245,16 @@ def _guard_ric(
             "observed_amount",
             "as_of",
         }
+        if "security_type" in event:
+            keys |= {
+                "eligible_fraction",
+                "character_source",
+                "character_revision",
+                "character_available",
+                "no_diminished_risk",
+                "complete_holding_history",
+                "distribution_character",
+            }
         if set(values) != keys:
             raise ValueError("Incomplete receipt evidence")
         try:
@@ -363,8 +375,8 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         events = _manifest(data["manifest"])
         _check_opening(data["opening"], events)
         version = data["manifest"]["version"]
-        state = {"blocked": False, "registered": []} if version in (2, 4) else None
-        if version == 4:
+        state = {"blocked": False, "registered": []} if version in (2, 4, 5) else None
+        if version in (4, 5):
             state.update(ric=[], receipt=None)
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
