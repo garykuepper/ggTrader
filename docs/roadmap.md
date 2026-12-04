@@ -383,4 +383,4 @@ Synthetic journal v18 distinguishes asserted economic event IDs for same-day dis
 
 The shared owner passed targeted verification at `2b91b824`; a scoped whole-path audit, verified inputs and accounting acceptance remain open.
 
-A zero-holding post-terminal event hand case is precommitted.
+Synthetic journal v19 handles zero-holding events after a sealed terminal sale; review remains open.

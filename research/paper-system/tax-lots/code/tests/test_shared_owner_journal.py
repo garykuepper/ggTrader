@@ -2520,7 +2520,7 @@ def test_v11_funding_rejects_unrepresentable_cost(tmp_path, path: str) -> None:
     assert caller.read() == before and journal.read_bytes() == data
 
 
-@pytest.mark.parametrize("version", [12, 13, 16])
+@pytest.mark.parametrize("version", [12, 13, 16, 19])
 def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, version: int) -> None:
     """Terminal sale seals trading while a same-year dividend is settled."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -2532,10 +2532,15 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
         "pay_date": "2024-02-10",
         "source_pin": "s1",
     }
+    if version >= 18:
+        item["economic_id"] = "earlier"
     manifest = {
         "version": version,
         "events": [{"revision": "r1", "known_date": "2024-01-15", "inputs": item}],
     }
+    if version >= 19:
+        later = {**item, "ident": "later", "economic_id": "later", "ex_date": "2024-02-07"}
+        manifest["events"].append({"revision": "r1", "known_date": "2024-01-15", "inputs": later})
     opening = {
         "kind": "lots",
         "cash": 0,
@@ -2548,6 +2553,22 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
     }
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     caller = DurableCaller.create(state, journal, backend, opening, manifest)
+    if version >= 19:
+        before, original = caller.read(), journal.read_bytes()
+        with pytest.raises(ValueError, match="Expected entitlement"):
+            caller.transact(
+                "same-day-before-entitlement",
+                {
+                    "kind": "begin_terminal",
+                    "inputs": {
+                        "prices": {"X": 100},
+                        "costs": {"X": 0},
+                        "day": "2024-02-01",
+                        "source_pin": "s1",
+                    },
+                },
+            )
+        assert caller.read() == before and journal.read_bytes() == original
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
     if version >= 13:
         before, data = caller.read(), journal.read_bytes()
@@ -2894,3 +2915,52 @@ def test_v18_distinct_same_day_distributions(tmp_path) -> None:
         if event["kind"] == "distribution_entitlement"
     ]
     assert identities == ["issuer-1", "issuer-2"]
+
+
+def test_v19_post_terminal_event_does_not_block_later_audit(tmp_path) -> None:
+    """A fully liquidated account has zero entitlement at a later ex-date."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "later",
+        "economic_id": "issuer-later",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2024-02-07",
+        "pay_date": "2024-02-10",
+        "source_pin": "s1",
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-01-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 90, "date": "2023-12-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state,
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 19, "events": [{"revision": "r1", "known_date": "2024-01-15", "inputs": item}]},
+    )
+    terminal = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {
+                "prices": {"X": 100},
+                "costs": {"X": 0},
+                "day": "2024-02-05",
+                "source_pin": "s1",
+            },
+        },
+    )
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2024-02-10", "source_pin": "s1"}}
+    )
+    assert audit["scoring_mark"] == terminal["scoring_mark"]
+    assert DurableCaller(state, backend).read() == audit

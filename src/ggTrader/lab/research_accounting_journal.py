@@ -195,7 +195,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or not 1 <= manifest["version"] <= 18
+        or not 1 <= manifest["version"] <= 19
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -463,7 +463,15 @@ def _check_expected(
     if not isinstance(day, str):
         raise ValueError("Command date is required")
     if any(
-        event["inputs"]["ident"] not in owner._distributions and event["inputs"]["ex_date"] <= day
+        event["inputs"]["ident"] not in owner._distributions
+        and event["inputs"]["ex_date"] <= day
+        and not (
+            owner._manifest_version >= 19
+            and owner._terminal_sale_date is not None
+            and (owner._terminal_pending or owner._closed)
+            and not owner._book._lots
+            and event["inputs"]["ex_date"] > owner._terminal_sale_date.isoformat()
+        )
         for event in events
     ):
         raise ValueError("Expected entitlement must be registered first")

@@ -307,4 +307,4 @@ The synthetic distinct same-day distribution case runs in journal v18 and yields
 
 Shared accounting Task 3 verification at `2b91b824`: 117 targeted accounting and 12 import-boundary/surface tests passed; study layout and all 28 evidence pins passed. A scoped whole-path audit, trustworthy inputs and accounting acceptance remain open.
 
-The zero-holding post-terminal event case awaits implementation and review.
+The v19 zero-holding post-terminal event case runs; independent review remains open.

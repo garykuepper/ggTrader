@@ -287,3 +287,7 @@ IDs for distributions sharing a symbol and ex-date, and rejects repeated IDs
 even across revisions. The synthetic hand case yields $99.88 final cash. The
 model does not verify those identities or source completeness; independent
 review and accounting acceptance remain open.
+
+Version 19 permits settlement and audit past expected ex-dates strictly after
+a fully liquidated, sealed terminal sale. It still requires registration of
+events on or before the sale. This synthetic slice is self-reviewed.

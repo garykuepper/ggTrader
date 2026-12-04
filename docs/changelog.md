@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Synthetic journal v19 allows settlement past expected ex-dates strictly after a fully liquidated, sealed terminal sale. Same-day and earlier events remain required. Review and accounting acceptance remain open; this slice is self-reviewed.
+
 2026-12-04 blocker-resolution Task 3. Precommitted a synthetic zero-holding post-terminal event case; implementation and accounting acceptance remain open.
 
 2026-12-04 blocker-resolution Task 3. Targeted synthetic shared-accounting verification passed at `2b91b824`: 117 accounting tests, 12 import-boundary/surface tests, study layout and 28 evidence pins. A scoped whole-path audit, verified inputs and accounting acceptance remain open.

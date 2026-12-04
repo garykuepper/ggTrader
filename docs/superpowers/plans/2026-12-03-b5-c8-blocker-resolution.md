@@ -136,4 +136,4 @@ Synthetic journal v18 supports the precommitted two-distribution same-ex-date ca
 
 At exact code revision `2b91b824`, the targeted shared accounting suite passed 117 tests, the import-boundary/surface checks passed 12, the accounting study layout passed and all 28 evidence pins matched. The [verification record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) lists scope and exclusions. A scoped whole-path audit and verified inputs remain open; Task 3 stays Running.
 
-A zero-holding post-terminal event hand case is precommitted; implementation and review remain open.
+Synthetic journal v19 skips expected events strictly after a sealed terminal sale only when no lots remain; events on or before the sale still require registration. The precommitted zero-holding settlement case passes; independent review remains open.

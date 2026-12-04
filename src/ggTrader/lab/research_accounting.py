@@ -248,6 +248,7 @@ class ResearchAccounting:
         self._date: date | None = None
         self._closed = False
         self._terminal_pending = False
+        self._terminal_sale_date: date | None = None
         self._distributions: dict[str, dict[str, Any]] = {}
         self._conservative_ric = False
         self._enforce_receipt_unique = True
@@ -1249,8 +1250,9 @@ class ResearchAccounting:
         _check_tax_totals(book)
         book._append("terminal_sale_pending", pd.Timestamp(parsed), {"source": source_pin})
         self._book, self._date, self._terminal_pending = book, parsed, True
+        self._terminal_sale_date = parsed
 
-    def terminal_liquidate(  # noqa: PLR0912
+    def terminal_liquidate(  # noqa: C901, PLR0912
         self,
         prices: dict[str, float],
         day: str,
@@ -1330,6 +1332,8 @@ class ResearchAccounting:
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite terminal cash")
         self._book, self._date, self._closed = book, parsed, True
+        if self._terminal_sale_date is None:
+            self._terminal_sale_date = parsed
         return book.cash
 
     def snapshot(self) -> dict[str, Any]:
