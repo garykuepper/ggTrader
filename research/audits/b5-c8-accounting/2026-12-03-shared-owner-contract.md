@@ -143,7 +143,9 @@ as-of date for intervening events. A conflicting registration that reuses its
 original transaction ID produces an origin-bound stop with collision-safe ID.
 The same stop applies when the reused ID belongs to an unrelated command or
 another event, and conflicting known evidence is checked before event order.
-It does not capture daily marks or enforce external evidence. The shared owner
+The journal records synthetic raw-price daily marks and prevents subsequent
+commands from backdating before a recorded mark. It does not verify that a
+caller-supplied price is raw or enforce external evidence. The shared owner
 and journal now exercise a narrow synthetic RIC
 case with a declared and record-dated fourth-quarter distribution, actual
 January cash and later observed evidence. The preceding assessment explicitly

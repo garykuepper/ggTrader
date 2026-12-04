@@ -114,6 +114,8 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
         raise ValueError("Unsupported opening")
     owner._journal_blocked = False
     owner._manifest_version = manifest["version"]
+    owner._journal_mark = None
+    owner._journal_mark_date = None
     return owner
 
 
@@ -190,14 +192,39 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "classify",
         "close_and_fund",
         "close_year",
+        "mark",
     }
     if not isinstance(kind, str) or kind not in allowed or not isinstance(inputs, dict):
         raise ValueError("Unsupported command")
+    action_date = inputs.get(
+        "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))
+    )
+    if kind == "close_and_fund" and type(inputs.get("year")) is int:
+        action_date = f"{inputs['year']:04d}-12-31"
+    if (
+        owner._journal_mark_date is not None
+        and isinstance(action_date, str)
+        and action_date < owner._journal_mark_date
+    ):
+        raise ValueError("Action predates a saved mark")
     try:
-        getattr(owner, kind)(**inputs)
+        result = getattr(owner, kind)(**inputs)
     except TypeError as error:
         raise ValueError("Invalid command inputs") from error
-    return json.loads(_encode(owner.snapshot()))
+    if kind == "mark":
+        owner._journal_mark = {"day": inputs["day"], "value": result}
+        owner._journal_mark_date = inputs["day"]
+    else:
+        owner._journal_mark = None
+    return _snapshot(owner)
+
+
+def _snapshot(owner: ResearchAccounting) -> dict[str, Any]:
+    """Include the latest saved daily value in a replay snapshot."""
+    snapshot = json.loads(_encode(owner.snapshot()))
+    if owner._journal_mark is not None:
+        snapshot["mark"] = owner._journal_mark
+    return snapshot
 
 
 def _check_earlier(owner: ResearchAccounting, events: list[dict[str, Any]], ex_date: str) -> None:
@@ -229,7 +256,7 @@ def _apply(
         revision = inputs.pop("manifest_revision", None)
         if revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"]):
             owner._journal_blocked = True
-            return {**json.loads(_encode(owner.snapshot())), "blocked": True}
+            return {**_snapshot(owner), "blocked": True}
         _check_earlier(owner, events, expected["inputs"]["ex_date"])
         command = {"kind": kind, "inputs": inputs}
     else:
@@ -250,7 +277,7 @@ def _apply(
         if kind != "entitle" or inputs.get("ident") in owner._distributions:
             raise
         owner._journal_blocked = True
-        return {**json.loads(_encode(owner.snapshot())), "blocked": True}
+        return {**_snapshot(owner), "blocked": True}
     return {**result, "blocked": False}
 
 
@@ -310,7 +337,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
-    snapshot = json.loads(_encode(owner.snapshot()))
+    snapshot = _snapshot(owner)
     if owner._manifest_version == 2:
         snapshot["blocked"] = owner._journal_blocked
     return {**snapshot, "head": head}

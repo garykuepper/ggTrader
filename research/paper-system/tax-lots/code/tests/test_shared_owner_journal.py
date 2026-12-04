@@ -829,3 +829,100 @@ def test_delayed_ric_classification_survives_shared_journal_replay(tmp_path) -> 
         result = caller.transact(str(index), {"kind": kind, "inputs": inputs})
     assert result["cash"] == pytest.approx(21.875)
     assert DurableCaller(state, backend).read() == result
+
+
+def test_daily_mark_is_replayed_and_prevents_later_backdating(tmp_path) -> None:
+    """A saved raw-price value remains reproducible and fixes its decision date."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "book.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 100, "source_pin": "s1"}, {"version": 1, "events": []}
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    result = caller.transact(
+        "mark",
+        {
+            "kind": "mark",
+            "inputs": {
+                "prices": {"X": 110},
+                "day": "2025-01-05",
+                "source_pin": "s1",
+                "price_basis": "raw",
+            },
+        },
+    )
+    assert result["mark"] == {"day": "2025-01-05", "value": 110}
+    assert DurableCaller(state, backend).read() == result
+    with pytest.raises(ValueError, match="mark"):
+        caller.transact(
+            "backdated",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "sell",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 110,
+                    "day": "2025-01-04",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == result
+
+
+def test_saved_daily_mark_includes_unpaid_receivable(tmp_path) -> None:
+    """The ex-date price drop and outstanding receivable retain gross value."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    event_inputs = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 1,
+        "ex_date": "2025-05-01",
+        "pay_date": "2025-05-15",
+        "source_pin": "s1",
+    }
+    event = {"revision": "r1", "known_date": "2025-04-01", "inputs": event_inputs}
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 2, "events": [event]},
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    caller.transact(
+        "event", {"kind": "entitle", "inputs": {**event_inputs, "manifest_revision": "r1"}}
+    )
+    mark = caller.transact(
+        "mark",
+        {"kind": "mark", "inputs": {"prices": {"X": 99}, "day": "2025-05-01", "source_pin": "s1"}},
+    )
+    assert mark["mark"]["value"] == pytest.approx(100)
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == mark
