@@ -320,3 +320,5 @@ The synthetic v23 terminal-sale late-year RIC case yields $108.05 final cash and
 Shared accounting Task 3 verification at `ae875717`: 125 targeted accounting and 12 import-boundary/surface tests passed; study layout and all 28 evidence pins passed. A scoped whole-path audit and verified inputs remain open.
 
 The synthetic v24 multi-year RIC composition case yields $323.70 final cash; independent review remains open.
+
+The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review remains open.

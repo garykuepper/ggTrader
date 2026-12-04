@@ -149,3 +149,5 @@ Synthetic v23 runs the precommitted terminal-sale case with a paid-December RIC 
 At exact code revision `ae875717`, the targeted shared accounting suite passed 125 tests, import-boundary/surface checks passed 12, the accounting study layout passed and all 28 evidence pins matched. The [verification record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) records exclusions. A scoped whole-path audit and verified inputs remain open; Task 3 stays Running.
 
 Synthetic v24 composes successive January and in-year RIC classifications with earlier funded years and applies the effective revision date to saved-mark chronology. The precommitted case gives $323.70 final cash; independent whole-path review and accounting acceptance remain open.
+
+The selected v24 journal now runs the precommitted fictional January, pre-window replacement, day-30/day-31 wash, mixed-term, funding gain and shortfall, insolvency, costed terminal and delayed RIC scenarios through the durable public caller. Full-path independent audit and verified input gates remain open.

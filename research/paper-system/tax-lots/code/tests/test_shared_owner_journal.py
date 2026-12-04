@@ -114,7 +114,8 @@ def test_uncertain_commit_retries_only_exact_request(tmp_path, monkeypatch) -> N
     assert len(json.loads(journal.read_text())["transactions"]) == 1
 
 
-def test_non_ric_january_case_replays_through_durable_owner(tmp_path) -> None:
+@pytest.mark.parametrize("version", [1, 24])
+def test_non_ric_january_case_replays_through_durable_owner(tmp_path, version: int) -> None:
     """A fictional ordinary distribution and its tax survive full journal replay."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     opening = {
@@ -127,25 +128,33 @@ def test_non_ric_january_case_replays_through_durable_owner(tmp_path) -> None:
         "complete_opening": True,
         "no_prior_wash_adjustments": True,
     }
+    expected = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-02",
+        "source_pin": "s1",
+        "issuer": "non_ric_non_reit",
+    }
+    if version >= 18:
+        expected["economic_id"] = "issuer-d"
+    manifest = {"version": version, "events": []}
+    if version >= 2:
+        manifest["events"].append(
+            {"revision": "r1", "known_date": "2024-11-15", "inputs": expected}
+        )
     caller = DurableCaller.create(
         tmp_path / "caller.json",
         tmp_path / "book.json",
         backend,
         opening,
-        {"version": 1, "events": []},
+        manifest,
     )
     commands = [
         (
             "entitle",
-            {
-                "ident": "d",
-                "symbol": "X",
-                "per_share": 10,
-                "ex_date": "2024-12-02",
-                "pay_date": "2025-01-02",
-                "source_pin": "s1",
-                "issuer": "non_ric_non_reit",
-            },
+            {**expected, **({"manifest_revision": "r1"} if version >= 2 else {})},
         ),
         (
             "close_and_fund",
@@ -984,7 +993,10 @@ def test_shared_journal_audit_exposes_dated_lot_and_tax_events(tmp_path) -> None
 
 
 @pytest.mark.parametrize(("buy_date", "basis"), [("2025-03-03", 900), ("2025-03-04", 700)])
-def test_shared_journal_forward_wash_boundary(tmp_path, buy_date: str, basis: float) -> None:
+@pytest.mark.parametrize("version", [1, 24])
+def test_shared_journal_forward_wash_boundary(
+    tmp_path, buy_date: str, basis: float, version: int
+) -> None:
     """The day-30 and day-31 hand cases retain distinct replacement bases."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     caller = DurableCaller.create(
@@ -992,7 +1004,7 @@ def test_shared_journal_forward_wash_boundary(tmp_path, buy_date: str, basis: fl
         tmp_path / "book.json",
         backend,
         {"cash": 2000, "source_pin": "s1"},
-        {"version": 1, "events": []},
+        {"version": version, "events": []},
     )
     for ident, side, price, day in (
         ("buy", "buy", 100, "2025-01-01"),
@@ -1029,7 +1041,8 @@ def test_shared_journal_forward_wash_boundary(tmp_path, buy_date: str, basis: fl
     assert result["cash"] == pytest.approx(2076)
 
 
-def test_shared_journal_funding_shortfall_rolls_back_and_retries(tmp_path) -> None:
+@pytest.mark.parametrize("version", [1, 24])
+def test_shared_journal_funding_shortfall_rolls_back_and_retries(tmp_path, version: int) -> None:
     """The failed tax payment keeps the prior head and retained lot intact."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     caller = DurableCaller.create(
@@ -1037,7 +1050,7 @@ def test_shared_journal_funding_shortfall_rolls_back_and_retries(tmp_path) -> No
         tmp_path / "book.json",
         backend,
         {"cash": 0, "source_pin": "s1"},
-        {"version": 1, "events": []},
+        {"version": version, "events": []},
     )
     caller.transact(
         "income",
@@ -1095,7 +1108,8 @@ def test_shared_journal_funding_shortfall_rolls_back_and_retries(tmp_path) -> No
     ] == pytest.approx(24)
 
 
-def test_shared_journal_funding_gain_tax_year(tmp_path) -> None:
+@pytest.mark.parametrize("version", [1, 24])
+def test_shared_journal_funding_gain_tax_year(tmp_path, version: int) -> None:
     """The 2025 funding gain receives its own year's tax after 2024 closes."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     opening = {
@@ -1113,7 +1127,7 @@ def test_shared_journal_funding_gain_tax_year(tmp_path) -> None:
         tmp_path / "book.json",
         backend,
         opening,
-        {"version": 1, "events": []},
+        {"version": version, "events": []},
     )
     caller.transact(
         "income",
@@ -1814,7 +1828,8 @@ def test_receipt_identity_cannot_be_reused_for_another_entitlement(
     assert after["cash"] == pytest.approx(10 if blocked else 20)
 
 
-def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path) -> None:
+@pytest.mark.parametrize("version", [7, 24])
+def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path, version: int) -> None:
     """The precommitted qualification and $2 funding gain survive full replay."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     entitlement = {
@@ -1832,6 +1847,8 @@ def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path) -> None:
             "earliest_cash_date": "2025-01-10",
         },
     }
+    if version >= 18:
+        entitlement["economic_id"] = "issuer-r"
     event = {"revision": "r1", "known_date": "2024-11-15", "inputs": entitlement}
     state = tmp_path / "caller.json"
     caller = DurableCaller.create(
@@ -1839,7 +1856,7 @@ def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path) -> None:
         tmp_path / "book.json",
         backend,
         {"cash": 12, "source_pin": "s1"},
-        {"version": 7, "events": [event]},
+        {"version": version, "events": [event]},
     )
     actions = [
         ("policy", "enable_conservative_ric", {"day": "2024-11-01", "source_pin": "s1"}),
@@ -2095,12 +2112,13 @@ def test_two_ric_classifications_revise_same_year(tmp_path, version: int) -> Non
     assert [item["year"] for item in adjustments] == [2024, 2024]
 
 
-def test_v8_terminal_insolvency_retry_and_source_pin(tmp_path) -> None:
+@pytest.mark.parametrize("version", [8, 24])
+def test_v8_terminal_insolvency_retry_and_source_pin(tmp_path, version: int) -> None:
     """A failed terminal action and wrong pin preserve an earlier dated retry."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     caller = DurableCaller.create(
-        state, journal, backend, {"cash": 0, "source_pin": "s1"}, {"version": 8, "events": []}
+        state, journal, backend, {"cash": 0, "source_pin": "s1"}, {"version": version, "events": []}
     )
     caller.transact(
         "interest",
@@ -2150,7 +2168,8 @@ def test_v8_terminal_insolvency_retry_and_source_pin(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == result
 
 
-def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
+@pytest.mark.parametrize("version", [8, 24])
+def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path, version: int) -> None:
     """Mixed-term liquidation identifies each original lot; incomplete opening fails closed."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     opening = {
@@ -2168,10 +2187,14 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
     }
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     with pytest.raises(ValueError, match="opening"):
-        DurableCaller.create(state, journal, backend, opening, {"version": 8, "events": []})
+        DurableCaller.create(state, journal, backend, opening, {"version": version, "events": []})
     assert not state.exists() and not journal.exists()
     caller = DurableCaller.create(
-        state, journal, backend, {**opening, "complete_opening": True}, {"version": 8, "events": []}
+        state,
+        journal,
+        backend,
+        {**opening, "complete_opening": True},
+        {"version": version, "events": []},
     )
     result = caller.transact(
         "terminal",
@@ -2192,7 +2215,7 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-@pytest.mark.parametrize("version", [9, 10, 14, 15, 16])
+@pytest.mark.parametrize("version", [9, 10, 14, 15, 16, 24])
 def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) -> None:
     """The precommitted $136.20 terminal value includes both execution costs."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -2520,7 +2543,7 @@ def test_v11_funding_rejects_unrepresentable_cost(tmp_path, path: str) -> None:
     assert caller.read() == before and journal.read_bytes() == data
 
 
-@pytest.mark.parametrize("version", [12, 13, 16, 19])
+@pytest.mark.parametrize("version", [12, 13, 16, 19, 24])
 def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, version: int) -> None:
     """Terminal sale seals trading while a same-year dividend is settled."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -2675,7 +2698,8 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
     assert DurableCaller(state, backend).read() == final
 
 
-def test_v17_cross_year_ric_terminal_settlement(tmp_path) -> None:
+@pytest.mark.parametrize("version", [17, 24])
+def test_v17_cross_year_ric_terminal_settlement(tmp_path, version: int) -> None:
     """A terminal RIC receipt revises the prior year while scoring stays fixed."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     item = {
@@ -2703,8 +2727,10 @@ def test_v17_cross_year_ric_terminal_settlement(tmp_path) -> None:
         "complete_opening": True,
         "no_prior_wash_adjustments": True,
     }
+    if version >= 18:
+        item["economic_id"] = "issuer-r"
     manifest = {
-        "version": 17,
+        "version": version,
         "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}],
     }
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
@@ -2966,7 +2992,7 @@ def test_v19_post_terminal_event_does_not_block_later_audit(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-@pytest.mark.parametrize("version", [20, 22])
+@pytest.mark.parametrize("version", [20, 22, 24])
 def test_v20_in_year_qualified_dividend(tmp_path, version: int) -> None:
     """Later issuer evidence and lot holding period determine qualified income."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -3094,7 +3120,8 @@ def test_v20_in_year_qualified_dividend(tmp_path, version: int) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path) -> None:
+@pytest.mark.parametrize("version", [21, 24])
+def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path, version: int) -> None:
     """A provisional December close is revised after the holding window resolves."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     item = {
@@ -3123,7 +3150,10 @@ def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path) -> None
         journal,
         backend,
         opening,
-        {"version": 21, "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}]},
+        {
+            "version": version,
+            "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}],
+        },
     )
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
     caller.transact(
@@ -3380,7 +3410,8 @@ def test_v21_late_classification_cannot_precede_saved_mark(tmp_path) -> None:
     assert result["cash"] == pytest.approx(8.05)
 
 
-def test_v23_terminal_late_in_year_ric_classification(tmp_path) -> None:
+@pytest.mark.parametrize("version", [23, 24])
+def test_v23_terminal_late_in_year_ric_classification(tmp_path, version: int) -> None:
     """A sealed account can revise late-year qualified income after settlement."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     item = {
@@ -3409,7 +3440,10 @@ def test_v23_terminal_late_in_year_ric_classification(tmp_path) -> None:
         journal,
         backend,
         opening,
-        {"version": 23, "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}]},
+        {
+            "version": version,
+            "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}],
+        },
     )
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
     sold = caller.transact(
@@ -3780,3 +3814,57 @@ def test_v24_ric_mark_uses_effective_revision_date(tmp_path) -> None:
     )
     assert result["cash"] == pytest.approx(8.5)
     assert DurableCaller(state, backend).read() == result
+
+
+def test_v24_pre_window_replacement_and_incomplete_history(tmp_path) -> None:
+    """The selected journal version preserves replayed purchase identity and wash basis."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "history",
+        "cash": 80,
+        "source_pin": "s1",
+        "history_start": "2024-10-01",
+        "window_start": "2024-11-01",
+        "lots": [{"id": "old", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-08-01"}],
+        "fills": [{"side": "buy", "symbol": "X", "qty": 1, "price": 80, "date": "2024-10-20"}],
+        "attestations": {
+            "complete_history": True,
+            "no_unrepresented_cash_movements": True,
+            "no_earlier_same_year_taxable_activity": True,
+            "no_prior_tax_or_pending_wash": True,
+            "no_prior_wash_adjustments": True,
+        },
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    bad = {**opening, "attestations": {**opening["attestations"], "complete_history": False}}
+    with pytest.raises(ValueError, match="history"):
+        DurableCaller.create(state, journal, backend, bad, {"version": 24, "events": []})
+    assert not state.exists() and not journal.exists()
+    caller = DurableCaller.create(state, journal, backend, opening, {"version": 24, "events": []})
+    for ident, price, day in (("loss", 70, "2024-11-05"), ("replacement-sale", 120, "2024-12-02")):
+        caller.transact(
+            ident,
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "sell",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": price,
+                    "cost": 0,
+                    "day": day,
+                    "source_pin": "s1",
+                },
+            },
+        )
+    caller.transact(
+        "close",
+        {"kind": "close_year", "inputs": {"year": 2024, "day": "2024-12-31", "source_pin": "s1"}},
+    )
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2024-12-31", "source_pin": "s1"}}
+    )
+    sales = [event["payload"] for event in audit["audit"] if event["kind"] == "sell"]
+    assert sales[-1]["basis"] == pytest.approx(110)
+    assert audit["cash"] == pytest.approx(187.6)
+    assert DurableCaller(state, backend).read() == audit
