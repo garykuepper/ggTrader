@@ -2365,3 +2365,122 @@ def test_v10_costed_sale_rejects_cash_roundoff_that_erases_cost(tmp_path) -> Non
             },
         )
     assert caller.read() == before and journal.read_bytes() == data
+
+
+@pytest.mark.parametrize("path", ["annual", "ric"])
+def test_v11_funding_rejects_unrepresentable_cost(tmp_path, path: str) -> None:
+    """Annual and RIC funding both preserve the stated cost or roll back."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    item = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    events = (
+        [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}] if path == "ric" else []
+    )
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 0, "source_pin": "s1"}, {"version": 11, "events": events}
+    )
+    if path == "ric":
+        caller.transact(
+            "policy",
+            {
+                "kind": "enable_conservative_ric",
+                "inputs": {"day": "2024-11-01", "source_pin": "s1"},
+            },
+        )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 0,
+                "cost": 0,
+                "day": "2024-11-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    if path == "ric":
+        caller.transact(
+            "entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}}
+        )
+        caller.transact(
+            "close",
+            {
+                "kind": "close_and_fund",
+                "inputs": {
+                    "year": 2024,
+                    "payment_date": "2025-01-01",
+                    "source_pin": "s1",
+                    "sales": [],
+                },
+            },
+        )
+        caller.transact(
+            "observe",
+            {
+                "kind": "observe_ric",
+                "inputs": {
+                    "ident": "r",
+                    "actual_date": "2025-01-10",
+                    "observed_date": "2025-01-15",
+                    "source_pin": "s1",
+                    "observed_amount": 10,
+                    "receipt_id": "rcpt",
+                    "revision": "r1",
+                },
+            },
+        )
+    else:
+        caller.transact(
+            "interest",
+            {
+                "kind": "interest",
+                "inputs": {"amount": 100, "day": "2024-11-03", "source_pin": "s1"},
+            },
+        )
+    sale = {"symbol": "X", "qty": 1, "price": 1e16, "cost": 1, "date": "2025-02-01"}
+    if path == "annual":
+        command = {
+            "kind": "close_and_fund",
+            "inputs": {
+                "year": 2024,
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "sales": [sale],
+            },
+        }
+    else:
+        command = {
+            "kind": "classify_ric",
+            "inputs": {
+                "ident": "r",
+                "available_date": "2025-02-01",
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "character": "unqualified",
+                "classification_source": "tax",
+                "revision": "r1",
+                "sales": [sale],
+            },
+        }
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="cost"):
+        caller.transact("fund", command)
+    assert caller.read() == before and journal.read_bytes() == data

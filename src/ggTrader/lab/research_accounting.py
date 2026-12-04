@@ -183,7 +183,9 @@ def _check_cost_cash(
         raise ValueError("Execution cost cash movement cannot be represented")
 
 
-def _fund_sale(book: TaxLotBook, sale: dict[str, Any], previous: date, payment: date) -> date:
+def _fund_sale(
+    book: TaxLotBook, sale: dict[str, Any], previous: date, payment: date, *, strict_cost: bool
+) -> date:
     """Stage one dated, costed funding sale with no loss or amendment."""
     if not isinstance(sale, dict) or set(sale) != {"symbol", "qty", "price", "cost", "date"}:
         raise ValueError("Invalid funding sale")
@@ -212,9 +214,15 @@ def _fund_sale(book: TaxLotBook, sale: dict[str, Any], previous: date, payment: 
     if qty > sum(lot.qty for lot in book._lots if lot.symbol == symbol):
         raise ValueError("Funding quantity exceeds held shares")
     events_before = len(book.events)
-    realized = book.sell(symbol, qty, (qty * price - cost) / qty, pd.Timestamp(sale_day))
+    costed_price = (qty * price - cost) / qty
+    if strict_cost:
+        _check_cost_precision(qty, price, cost, costed_price, "sell")
+    cash_before = book.cash
+    realized = book.sell(symbol, qty, costed_price, pd.Timestamp(sale_day))
     if sum(item.qty for item in realized) != qty:
         raise ValueError("Funding sale underfill is unsupported")
+    if strict_cost:
+        _check_cost_cash(cash_before, book.cash, qty, price, cost, "sell")
     _check_tax_totals(book)
     if any(item.gain < 0 for item in realized) or any(
         event.kind in ("wash_adjustment", "tax_adjustment") for event in book.events[events_before:]
@@ -773,7 +781,13 @@ class ResearchAccounting:
         book._refresh_assessments(pd.Timestamp(revision_date))
         previous = revision_date
         for sale in sales or []:
-            previous = _fund_sale(book, sale, previous, payment)
+            previous = _fund_sale(
+                book,
+                sale,
+                previous,
+                payment,
+                strict_cost=getattr(self, "_manifest_version", 11) >= 11,
+            )
         book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
         _check_tax_totals(book)
         self._book, self._date = book, payment
@@ -1104,7 +1118,13 @@ class ResearchAccounting:
             raise ValueError("Loss carry is unsupported")
         previous = date(year + 1, 1, 1)
         for sale in sales:
-            previous = _fund_sale(book, sale, previous, payment)
+            previous = _fund_sale(
+                book,
+                sale,
+                previous,
+                payment,
+                strict_cost=getattr(self, "_manifest_version", 11) >= 11,
+            )
         book.pay_tax(tax, pd.Timestamp(payment))
         _check_tax_totals(book)
         self._book, self._date = book, payment

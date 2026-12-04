@@ -362,3 +362,5 @@ Synthetic journal v8 supports successive RIC classifications and adds durable ro
 Synthetic journal version 9 supports explicit ordinary and terminal fill costs in a precommitted hand case. Cost inputs are optional and unverified; post-terminal receivables and accounting acceptance remain open.
 
 Synthetic journal v10 adds execution-cost precision guards; v9 retains its original rounding behavior and is not comparison-ready.
+
+Synthetic journal v11 applies the cost precision guard to annual and RIC funding sales; independent review remains open.

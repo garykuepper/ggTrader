@@ -243,3 +243,7 @@ requires the represented execution and cash movement to match stated cost
 within $0.000000001. Version 9 remains readable with its earlier behavior and
 can lose cost to rounding. Neither version establishes accounting acceptance;
 this correction is self-reviewed.
+
+Version 11 applies the same execution and cash precision checks to both
+annual and RIC funding sales. Version 10 retains its historical funding
+behavior and is not comparison-ready. The synthetic correction is self-reviewed.
