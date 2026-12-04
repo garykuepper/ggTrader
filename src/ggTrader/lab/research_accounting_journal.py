@@ -195,7 +195,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or not 1 <= manifest["version"] <= 19
+        or not 1 <= manifest["version"] <= 20
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):

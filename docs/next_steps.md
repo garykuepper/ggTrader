@@ -309,4 +309,4 @@ Shared accounting Task 3 verification at `2b91b824`: 117 targeted accounting and
 
 The v19 zero-holding post-terminal event case runs; independent review remains open.
 
-The in-year qualified dividend hand case awaits implementation and review.
+Synthetic v20 runs the in-year qualified RIC dividend hand case, yielding $108.05 final cash; evidence verification and independent review remain open.

@@ -138,7 +138,7 @@ def _qualified_ric(
     ):
         raise ValueError("Missing dividend classification source")
     available = _calendar(facts["available"])
-    if available < item["declaration"]:
+    if available < item.get("declaration", item["ex_date"]):
         raise ValueError("Classification predates declaration")
     end = item["ex_date"] + timedelta(days=60)
     revision = max(observed, available, end)
@@ -462,7 +462,7 @@ class ResearchAccounting:
             )
         return book
 
-    def entitle(  # noqa: PLR0912, PLR0913
+    def entitle(  # noqa: C901, PLR0912, PLR0913
         self,
         ident: str,
         symbol: str,
@@ -542,9 +542,10 @@ class ResearchAccounting:
             )
         ):
             raise ValueError("January or cross-year dividend timing is unsupported")
-        if issuer not in (None, "non_ric_non_reit", "ric") or (
-            issuer != "ric" and ric_facts is not None
-        ):
+        allowed_issuers = (None, "non_ric_non_reit", "ric")
+        if getattr(self, "_manifest_version", 0) >= 20:
+            allowed_issuers += ("ric_in_year",)
+        if issuer not in allowed_issuers or (issuer != "ric" and ric_facts is not None):
             raise ValueError("Unsupported issuer classification")
         if (
             isinstance(per_share, bool)
@@ -584,9 +585,9 @@ class ResearchAccounting:
             "issuer": issuer,
             "earliest_cash": earliest_cash,
             **({"economic_id": economic_id} if economic_id is not None else {}),
+            **({"declaration": declaration} if issuer == "ric" else {}),
             **(
                 {
-                    "declaration": declaration,
                     "lots": [
                         {
                             "id": lot.lot_id,
@@ -599,7 +600,7 @@ class ResearchAccounting:
                         if lot.symbol == symbol
                     ],
                 }
-                if issuer == "ric"
+                if issuer == "ric" or getattr(self, "_manifest_version", 0) >= 20
                 else {}
             ),
         }
@@ -905,20 +906,33 @@ class ResearchAccounting:
         self._book, self._date = book, cutoff
         item["received"] = item["classified"] = True
 
-    def classify(self, ident: str, character: str, day: str, source_pin: str) -> None:
-        """Record later nonqualified character without crediting cash again."""
+    def classify(
+        self,
+        ident: str,
+        character: str,
+        day: str,
+        source_pin: str,
+        *,
+        classification: dict[str, Any] | None = None,
+    ) -> None:
+        """Record later dividend character without crediting cash again."""
         parsed = self._check(day, source_pin, settlement=True)
         item = self._distributions.get(ident)
         if item is None or not item["received"] or item["classified"]:
             raise ValueError("Dividend receipt is missing or already classified")
         if item["issuer"] == "ric":
             raise ValueError("RIC requires prior-year classification")
-        if character != "unqualified":
-            raise ValueError("Only unqualified character is supported")
+        qualified = 0.0
         book = self._staged(parsed)
+        if character == "qualified" and getattr(self, "_manifest_version", 0) >= 20:
+            qualified, _ = _qualified_ric(book, item, classification, item["pay_date"], parsed)
+        elif character != "unqualified" or classification is not None:
+            raise ValueError("Unsupported dividend character or classification")
         book._income.append(
-            (pd.Timestamp(item["pay_date"]), "unqualified_dividend", item["amount"])
+            (pd.Timestamp(item["pay_date"]), "unqualified_dividend", item["amount"] - qualified)
         )
+        if character == "qualified":
+            book._income.append((pd.Timestamp(item["pay_date"]), "qualified_dividend", qualified))
         _check_tax_totals(book)
         book._append(
             "distribution_classification",
@@ -928,6 +942,11 @@ class ResearchAccounting:
                 "character": character,
                 "amount": item["amount"],
                 "tax_year": item["pay_date"].year,
+                **(
+                    {"qualified_amount": qualified, "classification": classification}
+                    if classification is not None
+                    else {}
+                ),
             },
         )
         self._book, self._date = book, parsed

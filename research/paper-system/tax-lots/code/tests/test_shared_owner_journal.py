@@ -2964,3 +2964,127 @@ def test_v19_post_terminal_event_does_not_block_later_audit(tmp_path) -> None:
     )
     assert audit["scoring_mark"] == terminal["scoring_mark"]
     assert DurableCaller(state, backend).read() == audit
+
+
+def test_v20_in_year_qualified_dividend(tmp_path) -> None:
+    """Later issuer evidence and lot holding period determine qualified income."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "d",
+        "economic_id": "issuer-d",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-06-01",
+        "pay_date": "2024-06-15",
+        "source_pin": "s1",
+        "issuer": "ric_in_year",
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-05-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-01-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        opening,
+        {"version": 20, "events": [{"revision": "r1", "known_date": "2024-05-15", "inputs": item}]},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    caller.transact(
+        "receive",
+        {"kind": "receive", "inputs": {"ident": "d", "day": "2024-06-15", "source_pin": "s1"}},
+    )
+    facts = {
+        "eligible_fraction": 0.5,
+        "available": "2024-08-01",
+        "source": "issuer-tax",
+        "revision": "r1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError):
+        caller.transact(
+            "early",
+            {
+                "kind": "classify",
+                "inputs": {
+                    "ident": "d",
+                    "character": "qualified",
+                    "classification": facts,
+                    "day": "2024-07-30",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    unsupported = {**facts, "no_diminished_risk": False}
+    with pytest.raises(ValueError, match="qualification"):
+        caller.transact(
+            "unknown-history",
+            {
+                "kind": "classify",
+                "inputs": {
+                    "ident": "d",
+                    "character": "qualified",
+                    "classification": unsupported,
+                    "day": "2024-08-01",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    caller.transact(
+        "classify",
+        {
+            "kind": "classify",
+            "inputs": {
+                "ident": "d",
+                "character": "qualified",
+                "classification": facts,
+                "day": "2024-08-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    marked = caller.transact(
+        "mark",
+        {"kind": "mark", "inputs": {"prices": {"X": 100}, "day": "2024-08-01", "source_pin": "s1"}},
+    )
+    assert marked["mark"]["gross_value"] == pytest.approx(110)
+    assert marked["mark"]["tax_liability"] == pytest.approx(1.95)
+    assert marked["mark"]["value"] == pytest.approx(108.05)
+    final = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {
+                "prices": {"X": 100},
+                "costs": {"X": 0},
+                "day": "2024-10-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert final["cash"] == pytest.approx(108.05)
+    assert DurableCaller(state, backend).read() == final
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2024-10-01", "source_pin": "s1"}}
+    )
+    record = next(
+        event["payload"]
+        for event in audit["audit"]
+        if event["kind"] == "distribution_classification"
+    )
+    assert record["qualified_amount"] == pytest.approx(5)
+    assert record["classification"] == facts
+    assert DurableCaller(state, backend).read() == audit

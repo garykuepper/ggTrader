@@ -138,4 +138,4 @@ At exact code revision `2b91b824`, the targeted shared accounting suite passed 1
 
 Synthetic journal v19 skips expected events strictly after a sealed terminal sale only when no lots remain; events on or before the sale still require registration. The precommitted zero-holding settlement case passes; independent review remains open.
 
-A synthetic in-year qualified dividend and delayed classification hand case is precommitted; implementation and review remain open.
+Synthetic journal v20 runs an in-year RIC qualified dividend case using ex-date lot snapshots, a later issuer classification and an attested complete unhedged holding history. The precommitted result is $108.05 final cash; independent review and source verification remain open.

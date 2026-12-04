@@ -291,3 +291,9 @@ review and accounting acceptance remain open.
 Version 19 permits settlement and audit past expected ex-dates strictly after
 a fully liquidated, sealed terminal sale. It still requires registration of
 events on or before the sale. This synthetic slice is self-reviewed.
+
+Version 20 supports a same-year RIC distribution with separately dated
+classification and ex-date lot snapshots. Qualification requires caller-asserted
+complete, unhedged holding history and issuer eligibility; the precommitted
+case yields $108.05 final cash. Source verification, independent review and
+accounting acceptance remain open.
