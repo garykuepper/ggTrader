@@ -79,6 +79,34 @@ def test_funding_rejects_quantity_above_owned_shares():
     assert account.snapshot() == before
 
 
+def test_funding_rejects_underfilled_multi_lot_sale():
+    """An engine tolerance cannot silently drop the last fractional lot."""
+    account = ResearchAccounting.from_lots(
+        0,
+        "pin",
+        "2024-01-01",
+        [
+            {"id": "a", "symbol": "X", "qty": 1e12, "basis": 2, "date": "2023-01-01"},
+            {"id": "b", "symbol": "X", "qty": 0.5, "basis": 0, "date": "2023-01-02"},
+        ],
+        True,
+        True,
+        True,
+    )
+    account.interest(100, "2024-06-01", "pin")
+    before = account.snapshot()
+    with pytest.raises(ValueError, match="underfill"):
+        account.close_and_fund(
+            2024,
+            "2025-01-02",
+            "pin",
+            [
+                {"symbol": "X", "qty": 1e12 + 0.5, "price": 100, "cost": 0, "date": "2025-01-02"},
+            ],
+        )
+    assert account.snapshot() == before
+
+
 def test_cumulative_tax_overflow_rolls_back_close():
     """Finite annual payments must not overflow the total paid or assessments."""
     account = ResearchAccounting(0, "pin")

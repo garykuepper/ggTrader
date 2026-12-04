@@ -305,3 +305,45 @@ def test_january_receipts_and_duplicate_distributions_fail_closed() -> None:
     with pytest.raises(ValueError, match="Duplicate"):
         owner.entitle("d2", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
     assert owner.snapshot() == before
+
+
+def test_fictional_non_ric_january_distribution_and_sale() -> None:
+    """The precommitted ordinary-income scenario taxes 2025 and ends at $145.60."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2024-11-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.entitle("d1", "X", 10, "2024-12-02", "2025-01-02", "fixture-v1", issuer="non_ric")
+    assert owner.close_and_fund(2024, "2025-01-01", "fixture-v1", []) == {"tax": 0, "cash": 0}
+    owner.receive("d1", "2025-01-02", "fixture-v1")
+    owner.classify("d1", "unqualified", "2025-01-02", "fixture-v1")
+    owner.fill("sell", "X", 1, 150, "2025-01-02", "fixture-v1")
+    result = owner.close_year(2025, "2025-12-31", "fixture-v1")
+    assert result == {"tax": pytest.approx(14.4), "cash": pytest.approx(145.6)}
+    years = [
+        (e.payload["year"], e.payload["amount"])
+        for e in owner.audit_events()
+        if e.kind == "tax_assessment"
+    ]
+    assert years == [(2024, 0), (2025, pytest.approx(14.4))]
+
+
+def test_empty_opening_records_cash_source_and_rates_on_first_action() -> None:
+    """The first event pins the opening facts without an invented earlier date."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=100, source_pin="fixture-v1")
+    owner.fill("buy", "X", 1, 10, "2025-01-02", "fixture-v1")
+    opening_event = owner.audit_events()[0]
+    assert opening_event.kind == "opening_cash"
+    assert opening_event.date.date().isoformat() == "2025-01-02"
+    assert opening_event.payload == {
+        "cash": 100,
+        "source": "fixture-v1",
+        "tax_params": {"st_rate": 0.24, "lt_rate": 0.15},
+    }

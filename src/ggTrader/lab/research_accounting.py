@@ -75,6 +75,8 @@ def _fund_sale(book: TaxLotBook, sale: dict[str, Any], previous: date, payment: 
         raise ValueError("Funding quantity exceeds held shares")
     events_before = len(book.events)
     realized = book.sell(symbol, qty, (qty * price - cost) / qty, pd.Timestamp(sale_day))
+    if sum(item.qty for item in realized) != qty:
+        raise ValueError("Funding sale underfill is unsupported")
     _check_tax_totals(book)
     if any(item.gain < 0 for item in realized) or any(
         event.kind in ("wash_adjustment", "tax_adjustment") for event in book.events[events_before:]
@@ -199,6 +201,17 @@ class ResearchAccounting:
             raise ValueError("A dividend payment is overdue")
         return day
 
+    def _staged(self, day: date) -> TaxLotBook:
+        """Pin an empty opening at its first actual modeled action."""
+        book = deepcopy(self._book)
+        if not book.events:
+            book._append(
+                "opening_cash",
+                pd.Timestamp(day),
+                {"cash": book.cash, "source": self._source_pin, "tax_params": asdict(book.params)},
+            )
+        return book
+
     def entitle(
         self,
         ident: str,
@@ -207,6 +220,8 @@ class ResearchAccounting:
         ex_date: str,
         pay_date: str,
         source_pin: str,
+        *,
+        issuer: str | None = None,
     ) -> None:
         """Record an ex-date receivable before the day's trading."""
         day = self._check(ex_date, source_pin)
@@ -228,13 +243,17 @@ class ResearchAccounting:
             payable = date.fromisoformat(pay_date)
         except (TypeError, ValueError) as error:
             raise ValueError("Invalid payable date") from error
+        ordinary_january = (
+            issuer == "non_ric" and payable.year == day.year + 1 and payable.month == 1
+        )
         if (
             payable.isoformat() != pay_date
             or payable < day
-            or payable.year != day.year
-            or payable.month == 1
+            or ((payable.year != day.year or payable.month == 1) and not ordinary_january)
         ):
             raise ValueError("January or cross-year dividend timing is unsupported")
+        if issuer not in (None, "non_ric"):
+            raise ValueError("Unsupported issuer classification")
         if (
             isinstance(per_share, bool)
             or not isinstance(per_share, (int, float))
@@ -246,7 +265,7 @@ class ResearchAccounting:
         amount = qty * per_share
         if not math.isfinite(amount):
             raise ValueError("Nonfinite dividend amount")
-        book = deepcopy(self._book)
+        book = self._staged(day)
         book._append(
             "distribution_entitlement",
             pd.Timestamp(day),
@@ -257,6 +276,7 @@ class ResearchAccounting:
                 "per_share": per_share,
                 "amount": amount,
                 "pay_date": pay_date,
+                "issuer": issuer,
             },
         )
         self._book, self._date = book, day
@@ -267,6 +287,7 @@ class ResearchAccounting:
             "amount": amount,
             "received": False,
             "classified": False,
+            "issuer": issuer,
         }
 
     def receive(self, ident: str, day: str, source_pin: str) -> None:
@@ -279,7 +300,7 @@ class ResearchAccounting:
             raise ValueError("Dividend already received")
         if parsed != item["pay_date"]:
             raise ValueError("Receipt must be on payable date")
-        book = deepcopy(self._book)
+        book = self._staged(parsed)
         book.cash += item["amount"]
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite dividend cash")
@@ -297,7 +318,7 @@ class ResearchAccounting:
             raise ValueError("Dividend receipt is missing or already classified")
         if character != "unqualified":
             raise ValueError("Only unqualified character is supported")
-        book = deepcopy(self._book)
+        book = self._staged(parsed)
         book._income.append(
             (pd.Timestamp(item["pay_date"]), "unqualified_dividend", item["amount"])
         )
@@ -353,8 +374,10 @@ class ResearchAccounting:
             or not re.fullmatch(r"[A-Z0-9-]+", symbol)
         ):
             raise ValueError("Unsupported side or noncanonical symbol")
-        book = deepcopy(self._book)
+        book = self._staged(parsed)
         result = getattr(book, side)(symbol, qty, price, pd.Timestamp(parsed))
+        if side == "sell" and sum(item.qty for item in result) != qty:
+            raise ValueError("Sale underfill is unsupported")
         _check_share_totals(book)
         _check_tax_totals(book)
         if (
@@ -387,7 +410,7 @@ class ResearchAccounting:
         parsed = self._check(day, source_pin)
         if isinstance(amount, bool):
             raise ValueError("Interest must not be boolean")
-        book = deepcopy(self._book)
+        book = self._staged(parsed)
         book.interest(amount, pd.Timestamp(parsed))
         _check_tax_totals(book)
         total = sum(
@@ -405,8 +428,6 @@ class ResearchAccounting:
         """Close a modeled year, stage costed gain-only sales and pay its tax."""
         if type(year) is not int or not 1 <= year <= 9998:
             raise ValueError("Invalid close year")
-        if any(not item["classified"] for item in self._distributions.values()):
-            raise ValueError("Outstanding distribution classification or receipt")
         self._check(f"{year:04d}-12-31", source_pin)
         try:
             payment = date.fromisoformat(payment_date)
@@ -414,10 +435,21 @@ class ResearchAccounting:
             raise ValueError("Invalid payment date") from error
         if payment.isoformat() != payment_date or payment.year != year + 1:
             raise ValueError("Payment must be in the following year")
+        if any(
+            not item["classified"]
+            and not (
+                item["issuer"] == "non_ric"
+                and not item["received"]
+                and item["pay_date"].year == year + 1
+                and item["pay_date"] > payment
+            )
+            for item in self._distributions.values()
+        ):
+            raise ValueError("Outstanding distribution classification or receipt")
         if not isinstance(sales, list):
             raise ValueError("Funding sales must be a list")
-        book = deepcopy(self._book)
         close = pd.Timestamp(date(year, 12, 31))
+        book = self._staged(close.date())
         for sale in book._sales:
             if (
                 sale.realization.gain < 0
@@ -444,7 +476,7 @@ class ResearchAccounting:
             raise ValueError("Outstanding distribution classification or receipt")
         if type(year) is not int or parsed != date(parsed.year, 12, 31) or parsed.year != year:
             raise ValueError("Close must be on December 31 of the modeled year")
-        book = deepcopy(self._book)
+        book = self._staged(parsed)
         if book._lots:
             raise ValueError("Liquidate every lot before final close")
         for sale in book._sales:

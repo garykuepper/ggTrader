@@ -119,7 +119,10 @@ Same-day purchase ties are unsupported because original ordering is unknown.
 The attestations remain caller assertions. The owner records ex-date synthetic
 receivables, payable cash and later unqualified classification separately, and
 marks cash, shares and unpaid receivables using caller-asserted raw prices.
-January and cross-year payments, qualified or mixed character, and missing
-classification remain unsupported. The owner has no split, durable replay or
+The explicitly fictional non-RIC January example uses receipt-year recognition;
+the shared owner records $0 for 2024, $14.40 for 2025 and $145.60 cash. Other
+January or cross-year payments, qualified or mixed character, and missing
+classification remain unsupported. Empty-cash openings are pinned on the first
+actual action, without inventing an earlier date. The owner has no split, durable replay or
 pre-window fill replay, and does not connect to the separate durable caller yet.
 It is not comparison-ready and has not received independent review.
