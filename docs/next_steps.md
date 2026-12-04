@@ -219,6 +219,8 @@ The [continuous RIC hand case](../research/audits/b5-c8-accounting/2026-12-03-co
 
 A second continuous RIC hand case specifies qualified classification and a tax-funded sale before implementation; it remains hypothetical.
 
+Shared journal version 6 durably stops reuse of the same source, receipt ID and revision for different entitlements. Version 5 keeps its earlier duplicate-credit behavior for replay and is not comparison-ready.
+
 The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo EOD as a candidate but does not verify its instrument-specific timing, price semantics or warm-up. Newly captured sessions alone would reach 273 closes in January 2028 under the stated calendar assumptions. The end date remains unchanged; no collection or registration is authorized by the contract.
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).

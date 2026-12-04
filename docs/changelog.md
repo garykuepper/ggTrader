@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Shared journal version 6 durably rejects reuse of a `(source, receipt ID, revision)` for a second RIC entitlement. Version 5 retains its earlier duplicate-credit behavior for replay and is not comparison-ready. Source identity remains a caller assertion; independent re-review and accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic continuous RIC qualified-classification and tax-funded-sale hand case. It is not an implemented or accepted result.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal version 5 exercises a precommitted continuous RIC path: an unobserved receipt stays nonspendable, a trade uses confirmed cash, observation converts the receivable to cash, and later unqualified classification funds prior-year tax. The hand case marks $160 before and after observation and $157.60 after tax. Conflicting receipt evidence creates a durable stop. Qualified character, losses, tax-funding sales, real source verification and accounting acceptance remain open; this slice is self-reviewed.

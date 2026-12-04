@@ -209,6 +209,7 @@ class ResearchAccounting:
         self._closed = False
         self._distributions: dict[str, dict[str, Any]] = {}
         self._conservative_ric = False
+        self._enforce_receipt_unique = True
 
     @classmethod
     def from_lots(
@@ -598,6 +599,19 @@ class ResearchAccounting:
             for value in (receipt_id, revision)
         ):
             raise ValueError("Receipt identity and revision are required")
+        identity = (source_pin, receipt_id, revision)
+        if self._enforce_receipt_unique and any(
+            other is not item
+            and other.get("receipt_evidence") is not None
+            and (
+                other["receipt_evidence"]["source_pin"],
+                other["receipt_evidence"]["receipt_id"],
+                other["receipt_evidence"]["revision"],
+            )
+            == identity
+            for other in self._distributions.values()
+        ):
+            raise ValueError("Receipt identity already belongs to another distribution")
         _match_receipt(observed_amount, item["amount"])
         book = self._staged(observed)
         if set(book._assessments) != {year} or book.unpaid_tax != 0:

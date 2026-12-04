@@ -1722,3 +1722,89 @@ def test_conservative_ric_conflicting_observed_amount_persists_stop(tmp_path) ->
     after = DurableCaller(state, backend).read()
     assert after["blocked"] is True
     assert after["cash"] == before["cash"]
+
+
+@pytest.mark.parametrize(("version", "blocked"), [(5, False), (6, True)])
+def test_receipt_identity_cannot_be_reused_for_another_entitlement(
+    tmp_path, version, blocked
+) -> None:
+    """One observed source revision cannot credit two separate distributions."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+
+    def event(ident, symbol, ex_date, record):
+        return {
+            "revision": "r1",
+            "known_date": "2024-11-15",
+            "inputs": {
+                "ident": ident,
+                "symbol": symbol,
+                "per_share": 10,
+                "ex_date": ex_date,
+                "pay_date": "2025-01-10",
+                "source_pin": "s1",
+                "issuer": "ric",
+                "ric_facts": {
+                    "declaration": "2024-11-15",
+                    "record": record,
+                    "known_date": "2024-11-15",
+                    "earliest_cash_date": "2025-01-10",
+                },
+            },
+        }
+
+    one, two = (
+        event("d1", "X", "2024-12-02", "2024-12-03"),
+        event("d2", "Y", "2024-12-03", "2024-12-04"),
+    )
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [
+            {"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"},
+            {"id": "y", "symbol": "Y", "qty": 1, "basis": 100, "date": "2024-10-01"},
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "book.json", backend, opening, {"version": version, "events": [one, two]}
+    )
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2024-11-01", "source_pin": "s1"}},
+    )
+    for event_item in (one, two):
+        caller.transact(
+            event_item["inputs"]["ident"],
+            {"kind": "entitle", "inputs": {**event_item["inputs"], "manifest_revision": "r1"}},
+        )
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        },
+    )
+    receipt = {
+        "actual_date": "2025-01-10",
+        "observed_date": "2025-01-15",
+        "source_pin": "s1",
+        "observed_amount": 10,
+        "receipt_id": "same",
+        "revision": "r1",
+    }
+    caller.transact("receipt-1", {"kind": "observe_ric", "inputs": {"ident": "d1", **receipt}})
+    if blocked:
+        with pytest.raises(backend.JournalBlocked):
+            caller.transact(
+                "receipt-2", {"kind": "observe_ric", "inputs": {"ident": "d2", **receipt}}
+            )
+    else:
+        caller.transact("receipt-2", {"kind": "observe_ric", "inputs": {"ident": "d2", **receipt}})
+    after = DurableCaller(state, backend).read()
+    assert after["blocked"] is blocked
+    assert after["cash"] == pytest.approx(10 if blocked else 20)

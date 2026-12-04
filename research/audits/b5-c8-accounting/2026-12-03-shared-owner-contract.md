@@ -182,6 +182,11 @@ not yet support qualified classification, loss amendments, tax-funding sales,
 or independently verified distribution evidence. It does not establish real
 strategy results or accounting acceptance.
 
+Version 6 also rejects and durably blocks reuse of a `(source, receipt ID,
+revision)` tuple for a second entitlement. Version 5 retains its historical
+replay behavior, which permits that duplicate credit and is not suitable for
+comparisons. Neither version verifies that the caller's identity is authentic.
+
 An atomic terminal operation now stages sales, assessment and payment, seals
 the account on success, and rolls back insolvency. Terminal losses and prior
 unresolved wash windows remain unsupported. The journal can record a December
