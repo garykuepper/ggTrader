@@ -263,3 +263,7 @@ terminal settlement and independent review remain open.
 Version 14 also records an atomic post-sale, post-payment scoring mark when
 terminal liquidation has no outstanding receipt. The costed hand example marks
 $136.20 with zero remaining liability. This is synthetic and self-reviewed.
+
+Version 15 preserves the terminal scoring mark across read-only audit and
+reopen. Earlier versions retain their original replay behavior. This synthetic
+correction is self-reviewed and accounting acceptance remains open.

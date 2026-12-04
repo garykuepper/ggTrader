@@ -2192,7 +2192,7 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-@pytest.mark.parametrize("version", [9, 10, 14])
+@pytest.mark.parametrize("version", [9, 10, 14, 15])
 def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) -> None:
     """The precommitted $136.20 terminal value includes both execution costs."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -2253,7 +2253,7 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) ->
             },
         )
     assert caller.read() == before_terminal and journal.read_bytes() == terminal_bytes
-    if version == 14:
+    if version >= 14:
         with monkeypatch.context() as context:
 
             def fail_mark(*args, **kwargs):
@@ -2287,7 +2287,7 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) ->
         },
     )
     assert terminal["cash"] == pytest.approx(136.2)
-    if version == 14:
+    if version >= 14:
         assert terminal["close_mark"] == {
             "day": "2024-10-01",
             "gross_value": pytest.approx(136.2),
@@ -2299,6 +2299,8 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) ->
     audit = caller.transact(
         "audit", {"kind": "audit", "inputs": {"day": "2024-10-01", "source_pin": "s1"}}
     )
+    if version >= 15:
+        assert audit["close_mark"] == terminal["close_mark"]
     sale = next(event["payload"] for event in audit["audit"] if event["kind"] == "sell")
     assert sale["basis"] == pytest.approx(102)
     assert sale["gain"] == pytest.approx(45)

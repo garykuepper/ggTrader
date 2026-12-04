@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Synthetic journal v15 preserves its terminal scoring mark across audit and reopen; v14 replay remains unchanged. Independent review and accounting acceptance remain open; this correction is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Synthetic journal v14 records a fully settled terminal scoring mark atomically after sale, costs and tax; the precommitted result is $136.20. Independent review and accounting acceptance remain open; this slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic fully settled terminal scoring mark; implementation and accounting acceptance remain open.

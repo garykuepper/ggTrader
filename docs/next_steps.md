@@ -294,3 +294,5 @@ The precommitted same-year ordinary terminal receivable case runs in v12 and yie
 Synthetic journal v13 records the precommitted provisional scoring-day mark with terminal sale; review and accounting acceptance remain open.
 
 The v14 fully settled terminal scoring mark yields $136.20 in the costed example; independent review remains open.
+
+V15 preserves the terminal scoring mark across audit and reopen. Review and accounting acceptance remain open.
