@@ -139,8 +139,6 @@ def _guard(
     kind, values = command["kind"], command["inputs"]
     if kind in {"register_event", "receipt"}:
         event = next((e for e in events if e["id"] == values.get("id")), None)
-        if kind == "register_event" and event and event["id"] in state["registered"]:
-            raise ValueError("duplicate registration")
         try:
             valid = (
                 set(values) == {"id", "revision", "date"}
@@ -150,7 +148,6 @@ def _guard(
             day = _date(values.get("date"))
             if kind == "register_event":
                 valid = valid and day == _date(event["ex_date"])
-                valid = valid and not any(e.date >= pd.Timestamp(day) for e in book.events)
             else:
                 valid = valid and day >= _date(event["earliest_cash_date"])
         except (ValueError, TypeError, KeyError):
@@ -158,10 +155,19 @@ def _guard(
         if not valid:
             state["blocked"] = True
             return "Invalid registration" if kind == "register_event" else "Invalid receipt"
+        if kind == "register_event" and event["id"] in state["registered"]:
+            raise ValueError("duplicate registration")
+        if kind == "register_event" and any(e.date >= pd.Timestamp(day) for e in book.events):
+            state["blocked"] = True
+            return "Invalid registration"
         if kind == "receipt":
             raise ValueError("Receipt settlement unsupported")
         state["registered"].append(event["id"])
         return None
+    if kind in {"entitle_dividend", "pay_dividend"} and any(
+        values.get("identifier") == event["id"] for event in events
+    ):
+        raise ValueError("Dividend identity reserved by manifest")
     action_date = _date(values.get("ex_date") if kind == "entitle_dividend" else values.get("date"))
     for event in events:
         if action_date >= _date(event["earliest_cash_date"]):
@@ -227,6 +233,7 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         if type(data["version"]) is not int or data["version"] != 1:
             raise ValueError("Unsupported journal")
         events = _manifest(data["manifest"])
+        _check_opening(data["opening"], events)
         state = {"blocked": False, "registered": []} if data["manifest"]["version"] == 2 else None
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
@@ -283,12 +290,20 @@ def _load(path: Path) -> tuple[dict[str, Any], Any, str, dict[str, Any] | None]:
         raise ValueError("Corrupt journal") from error
 
 
+def _check_opening(opening: dict[str, Any], events: list[dict[str, Any]]) -> None:
+    """Reject known events whose controls would be bypassed during opening replay."""
+    window = _date(opening["window_start"])
+    if any(_date(event["ex_date"]) <= window for event in events):
+        raise ValueError("Known event overlaps opening replay")
+
+
 def create(path: str | Path, opening: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
-    """Explicitly create a new journal; only an empty synthetic manifest is supported."""
+    """Explicitly create a journal with a validated synthetic manifest."""
     path = _path(path)
     with _locked(path):
         if path.exists():
             raise ValueError("Journal already exists")
+        _check_opening(opening, _manifest(manifest))
         book = _opening(opening)
         data = {
             "version": 1,

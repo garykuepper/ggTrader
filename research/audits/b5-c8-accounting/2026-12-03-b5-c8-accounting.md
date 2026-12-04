@@ -1,5 +1,7 @@
 # B5/C8 accounting audit: comparison path remains blocked
 
+2026-12-03 Task 2 manifest review fixes: opening replay rejects known events on or before the window start; ordinary dividend commands cannot use pinned event identities; conflicting registration facts persist a block even after a valid registration. Ex-date evidence availability, real source completeness, an independent external head, settlement and accounting acceptance remain unresolved. This is self-review; independent review remains open.
+
 2026-12-03: The synthetic journal has a pinned known-event guard and durable failure stop; RIC settlement, independent head pin and source completeness remain unsupported. Accounting acceptance remains blocked. See [journal report](2026-12-03-synthetic-journal-core.md). Self-reviewed.
 
 2026-12-03: The [synthetic journal review fixes](2026-12-03-synthetic-journal-core.md#review-fixes--2026-12-03) tighten lock names, JSON and dates. The journal is still restricted to empty synthetic manifests; external head verification, source completeness and RIC support remain unimplemented. Acceptance remains blocked and this work is self-reviewed.

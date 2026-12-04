@@ -407,3 +407,120 @@ def test_conflicting_receipt_invalidates_and_valid_receipt_is_unsupported(tmp_pa
             command("receipt", id="synthetic-X-1", revision="r2", date="2024-11-10"),
         )
     assert module.read(path)["blocked"]
+
+
+def registration_worker(path: str, ready: object, proceed: object, conflicting: bool) -> None:
+    """Serialize two real writers with the valid registration committed first."""
+    module = importlib.import_module("comparison_journal")
+    if conflicting:
+        ready.wait(10)
+        try:
+            module.transact(
+                path,
+                "conflict",
+                command("register_event", id="synthetic-X-1", revision="r2", date="2024-11-05"),
+            )
+        except ValueError:
+            pass
+        proceed.set()
+    else:
+        module.transact(
+            path,
+            "valid",
+            command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05"),
+        )
+        ready.set()
+        assert proceed.wait(10)
+
+
+@pytest.mark.parametrize(
+    "ex_date,cash_date",
+    [("2024-10-20", "2024-11-10"), ("2024-11-01", "2024-11-10"), ("2024-09-20", "2024-10-10")],
+)
+def test_opening_replay_rejects_known_event_before_or_on_window_start(
+    tmp_path: object, ex_date: str, cash_date: str
+) -> None:
+    module = importlib.import_module("comparison_journal")
+    value = manifest()
+    value["events"][0].update(ex_date=ex_date, earliest_cash_date=cash_date)
+    path = tmp_path / "journal"
+    with pytest.raises(ValueError, match="opening"):
+        module.create(path, opening(), value)
+    assert not path.exists()
+
+
+@pytest.mark.parametrize("kind", ["entitle_dividend", "pay_dividend"])
+def test_ordinary_dividend_cannot_use_pinned_identity(tmp_path: object, kind: str) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    initial = module.create(path, opening(), manifest())
+    if kind == "entitle_dividend":
+        item = command(
+            kind,
+            identifier="synthetic-X-1",
+            symbol="X",
+            shares=1,
+            per_share=1,
+            ex_date="2024-11-02",
+            payable_date="2024-11-03",
+            qualified=False,
+            source="synthetic",
+            known_date="2024-11-01",
+        )
+    else:
+        item = command(kind, identifier="synthetic-X-1", date="2024-11-03")
+    with pytest.raises(ValueError, match="reserved"):
+        module.transact(path, "ordinary", item)
+    assert module.read(path) == initial
+
+
+@pytest.mark.parametrize(
+    "change", [{"revision": "r2"}, {"date": "2024-11-06"}, {"evidence": "different"}]
+)
+def test_conflicting_registration_after_valid_persists_block(
+    tmp_path: object, change: dict
+) -> None:
+    import json
+
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), manifest())
+    registration = command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05")
+    before = module.transact(path, "valid", registration)
+    old = json.loads(path.read_text())
+    assert module.transact(path, "valid", registration) == before
+    assert json.loads(path.read_text()) == old
+    with pytest.raises(ValueError, match="registration"):
+        module.transact(
+            path, "conflict", command("register_event", **(registration["inputs"] | change))
+        )
+    after = module.read(path)
+    saved = json.loads(path.read_text())
+    assert after["blocked"] and after["cash"] == before["cash"]
+    assert saved["opening_hash"] == old["opening_hash"]
+    assert saved["transactions"][:1] == old["transactions"]
+    assert saved["transactions"][1]["previous"] == old["transactions"][0]["hash"]
+
+
+def test_valid_first_two_writers_persist_conflicting_registration(tmp_path: object) -> None:
+    import json
+
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), manifest())
+    context = multiprocessing.get_context("spawn")
+    ready, proceed = context.Event(), context.Event()
+    processes = [
+        context.Process(target=registration_worker, args=(str(path), ready, proceed, conflict))
+        for conflict in (False, True)
+    ]
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join(15)
+        assert process.exitcode == 0
+    result = module.read(path)
+    entries = json.loads(path.read_text())["transactions"]
+    assert result["blocked"] and result["cash"] == 100
+    assert [entry["id"] for entry in entries] == ["valid", "conflict"]
+    assert entries[1]["previous"] == entries[0]["hash"]
