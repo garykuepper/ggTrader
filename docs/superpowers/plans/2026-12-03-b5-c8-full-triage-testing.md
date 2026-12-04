@@ -1,5 +1,8 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+2026-12-03: The synthetic B5 opening checker accepts its bounded exact cash result on a subsequent call; values outside its explicit cash bounds fail closed. Full ledger integration and registration remain open.
+
+
 2026-12-03 Task 2 evidence layout: the supporting cases and byte-preserved journal artifacts now live in the audit evidence folder. The study card records provenance for the v7 through v9 artifacts. Task 2 remains open. [Audit evidence guide](../../../research/audits/b5-c8-accounting/README.md).
 
 2026-12-03 source follow-up: The issuer documents a 1-for-2 BIL reverse split effective 2017-11-30. The saved A23 BIL close matches the post-split equivalent rather than the contemporaneous pre-split price, so it is not proven usable as an as-traded execution price. Complete point-in-time action and raw-price coverage remains unverified; registration stays blocked. See the ETF feasibility audit.

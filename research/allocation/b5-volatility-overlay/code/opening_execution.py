@@ -22,6 +22,8 @@ _ONE = Decimal(1)
 _MAX_SHARES = 10**18
 _MAX_ADJUSTED_EXPONENT = 18
 _MAX_INPUT_SCALE = 36
+_MAX_CASH_SCALE = 44
+_MAX_CASH_ADJUSTED_EXPONENT = 36
 # The widest close product combines both input scales and the reserve's three
 # extra places. Cash adds at most two bounded gross sales, across 83 places.
 _EXACT = Context(prec=128, traps=[DivisionByZero, Inexact, InvalidOperation, Overflow])
@@ -57,13 +59,17 @@ class OpenResult:
     unsettled_proceeds: Decimal
 
 
-def _nonnegative(value: Decimal | None, max_scale: int = _MAX_INPUT_SCALE) -> bool:
+def _nonnegative(
+    value: Decimal | None,
+    max_scale: int = _MAX_INPUT_SCALE,
+    max_adjusted: int = _MAX_ADJUSTED_EXPONENT,
+) -> bool:
     return (
         isinstance(value, Decimal)
         and value.is_finite()
         and value >= 0
-        and value.adjusted() <= _MAX_ADJUSTED_EXPONENT
-        and -max_scale <= value.as_tuple().exponent <= _MAX_ADJUSTED_EXPONENT
+        and value.adjusted() <= max_adjusted
+        and -max_scale <= value.as_tuple().exponent <= max_adjusted
     )
 
 
@@ -136,7 +142,7 @@ def fill_next_open(
         or min(spy_open, bil_open) == 0
     ):
         raise ValueError("Expected two positive opening prints within the decimal bounds")
-    if not _nonnegative(settled_cash):
+    if not _nonnegative(settled_cash, _MAX_CASH_SCALE, _MAX_CASH_ADJUSTED_EXPONENT):
         raise ValueError("Settled cash must be nonnegative and within the decimal bounds")
 
     cash = settled_cash
@@ -171,5 +177,10 @@ def fill_next_open(
                 trades.append(Trade(symbol, shares, price, fee))
                 filled[index] = shares
 
+    if not all(
+        _nonnegative(value, _MAX_CASH_SCALE, _MAX_CASH_ADJUSTED_EXPONENT)
+        for value in (cash, unsettled)
+    ):
+        raise ValueError("Resulting cash exceeds the decimal bounds")
     canceled = (order.quantities[0] - filled[0], order.quantities[1] - filled[1])
     return OpenResult(tuple(trades), (filled[0], filled[1]), canceled, cash, unsettled)

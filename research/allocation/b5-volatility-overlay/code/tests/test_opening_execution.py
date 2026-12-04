@@ -204,6 +204,15 @@ def test_affordability_handles_wide_cash_to_price_ratio() -> None:
     assert result.trades[0].price == Decimal("1.0005e-30")
     assert result.trades[0].fee == Decimal("3.50175e-33")
     assert result.cash == Decimal("799.79994999999999999999999999999299299825")
+    next_result = fill_next_open(
+        _orders(bil_shares=0),
+        OPEN,
+        (Decimal("1e-30"), Decimal("50")),
+        result.cash,
+        True,
+        split_pending=False,
+    )
+    assert next_result.cash >= Decimal("5")
 
 
 def test_close_sizing_is_independent_of_caller_precision() -> None:
