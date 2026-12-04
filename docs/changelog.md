@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03: The [prospective provider contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) records candidate free schemas, timing, licensing and warm-up gaps. Synthetic capture checks reject adjusted-only fields and missing, mismatched or late payable evidence. They do not verify provider data or provide an accounting adapter; Task 2 and registration remain open. Self-reviewed.
+
 2026-12-03. The owner approved the [blocker-resolution implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md). Task 1 is Done. The [historical source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#historical-source-audit-for-the-blocker-resolution-plan-2026-12-03-eastern) found no complete as-traded price and publication history for any case. Registration and scoring remain blocked. The audit corroborated the BIL split, identified SSO distribution amounts restated for its 2025 split, and checked sample H.15 release dates.
 
 2026-12-03: The synthetic ETF coverage reader rejects duplicate event IDs in a claim and tests source-specific claim selection and blob integrity after ledger verification. Verified provider completeness and historical availability remain open; registration stays blocked.

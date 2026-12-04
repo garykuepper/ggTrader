@@ -48,9 +48,11 @@ The [historical source audit](../../../research/audits/b5-c8-programme/2026-12-0
 
 ## Task 2: Specify prospective provider and capture contract
 
-- [ ] **Planned:** Select candidate free provider schemas and state which timestamp is decision availability, which value is raw exchange price, and how publication or observed time is evidenced. Pin a verified 273-close SPY warm-up before any B5 registration; a prospective pilot supplies inputs only.
-- [ ] **Planned:** Add synthetic tests for a claim or revision exactly at the cutoff, a later conflicting revision excluded from the earlier decision, missing action coverage, price fields labeled adjusted, and a missing payable date. Preserve the existing full-ledger pin and run `scripts/run_tests.sh tests/lab/test_etf_capture.py`.
-- [ ] **Planned:** Document the ingestion, timestamp and coverage checklist and actual blockers. Do not ingest real files or deploy a collector without separate authorization. If only future observations can supply warm-up and the 2027 end becomes infeasible, present a revised schedule for owner decision.
+- [ ] **Running:** Select candidate free provider schemas and state which timestamp is decision availability, which value is raw exchange price, and how publication or observed time is evidenced. Pin a verified 273-close SPY warm-up before any B5 registration; a prospective pilot supplies inputs only.
+- [x] **Done:** Add synthetic tests for a claim or revision exactly at the cutoff, a later conflicting revision excluded from the earlier decision, missing action coverage, price fields labeled adjusted, and a missing payable date. Preserve the existing full-ledger pin and run `scripts/run_tests.sh tests/lab/test_etf_capture.py`.
+- [ ] **Running:** Document the ingestion, timestamp and coverage checklist and actual blockers. Do not ingest real files or deploy a collector without separate authorization. If only future observations can supply warm-up and the 2027 end becomes infeasible, present a revised schedule for owner decision.
+
+The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo as a candidate and records conditional calendar estimates. Source semantics, decision-time availability and a 273-close warm-up are not yet verified. The new checks are synthetic, not an accounting adapter.
 
 ## Task 3: Specify and validate one accounting owner
 

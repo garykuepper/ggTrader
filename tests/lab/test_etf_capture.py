@@ -24,11 +24,47 @@ from ggTrader.lab.etf_capture import (
     total_return_from_raw,
     verify_ledger,
 )
+from ggTrader.lab.etf_provider_contract import raw_tiingo_prices, require_payable_date
 
 START = "2026-01-01"
 END = "2026-01-31"
 DECISION_AT = datetime(2026, 2, 1, tzinfo=timezone.utc)
 LATER = datetime(2026, 2, 2, tzinfo=timezone.utc)
+
+
+def test_tiingo_raw_fields_cannot_be_replaced_with_adjusted_fields() -> None:
+    """Only the documented unadjusted fields can supply the price pair."""
+    with pytest.raises(CaptureError, match="raw open and close"):
+        raw_tiingo_prices({"adjOpen": 49, "adjClose": 50})
+    with pytest.raises(CaptureError, match="raw open and close"):
+        raw_tiingo_prices({"open": 49, "close": 50, "adjusted": True})
+    assert raw_tiingo_prices({"open": 98, "close": 100, "adjOpen": 49, "adjClose": 50}) == (98, 100)
+
+
+def test_payable_evidence_is_not_available_before_its_own_observation() -> None:
+    """An ex-date and amount alone cannot establish a payable cash date."""
+    distribution = {
+        "source": "issuer",
+        "event_id": "d1",
+        "instrument": "SPY",
+        "ex_date": "2026-01-10",
+    }
+    payable = {
+        "source": "issuer",
+        "event_id": "d1",
+        "instrument": "SPY",
+        "payable_date": "2026-01-20",
+        "available_at": LATER,
+    }
+    with pytest.raises(CaptureError, match="payable"):
+        require_payable_date(distribution, None, as_of=DECISION_AT)
+    with pytest.raises(CaptureError, match="payable"):
+        require_payable_date(distribution, payable, as_of=DECISION_AT)
+    assert require_payable_date(distribution, payable, as_of=LATER).isoformat() == "2026-01-20"
+    with pytest.raises(CaptureError, match="payable"):
+        require_payable_date(distribution, {**payable, "event_id": "d2"}, as_of=LATER)
+    with pytest.raises(CaptureError, match="payable"):
+        require_payable_date(distribution, {**payable, "instrument": "BIL"}, as_of=LATER)
 
 
 def _capture_coverage(
