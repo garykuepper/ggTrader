@@ -232,7 +232,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 |---|---|---|
 | Audit free historical sources | Done | [Task 1](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-1-audit-free-historical-evidence) |
 | Prospective provider and capture contract | Running | [Task 2](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-2-specify-prospective-provider-and-capture-contract); [contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) |
-| Shared research accounting owner | Running | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) |
+| Shared research accounting owner | Done | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) |
 
 The shared owner's attested opening lots pass the mixed-term synthetic hand case, and same-year pre-window fills support the precommitted replacement example. A gain-only tax-funding sale also matches its hand case. Fictional ordinary and narrow RIC January cases, including a later lot-level qualification fixture, run through the shared journal, whose version 2 pins asserted entitlement terms and blocks conflicting registration. Explicit synthetic splits adjust shares and basis, and daily marks are journaled. Cross-year opening replay, verified event completeness and raw-price semantics, qualified post-entitlement splits and broader funding remain open.
 
@@ -357,7 +357,7 @@ Put real money behind a rule. This is the owner's decision alone.
 
 The shared accounting owner passed its targeted synthetic checks at `c97a1926`; source verification and accounting acceptance remain open. See the [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md).
 
-Synthetic journal v8 supports successive RIC classifications and adds durable rollback and lot-identity checks. Execution costs, post-terminal receivables and distinct same-symbol same-day distributions remain open; Task 3 is Running.
+Synthetic journal v8 supports successive RIC classifications and adds durable rollback and lot-identity checks. At that earlier revision execution costs, post-terminal receivables and distinct same-symbol same-day distributions remained open.
 
 Synthetic journal version 9 supports explicit ordinary and terminal fill costs in a precommitted hand case. Cost inputs are optional and unverified; post-terminal receivables and accounting acceptance remain open.
 
@@ -397,8 +397,10 @@ The shared owner passed targeted verification at `ae875717`; a scoped whole-path
 
 Synthetic v24 exercises multi-year RIC composition and effective classification timing; review remains open.
 
-The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review remains open.
+The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review was pending at that revision.
 
-Selected-v24 synthetic accounting coverage is recorded at `220b58be`; whole-path review and verified inputs remain open.
+Selected-v24 synthetic accounting coverage is recorded at `220b58be`; whole-path review was pending at that revision; verified inputs remain open.
 
-The selected-path January and funding tests now assert tax-year allocation and event order; whole-path re-review remains open.
+The selected-path January and funding tests now assert tax-year allocation and event order; whole-path re-review was pending at that revision.
+
+The shared owner Task 3 is Done for its scoped synthetic path and review at `52a5ded8`. Verified source data, integration and real accounting acceptance remain open.

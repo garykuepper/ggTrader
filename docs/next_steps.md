@@ -205,7 +205,7 @@ None. No phase has a milestone under way right now. The separate [B5 and C8 prog
 
 The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) is Running. The historical source audit is complete. Verified price, action and publication history still blocks registration and scoring. The proposed September 30, 2027 end remains conditional on a verified historical B5 warm-up or a later owner decision.
 
-Task 3 is Running. Its [accounting contract and hand cases](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) precede a synthetic durable caller and a limited shared owner. The owner handles attested opening lots and same-year pre-window fills, splits, gain-only tax funding, unqualified same-year distributions, fictional January ordinary and narrow RIC examples including later lot-level classification, raw-price daily values and a final close. A shared journal replays supported commands and marks and pins asserted entitlement terms, but cannot independently verify manifest completeness or raw-price semantics. Cross-year opening replay, qualified post-entitlement splits, funding losses and verified source completeness remain open. Independent accounting review also remains open.
+Task 3 is Done for the scoped synthetic shared owner and its independent whole-path re-review at `52a5ded8`. Its [contract and exclusions](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) remain applicable. Verified sources, integration, unsupported tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked by their stated gates.
 
 The manifest review fixes now check intervening events through settlement's as-of date, enforce earlier registrations, and preserve an origin-bound conflict stop even when the reused ID belongs to another command. They need independent re-review.
 
@@ -321,8 +321,10 @@ Shared accounting Task 3 verification at `ae875717`: 125 targeted accounting and
 
 The synthetic v24 multi-year RIC composition case yields $323.70 final cash; independent review remains open.
 
-The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review remains open.
+The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review was pending at that revision.
 
-The [selected-v24 coverage matrix](../research/audits/b5-c8-accounting/evidence/2026-12-04-v24-coverage-matrix.md) records 145 targeted accounting checks at `220b58be`; whole-path review and verified inputs remain open.
+The [selected-v24 coverage matrix](../research/audits/b5-c8-accounting/evidence/2026-12-04-v24-coverage-matrix.md) records 145 targeted accounting checks at `220b58be`; whole-path review was pending at that revision; verified inputs remain open.
 
-The selected-path January and funding tests now assert tax-year allocation and event order; whole-path re-review remains open.
+The selected-path January and funding tests now assert tax-year allocation and event order; whole-path re-review was pending at that revision.
+
+The scoped synthetic Task 3 review is complete. The broader blocker-resolution plan remains Running; no comparison is registered or scored.

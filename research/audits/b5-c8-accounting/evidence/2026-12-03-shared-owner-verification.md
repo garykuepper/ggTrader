@@ -95,3 +95,17 @@ the accounting study layout and all 28 evidence pins. The selected-version
 [coverage matrix](2026-12-04-v24-coverage-matrix.md) maps the precommitted
 requirements to durable public-path tests and states their limits. Scoped
 independent whole-path review and real accounting acceptance remain open.
+
+## Scoped synthetic completion disposition
+
+At code and test revision `52a5ded8`, the lead reran the same seven-path
+capped wrapper and observed 145 passing tests. The scoped independent
+whole-path re-review passed the requested synthetic coverage after the
+fictional January tax-year and funding event-order assertions were added.
+Task 3 is Done for that synthetic scope. Provider and source completeness,
+integration, excluded tax cases and the separate real accounting acceptance
+decision remain open. Tasks 4–8 and dependent comparisons remain gated.
+
+The documentation status update passed `scripts/run_tests.sh
+ tests/test_phase_format.py tests/test_phase_checkboxes.py`: 14 tests under
+the shared 4 GB, no-swap runner.
