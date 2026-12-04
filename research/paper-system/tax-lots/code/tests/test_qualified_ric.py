@@ -1,11 +1,27 @@
 """Exercise precommitted synthetic RIC qualification through the journal."""
 
+from pathlib import Path
+
 import pytest
 from journal_client import JournalClient
 from test_comparison_journal import command
 from test_journaled_ric_settlement import fixture, receipt
 
 pytestmark = pytest.mark.study
+
+
+def test_prefixed_v5_journal_fails_closed_without_changing_bytes(tmp_path: Path) -> None:
+    """A pre-fix reader accepted this independently pinned opening."""
+    from comparison_journal import read
+
+    source = Path(__file__).with_name("fixtures") / "pre-fix-v5-95009ba1.json"
+    path = tmp_path / "journal.json"
+    original = source.read_bytes()
+    path.write_bytes(original)
+    head = "5faed8d9cb0de15c97df8b2fa684436e66b453bfa1c23fd57491c8babe6d396f"
+    with pytest.raises(ValueError, match="RIC facts predate declaration"):
+        read(path, head)
+    assert path.read_bytes() == original
 
 
 def setup_qualified(path: object) -> JournalClient:
