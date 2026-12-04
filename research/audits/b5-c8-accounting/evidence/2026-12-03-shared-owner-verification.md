@@ -24,3 +24,20 @@ raw-price semantics, cross-year opening replay, general loss and refund
 handling, qualified post-entitlement splits, or full accounting acceptance.
 The study's other independent-review and integration gates remain open. No
 strategy backtest, broker or production operation was run.
+
+The commands used the worktree root and project virtual environment:
+
+```sh
+GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G scripts/run_tests.sh --studies \
+  research/paper-system/tax-lots/code/tests/test_shared_accounting_owner.py \
+  research/paper-system/tax-lots/code/tests/test_shared_owner_overflow.py \
+  research/paper-system/tax-lots/code/tests/test_shared_tax_lots.py \
+  research/paper-system/tax-lots/code/tests/test_shared_owner_journal.py \
+  research/paper-system/tax-lots/code/tests/test_shared_mark_order.py \
+  research/paper-system/tax-lots/code/tests/test_shared_terminal.py \
+  research/paper-system/tax-lots/code/tests/test_durable_research_caller.py
+GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G scripts/run_tests.sh \
+  tests/utils/test_import_rules.py tests/utils/test_study_surface.py
+/home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/audits/b5-c8-accounting
+/home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary
+```
