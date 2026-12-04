@@ -1,6 +1,6 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
-2026-12-03: A draft blocker-resolution design proposes a free-source audit in parallel with accounting and forward preparation. It awaits owner approval; registration and scoring remain blocked.
+2026-12-03: The owner approved the [blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); its [implementation plan](2026-12-03-b5-c8-blocker-resolution.md) awaits review. Registration and scoring remain blocked.
 
 
 2026-12-03: The synthetic ETF coverage reader rejects duplicate event IDs in a claim and tests source-specific claim selection and blob integrity after ledger verification. Verified provider completeness and historical availability remain open; registration stays blocked.

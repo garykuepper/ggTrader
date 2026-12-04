@@ -1,0 +1,87 @@
+# B5 and C8 blocker-resolution implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans. Track each numbered step's checkbox and status word together.
+
+**Goal:** Establish evidence and an accepted accounting path sufficient to decide whether the two research comparisons can be registered and scored.
+
+**Architecture:** Audit historical free sources and prepare prospective data in parallel with a single accounting path. Join them only through a source-specific, revision-pinned adapter after provider semantics and coverage are proved. Historical diagnostics and prospective scoring remain separate.
+
+**Tech stack:** Python 3.12, pandas, Decimal, existing file-backed ETF capture and tax-lot journal, pytest through `scripts/run_tests.sh`.
+
+**Spec:** [Approved blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); preserve the [approved B5/C8 design](../specs/2026-12-03-b5-c8-full-triage-testing-design.md).
+
+## Global constraints
+
+- Free sources first; research paid alternatives without purchase and present exact coverage, limitations and price to the owner before any expenditure.
+- Paper trader and cron remain stopped; no orders, production-state changes, database loads, collector deployment, merge or push. Real-file ingestion, collector deployment and each registration require separate authorization.
+- B5 has separate BIL and synthetic bill-rate cases; report drawdown and after-tax return without a numerical pass bar. September 30, 2027 is the proposed end, not a registered date.
+- Preserve historical results and original input limitations. Pin actual start/end, source revisions, costs and tax assumptions; compare SPY on identical dates and retain failed checks.
+- Missing, late, conflicting or incomplete required evidence stops the affected case. Hashes prove byte identity, not source truth or completeness.
+- Keep historical books and evidence immutable. Share cross-study accounting only from a compliant `src/ggTrader/lab/` home after preserving history and updating move pins.
+- Run tests only with `scripts/run_tests.sh`; builders use targeted paths and the shared 4 GiB/no-swap lock. Two independent vendor reviews and the full tier precede merge.
+- When a step changes, update this plan, `docs/roadmap.md`, `docs/next_steps.md` and applicable changelog together; a checked box means Done.
+
+## Review focus
+
+- An issuer event or revision known after a decision must not influence that decision; a later eligible correction must remain available for accounting.
+- A missing payable date, duplicate action, split-normalized price labeled raw, or conflicting coverage must stop the affected case.
+- An ex-date entitlement with unpaid cash and pending tax classification must not become spendable or final wealth early.
+- A failed funded sale, late wash adjustment, or interrupted journal write must preserve cash, lots, assessments, events and caller-held head.
+- The first scored session must be after registration, and a pending 2027-09-30 end cannot be presented as completed evidence.
+
+## Files and dependency map
+
+- `research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md`: source inventory, per-case evidence matrix and unresolved gaps.
+- `src/ggTrader/lab/etf_capture.py`, `tests/lab/test_etf_capture.py`: pinned source records and decision-time coverage.
+- `research/paper-system/tax-lots/code/` and `research/audits/b5-c8-accounting/`: existing synthetic journal and precommitted evidence. Shared code, if justified, belongs in `src/ggTrader/lab/` with `research/CODEMOVED.csv` and pin checks.
+- `research/allocation/b5-volatility-overlay/`: B5 proposal, fixtures and eventual diagnostic.
+- `research/allocation/sso-allocation-review/`: future study home, scaffolded with `scripts/study.py new` only after its documented prerequisites.
+- Tasks 1–3 may investigate independently, but serialize index edits and heavy test runs. Task 4 requires verified provider semantics from Tasks 1–2. Task 5 requires Task 3 and the bridge. Tasks 6–7 depend on their specific data and accounting gates. Task 8 consolidates evidence.
+
+## Task 1: Audit free historical evidence
+
+- [ ] **Planned:** For SPY, SSO and BIL, inventory actual dated raw opens/closes, splits, ex/payable dates, distributions and tax-character revisions; include the previously requested B5 and A23 windows as diagnostics, not fresh holdouts. Record actual source coverage, retrieval date, SHA-256, field semantics, licensing and publication-time evidence.
+- [ ] **Planned:** Reconcile issuer actions against an independent source where possible, including BIL's 2017 1-for-2 split. Record a per-case matrix: B5/BIL needs SPY+BIL, B5/proxy needs SPY+rate releases, allocation needs SPY+SSO. Explicitly record missing events, vintages and unverifiable intervals; a documented blocker completes this audit, not the data gate.
+- [ ] **Planned:** If a required free source fails, record its exact gap and research a named paid alternative, coverage, licensing and price without purchasing. Update the feasibility audit and tracking; verify linked files and run relevant targeted document checks.
+
+## Task 2: Specify prospective provider and capture contract
+
+- [ ] **Planned:** Select candidate free provider schemas and state which timestamp is decision availability, which value is raw exchange price, and how publication or observed time is evidenced. Pin a verified 273-close SPY warm-up before any B5 registration; a prospective pilot supplies inputs only.
+- [ ] **Planned:** Add synthetic tests for a claim or revision exactly at the cutoff, a later conflicting revision excluded from the earlier decision, missing action coverage, price fields labeled adjusted, and a missing payable date. Preserve the existing full-ledger pin and run `scripts/run_tests.sh tests/lab/test_etf_capture.py`.
+- [ ] **Planned:** Document the ingestion, timestamp and coverage checklist and actual blockers. Do not ingest real files or deploy a collector without separate authorization. If only future observations can supply warm-up and the 2027 end becomes infeasible, present a revised schedule for owner decision.
+
+## Task 3: Specify and validate one accounting owner
+
+- [ ] **Planned:** Write a versioned contract for one common research entry point: inputs, output events and fixed source pins; durable independent head/pending-request storage; chronological close/funding; lot identity; dividends, splits and tax characterization; supported opening history, losses, carries, refunds and wash scope. Preserve all unsupported cases as explicit stops.
+- [ ] **Planned:** Before implementation, commit hand figures for the original January scenario with explicitly stated fictional issuer facts, day-30/day-31 replacement boundaries, mixed-term lots, taxable funding sale, insufficient cash and terminal liquidation. Keep the original issuer-unknown case unsupported and unchanged.
+- [ ] **Planned:** Implement the smallest versioned path and targeted failing-first tests proving every case through the same public entry point, including atomic rollback, crash/retry, source-pin mismatch, delayed dividend classification and incomplete opening history. Do not move pinned historical files without verified move records.
+- [ ] **Planned:** Run targeted tax-lot tests, `scripts/study.py check research/audits/b5-c8-accounting`, `scripts/verify_pins.py --summary`, and relevant import-boundary checks. Record tested code SHA, fixture inputs, outputs and remaining exclusions; obtain scoped independent review. Do not label real accounting accepted while provider and cross-study gates remain open.
+
+## Task 4: Bind verified source records to accounting
+
+- [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
+- [ ] **Planned:** Test incomplete intervals, a wrong instrument/date, missing payable date, duplicate action, adjusted price masquerading as raw, an eligible correction after a decision, and a corrupted future blob. Assert all required failures leave the journal and its retained head unchanged.
+- [ ] **Planned:** Run the affected capture and accounting tests with the wrapper. Record the exact provider assumptions and independently review the bridge; do not claim provider completeness from synthetic tests.
+
+## Task 5: Accounting acceptance
+
+- [ ] **Planned:** For the exact shared code revision and verified inputs, independently reconcile precommitted full-path outputs and failures, including daily after-tax value versus separately settled terminal wealth. Resolve any material discrepancy before comparison use.
+- [ ] **Planned:** Record a versioned acceptance or blocked decision with code/input hashes, supported assumptions, tests, independent reviewer findings and named exclusions. A blocked result leaves dependent comparisons unrun.
+
+## Task 6: Allocation comparison
+
+- [ ] **Planned:** After Tasks 1–5 satisfy the relevant gates, scaffold the allocation study using `scripts/study.py new` and prepare fresh 70/30 versus 85/15 arms plus a separately labeled illustrative existing-lot transition and no-transition control. Include SPY on the same dates, fixed 22–38% and 7–23% SSO bands, lot policy, fees, tax timing and terminal treatment; disclose the advisory/annual-review mismatch and 1.30x/1.15x exposure versus production 1.0x.
+- [ ] **Planned:** Add synthetic tests for transition lots, funded taxes, control, same-date benchmark and missing input stops. Run targeted wrapper tests, then run a labeled historical diagnostic only when its inputs and exact dates are pinned. Save raw JSON and all failures.
+- [ ] **Planned:** Complete applicable fast screen and one-run checks. Prepare a timestamped prospective registration with a viable end and seek separate owner approval only after its gates pass. Do not backdate or silently extend the proposed end.
+
+## Task 7: B5 comparison
+
+- [ ] **Planned:** Freeze variance/lookback/calibration, 273-close warm-up, fills, sale settlement, splits, costs, tax and family count for separate BIL and proxy cases. Use the proposed preselected 75/25 comparators and define exposure mismatch before scoring.
+- [ ] **Planned:** Test lagged signals, prior-close quantities, next-open fills, reserve, split units, proxy accrual and transfer fees, distributions, tax and missing or late inputs through the selected accounting path. Run targeted wrapper tests.
+- [ ] **Planned:** If verified data exists, run a dated historical diagnostic with raw JSON and realized exposure mismatch. Complete the applicable fast screen and one-run controls; present a separate prospective registration to the owner after gates pass. Preserve all failed or inconclusive outcomes.
+
+## Task 8: Close evidence and follow-up
+
+- [ ] **Planned:** Reconcile all figures to raw artifacts, run applicable study checks, `scripts/verify_pins.py --summary`, `python3 scripts/candidate_contents.py --check`, and targeted tests. Preserve both the 2027 scoring end and any later terminal-settlement date; unfinished or calm periods remain inconclusive.
+- [ ] **Planned:** After Task 6, decide whether a separate A24 brief is justified without changing its historical NO-GO or automatically promoting B13. Record the decision and reasons.
+- [ ] **Planned:** Obtain two independent vendor reviews and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
