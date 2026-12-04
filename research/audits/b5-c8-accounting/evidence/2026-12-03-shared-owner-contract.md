@@ -253,3 +253,9 @@ same-year ordinary dividend receipt and later classification before final tax
 assessment. The precommitted synthetic case yields $105.20 final cash. RIC
 and cross-year post-terminal settlement remain unsupported. This slice is
 self-reviewed and does not establish source completeness or accounting acceptance.
+
+Version 13 atomically records a provisional after-tax scoring-day mark after
+the terminal sale, including outstanding receivables and currently modeled
+tax. The precommitted case gives $110 gross and $107.60 provisional after tax,
+then $105.20 final cash after receipt and classification. RIC and cross-year
+terminal settlement and independent review remain open.

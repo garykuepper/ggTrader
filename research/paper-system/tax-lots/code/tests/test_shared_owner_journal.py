@@ -2486,7 +2486,8 @@ def test_v11_funding_rejects_unrepresentable_cost(tmp_path, path: str) -> None:
     assert caller.read() == before and journal.read_bytes() == data
 
 
-def test_v12_terminal_sale_settles_later_receivable(tmp_path) -> None:
+@pytest.mark.parametrize("version", [12, 13])
+def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, version: int) -> None:
     """Terminal sale seals trading while a same-year dividend is settled."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     item = {
@@ -2498,7 +2499,7 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path) -> None:
         "source_pin": "s1",
     }
     manifest = {
-        "version": 12,
+        "version": version,
         "events": [{"revision": "r1", "known_date": "2024-01-15", "inputs": item}],
     }
     opening = {
@@ -2514,6 +2515,28 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path) -> None:
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     caller = DurableCaller.create(state, journal, backend, opening, manifest)
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    if version == 13:
+        before, data = caller.read(), journal.read_bytes()
+        with monkeypatch.context() as context:
+
+            def fail_mark(*args, **kwargs):
+                raise ValueError("invalid mark")
+
+            context.setattr(backend, "_after_tax_mark", fail_mark)
+            with pytest.raises(ValueError, match="invalid mark"):
+                caller.transact(
+                    "failed-mark",
+                    {
+                        "kind": "begin_terminal",
+                        "inputs": {
+                            "prices": {"X": 100},
+                            "costs": {"X": 0},
+                            "day": "2024-02-05",
+                            "source_pin": "s1",
+                        },
+                    },
+                )
+        assert caller.read() == before and journal.read_bytes() == data
     sold = caller.transact(
         "terminal-sale",
         {
@@ -2528,6 +2551,14 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path) -> None:
     )
     assert sold["cash"] == pytest.approx(100)
     assert sold["terminal_pending"] is True
+    if version == 13:
+        assert sold["close_mark"] == {
+            "day": "2024-02-05",
+            "gross_value": 110,
+            "tax_liability": 2.4,
+            "value": 107.6,
+            "provisional": True,
+        }
     before, data = caller.read(), journal.read_bytes()
     with pytest.raises(ValueError):
         caller.transact(
