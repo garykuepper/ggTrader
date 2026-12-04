@@ -181,6 +181,8 @@ value $176; after January payment the gross value is $176, so tax is not
 deducted twice. Versions 1 and 2 retain their prior gross-only mark semantics.
 Missing marks abort the whole operation. These rules are synthetic
 and require independent review.
-Ordinary daily marks still report gross account value rather than deducting
-unassessed accrued tax; a complete daily after-tax series remains open.
+Version 4 daily marks deduct known modeled accrued tax and flag unresolved
+distribution character, pending wash losses and unsupported loss carries as
+provisional. Versions 1–3 preserve their earlier daily gross marks. Real source
+semantics and a complete daily comparison remain unverified.
 It is not comparison-ready and has not received independent review.

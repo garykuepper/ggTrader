@@ -211,6 +211,8 @@ The manifest review fixes now check intervening events through settlement's as-o
 
 The shared journal now exposes dated lot and tax audit events. Its durable synthetic tests cover the precommitted mixed-term, day-30/day-31 wash, costed funding gain and insufficient-funding rollback cases. Atomic terminal liquidation and an atomic year-end mark plus January funding are supported under limited synthetic rules; version 3 reports both gross value and after-tax value net of accrued modeled liability. Terminal losses remain unsupported. A separate close mark blocks later same-day economic actions. Real input verification and independent review remain required.
 
+Version 4 daily marks now report gross, accrued modeled tax and after-tax value, with provisional flags for unresolved distributions, wash losses and unsupported loss carries. Real source semantics and completeness remain unverified.
+
 The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo EOD as a candidate but does not verify its instrument-specific timing, price semantics or warm-up. Newly captured sessions alone would reach 273 closes in January 2028 under the stated calendar assumptions. The end date remains unchanged; no collection or registration is authorized by the contract.
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).

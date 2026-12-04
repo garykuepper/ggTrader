@@ -69,6 +69,8 @@ Review corrections enforce earlier expected registrations, check settlement's as
 
 The durable shared path now exposes replayed audit events and checks the precommitted mixed-term, day-30/day-31 wash, funding-gain and insufficient-funding examples. Atomic terminal liquidation rolls back insolvency. A version 3 year-end close records gross value, accrued tax liability and after-tax value before January payment; a separate saved close mark blocks subsequent same-day economic actions. Versions 1 and 2 retain their prior gross-only marks. Terminal losses, real-input and unsupported-case gates remain open.
 
+Version 4 synthetic daily marks also deduct accrued modeled liability and label unresolved character, pending washes and unsupported loss carries provisional. Earlier versions preserve their gross-only daily marks; verified source inputs and independent review remain open.
+
 ## Task 4: Bind verified source records to accounting
 
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.

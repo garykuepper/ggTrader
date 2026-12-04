@@ -7,7 +7,7 @@ import math
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -128,7 +128,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or manifest["version"] not in (1, 2, 3)
+        or manifest["version"] not in (1, 2, 3, 4)
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -180,6 +180,32 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
             raise ValueError("Expected event overlaps opening replay")
 
 
+def _after_tax_mark(owner: ResearchAccounting, day: str, gross: float) -> dict[str, Any]:
+    """Deduct modeled accrued liability once and flag unresolved tax facts."""
+    calendar_day = date.fromisoformat(day)
+    years = owner._book._taxes({calendar_day.year: (0.0, 0.0)})
+    liability = sum(result.total for result in years.values()) - owner._book._paid
+    if not math.isfinite(liability) or liability < 0 or not math.isfinite(gross - liability):
+        raise ValueError("Invalid modeled tax liability")
+    provisional = (
+        any(not item["classified"] for item in owner._distributions.values())
+        or any(result.cf_st or result.cf_lt for result in years.values())
+        or any(
+            sale.realization.gain < 0
+            and sale.remaining > 0
+            and calendar_day - sale.realization.date.date() <= timedelta(days=30)
+            for sale in owner._book._sales
+        )
+    )
+    return {
+        "day": day,
+        "gross_value": gross,
+        "tax_liability": liability,
+        "value": gross - liability,
+        "provisional": provisional,
+    }
+
+
 def _close_mark(
     owner: ResearchAccounting, inputs: dict[str, Any], mark: Any
 ) -> dict[str, Any] | None:
@@ -198,17 +224,7 @@ def _close_mark(
     )
     if owner._manifest_version < 3:
         return {"day": close_day, "value": value}
-    years = owner._book._taxes({inputs["year"]: (0.0, 0.0)})
-    liability = sum(result.total for result in years.values()) - owner._book._paid
-    if not math.isfinite(liability) or liability < 0 or not math.isfinite(value - liability):
-        raise ValueError("Invalid year-end tax liability")
-    return {
-        "day": close_day,
-        "gross_value": value,
-        "tax_liability": liability,
-        "value": value - liability,
-        "provisional": any(not item["classified"] for item in owner._distributions.values()),
-    }
+    return _after_tax_mark(owner, close_day, value)
 
 
 def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, Any]:
@@ -275,7 +291,11 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     owner._journal_audit = result if kind == "audit" else None
     owner._journal_close_mark = computed_close_mark
     if kind == "mark":
-        owner._journal_mark = {"day": inputs["day"], "value": result}
+        owner._journal_mark = (
+            _after_tax_mark(owner, inputs["day"], result)
+            if owner._manifest_version >= 4
+            else {"day": inputs["day"], "value": result}
+        )
         owner._journal_mark_date = inputs["day"]
     elif kind != "audit":
         owner._journal_mark = None
@@ -378,7 +398,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
         origin = record.get("origin")
         if origin is not None:
             if (
-                data["manifest"]["version"] not in (2, 3)
+                data["manifest"]["version"] not in (2, 3, 4)
                 or not isinstance(origin, dict)
                 or set(origin) != {"caller_id", "command_hash", "previous"}
                 or origin["previous"] != head
@@ -405,7 +425,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
     snapshot = _snapshot(owner)
-    if owner._manifest_version in (2, 3):
+    if owner._manifest_version in (2, 3, 4):
         snapshot["blocked"] = owner._journal_blocked
     return {**snapshot, "head": head}
 
@@ -492,7 +512,7 @@ def transact(
         origin = None
         if prior is not None:
             if not (
-                data["manifest"]["version"] in (2, 3)
+                data["manifest"]["version"] in (2, 3, 4)
                 and _expected_conflict(data["manifest"], prior["command"], command)
                 and not owner._journal_blocked
             ):

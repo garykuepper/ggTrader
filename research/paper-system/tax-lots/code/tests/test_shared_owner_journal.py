@@ -1365,3 +1365,116 @@ def test_year_end_ric_value_is_provisional_before_payment_evidence(tmp_path) -> 
         "value": 110,
         "provisional": True,
     }
+
+
+def test_daily_mark_reports_accrued_tax_not_just_cash(tmp_path) -> None:
+    """A taxable $100 credit has $76 after-tax value before its bill is paid."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 0, "source_pin": "s1"},
+        {"version": 4, "events": []},
+    )
+    caller.transact(
+        "income",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-06-01", "source_pin": "s1"}},
+    )
+    marked = caller.transact(
+        "mark", {"kind": "mark", "inputs": {"prices": {}, "day": "2024-06-02", "source_pin": "s1"}}
+    )
+    assert marked["mark"] == {
+        "day": "2024-06-02",
+        "gross_value": 100,
+        "tax_liability": 24,
+        "value": 76,
+        "provisional": False,
+    }
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == marked
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        },
+    )
+    after = caller.transact(
+        "after", {"kind": "mark", "inputs": {"prices": {}, "day": "2025-01-02", "source_pin": "s1"}}
+    )
+    assert after["mark"] == {
+        "day": "2025-01-02",
+        "gross_value": 76,
+        "tax_liability": 0,
+        "value": 76,
+        "provisional": False,
+    }
+
+
+def test_daily_mark_flags_unresolved_wash_as_provisional(tmp_path) -> None:
+    """An unexpired loss cannot be presented as a finalized tax value."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": 4, "events": []},
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2024-01-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    caller.transact(
+        "loss",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 50,
+                "day": "2024-05-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    result = caller.transact(
+        "mark", {"kind": "mark", "inputs": {"prices": {}, "day": "2024-05-02", "source_pin": "s1"}}
+    )
+    assert result["mark"]["provisional"] is True
+    later = caller.transact(
+        "later", {"kind": "mark", "inputs": {"prices": {}, "day": "2024-06-02", "source_pin": "s1"}}
+    )
+    assert later["mark"]["provisional"] is True
+
+
+def test_version_three_daily_mark_remains_gross(tmp_path) -> None:
+    """Existing version 3 daily marks retain their original replay shape."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 0, "source_pin": "s1"},
+        {"version": 3, "events": []},
+    )
+    caller.transact(
+        "income",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-06-01", "source_pin": "s1"}},
+    )
+    result = caller.transact(
+        "mark", {"kind": "mark", "inputs": {"prices": {}, "day": "2024-06-02", "source_pin": "s1"}}
+    )
+    assert result["mark"] == {"day": "2024-06-02", "value": 100}
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == result

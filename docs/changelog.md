@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Shared journal version 4 daily marks report gross value, accrued modeled tax and after-tax value, flagging unresolved distributions, washes and unsupported loss carries. A $100 interest fixture stays at $76 after tax before and after its $24 payment. Earlier journal versions retain their original daily mark semantics. This is synthetic, self-reviewed work; source verification and accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. Corrected the synthetic year-end mark in journal manifest version 3: the hand case labels $200 gross, $24 accrued liability and $176 after-tax value; January payment leaves $176 without a second deduction. Pending dividend classification makes the mark provisional. Versions 1 and 2 retain their earlier gross-only replay semantics. This fix is self-reviewed and accounting acceptance remains open.
 
 2026-12-03 blocker-resolution Task 3. Added synthetic atomic terminal liquidation and an atomic year-end value plus January funding operation. The terminal mixed-term fixture leaves $280.50; insolvency rolls back and a solvent retry leaves $76. The year-end fixture records $200 before January tax payment and $176 afterward. Terminal losses, source verification and accounting acceptance remain open. This slice is self-reviewed.
