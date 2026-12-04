@@ -313,6 +313,7 @@ def _coverage_evidence(root: Path, record: dict[str, Any]) -> tuple[str, date, d
         or evidence.get("complete") is not True
         or not isinstance(events, list)
         or not all(isinstance(event, str) and event for event in events)
+        or len(set(events)) != len(events)
         or not record.get("source")
         or not record.get("source_id")
     ):

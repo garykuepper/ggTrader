@@ -1145,6 +1145,76 @@ def test_action_coverage_rejects_naive_cutoff(tmp_path: Path) -> None:
         )
 
 
+def test_coverage_rejects_duplicate_event_ids(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1", "div-1"))
+    records.append(_cutoff_distribution(tmp_path, DECISION_AT))
+    with pytest.raises(CaptureError, match="incomplete action coverage"):
+        read_action_coverage_v1(
+            tmp_path,
+            start=START,
+            end=END,
+            decision_at=DECISION_AT,
+            expected_pin=ledger_pin(records),
+        )
+
+
+def test_coverage_rechecks_blob_after_ledger_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import ggTrader.lab.etf_capture as capture
+
+    records = _cutoff_coverage(tmp_path)
+    pin = ledger_pin(records)
+    verify = capture.verify_ledger
+
+    def mutate_after_verify(root: Path, *, expected_pin: dict[str, Any]) -> list[dict[str, Any]]:
+        verified = verify(root, expected_pin=expected_pin)
+        (root / verified[0]["raw_blob"]).write_bytes(b"changed after verification")
+        return verified
+
+    monkeypatch.setattr(capture, "verify_ledger", mutate_after_verify)
+    with pytest.raises(CaptureError, match="raw blob checksum mismatch"):
+        read_action_coverage_v1(
+            tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+        )
+
+
+def test_agreeing_full_claims_keep_their_own_source_events(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
+    first_event = _cutoff_distribution(tmp_path, DECISION_AT)
+    records.append(first_event)
+    second_claim = _capture_coverage(
+        tmp_path, "SPY", "distribution", events=("other-div",), source="other archive"
+    )
+    second_event = capture_raw(
+        tmp_path,
+        instrument="SPY",
+        record_kind="distribution",
+        source="other archive",
+        source_id="other-div",
+        observed_at=DECISION_AT,
+        raw=json.dumps(
+            {"effective_date": "2026-01-15", "amount": 1, "tax_character": "ordinary"}
+        ).encode(),
+    )
+    records.extend((second_claim, second_event))
+    pin = ledger_pin(records)
+    result = read_action_coverage_v1(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+    )
+    stream = next(
+        item
+        for item in result.streams
+        if item.coverage["instrument"] == "SPY" and item.stream == "distribution"
+    )
+    assert stream.coverage["record_sha256"] == records[1]["record_sha256"]
+    assert stream.actions[0]["record_sha256"] == first_event["record_sha256"]
+    legacy = require_action_coverage(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+    )
+    assert legacy["SPY:distribution"][0]["record_sha256"] == second_event["record_sha256"]
+
+
 def test_versioned_coverage_pins_selected_claim_and_actions(tmp_path: Path) -> None:
     records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
     event = _cutoff_distribution(tmp_path, DECISION_AT)

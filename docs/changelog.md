@@ -1,5 +1,8 @@
 # Changelog
 
+2026-12-03: The synthetic ETF coverage reader rejects duplicate event IDs in a claim and tests source-specific claim selection and blob integrity after ledger verification. Verified provider completeness and historical availability remain open; registration stays blocked.
+
+
 2026-12-03 Task 3. The version 1 synthetic action-coverage read records the requested dates and UTC decision cutoff, the selected source-qualified coverage claim for every instrument and stream, and its in-interval action records. Empty action lists retain the claim pin. All 45 targeted tests passed. Provider completeness, historical availability, ETF registration and accounting acceptance remain open. Self-reviewed.
 
 2026-12-03 Task 3. ETF action coverage now requires a timezone-aware decision timestamp. The reader verifies the full pinned ledger before filtering both coverage claims and action records by availability. A conflict stops coverage once the conflicting records are available. All 43 targeted synthetic tests passed. Verified source completeness and registration remain open. Self-reviewed.

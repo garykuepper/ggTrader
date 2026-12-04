@@ -1,5 +1,8 @@
 # ETF and cash data feasibility
 
+2026-12-03: The synthetic ETF coverage reader rejects duplicate event IDs in a claim and tests source-specific claim selection and blob integrity after ledger verification. Verified provider completeness and historical availability remain open; registration stays blocked.
+
+
 ## BIL split and saved-price check (2026-12-03)
 
 The issuer's [2017 Form 8937](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR-Bloomberg-Barclays-1-3-Month-T-Bill-ETF-2017-Form-8937.pdf), page 1 items 8–16, identifies BIL and a 1-for-2 reverse split effective 2017-11-30. It says two old shares became one and total basis was unchanged. The inspected PDF SHA-256 is `e1b28c61ea9e73051cd7f34a8b8d310cb37e6b54aaa2b5793805784c9308fb55`; it was retrieved and visually inspected, not added to the repository. This proves an event, not a complete split ledger or the original publication time of the form.
