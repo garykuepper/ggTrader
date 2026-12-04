@@ -104,7 +104,11 @@ def _expected_conflict(
     manifest: dict[str, Any], owner: ResearchAccounting, old: Any, new: Any
 ) -> bool:
     """Identify changed known-event evidence under an occupied caller ID."""
-    if manifest["version"] in (5, 6, 7) and isinstance(new, dict) and _receipt_conflict(owner, new):
+    if (
+        manifest["version"] in (5, 6, 7, 8)
+        and isinstance(new, dict)
+        and _receipt_conflict(owner, new)
+    ):
         return _encode(old) != _encode(new)
     if (
         not isinstance(new, dict)
@@ -194,7 +198,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or manifest["version"] not in (1, 2, 3, 4, 5, 6, 7)
+        or manifest["version"] not in (1, 2, 3, 4, 5, 6, 7, 8)
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -301,9 +305,9 @@ def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[s
         "enable_conservative_ric",
         "observe_ric",
         "classify_ric",
-    ) and owner._manifest_version not in (5, 6, 7):
+    ) and owner._manifest_version not in (5, 6, 7, 8):
         raise ValueError("Conservative RIC operations require manifest version 5 or later")
-    if kind == "settle_ric" and owner._manifest_version in (5, 6, 7):
+    if kind == "settle_ric" and owner._manifest_version in (5, 6, 7, 8):
         raise ValueError("Version 5 and later require the conservative RIC receipt path")
     action_date = inputs.get(
         "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))
@@ -444,7 +448,7 @@ def _apply(
         raise ValueError("Invalid command")
     kind, inputs = command.get("kind"), dict(command["inputs"])
     events = manifest["events"]
-    if manifest["version"] in (5, 6, 7) and _receipt_conflict(owner, command):
+    if manifest["version"] in (5, 6, 7, 8) and _receipt_conflict(owner, command):
         owner._journal_blocked = True
         return {**_snapshot(owner), "blocked": True}
     if kind == "entitle":
@@ -499,7 +503,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
         origin = record.get("origin")
         if origin is not None:
             if (
-                data["manifest"]["version"] not in (2, 3, 4, 5, 6, 7)
+                data["manifest"]["version"] not in (2, 3, 4, 5, 6, 7, 8)
                 or not isinstance(origin, dict)
                 or set(origin) != {"caller_id", "command_hash", "previous"}
                 or origin["previous"] != head
@@ -526,7 +530,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
     snapshot = _snapshot(owner)
-    if owner._manifest_version in (2, 3, 4, 5, 6, 7):
+    if owner._manifest_version in (2, 3, 4, 5, 6, 7, 8):
         snapshot["blocked"] = owner._journal_blocked
     return {**snapshot, "head": head}
 
@@ -613,7 +617,7 @@ def transact(
         origin = None
         if prior is not None:
             if not (
-                data["manifest"]["version"] in (2, 3, 4, 5, 6, 7)
+                data["manifest"]["version"] in (2, 3, 4, 5, 6, 7, 8)
                 and _expected_conflict(data["manifest"], owner, prior["command"], command)
                 and not owner._journal_blocked
             ):

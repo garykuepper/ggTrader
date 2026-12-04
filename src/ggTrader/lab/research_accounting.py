@@ -686,8 +686,15 @@ class ResearchAccounting:
         book = self._staged(available)
         if set(book._assessments) != {year} or book.unpaid_tax != 0 or book.cf_st or book.cf_lt:
             raise ValueError("A fully funded prior-year assessment is required")
-        if any(sale.realization.gain < 0 for sale in book._sales) or any(
-            event.kind == "tax_adjustment" for event in book.events
+        prior_adjustments = [
+            index for index, event in enumerate(book.events) if event.kind == "tax_adjustment"
+        ]
+        recognized_adjustments = getattr(self, "_manifest_version", 0) >= 8 and all(
+            index > 0 and book.events[index - 1].kind == "ric_classification_observed"
+            for index in prior_adjustments
+        )
+        if any(sale.realization.gain < 0 for sale in book._sales) or (
+            prior_adjustments and not recognized_adjustments
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
         if (character == "qualified") != (classification is not None):

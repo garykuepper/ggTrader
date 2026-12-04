@@ -79,6 +79,8 @@ The second continuous RIC hand case now runs through the shared owner with later
 
 Version 7 stops and records reuse of the same source and receipt ID across entitlements regardless of revision. Versions 5 and 6 preserve earlier duplicate-credit replay behavior and are not comparison-ready.
 
+Version 8 supports successive RIC classification adjustments only when earlier adjustments directly follow recorded RIC classifications. Durable tests cover two distributions, mixed-term lot identities, insolvency retry, incomplete openings and a wrong source pin. Execution costs on ordinary and terminal fills, post-terminal receivable settlement, distinct same-symbol same-day distributions and verified sources remain open. This slice is self-reviewed.
+
 Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import-boundary and study-surface tests, and all 28 evidence pins. The accounting study layout passes after moving two support documents unchanged into `evidence/`. The [verification record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) states the scope and exclusions; Task 3 remains Running.
 
 ## Task 4: Bind verified source records to accounting

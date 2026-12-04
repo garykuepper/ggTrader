@@ -280,3 +280,5 @@ Each item says what it waits for.
 - After the next finished study closes, whatever its result, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).
 
 Shared accounting Task 3 verification at `c97a1926`: 97 targeted accounting and 12 import-boundary/surface tests passed; 28 evidence pins and the accounting study layout passed. The [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) retains the exclusions. Accounting acceptance and verified sources remain open.
+
+Task 3 journal v8 supports two separately identified RIC classifications in one tax year and tests durable insolvency retry, lot identities, incomplete opening and wrong source pin. Costed ordinary and terminal fills, post-terminal receivable settlement, distinct same-symbol same-day distributions and verified inputs remain open. Independent review and accounting acceptance remain required.

@@ -223,3 +223,10 @@ accrued tax. Failed funding and unsupported qualification leave the journal
 unchanged. This synthetic slice is self-reviewed; real source completeness,
 loss and refund handling, independent review and accounting acceptance remain
 open.
+
+Version 8 permits a later RIC classification after an earlier classified and
+funded RIC adjustment, provided every prior adjustment directly follows its
+recorded classification. The two-distribution hand case produces $15.20 cash
+after two $2.40 tax payments. This is synthetic and self-reviewed. Ordinary
+and terminal execution costs, post-terminal receivable settlement, distinct
+same-symbol same-day distributions and source verification remain open.

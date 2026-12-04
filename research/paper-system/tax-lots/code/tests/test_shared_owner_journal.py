@@ -1970,3 +1970,192 @@ def test_continuous_qualified_ric_funds_tax_with_a_later_sale(tmp_path) -> None:
     funding_sale = [event for event in audit["audit"] if event["kind"] == "sell"][-1]
     assert funding_sale["date"] == "2025-02-02"
     assert funding_sale["payload"]["gain"] == pytest.approx(2)
+
+
+def test_two_ric_classifications_revise_same_year(tmp_path) -> None:
+    """Two distinct receipts each contribute their own incremental tax."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    facts = {
+        "declaration": "2024-11-15",
+        "record": "2024-12-03",
+        "known_date": "2024-11-15",
+        "earliest_cash_date": "2025-01-10",
+    }
+    inputs = [
+        {
+            "ident": symbol,
+            "symbol": symbol,
+            "per_share": 10,
+            "ex_date": "2024-12-02",
+            "pay_date": "2025-01-10",
+            "source_pin": "s1",
+            "issuer": "ric",
+            "ric_facts": facts,
+        }
+        for symbol in ("X", "Y")
+    ]
+    events = [{"revision": "r1", "known_date": "2024-11-15", "inputs": item} for item in inputs]
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [
+            {"id": symbol, "symbol": symbol, "qty": 1, "basis": 10, "date": "2024-10-01"}
+            for symbol in ("X", "Y")
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "book.json", backend, opening, {"version": 8, "events": events}
+    )
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2024-11-01", "source_pin": "s1"}},
+    )
+    for item in inputs:
+        caller.transact(
+            "entitle" + item["ident"],
+            {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}},
+        )
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        },
+    )
+    for item in inputs:
+        caller.transact(
+            "observe" + item["ident"],
+            {
+                "kind": "observe_ric",
+                "inputs": {
+                    "ident": item["ident"],
+                    "actual_date": "2025-01-10",
+                    "observed_date": "2025-01-15",
+                    "source_pin": "s1",
+                    "observed_amount": 10,
+                    "receipt_id": "receipt" + item["ident"],
+                    "revision": "r1",
+                },
+            },
+        )
+    for index, item in enumerate(inputs):
+        result = caller.transact(
+            "classify" + item["ident"],
+            {
+                "kind": "classify_ric",
+                "inputs": {
+                    "ident": item["ident"],
+                    "available_date": f"2025-02-0{1 + 2 * index}",
+                    "payment_date": f"2025-02-0{2 + 2 * index}",
+                    "source_pin": "s1",
+                    "character": "unqualified",
+                    "classification_source": "tax",
+                    "revision": "r1",
+                },
+            },
+        )
+        assert result["cash"] == pytest.approx(17.6 - 2.4 * index)
+    assert DurableCaller(state, backend).read() == result
+
+
+def test_v8_terminal_insolvency_retry_and_source_pin(tmp_path) -> None:
+    """A failed terminal action and wrong pin preserve an earlier dated retry."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 0, "source_pin": "s1"}, {"version": 8, "events": []}
+    )
+    caller.transact(
+        "interest",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-06-01", "source_pin": "s1"}},
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "Z",
+                "qty": 1,
+                "price": 100,
+                "day": "2024-07-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    before, original = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError):
+        caller.transact(
+            "wrong-pin",
+            {
+                "kind": "interest",
+                "inputs": {"amount": 1, "day": "2024-12-01", "source_pin": "wrong"},
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == original
+    with pytest.raises(ValueError, match="cash"):
+        caller.transact(
+            "failed-terminal",
+            {
+                "kind": "terminal_liquidate",
+                "inputs": {"prices": {"Z": 0}, "day": "2024-12-03", "source_pin": "s1"},
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == original
+    result = caller.transact(
+        "retry",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {"prices": {"Z": 100}, "day": "2024-12-02", "source_pin": "s1"},
+        },
+    )
+    assert result["cash"] == pytest.approx(76)
+    assert DurableCaller(state, backend).read() == result
+
+
+def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
+    """Mixed-term liquidation identifies each original lot; incomplete opening fails closed."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2025-01-01",
+        "lots": [
+            {"id": "long", "symbol": "X", "qty": 1, "basis": 100, "date": "2023-01-01"},
+            {"id": "short", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-12-01"},
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": False,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    with pytest.raises(ValueError, match="opening"):
+        DurableCaller.create(state, journal, backend, opening, {"version": 8, "events": []})
+    assert not state.exists() and not journal.exists()
+    caller = DurableCaller.create(
+        state, journal, backend, {**opening, "complete_opening": True}, {"version": 8, "events": []}
+    )
+    result = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {"prices": {"X": 150}, "day": "2025-10-01", "source_pin": "s1"},
+        },
+    )
+    assert result["cash"] == pytest.approx(280.5)
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-10-01", "source_pin": "s1"}}
+    )
+    sales = [event["payload"] for event in audit["audit"] if event["kind"] == "sell"]
+    assert {(sale["lot_id"], sale["term"], sale["qty"]) for sale in sales} == {
+        ("long", "LT", 1),
+        ("short", "ST", 1),
+    }
+    assert DurableCaller(state, backend).read() == audit
