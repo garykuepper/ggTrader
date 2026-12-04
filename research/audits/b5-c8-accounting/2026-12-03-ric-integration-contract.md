@@ -1,6 +1,6 @@
 # Synthetic RIC integration: implementation contract
 
-Status: **not implemented; Task 2 and accounting acceptance remain open**. This is a proposed implementation, not a claim of impossibility, correctness, source completeness or independent review. The historical ledger and results remain pinned and unchanged.
+Status: **RIC integration not implemented; Task 2 and accounting acceptance remain open**. A [partial synthetic journal core](2026-12-03-synthetic-journal-core.md) supports only empty manifests and a subset of commands. This is a proposed implementation, not a claim of impossibility, correctness, source completeness or independent review. The historical ledger and results remain pinned and unchanged.
 
 ## Interfaces that currently prevent the requested path
 
