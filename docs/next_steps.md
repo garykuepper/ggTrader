@@ -284,3 +284,5 @@ Shared accounting Task 3 verification at `c97a1926`: 97 targeted accounting and 
 Task 3 journal v8 supports two separately identified RIC classifications in one tax year and tests durable insolvency retry, lot identities, incomplete opening and wrong source pin. Costed ordinary and terminal fills, post-terminal receivable settlement, distinct same-symbol same-day distributions and verified inputs remain open. Independent review and accounting acceptance remain required.
 
 The precommitted synthetic costed-fill case runs in journal version 9 and yields $136.20 terminal cash. Costs remain optional caller assertions; independent review and accounting acceptance remain open.
+
+The v10 execution-cost precision guard rejects unsupported magnitude and roundoff rather than silently losing cost. V9 preserves its old behavior; v10 and the full accounting path need independent review.

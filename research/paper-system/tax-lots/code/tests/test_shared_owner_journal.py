@@ -2192,12 +2192,17 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-def test_v9_costed_buy_and_terminal_fill(tmp_path) -> None:
+@pytest.mark.parametrize("version", [9, 10])
+def test_v9_costed_buy_and_terminal_fill(tmp_path, version: int) -> None:
     """The precommitted $136.20 terminal value includes both execution costs."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     caller = DurableCaller.create(
-        state, journal, backend, {"cash": 102, "source_pin": "s1"}, {"version": 9, "events": []}
+        state,
+        journal,
+        backend,
+        {"cash": 102, "source_pin": "s1"},
+        {"version": version, "events": []},
     )
     before, data = caller.read(), journal.read_bytes()
     with pytest.raises(ValueError):
@@ -2270,3 +2275,93 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path) -> None:
     costs = [event["payload"] for event in audit["audit"] if event["kind"] == "execution_cost"]
     assert [item["cost"] for item in costs] == [2, 3]
     assert DurableCaller(state, backend).read() == audit
+
+
+@pytest.mark.parametrize("operation", ["buy", "sell", "terminal_liquidate"])
+def test_v9_unrepresentable_execution_cost_rolls_back(tmp_path, operation: str) -> None:
+    """A recorded dollar cost must not disappear at a $10^16 fill magnitude."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 1e16, "source_pin": "s1"}, {"version": 10, "events": []}
+    )
+    if operation != "buy":
+        caller.transact(
+            "seed",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "buy",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 0,
+                    "cost": 0,
+                    "day": "2024-01-02",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    before, data = caller.read(), journal.read_bytes()
+    if operation == "terminal_liquidate":
+        inputs = {"prices": {"X": 1e16}, "costs": {"X": 1}, "day": "2024-02-01", "source_pin": "s1"}
+    else:
+        inputs = {
+            "side": operation,
+            "symbol": "X",
+            "qty": 1,
+            "price": 1e16,
+            "cost": 1,
+            "day": "2024-02-01",
+            "source_pin": "s1",
+        }
+    with pytest.raises(ValueError, match="cost"):
+        caller.transact(
+            "unrepresentable",
+            {
+                "kind": "terminal_liquidate" if operation == "terminal_liquidate" else "fill",
+                "inputs": inputs,
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+
+
+def test_v10_costed_sale_rejects_cash_roundoff_that_erases_cost(tmp_path) -> None:
+    """The balance update must not round away a correctly priced dollar cost."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state, journal, backend, {"cash": 1e16, "source_pin": "s1"}, {"version": 10, "events": []}
+    )
+    caller.transact(
+        "seed",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 0,
+                "cost": 0,
+                "day": "2024-01-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="cost"):
+        caller.transact(
+            "sell",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "sell",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 100,
+                    "cost": 1,
+                    "day": "2024-02-01",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data

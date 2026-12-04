@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Synthetic journal v10 rejects costed fills whose gross or cash balance exceeds $10^15 or whose costed price or cash movement misses the stated amount by more than $0.000000001. Version 9 retains its old rounding behavior. This fix is self-reviewed; accounting acceptance remains open.
+
 2026-12-03 blocker-resolution Task 3. Synthetic journal v9 supports explicit ordinary and terminal execution costs; the precommitted example yields $136.20 terminal cash. Cost inputs are optional and unverified. Post-terminal receivables, independent review and accounting acceptance remain open; this slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic costed-fill and terminal-sale hand case; implementation and accounting acceptance remain open.

@@ -156,6 +156,33 @@ def _qualified_ric(
     return item["amount"] * (min(qualified, total) / total) * fraction, revision
 
 
+def _check_cost_precision(
+    qty: float, price: float, cost: float, actual_price: float, side: str
+) -> None:
+    """Reject a costed execution whose amount loses more than one nanodollar."""
+    if cost and qty * price > 1e15:
+        raise ValueError("Execution cost exceeds supported amount range")
+    qty_d, price_d, cost_d, actual_d = (Decimal(str(v)) for v in (qty, price, cost, actual_price))
+    expected = qty_d * price_d + (cost_d if side == "buy" else -cost_d)
+    if abs(qty_d * actual_d - expected) > Decimal("0.000000001"):
+        raise ValueError("Execution cost cannot be represented at supported precision")
+
+
+def _check_cost_cash(
+    before: float, after: float, qty: float, price: float, cost: float, side: str
+) -> None:
+    """Ensure the costed balance movement is represented to one nanodollar."""
+    if cost and max(abs(before), abs(after)) > 1e15:
+        raise ValueError("Execution cost cash exceeds supported amount range")
+    before_d, after_d, qty_d, price_d, cost_d = (
+        Decimal(str(value)) for value in (before, after, qty, price, cost)
+    )
+    gross = qty_d * price_d
+    expected = before_d - gross - cost_d if side == "buy" else before_d + gross - cost_d
+    if abs(after_d - expected) > Decimal("0.000000001"):
+        raise ValueError("Execution cost cash movement cannot be represented")
+
+
 def _fund_sale(book: TaxLotBook, sale: dict[str, Any], previous: date, payment: date) -> date:
     """Stage one dated, costed funding sale with no loss or amendment."""
     if not isinstance(sale, dict) or set(sale) != {"symbol", "qty", "price", "cost", "date"}:
@@ -931,8 +958,13 @@ class ResearchAccounting:
             actual_price = (qty * price + (cost if side == "buy" else -cost)) / qty
             if not math.isfinite(actual_price):
                 raise ValueError("Invalid costed price")
+            if getattr(self, "_manifest_version", 10) >= 10:
+                _check_cost_precision(qty, price, cost, actual_price, side)
+        cash_before = book.cash
         result = getattr(book, side)(symbol, qty, actual_price, pd.Timestamp(parsed))
         if cost is not None:
+            if getattr(self, "_manifest_version", 10) >= 10:
+                _check_cost_cash(cash_before, book.cash, qty, price, cost, side)
             book._append(
                 "execution_cost",
                 pd.Timestamp(parsed),
@@ -1104,7 +1136,7 @@ class ResearchAccounting:
         self._book, self._date, self._closed = book, parsed, True
         return {"tax": tax, "cash": book.cash}
 
-    def terminal_liquidate(
+    def terminal_liquidate(  # noqa: PLR0912
         self,
         prices: dict[str, float],
         day: str,
@@ -1154,8 +1186,13 @@ class ResearchAccounting:
                 ):
                     raise ValueError("Invalid terminal execution cost")
                 price = (gross - cost) / quantity
+                if getattr(self, "_manifest_version", 10) >= 10:
+                    _check_cost_precision(quantity, prices[symbol], cost, price, "sell")
+            cash_before = book.cash
             sales = book.sell(symbol, quantity, price, pd.Timestamp(parsed))
             if costs is not None:
+                if getattr(self, "_manifest_version", 10) >= 10:
+                    _check_cost_cash(cash_before, book.cash, quantity, prices[symbol], cost, "sell")
                 book._append(
                     "execution_cost",
                     pd.Timestamp(parsed),

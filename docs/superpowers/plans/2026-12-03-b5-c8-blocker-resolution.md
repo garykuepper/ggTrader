@@ -113,3 +113,5 @@ Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import
 - [ ] **Planned:** Obtain two independent vendor reviews and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
 
 Synthetic journal version 9 now supports explicit ordinary-fill and terminal-fill costs in the precommitted hand case, producing $136.20 terminal cash. Cost inputs are optional and caller-asserted; post-terminal receivables and independent review remain open.
+
+Version 10 rejects costed executions whose gross or cash balance exceeds $10^15, or whose price or cash movement differs from the stated cost by more than $0.000000001. Version 9 preserves its original replay behavior and can lose costs to rounding; it is not comparison-ready. Independent review remains open.

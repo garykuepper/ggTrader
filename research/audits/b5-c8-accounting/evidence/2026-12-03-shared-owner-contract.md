@@ -237,3 +237,9 @@ The precommitted case yields $136.20 terminal cash. Costs remain optional
 caller assertions. The implementation does not support settlement of a
 receivable after terminal liquidation; that and source verification remain
 open and block accounting acceptance. This slice is self-reviewed.
+
+Version 10 checks costed gross and cash balances against a $10^15 bound and
+requires the represented execution and cash movement to match stated cost
+within $0.000000001. Version 9 remains readable with its earlier behavior and
+can lose cost to rounding. Neither version establishes accounting acceptance;
+this correction is self-reviewed.
