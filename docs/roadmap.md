@@ -232,7 +232,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 |---|---|---|
 | Audit free historical sources | Done | [Task 1](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-1-audit-free-historical-evidence) |
 | Prospective provider and capture contract | Running | [Task 2](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-2-specify-prospective-provider-and-capture-contract); [contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) |
-| Shared research accounting owner | Running | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [precommitted contract](../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) |
+| Shared research accounting owner | Running | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) |
 
 ## B5 and C8 full triage and testing
 

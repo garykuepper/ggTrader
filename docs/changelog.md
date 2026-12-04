@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Added a limited shared accounting owner and a provenance-pinned fork of the historical tax-lot primitive. The owner covers empty synthetic openings, same-year fills and fully liquidated final closes; 57 focused checks passed. This self-reviewed slice does not provide dividends, opening lots, funding, split handling, daily values or durable replay, and accounting acceptance remains open.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a shared research accounting contract and hand calculations, then added a synthetic durable caller that persists the journal head and pending request. The targeted caller and independent-head checks passed 20 tests. This self-reviewed prerequisite is not a unified tax implementation or accounting acceptance; source verification and independent review remain open.
 
 2026-12-03: The [prospective provider contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) records candidate free schemas, timing, licensing and warm-up gaps. Synthetic capture checks reject adjusted-only fields and missing, mismatched or late payable evidence. They do not verify provider data or provide an accounting adapter; Task 2 and registration remain open. Self-reviewed.

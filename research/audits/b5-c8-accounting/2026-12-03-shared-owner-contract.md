@@ -93,3 +93,26 @@ The original issuer-unknown January scenario remains unsupported and unchanged.
 
 These figures are hand expectations, not evidence that the shared path exists
 or passes. Commit this contract before writing its shared-path tests or code.
+
+## Shared core and first owner slice
+
+The historical study-private `tax_lots.py` is preserved byte-for-byte. Because
+the shared lab cannot import another study's private code, the new
+`src/ggTrader/lab/research_tax_lots_v1.py` copies that baseline, renaming only
+two unused arguments for lint. The historical source SHA-256 is
+`e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3`;
+the shared copy SHA-256 is
+`1b9935cba32413b46452982d8a938fd35edb30f9d558580d0e3ce5bcf029b432`.
+The shared owner uses that copy; this is a fork of frozen historical evidence,
+not a move or a claim that the two copies will remain interchangeable after
+future changes. Tests pin both file hashes. Any later shared
+version must document its own changes and preserve the historical pin.
+
+The initial `ResearchAccounting` slice accepts a zero-history cash opening,
+synthetic pinned same-year fills, and a fully funded December 31 final close
+after all shares are sold and same-symbol wash windows are resolved. It stops
+on carried losses, unsettled positions, multiple tax years and unsupported
+operations. Its source pin is a caller assertion, not verified provenance.
+It has no dividend, split, durable replay, opening-lot import or daily account
+value interface, and does not connect to the separate durable caller yet.
+It is not comparison-ready and has not received independent review.

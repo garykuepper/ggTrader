@@ -63,6 +63,8 @@ The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-p
 
 The [contract and hand cases](../../../research/audits/b5-c8-accounting/2026-12-03-shared-owner-contract.md) were committed before this implementation. A durable caller persists a confirmed head and exact pending request separately from the journal. Its narrow synthetic tests use the existing study journal; it is not yet the common accounting path. Independent review and accounting acceptance remain open.
 
+The first shared owner handles empty synthetic openings, same-year fills and fully liquidated final closes. Its versioned tax core is a provenance-pinned fork of the preserved historical source. The owner does not yet implement opening lots, dividends, splits, funding, daily values or durable replay; this limited slice does not complete Task 3.
+
 ## Task 4: Bind verified source records to accounting
 
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
