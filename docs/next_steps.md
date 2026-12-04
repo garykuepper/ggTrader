@@ -1,6 +1,6 @@
 # Next Steps
 
-2026-12-03: The owner approved the blocker-resolution design: a free-source audit runs alongside accounting and forward preparation. The [implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) awaits review; registration and scoring remain blocked.
+2026-12-03. The owner approved the [blocker-resolution implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md). Task 1 is Done. The [historical source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#historical-source-audit-for-the-blocker-resolution-plan-2026-12-03-eastern) found no complete as-traded price and publication history for any case. Registration and scoring remain blocked.
 
 
 2026-12-03: The synthetic ETF coverage reader rejects duplicate event IDs in a claim and tests source-specific claim selection and blob integrity after ledger verification. Verified provider completeness and historical availability remain open; registration stays blocked.
@@ -202,6 +202,8 @@ The lab can now test an idea quickly on better price histories, including stocks
 ## Running phases
 
 None. No phase has a milestone under way right now. The separate [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running, with accounting/allocation and B5 preparation in parallel. The [interim evidence note](../research/audits/b5-c8-programme/2026-12-03-interim-evidence.md) records which synthetic checks ran and why real comparisons remain blocked.
+
+The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) is Running. The historical source audit is complete. Verified price, action and publication history still blocks registration and scoring. The proposed September 30, 2027 end remains conditional on a verified historical B5 warm-up or a later owner decision.
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 

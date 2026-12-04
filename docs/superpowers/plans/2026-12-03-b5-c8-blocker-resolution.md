@@ -40,9 +40,11 @@
 
 ## Task 1: Audit free historical evidence
 
-- [ ] **Planned:** For SPY, SSO and BIL, inventory actual dated raw opens/closes, splits, ex/payable dates, distributions and tax-character revisions; include the previously requested B5 and A23 windows as diagnostics, not fresh holdouts. Record actual source coverage, retrieval date, SHA-256, field semantics, licensing and publication-time evidence.
-- [ ] **Planned:** Reconcile issuer actions against an independent source where possible, including BIL's 2017 1-for-2 split. Record a per-case matrix: B5/BIL needs SPY+BIL, B5/proxy needs SPY+rate releases, allocation needs SPY+SSO. Explicitly record missing events, vintages and unverifiable intervals; a documented blocker completes this audit, not the data gate.
-- [ ] **Planned:** If a required free source fails, record its exact gap and research a named paid alternative, coverage, licensing and price without purchasing. Update the feasibility audit and tracking; verify linked files and run relevant targeted document checks.
+- [x] **Done:** For SPY, SSO and BIL, inventory actual dated raw opens/closes, splits, ex/payable dates, distributions and tax-character revisions; include the previously requested B5 and A23 windows as diagnostics, not fresh holdouts. Record actual source coverage, retrieval date, SHA-256, field semantics, licensing and publication-time evidence.
+- [x] **Done:** Reconcile issuer actions against an independent source where possible, including BIL's 2017 1-for-2 split. Record a per-case matrix: B5/BIL needs SPY+BIL, B5/proxy needs SPY+rate releases, allocation needs SPY+SSO. Explicitly record missing events, vintages and unverifiable intervals; a documented blocker completes this audit, not the data gate.
+- [x] **Done:** If a required free source fails, record its exact gap and research a named paid alternative, coverage, licensing and price without purchasing. Update the feasibility audit and tracking; verify linked files and run relevant targeted document checks.
+
+The [historical source audit](../../../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#historical-source-audit-for-the-blocker-resolution-plan-2026-12-03-eastern) completes the inventory. All three data gates remain blocked.
 
 ## Task 2: Specify prospective provider and capture contract
 

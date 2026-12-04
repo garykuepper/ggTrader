@@ -1,6 +1,6 @@
 # Roadmap
 
-2026-12-03: The owner approved the blocker-resolution design: a free-source audit runs alongside accounting and forward preparation. The [implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) awaits review; registration and scoring remain blocked.
+2026-12-03. The owner approved the [blocker-resolution implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md). Task 1 is Done. The [historical source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#historical-source-audit-for-the-blocker-resolution-plan-2026-12-03-eastern) found no complete as-traded price and publication history for any case. Registration and scoring remain blocked.
 
 
 2026-12-03: The synthetic ETF coverage reader rejects duplicate event IDs in a claim and tests source-specific claim selection and blob integrity after ledger verification. Verified provider completeness and historical availability remain open; registration stays blocked.
@@ -225,6 +225,12 @@ Done: the separate [candidate backlog audit](../research/audits/candidate-backlo
 ## B5 and C8 follow-up investigation
 
 Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investigation.md) and [combined report](../research/audits/b5-c8-triage/2026-12-02-b5-c8-investigation.md) record the checked evidence and remaining unknowns. B5 remains needs-investigation; C8 remains a reusable method. A24's historical NO-GO and the unresolved exposure-matched comparison remain unchanged. The 2026-12-02 review clarification corrects the C8 tax-lot chronology and metric labels and records further accounting and source limits without changing the milestone or queueing a candidate.
+
+## B5 and C8 blocker resolution
+
+| Milestone | Status | Plan |
+|---|---|---|
+| Audit free historical sources | Done | [Task 1](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-1-audit-free-historical-evidence) |
 
 ## B5 and C8 full triage and testing
 
