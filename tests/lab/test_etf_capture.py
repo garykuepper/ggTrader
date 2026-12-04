@@ -15,6 +15,7 @@ from ggTrader.lab.etf_capture import (
     capture_raw,
     ledger_pin,
     order_quantity,
+    read_action_coverage_v1,
     require_action_coverage,
     require_as_of,
     select_revision,
@@ -1142,3 +1143,70 @@ def test_action_coverage_rejects_naive_cutoff(tmp_path: Path) -> None:
             decision_at=DECISION_AT.replace(tzinfo=None),
             expected_pin=ledger_pin(_cutoff_coverage(tmp_path)),
         )
+
+
+def test_versioned_coverage_pins_selected_claim_and_actions(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
+    event = _cutoff_distribution(tmp_path, DECISION_AT)
+    records.append(event)
+    initial_pin = ledger_pin(records)
+    baseline = read_action_coverage_v1(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=initial_pin
+    )
+    records.extend(
+        [
+            _capture_coverage(tmp_path, "SPY", "distribution", events=("div-1",)),
+            _capture_coverage(
+                tmp_path, "SPY", "distribution", start="2026-01-16", source="other archive"
+            ),
+            _capture_coverage(tmp_path, "BIL", "split", observed_at=LATER, source="late archive"),
+        ]
+    )
+    pin = ledger_pin(records)
+    result = read_action_coverage_v1(
+        tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+    )
+
+    assert (result.schema_version, result.start, result.end, result.decision_at) == (
+        1,
+        START,
+        END,
+        DECISION_AT,
+    )
+    assert result.streams == baseline.streams
+    assert len(result.streams) == 6
+    by_hash = {
+        record["record_sha256"]: record for record in verify_ledger(tmp_path, expected_pin=pin)
+    }
+    for claim, stream in zip(records[:6], result.streams, strict=True):
+        assert stream.coverage["record_sha256"] == claim["record_sha256"]
+        expected_event_hashes = (event["record_sha256"],) if claim == records[1] else ()
+        assert tuple(action["record_sha256"] for action in stream.actions) == expected_event_hashes
+        for identity in (stream.coverage, *stream.actions):
+            pinned = by_hash[identity["record_sha256"]]
+            assert identity == {key: pinned[key] for key in identity}
+            require_as_of(pinned, DECISION_AT)
+
+    with pytest.raises(CaptureError, match="external ledger pin"):
+        read_action_coverage_v1(
+            tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=initial_pin
+        )
+
+
+def test_versioned_coverage_rejects_late_conflict_when_eligible(tmp_path: Path) -> None:
+    records = _cutoff_coverage(tmp_path, spy_distribution_events=("div-1",))
+    records.append(_cutoff_distribution(tmp_path, DECISION_AT))
+    records.append(
+        _capture_coverage(tmp_path, "SPY", "distribution", start="2026-01-15", observed_at=LATER)
+    )
+    pin = ledger_pin(records)
+    assert (
+        read_action_coverage_v1(
+            tmp_path, start=START, end=END, decision_at=DECISION_AT, expected_pin=pin
+        )
+        .streams[1]
+        .coverage["record_sha256"]
+        == records[1]["record_sha256"]
+    )
+    with pytest.raises(CaptureError, match="conflicting action coverage"):
+        read_action_coverage_v1(tmp_path, start=START, end=END, decision_at=LATER, expected_pin=pin)

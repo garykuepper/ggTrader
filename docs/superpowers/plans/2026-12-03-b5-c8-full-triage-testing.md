@@ -274,6 +274,8 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 **2026-12-03 action coverage cutoff.** The reader requires an explicit timezone-aware decision timestamp and verifies the full external pin before parsing eligible claims or resolving their action records. A later record can neither supply evidence nor create a conflict for an earlier decision, and a corrupt future blob still fails verification. All 43 targeted synthetic tests passed. Verified source completeness and historical timing remain open, and registration remains blocked. Self-reviewed.
 
+**2026-12-03 action coverage provenance.** The version 1 synthetic action-coverage read records the requested dates and UTC decision cutoff, the selected source-qualified coverage claim for every instrument and stream, and its in-interval action records. Empty action lists retain the claim pin. All 45 targeted tests passed. Provider completeness, historical availability, ETF registration and accounting acceptance remain open. Self-reviewed.
+
 ## Task 4: Complete B5 triage and freeze a candidate rule
 
 2026-12-03 Task 4: The synthetic B5 split fixture matched forward and reverse split cases with whole-share entitlements. It preserves total lot basis and computes share ceilings from the split-adjusted close before the opening price is known. Fractional entitlements, unknown or cash-in-lieu dispositions, and conflicting or late action evidence stop the fixture. Task 4 remains open for verified sources, fractional settlement policy, accounting integration and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Split hand cases and results](../../../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-split-hand-cases.md).

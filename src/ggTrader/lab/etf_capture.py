@@ -41,6 +41,26 @@ class ExecutionReference:
     available_at: datetime
 
 
+@dataclass(frozen=True)
+class ActionStreamEvidence:
+    """Selected coverage claim and its in-interval actions for one stream."""
+
+    stream: str
+    coverage: dict[str, str]
+    actions: tuple[dict[str, str], ...]
+
+
+@dataclass(frozen=True)
+class ActionCoverageV1:
+    """Pinned synthetic evidence selected for a dated request."""
+
+    start: str
+    end: str
+    decision_at: datetime
+    streams: tuple[ActionStreamEvidence, ...]
+    schema_version = 1
+
+
 def _utc(value: datetime) -> datetime:
     if value.tzinfo is None or value.utcoffset() is None:
         raise CaptureError("timestamps must include a timezone")
@@ -258,10 +278,30 @@ def verify_ledger(root: Path, *, expected_pin: dict[str, Any]) -> list[dict[str,
     return verified
 
 
+def _record_identity(record: dict[str, Any]) -> dict[str, str]:
+    """Return the source-qualified identity of a verified ledger record."""
+    return {
+        key: record[key]
+        for key in ("instrument", "record_kind", "source", "source_id", "record_sha256")
+    }
+
+
+def _verified_blob(root: Path, record: dict[str, Any]) -> bytes:
+    """Verify the exact bytes passed to the parser after ledger verification."""
+    try:
+        raw = (root / record["raw_blob"]).read_bytes()
+    except OSError as exc:
+        raise CaptureError(f"raw blob is missing: {record['source_id']}") from exc
+    if hashlib.sha256(raw).hexdigest() != record["raw_sha256"]:
+        raise CaptureError(f"raw blob checksum mismatch: {record['source_id']}")
+    return raw
+
+
 def _coverage_evidence(root: Path, record: dict[str, Any]) -> tuple[str, date, date, list[str]]:
     """Parse and validate one coverage record's source-backed interval."""
+    raw = _verified_blob(root, record)
     try:
-        evidence = json.loads((root / record["raw_blob"]).read_bytes())
+        evidence = json.loads(raw)
         stream = evidence["stream"]
         evidence_start = date.fromisoformat(evidence["start_date"])
         evidence_end = date.fromisoformat(evidence["end_date"])
@@ -304,8 +344,9 @@ def _event_action(
         raise CaptureError(f"unresolved action revision conflict: {event_id}")
     action_record = min(matches, key=decision_available_at)
     action_value_key = "amount" if stream == "distribution" else "ratio"
+    raw = _verified_blob(root, action_record)
     try:
-        evidence = json.loads((root / action_record["raw_blob"]).read_bytes(), parse_float=Decimal)
+        evidence = json.loads(raw, parse_float=Decimal)
         effective_date = date.fromisoformat(evidence["effective_date"])
         raw_value = evidence[action_value_key]
         if isinstance(raw_value, bool):
@@ -322,17 +363,10 @@ def _event_action(
         raise CaptureError(f"invalid tax character for action event: {event_id}")
     if tax_character is not None:
         tax_character = tax_character.strip().casefold()
-    identity = {
-        "instrument": action_record["instrument"],
-        "record_kind": action_record["record_kind"],
-        "source": action_record["source"],
-        "source_id": action_record["source_id"],
-        "record_sha256": action_record["record_sha256"],
-    }
-    return identity, effective_date, action_value, tax_character
+    return _record_identity(action_record), effective_date, action_value, tax_character
 
 
-def _missing_action_coverage(coverage: dict[tuple[str, str], list[dict[str, str]]]) -> list[str]:
+def _missing_action_coverage(coverage: dict[tuple[str, str], ActionStreamEvidence]) -> list[str]:
     """List fixed-manifest action streams without complete dated evidence."""
     return [
         f"{instrument}:{stream}"
@@ -406,6 +440,49 @@ def require_action_coverage(
     root: Path, *, start: str, end: str, decision_at: datetime, expected_pin: dict[str, Any]
 ) -> dict[str, list[dict[str, str]]]:
     """Resolve source-qualified action identities available by the decision cutoff."""
+    result = _read_action_coverage(
+        root,
+        start=start,
+        end=end,
+        decision_at=decision_at,
+        expected_pin=expected_pin,
+        prefer_first=False,
+    )
+    return {
+        f"{item.coverage['instrument']}:{item.stream}": list(item.actions)
+        for item in result.streams
+        if item.actions
+    }
+
+
+def read_action_coverage_v1(
+    root: Path, *, start: str, end: str, decision_at: datetime, expected_pin: dict[str, Any]
+) -> ActionCoverageV1:
+    """Return the first eligible full claim per stream and its pinned actions.
+
+    Every eligible overlap is checked for conflicts. A claim is recorded even
+    when its actions are empty. The result reflects synthetic coverage claims.
+    """
+    return _read_action_coverage(
+        root,
+        start=start,
+        end=end,
+        decision_at=decision_at,
+        expected_pin=expected_pin,
+        prefer_first=True,
+    )
+
+
+def _read_action_coverage(
+    root: Path,
+    *,
+    start: str,
+    end: str,
+    decision_at: datetime,
+    expected_pin: dict[str, Any],
+    prefer_first: bool,
+) -> ActionCoverageV1:
+    """Verify claims and resolve their actions through the same cutoff."""
     cutoff = _utc(decision_at)
     requested_start, requested_end = _parse_coverage_dates(start, end)
     records = verify_ledger(root, expected_pin=expected_pin)
@@ -420,7 +497,7 @@ def require_action_coverage(
         if record["record_kind"] in ACTION_STREAMS:
             action_records.setdefault(record["source_id"], []).append(record)
 
-    coverage: dict[tuple[str, str], list[dict[str, str]]] = {}
+    coverage: dict[tuple[str, str], ActionStreamEvidence] = {}
     claims: dict[
         tuple[str, str],
         list[
@@ -469,17 +546,23 @@ def require_action_coverage(
             (record["source"], overlap_start, overlap_end, resolved_events)
         )
 
-        if evidence_start <= requested_start and evidence_end >= requested_end:
-            coverage[key] = [identity for identity, _, _, _ in resolved_events]
+        if overlap_start == requested_start and overlap_end == requested_end:
+            if not prefer_first or key not in coverage:
+                coverage[key] = ActionStreamEvidence(
+                    stream,
+                    _record_identity(record),
+                    tuple(identity for identity, _, _, _ in resolved_events),
+                )
 
     missing = _missing_action_coverage(coverage)
     if missing:
         raise CaptureError(f"missing dated action coverage: {', '.join(missing)}")
-    actions: dict[str, list[dict[str, str]]] = {}
-    for (instrument, stream), events in coverage.items():
-        if events:
-            actions[f"{instrument}:{stream}"] = events
-    return actions
+    streams = tuple(coverage.values())
+    if prefer_first:
+        streams = tuple(
+            coverage[instrument, stream] for instrument in INSTRUMENTS for stream in ACTION_STREAMS
+        )
+    return ActionCoverageV1(requested_start.isoformat(), requested_end.isoformat(), cutoff, streams)
 
 
 def decision_available_at(record: dict[str, Any]) -> datetime:

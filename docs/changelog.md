@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 Task 3. The version 1 synthetic action-coverage read records the requested dates and UTC decision cutoff, the selected source-qualified coverage claim for every instrument and stream, and its in-interval action records. Empty action lists retain the claim pin. All 45 targeted tests passed. Provider completeness, historical availability, ETF registration and accounting acceptance remain open. Self-reviewed.
+
 2026-12-03 Task 3. ETF action coverage now requires a timezone-aware decision timestamp. The reader verifies the full pinned ledger before filtering both coverage claims and action records by availability. A conflict stops coverage once the conflicting records are available. All 43 targeted synthetic tests passed. Verified source completeness and registration remain open. Self-reviewed.
 
 2026-12-03 Task 2: Synthetic manifest v10 netted mixed-term terminal losses through the owned journal. From November 1, 2024 through December 31, 2025, it closed with $230.40 cash, $9.60 total tax paid and zero basis. A recent same-symbol purchase preserved the prior journal and head. The v10 funding and insolvency cases also passed. Task 2 remains open pending verified sources, durable caller state and independent review. Self-reviewed. [Evidence record](../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-accounting-acceptance-v2.md).
