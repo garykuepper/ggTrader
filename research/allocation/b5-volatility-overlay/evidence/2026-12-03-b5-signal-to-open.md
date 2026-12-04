@@ -25,3 +25,8 @@ Cancel 0 SPY and 5 BIL. Cash ends at $74.07476875. At alternate opens of
 $80 and $40 the same submitted order fills in full. The alternate open
 changes affordability without changing the decision weight, share ceilings or
 reserve. Missing or late trade inputs and a split stop the fixture.
+
+To isolate the reserve, hold the SPY open at $125 and use $74.50 for BIL.
+Ten BIL would leave $4.0047512500 cash, below the reserve. Nine BIL at
+$74.537250 with a $0.3354176250 fee leave $78.5792698750 cash and cancel
+five, with the same 14-share ceiling.
