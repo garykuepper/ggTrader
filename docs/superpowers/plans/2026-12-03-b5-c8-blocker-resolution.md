@@ -125,3 +125,5 @@ Synthetic journal v13 records an atomic provisional after-tax mark immediately a
 Synthetic journal v14 records a fully settled terminal scoring mark atomically after sale, costs and tax payment; the precommitted case gives $136.20 with no remaining liability. Review and accounting acceptance remain open.
 
 Version 15 preserves the terminal scoring mark across a read-only audit and reopen; earlier versions keep their recorded replay behavior. Independent review remains open.
+
+Version 16 retains the original scoring-day mark separately through later receipt, classification and final settlement; the final cash result and later close mark remain separate. Independent review remains open.

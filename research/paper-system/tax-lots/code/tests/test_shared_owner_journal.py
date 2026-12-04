@@ -2192,7 +2192,7 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-@pytest.mark.parametrize("version", [9, 10, 14, 15])
+@pytest.mark.parametrize("version", [9, 10, 14, 15, 16])
 def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) -> None:
     """The precommitted $136.20 terminal value includes both execution costs."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -2296,6 +2296,8 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) ->
             "provisional": False,
         }
         assert DurableCaller(state, backend).read() == terminal
+        if version >= 16:
+            assert terminal["scoring_mark"] == terminal["close_mark"]
     audit = caller.transact(
         "audit", {"kind": "audit", "inputs": {"day": "2024-10-01", "source_pin": "s1"}}
     )
@@ -2518,7 +2520,7 @@ def test_v11_funding_rejects_unrepresentable_cost(tmp_path, path: str) -> None:
     assert caller.read() == before and journal.read_bytes() == data
 
 
-@pytest.mark.parametrize("version", [12, 13])
+@pytest.mark.parametrize("version", [12, 13, 16])
 def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, version: int) -> None:
     """Terminal sale seals trading while a same-year dividend is settled."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
@@ -2547,7 +2549,7 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     caller = DurableCaller.create(state, journal, backend, opening, manifest)
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
-    if version == 13:
+    if version >= 13:
         before, data = caller.read(), journal.read_bytes()
         with monkeypatch.context() as context:
 
@@ -2583,7 +2585,7 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
     )
     assert sold["cash"] == pytest.approx(100)
     assert sold["terminal_pending"] is True
-    if version == 13:
+    if version >= 13:
         assert sold["close_mark"] == {
             "day": "2024-02-05",
             "gross_value": 110,
@@ -2591,6 +2593,8 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
             "value": 107.6,
             "provisional": True,
         }
+        if version >= 16:
+            assert sold["scoring_mark"] == sold["close_mark"]
     before, data = caller.read(), journal.read_bytes()
     with pytest.raises(ValueError):
         caller.transact(
@@ -2617,11 +2621,11 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
             },
         )
     assert caller.read() == before and journal.read_bytes() == data
-    caller.transact(
+    received = caller.transact(
         "receive",
         {"kind": "receive", "inputs": {"ident": "d", "day": "2024-02-10", "source_pin": "s1"}},
     )
-    caller.transact(
+    classified = caller.transact(
         "classify",
         {
             "kind": "classify",
@@ -2642,4 +2646,9 @@ def test_v12_terminal_sale_settles_later_receivable(tmp_path, monkeypatch, versi
     )
     assert final["cash"] == pytest.approx(105.2)
     assert final["terminal_pending"] is False
+    if version >= 16:
+        assert received["scoring_mark"] == sold["scoring_mark"]
+        assert classified["scoring_mark"] == sold["scoring_mark"]
+        assert final["scoring_mark"] == sold["scoring_mark"]
+        assert final["close_mark"]["day"] == "2024-02-12"
     assert DurableCaller(state, backend).read() == final
