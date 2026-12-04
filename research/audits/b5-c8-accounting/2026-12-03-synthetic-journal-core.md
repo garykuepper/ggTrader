@@ -1,5 +1,8 @@
 # Synthetic journal core — partial Task 2 slice
 
+2026-12-03 Task 2 settlement review fixes: the synthetic journal rejects duplicate symbol/ex-date entitlements and any unpaid initial close; receipt evidence now requires a source-qualified identity and revision, matching observed amount and an as-of date covering payment and preceding evidence and fills. Conflicting receipt retries persist a replayable stop without repeating cash. Existing receipt commands without the new evidence cannot be replayed by this revised prototype; historical pinned evidence was not modified. Source completeness, independent external head, review and accounting acceptance remain open. Self-reviewed.
+
+
 **2026-12-03 update:** Version 3 adds one synthetic nonqualified RIC settlement; prior version 1 and 2 journals retain their earlier behavior. It does not verify complete sources or an external journal head and is not accepted for comparisons. See the [audit](2026-12-03-b5-c8-accounting.md).
 
 The synthetic journal accepts previously valid midnight-form opening dates when checking manifest overlap, without changing the stored opening or its hash. Command dates retain their stricter format. This compatibility fix is self-reviewed; source and accounting acceptance remain open.

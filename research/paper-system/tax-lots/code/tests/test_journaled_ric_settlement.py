@@ -66,6 +66,10 @@ def receipt(sales: list | None = None) -> dict:
         actual_date="2025-01-10",
         observed_date="2025-01-15",
         source="receipt-1",
+        receipt_id="receipt-id-1",
+        receipt_revision="rev-1",
+        observed_amount=10,
+        as_of="2025-01-17",
         sales=sales or [],
         payment_date="2025-01-17",
     )
@@ -362,3 +366,117 @@ def test_registration_without_owned_lot_persists_block(tmp_path: object) -> None
     assert module.read(path)["blocked"]
     with pytest.raises(ValueError, match="blocked"):
         module.transact(path, "later", command("interest", amount=1, date="2024-12-03"))
+
+
+def test_same_transaction_changed_receipt_persists_stop(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    result = module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    assert module.read(path)["blocked"]
+    assert module.read(path)["cash"] == result["cash"]
+    data, _, head, _ = module._load(path)
+    assert data["transactions"][-1]["previous"] == data["transactions"][-2]["hash"]
+    assert data["transactions"][-1]["hash"] == head
+
+
+def test_duplicate_ordinary_entitlement_is_rejected(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    module.create(path, values, manifest)
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="manifest"):
+        module.transact(
+            path,
+            "duplicate-event",
+            command(
+                "entitle_dividend",
+                identifier="other",
+                symbol="X",
+                shares=2,
+                per_share=5,
+                ex_date="2024-12-02",
+                payable_date="2024-12-31",
+                qualified=False,
+                source="other",
+                known_date="2024-11-15",
+            ),
+        )
+    assert path.read_bytes() == before
+
+
+def test_tiny_unpaid_close_rejected_atomically(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    module.create(path, values, manifest)
+    module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        module.transact(
+            path,
+            "short",
+            command("close_and_fund", year=2024, payment=23.99999999995, date="2025-01-09"),
+        )
+    assert path.read_bytes() == before
+
+
+def test_receipt_requires_observed_amount_and_cutoff(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    before = path.read_bytes()
+    item = receipt()
+    del item["inputs"]["observed_amount"]
+    with pytest.raises(ValueError):
+        module.transact(path, "missing-evidence", item)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("observed_amount", 9),
+        ("observed_amount", True),
+        ("receipt_id", "unknown"),
+        ("receipt_revision", ""),
+        ("as_of", "2025-01-16"),
+    ],
+)
+def test_receipt_evidence_is_validated_atomically(
+    tmp_path: object, field: str, value: object
+) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    before = path.read_bytes()
+    item = receipt()
+    item["inputs"][field] = value
+    with pytest.raises(ValueError):
+        module.transact(path, "settle", item)
+    assert path.read_bytes() == before
+    assert module.read(path)["cash"] == 0
+
+
+def test_cutoff_prevents_actions_using_future_knowledge(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    item = receipt()
+    item["inputs"]["as_of"] = "2025-01-20"
+    module.transact(path, "settle", item)
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="as.of"):
+        module.transact(path, "early", command("interest", amount=1, date="2025-01-18"))
+    assert path.read_bytes() == before

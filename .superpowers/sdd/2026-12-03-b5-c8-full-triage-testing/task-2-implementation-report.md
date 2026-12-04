@@ -40,3 +40,15 @@ Checks (host virtualenv, PYTHONPATH=src, worktree source):
 - `git diff --check`: passed. No full suite or independent reviews; no backtests, broker orders, database writes, production changes, merge or push.
 - The first commit attempt stopped at the pre-commit hook because `ruff` was absent from PATH;
   retrying with `/home/flynn/ggTrader/.venv/bin` on PATH passed the hook and committed.
+
+## 2026-12-03 settlement review fixes, round 1
+
+The synthetic single-event journal rejects a second entitlement for the pinned symbol and ex-date, requires receipt source, identity, revision, observed amount and an as-of date through payment, and prevents subsequent actions before that as-of. Economic receipt remains dated at actual payment and recognition evidence at observed date. An altered receipt under the original transaction ID commits a replayable stop using a separate transaction-chain entry; exact retries remain idempotent. Initial close rejects any unpaid remainder before publication. Source and external head remain unverified; no accounting acceptance or independent review is claimed. The receipt schema change means pre-change persisted version 3 journals with receipt commands do not replay under this prototype; historical pinned ledger and results were not modified.
+
+Checks (shared lock, 4G cap):
+- `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py -k 'same_transaction_changed or duplicate_ordinary or tiny_unpaid or requires_observed'`: four failed as expected, though the duplicate case initially had invalid argument names; corrected and reran that case and observed the expected missing rejection.
+- `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py -k cutoff_prevents`: one failed as expected before the cutoff guard.
+- `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py research/paper-system/tax-lots/code/tests/test_comparison_journal.py`: 67 passed after fixes, covering restart, write failure, retry, chain and unchanged cash.
+- First shell edit attempt used unavailable `python` and did not edit; repeated with `python3`.
+
+No broker, database writes, production, external collection, backtest, merge, push or delegates.

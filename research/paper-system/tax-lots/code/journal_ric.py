@@ -78,6 +78,7 @@ def settle(
     actual = _date(values["actual_date"])
     observed = _date(values["observed_date"])
     payment = _date(values["payment_date"])
+    as_of = _date(values["as_of"])
     year = _date(event["ex_date"]).year
     source = values["source"]
     if (
@@ -87,6 +88,13 @@ def settle(
         or observed < actual
         or payment <= observed
         or payment.year != year + 1
+        or as_of < payment
+        or any(
+            not isinstance(values[k], str)
+            or not values[k].strip()
+            or values[k].strip().casefold() == "unknown"
+            for k in ("receipt_id", "receipt_revision")
+        )
         or pd.Timestamp(actual) < ledger._boundary
         or not isinstance(source, str)
         or not source.strip()
@@ -108,7 +116,13 @@ def settle(
     ):
         raise ValueError("Unsupported assessment, loss, wash or amendment history")
     amount = entitlement["shares"] * event["cents_per_share"] / 100
-    if not math.isfinite(amount) or not math.isfinite(ledger.cash + amount):
+    if (
+        type(values["observed_amount"]) not in (int, float)
+        or not math.isfinite(values["observed_amount"])
+        or values["observed_amount"] != amount
+        or not math.isfinite(amount)
+        or not math.isfinite(ledger.cash + amount)
+    ):
         raise ValueError("Invalid receipt amount")
     ledger.cash += amount
     ledger._append(
@@ -120,6 +134,9 @@ def settle(
             "amount": amount,
             "source": source,
             "observed_date": values["observed_date"],
+            "receipt_id": values["receipt_id"],
+            "receipt_revision": values["receipt_revision"],
+            "as_of": values["as_of"],
         },
     )
     recognition = pd.Timestamp(year=year, month=12, day=31)

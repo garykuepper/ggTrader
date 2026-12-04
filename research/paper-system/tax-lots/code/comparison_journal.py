@@ -221,7 +221,26 @@ def _guard_ric(
         state["registered"].append(event["id"])
         return None
     if kind == "receipt":
-        keys = {"id", "revision", "actual_date", "observed_date", "source", "sales", "payment_date"}
+        if state["receipt"] is not None:
+            if state["receipt"] == values:
+                raise ValueError("duplicate receipt")
+            state["blocked"] = True
+            return "Invalid receipt"
+        keys = {
+            "id",
+            "revision",
+            "actual_date",
+            "observed_date",
+            "source",
+            "sales",
+            "payment_date",
+            "receipt_id",
+            "receipt_revision",
+            "observed_amount",
+            "as_of",
+        }
+        if set(values) != keys:
+            raise ValueError("Incomplete receipt evidence")
         try:
             valid = (
                 set(values) == keys
@@ -237,17 +256,20 @@ def _guard_ric(
         if not state["registered"]:
             state["blocked"] = True
             return "Invalid receipt"
-        if state["receipt"] is not None:
-            if state["receipt"] == values:
-                raise ValueError("duplicate receipt")
-            state["blocked"] = True
-            return "Invalid receipt"
         state["ric"][0] = settle(owner, event, state["ric"][0], values)
         state["receipt"] = values
         return None
+    if (
+        kind == "entitle_dividend"
+        and values.get("symbol") == event["symbol"]
+        and values.get("ex_date") == event["ex_date"]
+    ):
+        raise ValueError("Dividend conflicts with manifest event")
     if kind in {"entitle_dividend", "pay_dividend"} and values.get("identifier") == event["id"]:
         raise ValueError("Dividend identity reserved by manifest")
     action_date = _date(values.get("ex_date") if kind == "entitle_dividend" else values.get("date"))
+    if state["receipt"] is not None and action_date < _date(state["receipt"]["as_of"]):
+        raise ValueError("Action predates receipt as_of")
     if state["receipt"] is None and action_date >= _date(event["earliest_cash_date"]):
         raise ValueError("Earliest possible cash date blocks actions")
     if action_date >= _date(event["ex_date"]) and not state["registered"]:
@@ -261,6 +283,8 @@ def _guard_ric(
         _action(book, command)
     owner = book._journal_opening_book()
     ledger = owner._book
+    if kind == "close_and_fund" and ledger.unpaid_tax != 0:
+        raise ValueError("Close must be fully paid")
     if ledger._paid > sum(ledger._assessments.values()):
         raise ValueError("Overpayment and refund are unsupported")
     if any(sale.realization.gain < 0 for sale in ledger._sales) or any(
@@ -440,6 +464,18 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
         for entry in data["transactions"]:
             if entry["id"] == identifier:
                 if entry["input_hash"] != _hash(command):
+                    if (
+                        state is not None
+                        and "ric" in state
+                        and not state["blocked"]
+                        and entry["command"].get("kind") == "receipt"
+                        and command.get("kind") == "receipt"
+                        and state["receipt"] is not None
+                    ):
+                        identifier = "receipt-conflict:" + _hash(
+                            {"id": identifier, "command": command}
+                        )
+                        break
                     raise ValueError("Conflicting transaction ID")
                 _sync_directory(path.parent)
                 if entry["result"].get("blocked"):
