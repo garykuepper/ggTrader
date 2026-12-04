@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Precommitted a synthetic continuous RIC qualified-classification and tax-funded-sale hand case. It is not an implemented or accepted result.
+
 2026-12-03 blocker-resolution Task 3. Synthetic journal version 5 exercises a precommitted continuous RIC path: an unobserved receipt stays nonspendable, a trade uses confirmed cash, observation converts the receivable to cash, and later unqualified classification funds prior-year tax. The hand case marks $160 before and after observation and $157.60 after tax. Conflicting receipt evidence creates a durable stop. Qualified character, losses, tax-funding sales, real source verification and accounting acceptance remain open; this slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. Corrected a v3 year-end mark replay break introduced with v4 provisional flags. A frozen pre-v4 tiny-wash journal replays with its separately retained head and unchanged bytes. Version 4 keeps its expanded provisional flags. The fix is self-reviewed; independent re-review and accounting acceptance remain open.

@@ -75,6 +75,8 @@ The v3 year-end replay fix preserves its original provisional rule; a pre-v4 tin
 
 The [continuous RIC hand case](../../../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative cash rule and expected values before implementation. Synthetic version 5 keeps unobserved cash nonspendable and permits trading with confirmed cash; it remains hypothetical and excludes qualified character, losses and funded RIC tax sales.
 
+A second continuous RIC hand case now precommits later qualified classification and a tax-funded sale. It is a calculation awaiting implementation, not an accepted result.
+
 ## Task 4: Bind verified source records to accounting
 
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
