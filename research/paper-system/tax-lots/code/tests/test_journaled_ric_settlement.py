@@ -1,8 +1,7 @@
 """Check journaled RIC settlement against the precommitted hand figures."""
 
-import importlib
-
 import pytest
+from journal_client import JournalClient
 from test_comparison_journal import command, opening
 
 pytestmark = pytest.mark.study
@@ -39,7 +38,7 @@ def fixture() -> tuple[dict, dict]:
 
 def prepared(path: object) -> object:
     """Create the journal and perform the pre-receipt actions."""
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     module.create(path, values, manifest)
     module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
@@ -91,7 +90,8 @@ def test_receipt_revises_prior_year_and_survives_reopen_and_retry(tmp_path: obje
     assert result["ric"][0]["actual_date"] == "2025-01-10"
     assert result["ric"][0]["observed_date"] == "2025-01-15"
     assert module.read(path) == result
-    assert module.transact(path, "settle", receipt()) == result
+    with pytest.raises(ValueError, match="transaction"):
+        module.transact(path, "settle", receipt())
     with pytest.raises(ValueError, match="duplicate"):
         module.transact(path, "duplicate", receipt())
     assert module.read(path) == result
@@ -200,7 +200,7 @@ def test_conflict_after_settlement_persists_block_without_repeating_cash(tmp_pat
 def test_unsupported_or_late_manifest_fails_closed(
     tmp_path: object, field: str, value: str
 ) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     manifest["events"][0][field] = value
     with pytest.raises(ValueError):
@@ -250,10 +250,10 @@ def test_settlement_write_failure_and_uncertain_retry(
     def uncertain(directory: object) -> None:
         raise OSError("uncertain commit")
 
-    monkeypatch.setattr(module, "_sync_directory", uncertain)
+    monkeypatch.setattr(module.module, "_sync_directory", uncertain)
     with pytest.raises(OSError, match="uncertain"):
         module.transact(path, "settle", receipt())
-    monkeypatch.setattr(module, "_sync_directory", sync)
+    monkeypatch.setattr(module.module, "_sync_directory", sync)
     result = module.transact(path, "settle", receipt())
     assert result["cash"] == pytest.approx(7.6)
     assert module.read(path) == result
@@ -261,7 +261,7 @@ def test_settlement_write_failure_and_uncertain_retry(
 
 def test_initial_close_requires_full_payment_and_rolls_back(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     module.create(path, values, manifest)
     module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
@@ -280,7 +280,7 @@ def test_initial_close_requires_full_payment_and_rolls_back(tmp_path: object) ->
 
 def test_loss_sale_is_rejected_and_does_not_change_journal(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     module.create(path, values, manifest)
     before = path.read_bytes()
@@ -293,7 +293,7 @@ def test_loss_sale_is_rejected_and_does_not_change_journal(tmp_path: object) -> 
 
 def test_tolerance_overpayment_is_rejected_as_unsupported_refund(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     module.create(path, values, manifest)
     module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
@@ -312,22 +312,18 @@ def test_tolerance_overpayment_is_rejected_as_unsupported_refund(tmp_path: objec
     assert path.read_bytes() == before
 
 
-def competing_receipt(path: str, ready: object, done: object, conflict: bool) -> None:
-    """Run ordered independent writers against the same journal lock."""
-    module = importlib.import_module("comparison_journal")
+def competing_receipt(path: str, pin: str, queue: object, conflict: bool) -> None:
+    """Use a head received from the preceding process."""
+    module = JournalClient()
+    module.heads[path] = pin
+    item = receipt()
     if conflict:
-        assert ready.wait(10)
-        item = receipt()
         item["inputs"]["source"] = "other-source"
-        try:
-            module.transact(path, "conflict", item)
-        except ValueError:
-            pass
-        done.set()
-    else:
-        module.transact(path, "settle", receipt())
-        ready.set()
-        assert done.wait(10)
+    try:
+        result = module.transact(path, "conflict" if conflict else "settle", item)
+    except module.JournalBlocked as error:
+        result = error.result
+    queue.put(result["head"])
 
 
 def test_independent_receipt_writers_preserve_conflict_block(tmp_path: object) -> None:
@@ -336,16 +332,16 @@ def test_independent_receipt_writers_preserve_conflict_block(tmp_path: object) -
     path = tmp_path / "journal"
     module = prepared(path)
     ctx = multiprocessing.get_context("spawn")
-    ready, done = ctx.Event(), ctx.Event()
-    processes = [
-        ctx.Process(target=competing_receipt, args=(str(path), ready, done, conflict))
-        for conflict in (False, True)
-    ]
-    for process in processes:
+    queue = ctx.Queue()
+    for conflict in (False, True):
+        process = ctx.Process(
+            target=competing_receipt,
+            args=(str(path), module.heads[str(path)], queue, conflict),
+        )
         process.start()
-    for process in processes:
         process.join(15)
         assert process.exitcode == 0
+        module.heads[str(path)] = queue.get(timeout=2)
     result = module.read(path)
     assert result["blocked"] and result["cash"] == pytest.approx(7.6)
     assert result["assessments"]["2024"] == pytest.approx(26.4)
@@ -353,7 +349,7 @@ def test_independent_receipt_writers_preserve_conflict_block(tmp_path: object) -
 
 def test_registration_without_owned_lot_persists_block(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     manifest["events"][0]["symbol"] = "Z"
     module.create(path, values, manifest)
@@ -385,7 +381,7 @@ def test_same_transaction_changed_receipt_persists_stop(tmp_path: object) -> Non
 
 def test_duplicate_ordinary_entitlement_is_rejected(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     module.create(path, values, manifest)
     module.transact(
@@ -416,7 +412,7 @@ def test_duplicate_ordinary_entitlement_is_rejected(tmp_path: object) -> None:
 
 def test_tiny_unpaid_close_rejected_atomically(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     module.create(path, values, manifest)
     module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
@@ -484,7 +480,7 @@ def test_cutoff_prevents_actions_using_future_knowledge(tmp_path: object) -> Non
 
 def test_fractional_receipt_accepts_roundoff_but_rejects_real_mismatch(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     values["lots"][0]["qty"] = 0.1 + 0.2
     manifest["events"][0]["cents_per_share"] = 100
@@ -552,14 +548,14 @@ def test_conflict_retry_syncs_directory_after_uncertain_replace(
     def uncertain(directory: object) -> None:
         raise OSError("sync failed")
 
-    monkeypatch.setattr(module, "_sync_directory", uncertain)
+    monkeypatch.setattr(module.module, "_sync_directory", uncertain)
     with pytest.raises(OSError, match="sync failed"):
         module.transact(path, "settle", changed)
     before = path.read_bytes()
     with pytest.raises(OSError, match="sync failed"):
         module.transact(path, "settle", changed)
     assert path.read_bytes() == before
-    monkeypatch.setattr(module, "_sync_directory", original)
+    monkeypatch.setattr(module.module, "_sync_directory", original)
     with pytest.raises(ValueError, match="receipt"):
         module.transact(path, "settle", changed)
     assert module.read(path)["blocked"]
@@ -569,7 +565,7 @@ def test_conflict_retry_syncs_directory_after_uncertain_replace(
 def test_legacy_v3_fails_closed_without_changing_bytes(tmp_path: object, name: str) -> None:
     from pathlib import Path
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     path.write_bytes((Path(__file__).parent / "fixtures" / name).read_bytes())
     before = path.read_bytes()
@@ -581,7 +577,7 @@ def test_legacy_v3_fails_closed_without_changing_bytes(tmp_path: object, name: s
 
 
 def test_legacy_v3_create_rejected(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     manifest["version"] = 3
     path = tmp_path / "journal"
@@ -592,7 +588,7 @@ def test_legacy_v3_create_rejected(tmp_path: object) -> None:
 
 def test_receipt_rejects_large_integer_dollar_mismatch(tmp_path: object) -> None:
     path = tmp_path / "journal"
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values, manifest = fixture()
     values["lots"][0]["qty"] = 2**53
     manifest["events"][0]["cents_per_share"] = 100
@@ -651,7 +647,7 @@ def test_generated_looking_caller_stop_is_not_another_request_retry(
     def no_sync(directory: object) -> None:
         raise AssertionError("unrelated stop must not be acknowledged")
 
-    monkeypatch.setattr(module, "_sync_directory", no_sync)
+    monkeypatch.setattr(module.module, "_sync_directory", no_sync)
     with pytest.raises(ValueError, match="Conflicting transaction ID"):
         module.transact(path, "settle", changed)
     assert path.read_bytes() == before
@@ -674,16 +670,17 @@ def test_unbound_historical_conflict_is_readable_but_cannot_prove_retry(
     entry.pop("conflict_origin", None)
     entry["hash"] = module._hash({key: value for key, value in entry.items() if key != "hash"})
     path.write_bytes(module._encoded(data))
+    module.heads[str(path)] = entry["hash"]
     before = path.read_bytes()
     assert module.read(path)["blocked"]
-    with pytest.raises(ValueError, match="receipt"):
+    with pytest.raises(ValueError, match="transaction"):
         module.transact(path, entry["id"], changed)
     assert path.read_bytes() == before
 
     def no_sync(directory: object) -> None:
         raise AssertionError("unbound stop must not be acknowledged")
 
-    monkeypatch.setattr(module, "_sync_directory", no_sync)
+    monkeypatch.setattr(module.module, "_sync_directory", no_sync)
     with pytest.raises(ValueError, match="Conflicting transaction ID"):
         module.transact(path, "settle", changed)
     assert path.read_bytes() == before
@@ -763,7 +760,7 @@ def test_generated_bound_stop_id_cannot_be_used_as_caller_retry(
     def no_sync(directory: object) -> None:
         raise AssertionError("generated stop must not be acknowledged as caller retry")
 
-    monkeypatch.setattr(module, "_sync_directory", no_sync)
+    monkeypatch.setattr(module.module, "_sync_directory", no_sync)
     with pytest.raises(ValueError, match="Conflicting transaction ID"):
         module.transact(path, stop_id, changed)
     assert path.read_bytes() == before

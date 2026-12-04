@@ -1,6 +1,6 @@
 # Synthetic independent journal head: cases fixed before tests
 
-The journal rejects direct caller use of an internally generated bound conflict-stop ID; retries remain tied to the originating caller ID. This correction is self-reviewed; the independent head and accounting acceptance remain open.
+Earlier prerequisite: the journal rejects direct caller use of an internally generated bound conflict-stop ID; retries remain tied to the originating caller ID. At that point the independent head and accounting acceptance remained open.
 
 The caller separately and durably holds a trusted head, derived from trusted opening inputs before creation and advanced only on a confirmed result. It serializes pin updates as well as journal operations. Hashes detect a mismatch to that pin; they do not establish that any source facts are authentic or complete. This remains a synthetic prototype, not accounting acceptance.
 
@@ -60,3 +60,9 @@ GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_test
 ```
 
 `/home/flynn/ggTrader/.venv/bin/ruff check .`, `ruff format --check .` and `git diff --check` passed. No full suite, independent reviews, backtest, database access, live collection, broker, production, merge, push or delegates. The verdict roster was consulted but not regenerated; this slice closes no study or strategy verdict.
+
+## Independent-head implementation — 2026-12-03
+
+The synthetic API now checks a caller-supplied head under the journal lock, returning the new head on success and on a durable guard stop (`JournalBlocked.result`). A stale head is accepted only for an explicit uncertain retry of the immediate successor with the exact canonical request and original ID; bound conflicts also validate the stored origin. Recovery syncs the directory before reporting a result. Reads sync after matching the retained head, covering uncertain creation. A caller must independently persist and serialize its head and pending request; the test client keeps them in memory only. The journal cannot enforce what a caller chooses after a failed write before replacement, because no record of that attempt exists on disk. Neither a colocated pin nor an uncoordinated or stale pin establishes rollback protection.
+
+Version 1 and 2 behavior and version 4 settlement remain subject to their previous limits. Version 3 remains rejected. Synthetic legacy unbound stops can be read against their separately retained head; they cannot prove the original receipt-conflict request, although a direct-ID uncertain retry can recover the exact immediate entry. No provenance is inferred or historical pinned file rewritten. Simulated directory-sync failures do not prove hardware power-loss behavior. Source authenticity, completeness, independent reviews and accounting acceptance remain open. This is self-review and does not authorize comparisons.

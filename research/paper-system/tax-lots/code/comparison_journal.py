@@ -465,95 +465,150 @@ def _check_opening(opening: dict[str, Any], events: list[dict[str, Any]]) -> Non
         raise ValueError("Known event overlaps opening replay")
 
 
-def create(path: str | Path, opening: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
-    """Explicitly create a journal with a validated synthetic manifest."""
+class JournalBlocked(ValueError):
+    """Report a durably committed stop and its independently retainable result."""
+
+    def __init__(self, message: str, result: dict[str, Any]) -> None:
+        """Keep the committed head available to the caller."""
+        super().__init__(message)
+        self.result = result
+
+
+def initial_head(opening: dict[str, Any], manifest: dict[str, Any]) -> str:
+    """Derive the initial head from caller-retained opening inputs."""
+    return _hash({"version": 1, "opening": opening, "manifest": manifest})
+
+
+def _validate_head(head: str) -> None:
+    """Reject absent and malformed external heads."""
+    if (
+        not isinstance(head, str)
+        or len(head) != 64
+        or any(c not in "0123456789abcdef" for c in head)
+    ):
+        raise ValueError("Invalid expected journal head")
+
+
+def _result(book: Any, state: dict[str, Any] | None, head: str) -> dict[str, Any]:
+    """Return the replayed snapshot with its externally retainable head."""
+    return {**_snapshot(book, state), "head": head}
+
+
+def _blocked(result: dict[str, Any], command: dict[str, Any]) -> None:
+    """Report a committed guard stop while preserving its head."""
+    if result.get("blocked"):
+        message = (
+            "Invalid registration" if command["kind"] == "register_event" else "Invalid receipt"
+        )
+        raise JournalBlocked(message, result)
+
+
+def create(
+    path: str | Path, opening: dict[str, Any], manifest: dict[str, Any], expected_head: str
+) -> dict[str, Any]:
+    """Create from opening inputs whose head the caller retained beforehand."""
+    _validate_head(expected_head)
     path = _path(path)
     with _locked(path):
         if path.exists():
             raise ValueError("Journal already exists")
         _check_opening(opening, _manifest(manifest))
+        if initial_head(opening, manifest) != expected_head:
+            raise ValueError("Expected journal head mismatch")
         book = _opening(opening)
         data = {
             "version": 1,
             "opening": opening,
             "manifest": manifest,
-            "opening_hash": _hash({"version": 1, "opening": opening, "manifest": manifest}),
+            "opening_hash": expected_head,
             "opening_event_head": book.events[-1].hash,
             "transactions": [],
         }
-        book, _, state = _replay(data)
+        book, head, state = _replay(data)
         _write(path, data)
-        return _snapshot(book, state)
+        return _result(book, state, head)
 
 
-def read(path: str | Path) -> dict[str, Any]:
-    """Replay an existing journal and return its verified snapshot."""
+def read(path: str | Path, expected_head: str) -> dict[str, Any]:
+    """Replay only if the result matches the caller's retained head."""
+    _validate_head(expected_head)
     path = _path(path)
     with _locked(path):
-        _, book, _, state = _load(path)
-        return _snapshot(book, state)
+        _, book, head, state = _load(path)
+        if head != expected_head:
+            raise ValueError("Expected journal head mismatch")
+        _sync_directory(path.parent)
+        return _result(book, state, head)
 
 
-def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict[str, Any]:
-    """Commit one command or resolve a retry by ID and input hash."""
+def transact(
+    path: str | Path,
+    identifier: str,
+    command: dict[str, Any],
+    expected_head: str,
+    *,
+    uncertain_retry: bool = False,
+) -> dict[str, Any]:
+    """Advance a retained head or recover its exact uncertain successor."""
+    _validate_head(expected_head)
+    if type(uncertain_retry) is not bool:
+        raise ValueError("Invalid uncertain retry flag")
     path = _path(path)
     if not isinstance(identifier, str) or not identifier.strip():
         raise ValueError("Invalid transaction ID")
     command = json.loads(_encoded(command))
+    input_hash = _hash(command)
     with _locked(path):
         data, book, previous, state = _load(path)
+        if previous != expected_head:
+            entry = data["transactions"][-1] if data["transactions"] else None
+            origin = entry.get("conflict_origin") if entry else None
+            direct = entry and entry["id"] == identifier and origin is None
+            bound = origin == {
+                "version": 1,
+                "caller_id": identifier,
+                "command_hash": input_hash,
+                "previous": expected_head,
+            }
+            if not (
+                uncertain_retry
+                and entry
+                and entry["previous"] == expected_head
+                and entry["input_hash"] == input_hash
+                and (direct or bound)
+            ):
+                raise ValueError("Expected journal head mismatch")
+            _sync_directory(path.parent)
+            result = _result(book, state, previous)
+            _blocked(result, command)
+            return result
         conflict_origin = None
-        for entry in data["transactions"]:
-            if entry["id"] == identifier:
-                if entry.get("conflict_origin") is not None:
-                    raise ValueError("Conflicting transaction ID")
-                if entry["input_hash"] != _hash(command):
-                    if (
-                        state is not None
-                        and "ric" in state
-                        and entry["command"].get("kind") == "receipt"
-                        and command.get("kind") == "receipt"
-                        and state["receipt"] is not None
-                    ):
-                        base = "receipt-conflict:" + _hash({"id": identifier, "command": command})
-                        occupied = {item["id"]: item for item in data["transactions"]}
-                        candidate = base
-                        suffix = 0
-                        while candidate in occupied:
-                            prior = occupied[candidate]
-                            if (
-                                state["blocked"]
-                                and prior.get("conflict_origin")
-                                == {
-                                    "version": 1,
-                                    "caller_id": identifier,
-                                    "command_hash": _hash(command),
-                                    "previous": prior["previous"],
-                                }
-                                and prior["input_hash"] == _hash(command)
-                                and prior["result"].get("blocked")
-                            ):
-                                _sync_directory(path.parent)
-                                raise ValueError("Invalid receipt")
-                            suffix += 1
-                            candidate = f"{base}:{suffix}"
-                        if not state["blocked"]:
-                            conflict_origin = {
-                                "version": 1,
-                                "caller_id": identifier,
-                                "command_hash": _hash(command),
-                                "previous": previous,
-                            }
-                            identifier = candidate
-                            break
-                    raise ValueError("Conflicting transaction ID")
-                _sync_directory(path.parent)
-                if entry["result"].get("blocked"):
-                    kind = entry["command"]["kind"]
-                    raise ValueError(
-                        "Invalid registration" if kind == "register_event" else "Invalid receipt"
-                    )
-                return _snapshot(book, state)
+        occupied = {entry["id"]: entry for entry in data["transactions"]}
+        prior = occupied.get(identifier)
+        if prior is not None:
+            if (
+                prior.get("conflict_origin") is not None
+                or prior["input_hash"] == input_hash
+                or state is None
+                or "ric" not in state
+                or state["blocked"]
+                or state["receipt"] is None
+                or prior["command"].get("kind") != "receipt"
+                or command.get("kind") != "receipt"
+            ):
+                raise ValueError("Conflicting transaction ID")
+            conflict_origin = {
+                "version": 1,
+                "caller_id": identifier,
+                "command_hash": input_hash,
+                "previous": previous,
+            }
+            base = "receipt-conflict:" + _hash({"id": identifier, "command": command})
+            identifier = base
+            suffix = 0
+            while identifier in occupied:
+                suffix += 1
+                identifier = f"{base}:{suffix}"
         if state is None:
             _action(book, command)
             error = None
@@ -562,7 +617,7 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
         entry = {
             "id": identifier,
             "command": command,
-            "input_hash": _hash(command),
+            "input_hash": input_hash,
             "previous": previous,
             "result": _snapshot(book, state),
         }
@@ -571,6 +626,7 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
         entry["hash"] = _hash(entry)
         data["transactions"].append(entry)
         _write(path, data)
+        result = _result(book, state, entry["hash"])
         if error:
-            raise ValueError(error)
-        return _snapshot(book, state)
+            raise JournalBlocked(error, result)
+        return result

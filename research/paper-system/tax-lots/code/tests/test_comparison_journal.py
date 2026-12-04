@@ -1,9 +1,9 @@
 """Test the synthetic journal against the precommitted cash and crash cases."""
 
-import importlib
 import multiprocessing
 
 import pytest
+from journal_client import JournalClient
 
 pytestmark = pytest.mark.study
 
@@ -41,14 +41,30 @@ def command(kind: str, **kwargs: object) -> dict:
     return {"kind": kind, "inputs": kwargs}
 
 
-def worker(path: str, identifier: str) -> None:
-    """Commit an independent interest action in a second process."""
-    module = importlib.import_module("comparison_journal")
-    module.transact(path, identifier, command("interest", amount=20, date="2024-11-02"))
+def worker(path: str, identifier: str, pin: str, queue: object) -> None:
+    """Commit using the head handed off by the caller."""
+    module = JournalClient()
+    module.heads[path] = pin
+    result = module.transact(path, identifier, command("interest", amount=20, date="2024-11-02"))
+    queue.put(result["head"])
+
+
+def run_ordered_workers(module: JournalClient, path: object) -> None:
+    """Hand each confirmed head to the next process."""
+    context = multiprocessing.get_context("spawn")
+    queue = context.Queue()
+    for name in ("a", "b"):
+        process = context.Process(
+            target=worker, args=(str(path), name, module.heads[str(path)], queue)
+        )
+        process.start()
+        process.join(10)
+        assert process.exitcode == 0
+        module.heads[str(path)] = queue.get(timeout=2)
 
 
 def test_reopen_and_idempotent_retry_preserve_cash_and_event_head(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     module.create(path, opening(), {"version": 1, "events": []})
     interest = command("interest", amount=20, date="2024-11-02")
@@ -65,14 +81,15 @@ def test_reopen_and_idempotent_retry_preserve_cash_and_event_head(tmp_path: obje
     )
     assert (remaining["sales"][-1]["qty"], remaining["sales"][-1]["basis"]) == (1, 40)
     assert remaining["cash"] == 200
-    assert module.transact(path, "one", interest) == remaining
+    with pytest.raises(ValueError, match="transaction"):
+        module.transact(path, "one", interest)
     with pytest.raises(ValueError, match="transaction"):
         module.transact(path, "one", command("interest", amount=21, date="2024-11-02"))
     assert module.read(path) == remaining
 
 
 def test_missing_corrupt_or_unsupported_manifest_fail_closed(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     with pytest.raises((ValueError, OSError)):
         module.read(path)
@@ -90,7 +107,7 @@ def test_missing_corrupt_or_unsupported_manifest_fail_closed(tmp_path: object) -
 def test_uncertain_replacement_is_resolved_by_transaction_id(
     tmp_path: object, monkeypatch: object
 ) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     module.create(path, opening(), {"version": 1, "events": []})
     original = module._sync_directory
@@ -98,11 +115,11 @@ def test_uncertain_replacement_is_resolved_by_transaction_id(
     def fail_after_replace(directory: object) -> None:
         raise OSError("uncertain commit")
 
-    monkeypatch.setattr(module, "_sync_directory", fail_after_replace)
+    monkeypatch.setattr(module.module, "_sync_directory", fail_after_replace)
     item = command("interest", amount=20, date="2024-11-02")
     with pytest.raises(OSError, match="uncertain"):
         module.transact(path, "one", item)
-    monkeypatch.setattr(module, "_sync_directory", original)
+    monkeypatch.setattr(module.module, "_sync_directory", original)
     assert module.transact(path, "one", item)["cash"] == 120
     with pytest.raises(ValueError, match="transaction"):
         module.transact(path, "one", command("interest", amount=21, date="2024-11-02"))
@@ -110,23 +127,17 @@ def test_uncertain_replacement_is_resolved_by_transaction_id(
 
 
 def test_two_process_writers_reload_under_shared_lock(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     module.create(path, opening(), {"version": 1, "events": []})
-    context = multiprocessing.get_context("spawn")
-    processes = [context.Process(target=worker, args=(str(path), name)) for name in ("a", "b")]
-    for process in processes:
-        process.start()
-    for process in processes:
-        process.join(10)
-        assert process.exitcode == 0
+    run_ordered_workers(module, path)
     assert module.read(path)["cash"] == 140
 
 
 def test_initial_event_head_is_pinned_and_verified(tmp_path: object) -> None:
     import json
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     module.create(path, opening(), {"version": 1, "events": []})
     data = json.loads(path.read_text())
@@ -138,7 +149,7 @@ def test_initial_event_head_is_pinned_and_verified(tmp_path: object) -> None:
 
 
 def test_failed_replace_preserves_previous_journal(tmp_path: object, monkeypatch: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     original = module.create(path, opening(), {"version": 1, "events": []})
     replace = module.os.replace
@@ -158,7 +169,7 @@ def test_failed_replace_preserves_previous_journal(tmp_path: object, monkeypatch
 def test_altered_transaction_is_rejected_on_reopen(tmp_path: object) -> None:
     import json
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal.json"
     module.create(path, opening(), {"version": 1, "events": []})
     module.transact(path, "one", command("interest", amount=20, date="2024-11-02"))
@@ -170,7 +181,7 @@ def test_altered_transaction_is_rejected_on_reopen(tmp_path: object) -> None:
 
 
 def test_lock_name_cannot_replace_another_journals_lock(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     lock_path = tmp_path / "journal.lock"
     with pytest.raises(ValueError):
@@ -186,19 +197,13 @@ def test_lock_name_cannot_replace_another_journals_lock(tmp_path: object) -> Non
         with pytest.raises(ValueError):
             operation()
     assert lock_path.stat().st_ino == inode
-    context = multiprocessing.get_context("spawn")
-    processes = [context.Process(target=worker, args=(str(path), name)) for name in ("a", "b")]
-    for process in processes:
-        process.start()
-    for process in processes:
-        process.join(10)
-        assert process.exitcode == 0
+    run_ordered_workers(module, path)
     assert module.read(path)["cash"] == 140
     assert lock_path.stat().st_ino == inode
 
 
 def test_duplicate_manifest_events_are_rejected_on_read(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), {"version": 1, "events": []})
     raw = path.read_text().replace('"events":[]', '"events":[{"id":"hidden"}],"events":[]')
@@ -212,7 +217,7 @@ def test_duplicate_manifest_events_are_rejected_on_read(tmp_path: object) -> Non
 def test_versions_require_integer_one(tmp_path: object, version: object, field: str) -> None:
     import json
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     if field == "manifest":
         with pytest.raises(ValueError):
@@ -235,7 +240,7 @@ def test_versions_require_integer_one(tmp_path: object, version: object, field: 
 def test_command_dates_are_canonical_on_apply_and_replay(tmp_path: object, date: object) -> None:
     import json
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     initial = module.create(path, opening(), {"version": 1, "events": []})
     with pytest.raises(ValueError):
@@ -253,7 +258,7 @@ def test_command_dates_are_canonical_on_apply_and_replay(tmp_path: object, date:
 
 
 def test_existing_lock_named_journal_and_alias_are_rejected(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     forbidden = tmp_path / "other.lock"
     alias = tmp_path / "alias"
@@ -270,7 +275,7 @@ def test_existing_lock_named_journal_and_alias_are_rejected(tmp_path: object) ->
 
 
 def test_lock_symlink_to_other_journal_is_rejected(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     other = tmp_path / "other.json"
     target = tmp_path / "journal.json"
     module.create(other, opening(), {"version": 1, "events": []})
@@ -299,7 +304,7 @@ def manifest() -> dict:
 
 
 def test_manifest_requires_registration_and_blocks_cash_boundary(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), manifest())
     module.transact(path, "interest", command("interest", amount=20, date="2024-11-04"))
@@ -312,7 +317,8 @@ def test_manifest_requires_registration_and_blocks_cash_boundary(tmp_path: objec
     assert result["cash"] == 180
     assert result["sales"][-1]["gain"] == 10
     assert module.read(path) == result
-    assert module.transact(path, "register", registration) == result
+    with pytest.raises(ValueError, match="transaction"):
+        module.transact(path, "register", registration)
     with pytest.raises(ValueError, match="duplicate"):
         module.transact(path, "again", registration)
     with pytest.raises(ValueError, match="cash"):
@@ -320,7 +326,7 @@ def test_manifest_requires_registration_and_blocks_cash_boundary(tmp_path: objec
 
 
 def test_failed_registration_with_pending_receivable_persists_block(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), manifest())
     module.transact(
@@ -346,7 +352,7 @@ def test_failed_registration_with_pending_receivable_persists_block(tmp_path: ob
             command("register_event", id="synthetic-X-1", revision="wrong", date="2024-11-05"),
         )
     assert module.read(path)["blocked"]
-    with pytest.raises(ValueError, match="registration"):
+    with pytest.raises(ValueError, match="transaction"):
         module.transact(
             path,
             "bad",
@@ -357,7 +363,7 @@ def test_failed_registration_with_pending_receivable_persists_block(tmp_path: ob
 
 
 def test_early_receipt_invalidates_after_reopen(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), manifest())
     module.transact(
@@ -377,7 +383,7 @@ def test_early_receipt_invalidates_after_reopen(tmp_path: object) -> None:
 
 
 def test_manifest_rejects_duplicate_identity(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     value = manifest()
     value["events"].append(dict(value["events"][0], revision="r2"))
     with pytest.raises(ValueError):
@@ -385,7 +391,7 @@ def test_manifest_rejects_duplicate_identity(tmp_path: object) -> None:
 
 
 def test_conflicting_receipt_invalidates_and_valid_receipt_is_unsupported(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), manifest())
     module.transact(
@@ -409,28 +415,20 @@ def test_conflicting_receipt_invalidates_and_valid_receipt_is_unsupported(tmp_pa
     assert module.read(path)["blocked"]
 
 
-def registration_worker(path: str, ready: object, proceed: object, conflicting: bool) -> None:
-    """Serialize two real writers with the valid registration committed first."""
-    module = importlib.import_module("comparison_journal")
-    if conflicting:
-        ready.wait(10)
-        try:
-            module.transact(
-                path,
-                "conflict",
-                command("register_event", id="synthetic-X-1", revision="r2", date="2024-11-05"),
-            )
-        except ValueError:
-            pass
-        proceed.set()
-    else:
-        module.transact(
+def registration_worker(path: str, pin: str, queue: object, conflicting: bool) -> None:
+    """Commit using a head received from the preceding caller."""
+    module = JournalClient()
+    module.heads[path] = pin
+    revision = "r2" if conflicting else "r1"
+    try:
+        result = module.transact(
             path,
-            "valid",
-            command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05"),
+            "conflict" if conflicting else "valid",
+            command("register_event", id="synthetic-X-1", revision=revision, date="2024-11-05"),
         )
-        ready.set()
-        assert proceed.wait(10)
+    except module.JournalBlocked as error:
+        result = error.result
+    queue.put(result["head"])
 
 
 @pytest.mark.parametrize(
@@ -440,7 +438,7 @@ def registration_worker(path: str, ready: object, proceed: object, conflicting: 
 def test_opening_replay_rejects_known_event_before_or_on_window_start(
     tmp_path: object, ex_date: str, cash_date: str
 ) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     value = manifest()
     value["events"][0].update(ex_date=ex_date, earliest_cash_date=cash_date)
     path = tmp_path / "journal"
@@ -451,7 +449,7 @@ def test_opening_replay_rejects_known_event_before_or_on_window_start(
 
 @pytest.mark.parametrize("kind", ["entitle_dividend", "pay_dividend"])
 def test_ordinary_dividend_cannot_use_pinned_identity(tmp_path: object, kind: str) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     initial = module.create(path, opening(), manifest())
     if kind == "entitle_dividend":
@@ -482,13 +480,14 @@ def test_conflicting_registration_after_valid_persists_block(
 ) -> None:
     import json
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), manifest())
     registration = command("register_event", id="synthetic-X-1", revision="r1", date="2024-11-05")
     before = module.transact(path, "valid", registration)
     old = json.loads(path.read_text())
-    assert module.transact(path, "valid", registration) == before
+    with pytest.raises(ValueError, match="transaction"):
+        module.transact(path, "valid", registration)
     assert json.loads(path.read_text()) == old
     with pytest.raises(ValueError, match="registration"):
         module.transact(
@@ -505,20 +504,20 @@ def test_conflicting_registration_after_valid_persists_block(
 def test_valid_first_two_writers_persist_conflicting_registration(tmp_path: object) -> None:
     import json
 
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     path = tmp_path / "journal"
     module.create(path, opening(), manifest())
     context = multiprocessing.get_context("spawn")
-    ready, proceed = context.Event(), context.Event()
-    processes = [
-        context.Process(target=registration_worker, args=(str(path), ready, proceed, conflict))
-        for conflict in (False, True)
-    ]
-    for process in processes:
+    queue = context.Queue()
+    for conflict in (False, True):
+        process = context.Process(
+            target=registration_worker,
+            args=(str(path), module.heads[str(path)], queue, conflict),
+        )
         process.start()
-    for process in processes:
         process.join(15)
         assert process.exitcode == 0
+        module.heads[str(path)] = queue.get(timeout=2)
     result = module.read(path)
     entries = json.loads(path.read_text())["transactions"]
     assert result["blocked"] and result["cash"] == 100
@@ -527,7 +526,7 @@ def test_valid_first_two_writers_persist_conflicting_registration(tmp_path: obje
 
 
 def test_reopen_legacy_midnight_opening_preserves_hash(tmp_path: object) -> None:
-    module = importlib.import_module("comparison_journal")
+    module = JournalClient()
     values = opening()
     values["window_start"] = "2024-11-01T00:00:00"
     manifest_value = {"version": 1, "events": []}
@@ -543,6 +542,7 @@ def test_reopen_legacy_midnight_opening_preserves_hash(tmp_path: object) -> None
     }
     path = tmp_path / "legacy.json"
     path.write_bytes(module._encoded(data))
+    module.heads[str(path)] = opening_hash
     assert module.read(path)["cash"] == 100
     module.transact(path, "one", command("interest", amount=20, date="2024-11-02"))
     import json
