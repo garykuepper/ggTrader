@@ -1,12 +1,14 @@
 """Import synthetic opening positions and their pre-window activity."""
 
 import math
-from copy import deepcopy
+from collections.abc import Mapping
+from copy import copy, deepcopy
+from dataclasses import replace
 from inspect import signature
 from typing import TYPE_CHECKING, Any, Callable, TypedDict
 
 import pandas as pd
-from tax_lots import WASH_WINDOW, LedgerEvent, TaxLotBook, TaxParams, _Lot
+from tax_lots import WASH_WINDOW, LedgerEvent, TaxLotBook, TaxParams, _Lot, _Sale, _TaxResult
 
 from ggTrader.data.core.index_constituents import normalize_yf_ticker
 
@@ -184,6 +186,20 @@ def _guard(method: Callable[..., Any]) -> Callable[..., Any]:
     return checked
 
 
+def _fully_matched_fractional_loss(sale: _Sale) -> bool:
+    """Recognize a matched loss using bounds tied to float representation."""
+    gain = sale.realization.gain
+    disallowed = sale.disallowed
+    qty = sale.realization.qty * sale.split_factor
+    return (
+        gain < 0 < disallowed
+        and math.isfinite(gain)
+        and math.isfinite(disallowed)
+        and abs(sale.remaining) <= 4 * math.ulp(qty)
+        and abs(gain + disallowed) <= 4 * max(math.ulp(gain), math.ulp(disallowed))
+    )
+
+
 class _OpeningLedger(TaxLotBook):
     """Track the boundary even if an operation partly mutates before failing."""
 
@@ -191,6 +207,7 @@ class _OpeningLedger(TaxLotBook):
         """Start the action boundary at the beginning of replay."""
         super().__init__(params, cash)
         self._boundary = start
+        self._normalize_fractional_washes = False
 
     def _append(self, kind: str, date: pd.Timestamp, payload: Any) -> int:
         """Advance even if a multi-action operation fails after a partial mutation."""
@@ -201,6 +218,21 @@ class _OpeningLedger(TaxLotBook):
             )
         self._boundary = max(self._boundary, date)
         return seq
+
+    def _taxes(
+        self, extra: Mapping[int, tuple[float, float]] | None = None
+    ) -> dict[int, _TaxResult]:
+        """Net matched losses to zero in a tax-only view, preserving the recorded events."""
+        if not self._normalize_fractional_washes:
+            return super()._taxes(extra)
+        tax_view = copy(self)
+        tax_view._sales = [
+            replace(sale, realization=replace(sale.realization, gain=0.0), disallowed=0.0)
+            if _fully_matched_fractional_loss(sale)
+            else sale
+            for sale in self._sales
+        ]
+        return TaxLotBook._taxes(tax_view, extra)
 
     def _refresh_assessments(self, date: pd.Timestamp) -> None:
         """Record carry changes even when the assessed tax stays the same."""

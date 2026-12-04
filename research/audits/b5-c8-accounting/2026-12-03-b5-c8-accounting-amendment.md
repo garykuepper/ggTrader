@@ -135,3 +135,34 @@ message for an overpayment. After correcting the assertion, all 375 tests in
 format verification passed. These cases were self-reviewed. Accounting
 acceptance, source verification, an independently durable caller head and
 independent reviews remain open. The synthetic case supplies no strategy result.
+
+## Version 9 fractional wash journal results
+
+The failing-first test sold 0.1 share for $0.10 against $0.20 basis on
+November 5, 2024. The existing proportional adjustment recorded
+$0.10000000000000002 of disallowed loss. Version 8 rejected the wash. A
+guard-only test accepted the sale but left a tiny taxable gain, so the
+December 31 close failed with “Close must be fully paid.”
+
+Version 9 keeps the sale and wash adjustment in the event chain and treats
+the matched sale as zero in the annual tax calculation. Both the unmatched share
+quantity and dollar residue must be within four floating-point steps of the
+amounts being compared. A floating-point step is the gap between adjacent
+representable numbers at that magnitude. Larger residuals still fail the loss
+guard, and a rejected sale leaves the caller head and journal bytes intact.
+The two-lot test also replays a matched 0.4-share sale against 0.1 and 0.3
+replacement shares.
+
+From November 1, 2024 through January 2, 2025, the first case closed 2024
+with zero assessed and paid tax. January receipt of a $1.00 nonqualified
+distribution revised 2024 tax to $0.24. The journal paid $0.24 and held
+$0.86 cash. Replay against the caller-retained head recovered the same
+result. The accepted version 8 whole-share journal replays against its
+recorded terminal head under the new reader. The separately pinned
+six-example accounting audit reproduced its saved results and hashes.
+[Raw journal results](_fractional_wash_journal_results.json).
+
+The capped targeted run passed 189 tests. Ruff lint and formatting passed.
+The tests and results were self-reviewed. Source verification, an
+independently durable caller head, independent review and accounting
+acceptance remain open. This synthetic case supplies no strategy result.

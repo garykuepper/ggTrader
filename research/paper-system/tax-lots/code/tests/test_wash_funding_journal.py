@@ -1,5 +1,6 @@
 """Check pre-window wash and a funded annual close in one owned journal."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -24,10 +25,95 @@ def _opening(qty: float = 1, version: int = 8) -> tuple[dict, dict]:
     return values, manifest
 
 
-def test_wash_funding_receipt_and_terminal_replay(tmp_path: Path) -> None:
+def test_fractional_fully_matched_wash_is_accepted(tmp_path: Path) -> None:
+    """Keep the fractional adjustment visible and exclude its residue from tax."""
+    values, manifest = _opening(qty=0.1, version=9)
+    values["cash"] = 0.2
+    values["lots"][0].update(qty=0.1, basis_per_share=2)
+    values["history"][0]["price"] = 2
+    journal, path = JournalClient(), tmp_path / "journal"
+    journal.create(path, values, manifest)
+    result = journal.transact(
+        path, "wash", command("sell", symbol="X", qty=0.1, price=1, date="2024-11-05")
+    )
+    assert result["wash_adjustments"][0]["disallowed"] == 0.10000000000000002
+    assert result["sales"][0]["gain"] == -0.1
+    assert result["wash_adjustments"][0]["basis_per_share"] == 3
+    journal.transact(
+        path, "register", command("register_event", id="ric-X", revision="r1", date="2024-12-02")
+    )
+    closed = journal.transact(
+        path, "close", command("close_and_fund", year=2024, payment=0, date="2024-12-31")
+    )
+    assert closed["assessments"] == {"2024": 0}
+    assert closed["paid"] == 0
+    evidence = receipt()["inputs"] | dict.fromkeys(
+        ("actual_date", "observed_date", "payment_date", "as_of"), "2025-01-02"
+    )
+    evidence["observed_amount"] = 1
+    settled = journal.transact(path, "receipt", command("receipt", **evidence))
+    assert settled["assessments"] == {"2024": 0.24}
+    assert settled["paid"] == 0.24
+    assert settled["cash"] == pytest.approx(0.86)
+    assert settled["wash_adjustments"] == result["wash_adjustments"]
+    assert journal.read(path) == settled
+
+
+def test_fractional_wash_distributes_residual_across_replacement_lots(tmp_path: Path) -> None:
+    """Handle fractional replacement quantities whose subtraction leaves one float step."""
+    values, manifest = _opening(qty=0.1, version=9)
+    values["cash"] = 0.8
+    values["lots"][0].update(qty=0.4, basis_per_share=2)
+    values["history"][0]["price"] = 2
+    values["history"].append(dict(kind="buy", symbol="X", qty=0.3, price=2, date="2024-10-21"))
+    journal, path = JournalClient(), tmp_path / "journal"
+    journal.create(path, values, manifest)
+    washed = journal.transact(
+        path, "wash", command("sell", symbol="X", qty=0.4, price=1, date="2024-11-05")
+    )
+    adjustments = washed["wash_adjustments"]
+    assert [item["qty"] for item in adjustments] == [0.1, 0.3]
+    assert sum(item["disallowed"] for item in adjustments) == pytest.approx(0.4)
+    assert [item["basis_per_share"] for item in adjustments] == pytest.approx([3, 3])
+    assert journal.read(path) == washed
+
+
+def test_fractional_wash_keeps_v8_loss_rejection(tmp_path: Path) -> None:
+    """Keep the historical policy for existing v8 journals."""
+    values, manifest = _opening(qty=0.1, version=8)
+    values["cash"] = 0.2
+    values["lots"][0].update(qty=0.1, basis_per_share=2)
+    values["history"][0]["price"] = 2
+    journal, path = JournalClient(), tmp_path / "journal"
+    opened = journal.create(path, values, manifest)
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match="Loss"):
+        journal.transact(
+            path, "wash", command("sell", symbol="X", qty=0.1, price=1, date="2024-11-05")
+        )
+    assert path.read_bytes() == original
+    assert journal.read(path) == opened
+
+
+def test_pinned_v8_journal_replays(tmp_path: Path) -> None:
+    """Read the committed whole-share history against its recorded terminal head."""
+    audit = Path(__file__).resolve().parents[4] / "audits" / "b5-c8-accounting"
+    evidence = json.loads((audit / "_wash_funding_journal_results.json").read_text())
+    data = evidence["journal"]
+    path = tmp_path / "journal"
+    path.write_text(json.dumps(data))
+    original = path.read_bytes()
+    terminal = data["transactions"][-1]
+    expected = terminal["result"] | {"head": terminal["hash"]}
+    assert JournalClient().module.read(path, terminal["hash"]) == expected
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize("version", [8, 9])
+def test_wash_funding_receipt_and_terminal_replay(tmp_path: Path, version: int) -> None:
     """Keep replacement basis and funding gains in their correct tax years."""
     journal, path = JournalClient(), tmp_path / "journal"
-    journal.create(path, *_opening())
+    journal.create(path, *_opening(version=version))
     washed = journal.transact(
         path, "wash", command("sell", symbol="X", qty=1, price=70, date="2024-11-05")
     )
@@ -117,7 +203,7 @@ def test_wash_funding_receipt_and_terminal_replay(tmp_path: Path) -> None:
     assert journal.read(path) == closed
 
 
-@pytest.mark.parametrize(("qty", "version"), [(0.5, 8), (1, 7)])
+@pytest.mark.parametrize(("qty", "version"), [(0.5, 9), (0.5, 8), (1, 7)])
 def test_rejected_loss_keeps_bytes_and_head(tmp_path: Path, qty: float, version: int) -> None:
     """Reject unmatched losses and prevent v8 capability from leaking into v7."""
     journal, path = JournalClient(), tmp_path / "journal"
@@ -135,7 +221,7 @@ def test_unknown_manifest_version_fails_closed(tmp_path: Path) -> None:
     """Reject an unsupported manifest before writing a journal."""
     journal, path = JournalClient(), tmp_path / "journal"
     with pytest.raises(ValueError, match="Unsupported manifest"):
-        journal.create(path, *_opening(version=9))
+        journal.create(path, *_opening(version=10))
     assert not path.exists()
 
 

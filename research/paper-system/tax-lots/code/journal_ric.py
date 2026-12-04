@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Any
 
 import pandas as pd
-from opening_history import OpeningBook
+from opening_history import OpeningBook, _fully_matched_fractional_loss
 from ric_dividend_timeline import timeline
 from tax_lots import _Sale
 from year_close_funding import _check_balances
@@ -95,11 +95,15 @@ def register(book: OpeningBook, event: dict[str, Any]) -> dict[str, Any]:
     return item
 
 
-def unsupported_loss(sale: _Sale, *, allow_wash: bool) -> bool:
+def unsupported_loss(sale: _Sale, *, allow_wash: bool, normalize_fractional: bool) -> bool:
     """Allow a loss only when the replayed replacement fully absorbs it."""
-    return sale.realization.gain < 0 and (
-        not allow_wash or sale.remaining != 0 or sale.realization.gain + sale.disallowed != 0
-    )
+    if sale.realization.gain >= 0:
+        return False
+    if not allow_wash:
+        return True
+    if normalize_fractional:
+        return not _fully_matched_fractional_loss(sale)
+    return sale.remaining != 0 or sale.realization.gain + sale.disallowed != 0
 
 
 def settle(
@@ -153,11 +157,10 @@ def settle(
         or ledger.unpaid_tax != 0
         or ledger._paid > sum(ledger._assessments.values())
         or any(
-            sale.realization.gain < 0
-            and (
-                not allow_wash
-                or sale.remaining != 0
-                or sale.realization.gain + sale.disallowed != 0
+            unsupported_loss(
+                sale,
+                allow_wash=allow_wash,
+                normalize_fractional=ledger._normalize_fractional_washes,
             )
             for sale in ledger._sales
         )

@@ -17,8 +17,10 @@ from opening_history import _day
 from tax_lots import TaxParams
 from year_close_funding import FundingSale
 
-RIC_VERSIONS = (4, 5, 6, 7, 8)
-SAME_DAY_VERSIONS = (6, 7, 8)
+WASH_FUNDING_VERSIONS = (8, 9)
+OPEN_TERMINAL_VERSIONS = (7, *WASH_FUNDING_VERSIONS)
+SAME_DAY_VERSIONS = (6, *OPEN_TERMINAL_VERSIONS)
+RIC_VERSIONS = (4, 5, *SAME_DAY_VERSIONS)
 
 
 def _encoded(value: Any) -> bytes:
@@ -406,7 +408,9 @@ def _guard_ric(
         raise ValueError("Overpayment and refund are unsupported")
     allowed_wash = state.get("wash_funding", False)
     if any(
-        unsupported_loss(sale, allow_wash=allowed_wash)
+        unsupported_loss(
+            sale, allow_wash=allowed_wash, normalize_fractional=ledger._normalize_fractional_washes
+        )
         or (sale.realization.gain < 0 and sale.ref_seq > prior_events and kind != "sell")
         for sale in ledger._sales
     ) or any(
@@ -511,8 +515,8 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
                 ric=[],
                 receipt=None,
                 same_day=version in SAME_DAY_VERSIONS,
-                open_terminal=version in (7, 8),
-                wash_funding=version == 8,
+                open_terminal=version in OPEN_TERMINAL_VERSIONS,
+                wash_funding=version in WASH_FUNDING_VERSIONS,
             )
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
@@ -520,12 +524,14 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         if opening_hash != data["opening_hash"] or not isinstance(data["transactions"], list):
             raise ValueError("Invalid opening pin")
         book = _opening(data["opening"])
-        if version == 8 and any(
+        if version in WASH_FUNDING_VERSIONS and any(
             event.kind == "sell" and event.payload["gain"] < 0 for event in book.events
         ):
             raise ValueError("Opening loss history is unsupported")
         if not book.verify_chain() or book.events[-1].hash != data["opening_event_head"]:
             raise ValueError("Invalid opening event chain")
+        if version == 9:
+            book._journal_opening_book()._book._normalize_fractional_washes = True
         previous = opening_hash
         seen: dict[str, dict[str, Any]] = {}
         for entry in data["transactions"]:
