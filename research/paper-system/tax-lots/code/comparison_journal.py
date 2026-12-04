@@ -505,6 +505,8 @@ def transact(path: str | Path, identifier: str, command: dict[str, Any]) -> dict
         conflict_origin = None
         for entry in data["transactions"]:
             if entry["id"] == identifier:
+                if entry.get("conflict_origin") is not None:
+                    raise ValueError("Conflicting transaction ID")
                 if entry["input_hash"] != _hash(command):
                     if (
                         state is not None

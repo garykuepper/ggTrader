@@ -1,5 +1,7 @@
 # Changelog
 
+The journal rejects direct caller use of an internally generated bound conflict-stop ID; retries remain tied to the originating caller ID. This correction is self-reviewed; the independent head and accounting acceptance remain open.
+
 2026-12-03 Task 2 conflict-stop prerequisite: generated receipt-conflict stops now bind a versioned original caller ID, canonical command hash and predecessor, validated during replay. Unbound historical stops remain readable, but cannot establish a conflict retry; their bytes are not migrated. The journal still has no caller-held independent head, and accounting acceptance and independent review remain open. This synthetic work is self-reviewed.
 
 2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. At that attempt, receipt-conflict stops stored a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. A replay-validated origin binding and a compatibility rule for older stops were identified as prerequisites before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. The journal still has no independent external head; source authenticity, completeness, independent review and accounting acceptance remain open. This is self-reviewed.

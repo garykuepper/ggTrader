@@ -743,3 +743,27 @@ def test_replay_rejects_conflict_origin_on_normal_transaction(tmp_path: object) 
     with pytest.raises(ValueError):
         module.read(path)
     assert path.read_bytes() == before
+
+
+def test_generated_bound_stop_id_cannot_be_used_as_caller_retry(
+    tmp_path: object, monkeypatch: object
+) -> None:
+    import json
+
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "other-source"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "settle", changed)
+    stop_id = json.loads(path.read_text())["transactions"][-1]["id"]
+    before = path.read_bytes()
+
+    def no_sync(directory: object) -> None:
+        raise AssertionError("generated stop must not be acknowledged as caller retry")
+
+    monkeypatch.setattr(module, "_sync_directory", no_sync)
+    with pytest.raises(ValueError, match="Conflicting transaction ID"):
+        module.transact(path, stop_id, changed)
+    assert path.read_bytes() == before

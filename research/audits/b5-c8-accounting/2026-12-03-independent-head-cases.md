@@ -1,5 +1,7 @@
 # Synthetic independent journal head: cases fixed before tests
 
+The journal rejects direct caller use of an internally generated bound conflict-stop ID; retries remain tied to the originating caller ID. This correction is self-reviewed; the independent head and accounting acceptance remain open.
+
 The caller separately and durably holds a trusted head, derived from trusted opening inputs before creation and advanced only on a confirmed result. It serializes pin updates as well as journal operations. Hashes detect a mismatch to that pin; they do not establish that any source facts are authentic or complete. This remains a synthetic prototype, not accounting acceptance.
 
 Cases to test before implementation:
