@@ -398,3 +398,5 @@ The shared owner passed targeted verification at `ae875717`; a scoped whole-path
 Synthetic v24 exercises multi-year RIC composition and effective classification timing; review remains open.
 
 The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review remains open.
+
+Selected-v24 synthetic accounting coverage is recorded at `220b58be`; whole-path review and verified inputs remain open.

@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Recorded the selected-v24 durable-path coverage matrix at `220b58be`: 145 targeted accounting and 12 import/surface tests, study layout and 28 evidence pins pass. Whole-path review and accounting acceptance remain open.
+
 2026-12-04 blocker-resolution Task 3. Extended the selected synthetic v24 durable-journal tests to cover the precommitted accounting cases on one version. Whole-path review and accounting acceptance remain open.
 
 2026-12-04 blocker-resolution Task 3. Synthetic journal v24 composes successive RIC classifications across earlier funded years and uses the effective classification revision date for saved-mark chronology. The precommitted case yields $323.70 final cash. Whole-path review and accounting acceptance remain open; this slice is self-reviewed.

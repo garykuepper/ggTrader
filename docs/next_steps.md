@@ -322,3 +322,5 @@ Shared accounting Task 3 verification at `ae875717`: 125 targeted accounting and
 The synthetic v24 multi-year RIC composition case yields $323.70 final cash; independent review remains open.
 
 The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review remains open.
+
+The [selected-v24 coverage matrix](../research/audits/b5-c8-accounting/evidence/2026-12-04-v24-coverage-matrix.md) records 145 targeted accounting checks at `220b58be`; whole-path review and verified inputs remain open.

@@ -86,3 +86,12 @@ path must receive a scoped independent whole-path audit at this revision before
 a broader synthetic completion decision. Real comparison acceptance also
 requires source and integration gates. No real strategy backtest, broker or
 production operation was performed.
+
+## Verification at selected v24 revision
+
+On 2026-12-04, revision `220b58be66bb07aec865e1a60ff4f163a47c418c`
+passed 145 targeted shared-accounting tests, 12 import-boundary/surface tests,
+the accounting study layout and all 28 evidence pins. The selected-version
+[coverage matrix](2026-12-04-v24-coverage-matrix.md) maps the precommitted
+requirements to durable public-path tests and states their limits. Scoped
+independent whole-path review and real accounting acceptance remain open.
