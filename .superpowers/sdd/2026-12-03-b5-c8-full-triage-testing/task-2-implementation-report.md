@@ -86,3 +86,9 @@ No broker, database writes, production, external collection, backtest, merge, pu
   All four paths/lines existed at 735333c4; they were not changed or moved in this slice.
 - Repository-wide `/home/flynn/ggTrader/.venv/bin/ruff check .` passed, and `ruff format --check .`
   passed for 884 files.
+
+## 2026-12-03 independent-head attempt — unresolved
+
+Precommitted crash/retry cases in bb548b58. A temporary mandatory-pin prototype passed five narrow new tests but broke 75 existing journal and settlement tests (12 passed) because callers did not supply pins. It also could not safely distinguish an uncertain receipt-conflict retry from a different caller's generated-looking ID: the existing stop has no bound original request ID. The tentative inference could falsely acknowledge a different operation. The prototype and temporary tests were discarded; journal source is unchanged. See research/audits/b5-c8-accounting/2026-12-03-independent-head-cases.md for the exact collision, proposed direction, tests and limits. No comparison acceptance or independent review is claimed.
+
+After reverting: `GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_comparison_journal.py research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py research/paper-system/tax-lots/code/tests/test_comparison_boundary.py` — 87 passed, shared lock, 4G no swap. No full tier, broker, DB write, live collection, production, backtest, merge, push or delegates. Roster consulted, not regenerated; no verdict closed.

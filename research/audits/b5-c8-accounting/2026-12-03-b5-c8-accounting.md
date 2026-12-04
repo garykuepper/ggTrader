@@ -1,5 +1,8 @@
 # B5/C8 accounting audit: comparison path remains blocked
 
+2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. Receipt-conflict stops currently store a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. One possible fix is a replay-validated, hashed origin binding and a compatibility rule for older stops before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. The journal still has no independent external head; source authenticity, completeness, independent review and accounting acceptance remain open. This is self-reviewed.
+
+
 The synthetic RIC receipt comparison preserves exact integer input precision when applying the absolute tolerance, preventing a large integer mismatch from disappearing during float conversion. This correction is self-reviewed; independent review and accounting acceptance remain open.
 
 2026-12-03 Task 2 settlement recheck: the synthetic journal uses manifest version 4, compares receipt amounts within an absolute $0.000000001 tolerance, and durably blocks canonical receipt conflicts with collision-safe transaction IDs. All version 3 journals fail closed pending independent evidence; their bytes are preserved. Versions 1 and 2 retain their existing limited behavior. This is self-reviewed synthetic work; source completeness, an independent external head, independent review and accounting acceptance remain open.

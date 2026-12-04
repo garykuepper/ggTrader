@@ -147,6 +147,8 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 
 ## B5 and C8 full triage and testing
 
+2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. Receipt-conflict stops currently store a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. One possible fix is a replay-validated, hashed origin binding and a compatibility rule for older stops before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. The journal still has no independent external head; source authenticity, completeness, independent review and accounting acceptance remain open. This is self-reviewed.
+
 The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open.
 
 | Milestone | Status | Plan |

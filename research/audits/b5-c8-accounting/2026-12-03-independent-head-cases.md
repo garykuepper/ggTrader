@@ -12,3 +12,18 @@ Cases to test before implementation:
 6. A corrupt journal, malformed or absent pin, mismatched valid opening, or independently changed state fails closed. Missing files never imply a fresh journal. Existing version 1 and 2 behavior and version 4 settlement remain supported only when the caller supplies the appropriate external pin; version 3 remains rejected and historical pinned files stay unchanged.
 
 Creation has the same uncertain-write problem: the caller saves the initial pin before calling create, and after an error reads using that pin. A missing file requires an explicit create retry. A mismatch is not repaired automatically. These cases cover simulated filesystem faults, not hardware power-loss guarantees. A pin stored beside or rewritten with the journal, a stale pin, or multiple writers that do not coordinate their external pin is not independent rollback protection.
+
+## Attempt and blocker
+
+The case outline was committed in `bb548b58` before tests. A discarded prototype made a pin mandatory, returned a new head, and added an explicit uncertain-retry option. Four initial tests failed at execution because the pin API did not exist; those four passed with the prototype. Two additional tests initially failed because the explicit retry option did not exist; all five temporary tests passed after adding it. These limited results do not establish the complete contract: the tests did not cover the conflict collision, all fault cases or compatibility. Neither the temporary implementation nor those tests was retained.
+
+A specific unsafe inference remained in the prototype. A conflicting receipt can generate a stop ID derived from the original ID and altered command, but the stored stop entry does not contain the original ID. A different caller can choose that same generated-looking ID for an independent command. Matching only the ID prefix, command, predecessor and blocked result can then mistake that independent stop for a retry of the first caller's request. The existing collision-safe ID allocator avoids overwriting IDs, but cannot by itself prove retry origin. A possible remedy is a versioned, replay-validated transaction field binding a generated stop to the original request and its canonical command; legacy stop histories need a conservative compatibility policy that does not invent the missing binding. Explicit recovery must also distinguish a caller intentionally retrying an uncertain operation from an ordinary stale-head transaction.
+
+The mandatory-argument prototype also caused 75 failures and 12 passes in the existing journal, settlement and comparison-boundary tests because those journal callers supplied no pin. Migrating those callers is required; reading the current head from the same journal to make the tests pass would not provide independent rollback protection. After reverting the prototype and removing the temporary tests, the same targeted files passed 87 tests using the shared lock and 4G no-swap cap:
+
+```text
+GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_tests.sh research/paper-system/tax-lots/code/tests/test_comparison_journal.py research/paper-system/tax-lots/code/tests/test_journaled_ric_settlement.py research/paper-system/tax-lots/code/tests/test_comparison_boundary.py
+87 passed in 1.87s
+```
+
+These are existing regression checks on the unchanged unpinned implementation, not proof of the proposed pin contract. No independent review or full test tier was run. No broker, database writes, live collection, production, backtest, merge, push or delegation occurred. The verdict roster was consulted but not regenerated: this bounded attempt closed no research verdict, and the snapshot workflow's broad survey was not performed.
