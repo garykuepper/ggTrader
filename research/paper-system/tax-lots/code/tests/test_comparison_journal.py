@@ -60,10 +60,15 @@ def test_reopen_and_idempotent_retry_preserve_cash_and_event_head(tmp_path: obje
     assert result["cash"] == 140
     assert result["sales"][-1]["gain"] == 10
     assert module.read(path) == result
-    assert module.transact(path, "one", interest) == result
+    remaining = module.transact(
+        path, "four", command("sell", symbol="X", qty=1, price=60, date="2024-11-05")
+    )
+    assert (remaining["sales"][-1]["qty"], remaining["sales"][-1]["basis"]) == (1, 40)
+    assert remaining["cash"] == 200
+    assert module.transact(path, "one", interest) == remaining
     with pytest.raises(ValueError, match="transaction"):
         module.transact(path, "one", command("interest", amount=21, date="2024-11-02"))
-    assert module.read(path) == result
+    assert module.read(path) == remaining
 
 
 def test_missing_corrupt_or_unsupported_manifest_fail_closed(tmp_path: object) -> None:
@@ -162,3 +167,103 @@ def test_altered_transaction_is_rejected_on_reopen(tmp_path: object) -> None:
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError):
         module.read(path)
+
+
+def test_lock_name_cannot_replace_another_journals_lock(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    lock_path = tmp_path / "journal.lock"
+    with pytest.raises(ValueError):
+        module.create(lock_path, opening(), {"version": 1, "events": []})
+    assert not lock_path.exists()
+    module.create(path, opening(), {"version": 1, "events": []})
+    inode = lock_path.stat().st_ino
+    for operation in (
+        lambda: module.create(lock_path, opening(), {"version": 1, "events": []}),
+        lambda: module.read(lock_path),
+        lambda: module.transact(lock_path, "x", command("interest", amount=1, date="2024-11-02")),
+    ):
+        with pytest.raises(ValueError):
+            operation()
+    assert lock_path.stat().st_ino == inode
+    context = multiprocessing.get_context("spawn")
+    processes = [context.Process(target=worker, args=(str(path), name)) for name in ("a", "b")]
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join(10)
+        assert process.exitcode == 0
+    assert module.read(path)["cash"] == 140
+    assert lock_path.stat().st_ino == inode
+
+
+def test_duplicate_manifest_events_are_rejected_on_read(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    module.create(path, opening(), {"version": 1, "events": []})
+    raw = path.read_text().replace('"events":[]', '"events":[{"id":"hidden"}],"events":[]')
+    path.write_text(raw)
+    with pytest.raises(ValueError):
+        module.read(path)
+
+
+@pytest.mark.parametrize("version", [True, 1.0])
+@pytest.mark.parametrize("field", ["journal", "manifest"])
+def test_versions_require_integer_one(tmp_path: object, version: object, field: str) -> None:
+    import json
+
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    if field == "manifest":
+        with pytest.raises(ValueError):
+            module.create(path, opening(), {"version": version, "events": []})
+    module.create(path, opening(), {"version": 1, "events": []})
+    data = json.loads(path.read_text())
+    if field == "journal":
+        data["version"] = version
+    else:
+        data["manifest"]["version"] = version
+        data["opening_hash"] = module._hash(
+            {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
+        )
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        module.read(path)
+
+
+@pytest.mark.parametrize("date", [20241102, "2024-11-2", "2024-11-02T00:00:00", "2024-02-30"])
+def test_command_dates_are_canonical_on_apply_and_replay(tmp_path: object, date: object) -> None:
+    import json
+
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    initial = module.create(path, opening(), {"version": 1, "events": []})
+    with pytest.raises(ValueError):
+        module.transact(path, "bad", command("interest", amount=20, date=date))
+    assert module.read(path) == initial
+    module.transact(path, "good", command("interest", amount=20, date="2024-11-02"))
+    data = json.loads(path.read_text())
+    entry = data["transactions"][0]
+    entry["command"]["inputs"]["date"] = date
+    entry["input_hash"] = module._hash(entry["command"])
+    entry["hash"] = module._hash({k: v for k, v in entry.items() if k != "hash"})
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        module.read(path)
+
+
+def test_existing_lock_named_journal_and_alias_are_rejected(tmp_path: object) -> None:
+    module = importlib.import_module("comparison_journal")
+    path = tmp_path / "journal"
+    forbidden = tmp_path / "other.lock"
+    alias = tmp_path / "alias"
+    module.create(path, opening(), {"version": 1, "events": []})
+    path.rename(forbidden)
+    alias.symlink_to(forbidden)
+    original = forbidden.read_bytes()
+    for candidate in (forbidden, alias):
+        with pytest.raises(ValueError):
+            module.read(candidate)
+        with pytest.raises(ValueError):
+            module.transact(candidate, "x", command("interest", amount=1, date="2024-11-02"))
+    assert forbidden.read_bytes() == original

@@ -1,5 +1,7 @@
 # B5/C8 accounting audit: comparison path remains blocked
 
+2026-12-03: The [synthetic journal review fixes](2026-12-03-synthetic-journal-core.md#review-fixes--2026-12-03) tighten lock names, JSON and dates. The journal is still restricted to empty synthetic manifests; external head verification, source completeness and RIC support remain unimplemented. Acceptance remains blocked and this work is self-reviewed.
+
 2026-12-03 Task 2 integration attempt: the requested durable, single-writer RIC comparison path is **not implemented**. The [implementation contract](2026-12-03-ric-integration-contract.md) maps the existing interfaces and a proposed journal, replay, chronology and atomic revision path. Accounting acceptance remains blocked; no new accounting result or independent review is claimed.
 
 

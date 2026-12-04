@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -26,7 +27,11 @@ def _hash(value: Any) -> str:
 
 def _path(path: str | Path) -> Path:
     """Resolve a journal and its stable lock to one absolute path."""
-    return Path(path).resolve()
+    candidate = Path(path)
+    resolved = candidate.resolve()
+    if candidate.name.endswith(".lock") or resolved.name.endswith(".lock"):
+        raise ValueError("Journal path cannot end in .lock")
+    return resolved
 
 
 @contextmanager
@@ -76,7 +81,16 @@ def _action(book: Any, command: dict[str, Any]) -> None:
     if set(command) != {"kind", "inputs"} or command["kind"] not in {"interest", "buy", "sell"}:
         raise ValueError("Unsupported journal command")
     values = dict(command["inputs"])
-    values["date"] = pd.Timestamp(values["date"])
+    value = values["date"]
+    if not isinstance(value, str):
+        raise ValueError("Command date must be ISO YYYY-MM-DD")
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as error:
+        raise ValueError("Command date must be ISO YYYY-MM-DD") from error
+    if parsed.isoformat() != value:
+        raise ValueError("Command date must be ISO YYYY-MM-DD")
+    values["date"] = pd.Timestamp(parsed)
     getattr(book, command["kind"])(**values)
 
 
@@ -102,7 +116,13 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str]:
             "transactions",
         }:
             raise ValueError("Invalid journal fields")
-        if data["version"] != 1 or data["manifest"] != {"version": 1, "events": []}:
+        if (
+            type(data["version"]) is not int
+            or data["version"] != 1
+            or not isinstance(data["manifest"], dict)
+            or type(data["manifest"].get("version")) is not int
+            or data["manifest"] != {"version": 1, "events": []}
+        ):
             raise ValueError("Unsupported journal or manifest")
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
@@ -135,11 +155,21 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str]:
         raise ValueError("Invalid journal") from error
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous JSON objects at every nesting level."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate journal key")
+        result[key] = value
+    return result
+
+
 def _load(path: Path) -> tuple[dict[str, Any], Any, str]:
     """Load a complete existing journal without creating one."""
     try:
         with path.open("r", encoding="utf-8") as stream:
-            data = json.load(stream)
+            data = json.load(stream, object_pairs_hook=_unique_object)
         book, head = _replay(data)
         return data, book, head
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
