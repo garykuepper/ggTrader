@@ -386,3 +386,5 @@ The shared owner passed targeted verification at `2b91b824`; a scoped whole-path
 Synthetic journal v19 handles zero-holding events after a sealed terminal sale; review remains open.
 
 Synthetic journal v20 runs an in-year qualified RIC dividend case; independent review and verified inputs remain open.
+
+A late-year RIC qualification hand case is precommitted; implementation remains open.

@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Precommitted a synthetic late-year RIC dividend with next-year qualification; implementation and accounting acceptance remain open.
+
 2026-12-04 blocker-resolution Task 3. Synthetic journal v20 supports in-year qualified RIC dividends with delayed issuer classification and attested lot-level holding history; the precommitted example yields $108.05 final cash. Evidence verification, review and accounting acceptance remain open; this slice is self-reviewed.
 
 2026-12-04 blocker-resolution Task 3. Precommitted a synthetic in-year qualified dividend and delayed classification hand case; implementation and accounting acceptance remain open.
