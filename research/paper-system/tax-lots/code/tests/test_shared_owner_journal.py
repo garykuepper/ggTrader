@@ -86,12 +86,17 @@ def test_owner_journal_reopens_with_retained_independent_head(tmp_path) -> None:
         reopened.read()
 
 
-def test_uncertain_commit_retries_only_exact_request(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize("version", [1, 24])
+def test_uncertain_commit_retries_only_exact_request(tmp_path, monkeypatch, version: int) -> None:
     """A committed journal write followed by a lost response is applied once."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     caller = DurableCaller.create(
-        state, journal, backend, {"cash": 100, "source_pin": "s1"}, {"version": 1, "events": []}
+        state,
+        journal,
+        backend,
+        {"cash": 100, "source_pin": "s1"},
+        {"version": version, "events": []},
     )
     actual_write = backend._write
 
@@ -2853,7 +2858,8 @@ def test_v17_cross_year_ric_terminal_settlement(tmp_path, version: int) -> None:
     assert DurableCaller(state, backend).read() == final
 
 
-def test_v18_distinct_same_day_distributions(tmp_path) -> None:
+@pytest.mark.parametrize("version", [18, 24])
+def test_v18_distinct_same_day_distributions(tmp_path, version: int) -> None:
     """Two source-qualified economic events can share an ex-date without duplication."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     base = {"symbol": "X", "ex_date": "2024-02-01", "pay_date": "2024-02-10", "source_pin": "s1"}
@@ -2878,7 +2884,9 @@ def test_v18_distinct_same_day_distributions(tmp_path) -> None:
     ]
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
     with pytest.raises(ValueError, match="economic"):
-        DurableCaller.create(state, journal, backend, opening, {"version": 18, "events": duplicate})
+        DurableCaller.create(
+            state, journal, backend, opening, {"version": version, "events": duplicate}
+        )
     assert not state.exists() and not journal.exists()
     missing = [
         {
@@ -2887,10 +2895,12 @@ def test_v18_distinct_same_day_distributions(tmp_path) -> None:
         }
     ]
     with pytest.raises(ValueError, match="economic"):
-        DurableCaller.create(state, journal, backend, opening, {"version": 18, "events": missing})
+        DurableCaller.create(
+            state, journal, backend, opening, {"version": version, "events": missing}
+        )
     assert not state.exists() and not journal.exists()
     caller = DurableCaller.create(
-        state, journal, backend, opening, {"version": 18, "events": events}
+        state, journal, backend, opening, {"version": version, "events": events}
     )
     for item in (first, second):
         caller.transact(
@@ -3225,7 +3235,8 @@ def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path, version
     assert adjustment["year"] == 2024 and adjustment["amount"] == pytest.approx(1.95)
 
 
-def test_v22_post_entitlement_wash_blocks_qualification(tmp_path) -> None:
+@pytest.mark.parametrize("version", [22, 24])
+def test_v22_post_entitlement_wash_blocks_qualification(tmp_path, version: int) -> None:
     """A stale entitlement snapshot cannot classify a wash-adjusted lot."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     item = {
@@ -3257,7 +3268,10 @@ def test_v22_post_entitlement_wash_blocks_qualification(tmp_path) -> None:
         journal,
         backend,
         opening,
-        {"version": 22, "events": [{"revision": "r1", "known_date": "2024-05-31", "inputs": item}]},
+        {
+            "version": version,
+            "events": [{"revision": "r1", "known_date": "2024-05-31", "inputs": item}],
+        },
     )
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
     caller.transact(
