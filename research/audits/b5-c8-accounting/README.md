@@ -27,3 +27,6 @@ known inputs and the modeled date range. They refer to the original JSON bytes i
 evidence folder, including the rejected insolvency attempt. The exact capture invocations
 and timestamps were not recorded. The sidecars identify historical evidence and cannot
 serve as an executable reproduction pin.
+
+The [v10 evidence record](evidence/2026-12-03-synthetic-accounting-acceptance-v2.md)
+adds terminal loss netting and rollback cases through the same owned journal.

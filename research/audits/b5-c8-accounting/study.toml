@@ -12,6 +12,7 @@ reports = [
     "2026-12-03-b5-c8-accounting.md",
     "2026-12-03-b5-c8-accounting-amendment.md",
     "evidence/2026-12-03-synthetic-accounting-acceptance-v1.md",
+    "evidence/2026-12-03-synthetic-accounting-acceptance-v2.md",
 ]
 results = [
     "_b5_c8_accounting_results.json",
@@ -19,6 +20,7 @@ results = [
     "_mixed_term_insolvency_attempt_provenance.json",
     "_wash_funding_journal_results_provenance.json",
     "_fractional_wash_journal_results_provenance.json",
+    "_terminal_loss_journal_results_provenance.json",
 ]
 uses_lib = []
 allow_paper_imports = false

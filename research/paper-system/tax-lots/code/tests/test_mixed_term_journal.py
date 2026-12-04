@@ -9,10 +9,10 @@ from tests.tax_lot_test_support import JournalClient, command, january_inputs, r
 pytestmark = pytest.mark.study
 
 
-def _open(path: Path) -> JournalClient:
-    """Start version 7 with the old Y lot and original January dividend."""
+def _open(path: Path, version: int = 7) -> JournalClient:
+    """Start the selected version with the old Y lot and original January dividend."""
     values, manifest = january_inputs()
-    manifest["version"] = 7
+    manifest["version"] = version
     values["lots"].append(
         values["lots"][0]
         | dict(symbol="Y", acquired="2023-01-02", purchased="2023-01-02", purchase_id="Y")
@@ -103,10 +103,11 @@ def test_mixed_term_terminal_preserves_lot_dates_and_tax(tmp_path: Path) -> None
     assert journal.read(path) == closed
 
 
-def test_insolvent_mixed_term_terminal_rolls_back_and_retries(tmp_path: Path) -> None:
+@pytest.mark.parametrize("version", [7, 10])
+def test_insolvent_mixed_term_terminal_rolls_back_and_retries(tmp_path: Path, version: int) -> None:
     """A staged terminal tax payment failure leaves the head retryable."""
     path = tmp_path / "journal"
-    journal = _open(path)
+    journal = _open(path, version=version)
     _january(journal, path)
     journal.transact(path, "interest", command("interest", amount=100, date="2025-12-30"))
     opened = journal.transact(
@@ -129,3 +130,62 @@ def test_insolvent_mixed_term_terminal_rolls_back_and_retries(tmp_path: Path) ->
     assert retry["assessments"] == {"2024": pytest.approx(2.40), "2025": 55.50}
     assert retry["remaining_basis"] == 0
     assert journal.read(path) == retry
+
+
+def test_terminal_losses_offset_gains_and_replay(tmp_path: Path) -> None:
+    """Realize mixed-term losses only on the sealed owned path."""
+    path = tmp_path / "journal"
+    journal = _open(path, version=10)
+    _january(journal, path)
+    terminal = command(
+        "terminal_liquidate",
+        date="2025-12-31",
+        prices={"Y": 90},
+        source="hand-case",
+        price_kind="raw",
+    )
+    closed = journal.transact(path, "terminal", terminal)
+    assert closed["assessments"] == {"2024": pytest.approx(2.40), "2025": pytest.approx(7.20)}
+    assert closed["cash"] == pytest.approx(230.40)
+    assert closed["paid"] == pytest.approx(9.60)
+    assert closed["remaining_basis"] == 0
+    assert [(sale["term"], sale["gain"]) for sale in closed["sales"]] == [
+        ("ST", 50),
+        ("LT", -10),
+        ("ST", -10),
+    ]
+    assert journal.read(path) == closed
+    with pytest.raises(ValueError, match="sealed"):
+        journal.transact(
+            path, "replacement", command("buy", symbol="Y", qty=1, price=90, date="2025-12-31")
+        )
+
+
+@pytest.mark.parametrize("version", [9, 10])
+def test_terminal_loss_with_recent_replacement_rolls_back(tmp_path: Path, version: int) -> None:
+    """Fail closed for a recent purchase or a manifest with no terminal loss policy."""
+    path = tmp_path / "journal"
+    journal = _open(path, version=version)
+    before = _january(journal, path)
+    if version == 10:
+        before = journal.transact(
+            path, "recent-Y", command("buy", symbol="Y", qty=1, price=50, date="2025-12-01")
+        )
+        assert before["cash"] == pytest.approx(7.60)
+        assert before["remaining_basis"] == 250
+        assert before["paid"] == pytest.approx(2.40)
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match="recent purchase" if version == 10 else "Loss"):
+        journal.transact(
+            path,
+            "terminal",
+            command(
+                "terminal_liquidate",
+                date="2025-12-31",
+                prices={"Y": 90},
+                source="hand-case",
+                price_kind="raw",
+            ),
+        )
+    assert path.read_bytes() == original
+    assert journal.read(path) == before

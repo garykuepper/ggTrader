@@ -14,10 +14,10 @@ from typing import Any, Iterator
 import pandas as pd
 from comparison_boundary import open_comparison
 from opening_history import _day
-from tax_lots import TaxParams
+from tax_lots import WASH_WINDOW, TaxParams
 from year_close_funding import FundingSale
 
-WASH_FUNDING_VERSIONS = (8, 9)
+WASH_FUNDING_VERSIONS = (8, 9, 10)
 OPEN_TERMINAL_VERSIONS = (7, *WASH_FUNDING_VERSIONS)
 SAME_DAY_VERSIONS = (6, *OPEN_TERMINAL_VERSIONS)
 RIC_VERSIONS = (4, 5, *SAME_DAY_VERSIONS)
@@ -407,12 +407,27 @@ def _guard_ric(
     if ledger._paid > sum(ledger._assessments.values()):
         raise ValueError("Overpayment and refund are unsupported")
     allowed_wash = state.get("wash_funding", False)
+    terminal_losses = state["terminal_losses"] and kind == "terminal_liquidate"
+    if terminal_losses:
+        loss_symbols = {
+            sale.symbol
+            for sale in ledger._sales
+            if sale.ref_seq > prior_events and sale.realization.gain < 0
+        }
+        if any(
+            item.kind == "buy"
+            and item.payload["symbol"] in loss_symbols
+            and pd.Timestamp(action_date) - item.date <= WASH_WINDOW
+            for item in ledger.events[:prior_events]
+        ):
+            raise ValueError("Terminal loss with a recent purchase is unsupported")
     if any(
         unsupported_loss(
             sale, allow_wash=allowed_wash, normalize_fractional=ledger._normalize_fractional_washes
         )
         or (sale.realization.gain < 0 and sale.ref_seq > prior_events and kind != "sell")
         for sale in ledger._sales
+        if not (terminal_losses and sale.ref_seq > prior_events and sale.disallowed == 0)
     ) or any(
         item.kind in {"tax_adjustment", "carry_adjustment"}
         or (item.kind == "wash_adjustment" and not allowed_wash)
@@ -517,6 +532,7 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
                 same_day=version in SAME_DAY_VERSIONS,
                 open_terminal=version in OPEN_TERMINAL_VERSIONS,
                 wash_funding=version in WASH_FUNDING_VERSIONS,
+                terminal_losses=version == 10,
             )
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
@@ -530,7 +546,7 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
             raise ValueError("Opening loss history is unsupported")
         if not book.verify_chain() or book.events[-1].hash != data["opening_event_head"]:
             raise ValueError("Invalid opening event chain")
-        if version == 9:
+        if version in (9, 10):
             book._journal_opening_book()._book._normalize_fractional_washes = True
         previous = opening_hash
         seen: dict[str, dict[str, Any]] = {}

@@ -108,7 +108,7 @@ def test_pinned_v8_journal_replays(tmp_path: Path) -> None:
     assert path.read_bytes() == original
 
 
-@pytest.mark.parametrize("version", [8, 9])
+@pytest.mark.parametrize("version", [8, 9, 10])
 def test_wash_funding_receipt_and_terminal_replay(tmp_path: Path, version: int) -> None:
     """Keep replacement basis and funding gains in their correct tax years."""
     journal, path = JournalClient(), tmp_path / "journal"
@@ -220,7 +220,7 @@ def test_unknown_manifest_version_fails_closed(tmp_path: Path) -> None:
     """Reject an unsupported manifest before writing a journal."""
     journal, path = JournalClient(), tmp_path / "journal"
     with pytest.raises(ValueError, match="Unsupported manifest"):
-        journal.create(path, *_opening(version=10))
+        journal.create(path, *_opening(version=11))
     assert not path.exists()
 
 
