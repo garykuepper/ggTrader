@@ -1,5 +1,14 @@
 # ETF and cash data feasibility
 
+## BIL split and saved-price check (2026-12-03)
+
+The issuer's [2017 Form 8937](https://www.ssga.com/library-content/products/fund-docs/etfs/us/tax-documents/SPDR-Bloomberg-Barclays-1-3-Month-T-Bill-ETF-2017-Form-8937.pdf), page 1 items 8–16, identifies BIL and a 1-for-2 reverse split effective 2017-11-30. It says two old shares became one and total basis was unchanged. The inspected PDF SHA-256 is `e1b28c61ea9e73051cd7f34a8b8d310cb37e6b54aaa2b5793805784c9308fb55`; it was retrieved and visually inspected, not added to the repository. This proves an event, not a complete split ledger or the original publication time of the form.
+
+An [issuer announcement republished on 2017-11-15](https://www.streetinsider.com/Press%2BReleases/State%2BStreet%2BGlobal%2BAdvisors%2BAnnounces%2BETF%2BShare%2BSplits/13511071.html) lists the 2017-10-30 pre-split BIL price as $45.74 and the post-split equivalent as $91.48. The saved `data/external/a23_inputs/BIL.csv` records $91.480003 on 2017-10-30, consistent with split normalization rather than an as-traded close. The A23 CSV files contain date, close and dividend columns, not raw opens, action identifiers or historical availability vintages. This comparison is not a validation of every price or distribution. Do not use these closes as raw execution prices without further evidence.
+
+The tracked October issuer workbook has 136 SPY and 232 BIL rows; all 136 SPY ex-dates overlap A23 but some amounts differ. Its 128 nonzero BIL payout dates overlap A23, while the other 104 workbook rows have zero amounts. These checks do not establish historical first-publication times, complete action coverage or a usable point-in-time price path. Registration and scoring remain blocked. This follow-up is self-reviewed.
+
+
 Owner decision 2026-12-03: investigate BIL and a Treasury-bill rate proxy as separate B5 research cases, and show both studies’ drawdown and after-tax return trade-offs without a numerical pass bar. The proxy needs an explicit yield-to-return convention, availability timing and tax treatment. These choices do not approve registration, trades or an allocation change.
 
 Checked 2026-12-03. This is a source inventory and capture-path assessment, not a registered
