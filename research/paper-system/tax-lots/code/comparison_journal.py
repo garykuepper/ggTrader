@@ -3,6 +3,7 @@
 import fcntl
 import hashlib
 import json
+import math
 import os
 import tempfile
 from contextlib import contextmanager
@@ -14,6 +15,10 @@ import pandas as pd
 from comparison_boundary import open_comparison
 from opening_history import _day
 from tax_lots import TaxParams
+from year_close_funding import FundingSale
+
+RIC_VERSIONS = (4, 5, 6, 7, 8)
+SAME_DAY_VERSIONS = (6, 7, 8)
 
 
 def _encoded(value: Any) -> bytes:
@@ -99,7 +104,7 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError("Unsupported manifest")
     if (
         type(value["version"]) is not int
-        or value["version"] not in (2, 3, 4, 5, 6, 7)
+        or value["version"] not in (2, 3, *RIC_VERSIONS)
         or not isinstance(value["events"], list)
     ):
         raise ValueError("Unsupported manifest")
@@ -107,12 +112,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError(
             "Manifest version 3 requires independent evidence for compatibility; replay unsupported"
         )
-    if value["version"] in (4, 5, 6, 7) and len(value["events"]) != 1:
+    if value["version"] in RIC_VERSIONS and len(value["events"]) != 1:
         raise ValueError("One synthetic RIC event is required")
     seen = set()
     for event in value["events"]:
         fields = {"id", "revision", "symbol", "ex_date", "earliest_cash_date", "earliest_source"}
-        if value["version"] in (4, 5, 6, 7):
+        if value["version"] in RIC_VERSIONS:
             fields |= {
                 "issuer",
                 "declaration",
@@ -135,12 +140,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
             raise ValueError("Duplicate event or invalid cash date")
         seen.add(event["id"])
-        if value["version"] in (4, 5, 6, 7):
+        if value["version"] in RIC_VERSIONS:
             from journal_ric import validate_event
             from opening_history import _symbol
 
             _symbol(event["symbol"])
-            validate_event(event, same_day=value["version"] in (6, 7))
+            validate_event(event, same_day=value["version"] in SAME_DAY_VERSIONS)
     return value["events"]
 
 
@@ -204,7 +209,7 @@ def _guard_ric(
     book: Any, command: dict[str, Any], event: dict[str, Any], state: dict[str, Any]
 ) -> str | None:
     """Apply one synthetic RIC command to a freshly replayed journal book."""
-    from journal_ric import register, settle
+    from journal_ric import register, settle, unsupported_loss
 
     kind, values = command["kind"], command["inputs"]
     owner = book._journal_opening_book()
@@ -273,7 +278,14 @@ def _guard_ric(
         if not state["registered"]:
             state["blocked"] = True
             return "Invalid receipt"
-        state["ric"][0] = settle(owner, event, state["ric"][0], values, same_day=same_day)
+        state["ric"][0] = settle(
+            owner,
+            event,
+            state["ric"][0],
+            values,
+            same_day=same_day,
+            allow_wash=state.get("wash_funding", False),
+        )
         state["receipt"] = values
         return None
     if (
@@ -292,7 +304,42 @@ def _guard_ric(
     if action_date >= _date(event["ex_date"]) and not state["registered"]:
         raise ValueError("Must register expected event before ex-date action")
     prior_events = len(owner.events)
-    if kind == "close_and_fund":
+    if (
+        state.get("wash_funding")
+        and kind == "close_and_fund"
+        and set(values) == {"year", "payment", "date", "sales", "max_sales"}
+    ):
+        if (
+            state["receipt"] is not None
+            or type(values["year"]) is not int
+            or values["year"] != _date(event["ex_date"]).year
+            or owner._receivables()
+        ):
+            raise ValueError("Funding requires the pre-receipt recognition-year close")
+        sales = values["sales"]
+        if not isinstance(sales, list) or not sales:
+            raise ValueError("Funded close requires explicit sales")
+        for sale in sales:
+            if (
+                not isinstance(sale, dict)
+                or set(sale) != {"symbol", "qty", "price", "cost_rate", "date"}
+                or any(
+                    type(sale[key]) not in (int, float) or not math.isfinite(sale[key])
+                    for key in ("qty", "price", "cost_rate")
+                )
+                or _date(sale["date"]) > action_date
+            ):
+                raise ValueError("Invalid funding sale")
+        if type(values["payment"]) not in (int, float) or not math.isfinite(values["payment"]):
+            raise ValueError("Invalid funding payment")
+        book.close_and_fund(
+            values["year"],
+            values["payment"],
+            [FundingSale(**sale) for sale in sales],
+            values["date"],
+            values["max_sales"],
+        )
+    elif kind == "close_and_fund":
         if set(values) != {"year", "payment", "date"}:
             raise ValueError("Invalid close")
         if type(values["year"]) is not int or not 1 <= values["year"] <= 9999:
@@ -357,8 +404,14 @@ def _guard_ric(
         raise ValueError("Close must be fully paid")
     if ledger._paid > sum(ledger._assessments.values()):
         raise ValueError("Overpayment and refund are unsupported")
-    if any(sale.realization.gain < 0 for sale in ledger._sales) or any(
-        item.kind in {"wash_adjustment", "tax_adjustment", "carry_adjustment"}
+    allowed_wash = state.get("wash_funding", False)
+    if any(
+        unsupported_loss(sale, allow_wash=allowed_wash)
+        or (sale.realization.gain < 0 and sale.ref_seq > prior_events and kind != "sell")
+        for sale in ledger._sales
+    ) or any(
+        item.kind in {"tax_adjustment", "carry_adjustment"}
+        or (item.kind == "wash_adjustment" and not allowed_wash)
         for item in ledger.events[prior_events:]
     ):
         raise ValueError("Loss, wash and amendment history is unsupported")
@@ -411,6 +464,27 @@ def _snapshot(book: Any, state: dict[str, Any] | None = None) -> dict[str, Any]:
             )
             if state["open_terminal"]:
                 result["remaining_basis"] = sum(lot.qty * lot.per_share for lot in ledger._lots)
+            if state.get("wash_funding"):
+                result["wash_adjustments"] = [
+                    {
+                        **event.payload,
+                        "date": event.date.date().isoformat(),
+                        "acquired": event.payload["acquired"][:10],
+                    }
+                    for event in ledger.events
+                    if event.kind == "wash_adjustment"
+                ]
+                result["tax_timeline"] = [
+                    {
+                        "seq": event.seq,
+                        "kind": event.kind,
+                        "date": event.date.date().isoformat(),
+                        **event.payload,
+                    }
+                    for event in ledger.events
+                    if event.kind
+                    in {"tax_assessment", "funding_sale", "tax_adjustment", "tax_payment"}
+                ]
     return result
 
 
@@ -431,10 +505,14 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         events = _manifest(data["manifest"])
         _check_opening(data["opening"], events)
         version = data["manifest"]["version"]
-        state = {"blocked": False, "registered": []} if version in (2, 4, 5, 6, 7) else None
-        if version in (4, 5, 6, 7):
+        state = {"blocked": False, "registered": []} if version in (2, *RIC_VERSIONS) else None
+        if version in RIC_VERSIONS:
             state.update(
-                ric=[], receipt=None, same_day=version in (6, 7), open_terminal=version == 7
+                ric=[],
+                receipt=None,
+                same_day=version in SAME_DAY_VERSIONS,
+                open_terminal=version in (7, 8),
+                wash_funding=version == 8,
             )
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
@@ -442,6 +520,10 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
         if opening_hash != data["opening_hash"] or not isinstance(data["transactions"], list):
             raise ValueError("Invalid opening pin")
         book = _opening(data["opening"])
+        if version == 8 and any(
+            event.kind == "sell" and event.payload["gain"] < 0 for event in book.events
+        ):
+            raise ValueError("Opening loss history is unsupported")
         if not book.verify_chain() or book.events[-1].hash != data["opening_event_head"]:
             raise ValueError("Invalid opening event chain")
         previous = opening_hash

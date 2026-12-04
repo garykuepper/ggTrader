@@ -8,6 +8,7 @@ from typing import Any
 import pandas as pd
 from opening_history import OpeningBook
 from ric_dividend_timeline import timeline
+from tax_lots import _Sale
 from year_close_funding import _check_balances
 
 RECEIPT_ABS_TOLERANCE = 1e-9  # Dollars; no relative tolerance.
@@ -94,6 +95,13 @@ def register(book: OpeningBook, event: dict[str, Any]) -> dict[str, Any]:
     return item
 
 
+def unsupported_loss(sale: _Sale, *, allow_wash: bool) -> bool:
+    """Allow a loss only when the replayed replacement fully absorbs it."""
+    return sale.realization.gain < 0 and (
+        not allow_wash or sale.remaining != 0 or sale.realization.gain + sale.disallowed != 0
+    )
+
+
 def settle(
     book: OpeningBook,
     event: dict[str, Any],
@@ -101,6 +109,7 @@ def settle(
     values: dict[str, Any],
     *,
     same_day: bool = False,
+    allow_wash: bool = False,
 ) -> dict[str, Any]:
     """Book receipt, revise the prior assessment and fully pay it with real fills."""
     from comparison_journal import _date
@@ -143,9 +152,19 @@ def settle(
         set(ledger._assessments) != {year}
         or ledger.unpaid_tax != 0
         or ledger._paid > sum(ledger._assessments.values())
-        or any(sale.realization.gain < 0 for sale in ledger._sales)
         or any(
-            e.kind in {"wash_adjustment", "tax_adjustment", "carry_adjustment"} for e in book.events
+            sale.realization.gain < 0
+            and (
+                not allow_wash
+                or sale.remaining != 0
+                or sale.realization.gain + sale.disallowed != 0
+            )
+            for sale in ledger._sales
+        )
+        or any(
+            e.kind in {"tax_adjustment", "carry_adjustment"}
+            or (e.kind == "wash_adjustment" and not allow_wash)
+            for e in book.events
         )
         or ledger.cf_st != 0
         or ledger.cf_lt != 0

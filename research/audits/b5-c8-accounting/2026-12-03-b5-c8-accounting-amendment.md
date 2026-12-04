@@ -92,3 +92,46 @@ and as-of availability still need independent verification. The price path uses 
 transaction costs. Losses in successful transactions, wash adjustments, compound funding
 sales and additional RIC events remain unsupported by this version. Task 2 remains open.
 The tests and result interpretation were self-reviewed.
+
+## Version 8 journal results
+
+The combined synthetic case covered November 1, 2024 through December 31, 2025.
+The [hand calculations](2026-12-03-wash-funding-journal-cases.md) were committed at
+`ce7bb13e` before the tests and implementation.
+
+- The November 5 sale disallowed a $30 loss and attached it to the October 20
+  replacement share. Its basis rose from $80 to $110. The journal recorded the
+  sale and replacement lot identifiers.
+- The December 31 assessment produced $24 of 2024 tax. The January 1 funding
+  sale netted $135 after a 10% cost, leaving $111 after the tax payment. Its
+  $35 short-term gain entered 2025.
+- January 2 receipt and settlement increased 2024 tax to $26.40 and left
+  $118.60 cash. Terminal sales recognized $10 long-term gain on the replacement
+  share and zero gain on Z. The journal paid $9.90 for 2025 and finished with
+  $398.70 cash, $36.30 total paid, and zero basis.
+
+The version requires losses observed during the window to be fully matched by
+the time the sale is recorded. It rejects losses in opening replay, unresolved
+or partial washes, funding and terminal loss sales, prior tax amendments, and
+funding that runs into the pending dividend receipt. It accepts explicit dated
+funding fills for the pre-receipt recognition-year close. The January receipt
+still requires same-day observation and payment and supports one nonqualified
+synthetic distribution.
+
+With $18 proceeds available for a $24 payment, the close failed and kept the
+prior bytes and head. The $135 funded retry succeeded. A late payment date,
+overpayment, sale-limit breach, funding sale at a loss, partial wash, and
+unsupported versions were rejected. The pinned version 7 journal replayed to
+the same snapshot under both readers, and the version 7 reader rejected the
+version 8 journal with its bytes intact. The
+[raw journal and failures](_wash_funding_journal_results.json) retain requested
+inputs, results, errors and verification attempts.
+
+The first focused run failed two tests because version 8 was unsupported. The
+first complete study-local run failed an assertion that used the wrong error
+message for an overpayment. After correcting the assertion, all 375 tests in
+`research/paper-system/tax-lots/code/tests` passed with
+`scripts/run_tests.sh --studies` under the shared 4 GiB limit. Ruff checks and
+format verification passed. These cases were self-reviewed. Accounting
+acceptance, source verification, an independently durable caller head and
+independent reviews remain open. The synthetic case supplies no strategy result.

@@ -1,0 +1,1284 @@
+{
+  "eval_end": "2025-12-31",
+  "eval_start": "2024-11-01",
+  "journal": {
+    "manifest": {
+      "events": [
+        {
+          "cents_per_share": 1000,
+          "character": "nonqualified",
+          "declaration": "2024-11-15",
+          "earliest_cash_date": "2025-01-02",
+          "earliest_source": "calendar-1",
+          "ex_date": "2024-12-02",
+          "id": "ric-X",
+          "issuer": "RIC",
+          "known_date": "2024-11-15",
+          "record": "2024-12-03",
+          "revision": "r1",
+          "scheduled": "2025-01-02",
+          "source": "distribution-1",
+          "symbol": "X"
+        }
+      ],
+      "version": 8
+    },
+    "opening": {
+      "cash": 80,
+      "complete_history": true,
+      "history": [
+        {
+          "date": "2024-10-20",
+          "kind": "buy",
+          "price": 80,
+          "qty": 1,
+          "symbol": "X"
+        }
+      ],
+      "history_start": "2024-10-01",
+      "lots": [
+        {
+          "acquired": "2024-01-02",
+          "basis_per_share": 100,
+          "purchase_id": "X",
+          "purchase_order": 1,
+          "purchased": "2024-01-02",
+          "qty": 1,
+          "replacement_used": false,
+          "symbol": "X"
+        },
+        {
+          "acquired": "2024-06-01",
+          "basis_per_share": 100,
+          "purchase_id": "Y",
+          "purchase_order": 2,
+          "purchased": "2024-06-01",
+          "qty": 1,
+          "replacement_used": false,
+          "symbol": "Y"
+        }
+      ],
+      "no_pending_prior_washes": true,
+      "no_pre_window_unpaid_receivables": true,
+      "no_unrepresented_cash_movements": true,
+      "params": {
+        "lt_rate": 0.15,
+        "st_rate": 0.24
+      },
+      "window_start": "2024-11-01",
+      "zero_prior_tax_history": true
+    },
+    "opening_event_head": "d134ef4b8848edee7413deb1accc4843ed58c27bccda4041715fc1014e54ad1f",
+    "opening_hash": "142a7a6d3417639ae54d81179b3b25cd7fb58c4242cfe92d30a5bad5dc8272eb",
+    "transactions": [
+      {
+        "command": {
+          "inputs": {
+            "date": "2024-11-05",
+            "price": 70,
+            "qty": 1,
+            "symbol": "X"
+          },
+          "kind": "sell"
+        },
+        "hash": "8d94c4aa63aa8eadfd801f108af72ebe6efc2be90a9a6cb097a5f2f9ade9dbc4",
+        "id": "wash",
+        "input_hash": "57a96774e4a6881eb6bb2204c8148d69815dda609af5a155bb30846c7a35bf7c",
+        "previous": "142a7a6d3417639ae54d81179b3b25cd7fb58c4242cfe92d30a5bad5dc8272eb",
+        "result": {
+          "assessments": {},
+          "blocked": false,
+          "cash": 70.0,
+          "event_count": 7,
+          "event_head": "f9c554886d0d6fd43becafa9f7c8f6c02f441910a5c9b6ce6178690a4cf389e2",
+          "paid": 0.0,
+          "registered": [],
+          "remaining_basis": 210.0,
+          "ric": [],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            }
+          ],
+          "tax_timeline": [],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2024-12-02",
+            "id": "ric-X",
+            "revision": "r1"
+          },
+          "kind": "register_event"
+        },
+        "hash": "4582d77a7f95805c6c25f7ae7b83843d5af99ccdeeda910f517f4e8677eb064e",
+        "id": "register",
+        "input_hash": "fe6c4f261c7885b00eac2608a1ce25c2010607870465570803f6b0a367684766",
+        "previous": "8d94c4aa63aa8eadfd801f108af72ebe6efc2be90a9a6cb097a5f2f9ade9dbc4",
+        "result": {
+          "assessments": {},
+          "blocked": false,
+          "cash": 70.0,
+          "event_count": 8,
+          "event_head": "57140cf7788dad8f2c56ffe561b8d60473200f803b2c246bfe02998cab40a422",
+          "paid": 0.0,
+          "registered": [
+            "ric-X"
+          ],
+          "remaining_basis": 210.0,
+          "ric": [
+            {
+              "cents_per_share": 1000,
+              "id": "ric-X",
+              "known_date": "2024-11-15",
+              "lots": [
+                {
+                  "lot_id": "L000003",
+                  "qty": 1.0
+                }
+              ],
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "distribution-1",
+              "symbol": "X"
+            }
+          ],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            }
+          ],
+          "tax_timeline": [],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "amount": 100,
+            "date": "2024-12-03"
+          },
+          "kind": "interest"
+        },
+        "hash": "83a4a34f9e9c9709ae7a2e5ff62fcada61bb48cfacf52a9799c0405ff7e59be6",
+        "id": "income",
+        "input_hash": "26c1d677db7fb58bae4b073dedadbf226a95f778088c74101097a38e1d83f02f",
+        "previous": "4582d77a7f95805c6c25f7ae7b83843d5af99ccdeeda910f517f4e8677eb064e",
+        "result": {
+          "assessments": {},
+          "blocked": false,
+          "cash": 170.0,
+          "event_count": 9,
+          "event_head": "c0302c2b0cf284f102b7fcb3f0590f86f457465464593880b5823c75edde9cfc",
+          "paid": 0.0,
+          "registered": [
+            "ric-X"
+          ],
+          "remaining_basis": 210.0,
+          "ric": [
+            {
+              "cents_per_share": 1000,
+              "id": "ric-X",
+              "known_date": "2024-11-15",
+              "lots": [
+                {
+                  "lot_id": "L000003",
+                  "qty": 1.0
+                }
+              ],
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "distribution-1",
+              "symbol": "X"
+            }
+          ],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            }
+          ],
+          "tax_timeline": [],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2024-12-03",
+            "price": 170,
+            "qty": 1,
+            "symbol": "Z"
+          },
+          "kind": "buy"
+        },
+        "hash": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b",
+        "id": "buy-Z",
+        "input_hash": "9f1e5395408e5228bb8912d4c5537209d66cc4b62448a700653c70da5ea0bfee",
+        "previous": "83a4a34f9e9c9709ae7a2e5ff62fcada61bb48cfacf52a9799c0405ff7e59be6",
+        "result": {
+          "assessments": {},
+          "blocked": false,
+          "cash": 0.0,
+          "event_count": 11,
+          "event_head": "cb44a0f6c1d6bea01735157156576957e3fe6a1070e05f9b7bce4bddac0c558c",
+          "paid": 0.0,
+          "registered": [
+            "ric-X"
+          ],
+          "remaining_basis": 380.0,
+          "ric": [
+            {
+              "cents_per_share": 1000,
+              "id": "ric-X",
+              "known_date": "2024-11-15",
+              "lots": [
+                {
+                  "lot_id": "L000003",
+                  "qty": 1.0
+                }
+              ],
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "distribution-1",
+              "symbol": "X"
+            }
+          ],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            }
+          ],
+          "tax_timeline": [],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2025-01-01",
+            "max_sales": 1,
+            "payment": 24,
+            "sales": [
+              {
+                "cost_rate": 0.1,
+                "date": "2025-01-01",
+                "price": 150,
+                "qty": 1,
+                "symbol": "Y"
+              }
+            ],
+            "year": 2024
+          },
+          "kind": "close_and_fund"
+        },
+        "hash": "87b9a50f0514a39e6b07f552f5da613b50eb4b9030321122e2ad38a6e117add6",
+        "id": "fund",
+        "input_hash": "5b23cbad7d5799ca0c0b44ea265744c1cfb218b2c408aa726b352933760facd2",
+        "previous": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b",
+        "result": {
+          "assessments": {
+            "2024": 24.0
+          },
+          "blocked": false,
+          "cash": 111.0,
+          "event_count": 15,
+          "event_head": "963cf31e00db78edf5703e34cea7a9097c7cfc04dd0d5e33ad68adb84c2d6f5c",
+          "paid": 24.0,
+          "registered": [
+            "ric-X"
+          ],
+          "remaining_basis": 280.0,
+          "ric": [
+            {
+              "cents_per_share": 1000,
+              "id": "ric-X",
+              "known_date": "2024-11-15",
+              "lots": [
+                {
+                  "lot_id": "L000003",
+                  "qty": 1.0
+                }
+              ],
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "distribution-1",
+              "symbol": "X"
+            }
+          ],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            },
+            {
+              "basis": 100.0,
+              "date": "2025-01-01T00:00:00",
+              "disallowed": 0.0,
+              "gain": 35.0,
+              "lot_id": "L000002",
+              "proceeds": 135.0,
+              "qty": 1.0,
+              "seq": 14,
+              "status": "final",
+              "symbol": "Y",
+              "term": "ST"
+            }
+          ],
+          "tax_timeline": [
+            {
+              "amount": 24.0,
+              "cf_lt": 0.0,
+              "cf_st": 0.0,
+              "date": "2024-12-31",
+              "dividend_tax": 0.0,
+              "interest_tax": 24.0,
+              "kind": "tax_assessment",
+              "lt_tax": 0.0,
+              "seq": 12,
+              "st_tax": 0.0,
+              "year": 2024
+            },
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "kind": "funding_sale",
+              "price": 150,
+              "qty": 1,
+              "seq": 13,
+              "symbol": "Y"
+            },
+            {
+              "amount": 24.0,
+              "date": "2025-01-01",
+              "kind": "tax_payment",
+              "seq": 15
+            }
+          ],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "actual_date": "2025-01-02",
+            "as_of": "2025-01-02",
+            "id": "ric-X",
+            "observed_amount": 10,
+            "observed_date": "2025-01-02",
+            "payment_date": "2025-01-02",
+            "receipt_id": "receipt-id-1",
+            "receipt_revision": "rev-1",
+            "revision": "r1",
+            "sales": [],
+            "source": "receipt-1"
+          },
+          "kind": "receipt"
+        },
+        "hash": "0af6be92770a6325de96edffe20fefe3c053f77a8d20375ecead4b58089f1ece",
+        "id": "receipt",
+        "input_hash": "bd525d390ea14a0a9c2fe4df7efc922ff5407eac06f038aaf109a5182961a57b",
+        "previous": "87b9a50f0514a39e6b07f552f5da613b50eb4b9030321122e2ad38a6e117add6",
+        "result": {
+          "assessments": {
+            "2024": 26.4
+          },
+          "blocked": false,
+          "cash": 118.6,
+          "event_count": 19,
+          "event_head": "6e040d35201c755d77765d5ef7ca38e228073f428cd74287727ce92514512adc",
+          "paid": 26.4,
+          "registered": [
+            "ric-X"
+          ],
+          "remaining_basis": 280.0,
+          "ric": [
+            {
+              "actual_date": "2025-01-02",
+              "amount": 10.0,
+              "cents_per_share": 1000,
+              "id": "ric-X",
+              "known_date": "2024-11-15",
+              "lots": [
+                {
+                  "lot_id": "L000003",
+                  "qty": 1.0
+                }
+              ],
+              "observed_date": "2025-01-02",
+              "receipt_source": "receipt-1",
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "distribution-1",
+              "symbol": "X"
+            }
+          ],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            },
+            {
+              "basis": 100.0,
+              "date": "2025-01-01T00:00:00",
+              "disallowed": 0.0,
+              "gain": 35.0,
+              "lot_id": "L000002",
+              "proceeds": 135.0,
+              "qty": 1.0,
+              "seq": 14,
+              "status": "final",
+              "symbol": "Y",
+              "term": "ST"
+            }
+          ],
+          "tax_timeline": [
+            {
+              "amount": 24.0,
+              "cf_lt": 0.0,
+              "cf_st": 0.0,
+              "date": "2024-12-31",
+              "dividend_tax": 0.0,
+              "interest_tax": 24.0,
+              "kind": "tax_assessment",
+              "lt_tax": 0.0,
+              "seq": 12,
+              "st_tax": 0.0,
+              "year": 2024
+            },
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "kind": "funding_sale",
+              "price": 150,
+              "qty": 1,
+              "seq": 13,
+              "symbol": "Y"
+            },
+            {
+              "amount": 24.0,
+              "date": "2025-01-01",
+              "kind": "tax_payment",
+              "seq": 15
+            },
+            {
+              "amount": 2.3999999999999986,
+              "cf_lt": 0.0,
+              "cf_st": 0.0,
+              "date": "2025-01-02",
+              "dividend_tax": 2.4,
+              "interest_tax": 24.0,
+              "kind": "tax_adjustment",
+              "lt_tax": 0.0,
+              "ref_seq": 12,
+              "revised_tax": 26.4,
+              "seq": 18,
+              "st_tax": 0.0,
+              "year": 2024
+            },
+            {
+              "amount": 2.3999999999999986,
+              "date": "2025-01-02",
+              "kind": "tax_payment",
+              "seq": 19
+            }
+          ],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      },
+      {
+        "command": {
+          "inputs": {
+            "date": "2025-12-31",
+            "price_kind": "raw",
+            "prices": {
+              "X": 120,
+              "Z": 170
+            },
+            "source": "hand-case"
+          },
+          "kind": "terminal_liquidate"
+        },
+        "hash": "4055666ab31abb9155fb60ca31750e36cd51c2e5d6c94c11967f503e421ce167",
+        "id": "terminal",
+        "input_hash": "2dfc8667a4c5a3a6bf2cf862c5dac795dd9e0af40960fd34ceea28af13e5addf",
+        "previous": "0af6be92770a6325de96edffe20fefe3c053f77a8d20375ecead4b58089f1ece",
+        "result": {
+          "assessments": {
+            "2024": 26.4,
+            "2025": 9.9
+          },
+          "blocked": false,
+          "cash": 398.70000000000005,
+          "event_count": 23,
+          "event_head": "94ae0259396764452e8ac7088a8e2fa4c06d3dced20a83bd43382b86b5f9f066",
+          "paid": 36.3,
+          "registered": [
+            "ric-X"
+          ],
+          "remaining_basis": 0,
+          "ric": [
+            {
+              "actual_date": "2025-01-02",
+              "amount": 10.0,
+              "cents_per_share": 1000,
+              "id": "ric-X",
+              "known_date": "2024-11-15",
+              "lots": [
+                {
+                  "lot_id": "L000003",
+                  "qty": 1.0
+                }
+              ],
+              "observed_date": "2025-01-02",
+              "receipt_source": "receipt-1",
+              "revision": "r1",
+              "shares": 1.0,
+              "source": "distribution-1",
+              "symbol": "X"
+            }
+          ],
+          "sales": [
+            {
+              "basis": 100.0,
+              "date": "2024-11-05T00:00:00",
+              "disallowed": 0.0,
+              "gain": -30.0,
+              "lot_id": "L000001",
+              "proceeds": 70.0,
+              "qty": 1.0,
+              "seq": 6,
+              "status": "provisional",
+              "symbol": "X",
+              "term": "ST"
+            },
+            {
+              "basis": 100.0,
+              "date": "2025-01-01T00:00:00",
+              "disallowed": 0.0,
+              "gain": 35.0,
+              "lot_id": "L000002",
+              "proceeds": 135.0,
+              "qty": 1.0,
+              "seq": 14,
+              "status": "final",
+              "symbol": "Y",
+              "term": "ST"
+            },
+            {
+              "basis": 110.0,
+              "date": "2025-12-31T00:00:00",
+              "disallowed": 0.0,
+              "gain": 10.0,
+              "lot_id": "L000003",
+              "proceeds": 120.0,
+              "qty": 1.0,
+              "seq": 20,
+              "status": "final",
+              "symbol": "X",
+              "term": "LT"
+            },
+            {
+              "basis": 170.0,
+              "date": "2025-12-31T00:00:00",
+              "disallowed": 0.0,
+              "gain": 0.0,
+              "lot_id": "L000004",
+              "proceeds": 170.0,
+              "qty": 1.0,
+              "seq": 21,
+              "status": "final",
+              "symbol": "Z",
+              "term": "LT"
+            }
+          ],
+          "tax_timeline": [
+            {
+              "amount": 24.0,
+              "cf_lt": 0.0,
+              "cf_st": 0.0,
+              "date": "2024-12-31",
+              "dividend_tax": 0.0,
+              "interest_tax": 24.0,
+              "kind": "tax_assessment",
+              "lt_tax": 0.0,
+              "seq": 12,
+              "st_tax": 0.0,
+              "year": 2024
+            },
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "kind": "funding_sale",
+              "price": 150,
+              "qty": 1,
+              "seq": 13,
+              "symbol": "Y"
+            },
+            {
+              "amount": 24.0,
+              "date": "2025-01-01",
+              "kind": "tax_payment",
+              "seq": 15
+            },
+            {
+              "amount": 2.3999999999999986,
+              "cf_lt": 0.0,
+              "cf_st": 0.0,
+              "date": "2025-01-02",
+              "dividend_tax": 2.4,
+              "interest_tax": 24.0,
+              "kind": "tax_adjustment",
+              "lt_tax": 0.0,
+              "ref_seq": 12,
+              "revised_tax": 26.4,
+              "seq": 18,
+              "st_tax": 0.0,
+              "year": 2024
+            },
+            {
+              "amount": 2.3999999999999986,
+              "date": "2025-01-02",
+              "kind": "tax_payment",
+              "seq": 19
+            },
+            {
+              "amount": 9.9,
+              "cf_lt": 0.0,
+              "cf_st": 0.0,
+              "date": "2025-12-31",
+              "dividend_tax": 0.0,
+              "interest_tax": 0.0,
+              "kind": "tax_assessment",
+              "lt_tax": 1.5,
+              "seq": 22,
+              "st_tax": 8.4,
+              "year": 2025
+            },
+            {
+              "amount": 9.899999999999999,
+              "date": "2025-12-31",
+              "kind": "tax_payment",
+              "seq": 23
+            }
+          ],
+          "wash_adjustments": [
+            {
+              "acquired": "2023-12-17",
+              "basis_per_share": 110.0,
+              "date": "2024-11-05",
+              "disallowed": 30.0,
+              "qty": 1.0,
+              "ref_seq": 6,
+              "replacement_lot_id": "L000003",
+              "sold_lot_id": "L000001"
+            }
+          ]
+        }
+      }
+    ],
+    "version": 1
+  },
+  "journal_sha256": "7534d88a3b1fbc29d4b6d15c3d451e9128fea6b15592188bb2f6965ec8fe8b2c",
+  "precommitted_cases": "ce7bb13e",
+  "rejected_cases": [
+    {
+      "bytes_preserved": true,
+      "case": "v7 reader sees v8",
+      "error": "Unsupported manifest",
+      "head": "4055666ab31abb9155fb60ca31750e36cd51c2e5d6c94c11967f503e421ce167"
+    },
+    {
+      "bytes_preserved": true,
+      "case": "insufficient funding",
+      "command": {
+        "inputs": {
+          "date": "2025-01-01",
+          "max_sales": 1,
+          "payment": 24,
+          "sales": [
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "price": 20,
+              "qty": 1,
+              "symbol": "Y"
+            }
+          ],
+          "year": 2024
+        },
+        "kind": "close_and_fund"
+      },
+      "error": "Tax payment exceeds book cash; provide a separate sale fill",
+      "error_type": "InsufficientCash",
+      "head": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b"
+    },
+    {
+      "bytes_preserved": true,
+      "case": "payment reaches receipt day",
+      "command": {
+        "inputs": {
+          "date": "2025-01-02",
+          "max_sales": 1,
+          "payment": 24,
+          "sales": [
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "price": 150,
+              "qty": 1,
+              "symbol": "Y"
+            }
+          ],
+          "year": 2024
+        },
+        "kind": "close_and_fund"
+      },
+      "error": "Earliest possible cash date blocks actions",
+      "error_type": "ValueError",
+      "head": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b"
+    },
+    {
+      "bytes_preserved": true,
+      "case": "overpayment",
+      "command": {
+        "inputs": {
+          "date": "2025-01-01",
+          "max_sales": 1,
+          "payment": 25,
+          "sales": [
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "price": 150,
+              "qty": 1,
+              "symbol": "Y"
+            }
+          ],
+          "year": 2024
+        },
+        "kind": "close_and_fund"
+      },
+      "error": "Tax payment exceeds assessed unpaid tax",
+      "error_type": "ValueError",
+      "head": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b"
+    },
+    {
+      "bytes_preserved": true,
+      "case": "sale count exceeds limit",
+      "command": {
+        "inputs": {
+          "date": "2025-01-01",
+          "max_sales": 0,
+          "payment": 24,
+          "sales": [
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "price": 150,
+              "qty": 1,
+              "symbol": "Y"
+            }
+          ],
+          "year": 2024
+        },
+        "kind": "close_and_fund"
+      },
+      "error": "Funding sale limit exceeded; no convergence",
+      "error_type": "ValueError",
+      "head": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b"
+    },
+    {
+      "bytes_preserved": true,
+      "case": "funding sale at loss",
+      "command": {
+        "inputs": {
+          "date": "2025-01-01",
+          "max_sales": 1,
+          "payment": 24,
+          "sales": [
+            {
+              "cost_rate": 0.1,
+              "date": "2025-01-01",
+              "price": 80,
+              "qty": 1,
+              "symbol": "Y"
+            }
+          ],
+          "year": 2024
+        },
+        "kind": "close_and_fund"
+      },
+      "error": "Loss, wash and amendment history is unsupported",
+      "error_type": "ValueError",
+      "head": "5d598b35a47c4091edadbfa07f5d57b82717762eade02e670c4dd9f9fa6edf1b"
+    },
+    {
+      "bytes_preserved": true,
+      "case": "partial replacement",
+      "command": {
+        "inputs": {
+          "date": "2024-11-05",
+          "price": 70,
+          "qty": 1,
+          "symbol": "X"
+        },
+        "kind": "sell"
+      },
+      "error": "Loss, wash and amendment history is unsupported",
+      "head": "26d58052a94224f1f5e19c8cfc4844980fc106736e52c35a5b77b34043915376",
+      "manifest": {
+        "events": [
+          {
+            "cents_per_share": 1000,
+            "character": "nonqualified",
+            "declaration": "2024-11-15",
+            "earliest_cash_date": "2025-01-02",
+            "earliest_source": "calendar-1",
+            "ex_date": "2024-12-02",
+            "id": "ric-X",
+            "issuer": "RIC",
+            "known_date": "2024-11-15",
+            "record": "2024-12-03",
+            "revision": "r1",
+            "scheduled": "2025-01-02",
+            "source": "distribution-1",
+            "symbol": "X"
+          }
+        ],
+        "version": 8
+      },
+      "opening": {
+        "cash": 80,
+        "complete_history": true,
+        "history": [
+          {
+            "date": "2024-10-20",
+            "kind": "buy",
+            "price": 80,
+            "qty": 0.5,
+            "symbol": "X"
+          }
+        ],
+        "history_start": "2024-10-01",
+        "lots": [
+          {
+            "acquired": "2024-01-02",
+            "basis_per_share": 100,
+            "purchase_id": "X",
+            "purchase_order": 1,
+            "purchased": "2024-01-02",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "X"
+          },
+          {
+            "acquired": "2024-06-01",
+            "basis_per_share": 100,
+            "purchase_id": "Y",
+            "purchase_order": 2,
+            "purchased": "2024-06-01",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "Y"
+          }
+        ],
+        "no_pending_prior_washes": true,
+        "no_pre_window_unpaid_receivables": true,
+        "no_unrepresented_cash_movements": true,
+        "params": {
+          "lt_rate": 0.15,
+          "st_rate": 0.24
+        },
+        "window_start": "2024-11-01",
+        "zero_prior_tax_history": true
+      }
+    },
+    {
+      "bytes_preserved": true,
+      "case": "v7 wash attempt",
+      "command": {
+        "inputs": {
+          "date": "2024-11-05",
+          "price": 70,
+          "qty": 1,
+          "symbol": "X"
+        },
+        "kind": "sell"
+      },
+      "error": "Loss, wash and amendment history is unsupported",
+      "head": "9701426e6d4aca1ce8e0663cae1509cf97d855ac3dcebaffc2acdb26c6207a8b",
+      "manifest": {
+        "events": [
+          {
+            "cents_per_share": 1000,
+            "character": "nonqualified",
+            "declaration": "2024-11-15",
+            "earliest_cash_date": "2025-01-02",
+            "earliest_source": "calendar-1",
+            "ex_date": "2024-12-02",
+            "id": "ric-X",
+            "issuer": "RIC",
+            "known_date": "2024-11-15",
+            "record": "2024-12-03",
+            "revision": "r1",
+            "scheduled": "2025-01-02",
+            "source": "distribution-1",
+            "symbol": "X"
+          }
+        ],
+        "version": 7
+      },
+      "opening": {
+        "cash": 80,
+        "complete_history": true,
+        "history": [
+          {
+            "date": "2024-10-20",
+            "kind": "buy",
+            "price": 80,
+            "qty": 1,
+            "symbol": "X"
+          }
+        ],
+        "history_start": "2024-10-01",
+        "lots": [
+          {
+            "acquired": "2024-01-02",
+            "basis_per_share": 100,
+            "purchase_id": "X",
+            "purchase_order": 1,
+            "purchased": "2024-01-02",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "X"
+          },
+          {
+            "acquired": "2024-06-01",
+            "basis_per_share": 100,
+            "purchase_id": "Y",
+            "purchase_order": 2,
+            "purchased": "2024-06-01",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "Y"
+          }
+        ],
+        "no_pending_prior_washes": true,
+        "no_pre_window_unpaid_receivables": true,
+        "no_unrepresented_cash_movements": true,
+        "params": {
+          "lt_rate": 0.15,
+          "st_rate": 0.24
+        },
+        "window_start": "2024-11-01",
+        "zero_prior_tax_history": true
+      }
+    },
+    {
+      "case": "unsupported manifest version",
+      "error": "Unsupported manifest",
+      "head": "f7f78b780da82ac319aff3dbf6dff4036ea5458a2984ab50af0729fd8bbb210d",
+      "journal_created": false,
+      "manifest": {
+        "events": [
+          {
+            "cents_per_share": 1000,
+            "character": "nonqualified",
+            "declaration": "2024-11-15",
+            "earliest_cash_date": "2025-01-02",
+            "earliest_source": "calendar-1",
+            "ex_date": "2024-12-02",
+            "id": "ric-X",
+            "issuer": "RIC",
+            "known_date": "2024-11-15",
+            "record": "2024-12-03",
+            "revision": "r1",
+            "scheduled": "2025-01-02",
+            "source": "distribution-1",
+            "symbol": "X"
+          }
+        ],
+        "version": 9
+      },
+      "opening": {
+        "cash": 80,
+        "complete_history": true,
+        "history": [
+          {
+            "date": "2024-10-20",
+            "kind": "buy",
+            "price": 80,
+            "qty": 1,
+            "symbol": "X"
+          }
+        ],
+        "history_start": "2024-10-01",
+        "lots": [
+          {
+            "acquired": "2024-01-02",
+            "basis_per_share": 100,
+            "purchase_id": "X",
+            "purchase_order": 1,
+            "purchased": "2024-01-02",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "X"
+          },
+          {
+            "acquired": "2024-06-01",
+            "basis_per_share": 100,
+            "purchase_id": "Y",
+            "purchase_order": 2,
+            "purchased": "2024-06-01",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "Y"
+          }
+        ],
+        "no_pending_prior_washes": true,
+        "no_pre_window_unpaid_receivables": true,
+        "no_unrepresented_cash_movements": true,
+        "params": {
+          "lt_rate": 0.15,
+          "st_rate": 0.24
+        },
+        "window_start": "2024-11-01",
+        "zero_prior_tax_history": true
+      }
+    },
+    {
+      "case": "loss within opening replay",
+      "error": "Opening loss history is unsupported",
+      "head": "3571e6612fbc64488f00f4247a531094dfec2684bf3681a1acc0938dadcc7490",
+      "journal_created": false,
+      "manifest": {
+        "events": [
+          {
+            "cents_per_share": 1000,
+            "character": "nonqualified",
+            "declaration": "2024-11-15",
+            "earliest_cash_date": "2025-01-02",
+            "earliest_source": "calendar-1",
+            "ex_date": "2024-12-02",
+            "id": "ric-X",
+            "issuer": "RIC",
+            "known_date": "2024-11-15",
+            "record": "2024-12-03",
+            "revision": "r1",
+            "scheduled": "2025-01-02",
+            "source": "distribution-1",
+            "symbol": "X"
+          }
+        ],
+        "version": 8
+      },
+      "opening": {
+        "cash": 80,
+        "complete_history": true,
+        "history": [
+          {
+            "date": "2024-10-20",
+            "kind": "buy",
+            "price": 80,
+            "qty": 1,
+            "symbol": "X"
+          },
+          {
+            "date": "2024-10-25",
+            "kind": "sell",
+            "price": 70,
+            "qty": 1,
+            "symbol": "X"
+          }
+        ],
+        "history_start": "2024-10-01",
+        "lots": [
+          {
+            "acquired": "2024-01-02",
+            "basis_per_share": 100,
+            "purchase_id": "X",
+            "purchase_order": 1,
+            "purchased": "2024-01-02",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "X"
+          },
+          {
+            "acquired": "2024-06-01",
+            "basis_per_share": 100,
+            "purchase_id": "Y",
+            "purchase_order": 2,
+            "purchased": "2024-06-01",
+            "qty": 1,
+            "replacement_used": false,
+            "symbol": "Y"
+          }
+        ],
+        "no_pending_prior_washes": true,
+        "no_pre_window_unpaid_receivables": true,
+        "no_unrepresented_cash_movements": true,
+        "params": {
+          "lt_rate": 0.15,
+          "st_rate": 0.24
+        },
+        "window_start": "2024-11-01",
+        "zero_prior_tax_history": true
+      }
+    }
+  ],
+  "test_attempts": [
+    {
+      "error": "Unsupported manifest",
+      "exit_code": 1,
+      "failed": 2,
+      "passed": 2,
+      "stage": "before implementation"
+    },
+    {
+      "error": "Test expected Overpayment but observed Tax payment exceeds assessed unpaid tax",
+      "exit_code": 1,
+      "failed": 1,
+      "passed": 374,
+      "stage": "first full study-local run"
+    },
+    {
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 375,
+      "stage": "final study-local run"
+    }
+  ],
+  "v7_compatibility": {
+    "bytes_preserved": true,
+    "head": "65d9cbfd4ddd21cd49da8b9aef15c2b225aaa1d87c919fda8eb6c4addbbd3ba3",
+    "reader_commit": "2f011a38",
+    "same_snapshot": true,
+    "sha256": "369b6814a6ded502bc1eba71e5c1ca2f00511b3264853d040e1bcca186dbef0e"
+  }
+}
