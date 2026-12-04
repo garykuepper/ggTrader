@@ -7,8 +7,10 @@ fixtures, their chronology and open acceptance gates. This update is self-review
 
 All cases below pin 2024-11-01 through 2025-12-31. The new
 [terminal-loss calculations](2026-12-03-terminal-loss-hand-cases.md) were committed at
-`716a03cb` before tests ran. The existing wash, funding and mixed-term insolvency cases
-reuse the prospective inputs described in v1.
+`716a03cb` before tests ran. The tested implementation is
+`fe1c976dc53b048800cf82911734d6e9b2b0f3c2`. The existing wash, funding and mixed-term
+insolvency cases reuse the prospective inputs described in v1. Terminal-loss netting and
+the combined wash/funding case were checked in separate journals.
 
 | Case | Observed v10 outcome |
 | --- | --- |
