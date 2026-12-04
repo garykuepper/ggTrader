@@ -11,6 +11,32 @@ from ggTrader.lab.research_accounting_caller import DurableCaller
 pytestmark = pytest.mark.study
 
 
+def test_invalid_opening_does_not_leave_pending_creation(tmp_path) -> None:
+    """A deterministic invalid opening must not strand caller intent."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    with pytest.raises(ValueError):
+        DurableCaller.create(
+            state,
+            journal,
+            backend,
+            {"cash": -1, "source_pin": "s1"},
+            {"version": 1, "events": []},
+        )
+    assert not state.exists()
+    assert not journal.exists()
+    assert (
+        DurableCaller.create(
+            state,
+            journal,
+            backend,
+            {"cash": 1, "source_pin": "s1"},
+            {"version": 1, "events": []},
+        ).read()["cash"]
+        == 1
+    )
+
+
 def test_owner_journal_reopens_with_retained_independent_head(tmp_path) -> None:
     """A cash opening and sale survive replay through the public caller."""
     name = "ggTrader.lab.research_accounting_journal"
@@ -160,3 +186,77 @@ def test_bad_command_does_not_strand_durable_caller(tmp_path) -> None:
     with pytest.raises(ValueError):
         caller.transact("bad", {"kind": "fill", "inputs": {}})
     assert caller.read()["cash"] == pytest.approx(100)
+
+
+def test_ric_receipt_revision_survives_journal_replay(tmp_path) -> None:
+    """The RIC case pays $2.40 in 2024 and $12 in 2025 through one owner."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 1, "events": []},
+    )
+    commands = [
+        (
+            "entitle",
+            {
+                "ident": "d",
+                "symbol": "X",
+                "per_share": 10,
+                "ex_date": "2024-12-02",
+                "pay_date": "2025-01-02",
+                "source_pin": "s1",
+                "issuer": "ric",
+                "ric_facts": {
+                    "declaration": "2024-11-15",
+                    "record": "2024-12-03",
+                    "known_date": "2024-11-15",
+                    "earliest_cash_date": "2025-01-02",
+                },
+            },
+        ),
+        (
+            "close_and_fund",
+            {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        ),
+        (
+            "settle_ric",
+            {
+                "ident": "d",
+                "actual_date": "2025-01-02",
+                "observed_date": "2025-01-02",
+                "payment_date": "2025-01-02",
+                "source_pin": "s1",
+                "observed_amount": 10,
+                "as_of": "2025-01-02",
+            },
+        ),
+        (
+            "fill",
+            {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 150,
+                "day": "2025-01-02",
+                "source_pin": "s1",
+            },
+        ),
+        ("close_year", {"year": 2025, "day": "2025-12-31", "source_pin": "s1"}),
+    ]
+    for index, (kind, inputs) in enumerate(commands):
+        result = caller.transact(str(index), {"kind": kind, "inputs": inputs})
+    assert result["cash"] == pytest.approx(145.6)
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == result

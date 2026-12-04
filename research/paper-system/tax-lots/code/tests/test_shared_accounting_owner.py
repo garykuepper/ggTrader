@@ -464,3 +464,129 @@ def test_split_cannot_underflow_positive_basis() -> None:
     with pytest.raises(ValueError, match="Split"):
         owner.split("X", 1e300, "2025-02-01", "fixture-v1")
     assert owner.snapshot() == before
+
+
+def test_fictional_ric_january_receipt_revises_previous_tax_year() -> None:
+    """A $10 January RIC receipt produces $2.40 tax in the preceding year."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2024-11-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.entitle(
+        "d1",
+        "X",
+        10,
+        "2024-12-02",
+        "2025-01-02",
+        "fixture-v1",
+        issuer="ric",
+        ric_facts={
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-02",
+        },
+    )
+    assert owner.close_and_fund(2024, "2025-01-01", "fixture-v1", [])["tax"] == 0
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="settlement"):
+        owner.fill("sell", "X", 1, 150, "2025-01-02", "fixture-v1")
+    assert owner.snapshot() == before
+    owner.settle_ric(
+        "d1",
+        "2025-01-02",
+        "2025-01-02",
+        "2025-01-02",
+        "fixture-v1",
+        observed_amount=10,
+        as_of="2025-01-02",
+    )
+    owner.fill("sell", "X", 1, 150, "2025-01-02", "fixture-v1")
+    result = owner.close_year(2025, "2025-12-31", "fixture-v1")
+    assert result == {"tax": pytest.approx(12), "cash": pytest.approx(145.6)}
+    adjustment = next(e for e in owner.audit_events() if e.kind == "tax_adjustment")
+    assert adjustment.payload["year"] == 2024
+    assert adjustment.payload["amount"] == pytest.approx(2.4)
+
+
+def test_ric_receipt_requires_available_matching_evidence() -> None:
+    """A mismatch or an as-of before evidence leaves the prior close intact."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2024-11-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.entitle(
+        "d",
+        "X",
+        10,
+        "2024-12-02",
+        "2025-01-10",
+        "fixture-v1",
+        issuer="ric",
+        ric_facts={
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-08",
+        },
+    )
+    owner.close_and_fund(2024, "2025-01-01", "fixture-v1", [])
+    provisional = next(event for event in owner.audit_events() if event.kind == "ric_provisional")
+    assert provisional.payload["id"] == "d"
+    assert provisional.payload["year"] == 2024
+    before = owner.snapshot()
+    with pytest.raises(ValueError):
+        owner.settle_ric(
+            "d",
+            "2025-01-10",
+            "2025-01-15",
+            "2025-01-16",
+            "fixture-v1",
+            observed_amount=9,
+            as_of="2025-01-16",
+        )
+    assert owner.snapshot() == before
+    with pytest.raises(ValueError):
+        owner.settle_ric(
+            "d",
+            "2025-01-10",
+            "2025-01-15",
+            "2025-01-16",
+            "fixture-v1",
+            observed_amount=10,
+            as_of="2025-01-12",
+        )
+    assert owner.snapshot() == before
+    with pytest.raises(ValueError):
+        owner.settle_ric(
+            "d",
+            "2025-01-10",
+            "2025-01-15",
+            "2025-01-16",
+            "fixture-v1",
+            observed_amount=10,
+            as_of="2026-01-01",
+        )
+    assert owner.snapshot() == before
+    owner.settle_ric(
+        "d",
+        "2025-01-10",
+        "2025-01-15",
+        "2025-01-16",
+        "fixture-v1",
+        observed_amount=10,
+        as_of="2025-01-16",
+    )
+    assert owner.snapshot()["cash"] == pytest.approx(7.6)

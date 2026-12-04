@@ -60,6 +60,7 @@ def _pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def initial_head(opening: dict[str, Any], manifest: dict[str, Any]) -> str:
     """Pin the caller-supplied synthetic opening and empty event manifest."""
+    _open(opening, manifest)
     return _hash({"version": 1, "opening": opening, "manifest": manifest})
 
 
@@ -95,6 +96,7 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "interest",
         "entitle",
         "receive",
+        "settle_ric",
         "classify",
         "close_and_fund",
         "close_year",

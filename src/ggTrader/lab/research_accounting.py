@@ -5,6 +5,7 @@ import re
 from copy import deepcopy
 from dataclasses import asdict
 from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import pandas as pd
@@ -17,6 +18,19 @@ from ggTrader.lab.research_tax_lots_v1 import (
     TaxParams,
     _Lot,
 )
+
+
+def _calendar(value: Any) -> date:
+    """Parse an unambiguous ISO date without accepting timestamps."""
+    if not isinstance(value, str):
+        raise ValueError("Invalid date")
+    try:
+        result = date.fromisoformat(value)
+    except ValueError as error:
+        raise ValueError("Invalid date") from error
+    if result.isoformat() != value:
+        raise ValueError("Invalid date")
+    return result
 
 
 def _check_share_totals(book: TaxLotBook) -> None:
@@ -276,6 +290,11 @@ class ResearchAccounting:
             not item["received"] and day > item["pay_date"] for item in self._distributions.values()
         ):
             raise ValueError("A dividend payment is overdue")
+        if any(
+            item["issuer"] == "ric" and not item["received"] and day >= item["earliest_cash"]
+            for item in self._distributions.values()
+        ):
+            raise ValueError("RIC settlement is required before this action")
         return day
 
     def _staged(self, day: date) -> TaxLotBook:
@@ -299,6 +318,7 @@ class ResearchAccounting:
         source_pin: str,
         *,
         issuer: str | None = None,
+        ric_facts: dict[str, str] | None = None,
     ) -> None:
         """Record an ex-date receivable before the day's trading."""
         day = self._check(ex_date, source_pin)
@@ -323,13 +343,42 @@ class ResearchAccounting:
         ordinary_january = (
             issuer == "non_ric_non_reit" and payable.year == day.year + 1 and payable.month == 1
         )
+        earliest_cash = payable
+        if issuer == "ric":
+            if not isinstance(ric_facts, dict) or set(ric_facts) != {
+                "declaration",
+                "record",
+                "known_date",
+                "earliest_cash_date",
+            }:
+                raise ValueError("RIC facts are required")
+            declaration, record, known, earliest_cash = (
+                _calendar(ric_facts[key])
+                for key in ("declaration", "record", "known_date", "earliest_cash_date")
+            )
+            if not (
+                declaration.year == day.year == record.year
+                and declaration.month in (10, 11, 12)
+                and record.month in (10, 11, 12)
+                and declaration <= record
+                and declaration <= known <= day <= earliest_cash <= payable
+                and payable.year == day.year + 1
+                and payable.month == 1
+            ):
+                raise ValueError("Invalid or late RIC facts")
         if (
             payable.isoformat() != pay_date
             or payable < day
-            or ((payable.year != day.year or payable.month == 1) and not ordinary_january)
+            or (
+                (payable.year != day.year or payable.month == 1)
+                and not ordinary_january
+                and issuer != "ric"
+            )
         ):
             raise ValueError("January or cross-year dividend timing is unsupported")
-        if issuer not in (None, "non_ric_non_reit"):
+        if issuer not in (None, "non_ric_non_reit", "ric") or (
+            issuer != "ric" and ric_facts is not None
+        ):
             raise ValueError("Unsupported issuer classification")
         if (
             isinstance(per_share, bool)
@@ -354,6 +403,7 @@ class ResearchAccounting:
                 "amount": amount,
                 "pay_date": pay_date,
                 "issuer": issuer,
+                **({"ric_facts": ric_facts} if issuer == "ric" else {}),
             },
         )
         self._book, self._date = book, day
@@ -365,6 +415,7 @@ class ResearchAccounting:
             "received": False,
             "classified": False,
             "issuer": issuer,
+            "earliest_cash": earliest_cash,
         }
 
     def receive(self, ident: str, day: str, source_pin: str) -> None:
@@ -386,6 +437,87 @@ class ResearchAccounting:
         )
         self._book, self._date = book, parsed
         item["received"] = True
+
+    def settle_ric(
+        self,
+        ident: str,
+        actual_date: str,
+        observed_date: str,
+        payment_date: str,
+        source_pin: str,
+        *,
+        observed_amount: float,
+        as_of: str,
+    ) -> None:
+        """Atomically book an evidenced synthetic January RIC payment and revision."""
+        if self._closed or source_pin != self._source_pin:
+            raise ValueError("Closed account or mismatched source pin")
+        item = self._distributions.get(ident)
+        if item is None or item["issuer"] != "ric" or item["received"]:
+            raise ValueError("Missing or settled RIC entitlement")
+        actual, observed, payment, cutoff = map(
+            _calendar, (actual_date, observed_date, payment_date, as_of)
+        )
+        year = item["ex_date"].year
+        if not (
+            item["earliest_cash"] <= actual <= observed <= payment <= cutoff
+            and actual.year == year + 1
+            and actual.month == 1
+            and cutoff.year == year + 1
+            and self._date is not None
+            and self._date < item["earliest_cash"]
+            and self._date <= actual
+        ):
+            raise ValueError("Unsupported RIC settlement chronology")
+        if isinstance(observed_amount, bool) or not isinstance(observed_amount, (int, float)):
+            raise ValueError("Invalid observed receipt amount")
+        try:
+            difference = abs(Decimal(str(observed_amount)) - Decimal(str(item["amount"])))
+        except InvalidOperation as error:
+            raise ValueError("Invalid observed receipt amount") from error
+        if not difference.is_finite() or difference > Decimal("0.000000001"):
+            raise ValueError("Observed receipt amount mismatch")
+        if any(
+            other is not item and not other["classified"] for other in self._distributions.values()
+        ):
+            raise ValueError("Other unsettled distributions are unsupported")
+        book = self._staged(actual)
+        if set(book._assessments) != {year} or book.unpaid_tax != 0 or book.cf_st or book.cf_lt:
+            raise ValueError("A fully funded prior-year assessment is required")
+        if any(sale.realization.gain < 0 for sale in book._sales) or any(
+            event.kind == "tax_adjustment" for event in book.events
+        ):
+            raise ValueError("Losses and earlier amendments are unsupported")
+        book.cash += item["amount"]
+        if not math.isfinite(book.cash):
+            raise ValueError("Nonfinite dividend cash")
+        book._append(
+            "distribution_receipt", pd.Timestamp(actual), {"id": ident, "amount": item["amount"]}
+        )
+        book._income.append(
+            (pd.Timestamp(date(year, 12, 31)), "unqualified_dividend", item["amount"])
+        )
+        _check_tax_totals(book)
+        book._append(
+            "distribution_classification",
+            pd.Timestamp(observed),
+            {
+                "id": ident,
+                "character": "unqualified",
+                "amount": item["amount"],
+                "tax_year": year,
+                "actual_date": actual_date,
+                "observed_amount": observed_amount,
+            },
+        )
+        book._refresh_assessments(pd.Timestamp(observed))
+        due = book.unpaid_tax
+        if not math.isfinite(due):
+            raise ValueError("Nonfinite RIC tax adjustment")
+        book.pay_tax(due, pd.Timestamp(payment))
+        _check_tax_totals(book)
+        self._book, self._date = book, cutoff
+        item["received"] = item["classified"] = True
 
     def classify(self, ident: str, character: str, day: str, source_pin: str) -> None:
         """Record later nonqualified character without crediting cash again."""
@@ -555,10 +687,10 @@ class ResearchAccounting:
         if any(
             not item["classified"]
             and not (
-                item["issuer"] == "non_ric_non_reit"
+                item["issuer"] in ("non_ric_non_reit", "ric")
                 and not item["received"]
                 and item["pay_date"].year == year + 1
-                and item["pay_date"] > payment
+                and item["earliest_cash"] > payment
             )
             for item in self._distributions.values()
         ):
@@ -575,6 +707,13 @@ class ResearchAccounting:
             ):
                 raise ValueError("Unresolved wash window")
         tax = book.year_end(year, close)
+        for ident, item in self._distributions.items():
+            if item["issuer"] == "ric" and not item["received"]:
+                book._append(
+                    "ric_provisional",
+                    close,
+                    {"id": ident, "year": year, "policy": "exclude_pending_receipt"},
+                )
         _check_tax_totals(book)
         if book.cf_st or book.cf_lt:
             raise ValueError("Loss carry is unsupported")

@@ -135,6 +135,16 @@ retained caller head. Its durable caller records requests before publication and
 recovers an exact uncertain successor. The fictional January example replays to
 $145.60 through this path. The journal only accepts an empty, caller-asserted
 distribution manifest; it cannot prove completeness or detect an omitted event.
-It does not capture daily marks, enforce external evidence or support RIC
-settlement. Independent review and accounting acceptance remain open.
+It does not capture daily marks or enforce external evidence. The shared owner
+and journal now exercise a narrow synthetic RIC
+case with a declared and record-dated fourth-quarter distribution, actual
+January cash and later observed evidence. The preceding assessment explicitly
+excludes pending receipt; after evidence, the model revises and funds the prior
+year. The initial cash date is an asserted lower bound that blocks intermediate
+actions. Classification is asserted fully unqualified at receipt observation;
+losses and existing amendments are unsupported. The 2024 tax revision is
+$2.40, 2025 tax is $12 and final cash is $145.60 in the hand case. The source,
+amount and timing remain unverified caller assertions; conflicts do not yet
+create a durable blocked record. Independent review and accounting acceptance
+remain open.
 It is not comparison-ready and has not received independent review.

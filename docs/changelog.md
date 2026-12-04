@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. The shared synthetic owner and journal now run a narrow unqualified RIC January hand case: a provisional 2024 assessment is revised by $2.40 after payment evidence, 2025 tax is $12 and final cash is $145.60. The asserted earliest cash date blocks intervening actions. The empty manifest, source assertions, lack of later classification and lack of durable conflict stops block comparison acceptance. This slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Added a shared synthetic owner journal with independently retained caller head and exact uncertain-retry recovery. The fictional January ordinary dividend replays to $145.60 after restart. The journal supports only an empty caller-asserted event manifest and does not journal daily marks; verified completeness and accounting acceptance remain open. This slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. The shared synthetic owner now replays an attested same-year pre-window fill history of at least 30 days. Its precommitted 16-day replacement raises basis to $110 and leaves $187.60 after tax. Cross-year replay, verified completeness and accounting acceptance remain open. This slice is self-reviewed.
