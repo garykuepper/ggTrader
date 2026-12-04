@@ -226,3 +226,82 @@ def test_finite_cash_does_not_hide_annual_gain_overflow() -> None:
     with pytest.raises(ValueError, match="nonfinite"):
         owner.fill("sell", "Y", 1, 1e308, "2025-01-04", "fixture-v1")
     assert owner.snapshot() == before
+
+
+def test_unpaid_dividend_remains_valued_after_sale_until_classification() -> None:
+    """Ex-date entitlement survives a sale, pays once, and receives later character."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting.from_lots(
+        cash=0,
+        source_pin="fixture-v1",
+        start="2025-01-01",
+        lots=[{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-12-01"}],
+        no_prior_tax_or_pending_wash=True,
+        complete_opening=True,
+        no_prior_wash_adjustments=True,
+    )
+    owner.entitle("d1", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+    assert owner.mark({"X": 99}, "2025-05-01", "fixture-v1") == pytest.approx(100)
+    owner.fill("sell", "X", 1, 99, "2025-05-02", "fixture-v1")
+    assert owner.mark({}, "2025-05-02", "fixture-v1") == pytest.approx(100)
+    owner.receive("d1", "2025-05-15", "fixture-v1")
+    assert owner.mark({}, "2025-05-15", "fixture-v1") == pytest.approx(100)
+    with pytest.raises(ValueError, match="already"):
+        owner.receive("d1", "2025-05-15", "fixture-v1")
+    owner.classify("d1", "unqualified", "2025-05-20", "fixture-v1")
+    events = owner.audit_events()
+    assert [
+        event.date.date().isoformat()
+        for event in events
+        if event.kind == "distribution_classification"
+    ] == ["2025-05-20"]
+    assert (
+        next(
+            event.payload["tax_year"]
+            for event in events
+            if event.kind == "distribution_classification"
+        )
+        == 2025
+    )
+
+
+def test_mark_rejects_missing_or_adjusted_prices_and_unknown_character() -> None:
+    """Inputs cannot be silently treated as raw or final classification."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=100, source_pin="fixture-v1")
+    owner.fill("buy", "X", 1, 100, "2025-01-01", "fixture-v1")
+    with pytest.raises(ValueError):
+        owner.mark({}, "2025-01-02", "fixture-v1")
+    with pytest.raises(ValueError):
+        owner.mark({"X": 100}, "2025-01-02", "fixture-v1", price_basis="adjusted")
+    owner.entitle("d1", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+    owner.receive("d1", "2025-05-15", "fixture-v1")
+    with pytest.raises(ValueError, match="classification"):
+        owner.close_and_fund(2025, "2026-01-02", "fixture-v1", [])
+
+
+def test_classified_dividend_enters_tax_once_at_payment_year() -> None:
+    """The owner pays $0.24 tax on the one-dollar nonqualified receipt."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=100, source_pin="fixture-v1")
+    owner.fill("buy", "X", 1, 100, "2025-01-02", "fixture-v1")
+    owner.entitle("d1", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+    owner.receive("d1", "2025-05-15", "fixture-v1")
+    owner.classify("d1", "unqualified", "2025-05-20", "fixture-v1")
+    owner.fill("sell", "X", 1, 100, "2025-06-01", "fixture-v1")
+    result = owner.close_year(2025, "2025-12-31", "fixture-v1")
+    assert result == {"tax": pytest.approx(0.24), "cash": pytest.approx(100.76)}
+
+
+def test_january_receipts_and_duplicate_distributions_fail_closed() -> None:
+    """Unsupported January tax recognition and ambiguous duplicate IDs stop."""
+    module = importlib.import_module("ggTrader.lab.research_accounting")
+    owner = module.ResearchAccounting(cash=100, source_pin="fixture-v1")
+    owner.fill("buy", "X", 1, 100, "2025-01-02", "fixture-v1")
+    with pytest.raises(ValueError, match="January"):
+        owner.entitle("jan", "X", 1, "2025-01-03", "2025-01-10", "fixture-v1")
+    owner.entitle("d1", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+    before = owner.snapshot()
+    with pytest.raises(ValueError, match="Duplicate"):
+        owner.entitle("d2", "X", 1, "2025-05-01", "2025-05-15", "fixture-v1")
+    assert owner.snapshot() == before

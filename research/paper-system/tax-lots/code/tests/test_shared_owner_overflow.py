@@ -16,3 +16,76 @@ def test_sale_cash_overflow_leaves_account_and_date_unchanged():
         account.fill("sell", "X", 1, 1e308, "2024-01-03", "pin")
     assert account.snapshot() == before
     account.fill("sell", "X", 1, 0, "2024-01-02", "pin")
+
+
+def test_opening_and_fill_reject_nonfinite_total_shares():
+    """Each symbol's combined quantity must remain finite."""
+    lots = [
+        {"id": "a", "symbol": "X", "qty": 1e308, "basis": 0, "date": "2023-01-01"},
+        {"id": "b", "symbol": "X", "qty": 1e308, "basis": 0, "date": "2023-01-02"},
+    ]
+    with pytest.raises(ValueError, match="nonfinite"):
+        ResearchAccounting.from_lots(0, "pin", "2024-01-01", lots, True, True, True)
+    account = ResearchAccounting(0, "pin")
+    account.fill("buy", "X", 1e308, 0, "2024-01-01", "pin")
+    before = account.snapshot()
+    with pytest.raises(ValueError, match="nonfinite"):
+        account.fill("buy", "X", 1e308, 0, "2024-01-03", "pin")
+    assert account.snapshot() == before
+    account.fill("sell", "X", 1, 0, "2024-01-02", "pin")
+
+
+def test_opening_event_pins_cash_and_attestations():
+    """Opening evidence identifies the starting cash and asserted history."""
+    first = ResearchAccounting.from_lots(1, "pin", "2024-01-01", [], True, True, True)
+    second = ResearchAccounting.from_lots(2, "pin", "2024-01-01", [], True, True, True)
+    assert first.snapshot()["events"] != second.snapshot()["events"]
+    payload = first._book.events[-1].payload
+    assert payload["cash"] == 1
+    assert payload["complete_opening"] is True
+    assert payload["no_prior_tax_or_pending_wash"] is True
+    assert payload["no_prior_wash_adjustments"] is True
+    assert payload["tax_params"]
+
+
+def test_funding_rejects_quantity_above_owned_shares():
+    """A snapped fill must not distort the stated gross proceeds and cost."""
+    account = ResearchAccounting.from_lots(
+        0,
+        "pin",
+        "2024-01-01",
+        [{"id": "x", "symbol": "X", "qty": 1e12, "basis": 0, "date": "2023-01-01"}],
+        True,
+        True,
+        True,
+    )
+    account.interest(100, "2024-06-01", "pin")
+    before = account.snapshot()
+    with pytest.raises(ValueError, match="quantity"):
+        account.close_and_fund(
+            2024,
+            "2025-01-02",
+            "pin",
+            [
+                {
+                    "symbol": "X",
+                    "qty": 1e12 + 0.5,
+                    "price": 100,
+                    "cost": 1e12,
+                    "date": "2025-01-02",
+                },
+            ],
+        )
+    assert account.snapshot() == before
+
+
+def test_cumulative_tax_overflow_rolls_back_close():
+    """Finite annual payments must not overflow the total paid or assessments."""
+    account = ResearchAccounting(0, "pin")
+    account.interest(1e308, "2024-01-03", "pin")
+    account._book._assessments[2023] = 1.7e308
+    account._book._paid = 1.7e308
+    before = account.snapshot()
+    with pytest.raises(ValueError, match="nonfinite"):
+        account.close_and_fund(2024, "2025-01-02", "pin", [])
+    assert account.snapshot() == before

@@ -116,7 +116,10 @@ gain-only funding sale and immediate synthetic cash settlement may bridge two
 tax years. Funding losses, amendments, unresolved washes and carries stop.
 Its source pin is a caller assertion, not verified provenance.
 Same-day purchase ties are unsupported because original ordering is unknown.
-The attestations remain caller assertions. The owner has no dividend, split,
-durable replay, pre-window fill replay or daily account
-value interface, and does not connect to the separate durable caller yet.
+The attestations remain caller assertions. The owner records ex-date synthetic
+receivables, payable cash and later unqualified classification separately, and
+marks cash, shares and unpaid receivables using caller-asserted raw prices.
+January and cross-year payments, qualified or mixed character, and missing
+classification remain unsupported. The owner has no split, durable replay or
+pre-window fill replay, and does not connect to the separate durable caller yet.
 It is not comparison-ready and has not received independent review.
