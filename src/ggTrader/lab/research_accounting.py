@@ -208,6 +208,7 @@ class ResearchAccounting:
         self._date: date | None = None
         self._closed = False
         self._distributions: dict[str, dict[str, Any]] = {}
+        self._conservative_ric = False
 
     @classmethod
     def from_lots(
@@ -379,15 +380,30 @@ class ResearchAccounting:
         if self._date and day.year != self._date.year:
             raise ValueError("Multiple tax years are unsupported")
         if any(
-            not item["received"] and day > item["pay_date"] for item in self._distributions.values()
+            not item["received"]
+            and day > item["pay_date"]
+            and not (self._conservative_ric and item["issuer"] == "ric")
+            for item in self._distributions.values()
         ):
             raise ValueError("A dividend payment is overdue")
         if any(
-            item["issuer"] == "ric" and not item["received"] and day >= item["earliest_cash"]
+            item["issuer"] == "ric"
+            and not self._conservative_ric
+            and not item["received"]
+            and day >= item["earliest_cash"]
             for item in self._distributions.values()
         ):
             raise ValueError("RIC settlement is required before this action")
         return day
+
+    def enable_conservative_ric(self, day: str, source_pin: str) -> None:
+        """Keep an unobserved synthetic RIC receipt nonspendable until observed."""
+        parsed = self._check(day, source_pin)
+        if self._conservative_ric or self._distributions:
+            raise ValueError("RIC cash policy must be set once before entitlements")
+        book = self._staged(parsed)
+        book._append("ric_cash_policy", pd.Timestamp(parsed), {"policy": "unobserved_receivable"})
+        self._book, self._date, self._conservative_ric = book, parsed, True
 
     def _staged(self, day: date) -> TaxLotBook:
         """Pin an empty opening at its first actual modeled action."""
@@ -534,6 +550,8 @@ class ResearchAccounting:
         item = self._distributions.get(ident)
         if item is None:
             raise ValueError("Unknown distribution")
+        if item["issuer"] == "ric":
+            raise ValueError("RIC requires an evidenced receipt")
         if item["received"]:
             raise ValueError("Dividend already received")
         if parsed != item["pay_date"]:
@@ -547,6 +565,125 @@ class ResearchAccounting:
         )
         self._book, self._date = book, parsed
         item["received"] = True
+
+    def observe_ric(
+        self,
+        ident: str,
+        actual_date: str,
+        observed_date: str,
+        source_pin: str,
+        *,
+        observed_amount: float,
+        receipt_id: str,
+        revision: str,
+    ) -> None:
+        """Move an observed synthetic RIC receivable into spendable cash."""
+        if not self._conservative_ric:
+            raise ValueError("Conservative RIC cash policy is required")
+        observed = self._check(observed_date, source_pin)
+        actual = _calendar(actual_date)
+        item = self._distributions.get(ident)
+        if item is None or item["issuer"] != "ric" or item["received"]:
+            raise ValueError("Missing or observed RIC entitlement")
+        year = item["ex_date"].year
+        if not (
+            item["earliest_cash"] <= actual <= observed
+            and actual.month == 1
+            and actual.year == year + 1
+            and observed.year == year + 1
+        ):
+            raise ValueError("Unsupported receipt chronology")
+        if any(
+            not isinstance(value, str) or not value.strip() or value.strip().casefold() == "unknown"
+            for value in (receipt_id, revision)
+        ):
+            raise ValueError("Receipt identity and revision are required")
+        _match_receipt(observed_amount, item["amount"])
+        book = self._staged(observed)
+        if set(book._assessments) != {year} or book.unpaid_tax != 0:
+            raise ValueError("A fully funded prior-year assessment is required")
+        book.cash += item["amount"]
+        if not math.isfinite(book.cash):
+            raise ValueError("Nonfinite receipt cash")
+        book._append(
+            "ric_receipt_observed",
+            pd.Timestamp(observed),
+            {
+                "id": ident,
+                "actual_date": actual_date,
+                "amount": item["amount"],
+                "receipt_id": receipt_id,
+                "revision": revision,
+                "source": source_pin,
+            },
+        )
+        self._book, self._date = book, observed
+        item["received"] = True
+        item["observed_date"] = observed
+        item["receipt_evidence"] = {
+            "actual_date": actual_date,
+            "observed_date": observed_date,
+            "observed_amount": observed_amount,
+            "receipt_id": receipt_id,
+            "revision": revision,
+            "source_pin": source_pin,
+        }
+
+    def classify_ric(  # noqa: PLR0913
+        self,
+        ident: str,
+        available_date: str,
+        payment_date: str,
+        source_pin: str,
+        *,
+        character: str,
+        classification_source: str,
+        revision: str,
+    ) -> None:
+        """Post and fund a later synthetic RIC classification without backdating knowledge."""
+        payment = self._check(payment_date, source_pin)
+        available = _calendar(available_date)
+        item = self._distributions.get(ident)
+        if item is None or item["issuer"] != "ric" or not item["received"] or item["classified"]:
+            raise ValueError("Missing, unobserved or classified RIC entitlement")
+        if not self._conservative_ric or character != "unqualified":
+            raise ValueError("Unsupported RIC character or cash policy")
+        if self._date is None or not (item["observed_date"] <= self._date <= available <= payment):
+            raise ValueError("Unsupported classification chronology")
+        if any(
+            not isinstance(value, str) or not value.strip() or value.strip().casefold() == "unknown"
+            for value in (classification_source, revision)
+        ):
+            raise ValueError("Classification source and revision are required")
+        year = item["ex_date"].year
+        book = self._staged(available)
+        if set(book._assessments) != {year} or book.unpaid_tax != 0 or book.cf_st or book.cf_lt:
+            raise ValueError("A fully funded prior-year assessment is required")
+        if any(sale.realization.gain < 0 for sale in book._sales) or any(
+            event.kind == "tax_adjustment" for event in book.events
+        ):
+            raise ValueError("Losses and earlier amendments are unsupported")
+        book._income.append(
+            (pd.Timestamp(date(year, 12, 31)), "unqualified_dividend", item["amount"])
+        )
+        _check_tax_totals(book)
+        book._append(
+            "ric_classification_observed",
+            pd.Timestamp(available),
+            {
+                "id": ident,
+                "amount": item["amount"],
+                "tax_year": year,
+                "character": character,
+                "source": classification_source,
+                "revision": revision,
+            },
+        )
+        book._refresh_assessments(pd.Timestamp(available))
+        book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
+        _check_tax_totals(book)
+        self._book, self._date = book, payment
+        item["classified"] = True
 
     def settle_ric(  # noqa: PLR0913
         self,
@@ -640,6 +777,8 @@ class ResearchAccounting:
         item = self._distributions.get(ident)
         if item is None or not item["received"] or item["classified"]:
             raise ValueError("Dividend receipt is missing or already classified")
+        if item["issuer"] == "ric":
+            raise ValueError("RIC requires prior-year classification")
         if character != "unqualified":
             raise ValueError("Only unqualified character is supported")
         book = self._staged(parsed)

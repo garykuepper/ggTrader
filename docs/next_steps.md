@@ -215,7 +215,7 @@ Version 4 daily marks now report gross, accrued modeled tax and after-tax value,
 
 The v3 year-end mark's provisional rule now preserves pre-v4 replay, checked against a frozen tiny-wash fixture and separately retained head. Independent re-review remains required.
 
-The [continuous RIC hand case](../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommits a conservative nonspendable-receivable rule; its implementation is not yet complete.
+The [continuous RIC hand case](../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommitted a conservative nonspendable-receivable rule. Synthetic journal version 5 now exercises it with separately observed receipt and later unqualified classification; qualified character, losses, funded RIC tax sales and verified sources remain open.
 
 The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo EOD as a candidate but does not verify its instrument-specific timing, price semantics or warm-up. Newly captured sessions alone would reach 273 closes in January 2028 under the stated calendar assumptions. The end date remains unchanged; no collection or registration is authorized by the contract.
 

@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from ggTrader.lab.research_accounting import ResearchAccounting
+from ggTrader.lab.research_accounting import ResearchAccounting, _calendar, _match_receipt
 from ggTrader.lab.research_accounting_caller import _encode, _sync_directory, _write
 
 
@@ -40,8 +40,48 @@ def _conflict_id(origin: dict[str, Any], occupied: set[str]) -> str:
     return candidate
 
 
-def _expected_conflict(manifest: dict[str, Any], old: Any, new: Any) -> bool:
+def _receipt_conflict(owner: ResearchAccounting, command: dict[str, Any]) -> bool:
+    """Identify receipt facts contradicting a registered RIC entitlement."""
+    if command.get("kind") != "observe_ric" or not isinstance(command.get("inputs"), dict):
+        return False
+    inputs = command["inputs"]
+    item = owner._distributions.get(inputs.get("ident"))
+    if item is None or item["issuer"] != "ric":
+        return False
+    required = {
+        "ident",
+        "actual_date",
+        "observed_date",
+        "source_pin",
+        "observed_amount",
+        "receipt_id",
+        "revision",
+    }
+    if set(inputs) != required:
+        return False
+    if item["received"]:
+        return _encode({key: inputs[key] for key in required - {"ident"}}) != _encode(
+            item.get("receipt_evidence")
+        )
+    try:
+        actual = _calendar(inputs["actual_date"])
+        _match_receipt(inputs["observed_amount"], item["amount"])
+    except ValueError:
+        return True
+    return (
+        actual < item["earliest_cash"]
+        or actual.year != item["ex_date"].year + 1
+        or actual.month != 1
+        or inputs["source_pin"] != owner._source_pin
+    )
+
+
+def _expected_conflict(
+    manifest: dict[str, Any], owner: ResearchAccounting, old: Any, new: Any
+) -> bool:
     """Identify changed known-event evidence under an occupied caller ID."""
+    if manifest["version"] == 5 and isinstance(new, dict) and _receipt_conflict(owner, new):
+        return _encode(old) != _encode(new)
     if (
         not isinstance(new, dict)
         or new.get("kind") != "entitle"
@@ -128,7 +168,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or manifest["version"] not in (1, 2, 3, 4)
+        or manifest["version"] not in (1, 2, 3, 4, 5)
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -229,6 +269,35 @@ def _close_mark(
     return _after_tax_mark(owner, close_day, value)
 
 
+def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[str, Any]) -> None:
+    """Validate the operation's format version and last saved close boundary."""
+    if (
+        kind in ("enable_conservative_ric", "observe_ric", "classify_ric")
+        and owner._manifest_version != 5
+    ):
+        raise ValueError("Conservative RIC operations require manifest version 5")
+    if kind == "settle_ric" and owner._manifest_version == 5:
+        raise ValueError("Version 5 requires the conservative RIC receipt path")
+    action_date = inputs.get(
+        "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))
+    )
+    if kind == "observe_ric":
+        action_date = inputs.get("observed_date")
+    if kind == "classify_ric":
+        action_date = inputs.get("available_date")
+    if kind == "close_and_fund" and type(inputs.get("year")) is int:
+        action_date = f"{inputs['year']:04d}-12-31"
+    if (
+        owner._journal_mark_date is not None
+        and isinstance(action_date, str)
+        and (
+            action_date < owner._journal_mark_date
+            or (action_date == owner._journal_mark_date and kind not in ("mark", "audit"))
+        )
+    ):
+        raise ValueError("Action precedes or coincides with a saved mark")
+
+
 def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, Any]:
     """Replay a limited explicit set of owner operations."""
     if not isinstance(command, dict) or set(command) != {"kind", "inputs"}:
@@ -241,6 +310,9 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "entitle",
         "receive",
         "settle_ric",
+        "enable_conservative_ric",
+        "observe_ric",
+        "classify_ric",
         "classify",
         "close_and_fund",
         "close_year",
@@ -250,22 +322,9 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     }
     if not isinstance(kind, str) or kind not in allowed or not isinstance(inputs, dict):
         raise ValueError("Unsupported command")
+    _check_version_and_mark(owner, kind, inputs)
     inputs = dict(inputs)
     close_mark = inputs.pop("close_mark", None) if kind == "close_and_fund" else None
-    action_date = inputs.get(
-        "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))
-    )
-    if kind == "close_and_fund" and type(inputs.get("year")) is int:
-        action_date = f"{inputs['year']:04d}-12-31"
-    if (
-        owner._journal_mark_date is not None
-        and isinstance(action_date, str)
-        and (
-            action_date < owner._journal_mark_date
-            or (action_date == owner._journal_mark_date and kind not in ("mark", "audit"))
-        )
-    ):
-        raise ValueError("Action precedes or coincides with a saved mark")
     computed_close_mark = _close_mark(owner, inputs, close_mark)
     if kind == "audit":
         if set(inputs) != {"day", "source_pin"} or inputs["source_pin"] != owner._source_pin:
@@ -326,6 +385,26 @@ def _check_earlier(owner: ResearchAccounting, events: list[dict[str, Any]], ex_d
         raise ValueError("An earlier entitlement must be registered first")
 
 
+def _check_expected(
+    owner: ResearchAccounting, events: list[dict[str, Any]], inputs: dict[str, Any]
+) -> None:
+    """Reject an action that advances past a missing expected entitlement."""
+    day = inputs.get(
+        "as_of",
+        inputs.get(
+            "day",
+            inputs.get("payment_date", inputs.get("observed_date", inputs.get("actual_date"))),
+        ),
+    )
+    if not isinstance(day, str):
+        raise ValueError("Command date is required")
+    if any(
+        event["inputs"]["ident"] not in owner._distributions and event["inputs"]["ex_date"] <= day
+        for event in events
+    ):
+        raise ValueError("Expected entitlement must be registered first")
+
+
 def _apply(
     owner: ResearchAccounting, manifest: dict[str, Any], command: dict[str, Any]
 ) -> dict[str, Any]:
@@ -338,6 +417,9 @@ def _apply(
         raise ValueError("Invalid command")
     kind, inputs = command.get("kind"), dict(command["inputs"])
     events = manifest["events"]
+    if manifest["version"] == 5 and _receipt_conflict(owner, command):
+        owner._journal_blocked = True
+        return {**_snapshot(owner), "blocked": True}
     if kind == "entitle":
         expected = next((e for e in events if e["inputs"]["ident"] == inputs.get("ident")), None)
         if expected is None:
@@ -349,17 +431,7 @@ def _apply(
         _check_earlier(owner, events, expected["inputs"]["ex_date"])
         command = {"kind": kind, "inputs": inputs}
     else:
-        day = inputs.get(
-            "as_of", inputs.get("day", inputs.get("payment_date", inputs.get("actual_date")))
-        )
-        if not isinstance(day, str):
-            raise ValueError("Command date is required")
-        for event in events:
-            if (
-                event["inputs"]["ident"] not in owner._distributions
-                and event["inputs"]["ex_date"] <= day
-            ):
-                raise ValueError("Expected entitlement must be registered first")
+        _check_expected(owner, events, inputs)
     try:
         result = _execute(owner, command)
     except ValueError:
@@ -400,14 +472,14 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
         origin = record.get("origin")
         if origin is not None:
             if (
-                data["manifest"]["version"] not in (2, 3, 4)
+                data["manifest"]["version"] not in (2, 3, 4, 5)
                 or not isinstance(origin, dict)
                 or set(origin) != {"caller_id", "command_hash", "previous"}
                 or origin["previous"] != head
                 or origin["command_hash"] != _hash(record["command"])
                 or origin["caller_id"] not in seen
                 or not _expected_conflict(
-                    data["manifest"], seen[origin["caller_id"]]["command"], record["command"]
+                    data["manifest"], owner, seen[origin["caller_id"]]["command"], record["command"]
                 )
                 or ident != _conflict_id(origin, set(seen))
             ):
@@ -427,7 +499,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
     snapshot = _snapshot(owner)
-    if owner._manifest_version in (2, 3, 4):
+    if owner._manifest_version in (2, 3, 4, 5):
         snapshot["blocked"] = owner._journal_blocked
     return {**snapshot, "head": head}
 
@@ -514,8 +586,8 @@ def transact(
         origin = None
         if prior is not None:
             if not (
-                data["manifest"]["version"] in (2, 3, 4)
-                and _expected_conflict(data["manifest"], prior["command"], command)
+                data["manifest"]["version"] in (2, 3, 4, 5)
+                and _expected_conflict(data["manifest"], owner, prior["command"], command)
                 and not owner._journal_blocked
             ):
                 raise ValueError("Conflicting transaction ID")

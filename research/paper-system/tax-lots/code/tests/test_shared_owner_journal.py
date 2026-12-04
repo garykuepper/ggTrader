@@ -1498,3 +1498,227 @@ def test_pre_v4_v3_wash_mark_replays_with_original_head(tmp_path) -> None:
     )
     assert result["close_mark"]["provisional"] is False
     assert journal.read_bytes() == data
+
+
+def test_conservative_ric_receivable_allows_known_cash_trading(tmp_path) -> None:
+    """The precommitted case trades known cash and never spends an unseen receipt."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    event = {"revision": "r1", "known_date": "2024-11-15", "inputs": inputs}
+    opening = {
+        "kind": "lots",
+        "cash": 50,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "book.json", backend, opening, {"version": 5, "events": [event]}
+    )
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2024-11-01", "source_pin": "s1"}},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r1"}})
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        },
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "Y",
+                "qty": 1,
+                "price": 50,
+                "day": "2025-01-12",
+                "source_pin": "s1",
+            },
+        },
+    )
+    before = caller.transact(
+        "mark-before",
+        {
+            "kind": "mark",
+            "inputs": {"prices": {"X": 100, "Y": 50}, "day": "2025-01-12", "source_pin": "s1"},
+        },
+    )
+    assert before["cash"] == 0
+    assert before["mark"]["gross_value"] == pytest.approx(160)
+    assert before["mark"]["provisional"] is True
+    with pytest.raises(ValueError, match="RIC"):
+        caller.transact(
+            "direct-receive",
+            {"kind": "receive", "inputs": {"ident": "r", "day": "2025-01-15", "source_pin": "s1"}},
+        )
+    assert caller.read() == before
+    with pytest.raises(ValueError, match="cash"):
+        caller.transact(
+            "overspend",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "buy",
+                    "symbol": "Z",
+                    "qty": 1,
+                    "price": 1,
+                    "day": "2025-01-13",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before
+    caller.transact(
+        "observe",
+        {
+            "kind": "observe_ric",
+            "inputs": {
+                "ident": "r",
+                "actual_date": "2025-01-10",
+                "observed_date": "2025-01-15",
+                "source_pin": "s1",
+                "observed_amount": 10,
+                "receipt_id": "receipt",
+                "revision": "r1",
+            },
+        },
+    )
+    observed = caller.transact(
+        "mark-observed",
+        {
+            "kind": "mark",
+            "inputs": {"prices": {"X": 100, "Y": 50}, "day": "2025-01-15", "source_pin": "s1"},
+        },
+    )
+    assert observed["cash"] == pytest.approx(10)
+    assert observed["mark"]["gross_value"] == pytest.approx(160)
+    with pytest.raises(ValueError, match="RIC"):
+        caller.transact(
+            "direct-classify",
+            {
+                "kind": "classify",
+                "inputs": {
+                    "ident": "r",
+                    "character": "unqualified",
+                    "day": "2025-02-01",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == observed
+    caller.transact(
+        "classify",
+        {
+            "kind": "classify_ric",
+            "inputs": {
+                "ident": "r",
+                "available_date": "2025-02-01",
+                "payment_date": "2025-02-02",
+                "source_pin": "s1",
+                "character": "unqualified",
+                "classification_source": "tax",
+                "revision": "r1",
+            },
+        },
+    )
+    final = caller.transact(
+        "mark-final",
+        {
+            "kind": "mark",
+            "inputs": {"prices": {"X": 100, "Y": 50}, "day": "2025-02-03", "source_pin": "s1"},
+        },
+    )
+    assert final["cash"] == pytest.approx(7.6)
+    assert final["mark"]["value"] == pytest.approx(157.6)
+    assert final["mark"]["provisional"] is False
+    assert DurableCaller(state, backend).read() == final
+
+
+def test_conservative_ric_conflicting_observed_amount_persists_stop(tmp_path) -> None:
+    """A receipt contradicting the pinned entitlement cannot be silently retried."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    event = {"revision": "r1", "known_date": "2024-11-15", "inputs": inputs}
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state = tmp_path / "caller.json"
+    caller = DurableCaller.create(
+        state, tmp_path / "book.json", backend, opening, {"version": 5, "events": [event]}
+    )
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2024-11-01", "source_pin": "s1"}},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r1"}})
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-01", "source_pin": "s1", "sales": []},
+        },
+    )
+    before = caller.read()
+    with pytest.raises(backend.JournalBlocked):
+        caller.transact(
+            "close",
+            {
+                "kind": "observe_ric",
+                "inputs": {
+                    "ident": "r",
+                    "actual_date": "2025-01-10",
+                    "observed_date": "2025-01-15",
+                    "source_pin": "s1",
+                    "observed_amount": 9,
+                    "receipt_id": "receipt",
+                    "revision": "r1",
+                },
+            },
+        )
+    after = DurableCaller(state, backend).read()
+    assert after["blocked"] is True
+    assert after["cash"] == before["cash"]

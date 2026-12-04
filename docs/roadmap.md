@@ -246,7 +246,7 @@ Version 4 synthetic daily marks also deduct accrued modeled liability and label 
 
 A version 3 replay correction preserves its prior year-end provisional rule for a frozen tiny-wash fixture; independent re-review remains open.
 
-A hypothetical continuous RIC case now pins its conservative cash rule and hand values before implementation; the existing trading pause remains in effect.
+A hypothetical continuous RIC case now runs with a conservative rule that keeps unobserved cash nonspendable while allowing trades using confirmed cash. Qualified character, losses, RIC tax-funding sales and verified evidence remain open.
 
 ## B5 and C8 full triage and testing
 

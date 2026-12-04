@@ -170,6 +170,18 @@ and $12.50 ordinary income, $4.125 tax and $21.875 cash. It is replayed through
 the shared journal. This fixture assumes no trading between earliest possible
 cash and settlement; it does not establish a complete continuous comparison.
 
+Version 5 adds an explicitly selected conservative RIC cash policy. Before
+receipt evidence, the distribution remains a nonspendable receivable; trading
+may use only confirmed cash. The receipt event is recorded when observed and
+retains its asserted economic payment date. A later, separately sourced
+unqualified classification revises the prior year and pays the resulting tax.
+The precommitted continuous fixture marks $160 before and after the receipt
+observation and $157.60 after paying $2.40. A conflicting observed amount or
+early actual payment creates a durable journal stop. This synthetic path does
+not yet support qualified classification, loss amendments, tax-funding sales,
+or independently verified distribution evidence. It does not establish real
+strategy results or accounting acceptance.
+
 An atomic terminal operation now stages sales, assessment and payment, seals
 the account on success, and rolls back insolvency. Terminal losses and prior
 unresolved wash windows remain unsupported. The journal can record a December
