@@ -71,6 +71,8 @@ The durable shared path now exposes replayed audit events and checks the precomm
 
 Version 4 synthetic daily marks also deduct accrued modeled liability and label unresolved character, pending washes and unsupported loss carries provisional. Earlier versions preserve their gross-only daily marks; verified source inputs and independent review remain open.
 
+The [continuous RIC hand case](../../../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommits a conservative cash rule and expected values before its implementation. It remains hypothetical.
+
 ## Task 4: Bind verified source records to accounting
 
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.

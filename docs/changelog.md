@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Precommitted a synthetic continuous RIC receipt case using a nonspendable receivable until evidence arrives. It is a hand calculation, not an implemented or accepted comparison.
+
 2026-12-03 blocker-resolution Task 3. Shared journal version 4 daily marks report gross value, accrued modeled tax and after-tax value, flagging unresolved distributions, washes and unsupported loss carries. A $100 interest fixture stays at $76 after tax before and after its $24 payment. Earlier journal versions retain their original daily mark semantics. This is synthetic, self-reviewed work; source verification and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Corrected the synthetic year-end mark in journal manifest version 3: the hand case labels $200 gross, $24 accrued liability and $176 after-tax value; January payment leaves $176 without a second deduction. Pending dividend classification makes the mark provisional. Versions 1 and 2 retain their earlier gross-only replay semantics. This fix is self-reviewed and accounting acceptance remains open.

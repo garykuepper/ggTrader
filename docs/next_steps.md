@@ -213,6 +213,8 @@ The shared journal now exposes dated lot and tax audit events. Its durable synth
 
 Version 4 daily marks now report gross, accrued modeled tax and after-tax value, with provisional flags for unresolved distributions, wash losses and unsupported loss carries. Real source semantics and completeness remain unverified.
 
+The [continuous RIC hand case](../research/audits/b5-c8-accounting/2026-12-03-continuous-ric-hand-case.md) precommits a conservative nonspendable-receivable rule; its implementation is not yet complete.
+
 The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) identifies Tiingo EOD as a candidate but does not verify its instrument-specific timing, price semantics or warm-up. Newly captured sessions alone would reach 273 closes in January 2028 under the stated calendar assumptions. The end date remains unchanged; no collection or registration is authorized by the contract.
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
