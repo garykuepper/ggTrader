@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03 blocker-resolution Task 3. Added journaled audit events and exercised the precommitted mixed-term, wash-boundary, tax-funding gain and insufficient-funding cases through the durable shared path. The close-mark guard now rejects same-day economic actions after a saved mark. The synthetic journal and mark tests passed 26 checks; real source verification and independent accounting acceptance remain open.
+
 2026-12-03 blocker-resolution Task 3. The shared synthetic journal now records and replays daily marks including unpaid receivables, and rejects later actions backdated before a saved mark. Prices labeled raw remain caller assertions; source verification and accounting acceptance are open. This slice is self-reviewed.
 
 2026-12-03 blocker-resolution Task 3. The shared synthetic owner and journal now exercise the precommitted RIC lot-level qualification case with separately dated receipt observation and later issuer classification. Three of four shares qualify, yielding $7.50 qualified income, $12.50 ordinary income, $4.125 tax and $21.875 cash. Complete holding history, no diminished risk, issuer evidence and source completeness remain caller assertions. The case remains self-reviewed and accounting acceptance is open.

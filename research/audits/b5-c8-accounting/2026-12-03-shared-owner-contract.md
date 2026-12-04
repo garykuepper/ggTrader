@@ -144,7 +144,10 @@ original transaction ID produces an origin-bound stop with collision-safe ID.
 The same stop applies when the reused ID belongs to an unrelated command or
 another event, and conflicting known evidence is checked before event order.
 The journal records synthetic raw-price daily marks and prevents subsequent
-commands from backdating before a recorded mark. It does not verify that a
+economic actions on or before a recorded close mark. A replayable audit
+command exposes the dated lot and tax events. The durable path now checks the
+precommitted mixed-term, day-30/day-31 wash, funding-gain and insufficient-
+funding examples, including lot basis and tax event values. It does not verify that a
 caller-supplied price is raw or enforce external evidence. The shared owner
 and journal now exercise a narrow synthetic RIC
 case with a declared and record-dated fourth-quarter distribution, actual

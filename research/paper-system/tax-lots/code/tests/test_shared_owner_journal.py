@@ -926,3 +926,224 @@ def test_saved_daily_mark_includes_unpaid_receivable(tmp_path) -> None:
     )
     assert mark["mark"]["value"] == pytest.approx(100)
     assert DurableCaller(tmp_path / "caller.json", backend).read() == mark
+
+
+def test_shared_journal_audit_exposes_dated_lot_and_tax_events(tmp_path) -> None:
+    """The mixed-term hand case exposes exact lot IDs and paid tax after replay."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2025-01-01",
+        "lots": [
+            {"id": "long", "symbol": "X", "qty": 1, "basis": 100, "date": "2023-01-01"},
+            {"id": "short", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-12-01"},
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 1, "events": []},
+    )
+    caller.transact(
+        "sale",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 2,
+                "price": 150,
+                "day": "2025-10-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    caller.transact(
+        "close",
+        {"kind": "close_year", "inputs": {"year": 2025, "day": "2025-12-31", "source_pin": "s1"}},
+    )
+    result = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-12-31", "source_pin": "s1"}}
+    )
+    assert result["cash"] == pytest.approx(280.5)
+    events = result["audit"]
+    sales = [event for event in events if event["kind"] == "sell"]
+    assert {event["payload"]["lot_id"] for event in sales} == {"long", "short"}
+    payment = next(event for event in events if event["kind"] == "tax_payment")
+    assert payment["payload"]["amount"] == pytest.approx(19.5)
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == result
+
+
+@pytest.mark.parametrize(("buy_date", "basis"), [("2025-03-03", 900), ("2025-03-04", 700)])
+def test_shared_journal_forward_wash_boundary(tmp_path, buy_date: str, basis: float) -> None:
+    """The day-30 and day-31 hand cases retain distinct replacement bases."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 2000, "source_pin": "s1"},
+        {"version": 1, "events": []},
+    )
+    for ident, side, price, day in (
+        ("buy", "buy", 100, "2025-01-01"),
+        ("loss", "sell", 80, "2025-02-01"),
+        ("replacement", "buy", 70, buy_date),
+        ("sale", "sell", 100, "2025-06-01"),
+    ):
+        caller.transact(
+            ident,
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": side,
+                    "symbol": "X",
+                    "qty": 10,
+                    "price": price,
+                    "day": day,
+                    "source_pin": "s1",
+                },
+            },
+        )
+    caller.transact(
+        "close",
+        {"kind": "close_year", "inputs": {"year": 2025, "day": "2025-12-31", "source_pin": "s1"}},
+    )
+    result = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-12-31", "source_pin": "s1"}}
+    )
+    sales = [event for event in result["audit"] if event["kind"] == "sell"]
+    assert sales[-1]["payload"]["basis"] == pytest.approx(basis)
+    assert next(event for event in result["audit"] if event["kind"] == "tax_payment")["payload"][
+        "amount"
+    ] == pytest.approx(24)
+    assert result["cash"] == pytest.approx(2076)
+
+
+def test_shared_journal_funding_shortfall_rolls_back_and_retries(tmp_path) -> None:
+    """The failed tax payment keeps the prior head and retained lot intact."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 0, "source_pin": "s1"},
+        {"version": 1, "events": []},
+    )
+    caller.transact(
+        "income",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-06-01", "source_pin": "s1"}},
+    )
+    caller.transact(
+        "buy",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "buy",
+                "symbol": "X",
+                "qty": 1,
+                "price": 100,
+                "day": "2024-07-01",
+                "source_pin": "s1",
+            },
+        },
+    )
+    before = caller.read()
+    with pytest.raises(ValueError):
+        caller.transact(
+            "fail",
+            {
+                "kind": "close_and_fund",
+                "inputs": {
+                    "year": 2024,
+                    "payment_date": "2025-01-02",
+                    "source_pin": "s1",
+                    "sales": [],
+                },
+            },
+        )
+    assert caller.read() == before
+    funded = caller.transact(
+        "fund",
+        {
+            "kind": "close_and_fund",
+            "inputs": {
+                "year": 2024,
+                "payment_date": "2025-01-02",
+                "source_pin": "s1",
+                "sales": [{"symbol": "X", "qty": 1, "price": 100, "cost": 0, "date": "2025-01-02"}],
+            },
+        },
+    )
+    assert funded["cash"] == pytest.approx(76)
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-01-02", "source_pin": "s1"}}
+    )
+    sale = next(event for event in audit["audit"] if event["kind"] == "sell")
+    assert sale["payload"]["basis"] == pytest.approx(100)
+    assert next(event for event in audit["audit"] if event["kind"] == "tax_payment")["payload"][
+        "amount"
+    ] == pytest.approx(24)
+
+
+def test_shared_journal_funding_gain_tax_year(tmp_path) -> None:
+    """The 2025 funding gain receives its own year's tax after 2024 closes."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-10-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-09-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 1, "events": []},
+    )
+    caller.transact(
+        "income",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-10-10", "source_pin": "s1"}},
+    )
+    caller.transact(
+        "fund",
+        {
+            "kind": "close_and_fund",
+            "inputs": {
+                "year": 2024,
+                "payment_date": "2025-01-02",
+                "source_pin": "s1",
+                "sales": [
+                    {"symbol": "X", "qty": 1, "price": 150, "cost": 15, "date": "2025-01-02"}
+                ],
+            },
+        },
+    )
+    caller.transact(
+        "close",
+        {"kind": "close_year", "inputs": {"year": 2025, "day": "2025-12-31", "source_pin": "s1"}},
+    )
+    result = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-12-31", "source_pin": "s1"}}
+    )
+    sale = next(event for event in result["audit"] if event["kind"] == "sell")
+    assert sale["date"] == "2025-01-02"
+    assert sale["payload"]["lot_id"] == "x"
+    assert sale["payload"]["gain"] == pytest.approx(35)
+    assessments = [
+        event["payload"]["amount"] for event in result["audit"] if event["kind"] == "tax_assessment"
+    ]
+    assert assessments == pytest.approx([24, 8.4])
+    assert result["cash"] == pytest.approx(202.6)

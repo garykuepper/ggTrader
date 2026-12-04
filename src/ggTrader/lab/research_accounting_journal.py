@@ -116,6 +116,7 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
     owner._manifest_version = manifest["version"]
     owner._journal_mark = None
     owner._journal_mark_date = None
+    owner._journal_audit = None
     return owner
 
 
@@ -193,6 +194,7 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "close_and_fund",
         "close_year",
         "mark",
+        "audit",
     }
     if not isinstance(kind, str) or kind not in allowed or not isinstance(inputs, dict):
         raise ValueError("Unsupported command")
@@ -204,13 +206,36 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     if (
         owner._journal_mark_date is not None
         and isinstance(action_date, str)
-        and action_date < owner._journal_mark_date
+        and (
+            action_date < owner._journal_mark_date
+            or (action_date == owner._journal_mark_date and kind not in ("mark", "audit"))
+        )
     ):
-        raise ValueError("Action predates a saved mark")
-    try:
-        result = getattr(owner, kind)(**inputs)
-    except TypeError as error:
-        raise ValueError("Invalid command inputs") from error
+        raise ValueError("Action precedes or coincides with a saved mark")
+    if kind == "audit":
+        if set(inputs) != {"day", "source_pin"} or inputs["source_pin"] != owner._source_pin:
+            raise ValueError("Invalid audit request")
+        try:
+            audit_date = date.fromisoformat(inputs["day"])
+        except (TypeError, ValueError) as error:
+            raise ValueError("Invalid audit date") from error
+        if audit_date.isoformat() != inputs["day"] or (owner._date and audit_date < owner._date):
+            raise ValueError("Audit date precedes the account")
+        result = [
+            {
+                "kind": event.kind,
+                "date": event.date.date().isoformat(),
+                "payload": event.payload,
+                "hash": event.hash,
+            }
+            for event in owner.audit_events()
+        ]
+    else:
+        try:
+            result = getattr(owner, kind)(**inputs)
+        except TypeError as error:
+            raise ValueError("Invalid command inputs") from error
+    owner._journal_audit = result if kind == "audit" else None
     if kind == "mark":
         owner._journal_mark = {"day": inputs["day"], "value": result}
         owner._journal_mark_date = inputs["day"]
@@ -224,6 +249,8 @@ def _snapshot(owner: ResearchAccounting) -> dict[str, Any]:
     snapshot = json.loads(_encode(owner.snapshot()))
     if owner._journal_mark is not None:
         snapshot["mark"] = owner._journal_mark
+    if owner._journal_audit is not None:
+        snapshot["audit"] = json.loads(_encode(owner._journal_audit))
     return snapshot
 
 
