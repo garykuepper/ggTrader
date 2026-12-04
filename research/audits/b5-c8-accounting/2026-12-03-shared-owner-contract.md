@@ -1,0 +1,95 @@
+# Proposed shared research accounting owner, version 1
+
+This contract defines a synthetic research interface. It is not accounting
+acceptance, a source-completeness assertion, or permission to trade. The owner
+will live under `ggTrader.lab` and must not import a study's private modules.
+The pinned historical ledger and its saved results remain unchanged.
+
+## Entry point and evidence
+
+Open one versioned account with its opening lots, cash, tax parameters,
+transaction history, fixed source revision and content hashes, and a manifest
+of expected distributions. Submit uniquely identified, dated commands to that
+same account and read the resulting daily value or terminal wealth. Inputs
+identify their instrument, economic date, observation/availability date,
+source revision and content hash. A matching hash proves bytes, not a source's
+completeness, publication time, or truth. Reject unknown or mismatched required
+pins before changing state.
+
+One account owns buys, sells, splits, entitlement, receivable payment,
+classification, annual assessment, tax funding and terminal liquidation.
+Separate the entitlement date, actual payment date, tax recognition year and
+date each fact became available. Preserve original purchase identity across
+lot slices and use highest basis first. Preserve one gross distribution across
+qualified and nonqualified portions. No claim can be used by an earlier
+decision than its availability date.
+
+Opening inputs require the supported complete transaction history, prior
+tax and cash state, pending losses and unpaid receivables. Unknown history is
+not zero. Until explicitly implemented, nonzero prior tax history, omitted cash
+movements, outside replacement activity, cash in lieu and unsupported refund
+or carry cases stop the affected operation or finalization.
+
+## Chronology, persistence and finality
+
+Annual closes and their funding must be chronological and atomic. A prior-year
+assessment may be provisional if its treatment and evidence deadline were
+precommitted; later evidence creates a dated linked adjustment. The comparison
+cannot finalize its tax or terminal result with missing required character,
+expired evidence, unresolved receivables or unresolved wash windows. Support
+same-symbol loss replacements through day 30 inclusive; a day-31 purchase does
+not replace the loss. Unsupported amendments or refunds must stop rather than
+silently alter a closed year.
+
+Keep the caller's confirmed journal head and exact canonical pending request
+in an independently stored, versioned state file under one writer lock. Save
+and sync intent before calling the journal. After an uncertain journal write,
+recover only the matching immediate successor identified by predecessor,
+request ID and command hash. Persist a blocked successor and its head before
+returning the blocked result. A deterministic pre-write rejection may clear
+pending only after confirming the old head still matches. After a successful
+write, durably record the resulting head and outcome before acknowledging it.
+A restart must never infer its trusted head from the journal it is checking.
+
+An action validates inputs and stages all changes before publishing. Failure
+must preserve cash, lots, liabilities, receivables, event sequence and trusted
+head. Daily value includes cash, marked holdings and earned receivables after
+modeled payments. Terminal wealth is a separate result after liquidation and
+applicable pending items are settled. Synthetic attestations cannot establish
+the verified provider evidence required for real comparisons.
+
+## Hand calculations fixed before the shared implementation
+
+These independent scenarios use fictional transactions and flat 24% short-term
+and ordinary, 15% long-term rates. They are not actual holdings or tax advice.
+The original issuer-unknown January scenario remains unsupported and unchanged.
+
+1. **January, fictional ordinary issuer.** One X share has $100 basis. A $10
+   ordinary dividend is earned in December and received January 2; X is sold
+   January 2 for $150. Under the stipulated non-RIC, non-REIT receipt-year
+   rule, 2024 tax is $0. 2025 tax is ($10 + $50) × 24% = $14.40; $160 gross
+   cash less tax leaves $145.60. A fictional qualifying RIC with the same cash
+   flows instead allocates $2.40 to 2024 and $12 to 2025; final cash is still
+   $145.60. The test must assert each tax year and cash chronology.
+2. **Forward wash boundary.** Ten X shares cost $1,000 and sell February 1
+   for $800, a $200 loss. Ten replacement shares cost $700. On March 3
+   (day 30) the loss is deferred and replacement basis is $900; sale for
+   $1,000 yields $100 gain. On March 4 (day 31) the loss is not deferred,
+   basis is $700 and the later gain is $300. Net 2025 gain is $100 in each
+   case, giving $24 tax at 24%; loss matching and basis must also be asserted.
+3. **Mixed-term terminal lots.** One short-term and one long-term share each
+   have $100 basis and sell for $150. The $50 short-term gain owes $12 and
+   the $50 long-term gain owes $7.50. From $300 proceeds, payment of $19.50
+   leaves $280.50. Assert the sold lot IDs and one share from each.
+4. **Tax-funded sale.** $100 interest produces $24 of 2024 tax. In January,
+   selling one $100-basis share for $150 with a $15 cost nets $135 and yields
+   a $35 gain in 2025. $100 + $135 − $24 = $211 cash; later $8.40 tax leaves
+   $202.60. Assert dated close, sale, payment and following-year assessment.
+5. **Insolvency.** $100 interest creates $24 tax. A later failed liquidation
+   leaves the pre-attempt cash, lots, tax state, event chain and action date
+   unchanged. A retained one-share lot with $100 basis, sold on retry for
+   $100, supplies the $24 payment and leaves $76. No loss-carry refund is
+   assumed.
+
+These figures are hand expectations, not evidence that the shared path exists
+or passes. Commit this contract before writing its shared-path tests or code.
