@@ -1,5 +1,8 @@
 # Roadmap
 
+2026-12-03 verification: The full local test tier passed at `7ea33415` using the worktree-local editable interpreter and the shared 4 GiB/no-swap runner. The study tier reported 2,621 passed; the core tier passed with documented skips and expected failures. This verifies tests, not real data coverage, accounting acceptance or a forward result.
+
+
 2026-12-03 Task 2 test maintenance. The tax-lot study now loads shared fixtures and its spawned journal worker by importable module name in the full tier. The pinned v8 journal replay locates its evidence through the shared repository-root helper. The importlib study run passed 381 tests. Accounting acceptance and independent review remain open. Self-reviewed.
 
 2026-12-03: Synthetic split sizing now checks action timing at the low-level entry point, and a split order requires matching confirmation at the open. These remain caller assertions; verified action sources and ledger integration are open.
@@ -213,7 +216,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 
 ## B5 and C8 full triage and testing
 
-2026-12-03 Task 4: The synthetic B5 signal set the SPY/BIL share ceilings at the prior close. The next open reduced the BIL fill to preserve the cash reserve. The test rejects missing or late inputs and unsupported splits. Task 4 remains open for verified source coverage, settlement, accounting and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Hand case and results](../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-to-open.md).
+2026-12-03 Task 4: The synthetic B5 signal set the SPY/BIL share ceilings at the prior close. The next open reduced the BIL fill to preserve the cash reserve. At that stage, the test rejected missing or late inputs and all splits; a later fixture supports explicitly evidenced whole-share splits. Task 4 remains open for verified source coverage, settlement, accounting and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Hand case and results](../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-to-open.md).
 
 2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. At that attempt, receipt-conflict stops stored a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. A replay-validated origin binding and a compatibility rule for older stops were identified as prerequisites before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. At that point the journal had no independent external head; source authenticity, completeness, independent review and accounting acceptance remained open. This is self-reviewed.
 

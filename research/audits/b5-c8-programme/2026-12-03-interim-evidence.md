@@ -1,5 +1,8 @@
 # B5 and C8 interim programme evidence, 2026-12-03
 
+2026-12-03 verification: The full local test tier passed at `7ea33415` using the worktree-local editable interpreter and the shared 4 GiB/no-swap runner. The study tier reported 2,621 passed; the core tier passed with documented skips and expected failures. This verifies tests, not real data coverage, accounting acceptance or a forward result.
+
+
 Task 8 is open. B5 has synthetic signal and fill evidence. C8 has synthetic accounting
 evidence. The proposed 30% versus 15% SSO comparison is blocked. Each study still lacks
 a registered forward run and a new after-tax return and drawdown comparison against SPY
