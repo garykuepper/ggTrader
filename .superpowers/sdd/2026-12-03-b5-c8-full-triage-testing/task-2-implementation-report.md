@@ -241,3 +241,36 @@ work was self-reviewed and does not establish accounting acceptance.
 - The research roster and backlog were consulted. Their strategy verdicts did not change.
   The broad snapshot refresh was not run under this no-delegation brief. No full test tier,
   backtest, database write, broker, production, merge, push or delegate activity occurred.
+
+## 2026-12-03 mixed-term terminal liquidation on the January journal
+
+The prospective hand calculations were committed in `b2c3c280` before tests. Version 7
+extends the existing owned RIC journal. It accepts a receipt-year terminal command with
+dated caller-asserted raw prices from one named synthetic source, with exact held-symbol
+coverage. It reuses the existing atomic liquidation operation and exposes remaining basis
+in version 7 snapshots. Versions 1–6 keep their preceding replay behavior.
+
+On the pinned November 1, 2024 through December 31, 2025 synthetic range, the journal settled
+the $10 January RIC receipt, paid $2.40 for the prior year, sold X the same day and liquidated
+the two still-open Y lots at year-end. It assessed $31.50 for 2025 and ended with $326.10 cash
+and zero basis. A separate insolvent close preserved journal bytes, the retained head,
+zero cash and $357.60 basis. Its solvent retry paid $55.50 for 2025 and closed at $402.10 cash
+and zero basis. The audit retains the raw accepted journal histories. Invalid, extra, adjusted
+or missing marks, unsupported losses, wrong dates and a stale head were rejected without
+publication. Earlier replay behavior was exercised in the existing targeted tests.
+
+The first targeted test run failed twice at manifest validation because version 7 did not
+exist. The two cases passed after implementation. The targeted wrapper run across
+`test_mixed_term_journal.py`, `test_january_ric_path.py`, `test_qualified_ric.py`,
+`test_journaled_ric_settlement.py`, `test_comparison_journal.py`,
+`test_comparison_boundary.py`, `test_independent_journal_head.py` and
+`test_b5_c8_accounting.py` passed 142 checks under the shared 4G cap and no swap.
+
+This is self-reviewed synthetic evidence. Journal wash and funded-sale cases, verified
+point-in-time inputs, independent reviews and accounting acceptance remain open. No
+strategy verdict changed. No database, backtest, broker or production action occurred.
+
+Repository-wide Ruff lint, format check and `git diff --check` passed. Both committed raw
+histories were also replayed from fresh temporary files using their recorded head hashes.
+The research roster and candidate backlog were consulted. The roster and prompt regeneration
+were deferred because this is an open synthetic slice and the broad refresh calls for delegates.

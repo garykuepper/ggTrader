@@ -71,3 +71,24 @@ A solvent zero-loss retry uses Y at $150 and Z at $157.60. It brings in $457.60 
 $55.50 tax for 2025, leaving $402.10 and zero basis. A loss with enough cash to pay tax is
 still unsupported. Missing or adjusted marks, incomplete symbol coverage, an unsettled
 receipt, an out-of-order close or the wrong caller-held head must fail without publication.
+
+## Version 7 journal results
+
+The precommitted figures in `b2c3c280` matched the observed results from November 1, 2024
+through December 31, 2025. The journal recorded a $2.40 assessment revision and payment for
+2024 before the January sale. It held two Y lots with $200 total basis until year-end. The
+Y sales realized $50 long-term and $50 short-term gain and left $326.10 cash after $31.50
+in 2025 tax, with zero basis. The separate insolvent attempt raised an insufficient-cash
+error and preserved the preceding bytes, head and $357.60 basis. A solvent retry from the
+same head paid $55.50 in 2025 tax, leaving $402.10 cash and zero basis. Both successful
+histories were replayed against their caller-held heads. The raw journals retain the
+accepted inputs and replay results, including the pre-insolvency state and successful retry.
+The rejected attempt has no committed entry. [Raw journal results](_mixed_term_journal_results.json).
+
+The same entry point handles the dividend, sales, receipt-year assessment and terminal
+liquidation in this synthetic case. It requires exact held-symbol coverage and a named
+source for caller-asserted raw marks for the terminal date. Source authenticity, coverage
+and as-of availability still need independent verification. The price path uses zero
+transaction costs. Losses in successful transactions, wash adjustments, compound funding
+sales and additional RIC events remain unsupported by this version. Task 2 remains open.
+The tests and result interpretation were self-reviewed.

@@ -1,5 +1,7 @@
 # Next Steps
 
+2026-12-03: Synthetic manifest v7 used one owned journal for January RIC dividend settlement, the same-day sale and year-end liquidation of open short- and long-term lots. From November 1, 2024 through December 31, 2025, it finished with $326.10 cash, $31.50 in 2025 tax and zero basis. An insolvent close preserved the journal and its head; the solvent retry finished with $402.10 cash. Task 2 remains open. Wash adjustments and tax-funded sale cases still need journal coverage, and source verification and independent review remain outstanding. Self-reviewed. [Synthetic cases and results](../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting-amendment.md#version-7-journal-results).
+
 2026-12-03: The synthetic version 6 journal rejects a separate receipt-year close that would strand terminal liquidation. A focused test checks the tax adjustment and payment dates and order. Earlier version 6 journals that recorded the now-rejected close need the reader pinned to `45d6c8d7` for inspection; preserve their bytes. Accounting acceptance remains open.
 
 
