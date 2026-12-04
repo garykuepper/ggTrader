@@ -27,3 +27,12 @@ GGT_PYTHON=/home/flynn/ggTrader/.venv/bin/python PYTHONPATH=src scripts/run_test
 ```
 
 These are existing regression checks on the unchanged unpinned implementation, not proof of the proposed pin contract. No independent review or full test tier was run. No broker, database writes, live collection, production, backtest, merge, push or delegation occurred. The verdict roster was consulted but not regenerated: this bounded attempt closed no research verdict, and the snapshot workflow's broad survey was not performed.
+
+## Prerequisite: bound conflict-stop cases (fixed before tests)
+
+1. Settle the original receipt, then submit changed canonical receipt input under its ID. The resulting durable blocked entry must bind the original caller ID, changed command hash and immediate predecessor in a versioned field covered by its transaction hash. After an uncertain directory sync, the same request re-syncs and reports the same blocked outcome without appending or changing cash; repeated sync failure remains uncertain. A caller ID already occupying the generated ID forces a distinct ID while retaining the same binding.
+2. A different caller submits that same changed receipt under the generated-looking ID and creates a stop before the original caller submits its conflict. The latter fails closed as a conflicting ID, without treating the unrelated stop as its retry, syncing it as its own, or changing stored bytes.
+3. A historical unbound stop remains readable and its bytes remain untouched. An attempted conflict retry whose origin cannot be established fails closed even if its generated-looking ID and command match; an ordinary exact-ID retry continues to report its blocked outcome. No inferred origin is added.
+4. Replay rejects a rehashed stop whose version, original ID, command hash, predecessor or original receipt relationship is invalid; it also rejects a binding attached to a non-conflict transaction or one that does not cause the durable receipt block. Invalid records cannot be read or transacted and are not rewritten.
+
+This slice does not implement a caller-held head or authorize comparison. Task 2 remains open.

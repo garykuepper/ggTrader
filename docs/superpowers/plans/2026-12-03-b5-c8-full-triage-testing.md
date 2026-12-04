@@ -1,5 +1,7 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+2026-12-03 Task 2: origin-bound conflict-stop cases are fixed before tests; implementation, independent head, review and accounting acceptance remain open.
+
 2026-12-03 independent-head attempt: the caller-held pin contract and crash cases were precommitted, but the implementation was not retained. Receipt-conflict stops currently store a generated ID without the original request ID; because caller IDs may collide with that namespace, the proposed retry check cannot prove that the immediate stop belongs to the retried request. One possible fix is a replay-validated, hashed origin binding and a compatibility rule for older stops before recovery can safely advance a pin. Making pins mandatory also requires migrating existing callers and tests. The journal still has no independent external head; source authenticity, completeness, independent review and accounting acceptance remain open. This is self-reviewed.
 
 
