@@ -208,6 +208,20 @@ def test_close_cannot_assess_before_receipt_as_of(tmp_path: object) -> None:
     assert path.read_bytes() == before
 
 
+def test_close_rejects_noninteger_year_after_receipt(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    book = setup_qualified(path)
+    book.transact(path, "receipt", classified_receipt())
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="Year must be an integer"):
+        book.transact(
+            path,
+            "invalid-close",
+            command("close_and_fund", year="2025", payment=0, date="2026-02-02"),
+        )
+    assert path.read_bytes() == before
+
+
 def test_fractional_lot_sales_reconcile_with_gross(tmp_path: object) -> None:
     path = tmp_path / "journal"
     book = JournalClient()
