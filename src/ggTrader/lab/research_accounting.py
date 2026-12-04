@@ -101,6 +101,15 @@ def _qualified_ric(
     book: TaxLotBook, item: dict[str, Any], facts: dict[str, Any], observed: date, payment: date
 ) -> tuple[float, date]:
     """Compute qualified income after complete lot-level holding evidence."""
+    if "snapshot_seq" in item:
+        lot_ids = {lot["id"] for lot in item["lots"]}
+        if any(
+            event.kind == "wash_adjustment"
+            and event.seq > item["snapshot_seq"]
+            and event.payload["replacement_lot_id"] in lot_ids
+            for event in book.events
+        ):
+            raise ValueError("Post-entitlement wash adjustment requires holding-period review")
     if any(
         event.kind == "split"
         and event.payload["symbol"] == item["symbol"]
@@ -584,6 +593,11 @@ class ResearchAccounting:
             "classified": False,
             "issuer": issuer,
             "earliest_cash": earliest_cash,
+            **(
+                {"snapshot_seq": book.events[-1].seq}
+                if getattr(self, "_manifest_version", 0) >= 22
+                else {}
+            ),
             **({"economic_id": economic_id} if economic_id is not None else {}),
             **({"declaration": declaration} if issuer == "ric" else {}),
             **(
@@ -922,6 +936,11 @@ class ResearchAccounting:
             raise ValueError("Dividend receipt is missing or already classified")
         if item["issuer"] == "ric":
             raise ValueError("RIC requires prior-year classification")
+        if (
+            getattr(self, "_manifest_version", 0) >= 21
+            and item["pay_date"].year in self._book._assessments
+        ):
+            raise ValueError("An assessed year requires a tax revision")
         qualified = 0.0
         book = self._staged(parsed)
         if character == "qualified" and getattr(self, "_manifest_version", 0) >= 20:

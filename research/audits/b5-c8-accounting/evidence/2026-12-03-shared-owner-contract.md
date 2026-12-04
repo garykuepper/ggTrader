@@ -303,3 +303,11 @@ late-year in-year RIC dividend and a separately dated prior-year tax revision
 when qualification resolves. The precommitted case gives $108.05 final cash.
 Wash-adjusted holding periods, source verification and independent review
 remain open; the slice is self-reviewed and not accepted accounting.
+
+Version 22 rejects qualified characterization when a wash adjustment occurs
+after the entitlement snapshot and affects one of its lots. This is a stop,
+not an implementation of a holding-period tacking rule. Version 21 now rejects
+ordinary classification after the income year has been assessed and rejects
+a classification revision on or before a saved mark. A v21 journal that used
+either previously accepted bypass fails replay; its bytes are not migrated.
+Independent tax review and accounting acceptance remain open.

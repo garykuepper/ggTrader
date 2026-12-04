@@ -195,7 +195,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or not 1 <= manifest["version"] <= 21
+        or not 1 <= manifest["version"] <= 22
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -323,6 +323,18 @@ def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[s
         action_date = inputs.get("observed_date")
     if kind == "classify_ric":
         action_date = inputs.get("available_date")
+    if kind == "classify_in_year_ric":
+        item = owner._distributions.get(inputs.get("ident"))
+        facts = inputs.get("classification")
+        if item is None or not isinstance(facts, dict):
+            raise ValueError("Invalid in-year classification")
+        try:
+            available = date.fromisoformat(facts["available"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("Invalid in-year classification date") from error
+        action_date = max(
+            item["pay_date"], available, item["ex_date"] + timedelta(days=60)
+        ).isoformat()
     if kind == "close_and_fund" and type(inputs.get("year")) is int:
         action_date = f"{inputs['year']:04d}-12-31"
     if (

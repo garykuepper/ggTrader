@@ -142,4 +142,4 @@ Synthetic journal v20 runs an in-year RIC qualified dividend case using ex-date 
 
 Synthetic journal v21 supports a provisional close for a paid late-year in-year RIC dividend, followed by separately dated qualification and an incremental prior-year tax payment. The precommitted case yields $108.05 final cash; review, wash handling and accounting acceptance remain open.
 
-A post-entitlement wash adjustment fail-closed case is precommitted; implementation and review remain open.
+Synthetic v22 rejects qualified classification when a post-entitlement wash adjustment changes an entitled lot. V21 now also rejects ordinary classification after assessment and revision dates at or before a saved mark. Previously accepted v21 bypass journals fail closed on replay; bytes are not migrated. Independent review and authoritative wash treatment remain open.

@@ -2966,7 +2966,8 @@ def test_v19_post_terminal_event_does_not_block_later_audit(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-def test_v20_in_year_qualified_dividend(tmp_path) -> None:
+@pytest.mark.parametrize("version", [20, 22])
+def test_v20_in_year_qualified_dividend(tmp_path, version: int) -> None:
     """Later issuer evidence and lot holding period determine qualified income."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     item = {
@@ -2995,7 +2996,10 @@ def test_v20_in_year_qualified_dividend(tmp_path) -> None:
         journal,
         backend,
         opening,
-        {"version": 20, "events": [{"revision": "r1", "known_date": "2024-05-15", "inputs": item}]},
+        {
+            "version": version,
+            "events": [{"revision": "r1", "known_date": "2024-05-15", "inputs": item}],
+        },
     )
     caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
     caller.transact(
@@ -3153,6 +3157,14 @@ def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path) -> None
             "sales": [],
         },
     }
+    before_bypass, bytes_before_bypass = caller.read(), journal.read_bytes()
+    for character in ("unqualified", "qualified"):
+        inputs = {"ident": "d", "character": character, "day": "2025-02-14", "source_pin": "s1"}
+        if character == "qualified":
+            inputs["classification"] = facts
+        with pytest.raises(ValueError, match="revision"):
+            caller.transact("bypass-" + character, {"kind": "classify", "inputs": inputs})
+    assert caller.read() == before_bypass and journal.read_bytes() == bytes_before_bypass
     revised = caller.transact("classify", command)
     assert revised["cash"] == pytest.approx(8.05)
     before, data = caller.read(), journal.read_bytes()
@@ -3181,3 +3193,188 @@ def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path) -> None
         event["payload"] for event in audit["audit"] if event["kind"] == "tax_adjustment"
     )
     assert adjustment["year"] == 2024 and adjustment["amount"] == pytest.approx(1.95)
+
+
+def test_v22_post_entitlement_wash_blocks_qualification(tmp_path) -> None:
+    """A stale entitlement snapshot cannot classify a wash-adjusted lot."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "d",
+        "economic_id": "issuer-d",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-06-01",
+        "pay_date": "2024-06-15",
+        "source_pin": "s1",
+        "issuer": "ric_in_year",
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-05-31",
+        "lots": [
+            {"id": "old", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-01-01"},
+            {"id": "replacement", "symbol": "X", "qty": 1, "basis": 50, "date": "2024-05-30"},
+        ],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        opening,
+        {"version": 22, "events": [{"revision": "r1", "known_date": "2024-05-31", "inputs": item}]},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    caller.transact(
+        "loss",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 80,
+                "cost": 0,
+                "day": "2024-06-02",
+                "source_pin": "s1",
+            },
+        },
+    )
+    caller.transact(
+        "receive",
+        {"kind": "receive", "inputs": {"ident": "d", "day": "2024-06-15", "source_pin": "s1"}},
+    )
+    caller.transact(
+        "replacement-sale",
+        {
+            "kind": "fill",
+            "inputs": {
+                "side": "sell",
+                "symbol": "X",
+                "qty": 1,
+                "price": 80,
+                "cost": 0,
+                "day": "2024-06-20",
+                "source_pin": "s1",
+            },
+        },
+    )
+    facts = {
+        "eligible_fraction": 1,
+        "available": "2024-08-01",
+        "source": "issuer-tax",
+        "revision": "r1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="wash"):
+        caller.transact(
+            "classify",
+            {
+                "kind": "classify",
+                "inputs": {
+                    "ident": "d",
+                    "character": "qualified",
+                    "classification": facts,
+                    "day": "2024-08-01",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+
+
+def test_v21_late_classification_cannot_precede_saved_mark(tmp_path) -> None:
+    """A payment after a mark cannot hide a classification revision before it."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "d",
+        "economic_id": "issuer-d",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-15",
+        "pay_date": "2024-12-20",
+        "source_pin": "s1",
+        "issuer": "ric_in_year",
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-01-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        opening,
+        {"version": 21, "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}]},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    caller.transact(
+        "receive",
+        {"kind": "receive", "inputs": {"ident": "d", "day": "2024-12-20", "source_pin": "s1"}},
+    )
+    caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-02", "source_pin": "s1", "sales": []},
+        },
+    )
+    caller.transact(
+        "mark",
+        {"kind": "mark", "inputs": {"prices": {"X": 100}, "day": "2025-02-20", "source_pin": "s1"}},
+    )
+    facts = {
+        "eligible_fraction": 0.5,
+        "available": "2025-02-14",
+        "source": "issuer-tax",
+        "revision": "r1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError, match="mark"):
+        caller.transact(
+            "backdated",
+            {
+                "kind": "classify_in_year_ric",
+                "inputs": {
+                    "ident": "d",
+                    "classification": facts,
+                    "payment_date": "2025-02-21",
+                    "source_pin": "s1",
+                    "sales": [],
+                },
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    facts = {**facts, "available": "2025-02-21", "revision": "r2"}
+    result = caller.transact(
+        "retry",
+        {
+            "kind": "classify_in_year_ric",
+            "inputs": {
+                "ident": "d",
+                "classification": facts,
+                "payment_date": "2025-02-22",
+                "source_pin": "s1",
+                "sales": [],
+            },
+        },
+    )
+    assert result["cash"] == pytest.approx(8.05)
