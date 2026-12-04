@@ -289,4 +289,4 @@ The v10 execution-cost precision guard rejects unsupported magnitude and roundof
 
 V11 extends the cost precision guard to annual and RIC tax funding; v10 preserves its earlier funding replay and is not comparison-ready. Independent review remains open.
 
-The precommitted terminal receivable case awaits implementation and independent review.
+The precommitted same-year ordinary terminal receivable case runs in v12 and yields $105.20 final cash. RIC and cross-year post-terminal settlement and independent review remain open.

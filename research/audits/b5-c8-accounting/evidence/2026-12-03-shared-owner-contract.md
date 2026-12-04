@@ -247,3 +247,9 @@ this correction is self-reviewed.
 Version 11 applies the same execution and cash precision checks to both
 annual and RIC funding sales. Version 10 retains its historical funding
 behavior and is not comparison-ready. The synthetic correction is self-reviewed.
+
+Version 12 adds an explicit terminal-sale phase that seals trading but allows
+same-year ordinary dividend receipt and later classification before final tax
+assessment. The precommitted synthetic case yields $105.20 final cash. RIC
+and cross-year post-terminal settlement remain unsupported. This slice is
+self-reviewed and does not establish source completeness or accounting acceptance.

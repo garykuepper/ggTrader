@@ -247,6 +247,7 @@ class ResearchAccounting:
         self._book = TaxLotBook(TaxParams(), cash=cash)
         self._date: date | None = None
         self._closed = False
+        self._terminal_pending = False
         self._distributions: dict[str, dict[str, Any]] = {}
         self._conservative_ric = False
         self._enforce_receipt_unique = True
@@ -405,12 +406,14 @@ class ResearchAccounting:
         account._date = window
         return account
 
-    def _check(self, value: str, source_pin: str) -> date:
+    def _check(self, value: str, source_pin: str, *, settlement: bool = False) -> date:
         """Reject unsupported dates and source revisions before mutation."""
         if source_pin != self._source_pin:
             raise ValueError("Mismatched source pin")
         if self._closed:
             raise ValueError("Account is closed")
+        if self._terminal_pending and not settlement:
+            raise ValueError("Terminal sale has sealed trading")
         if not isinstance(value, str):
             raise ValueError("Date must be ISO YYYY-MM-DD")
         try:
@@ -588,7 +591,7 @@ class ResearchAccounting:
 
     def receive(self, ident: str, day: str, source_pin: str) -> None:
         """Credit the original receivable once on its attested payable date."""
-        parsed = self._check(day, source_pin)
+        parsed = self._check(day, source_pin, settlement=True)
         item = self._distributions.get(ident)
         if item is None:
             raise ValueError("Unknown distribution")
@@ -881,7 +884,7 @@ class ResearchAccounting:
 
     def classify(self, ident: str, character: str, day: str, source_pin: str) -> None:
         """Record later nonqualified character without crediting cash again."""
-        parsed = self._check(day, source_pin)
+        parsed = self._check(day, source_pin, settlement=True)
         item = self._distributions.get(ident)
         if item is None or not item["received"] or item["classified"]:
             raise ValueError("Dividend receipt is missing or already classified")
@@ -1156,6 +1159,64 @@ class ResearchAccounting:
         self._book, self._date, self._closed = book, parsed, True
         return {"tax": tax, "cash": book.cash}
 
+    def begin_terminal(
+        self, prices: dict[str, float], day: str, source_pin: str, *, costs: dict[str, float]
+    ) -> None:
+        """Sell the portfolio and seal trading while ordinary receipts settle."""
+        parsed = self._check(day, source_pin)
+        if (
+            not self._distributions
+            or any(
+                item["issuer"] == "ric" or item["pay_date"].year != parsed.year
+                for item in self._distributions.values()
+                if not item["classified"]
+            )
+            or not any(not item["classified"] for item in self._distributions.values())
+        ):
+            raise ValueError("Only pending same-year ordinary distributions are supported")
+        symbols = {lot.symbol for lot in self._book._lots}
+        if not symbols or not isinstance(prices, dict) or set(prices) != symbols:
+            raise ValueError("Complete terminal prices are required")
+        if not isinstance(costs, dict) or set(costs) != symbols:
+            raise ValueError("Complete terminal costs are required")
+        book = self._staged(parsed)
+        if any(sale.realization.gain < 0 for sale in book._sales):
+            raise ValueError("Terminal loss history is unsupported")
+        for symbol in sorted(symbols):
+            quantity = sum(lot.qty for lot in book._lots if lot.symbol == symbol)
+            price, cost = prices[symbol], costs[symbol]
+            if (
+                any(
+                    isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                    for v in (price, cost)
+                )
+                or price < 0
+                or cost < 0
+                or cost > quantity * price
+            ):
+                raise ValueError("Invalid terminal execution cost")
+            actual_price = (quantity * price - cost) / quantity
+            _check_cost_precision(quantity, price, cost, actual_price, "sell")
+            before = book.cash
+            sales = book.sell(symbol, quantity, actual_price, pd.Timestamp(parsed))
+            if sum(sale.qty for sale in sales) != quantity or any(sale.gain < 0 for sale in sales):
+                raise ValueError("Terminal underfill or loss is unsupported")
+            _check_cost_cash(before, book.cash, quantity, price, cost, "sell")
+            book._append(
+                "execution_cost",
+                pd.Timestamp(parsed),
+                {
+                    "side": "sell",
+                    "symbol": symbol,
+                    "qty": quantity,
+                    "gross": quantity * price,
+                    "cost": cost,
+                },
+            )
+        _check_tax_totals(book)
+        book._append("terminal_sale_pending", pd.Timestamp(parsed), {"source": source_pin})
+        self._book, self._date, self._terminal_pending = book, parsed, True
+
     def terminal_liquidate(  # noqa: PLR0912
         self,
         prices: dict[str, float],
@@ -1165,7 +1226,7 @@ class ResearchAccounting:
         costs: dict[str, float] | None = None,
     ) -> float:
         """Sell all positions, assess and pay tax atomically, then seal the book."""
-        parsed = self._check(day, source_pin)
+        parsed = self._check(day, source_pin, settlement=True)
         if any(not item["classified"] for item in self._distributions.values()):
             raise ValueError("Outstanding distribution classification or receipt")
         symbols = {lot.symbol for lot in self._book._lots}

@@ -118,4 +118,4 @@ Version 10 rejects costed executions whose gross or cash balance exceeds $10^15,
 
 Version 11 extends the execution-cost precision checks to annual and RIC tax-funding sales. Version 10 retains its earlier funding behavior and is not comparison-ready; independent review remains open.
 
-A same-year terminal-sale-before-dividend-payment hand case has been precommitted; implementation and review remain open.
+Synthetic journal version 12 runs the precommitted same-year ordinary terminal-receivable case: a terminal sale seals trading, receipt and classification settle afterward, and modeled final cash is $105.20. RIC and cross-year post-terminal settlement, independent review and accounting acceptance remain open.

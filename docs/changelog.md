@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Synthetic journal v12 supports terminal sale followed by same-year ordinary dividend receipt and classification; the precommitted example yields $105.20. Trading is sealed after the sale. RIC and cross-year settlement, independent review and accounting acceptance remain open. This slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic terminal sale before dividend receipt; implementation and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal v11 extends cost precision checks to annual and RIC funding sales; v10 preserves its previous funding behavior. This is self-reviewed and accounting acceptance remains open.

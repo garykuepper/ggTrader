@@ -2484,3 +2484,99 @@ def test_v11_funding_rejects_unrepresentable_cost(tmp_path, path: str) -> None:
     with pytest.raises(ValueError, match="cost"):
         caller.transact("fund", command)
     assert caller.read() == before and journal.read_bytes() == data
+
+
+def test_v12_terminal_sale_settles_later_receivable(tmp_path) -> None:
+    """Terminal sale seals trading while a same-year dividend is settled."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "d",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-02-01",
+        "pay_date": "2024-02-10",
+        "source_pin": "s1",
+    }
+    manifest = {
+        "version": 12,
+        "events": [{"revision": "r1", "known_date": "2024-01-15", "inputs": item}],
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-01-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 90, "date": "2023-12-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(state, journal, backend, opening, manifest)
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    sold = caller.transact(
+        "terminal-sale",
+        {
+            "kind": "begin_terminal",
+            "inputs": {
+                "prices": {"X": 100},
+                "costs": {"X": 0},
+                "day": "2024-02-05",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert sold["cash"] == pytest.approx(100)
+    assert sold["terminal_pending"] is True
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError):
+        caller.transact(
+            "trade",
+            {
+                "kind": "fill",
+                "inputs": {
+                    "side": "buy",
+                    "symbol": "X",
+                    "qty": 1,
+                    "price": 1,
+                    "cost": 0,
+                    "day": "2024-02-06",
+                    "source_pin": "s1",
+                },
+            },
+        )
+    with pytest.raises(ValueError):
+        caller.transact(
+            "early-final",
+            {
+                "kind": "terminal_liquidate",
+                "inputs": {"prices": {}, "costs": {}, "day": "2024-02-06", "source_pin": "s1"},
+            },
+        )
+    assert caller.read() == before and journal.read_bytes() == data
+    caller.transact(
+        "receive",
+        {"kind": "receive", "inputs": {"ident": "d", "day": "2024-02-10", "source_pin": "s1"}},
+    )
+    caller.transact(
+        "classify",
+        {
+            "kind": "classify",
+            "inputs": {
+                "ident": "d",
+                "character": "unqualified",
+                "day": "2024-02-11",
+                "source_pin": "s1",
+            },
+        },
+    )
+    final = caller.transact(
+        "final",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {"prices": {}, "costs": {}, "day": "2024-02-12", "source_pin": "s1"},
+        },
+    )
+    assert final["cash"] == pytest.approx(105.2)
+    assert final["terminal_pending"] is False
+    assert DurableCaller(state, backend).read() == final
