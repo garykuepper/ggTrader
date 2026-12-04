@@ -2192,8 +2192,8 @@ def test_v8_mixed_term_terminal_audit_and_incomplete_opening(tmp_path) -> None:
     assert DurableCaller(state, backend).read() == audit
 
 
-@pytest.mark.parametrize("version", [9, 10])
-def test_v9_costed_buy_and_terminal_fill(tmp_path, version: int) -> None:
+@pytest.mark.parametrize("version", [9, 10, 14])
+def test_v9_costed_buy_and_terminal_fill(tmp_path, monkeypatch, version: int) -> None:
     """The precommitted $136.20 terminal value includes both execution costs."""
     backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
     state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
@@ -2253,6 +2253,27 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path, version: int) -> None:
             },
         )
     assert caller.read() == before_terminal and journal.read_bytes() == terminal_bytes
+    if version == 14:
+        with monkeypatch.context() as context:
+
+            def fail_mark(*args, **kwargs):
+                raise ValueError("invalid mark")
+
+            context.setattr(backend, "_after_tax_mark", fail_mark)
+            with pytest.raises(ValueError, match="invalid mark"):
+                caller.transact(
+                    "failed-mark",
+                    {
+                        "kind": "terminal_liquidate",
+                        "inputs": {
+                            "prices": {"X": 150},
+                            "costs": {"X": 3},
+                            "day": "2024-10-01",
+                            "source_pin": "s1",
+                        },
+                    },
+                )
+        assert caller.read() == before_terminal and journal.read_bytes() == terminal_bytes
     terminal = caller.transact(
         "terminal",
         {
@@ -2266,6 +2287,15 @@ def test_v9_costed_buy_and_terminal_fill(tmp_path, version: int) -> None:
         },
     )
     assert terminal["cash"] == pytest.approx(136.2)
+    if version == 14:
+        assert terminal["close_mark"] == {
+            "day": "2024-10-01",
+            "gross_value": pytest.approx(136.2),
+            "tax_liability": pytest.approx(0),
+            "value": pytest.approx(136.2),
+            "provisional": False,
+        }
+        assert DurableCaller(state, backend).read() == terminal
     audit = caller.transact(
         "audit", {"kind": "audit", "inputs": {"day": "2024-10-01", "source_pin": "s1"}}
     )

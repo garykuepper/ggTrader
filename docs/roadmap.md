@@ -369,4 +369,4 @@ Synthetic journal v12 exercises a same-year ordinary dividend received and class
 
 Synthetic journal v13 records a provisional scoring-day after-tax mark atomically with terminal sale. Independent review and accounting acceptance remain open.
 
-A fully settled terminal scoring mark is precommitted for the costed example.
+Synthetic journal v14 records a fully settled terminal scoring mark for the costed example; independent review remains open.

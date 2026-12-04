@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-03 blocker-resolution Task 3. Synthetic journal v14 records a fully settled terminal scoring mark atomically after sale, costs and tax; the precommitted result is $136.20. Independent review and accounting acceptance remain open; this slice is self-reviewed.
+
 2026-12-03 blocker-resolution Task 3. Precommitted a synthetic fully settled terminal scoring mark; implementation and accounting acceptance remain open.
 
 2026-12-03 blocker-resolution Task 3. Synthetic journal v13 records the post-sale scoring-day mark atomically with terminal liquidation: the precommitted ordinary-receivable case reports $110 gross and $107.60 provisional after tax. Independent review and accounting acceptance remain open; this slice is self-reviewed.

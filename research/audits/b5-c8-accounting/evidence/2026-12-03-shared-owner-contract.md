@@ -259,3 +259,7 @@ the terminal sale, including outstanding receivables and currently modeled
 tax. The precommitted case gives $110 gross and $107.60 provisional after tax,
 then $105.20 final cash after receipt and classification. RIC and cross-year
 terminal settlement and independent review remain open.
+
+Version 14 also records an atomic post-sale, post-payment scoring mark when
+terminal liquidation has no outstanding receipt. The costed hand example marks
+$136.20 with zero remaining liability. This is synthetic and self-reviewed.

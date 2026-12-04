@@ -122,4 +122,4 @@ Synthetic journal version 12 runs the precommitted same-year ordinary terminal-r
 
 Synthetic journal v13 records an atomic provisional after-tax mark immediately after terminal sale. The precommitted example reports $110 gross, $2.40 modeled liability and $107.60 provisional value; later settlement yields $105.20 final cash. Independent review and accounting acceptance remain open.
 
-A fully settled terminal scoring mark is precommitted; implementation and review remain open.
+Synthetic journal v14 records a fully settled terminal scoring mark atomically after sale, costs and tax payment; the precommitted case gives $136.20 with no remaining liability. Review and accounting acceptance remain open.
