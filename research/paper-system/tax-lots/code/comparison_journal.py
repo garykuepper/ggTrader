@@ -99,20 +99,27 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         raise ValueError("Unsupported manifest")
     if (
         type(value["version"]) is not int
-        or value["version"] != 2
+        or value["version"] not in (2, 3)
         or not isinstance(value["events"], list)
     ):
         raise ValueError("Unsupported manifest")
+    if value["version"] == 3 and len(value["events"]) != 1:
+        raise ValueError("One synthetic RIC event is required")
     seen = set()
     for event in value["events"]:
-        if not isinstance(event, dict) or set(event) != {
-            "id",
-            "revision",
-            "symbol",
-            "ex_date",
-            "earliest_cash_date",
-            "earliest_source",
-        }:
+        fields = {"id", "revision", "symbol", "ex_date", "earliest_cash_date", "earliest_source"}
+        if value["version"] == 3:
+            fields |= {
+                "issuer",
+                "declaration",
+                "record",
+                "scheduled",
+                "cents_per_share",
+                "character",
+                "source",
+                "known_date",
+            }
+        if not isinstance(event, dict) or set(event) != fields:
             raise ValueError("Invalid manifest event")
         if any(
             not isinstance(event[k], str) or not event[k].strip()
@@ -122,6 +129,12 @@ def _manifest(value: Any) -> list[dict[str, Any]]:
         if event["id"] in seen or _date(event["earliest_cash_date"]) <= _date(event["ex_date"]):
             raise ValueError("Duplicate event or invalid cash date")
         seen.add(event["id"])
+        if value["version"] == 3:
+            from journal_ric import validate_event
+            from opening_history import _symbol
+
+            _symbol(event["symbol"])
+            validate_event(event)
     return value["events"]
 
 
@@ -138,6 +151,8 @@ def _guard(
     ):
         raise ValueError("Invalid command")
     kind, values = command["kind"], command["inputs"]
+    if "ric" in state:
+        return _guard_ric(book, command, events[0], state)
     if kind in {"register_event", "receipt"}:
         event = next((e for e in events if e["id"] == values.get("id")), None)
         try:
@@ -179,6 +194,83 @@ def _guard(
     return None
 
 
+def _guard_ric(
+    book: Any, command: dict[str, Any], event: dict[str, Any], state: dict[str, Any]
+) -> str | None:
+    """Apply one synthetic RIC command to a freshly replayed journal book."""
+    from journal_ric import register, settle
+
+    kind, values = command["kind"], command["inputs"]
+    owner = book._journal_opening_book()
+    if kind == "register_event":
+        if (
+            set(values) != {"id", "revision", "date"}
+            or values.get("id") != event["id"]
+            or values.get("revision") != event["revision"]
+            or values.get("date") != event["ex_date"]
+        ):
+            state["blocked"] = True
+            return "Invalid registration"
+        if state["registered"]:
+            raise ValueError("duplicate registration")
+        try:
+            state["ric"].append(register(owner, event))
+        except ValueError:
+            state["blocked"] = True
+            return "Invalid registration"
+        state["registered"].append(event["id"])
+        return None
+    if kind == "receipt":
+        keys = {"id", "revision", "actual_date", "observed_date", "source", "sales", "payment_date"}
+        try:
+            valid = (
+                set(values) == keys
+                and values.get("id") == event["id"]
+                and values.get("revision") == event["revision"]
+                and _date(values.get("actual_date")) >= _date(event["earliest_cash_date"])
+            )
+        except (ValueError, TypeError):
+            valid = False
+        if not valid:
+            state["blocked"] = True
+            return "Invalid receipt"
+        if not state["registered"]:
+            state["blocked"] = True
+            return "Invalid receipt"
+        if state["receipt"] is not None:
+            if state["receipt"] == values:
+                raise ValueError("duplicate receipt")
+            state["blocked"] = True
+            return "Invalid receipt"
+        state["ric"][0] = settle(owner, event, state["ric"][0], values)
+        state["receipt"] = values
+        return None
+    if kind in {"entitle_dividend", "pay_dividend"} and values.get("identifier") == event["id"]:
+        raise ValueError("Dividend identity reserved by manifest")
+    action_date = _date(values.get("ex_date") if kind == "entitle_dividend" else values.get("date"))
+    if state["receipt"] is None and action_date >= _date(event["earliest_cash_date"]):
+        raise ValueError("Earliest possible cash date blocks actions")
+    if action_date >= _date(event["ex_date"]) and not state["registered"]:
+        raise ValueError("Must register expected event before ex-date action")
+    prior_events = len(owner.events)
+    if kind == "close_and_fund":
+        if set(values) != {"year", "payment", "date"}:
+            raise ValueError("Invalid close")
+        book.close_and_fund(values["year"], values["payment"], [], values["date"], 0)
+    else:
+        _action(book, command)
+    owner = book._journal_opening_book()
+    ledger = owner._book
+    if ledger._paid > sum(ledger._assessments.values()):
+        raise ValueError("Overpayment and refund are unsupported")
+    if any(sale.realization.gain < 0 for sale in ledger._sales) or any(
+        item.kind in {"wash_adjustment", "tax_adjustment", "carry_adjustment"}
+        for item in ledger.events[prior_events:]
+    ):
+        raise ValueError("Loss, wash and amendment history is unsupported")
+    return None
+
+
 def _action(book: Any, command: dict[str, Any]) -> None:
     """Replay only the explicitly supported commands."""
     if set(command) != {"kind", "inputs"} or command["kind"] not in {
@@ -216,6 +308,13 @@ def _snapshot(book: Any, state: dict[str, Any] | None = None) -> dict[str, Any]:
     }
     if state is not None:
         result.update(blocked=state["blocked"], registered=list(state["registered"]))
+        if "ric" in state:
+            ledger = book._journal_opening_book()._book
+            result.update(
+                ric=state["ric"],
+                assessments={str(k): v for k, v in ledger._assessments.items()},
+                paid=ledger._paid,
+            )
     return result
 
 
@@ -235,7 +334,10 @@ def _replay(data: dict[str, Any]) -> tuple[Any, str, dict[str, Any] | None]:
             raise ValueError("Unsupported journal")
         events = _manifest(data["manifest"])
         _check_opening(data["opening"], events)
-        state = {"blocked": False, "registered": []} if data["manifest"]["version"] == 2 else None
+        version = data["manifest"]["version"]
+        state = {"blocked": False, "registered": []} if version in (2, 3) else None
+        if version == 3:
+            state.update(ric=[], receipt=None)
         opening_hash = _hash(
             {"version": 1, "opening": data["opening"], "manifest": data["manifest"]}
         )

@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-03: Added a synthetic, journaled single-RIC receipt and prior-year tax revision with optional costed lot sale and atomic full funding. Point-in-time source completeness and accounting acceptance remain open.
+
 2026-12-03: Recorded prospective synthetic journaled RIC lot and funding arithmetic before testing; accounting remains unaccepted.
 
 The synthetic journal accepts previously valid midnight-form opening dates when checking manifest overlap, without changing the stored opening or its hash. Command dates retain their stricter format. This compatibility fix is self-reviewed; source and accounting acceptance remain open.

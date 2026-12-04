@@ -1,5 +1,7 @@
 # Synthetic journal core — partial Task 2 slice
 
+**2026-12-03 update:** Version 3 adds one synthetic nonqualified RIC settlement; prior version 1 and 2 journals retain their earlier behavior. It does not verify complete sources or an external journal head and is not accepted for comparisons. See the [audit](2026-12-03-b5-c8-accounting.md).
+
 The synthetic journal accepts previously valid midnight-form opening dates when checking manifest overlap, without changing the stored opening or its hash. Command dates retain their stricter format. This compatibility fix is self-reviewed; source and accounting acceptance remain open.
 
 The synthetic journal refuses a symbolic-link lock path so another journal cannot replace the inode being locked. This is a self-reviewed local safeguard; independent head verification, RIC integration and accounting acceptance remain open.

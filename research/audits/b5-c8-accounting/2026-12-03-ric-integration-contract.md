@@ -1,6 +1,8 @@
 # Synthetic RIC integration: implementation contract
 
-Status: **RIC integration not implemented; Task 2 and accounting acceptance remain open**. A [partial synthetic journal core](2026-12-03-synthetic-journal-core.md) supports only empty manifests and a subset of commands. This is a proposed implementation, not a claim of impossibility, correctness, source completeness or independent review. The historical ledger and results remain pinned and unchanged.
+**2026-12-03 implementation update:** A study-local version 3 synthetic journal now implements the narrow receipt and funded revision described below, using one pinned event and explicit nonqualified character. The text below records the earlier proposal and remains historical. The broader accounting path, real-source completeness, external head verification and independent review remain unaccepted. See the [audit results](2026-12-03-b5-c8-accounting.md) and [hand cases](../../paper-system/tax-lots/2026-12-03-journaled-ric-hand-cases.md).
+
+Earlier proposal status: **RIC integration was not implemented; Task 2 and accounting acceptance remained open**. A [partial synthetic journal core](2026-12-03-synthetic-journal-core.md) supports only empty manifests and a subset of commands. This is a proposed implementation, not a claim of impossibility, correctness, source completeness or independent review. The historical ledger and results remain pinned and unchanged.
 
 ## Interfaces that currently prevent the requested path
 

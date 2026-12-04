@@ -1,0 +1,364 @@
+"""Check journaled RIC settlement against the precommitted hand figures."""
+
+import importlib
+
+import pytest
+from test_comparison_journal import command, opening
+
+pytestmark = pytest.mark.study
+
+
+def fixture() -> tuple[dict, dict]:
+    """Return the precommitted opening and one pinned synthetic event."""
+    values = opening()
+    values["cash"] = 0
+    values["lots"][0].update(qty=2, basis_per_share=3)
+    manifest = {
+        "version": 3,
+        "events": [
+            {
+                "id": "ric-X",
+                "revision": "r1",
+                "symbol": "X",
+                "ex_date": "2024-12-02",
+                "earliest_cash_date": "2025-01-10",
+                "earliest_source": "calendar-1",
+                "issuer": "RIC",
+                "declaration": "2024-11-15",
+                "record": "2024-12-03",
+                "scheduled": "2025-01-10",
+                "cents_per_share": 500,
+                "character": "nonqualified",
+                "source": "distribution-1",
+                "known_date": "2024-11-15",
+            }
+        ],
+    }
+    return values, manifest
+
+
+def prepared(path: object) -> object:
+    """Create the journal and perform the pre-receipt actions."""
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    module.create(path, values, manifest)
+    module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    module.transact(path, "sale", command("sell", symbol="X", qty=1, price=3, date="2024-12-03"))
+    module.transact(path, "buy", command("buy", symbol="Y", qty=1, price=79, date="2024-12-04"))
+    result = module.transact(
+        path, "close", command("close_and_fund", year=2024, payment=24, date="2025-01-09")
+    )
+    assert result["cash"] == 0
+    return module
+
+
+def receipt(sales: list | None = None) -> dict:
+    """Specify payment evidence and the optional actual-lot funding sale."""
+    return command(
+        "receipt",
+        id="ric-X",
+        revision="r1",
+        actual_date="2025-01-10",
+        observed_date="2025-01-15",
+        source="receipt-1",
+        sales=sales or [],
+        payment_date="2025-01-17",
+    )
+
+
+def test_receipt_revises_prior_year_and_survives_reopen_and_retry(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    before = module.read(path)
+    with pytest.raises(ValueError, match="cash"):
+        module.transact(path, "too-early", command("interest", amount=1, date="2025-01-10"))
+    assert module.read(path) == before
+    result = module.transact(path, "settle", receipt())
+    assert result["cash"] == pytest.approx(7.60)
+    assert result["assessments"]["2024"] == pytest.approx(26.40)
+    assert result["paid"] == pytest.approx(26.40)
+    assert result["ric"][0]["shares"] == 2
+    assert result["ric"][0]["lots"] == [{"lot_id": "L000001", "qty": 2}]
+    assert result["ric"][0]["actual_date"] == "2025-01-10"
+    assert result["ric"][0]["observed_date"] == "2025-01-15"
+    assert module.read(path) == result
+    assert module.transact(path, "settle", receipt()) == result
+    with pytest.raises(ValueError, match="duplicate"):
+        module.transact(path, "duplicate", receipt())
+    assert module.read(path) == result
+
+
+def test_costed_sale_uses_owned_lot_and_commits_with_settlement(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    sale = {
+        "symbol": "X",
+        "lot_id": "L000001",
+        "qty": 1,
+        "price": 5.5,
+        "cost_rate": 1 / 11,
+        "date": "2025-01-16",
+    }
+    result = module.transact(path, "settle", receipt([sale]))
+    assert result["cash"] == pytest.approx(12.60)
+    assert result["sales"][-1]["lot_id"] == "L000001"
+    assert result["sales"][-1]["basis"] == 3
+    assert result["sales"][-1]["proceeds"] == pytest.approx(5)
+    assert result["sales"][-1]["gain"] == pytest.approx(2)
+    assert module.read(path) == result
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"lot_id": "wrong"},
+        {"qty": 2},
+        {"price": 2},
+        {"date": "2025-01-15"},
+    ],
+)
+def test_invalid_funding_sale_rolls_back(tmp_path: object, change: dict) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    original = path.read_bytes()
+    sale = {
+        "symbol": "X",
+        "lot_id": "L000001",
+        "qty": 1,
+        "price": 5.5,
+        "cost_rate": 1 / 11,
+        "date": "2025-01-16",
+    } | change
+    with pytest.raises(ValueError):
+        module.transact(path, "settle", receipt([sale]))
+    assert path.read_bytes() == original
+    assert module.read(path)["cash"] == 0
+    assert module.transact(path, "settle", receipt())["cash"] == pytest.approx(7.6)
+
+
+def test_conflicting_receipt_persists_block(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    bad = receipt()
+    bad["inputs"]["revision"] = "r2"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "conflict", bad)
+    assert module.read(path)["blocked"]
+    with pytest.raises(ValueError, match="blocked"):
+        module.transact(path, "settle", receipt())
+
+
+def test_settlement_records_dates_and_allows_later_valid_action(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    module.transact(path, "settle", receipt())
+    _, book, _, _ = module._load(path)
+    events = book.events
+    cash_event = next(e for e in events if e.kind == "ric_receipt")
+    income = next(e for e in events if e.kind == "ric_income")
+    adjustment = next(e for e in events if e.kind == "tax_adjustment")
+    assert str(cash_event.date.date()) == "2025-01-10"
+    assert str(income.date.date()) == str(adjustment.date.date()) == "2025-01-15"
+    assert income.payload["recognition_date"].startswith("2024-12-31")
+    assert adjustment.payload["amount"] == pytest.approx(2.4)
+    result = module.transact(path, "later", command("interest", amount=1, date="2025-01-18"))
+    assert result["cash"] == pytest.approx(8.6)
+    assert module.read(path) == result
+
+
+def test_conflict_after_settlement_persists_block_without_repeating_cash(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    result = module.transact(path, "settle", receipt())
+    changed = receipt()
+    changed["inputs"]["source"] = "conflicting-source"
+    with pytest.raises(ValueError, match="receipt"):
+        module.transact(path, "conflict", changed)
+    blocked = module.read(path)
+    assert blocked["blocked"] and blocked["cash"] == result["cash"]
+    assert blocked["assessments"] == result["assessments"]
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("character", "qualified"),
+        ("known_date", "2024-12-03"),
+        ("source", "unknown"),
+        ("earliest_cash_date", "2025-01-11"),
+    ],
+)
+def test_unsupported_or_late_manifest_fails_closed(
+    tmp_path: object, field: str, value: str
+) -> None:
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    manifest["events"][0][field] = value
+    with pytest.raises(ValueError):
+        module.create(tmp_path / "journal", values, manifest)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("observed_date", "2025-01-09"),
+        ("actual_date", "2025-02-01"),
+        ("payment_date", "2025-01-15"),
+        ("source", "unknown"),
+    ],
+)
+def test_unsupported_receipt_fails_without_accounting_mutation(
+    tmp_path: object, field: str, value: str
+) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    before = path.read_bytes()
+    item = receipt()
+    item["inputs"][field] = value
+    with pytest.raises(ValueError):
+        module.transact(path, "settle", item)
+    assert path.read_bytes() == before
+
+
+def test_settlement_write_failure_and_uncertain_retry(
+    tmp_path: object, monkeypatch: object
+) -> None:
+    path = tmp_path / "journal"
+    module = prepared(path)
+    before = path.read_bytes()
+    original = module.os.replace
+
+    def failed_replace(source: object, target: object) -> None:
+        raise OSError("before replacement")
+
+    monkeypatch.setattr(module.os, "replace", failed_replace)
+    with pytest.raises(OSError, match="before replacement"):
+        module.transact(path, "settle", receipt())
+    assert path.read_bytes() == before
+    monkeypatch.setattr(module.os, "replace", original)
+    sync = module._sync_directory
+
+    def uncertain(directory: object) -> None:
+        raise OSError("uncertain commit")
+
+    monkeypatch.setattr(module, "_sync_directory", uncertain)
+    with pytest.raises(OSError, match="uncertain"):
+        module.transact(path, "settle", receipt())
+    monkeypatch.setattr(module, "_sync_directory", sync)
+    result = module.transact(path, "settle", receipt())
+    assert result["cash"] == pytest.approx(7.6)
+    assert module.read(path) == result
+
+
+def test_initial_close_requires_full_payment_and_rolls_back(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    module.create(path, values, manifest)
+    module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="fully paid"):
+        module.transact(
+            path, "short-close", command("close_and_fund", year=2024, payment=1, date="2025-01-09")
+        )
+    assert path.read_bytes() == before
+
+
+def test_loss_sale_is_rejected_and_does_not_change_journal(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    module.create(path, values, manifest)
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="Loss"):
+        module.transact(
+            path, "loss", command("sell", symbol="X", qty=1, price=2, date="2024-11-20")
+        )
+    assert path.read_bytes() == before
+
+
+def test_tolerance_overpayment_is_rejected_as_unsupported_refund(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    module.create(path, values, manifest)
+    module.transact(path, "interest", command("interest", amount=100, date="2024-11-20"))
+    module.transact(
+        path,
+        "registration",
+        command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+    )
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="refund"):
+        module.transact(
+            path,
+            "overpay",
+            command("close_and_fund", year=2024, payment=24.00000000005, date="2025-01-09"),
+        )
+    assert path.read_bytes() == before
+
+
+def competing_receipt(path: str, ready: object, done: object, conflict: bool) -> None:
+    """Run ordered independent writers against the same journal lock."""
+    module = importlib.import_module("comparison_journal")
+    if conflict:
+        assert ready.wait(10)
+        item = receipt()
+        item["inputs"]["source"] = "other-source"
+        try:
+            module.transact(path, "conflict", item)
+        except ValueError:
+            pass
+        done.set()
+    else:
+        module.transact(path, "settle", receipt())
+        ready.set()
+        assert done.wait(10)
+
+
+def test_independent_receipt_writers_preserve_conflict_block(tmp_path: object) -> None:
+    import multiprocessing
+
+    path = tmp_path / "journal"
+    module = prepared(path)
+    ctx = multiprocessing.get_context("spawn")
+    ready, done = ctx.Event(), ctx.Event()
+    processes = [
+        ctx.Process(target=competing_receipt, args=(str(path), ready, done, conflict))
+        for conflict in (False, True)
+    ]
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join(15)
+        assert process.exitcode == 0
+    result = module.read(path)
+    assert result["blocked"] and result["cash"] == pytest.approx(7.6)
+    assert result["assessments"]["2024"] == pytest.approx(26.4)
+
+
+def test_registration_without_owned_lot_persists_block(tmp_path: object) -> None:
+    path = tmp_path / "journal"
+    module = importlib.import_module("comparison_journal")
+    values, manifest = fixture()
+    manifest["events"][0]["symbol"] = "Z"
+    module.create(path, values, manifest)
+    with pytest.raises(ValueError, match="registration"):
+        module.transact(
+            path,
+            "register",
+            command("register_event", id="ric-X", revision="r1", date="2024-12-02"),
+        )
+    assert module.read(path)["blocked"]
+    with pytest.raises(ValueError, match="blocked"):
+        module.transact(path, "later", command("interest", amount=1, date="2024-12-03"))

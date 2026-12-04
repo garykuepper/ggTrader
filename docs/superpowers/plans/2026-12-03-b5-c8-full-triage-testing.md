@@ -1,5 +1,10 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+2026-12-03 Task 2: a study-local synthetic journal now records one nonqualified RIC entitlement from the owned ex-date lots, a January receipt with separately dated evidence, a prior-year tax revision and full payment, optionally with a costed owned-lot sale. Dated hand cases were committed first. Source completeness, external head verification, independent review and accounting acceptance remain open; this is not authorized for comparisons. Self-reviewed.
+
+
+Earlier dated progress entries below describe the state at the time they were written.
+
 2026-12-03 Task 2: dated synthetic journaled RIC hand figures were recorded before tests; integration and accounting acceptance remain open.
 
 

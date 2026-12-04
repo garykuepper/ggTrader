@@ -39,6 +39,10 @@ class _ComparisonBook:
         """Verify the event chain."""
         return self.__book.verify_chain()
 
+    def _journal_opening_book(self) -> OpeningBook:
+        """Expose the study-local ledger to the journal owner only."""
+        return self.__book
+
     def register_ric_dividend(
         self,
         *,
