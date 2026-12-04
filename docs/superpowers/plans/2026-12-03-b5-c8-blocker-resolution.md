@@ -153,3 +153,5 @@ Synthetic v24 composes successive January and in-year RIC classifications with e
 The selected v24 journal now runs the precommitted fictional January, pre-window replacement, day-30/day-31 wash, mixed-term, funding gain and shortfall, insolvency, costed terminal and delayed RIC scenarios through the durable public caller. Full-path independent audit and verified input gates remain open.
 
 The selected-v24 [coverage matrix](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-v24-coverage-matrix.md) maps the precommitted cases to durable public-path tests at `220b58be`. Targeted accounting checks passed 145 tests, import checks 12, study layout and 28 evidence pins; whole-path review and verified inputs remain open.
+
+The January and funding cases now assert tax-year allocation and dated event ordering, not only final balances. Independent whole-path re-review remains open.

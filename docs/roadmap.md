@@ -400,3 +400,5 @@ Synthetic v24 exercises multi-year RIC composition and effective classification 
 The selected v24 journal now exercises the precommitted synthetic accounting cases through one durable public path; whole-path review remains open.
 
 Selected-v24 synthetic accounting coverage is recorded at `220b58be`; whole-path review and verified inputs remain open.
+
+The selected-path January and funding tests now assert tax-year allocation and event order; whole-path re-review remains open.

@@ -187,6 +187,23 @@ def test_non_ric_january_case_replays_through_durable_owner(tmp_path, version: i
         result = caller.transact(str(index), {"kind": kind, "inputs": inputs})
     assert result["cash"] == pytest.approx(145.6)
     assert DurableCaller(tmp_path / "caller.json", backend).read() == result
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-12-31", "source_pin": "s1"}}
+    )
+    events = audit["audit"]
+    assessments = [event for event in events if event["kind"] == "tax_assessment"]
+    assert [(event["payload"]["year"], event["payload"]["amount"]) for event in assessments] == [
+        (2024, pytest.approx(0)),
+        (2025, pytest.approx(14.4)),
+    ]
+    receipt_index = next(
+        i for i, event in enumerate(events) if event["kind"] == "distribution_receipt"
+    )
+    sale_index = next(i for i, event in enumerate(events) if event["kind"] == "sell")
+    assert receipt_index < sale_index
+    assert events[receipt_index]["date"] == events[sale_index]["date"] == "2025-01-02"
+    assert events[sale_index]["payload"]["basis"] == pytest.approx(100)
+    assert events[sale_index]["payload"]["gain"] == pytest.approx(50)
 
 
 def test_bad_command_does_not_strand_durable_caller(tmp_path) -> None:
@@ -1167,6 +1184,18 @@ def test_shared_journal_funding_gain_tax_year(tmp_path, version: int) -> None:
         event["payload"]["amount"] for event in result["audit"] if event["kind"] == "tax_assessment"
     ]
     assert assessments == pytest.approx([24, 8.4])
+    timeline = [
+        (event["kind"], event["date"])
+        for event in result["audit"]
+        if event["kind"] in ("tax_assessment", "sell", "tax_payment")
+    ]
+    assert timeline == [
+        ("tax_assessment", "2024-12-31"),
+        ("sell", "2025-01-02"),
+        ("tax_payment", "2025-01-02"),
+        ("tax_assessment", "2025-12-31"),
+        ("tax_payment", "2025-12-31"),
+    ]
     assert result["cash"] == pytest.approx(202.6)
 
 
