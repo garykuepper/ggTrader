@@ -5,40 +5,10 @@ import importlib
 import pandas as pd
 import pytest
 from tax_lots import InsufficientCash, TaxParams
+from tests.tax_lot_test_support import make_book
 from year_close_funding import FundingDividend, FundingSale
 
 pytestmark = pytest.mark.study
-
-
-def make_book(params: TaxParams | None = None) -> object:
-    """Create the precommitted opening positions."""
-    module = importlib.import_module("comparison_boundary")
-    lots = [
-        {
-            "symbol": symbol,
-            "qty": qty,
-            "basis_per_share": 50,
-            "acquired": "2024-06-01",
-            "purchased": "2024-06-01",
-            "replacement_used": False,
-            "purchase_id": symbol,
-            "purchase_order": order,
-        }
-        for symbol, qty, order in [("X", 2, 1), ("Y", 1, 2)]
-    ]
-    return module.open_comparison(
-        params or TaxParams(),
-        cash=0,
-        history_start="2024-10-01",
-        window_start="2024-11-01",
-        lots=lots,
-        history=[],
-        no_pending_prior_washes=True,
-        complete_history=True,
-        zero_prior_tax_history=True,
-        no_unrepresented_cash_movements=True,
-        no_pre_window_unpaid_receivables=True,
-    )
 
 
 def prepared() -> object:

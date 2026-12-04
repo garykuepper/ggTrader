@@ -3,31 +3,16 @@
 from pathlib import Path
 
 import pytest
-from journal_client import JournalClient
-from test_comparison_journal import command, opening
-from test_journaled_ric_settlement import fixture, receipt
+from tests.tax_lot_test_support import JournalClient, command, january_inputs, receipt
 
 pytestmark = pytest.mark.study
-
-
-def _inputs() -> tuple[dict, dict]:
-    """Provide new synthetic issuer facts without amending the old hand case."""
-    values = opening()
-    values["cash"] = 0
-    values["lots"][0]["basis_per_share"] = 100
-    _, manifest = fixture()
-    manifest["version"] = 6
-    manifest["events"][0].update(
-        earliest_cash_date="2025-01-02", scheduled="2025-01-02", cents_per_share=1000
-    )
-    return values, manifest
 
 
 def test_january_receipt_precedes_same_day_owned_sale(tmp_path: Path) -> None:
     """Book January cash and the prior-year RIC tax before the January sale."""
     path = tmp_path / "journal"
     journal = JournalClient()
-    journal.create(path, *_inputs())
+    journal.create(path, *january_inputs())
     journal.transact(
         path, "register", command("register_event", id="ric-X", revision="r1", date="2024-12-02")
     )
@@ -97,7 +82,7 @@ def test_january_receipt_precedes_same_day_owned_sale(tmp_path: Path) -> None:
 
 def test_january_manifest_rejects_other_issuers(tmp_path: Path) -> None:
     """The same-day settlement contract is reserved for this RIC path."""
-    values, manifest = _inputs()
+    values, manifest = january_inputs()
     manifest["events"][0]["issuer"] = "REIT"
     path = tmp_path / "journal"
     with pytest.raises(ValueError, match="issuer"):

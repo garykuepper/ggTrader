@@ -2,7 +2,7 @@
 
 import pandas as pd
 import pytest
-from test_comparison_boundary import make_book
+from tests.tax_lot_test_support import make_book
 from year_close_funding import FundingSale
 
 pytestmark = pytest.mark.study

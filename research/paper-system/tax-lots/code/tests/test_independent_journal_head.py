@@ -4,7 +4,7 @@ import importlib
 import multiprocessing
 
 import pytest
-from test_comparison_journal import command, opening
+from tests.tax_lot_test_support import command, fixture, manifest, opening, receipt
 
 pytestmark = pytest.mark.study
 
@@ -164,7 +164,6 @@ def test_uncertain_retry_rejects_later_entry(tmp_path: object) -> None:
 def test_blocked_result_carries_head_and_uncertain_retry_syncs(
     tmp_path: object, monkeypatch: object
 ) -> None:
-    from test_comparison_journal import manifest
 
     module = importlib.import_module("comparison_journal")
     path = tmp_path / "journal"
@@ -192,7 +191,6 @@ def test_blocked_result_carries_head_and_uncertain_retry_syncs(
 
 
 def _settled(module: object, path: object) -> str:
-    from test_journaled_ric_settlement import fixture, receipt
 
     values, manifest = fixture()
     pin = module.initial_head(values, manifest)
@@ -213,7 +211,6 @@ def _settled(module: object, path: object) -> str:
 def test_bound_conflict_uncertain_retry_requires_original_id(
     tmp_path: object, monkeypatch: object
 ) -> None:
-    from test_journaled_ric_settlement import receipt
 
     module = importlib.import_module("comparison_journal")
     path = tmp_path / "journal"
@@ -246,7 +243,6 @@ def test_bound_conflict_uncertain_retry_requires_original_id(
 def test_unrelated_generated_looking_stop_cannot_be_recovered(
     tmp_path: object, monkeypatch: object
 ) -> None:
-    from test_journaled_ric_settlement import receipt
 
     module = importlib.import_module("comparison_journal")
     path = tmp_path / "journal"
@@ -316,8 +312,6 @@ def test_rehashed_valid_alternate_transaction_rejected_by_retained_head(tmp_path
 
 def test_unbound_legacy_stop_requires_direct_caller_and_retained_pin(tmp_path: object) -> None:
     from pathlib import Path
-
-    from test_journaled_ric_settlement import receipt
 
     module = importlib.import_module("comparison_journal")
     path = tmp_path / "journal"

@@ -3,50 +3,9 @@
 import multiprocessing
 
 import pytest
-from journal_client import JournalClient
+from tests.tax_lot_test_support import JournalClient, command, manifest, opening, worker
 
 pytestmark = pytest.mark.study
-
-
-def opening() -> dict:
-    """Return the precommitted synthetic opening."""
-    return {
-        "params": {"st_rate": 0.24, "lt_rate": 0.15},
-        "cash": 100,
-        "history_start": "2024-10-01",
-        "window_start": "2024-11-01",
-        "lots": [
-            {
-                "symbol": "X",
-                "qty": 1,
-                "basis_per_share": 50,
-                "acquired": "2024-06-01",
-                "purchased": "2024-06-01",
-                "replacement_used": False,
-                "purchase_id": "X",
-                "purchase_order": 1,
-            }
-        ],
-        "history": [],
-        "no_pending_prior_washes": True,
-        "complete_history": True,
-        "zero_prior_tax_history": True,
-        "no_unrepresented_cash_movements": True,
-        "no_pre_window_unpaid_receivables": True,
-    }
-
-
-def command(kind: str, **kwargs: object) -> dict:
-    """Construct a command with explicit named inputs."""
-    return {"kind": kind, "inputs": kwargs}
-
-
-def worker(path: str, identifier: str, pin: str, queue: object) -> None:
-    """Commit using the head handed off by the caller."""
-    module = JournalClient()
-    module.heads[path] = pin
-    result = module.transact(path, identifier, command("interest", amount=20, date="2024-11-02"))
-    queue.put(result["head"])
 
 
 def run_ordered_workers(module: JournalClient, path: object) -> None:
@@ -284,23 +243,6 @@ def test_lock_symlink_to_other_journal_is_rejected(tmp_path: object) -> None:
     with pytest.raises(OSError):
         module.create(target, opening(), {"version": 1, "events": []})
     assert other.read_bytes() == original and not target.exists()
-
-
-def manifest() -> dict:
-    """Return the separately precommitted synthetic manifest."""
-    return {
-        "version": 2,
-        "events": [
-            {
-                "id": "synthetic-X-1",
-                "revision": "r1",
-                "symbol": "X",
-                "ex_date": "2024-11-05",
-                "earliest_cash_date": "2024-11-10",
-                "earliest_source": "synthetic-calendar-1",
-            }
-        ],
-    }
 
 
 def test_manifest_requires_registration_and_blocks_cash_boundary(tmp_path: object) -> None:

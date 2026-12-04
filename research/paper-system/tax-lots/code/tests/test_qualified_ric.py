@@ -3,9 +3,7 @@
 from pathlib import Path
 
 import pytest
-from journal_client import JournalClient
-from test_comparison_journal import command
-from test_journaled_ric_settlement import fixture, receipt
+from tests.tax_lot_test_support import JournalClient, command, fixture, receipt
 
 pytestmark = pytest.mark.study
 

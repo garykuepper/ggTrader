@@ -1,39 +1,9 @@
 """Check journaled RIC settlement against the precommitted hand figures."""
 
 import pytest
-from journal_client import JournalClient
-from test_comparison_journal import command, opening
+from tests.tax_lot_test_support import JournalClient, command, fixture, receipt
 
 pytestmark = pytest.mark.study
-
-
-def fixture() -> tuple[dict, dict]:
-    """Return the precommitted opening and one pinned synthetic event."""
-    values = opening()
-    values["cash"] = 0
-    values["lots"][0].update(qty=2, basis_per_share=3)
-    manifest = {
-        "version": 4,
-        "events": [
-            {
-                "id": "ric-X",
-                "revision": "r1",
-                "symbol": "X",
-                "ex_date": "2024-12-02",
-                "earliest_cash_date": "2025-01-10",
-                "earliest_source": "calendar-1",
-                "issuer": "RIC",
-                "declaration": "2024-11-15",
-                "record": "2024-12-03",
-                "scheduled": "2025-01-10",
-                "cents_per_share": 500,
-                "character": "nonqualified",
-                "source": "distribution-1",
-                "known_date": "2024-11-15",
-            }
-        ],
-    }
-    return values, manifest
 
 
 def prepared(path: object) -> object:
@@ -54,24 +24,6 @@ def prepared(path: object) -> object:
     )
     assert result["cash"] == 0
     return module
-
-
-def receipt(sales: list | None = None) -> dict:
-    """Specify payment evidence and the optional actual-lot funding sale."""
-    return command(
-        "receipt",
-        id="ric-X",
-        revision="r1",
-        actual_date="2025-01-10",
-        observed_date="2025-01-15",
-        source="receipt-1",
-        receipt_id="receipt-id-1",
-        receipt_revision="rev-1",
-        observed_amount=10,
-        as_of="2025-01-17",
-        sales=sales or [],
-        payment_date="2025-01-17",
-    )
 
 
 def test_receipt_revises_prior_year_and_survives_reopen_and_retry(tmp_path: object) -> None:
@@ -657,8 +609,6 @@ def test_unbound_historical_conflict_is_readable_but_cannot_prove_retry(
     tmp_path: object, monkeypatch: object
 ) -> None:
     from pathlib import Path
-
-    from journal_client import JournalClient
 
     path = tmp_path / "journal"
     before = (Path(__file__).with_name("fixtures") / "legacy-unbound-stop.json").read_bytes()

@@ -4,18 +4,17 @@ import json
 from pathlib import Path
 
 import pytest
-from journal_client import JournalClient
 from tax_lots import InsufficientCash
-from test_comparison_journal import command
-from test_january_ric_path import _inputs
-from test_journaled_ric_settlement import receipt
+from tests.tax_lot_test_support import JournalClient, command, january_inputs, receipt
+
+from ggTrader.utils.study import repo_root
 
 pytestmark = pytest.mark.study
 
 
 def _opening(qty: float = 1, version: int = 8) -> tuple[dict, dict]:
     """Supply synthetic lots and an evidenced January receipt schedule."""
-    values, manifest = _inputs()
+    values, manifest = january_inputs()
     manifest["version"] = version
     values["cash"] = 80
     old = values["lots"][0]
@@ -97,7 +96,7 @@ def test_fractional_wash_keeps_v8_loss_rejection(tmp_path: Path) -> None:
 
 def test_pinned_v8_journal_replays(tmp_path: Path) -> None:
     """Read the committed whole-share history against its recorded terminal head."""
-    audit = Path(__file__).resolve().parents[4] / "audits" / "b5-c8-accounting" / "evidence"
+    audit = repo_root(__file__) / "research" / "audits" / "b5-c8-accounting" / "evidence"
     evidence = json.loads((audit / "_wash_funding_journal_results.json").read_text())
     data = evidence["journal"]
     path = tmp_path / "journal"

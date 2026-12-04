@@ -3,18 +3,15 @@
 from pathlib import Path
 
 import pytest
-from journal_client import JournalClient
 from tax_lots import InsufficientCash
-from test_comparison_journal import command
-from test_january_ric_path import _inputs
-from test_journaled_ric_settlement import receipt
+from tests.tax_lot_test_support import JournalClient, command, january_inputs, receipt
 
 pytestmark = pytest.mark.study
 
 
 def _open(path: Path) -> JournalClient:
     """Start version 7 with the old Y lot and original January dividend."""
-    values, manifest = _inputs()
+    values, manifest = january_inputs()
     manifest["version"] = 7
     values["lots"].append(
         values["lots"][0]
