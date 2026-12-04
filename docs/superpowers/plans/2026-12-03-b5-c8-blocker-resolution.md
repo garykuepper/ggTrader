@@ -141,3 +141,5 @@ Synthetic journal v19 skips expected events strictly after a sealed terminal sal
 Synthetic journal v20 runs an in-year RIC qualified dividend case using ex-date lot snapshots, a later issuer classification and an attested complete unhedged holding history. The precommitted result is $108.05 final cash; independent review and source verification remain open.
 
 Synthetic journal v21 supports a provisional close for a paid late-year in-year RIC dividend, followed by separately dated qualification and an incremental prior-year tax payment. The precommitted case yields $108.05 final cash; review, wash handling and accounting acceptance remain open.
+
+A post-entitlement wash adjustment fail-closed case is precommitted; implementation and review remain open.

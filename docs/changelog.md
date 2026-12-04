@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Precommitted a synthetic post-entitlement wash adjustment fail-closed case; implementation and accounting acceptance remain open.
+
 2026-12-04 blocker-resolution Task 3. Synthetic journal v21 supports a provisional close and later qualified classification for a paid late-year in-year RIC distribution. The precommitted case yields $108.05 final cash. Wash-adjusted holding periods, independent review and accounting acceptance remain open; this slice is self-reviewed.
 
 2026-12-04 blocker-resolution Task 3. Precommitted a synthetic late-year RIC dividend with next-year qualification; implementation and accounting acceptance remain open.

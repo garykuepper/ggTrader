@@ -312,3 +312,5 @@ The v19 zero-holding post-terminal event case runs; independent review remains o
 Synthetic v20 runs the in-year qualified RIC dividend hand case, yielding $108.05 final cash; evidence verification and independent review remain open.
 
 Synthetic v21 runs the late-year in-year RIC qualification case, yielding $108.05 final cash; review and wash-adjusted holding-period handling remain open.
+
+The post-entitlement wash adjustment safeguard awaits implementation and review.
