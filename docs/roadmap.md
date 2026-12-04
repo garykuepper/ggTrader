@@ -387,4 +387,4 @@ Synthetic journal v19 handles zero-holding events after a sealed terminal sale; 
 
 Synthetic journal v20 runs an in-year qualified RIC dividend case; independent review and verified inputs remain open.
 
-A late-year RIC qualification hand case is precommitted; implementation remains open.
+Synthetic journal v21 exercises late-year RIC qualification after a provisional close; review remains open.

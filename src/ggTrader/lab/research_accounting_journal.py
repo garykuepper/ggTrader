@@ -195,7 +195,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or not 1 <= manifest["version"] <= 20
+        or not 1 <= manifest["version"] <= 21
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -351,6 +351,7 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "enable_conservative_ric",
         "observe_ric",
         "classify_ric",
+        "classify_in_year_ric",
         "classify",
         "close_and_fund",
         "close_year",
@@ -362,6 +363,8 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     if not isinstance(kind, str) or kind not in allowed or not isinstance(inputs, dict):
         raise ValueError("Unsupported command")
     _check_version_and_mark(owner, kind, inputs)
+    if kind == "classify_in_year_ric" and owner._manifest_version < 21:
+        raise ValueError("Late in-year classification requires version 21")
     if kind == "begin_terminal" and owner._manifest_version < 12:
         raise ValueError("Terminal receivable settlement requires manifest version 12")
     if owner._manifest_version < 9 and (

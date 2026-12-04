@@ -3088,3 +3088,96 @@ def test_v20_in_year_qualified_dividend(tmp_path) -> None:
     assert record["qualified_amount"] == pytest.approx(5)
     assert record["classification"] == facts
     assert DurableCaller(state, backend).read() == audit
+
+
+def test_v21_late_in_year_ric_classification_revises_prior_tax(tmp_path) -> None:
+    """A provisional December close is revised after the holding window resolves."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    item = {
+        "ident": "d",
+        "economic_id": "issuer-d",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-15",
+        "pay_date": "2024-12-20",
+        "source_pin": "s1",
+        "issuer": "ric_in_year",
+    }
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-01-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    state, journal = tmp_path / "caller.json", tmp_path / "journal.json"
+    caller = DurableCaller.create(
+        state,
+        journal,
+        backend,
+        opening,
+        {"version": 21, "events": [{"revision": "r1", "known_date": "2024-11-15", "inputs": item}]},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**item, "manifest_revision": "r1"}})
+    caller.transact(
+        "receive",
+        {"kind": "receive", "inputs": {"ident": "d", "day": "2024-12-20", "source_pin": "s1"}},
+    )
+    close = caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {"year": 2024, "payment_date": "2025-01-02", "source_pin": "s1", "sales": []},
+        },
+    )
+    assert close["cash"] == pytest.approx(10)
+    facts = {
+        "eligible_fraction": 0.5,
+        "available": "2025-02-14",
+        "source": "issuer-tax",
+        "revision": "r1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    command = {
+        "kind": "classify_in_year_ric",
+        "inputs": {
+            "ident": "d",
+            "classification": facts,
+            "payment_date": "2025-02-15",
+            "source_pin": "s1",
+            "sales": [],
+        },
+    }
+    revised = caller.transact("classify", command)
+    assert revised["cash"] == pytest.approx(8.05)
+    before, data = caller.read(), journal.read_bytes()
+    with pytest.raises(ValueError):
+        caller.transact("duplicate", command)
+    assert caller.read() == before and journal.read_bytes() == data
+    final = caller.transact(
+        "terminal",
+        {
+            "kind": "terminal_liquidate",
+            "inputs": {
+                "prices": {"X": 100},
+                "costs": {"X": 0},
+                "day": "2025-02-16",
+                "source_pin": "s1",
+            },
+        },
+    )
+    assert final["cash"] == pytest.approx(108.05)
+    assert DurableCaller(state, backend).read() == final
+    audit = caller.transact(
+        "audit", {"kind": "audit", "inputs": {"day": "2025-02-16", "source_pin": "s1"}}
+    )
+    assert any(event["kind"] == "in_year_dividend_provisional" for event in audit["audit"])
+    adjustment = next(
+        event["payload"] for event in audit["audit"] if event["kind"] == "tax_adjustment"
+    )
+    assert adjustment["year"] == 2024 and adjustment["amount"] == pytest.approx(1.95)

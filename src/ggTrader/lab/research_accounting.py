@@ -952,6 +952,68 @@ class ResearchAccounting:
         self._book, self._date = book, parsed
         item["classified"] = True
 
+    def classify_in_year_ric(
+        self,
+        ident: str,
+        classification: dict[str, Any],
+        payment_date: str,
+        source_pin: str,
+        sales: list[dict[str, Any]],
+    ) -> None:
+        """Revise a provisional prior year after in-year RIC classification."""
+        payment = self._check(payment_date, source_pin)
+        item = self._distributions.get(ident)
+        if (
+            item is None
+            or item["issuer"] != "ric_in_year"
+            or not item["received"]
+            or item["classified"]
+        ):
+            raise ValueError("Missing or already classified in-year RIC")
+        year = item["pay_date"].year
+        if payment.year != year + 1 or not isinstance(sales, list):
+            raise ValueError("Invalid classification payment year or funding sales")
+        book = self._staged(payment)
+        if set(book._assessments) != {year} or book.unpaid_tax != 0 or book.cf_st or book.cf_lt:
+            raise ValueError("A fully funded provisional prior-year assessment is required")
+        if any(sale.realization.gain < 0 for sale in book._sales) or any(
+            event.kind == "tax_adjustment" for event in book.events
+        ):
+            raise ValueError("Losses and earlier amendments are unsupported")
+        qualified, revision = _qualified_ric(book, item, classification, item["pay_date"], payment)
+        if self._date is None or revision < self._date:
+            raise ValueError("Classification predates the last account action")
+        book._income.extend(
+            [
+                (
+                    pd.Timestamp(item["pay_date"]),
+                    "unqualified_dividend",
+                    item["amount"] - qualified,
+                ),
+                (pd.Timestamp(item["pay_date"]), "qualified_dividend", qualified),
+            ]
+        )
+        _check_tax_totals(book)
+        book._append(
+            "in_year_ric_classification",
+            pd.Timestamp(revision),
+            {
+                "id": ident,
+                "qualified_amount": qualified,
+                "unqualified_amount": item["amount"] - qualified,
+                "tax_year": year,
+                "classification": classification,
+            },
+        )
+        book._refresh_assessments(pd.Timestamp(revision))
+        previous = revision
+        for sale in sales:
+            previous = _fund_sale(book, sale, previous, payment, strict_cost=True)
+        book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
+        _check_tax_totals(book)
+        self._book, self._date = book, payment
+        item["classified"] = True
+
     def mark(
         self, prices: dict[str, float], day: str, source_pin: str, *, price_basis: str = "raw"
     ) -> float:
@@ -1115,7 +1177,7 @@ class ResearchAccounting:
             raise ValueError("Interest would produce nonfinite account state")
         self._book, self._date = book, parsed
 
-    def close_and_fund(
+    def close_and_fund(  # noqa: PLR0912
         self, year: int, payment_date: str, source_pin: str, sales: list[dict[str, Any]]
     ) -> dict[str, float]:
         """Close a modeled year, stage costed gain-only sales and pay its tax."""
@@ -1134,6 +1196,12 @@ class ResearchAccounting:
             raise ValueError("Payment must be in the following year")
         if any(
             not item["classified"]
+            and not (
+                getattr(self, "_manifest_version", 0) >= 21
+                and item["issuer"] == "ric_in_year"
+                and item["received"]
+                and item["pay_date"].year == year
+            )
             and not (
                 item["issuer"] in ("non_ric_non_reit", "ric")
                 and not item["received"]
@@ -1162,6 +1230,10 @@ class ResearchAccounting:
                     close,
                     {"id": ident, "year": year, "policy": "exclude_pending_receipt"},
                 )
+        if getattr(self, "_manifest_version", 0) >= 21:
+            for ident, item in self._distributions.items():
+                if item["issuer"] == "ric_in_year" and item["received"] and not item["classified"]:
+                    book._append("in_year_dividend_provisional", close, {"id": ident, "year": year})
         _check_tax_totals(book)
         if book.cf_st or book.cf_lt:
             raise ValueError("Loss carry is unsupported")

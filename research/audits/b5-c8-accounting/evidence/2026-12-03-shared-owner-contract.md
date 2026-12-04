@@ -297,3 +297,9 @@ classification and ex-date lot snapshots. Qualification requires caller-asserted
 complete, unhedged holding history and issuer eligibility; the precommitted
 case yields $108.05 final cash. Source verification, independent review and
 accounting acceptance remain open.
+
+Version 21 supports a provisional close for a received but unclassified
+late-year in-year RIC dividend and a separately dated prior-year tax revision
+when qualification resolves. The precommitted case gives $108.05 final cash.
+Wash-adjusted holding periods, source verification and independent review
+remain open; the slice is self-reviewed and not accepted accounting.
