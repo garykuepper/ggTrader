@@ -15,6 +15,7 @@
       "research/paper-system/tax-lots/code/atomic_liquidation.py": "4cbb5adfb0e4dfece684cbd490af20f6e12c2cb11586a2330cb4adba67068603",
       "research/paper-system/tax-lots/code/tests/tax_lot_test_support.py": "a971030da3b6906402d1e1557ff036ec6ff59dabaeaea08839c265f3b615968a",
       "research/paper-system/tax-lots/code/tests/test_ordinary_january_journal.py": "6be11892f98aeb91b398de850bbe00088cdacd76edb511d306105ce1503910b3"
-    }
+    },
+    "code_commit": "d886a862e7d4d8e5bb9a05d2842d4f7e78bc36d8"
   }
 }
