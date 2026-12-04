@@ -1,0 +1,28 @@
+{
+  "artifact": "evidence/_fractional_wash_journal_results.json",
+  "eval_start": "2024-11-01",
+  "eval_end": "2025-01-02",
+  "provenance": {
+    "kind": "synthetic accounting journal",
+    "artifact_commit": "0713e8d53a43e1f3c68ae650e434a2ecbde1cd0c",
+    "artifact_sha256": "00b08800ccdcdd306f8c581389f7128b945bf90edec6912c002904c12389090d",
+    "code_sha256_at_artifact_commit": {
+      "research/paper-system/tax-lots/code/comparison_journal.py": "410c8ba20713928f1d5be2930029829b26405943ddfd267e07f10921eecf40bb",
+      "research/paper-system/tax-lots/code/comparison_boundary.py": "3c06fe2008706bc70469a3420b5b14a016fc5e78741142eb385130bb8b6b8591",
+      "research/paper-system/tax-lots/code/journal_ric.py": "5060a8c557ad5782f7622140d37b6bb20fd4a8af7eb35bccb73e72d18d23a69e",
+      "research/paper-system/tax-lots/code/opening_history.py": "3bf2a032e92858e51e7a3b48de0e3d056312359e21bbb5c59f4c5538b3bbb572",
+      "research/paper-system/tax-lots/code/tax_lots.py": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3",
+      "research/paper-system/tax-lots/code/year_close_funding.py": "993f65b8cd3147464ff341162b98d9fea7245abf39344371dbb0a475276a0bf3",
+      "research/paper-system/tax-lots/code/tests/test_wash_funding_journal.py": "bfc8d5e8fdf452d8ed209611ef41e3291b56322c019e4ff47fcf3ddef07a06b5"
+    },
+    "capture_command": null,
+    "capture_timestamp": null,
+    "capture_evidence": "The exact original capture invocation and timestamp were not recorded. The Git commit identifies the preserved artifact and associated code.",
+    "synthetic_assumptions": [
+      "Caller asserts complete opening lot and cash history, no unpaid receivables or pending prior wash, and 24% short-term/ordinary and 15% long-term tax rates.",
+      "v9 fractional same-symbol replacements and caller-asserted synthetic source dates; first case receives a nonqualified January distribution, second ends at the 2024-11-05 sale.",
+      "Prices, issuer facts and their availability are stipulated inputs rather than verified market, broker or issuer records."
+    ],
+    "inputs": "Commands, manifests and opening inputs are embedded in the preserved cases."
+  }
+}

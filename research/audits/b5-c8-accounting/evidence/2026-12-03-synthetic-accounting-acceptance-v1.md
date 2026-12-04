@@ -9,11 +9,11 @@ study-local evidence decision and self-review. It carries no independent vendor 
 The tested tree is `8be77db052a70ddac8171afbf4cfc204b2fbe38b`. Its tax-lot study is
 unchanged from `0713e8d53a43e1f3c68ae650e434a2ecbde1cd0c`, which introduced manifest
 v9. The owned entry points are `comparison_journal.initial_head`, `create`, `transact`
-and `read` in the [journal module](../../paper-system/tax-lots/code/comparison_journal.py).
+and `read` in the [journal module](../../../paper-system/tax-lots/code/comparison_journal.py).
 The tests drive those calls through `JournalClient`, which keeps confirmed heads and pending
 requests in memory. The older comparison facade opens through `comparison_boundary.open_comparison`.
 The original six-case audit exercises the separately hash-pinned `TaxLotBook` through its
-[driver](code/run.py). These are three distinct execution paths.
+[driver](../code/run.py). These are three distinct execution paths.
 
 The owned journal fixtures assume complete starting lot and transaction history, zero omitted
 prior tax history and cash movements, no pending prior wash or unpaid receivable, highest-basis-first
@@ -31,15 +31,15 @@ All five original facade cases below start on 2024-11-01 after opening reconstru
 2024-10-01. Their chronological inputs and hand calculations were committed at `397cbce9`
 before the corresponding facade tests. The older six-case audit has a separate execution
 history, and its calculation record lacked a pre-execution commit. The facade tests are in
-[test_precommitted_full_paths.py](../../paper-system/tax-lots/code/tests/test_precommitted_full_paths.py).
+[test_precommitted_full_paths.py](../../../paper-system/tax-lots/code/tests/test_precommitted_full_paths.py).
 
 | Precommitted case and evaluation end | Exact call sequence and observed result |
 | --- | --- |
-| January sale and dividend, intended 2025-12-31 | `open_comparison` then `entitle_dividend` for the December 2 entitlement due January 2 rejected before any continuation. Events and $0 cash were unchanged. The projected $0 tax for 2024, $14.40 for 2025 and $145.60 terminal cash remain unexecuted. |
-| Mixed-term seeded lots and terminal liquidation, 2024-12-02 | `terminal_liquidate` sold both X shares for $150 each, retaining the original lot identities and $100 basis and $50 gain in each term. $50 × 15% + $50 × 24% = $19.50 assessed and paid. Terminal cash was $280.50, with both shares sold. |
-| Pre-window replacement within 30 days, 2024-12-02 | `open_comparison` replayed the October 20 buy, `sell` on November 5 reported $70 cash and a $30 loss attached to that replacement, and `terminal_liquidate` sold it for $120 against $110 basis. Both lots were sold. $10 × 24% = $2.40, yielding $187.60 terminal cash and no unpaid tax. |
-| Tax-funded sale and its own gain, 2025-01-03 | `interest`, `close_and_fund` and `terminal_liquidate` yielded $24 for 2024, $135 proceeds after $15 cost, $35 short-term 2025 gain, $211 interim cash, then $8.40 for 2025 and $202.60 terminal cash. The sale disposed of the single $100-basis lot. The event order was assessment December 31, sale and payment January 2, then final assessment and payment January 3. |
-| Insufficient cash, 2024-12-03 | `interest`, `buy` and `sell` left $0 cash before `terminal_liquidate` at zero marks raised `InsufficientCash`. Cash, events and zero previously assessed unpaid tax were preserved. A retry at $100 recovered the retained one-share $100 Z basis and yielded $76 terminal cash. The failed $24 payment produced no committed assessment or payment. |
+| [January sale and dividend](2026-12-03-preexecution-full-path-cases.md), intended 2025-12-31 | `open_comparison` then `entitle_dividend` for the December 2 entitlement due January 2 rejected before any continuation. Events and $0 cash were unchanged. The projected $0 tax for 2024, $14.40 for 2025 and $145.60 terminal cash remain unexecuted. |
+| [Mixed-term seeded lots and terminal liquidation](2026-12-03-preexecution-full-path-cases.md), 2024-12-02 | `terminal_liquidate` sold both X shares for $150 each, retaining the original lot identities and $100 basis and $50 gain in each term. $50 × 15% + $50 × 24% = $19.50 assessed and paid. Terminal cash was $280.50, with both shares sold. |
+| [Pre-window replacement within 30 days](2026-12-03-preexecution-full-path-cases.md), 2024-12-02 | `open_comparison` replayed the October 20 buy, `sell` on November 5 reported $70 cash and a $30 loss attached to that replacement, and `terminal_liquidate` sold it for $120 against $110 basis. Both lots were sold. $10 × 24% = $2.40, yielding $187.60 terminal cash and no unpaid tax. |
+| [Tax-funded sale and its own gain](2026-12-03-preexecution-full-path-cases.md), 2025-01-03 | `interest`, `close_and_fund` and `terminal_liquidate` yielded $24 for 2024, $135 proceeds after $15 cost, $35 short-term 2025 gain, $211 interim cash, then $8.40 for 2025 and $202.60 terminal cash. The sale disposed of the single $100-basis lot. The event order was assessment December 31, sale and payment January 2, then final assessment and payment January 3. |
+| [Insufficient cash](2026-12-03-preexecution-full-path-cases.md), 2024-12-03 | `interest`, `buy` and `sell` left $0 cash before `terminal_liquidate` at zero marks raised `InsufficientCash`. Cash, events and zero previously assessed unpaid tax were preserved. A retry at $100 recovered the retained one-share $100 Z basis and yielded $76 terminal cash. The modeled obligation was $24. The rejected action produced no committed assessment or payment. |
 
 The journal variants provide separate evidence with different inputs:
 
@@ -49,7 +49,7 @@ The journal variants provide separate evidence with different inputs:
   January 2, then sells X that day for $150 on $100 basis. It pays $12 for 2025 at
   terminal close and ends with $145.60 cash and zero basis. The tax-year split differs
   from the original case despite the equal terminal cash.
-- **Mixed terms and terminal cash, 2024-11-01 to 2025-12-31.** Prospective commit
+- **V7 mixed terms and terminal cash, 2024-11-01 to 2025-12-31.** Prospective commit
   `b2c3c280` seeds one Y lot and buys a second after the January X sale. The X sale and terminal
   Y sales make $100 short-term and $50 long-term gain for 2025. $357.60 cash before
   payment minus $31.50 gives $326.10 cash, $33.90 cumulative paid and zero basis. A separate
@@ -64,9 +64,9 @@ The journal variants provide separate evidence with different inputs:
   case under v8 and v9 and replayed the committed v8 fixture.
 - **Fractional wash, 2024-11-01 to 2025-01-02.** Under v9, 0.1 X share costs $0.20
   and sells for $0.10. Fully disallowing $0.10 brings replacement basis to $0.30, plus
-  $100 in Y. December 31 assessment and payment were zero. January 2 cash was
+  $100 in Y. December 31 assessed $0 and required no payment. January 2 cash was
   $0.10 + $1.00 − $0.24 = $0.86, with $100.30 basis still held. The second case ends at
-  its November 5 sale, within the saved artifact's overall date range. Selling 0.4 shares
+  its 2024-11-05 sale, within the saved artifact's overall date range. Selling 0.4 shares
   gives $0.40 cash and shifts the $0.40 loss to 0.1 and 0.3 replacement shares. Their
   $1.20 adjusted basis plus $100 in Y gives $101.20 retained basis, with zero tax paid
   and no assessment yet. Saved fixtures contain the binary-float values. The exact
@@ -116,7 +116,7 @@ with independent reviewer sign-off still pending.
 
 | Existing raw evidence | SHA-256 (`sha256sum`) |
 | --- | --- |
-| [Historical six cases](_b5_c8_accounting_results.json) | `e3ad53582d74daa2ceea6e0dcda2b93df60fc8d0a36b82255dcfc01bb60106bc` |
+| [Historical six cases](../_b5_c8_accounting_results.json) | `e3ad53582d74daa2ceea6e0dcda2b93df60fc8d0a36b82255dcfc01bb60106bc` |
 | [v9 fractional journals](_fractional_wash_journal_results.json) | `00b08800ccdcdd306f8c581389f7128b945bf90edec6912c002904c12389090d` |
 | [v7 failed insolvency](_mixed_term_insolvency_attempt.json) | `dde078b72ea89c2cf40f4735f45bc9af3ed9869e467f2a5a015afeef896ae123` |
 | [v7 mixed-term journals](_mixed_term_journal_results.json) | `8cb0b909c50b3555379e98b612180eb2697fab988af8f14583a83d293d8e8ad0` |

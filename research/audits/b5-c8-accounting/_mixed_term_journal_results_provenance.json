@@ -1,0 +1,32 @@
+{
+  "artifact": "evidence/_mixed_term_journal_results.json",
+  "eval_start": "2024-11-01",
+  "eval_end": "2025-12-31",
+  "provenance": {
+    "kind": "synthetic accounting journal",
+    "artifact_commit": "8c91b771d83410bfbd2355e5aae786d6262508f8",
+    "artifact_sha256": "8cb0b909c50b3555379e98b612180eb2697fab988af8f14583a83d293d8e8ad0",
+    "code_sha256_at_artifact_commit": {
+      "research/paper-system/tax-lots/code/comparison_journal.py": "1dd3dc33fd693beff21e373dc90899ccf6196913f02a4cca8c76cfe528510619",
+      "research/paper-system/tax-lots/code/comparison_boundary.py": "3c06fe2008706bc70469a3420b5b14a016fc5e78741142eb385130bb8b6b8591",
+      "research/paper-system/tax-lots/code/journal_ric.py": "2a8284c8e6446055365b5e4febecd4e96aadf30d2ffbc4b8dffd9917fc1e3dee",
+      "research/paper-system/tax-lots/code/opening_history.py": "ddc7bb7cc76c276c828187f93f383782a92f8a3b4e1a7bdf6dc5550eeeb342cf",
+      "research/paper-system/tax-lots/code/tax_lots.py": "e881458bf2dfee671dff202127c54fa2867ff5ce4d43a337d881f8fce52826d3",
+      "research/paper-system/tax-lots/code/year_close_funding.py": "993f65b8cd3147464ff341162b98d9fea7245abf39344371dbb0a475276a0bf3",
+      "research/paper-system/tax-lots/code/tests/test_mixed_term_journal.py": "426de11b619a2dac84a7b01dfab3f3cdde72d283468272f1e1a1e3b8192ecd12"
+    },
+    "capture_command": null,
+    "capture_timestamp": null,
+    "capture_evidence": "The exact original capture invocation and timestamp were not recorded. The Git commit identifies the preserved artifact and associated code.",
+    "synthetic_assumptions": [
+      "Caller asserts complete opening lot and cash history, no unpaid receivables or pending prior wash, and 24% short-term/ordinary and 15% long-term tax rates.",
+      "v7 synthetic nonqualified January distribution, zero transaction costs, mixed-term liquidation and solvent retry at stipulated raw marks.",
+      "Prices, issuer facts and their availability are stipulated inputs rather than verified market, broker or issuer records."
+    ],
+    "precommitted_inputs": {
+      "git_sha": "b2c3c2804f91b9ed09c13e7737d60e2e181c5700",
+      "path_at_git_sha": "research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting-amendment.md",
+      "sha256": "5e87efd89c528ea39f2b303983a5016416de5071168d40e73188f93324861465"
+    }
+  }
+}

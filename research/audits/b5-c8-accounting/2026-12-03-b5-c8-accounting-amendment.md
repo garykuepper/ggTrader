@@ -1,6 +1,6 @@
 # January sale and dividend through the owned journal
 
-This synthetic extension of the [pre-execution case](2026-12-03-preexecution-full-path-cases.md)
+This synthetic extension of the [pre-execution case](evidence/2026-12-03-preexecution-full-path-cases.md)
 supplies hypothetical issuer and payment facts. The original case's issuer and recognition facts
 are unknown, so its rejection and unexecuted continuation remain part of the audit.
 
@@ -83,7 +83,7 @@ error and preserved the preceding bytes, head and $357.60 basis. A solvent retry
 same head paid $55.50 in 2025 tax, leaving $402.10 cash and zero basis. Both successful
 histories were replayed against their caller-held heads. The raw journals retain the
 accepted inputs and replay results, including the pre-insolvency state and successful retry.
-The rejected attempt has no committed entry. The separate [insolvency diagnostic](_mixed_term_insolvency_attempt.json) records the attempted marks, exception, and unchanged head, cash, basis and journal bytes. [Raw journal results](_mixed_term_journal_results.json).
+The rejected attempt has no committed entry. The separate [insolvency diagnostic](evidence/_mixed_term_insolvency_attempt.json) records the attempted marks, exception, and unchanged head, cash, basis and journal bytes. [Raw journal results](evidence/_mixed_term_journal_results.json).
 
 The same entry point handles the dividend, sales, receipt-year assessment and terminal
 liquidation in this synthetic case. It requires exact held-symbol coverage and a named
@@ -96,7 +96,7 @@ The tests and result interpretation were self-reviewed.
 ## Version 8 journal results
 
 The combined synthetic case covered November 1, 2024 through December 31, 2025.
-The [hand calculations](2026-12-03-wash-funding-journal-cases.md) were committed at
+The [hand calculations](evidence/2026-12-03-wash-funding-journal-cases.md) were committed at
 `ce7bb13e` before the tests and implementation.
 
 - The November 5 sale disallowed a $30 loss and attached it to the October 20
@@ -124,7 +124,7 @@ overpayment, sale-limit breach, funding sale at a loss, partial wash, and
 unsupported versions were rejected. The pinned version 7 journal replayed to
 the same snapshot under both readers, and the version 7 reader rejected the
 version 8 journal with its bytes intact. The
-[raw journal and failures](_wash_funding_journal_results.json) retain requested
+[raw journal and failures](evidence/_wash_funding_journal_results.json) retain requested
 inputs, results, errors and verification attempts.
 
 The first focused run failed two tests because version 8 was unsupported. The
@@ -160,7 +160,7 @@ $0.86 cash. Replay against the caller-retained head recovered the same
 result. The accepted version 8 whole-share journal replays against its
 recorded terminal head under the new reader. The separately pinned
 six-example accounting audit reproduced its saved results and hashes.
-[Raw journal results](_fractional_wash_journal_results.json).
+[Raw journal results](evidence/_fractional_wash_journal_results.json).
 
 The capped targeted run passed 189 tests. Ruff lint and formatting passed.
 The tests and results were self-reviewed. Source verification, an

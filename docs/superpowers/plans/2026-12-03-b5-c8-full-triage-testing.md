@@ -1,5 +1,7 @@
 # B5 and C8 Full Triage and Testing Implementation Plan
 
+2026-12-03 Task 2 evidence layout: the supporting cases and byte-preserved journal artifacts now live in the audit evidence folder. The study card records provenance for the v7 through v9 artifacts. Task 2 remains open. [Audit evidence guide](../../../research/audits/b5-c8-accounting/README.md).
+
 2026-12-03 source follow-up: The issuer documents a 1-for-2 BIL reverse split effective 2017-11-30. The saved A23 BIL close matches the post-split equivalent rather than the contemporaneous pre-split price, so it is not proven usable as an as-traded execution price. Complete point-in-time action and raw-price coverage remains unverified; registration stays blocked. See the ETF feasibility audit.
 
 
@@ -19,7 +21,7 @@
 
 2026-12-03 qualified RIC review corrections: Version 5 now retains the receipt observation and issuer classification dates separately, dates the revision at the latest of those dates and the holding-window end, and requires manifest facts between declaration and ex-date. Its compound close rejects a December 31 assessment before the accepted receipt as-of date. Lot and entitlement shares must reconcile within 1e-12 absolute or relative tolerance; qualified and ordinary income share the same gross. Version 4 replay and its existing close guard are unchanged. Some version 5 journals written by the earlier prototype may fail replay if corrected arithmetic changes a recorded result; their bytes are not migrated. This is self-reviewed synthetic work; source verification, independent review and accounting acceptance remain open. No comparison is authorized.
 
-2026-12-03: Synthetic manifest v5 records ex-date lot quantities and later partial sales, then applies separately dated issuer eligibility and lot-specific common-share holding periods after the 121-day window ends. The issuer fraction is not shareholder qualification. The path requires caller-attested complete, unhedged history and ordinary character; unknown character, unsupported history, refunds and prior amendments remain rejected. Trading is blocked from the earliest possible cash date through settlement. This is self-reviewed synthetic work, not accepted accounting; verified source completeness and independent review remain open. See the [hand cases and limits](../../../research/audits/b5-c8-accounting/2026-12-03-qualified-ric-hand-cases.md).
+2026-12-03: Synthetic manifest v5 records ex-date lot quantities and later partial sales, then applies separately dated issuer eligibility and lot-specific common-share holding periods after the 121-day window ends. The issuer fraction is not shareholder qualification. The path requires caller-attested complete, unhedged history and ordinary character; unknown character, unsupported history, refunds and prior amendments remain rejected. Trading is blocked from the earliest possible cash date through settlement. This is self-reviewed synthetic work, not accepted accounting; verified source completeness and independent review remain open. See the [hand cases and limits](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-qualified-ric-hand-cases.md).
 
 2026-12-03: Additional RIC hand cases pinned acquisition and window-end boundaries and required explicit ordinary character and end-of-window risk evidence before testing.
 
@@ -58,7 +60,7 @@ The synthetic journal accepts previously valid midnight-form opening dates when 
 
 2026-12-03 Task 2 manifest review fixes: opening replay rejects known events on or before the window start; ordinary dividend commands cannot use pinned event identities; conflicting registration facts persist a block even after a valid registration. Ex-date evidence availability, real source completeness, an independent external head, settlement and accounting acceptance remain unresolved. This is self-review; independent review remains open.
 
-2026-12-03 Task 2: the synthetic journal now pins versioned known-event identities and an asserted earliest cash date, requires registration before ex-date actions, and persists a block on invalid registration or conflicting/early receipt. Settlement remains unsupported; there is no independent head pin or source-completeness proof. Integration and accounting acceptance remain open. Self-reviewed. See the [journal report](../../../research/audits/b5-c8-accounting/2026-12-03-synthetic-journal-core.md).
+2026-12-03 Task 2: the synthetic journal now pins versioned known-event identities and an asserted earliest cash date, requires registration before ex-date actions, and persists a block on invalid registration or conflicting/early receipt. Settlement remains unsupported; there is no independent head pin or source-completeness proof. Integration and accounting acceptance remain open. Self-reviewed. See the [journal report](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-journal-core.md).
 
 
 2026-12-03 Task 2: synthetic dividend manifest guard cases were precommitted before execution; implementation and accounting acceptance remain open.
@@ -66,13 +68,13 @@ The synthetic journal accepts previously valid midnight-form opening dates when 
 
 The synthetic journal refuses a symbolic-link lock path so another journal cannot replace the inode being locked. This is a self-reviewed local safeguard; independent head verification, RIC integration and accounting acceptance remain open.
 
-2026-12-03 journal review fixes: reject journal names ending in `.lock`, duplicate JSON keys, non-integer versions and noncanonical command dates on apply and replay. The synthetic remaining share was verified by a subsequent sale of one share with $40 basis. Empty manifests only; an independent external head, source completeness and RIC support are not implemented. Accounting acceptance and independent reviews remain open. See the [journal report](../../../research/audits/b5-c8-accounting/2026-12-03-synthetic-journal-core.md).
+2026-12-03 journal review fixes: reject journal names ending in `.lock`, duplicate JSON keys, non-integer versions and noncanonical command dates on apply and replay. The synthetic remaining share was verified by a subsequent sale of one share with $40 basis. Empty manifests only; an independent external head, source completeness and RIC support are not implemented. Accounting acceptance and independent reviews remain open. See the [journal report](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-journal-core.md).
 
 
-2026-12-03 Task 2 partial journal core: a study-local synthetic journal replays an opening, interest, buys and sales with a stable lock, transaction retry IDs and synced atomic writes. It accepts only an empty synthetic event manifest; RIC timing, blocked-event persistence, receipt and full accounting remain unimplemented. This is self-reviewed, not accepted for comparisons. See the [slice report](../../../research/audits/b5-c8-accounting/2026-12-03-synthetic-journal-core.md).
+2026-12-03 Task 2 partial journal core: a study-local synthetic journal replays an opening, interest, buys and sales with a stable lock, transaction retry IDs and synced atomic writes. It accepts only an empty synthetic event manifest; RIC timing, blocked-event persistence, receipt and full accounting remain unimplemented. This is self-reviewed, not accepted for comparisons. See the [slice report](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-journal-core.md).
 
 
-2026-12-03 Task 2 integration attempt: the requested durable, single-writer RIC comparison path is **not implemented**. The [implementation contract](../../../research/audits/b5-c8-accounting/2026-12-03-ric-integration-contract.md) maps the existing interfaces and a proposed journal, replay, chronology and atomic revision path. Accounting acceptance remains blocked; no new accounting result or independent review is claimed.
+2026-12-03 Task 2 integration attempt: the requested durable, single-writer RIC comparison path is **not implemented**. The [implementation contract](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-ric-integration-contract.md) maps the existing interfaces and a proposed journal, replay, chronology and atomic revision path. Accounting acceptance remains blocked; no new accounting result or independent review is claimed.
 
 
 The isolated RIC revision prototype now requires explicit funding-sale proceeds and gain when a sale date is supplied; an explicitly zero gain remains valid. This self-reviewed correction does not integrate the model or establish accounting acceptance.
@@ -194,7 +196,7 @@ Task 1 establishes the shared base. Tasks 2, 3 and 4 may proceed in parallel wit
 
 ## Task 2: Accept a specific accounting path
 
-2026-12-03 Task 2: the versioned evidence record accepts arithmetic for the specified synthetic fixtures. Both v9 fractional journals replayed against fixed heads and matched a separate decimal calculation. The original January continuation remains unexecuted. Task 2 stays open pending broader supported cases, verified sources, durable caller state and two independent reviews. Self-reviewed. [Evidence record](../../../research/audits/b5-c8-accounting/2026-12-03-synthetic-accounting-acceptance-v1.md).
+2026-12-03 Task 2: the versioned evidence record accepts arithmetic for the specified synthetic fixtures. Both v9 fractional journals replayed against fixed heads and matched a separate decimal calculation. The original January continuation remains unexecuted. Task 2 stays open pending broader supported cases, verified sources, durable caller state and two independent reviews. Self-reviewed. [Evidence record](../../../research/audits/b5-c8-accounting/evidence/2026-12-03-synthetic-accounting-acceptance-v1.md).
 
 2026-12-03: Five separately precommitted synthetic full-path checks passed through the comparison facade: mixed-term terminal $280.50; pre-window wash terminal $187.60; funding-sale terminal $202.60; insolvent terminal rollback; and January dividend rejection before the sale. The January continuation remains untested and unsupported. The accounting path is not accepted; verified inputs, dividend treatment, broader coverage and independent reviews remain open. See the [audit](../../../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md).
 

@@ -19,3 +19,11 @@ JSON with the original raw JSON; provenance can differ. Never use the original e
 The driver invokes examples beside the original tax-lot source in its own study, rather than
 importing that study's private code into this audit. Both the source and example fixture SHA-256 hashes are checked before execution.
 This remains an open audit; no study closure pin or strategy registration is claimed.
+
+The [synthetic acceptance record](evidence/2026-12-03-synthetic-accounting-acceptance-v1.md)
+links to the supporting cases and raw v7 through v9 evidence. The four provenance records
+listed in [study.toml](study.toml) give the artifact SHA-256, the code at its recording commit,
+known inputs and the modeled date range. They refer to the original JSON bytes in the
+evidence folder, including the rejected insolvency attempt. The exact capture invocations
+and timestamps were not recorded. The sidecars identify historical evidence and cannot
+serve as an executable reproduction pin.

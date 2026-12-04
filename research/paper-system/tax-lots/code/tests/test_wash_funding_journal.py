@@ -97,7 +97,7 @@ def test_fractional_wash_keeps_v8_loss_rejection(tmp_path: Path) -> None:
 
 def test_pinned_v8_journal_replays(tmp_path: Path) -> None:
     """Read the committed whole-share history against its recorded terminal head."""
-    audit = Path(__file__).resolve().parents[4] / "audits" / "b5-c8-accounting"
+    audit = Path(__file__).resolve().parents[4] / "audits" / "b5-c8-accounting" / "evidence"
     evidence = json.loads((audit / "_wash_funding_journal_results.json").read_text())
     data = evidence["journal"]
     path = tmp_path / "journal"
