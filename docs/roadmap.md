@@ -382,3 +382,5 @@ V17 now rejects legacy RIC settlement; journals that previously used the bypass 
 Synthetic journal v18 distinguishes asserted economic event IDs for same-day distributions; source identity verification and accounting acceptance remain open.
 
 The shared owner passed targeted verification at `2b91b824`; a scoped whole-path audit, verified inputs and accounting acceptance remain open.
+
+A zero-holding post-terminal event hand case is precommitted.

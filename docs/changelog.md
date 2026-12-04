@@ -1,6 +1,8 @@
 # Changelog
 
 
+2026-12-04 blocker-resolution Task 3. Precommitted a synthetic zero-holding post-terminal event case; implementation and accounting acceptance remain open.
+
 2026-12-04 blocker-resolution Task 3. Targeted synthetic shared-accounting verification passed at `2b91b824`: 117 accounting tests, 12 import-boundary/surface tests, study layout and 28 evidence pins. A scoped whole-path audit, verified inputs and accounting acceptance remain open.
 
 2026-12-04 blocker-resolution Task 3. Synthetic journal v18 accepts separately identified same-day distributions and rejects repeated economic IDs across revisions. The precommitted case yields $99.88 final cash. Source identities and completeness remain unverified; review and accounting acceptance remain open. This slice is self-reviewed.

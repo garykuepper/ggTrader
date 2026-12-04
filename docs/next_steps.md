@@ -306,3 +306,5 @@ The v17 legacy RIC settlement bypass is rejected; any v17 journal that used it f
 The synthetic distinct same-day distribution case runs in journal v18 and yields $99.88 final cash; economic IDs and source completeness remain unverified.
 
 Shared accounting Task 3 verification at `2b91b824`: 117 targeted accounting and 12 import-boundary/surface tests passed; study layout and all 28 evidence pins passed. A scoped whole-path audit, trustworthy inputs and accounting acceptance remain open.
+
+The zero-holding post-terminal event case awaits implementation and review.
