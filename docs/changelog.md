@@ -1,6 +1,6 @@
 # Changelog
 
-2026-12-03 Task 4: Synthetic SPY/BIL checks matched the dated order sizing, next-open sales and buy priority, cash reserve, and canceled quantities. The dated weight and sale-proceeds eligibility were supplied as fixture inputs. Task 4 remains open pending verified inputs, settlement policy, split handling, accounting integration and owner acceptance. Self-reviewed. [Opening hand cases and results](../research/allocation/b5-volatility-overlay/2026-12-03-b5-opening-hand-cases.md).
+2026-12-03 Task 4: Synthetic SPY/BIL checks matched the dated order sizing, next-open sales and buy priority, cash reserve, and canceled quantities. The dated weight and sale-proceeds eligibility were supplied as fixture inputs. A review correction makes the synthetic reserve and fill calculation exact within explicit decimal and share bounds. The reserve boundary and buy prices and fees now have direct regression checks. Task 4 remains open pending verified inputs, settlement policy, split handling, accounting integration and owner acceptance. Self-reviewed. [Opening hand cases and results](../research/allocation/b5-volatility-overlay/2026-12-03-b5-opening-hand-cases.md).
 
 2026-12-03 Task 2 evidence layout: the supporting cases and byte-preserved journal artifacts now live in the audit evidence folder. The study card records provenance for the v7 through v9 artifacts. Task 2 remains open. [Audit evidence guide](../research/audits/b5-c8-accounting/README.md).
 

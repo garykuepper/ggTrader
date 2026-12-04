@@ -71,3 +71,16 @@ This sequence uses zero accrual between events. The ending reserve is $10 below 
 The study-local transfer calculation reproduced the precommitted $5 initial deposit charge, $1 tax-funding charge and $4 terminal redemption charge. The example ended with $9,995 in reserve and $0 in proxy cash. The retained-$1.25 and zero-transfer checks also matched. Tests rejected insufficient reserve, insufficient proxy cash, negative and nonfinite balances, nonfinite results and a timestamp without a timezone. Transfer records use UTC and retain signed principal, fee and both ending balances.
 
 The calculation uses caller-supplied balances already accrued through the transfer instant. It does not size orders, fund a tax payment, impose a rounding or settlement policy, or connect to the comparison journal. It uses the same floating-point representation as the accrual prototype. The accounting journal still needs to record and replay a separate proxy balance, the order of accrual and transfers, the disposition of fees for tax, and annual and terminal funding reconciliation. Source coverage, accounting integration and acceptance, registration and scoring remain blocked. The arithmetic check used invented amounts and was self-reviewed.
+
+### Opening execution arithmetic
+
+Synthetic SPY/BIL sizing and settlement carry exact decimal amounts through
+reserve sizing, share affordability, slippage, fees and cash updates. Inputs
+support encoded decimal exponents from −36 through 18 and a leading digit at
+most in the 10¹⁸ place. A submitted reserve may have three additional decimal
+places to carry the product of close equity and the reserve rate. Share
+holdings and signed order quantities are bounded to 10¹⁸ shares in magnitude.
+Invalid numbers and orders raise errors before a result is returned. These
+bounds belong to the synthetic checker. The [opening hand cases](2026-12-03-b5-opening-hand-cases.md#reserve-and-decimal-boundary-review)
+record the reproduced error and corrected fills. Settlement units and policy,
+verified inputs, split handling and ledger integration remain open.

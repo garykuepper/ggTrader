@@ -1,7 +1,7 @@
 """Check synthetic B5 next-open fills against precommitted hand cases."""
 
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -136,3 +136,79 @@ def test_rejects_split() -> None:
             True,
             split_pending=True,
         )
+
+
+@pytest.mark.parametrize(
+    ("cash", "reserve", "filled", "remaining", "buy"),
+    [
+        (
+            "105.100024999999999999999999999",
+            "5",
+            (0, 1),
+            "55.050012499999999999999999999",
+            ("BIL", "50.025", "0.0250125"),
+        ),
+        ("105.100025", "5", (1, 0), "5", ("SPY", "100.05", "0.050025")),
+        ("100.100025", "5", (0, 1), "50.0500125", ("BIL", "50.025", "0.0250125")),
+        ("100.100025", "0", (1, 0), "0", ("SPY", "100.05", "0.050025")),
+    ],
+)
+def test_buy_affordability_boundary(
+    cash: str, reserve: str, filled: tuple[int, int], remaining: str, buy: tuple[str, str, str]
+) -> None:
+    order = CloseOrder(NEXT, _orders(bil_shares=0).quantities, Decimal(reserve))
+    with localcontext() as context:
+        context.prec = 28
+        result = fill_next_open(
+            order, OPEN, (Decimal("100"), Decimal("50")), Decimal(cash), True, split_pending=False
+        )
+    assert result.filled == filled
+    assert result.canceled == (7 - filled[0], 4 - filled[1])
+    assert result.cash == Decimal(remaining)
+    assert result.unsettled_proceeds == 0
+    (trade,) = result.trades
+    assert (trade.symbol, trade.shares, trade.price, trade.fee) == (
+        buy[0],
+        1,
+        Decimal(buy[1]),
+        Decimal(buy[2]),
+    )
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        CloseOrder(NEXT, (7, 4), Decimal("-5")),
+        CloseOrder(NEXT, (7, 4), Decimal("1e-1000000")),
+        CloseOrder(NEXT, (7, True), Decimal("5")),
+        CloseOrder(NEXT, (7, 10**40), Decimal("5")),
+    ],
+)
+def test_rejects_invalid_submitted_order(order: CloseOrder) -> None:
+    with pytest.raises(ValueError, match="order"):
+        fill_next_open(
+            order, OPEN, (Decimal("100"), Decimal("50")), Decimal("1000"), True, split_pending=False
+        )
+
+
+def test_affordability_handles_wide_cash_to_price_ratio() -> None:
+    result = fill_next_open(
+        _orders(bil_shares=0),
+        OPEN,
+        (Decimal("1e-30"), Decimal("50")),
+        Decimal("1000"),
+        True,
+        split_pending=False,
+    )
+    assert result.filled == (7, 4)
+    assert result.trades[0].price == Decimal("1.0005e-30")
+    assert result.trades[0].fee == Decimal("3.50175e-33")
+    assert result.cash == Decimal("799.79994999999999999999999999999299299825")
+
+
+def test_close_sizing_is_independent_of_caller_precision() -> None:
+    with localcontext() as context:
+        context.prec = 1
+        order = _orders(bil_shares=0)
+    assert order.quantities == (7, 4)
+    assert order.reserve == Decimal("5")

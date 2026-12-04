@@ -49,3 +49,25 @@ explicit settlement eligibility input and split-free opening. Rounding to cash
 settlement units, split handling, verifying consecutive regular sessions and
 availability, variance calculation, proxy event ordering, and the ledger
 integration still need validation for the comparison. Self-reviewed.
+
+## Reserve and decimal boundary review
+
+Use the same January 3 close and January 6 open, no holdings and signed order
+ceilings of 7 SPY and 4 BIL. At raw open prices of $100 and $50, one share costs
+$100.100025 for SPY or $50.0500125 for BIL after slippage and fees.
+
+| Settled opening cash | Reserve | Buy | Adjusted price | Fee | Ending settled cash |
+|---:|---:|:---|---:|---:|---:|
+| $105.100024999999999999999999999 | $5 | 1 BIL | $50.025 | $0.0250125 | $55.050012499999999999999999999 |
+| $105.100025 | $5 | 1 SPY | $100.05 | $0.050025 | $5 |
+| $100.100025 | $5 | 1 BIL | $50.025 | $0.0250125 | $50.0500125 |
+| $100.100025 | $0 | 1 SPY | $100.05 | $0.050025 | $0 |
+
+At cash one decimal unit below the first SPY threshold, the old arithmetic
+rounded spendable cash up and filled one SPY share, breaching the reserve. The
+corrected path buys one BIL share and cancels seven SPY and three BIL. With the
+same cash in the last two rows, only the reserve changes. Exact arithmetic
+also preserves the fees and cash debit for a synthetic $0.000000000000000000000000000001
+SPY print alongside an ordinary BIL print. The larger price ratio used to raise
+a decimal division error. Malformed submitted reserves and share counts are
+rejected. Self-reviewed synthetic checks passed. Accounting acceptance remains open.

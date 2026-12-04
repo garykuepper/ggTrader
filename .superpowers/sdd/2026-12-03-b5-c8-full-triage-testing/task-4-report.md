@@ -1,5 +1,11 @@
 # Task 4: synthetic B5 bill-rate calculation
 
+## Opening execution precision review
+
+The failing-first opening run reproduced a reserve breach, a decimal division error and four accepted malformed orders (6 failures, 17 passes). With $105.100024999999999999999999999 and a $5 reserve, the old code incorrectly bought one SPY share. The corrected code buys one BIL at $50.025 with a $0.0250125 fee. At $100.100025, a $5 reserve buys BIL and a $0 reserve buys SPY. The exact SPY threshold of $105.100025 preserves the full $5 reserve and charges a $0.050025 fee.
+
+The synthetic checker uses a dedicated exact decimal context with explicit input, reserve and share bounds. The complete B5 study directory passed 57 tests through the shared 4G wrapper, including 24 opening tests. Repository Ruff lint, changed-file formatting and Git whitespace checks passed. Task 4 stays open for verified sources, settlement, split handling, accounting integration and owner acceptance. The correction was self-reviewed.
+
 Status: partial; Task 4 remains open. Commits: `fe93bde4` precommits additional hand cases; `7a6a31a8` adds study-local functions, tests and tracking. No registration, scoring, data collection, database, broker or production activity occurred.
 
 The synthetic functions convert a 90-day discount quote, select observations by observation date then eligible revision strictly before Eastern midnight, reject invalid or conflicting observations and missing or stale selected quotes, and accrue over actual elapsed fractions of local days, splitting by tax year. The caller must split intervals at each balance event and maintain provenance. Selection does not prove the supplied data contains all scheduled releases or verify asserted release evidence; gaps inside the age limit can pass. This is not an investable instrument, a source adapter, tax computation, complete ledger or accepted comparison path. Federal ordinary-income treatment remains an illustrative proposal. Vintage coverage, calendar and staleness policy, accounting, friction sensitivity, execution, independent review, owner decisions and registration remain open.
