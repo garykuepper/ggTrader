@@ -62,6 +62,14 @@ def test_january_receipt_precedes_same_day_owned_sale(tmp_path: Path) -> None:
     assert journal.read(path) == paid
     sold = journal.transact(path, "january-sale", sale)
     assert sold["cash"] == pytest.approx(157.60)
+    before_alternate_close = path.read_bytes()
+    with pytest.raises(ValueError, match="requires terminal liquidation"):
+        journal.transact(
+            path,
+            "alternate-close",
+            command("close_and_fund", year=2025, payment=12, date="2026-01-02"),
+        )
+    assert path.read_bytes() == before_alternate_close
     realization = sold["sales"][-1]
     assert (realization["lot_id"], realization["qty"], realization["basis"]) == ("L000001", 1, 100)
     assert (realization["term"], realization["gain"]) == ("ST", 50)
@@ -77,8 +85,10 @@ def test_january_receipt_precedes_same_day_owned_sale(tmp_path: Path) -> None:
     cash_event = next(event for event in events if event.kind == "ric_receipt")
     tax_event = next(event for event in events if event.kind == "ric_income")
     sale_event = next(event for event in events if event.kind == "sell")
-    assert cash_event.seq < tax_event.seq < sale_event.seq
-    assert cash_event.date == tax_event.date == sale_event.date
+    adjustment = next(event for event in events if event.kind == "tax_adjustment")
+    payment = next(event for event in events if event.kind == "tax_payment")
+    assert cash_event.seq < tax_event.seq < adjustment.seq < payment.seq < sale_event.seq
+    assert cash_event.date == tax_event.date == adjustment.date == payment.date == sale_event.date
     assert tax_event.payload["recognition_date"] == "2024-12-31T00:00:00"
     with pytest.raises(ValueError, match="sealed"):
         journal.transact(path, "after-terminal", command("interest", amount=1, date="2026-01-02"))

@@ -298,6 +298,12 @@ def _guard_ric(
         if type(values["year"]) is not int or not 1 <= values["year"] <= 9999:
             raise ValueError("Year must be an integer between 1 and 9999")
         if (
+            same_day
+            and state["receipt"] is not None
+            and values["year"] == _date(state["receipt"]["actual_date"]).year
+        ):
+            raise ValueError("Receipt year requires terminal liquidation")
+        if (
             (same_day or "security_type" in event)
             and state["receipt"] is not None
             and date(values["year"], 12, 31) < _date(state["receipt"]["as_of"])
