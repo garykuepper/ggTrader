@@ -67,7 +67,7 @@ The first shared owner handles attested synthetic opening lots and same-year pre
 
 Review corrections enforce earlier expected registrations, check settlement's as-of date and bind same-ID conflict stops to their original request for recovery. A follow-up handles reused IDs belonging to other commands and checks conflicting evidence before event order. Independent re-review remains required.
 
-The durable shared path now exposes replayed audit events and checks the precommitted mixed-term, day-30/day-31 wash, funding-gain and insufficient-funding examples. Atomic terminal liquidation rolls back insolvency. A year-end close may atomically record a December value before its January payment; a separate saved close mark blocks subsequent same-day economic actions. Terminal losses, real-input and unsupported-case gates remain open.
+The durable shared path now exposes replayed audit events and checks the precommitted mixed-term, day-30/day-31 wash, funding-gain and insufficient-funding examples. Atomic terminal liquidation rolls back insolvency. A version 3 year-end close records gross value, accrued tax liability and after-tax value before January payment; a separate saved close mark blocks subsequent same-day economic actions. Versions 1 and 2 retain their prior gross-only marks. Terminal losses, real-input and unsupported-case gates remain open.
 
 ## Task 4: Bind verified source records to accounting
 

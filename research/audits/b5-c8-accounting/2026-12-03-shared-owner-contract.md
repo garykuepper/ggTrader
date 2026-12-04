@@ -173,8 +173,14 @@ cash and settlement; it does not establish a complete continuous comparison.
 An atomic terminal operation now stages sales, assessment and payment, seals
 the account on success, and rolls back insolvency. Terminal losses and prior
 unresolved wash windows remain unsupported. The journal can record a December
-31 value in the same atomic operation that funds tax the following January;
-the December value precedes that payment, while subsequent marks reflect the
-cash debit. Missing marks abort the whole operation. These rules are synthetic
+31 value in the same atomic operation that funds tax the following January.
+Version 3 labels gross value and accrued modeled tax separately and reports
+their difference as the after-tax value; unresolved classification makes it
+provisional. In the hand case gross is $200, accrued tax $24 and after-tax
+value $176; after January payment the gross value is $176, so tax is not
+deducted twice. Versions 1 and 2 retain their prior gross-only mark semantics.
+Missing marks abort the whole operation. These rules are synthetic
 and require independent review.
+Ordinary daily marks still report gross account value rather than deducting
+unassessed accrued tax; a complete daily after-tax series remains open.
 It is not comparison-ready and has not received independent review.

@@ -240,7 +240,7 @@ The shared manifest now checks settlement's as-of date and earlier registrations
 
 Precommitted mixed-term, wash-boundary, funding-gain and insufficient-funding cases now run through the durable shared journal with dated audit events. A close mark blocks later same-day economic actions. This remains synthetic evidence, not accounting acceptance.
 
-Atomic terminal liquidation now rolls back insolvency. A combined year-end mark and January funding operation records December value before the tax payment and later values after it. Terminal losses and real-input verification remain open.
+Atomic terminal liquidation now rolls back insolvency. A version 3 combined year-end mark and January funding operation reports gross value and accrued-tax-adjusted December value separately, and later values reflect the payment without deducting tax twice. Terminal losses and real-input verification remain open.
 
 ## B5 and C8 full triage and testing
 

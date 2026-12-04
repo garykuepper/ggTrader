@@ -3,6 +3,7 @@
 import fcntl
 import hashlib
 import json
+import math
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -127,7 +128,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
         not isinstance(manifest, dict)
         or set(manifest) != {"version", "events"}
         or type(manifest["version"]) is not int
-        or manifest["version"] not in (1, 2)
+        or manifest["version"] not in (1, 2, 3)
         or not isinstance(manifest["events"], list)
         or not isinstance(opening, dict)
     ):
@@ -195,7 +196,19 @@ def _close_mark(
     value = owner.mark(
         mark["prices"], close_day, inputs.get("source_pin"), price_basis=mark["price_basis"]
     )
-    return {"day": close_day, "value": value}
+    if owner._manifest_version < 3:
+        return {"day": close_day, "value": value}
+    years = owner._book._taxes({inputs["year"]: (0.0, 0.0)})
+    liability = sum(result.total for result in years.values()) - owner._book._paid
+    if not math.isfinite(liability) or liability < 0 or not math.isfinite(value - liability):
+        raise ValueError("Invalid year-end tax liability")
+    return {
+        "day": close_day,
+        "gross_value": value,
+        "tax_liability": liability,
+        "value": value - liability,
+        "provisional": any(not item["classified"] for item in owner._distributions.values()),
+    }
 
 
 def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, Any]:
@@ -365,7 +378,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
         origin = record.get("origin")
         if origin is not None:
             if (
-                data["manifest"]["version"] != 2
+                data["manifest"]["version"] not in (2, 3)
                 or not isinstance(origin, dict)
                 or set(origin) != {"caller_id", "command_hash", "previous"}
                 or origin["previous"] != head
@@ -392,7 +405,7 @@ def _load(path: Path) -> tuple[dict[str, Any], ResearchAccounting, str]:
 def _result(owner: ResearchAccounting, head: str) -> dict[str, Any]:
     """Return a JSON-compatible snapshot tied to the confirmed journal head."""
     snapshot = _snapshot(owner)
-    if owner._manifest_version == 2:
+    if owner._manifest_version in (2, 3):
         snapshot["blocked"] = owner._journal_blocked
     return {**snapshot, "head": head}
 
@@ -479,7 +492,7 @@ def transact(
         origin = None
         if prior is not None:
             if not (
-                data["manifest"]["version"] == 2
+                data["manifest"]["version"] in (2, 3)
                 and _expected_conflict(data["manifest"], prior["command"], command)
                 and not owner._journal_blocked
             ):

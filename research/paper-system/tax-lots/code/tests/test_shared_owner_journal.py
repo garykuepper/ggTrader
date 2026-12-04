@@ -1200,7 +1200,7 @@ def test_year_end_value_and_january_payment_are_separate(tmp_path) -> None:
     }
     state = tmp_path / "caller.json"
     caller = DurableCaller.create(
-        state, tmp_path / "book.json", backend, opening, {"version": 1, "events": []}
+        state, tmp_path / "book.json", backend, opening, {"version": 3, "events": []}
     )
     caller.transact(
         "income",
@@ -1219,7 +1219,13 @@ def test_year_end_value_and_january_payment_are_separate(tmp_path) -> None:
             },
         },
     )
-    assert closed["close_mark"] == {"day": "2024-12-31", "value": 200}
+    assert closed["close_mark"] == {
+        "day": "2024-12-31",
+        "gross_value": 200,
+        "tax_liability": 24,
+        "value": 176,
+        "provisional": False,
+    }
     assert closed["cash"] == pytest.approx(76)
     assert DurableCaller(state, backend).read() == closed
     later = caller.transact(
@@ -1269,3 +1275,93 @@ def test_year_end_mark_failure_rolls_back_close(tmp_path) -> None:
             },
         )
     assert caller.read() == before
+
+
+def test_legacy_year_end_mark_keeps_original_gross_semantics(tmp_path) -> None:
+    """Version 1 marks stay replay-compatible with historical gross outputs."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        {"cash": 0, "source_pin": "s1"},
+        {"version": 1, "events": []},
+    )
+    caller.transact(
+        "income",
+        {"kind": "interest", "inputs": {"amount": 100, "day": "2024-10-10", "source_pin": "s1"}},
+    )
+    result = caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {
+                "year": 2024,
+                "payment_date": "2025-01-01",
+                "source_pin": "s1",
+                "sales": [],
+                "close_mark": {"prices": {}, "price_basis": "raw"},
+            },
+        },
+    )
+    assert result["close_mark"] == {"day": "2024-12-31", "value": 100}
+    assert DurableCaller(tmp_path / "caller.json", backend).read() == result
+
+
+def test_year_end_ric_value_is_provisional_before_payment_evidence(tmp_path) -> None:
+    """An unpaid unclassified RIC does not appear as final tax evidence."""
+    backend = importlib.import_module("ggTrader.lab.research_accounting_journal")
+    inputs = {
+        "ident": "r",
+        "symbol": "X",
+        "per_share": 10,
+        "ex_date": "2024-12-02",
+        "pay_date": "2025-01-10",
+        "source_pin": "s1",
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": "2024-11-15",
+            "record": "2024-12-03",
+            "known_date": "2024-11-15",
+            "earliest_cash_date": "2025-01-10",
+        },
+    }
+    event = {"revision": "r1", "known_date": "2024-11-15", "inputs": inputs}
+    opening = {
+        "kind": "lots",
+        "cash": 0,
+        "source_pin": "s1",
+        "start": "2024-11-01",
+        "lots": [{"id": "x", "symbol": "X", "qty": 1, "basis": 100, "date": "2024-10-01"}],
+        "no_prior_tax_or_pending_wash": True,
+        "complete_opening": True,
+        "no_prior_wash_adjustments": True,
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "book.json",
+        backend,
+        opening,
+        {"version": 3, "events": [event]},
+    )
+    caller.transact("entitle", {"kind": "entitle", "inputs": {**inputs, "manifest_revision": "r1"}})
+    result = caller.transact(
+        "close",
+        {
+            "kind": "close_and_fund",
+            "inputs": {
+                "year": 2024,
+                "payment_date": "2025-01-01",
+                "source_pin": "s1",
+                "sales": [],
+                "close_mark": {"prices": {"X": 100}, "price_basis": "raw"},
+            },
+        },
+    )
+    assert result["close_mark"] == {
+        "day": "2024-12-31",
+        "gross_value": 110,
+        "tax_liability": 0,
+        "value": 110,
+        "provisional": True,
+    }
