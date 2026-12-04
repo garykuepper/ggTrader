@@ -121,3 +121,5 @@ Version 11 extends the execution-cost precision checks to annual and RIC tax-fun
 Synthetic journal version 12 runs the precommitted same-year ordinary terminal-receivable case: a terminal sale seals trading, receipt and classification settle afterward, and modeled final cash is $105.20. RIC and cross-year post-terminal settlement, independent review and accounting acceptance remain open.
 
 Synthetic journal v13 records an atomic provisional after-tax mark immediately after terminal sale. The precommitted example reports $110 gross, $2.40 modeled liability and $107.60 provisional value; later settlement yields $105.20 final cash. Independent review and accounting acceptance remain open.
+
+A fully settled terminal scoring mark is precommitted; implementation and review remain open.

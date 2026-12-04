@@ -292,3 +292,5 @@ V11 extends the cost precision guard to annual and RIC tax funding; v10 preserve
 The precommitted same-year ordinary terminal receivable case runs in v12 and yields $105.20 final cash. RIC and cross-year post-terminal settlement and independent review remain open.
 
 Synthetic journal v13 records the precommitted provisional scoring-day mark with terminal sale; review and accounting acceptance remain open.
+
+The fully settled terminal scoring mark awaits implementation and review.
