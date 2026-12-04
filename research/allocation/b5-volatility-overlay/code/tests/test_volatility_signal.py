@@ -71,6 +71,17 @@ def test_future_rows_do_not_change_an_earlier_decision() -> None:
     assert calculate_signal(sessions, rows, decision, cutoff(decision)) == expected
 
 
+def test_future_row_cannot_hide_stale_or_invalid_session() -> None:
+    sessions, rows = fixture_returns(extra=2)
+    decision = sessions[272]
+    for extra in (rows[271], object()):
+        with pytest.raises(ValueError, match="session"):
+            calculate_signal(sessions, rows[:273] + [extra], decision, cutoff(decision))
+    sessions[-1] = decision
+    with pytest.raises(ValueError, match="session"):
+        calculate_signal(sessions, rows, decision, cutoff(decision))
+
+
 def test_signal_at_cutoff_and_evidence_at_cutoff() -> None:
     sessions, rows = fixture_returns()
     decision = sessions[-1]

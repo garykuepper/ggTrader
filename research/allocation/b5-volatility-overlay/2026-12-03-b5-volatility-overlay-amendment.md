@@ -1,5 +1,8 @@
 # B5 Treasury-bill rate proxy: source and accrual proposal
 
+2026-12-03: The synthetic B5 signal validates session ordering across the supplied calendar and return suffix, while ignoring future return values and availability times. Malformed or out-of-order session identities fail closed. Real calendar and source validation remain open.
+
+
 **Finding — proposal only, self-reviewed.** The Federal Reserve's free H.15 three-month secondary-market discount series, `DTB3`, with ALFRED vintage data, is a plausible source for a separate synthetic cash-rate case. Neither the available history nor its point-in-time completeness has been audited for a proposed scoring window. This is not an investable Treasury bill, BIL fund return, or proof of an executable cash account. No registration, historical test or new data collection follows from this note.
 
 ## Sources and availability

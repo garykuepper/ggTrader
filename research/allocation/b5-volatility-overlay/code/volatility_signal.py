@@ -54,6 +54,10 @@ def calculate_signal(
     if as_of.astimezone(UTC) < cutoff.astimezone(UTC):
         raise ValueError("signal is unavailable before the decision cutoff")
 
+    if any(type(session) is not date for session in sessions) or any(
+        later <= earlier for earlier, later in zip(sessions, sessions[1:])
+    ):
+        raise ValueError("expected session dates must be in strictly increasing order")
     values = []
     previous = None
     for index, session in enumerate(sessions):
@@ -84,8 +88,13 @@ def calculate_signal(
             break
     if previous != decision:
         raise ValueError("decision session is missing from the synthetic calendar")
-    if len(returns) > len(values) and returns[len(values)].session <= decision:
-        raise ValueError("unexpected additional return at or before the decision session")
+    last_session = decision
+    for row in returns[len(values) :]:
+        if not isinstance(row, DatedReturn) or type(row.session) is not date:
+            raise ValueError("invalid future return session")
+        if row.session <= last_session:
+            raise ValueError("unexpected out-of-order return session")
+        last_session = row.session
     if len(values) < RETURN_COUNT + MIN_ESTIMATES - 1:
         raise ValueError(f"signal requires {MIN_ESTIMATES} variance estimates")
 
