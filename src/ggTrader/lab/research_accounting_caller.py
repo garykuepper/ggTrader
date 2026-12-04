@@ -115,13 +115,19 @@ class DurableCaller:
             state = self._load()
             if state["pending"] is not None:
                 raise ValueError("Pending request must be recovered first")
-            return self.backend.read(state["journal"], state["head"])
+            result = self.backend.read(state["journal"], state["head"])
+            _sync_directory(self.path.parent)
+            return result
 
     def recover_create(self) -> dict[str, Any]:
         """Finish a pending creation using only the independently retained pin."""
         with self._lock():
             state = self._load()
             pending = state["pending"]
+            if pending is None and state["last"] is None:
+                result = self.backend.read(state["journal"], state["head"])
+                _sync_directory(self.path.parent)
+                return result
             if not isinstance(pending, dict) or pending.get("kind") != "create":
                 raise ValueError("No pending creation")
             journal = Path(state["journal"])

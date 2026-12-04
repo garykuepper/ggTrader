@@ -177,3 +177,42 @@ def test_caller_and_journal_cannot_share_lock_paths(tmp_path):
             opening(),
             {"version": 1, "events": []},
         )
+
+
+@pytest.mark.parametrize("operation", ["create", "transaction"])
+def test_recovery_syncs_visible_caller_state_after_uncertain_publish(
+    tmp_path, monkeypatch, operation
+):
+    """A visible replacement is confirmed before recovery returns a head."""
+    module = importlib.import_module("ggTrader.lab.research_accounting_caller")
+    caller_path, journal_path = tmp_path / "caller.json", tmp_path / "book.json"
+    real_sync = module._sync_directory
+    calls = []
+
+    def fail_final_sync(path):
+        calls.append(path)
+        if len(calls) == 2:
+            raise OSError("uncertain caller sync")
+        real_sync(path)
+
+    if operation == "transaction":
+        caller = module.DurableCaller.create(
+            caller_path, journal_path, comparison_journal, opening(), {"version": 1, "events": []}
+        )
+    monkeypatch.setattr(module, "_sync_directory", fail_final_sync)
+    with pytest.raises(OSError, match="uncertain caller sync"):
+        if operation == "create":
+            module.DurableCaller.create(
+                caller_path,
+                journal_path,
+                comparison_journal,
+                opening(),
+                {"version": 1, "events": []},
+            )
+        else:
+            caller.transact("credit", command("interest", amount=1, date="2024-11-02"))
+    calls.clear()
+    recovered = module.DurableCaller(caller_path, comparison_journal)
+    result = recovered.recover_create() if operation == "create" else recovered.read()
+    assert result["cash"] == (100 if operation == "create" else 101)
+    assert calls == [tmp_path]
