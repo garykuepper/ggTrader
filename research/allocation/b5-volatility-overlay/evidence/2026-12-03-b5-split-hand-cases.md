@@ -36,3 +36,23 @@ Opening evidence must affirm the same action and supply as-traded opening prices
   symbol. No lot aggregation or cash-in-lieu convention is assumed.
 
 These are hand calculations for isolated fixtures. They use no market data.
+
+## Fixture results
+
+Hand cases were committed in `071c6a3a` before the fixture was implemented.
+The failing-first test stopped at collection because the action model was absent.
+All 108 B5 study tests then passed through the shared test wrapper with a 4G
+memory cap. The 2-for-1 case filled the sale of two SPY and the purchase of
+14 BIL, leaving $109.1898525 cash. The 3-for-1 case retained the exact $100/3
+reference and sold two SPY shares. The 1-for-2 case prepared a ceiling of five
+BIL buys with two pre-trade BIL shares and $160 total lot basis. The 1.5-share
+reverse-split entitlement, malformed or late action, invalid basis, unknown
+or explicit cash-in-lieu disposition, and inconsistent opening action all stopped.
+
+The action and the pre-split and post-split price units are asserted by the
+fixture caller. There is one affected lot, no ledger or realized-gain
+calculation, and no real source verification. The opening action assertion
+confirms the locked order's action and the raw opens only affect execution.
+Fractional settlement still needs a predeclared method to obtain issuer
+disposition, entitled shares, cash amount, payment date and allocated basis.
+Task 4 remains open. This was a self-review.

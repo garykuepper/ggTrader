@@ -1,6 +1,6 @@
 # Changelog
 
-2026-12-03 Task 4: Precommitted a synthetic next-open split check for whole entitlements. The fractional entitlement and cash-in-lieu policy remains open. Task 4, registration and scoring remain blocked. [Hand cases](../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-split-hand-cases.md).
+2026-12-03 Task 4: The synthetic B5 split fixture matched forward and reverse split cases with whole-share entitlements. It preserves total lot basis and computes share ceilings from the split-adjusted close before the opening price is known. Fractional entitlements, unknown or cash-in-lieu dispositions, and conflicting or late action evidence stop the fixture. Task 4 remains open for verified sources, fractional settlement policy, accounting integration and owner acceptance. Registration and scoring remain blocked. Self-reviewed. [Split hand cases and results](../research/allocation/b5-volatility-overlay/evidence/2026-12-03-b5-split-hand-cases.md).
 
 2026-12-03 Task 8: The [interim programme evidence note](../research/audits/b5-c8-programme/2026-12-03-interim-evidence.md) records synthetic B5 and C8 checks, failed fixture cases, preserved A23 and A24 results, and the gaps blocking the SSO allocation comparison and both registrations. Task 8 remains open. Self-reviewed.
 

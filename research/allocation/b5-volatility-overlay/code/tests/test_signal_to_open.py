@@ -3,9 +3,10 @@
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from fractions import Fraction
 
 import pytest
-from opening_execution import Trade
+from opening_execution import SplitEvidence, Trade
 from signal_to_open import MarketEvidence, fill_synthetic_open, prepare_synthetic_order
 from volatility_signal import EASTERN, DatedReturn
 
@@ -145,3 +146,99 @@ def test_unavailable_return_cannot_reach_order(
         prepare_synthetic_order(
             sessions, rows, DECISION, CUTOFF - timedelta(seconds=1), CLOSE, CASH, (0, 0)
         )
+
+
+@pytest.mark.parametrize(
+    ("symbol", "ratio", "held", "basis", "post_shares", "reference", "expected"),
+    [
+        ("SPY", (2, 1), (3, 0), "210", 6, Fraction(50), (-2, 14)),
+        ("SPY", (3, 1), (3, 0), "210", 9, Fraction(100, 3), (-2, 14)),
+        ("BIL", (1, 2), (0, 4), "160", 2, Fraction(100), (2, 5)),
+    ],
+)
+def test_split_sizing_in_post_split_units(
+    history: tuple[list[date], list[DatedReturn]],
+    symbol: str,
+    ratio: tuple[int, int],
+    held: tuple[int, int],
+    basis: str,
+    post_shares: int,
+    reference: Fraction,
+    expected: tuple[int, int],
+) -> None:
+    action = SplitEvidence(symbol, *ratio, OPEN.event_at, CUTOFF, False)
+    close = replace(CLOSE, split_pending=True, split=action)
+    _, order = prepare_synthetic_order(
+        *history, DECISION, CUTOFF, close, CASH, held, split_basis=Decimal(basis)
+    )
+
+    assert order.quantities == expected
+    assert order.reserve == Decimal("5")
+    assert order.split is not None
+    assert order.split.shares == post_shares
+    assert order.split.total_basis == Decimal(basis)
+    assert order.split.reference == reference
+
+    opening = replace(OPEN, split_pending=True, split=action, prices=(Decimal("55"), Decimal("50")))
+    fill = fill_synthetic_open(order, opening, Decimal("700"), sale_proceeds_eligible=True)
+    assert fill.filled == expected
+    if ratio == (2, 1):
+        assert fill.cash == Decimal("109.1898525")
+
+    alternate = replace(opening, prices=(Decimal("500"), Decimal("100")))
+    alt_fill = fill_synthetic_open(order, alternate, Decimal("700"), sale_proceeds_eligible=True)
+    assert (
+        tuple(sum(pair) for pair in zip(alt_fill.filled, alt_fill.canceled, strict=True))
+        == expected
+    )
+
+
+@pytest.mark.parametrize(
+    ("changes", "holding", "basis", "message"),
+    [
+        ({"available_at": CUTOFF + timedelta(seconds=1)}, 4, "160", "evidence"),
+        ({"available_at": CUTOFF.replace(tzinfo=None)}, 4, "160", "evidence"),
+        ({"effective_at": OPEN.event_at + timedelta(days=1)}, 4, "160", "evidence"),
+        ({"new_shares": 0}, 4, "160", "ratio"),
+        ({"old_shares": True}, 4, "160", "ratio"),
+        ({"cash_in_lieu": True}, 4, "160", "cash-in-lieu"),
+        ({"cash_in_lieu": None}, 4, "160", "cash-in-lieu"),
+        ({}, 3, "160", "fractional"),
+        ({}, 4, None, "basis"),
+        ({}, 0, "160", "basis"),
+    ],
+)
+def test_unsupported_split_rejected_before_sizing(
+    history: tuple[list[date], list[DatedReturn]],
+    changes: dict[str, object],
+    holding: int,
+    basis: str | None,
+    message: str,
+) -> None:
+    action = replace(SplitEvidence("BIL", 1, 2, OPEN.event_at, CUTOFF, False), **changes)
+    close = replace(CLOSE, split_pending=True, split=action)
+    with pytest.raises(ValueError, match=message):
+        prepare_synthetic_order(
+            *history,
+            DECISION,
+            CUTOFF,
+            close,
+            CASH,
+            (0, holding),
+            split_basis=Decimal(basis) if basis is not None else None,
+        )
+
+
+def test_open_must_confirm_submitted_split(history: tuple[list[date], list[DatedReturn]]) -> None:
+    action = SplitEvidence("SPY", 2, 1, OPEN.event_at, CUTOFF, False)
+    close = replace(CLOSE, split_pending=True, split=action)
+    _, order = prepare_synthetic_order(
+        *history, DECISION, CUTOFF, close, CASH, (0, 0), split_basis=Decimal("0")
+    )
+    for opening in (
+        OPEN,
+        replace(OPEN, split=action),
+        replace(OPEN, split_pending=True, split=replace(action, new_shares=3)),
+    ):
+        with pytest.raises(ValueError, match="split"):
+            fill_synthetic_open(order, opening, CASH, sale_proceeds_eligible=True)

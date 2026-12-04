@@ -11,6 +11,7 @@ from decimal import (
     Overflow,
     localcontext,
 )
+from fractions import Fraction
 from zoneinfo import ZoneInfo
 
 _EASTERN = ZoneInfo("America/New_York")
@@ -30,12 +31,49 @@ _EXACT = Context(prec=128, traps=[DivisionByZero, Inexact, InvalidOperation, Ove
 
 
 @dataclass(frozen=True)
+class SplitEvidence:
+    """Assert one synthetic action with new shares per old share."""
+
+    symbol: str
+    new_shares: int
+    old_shares: int
+    effective_at: datetime
+    available_at: datetime
+    cash_in_lieu: bool | None
+
+    def ratio(self) -> Fraction:
+        """Return the validated share conversion factor."""
+        if (
+            self.symbol not in _SYMBOLS
+            or not _whole_shares(self.new_shares)
+            or not _whole_shares(self.old_shares)
+            or min(self.new_shares, self.old_shares) <= 0
+            or self.new_shares == self.old_shares
+        ):
+            raise ValueError("Invalid synthetic split symbol or share ratio")
+        if self.cash_in_lieu is not False:
+            raise ValueError("Synthetic split requires an explicit no-cash-in-lieu assertion")
+        return Fraction(self.new_shares, self.old_shares)
+
+
+@dataclass(frozen=True)
+class SplitPosition:
+    """Describe the affected synthetic lot and price reference before trading."""
+
+    evidence: SplitEvidence
+    shares: int
+    total_basis: Decimal
+    reference: Fraction
+
+
+@dataclass(frozen=True)
 class CloseOrder:
     """Keep signed share ceilings and reserve fixed before the opening prints."""
 
     next_session: date
     quantities: tuple[int, int]
     reserve: Decimal
+    split: SplitPosition | None = None
 
 
 @dataclass(frozen=True)
@@ -86,6 +124,8 @@ def size_at_close(
     close_equity: Decimal,
     raw_closes: tuple[Decimal, Decimal],
     held: tuple[int, int],
+    split: SplitEvidence | None = None,
+    split_basis: Decimal | None = None,
 ) -> CloseOrder:
     """Size from the decision session using a caller-supplied regular calendar."""
     if signal_session != decision_session or next_session <= decision_session:
@@ -98,14 +138,33 @@ def size_at_close(
         raise ValueError("Expected two positive raw closing prices within the decimal bounds")
     if len(held) != 2 or any(not _whole_shares(shares) or shares < 0 for shares in held):
         raise ValueError("Expected two nonnegative whole-share holdings within the share bounds")
+    holdings = list(held)
+    references = [Fraction(price) for price in raw_closes]
+    position = None
+    if split is not None:
+        ratio = split.ratio()
+        leg = _SYMBOLS.index(split.symbol)
+        post_shares = held[leg] * ratio
+        if post_shares.denominator != 1:
+            raise ValueError("Synthetic split cannot settle a fractional share entitlement")
+        if not _whole_shares(post_shares.numerator):
+            raise ValueError("Post-split holding exceeds the share bounds")
+        if split_basis is None or not _nonnegative(split_basis) or (not held[leg] and split_basis):
+            raise ValueError("Synthetic split requires valid total lot basis")
+        holdings[leg] = post_shares.numerator
+        references[leg] /= ratio
+        position = SplitPosition(split, holdings[leg], split_basis, references[leg])
+    elif split_basis is not None:
+        raise ValueError("Split basis requires a synthetic split")
+
     with localcontext(_EXACT):
         reserve = close_equity * _RESERVE
         investable = close_equity - reserve
-        spy = int(investable * spy_weight // raw_closes[0]) - held[0]
-        bil = int(investable * (_ONE - spy_weight) // raw_closes[1]) - held[1]
+        spy = Fraction(investable * spy_weight) // references[0] - holdings[0]
+        bil = Fraction(investable * (_ONE - spy_weight)) // references[1] - holdings[1]
     if not _whole_shares(spy) or not _whole_shares(bil):
         raise ValueError("Computed close order is outside the share bounds")
-    return CloseOrder(next_session, (spy, bil), reserve)
+    return CloseOrder(next_session, (spy, bil), reserve, position)
 
 
 def fill_next_open(

@@ -1,11 +1,11 @@
 """Join the B5 signal and opening checks on declared synthetic evidence."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
-from opening_execution import CloseOrder, OpenResult, fill_next_open, size_at_close
+from opening_execution import CloseOrder, OpenResult, SplitEvidence, fill_next_open, size_at_close
 from volatility_signal import EASTERN, SYNTHETIC_CLOSE, DatedReturn, Signal, calculate_signal
 
 _SYNTHETIC_OPEN = time(9, 30)
@@ -19,12 +19,13 @@ class MarketEvidence:
     available_at: datetime
     prices: tuple[Decimal, Decimal]
     split_pending: bool | None
+    split: SplitEvidence | None = None
 
 
-def _require_prices(
+def _require_market(
     evidence: MarketEvidence | None, earliest: datetime, latest: datetime, label: str
-) -> tuple[Decimal, Decimal]:
-    """Require the input pair and share-unit assertion within the stage window."""
+) -> MarketEvidence:
+    """Require prices from the declared stage and available by its cutoff."""
     if (
         not isinstance(evidence, MarketEvidence)
         or not isinstance(evidence.event_at, datetime)
@@ -37,9 +38,33 @@ def _require_prices(
         <= latest.astimezone(UTC)
     ):
         raise ValueError(f"Missing, early, or late synthetic {label} evidence")
-    if evidence.split_pending is not False:
-        raise ValueError("Synthetic path requires explicit split-free share units")
-    return evidence.prices
+    return evidence
+
+
+def _require_split(
+    evidence: MarketEvidence, scheduled: datetime, cutoff: datetime
+) -> SplitEvidence | None:
+    """Pin the split assertion to the decision and next opening instants."""
+    action = evidence.split
+    if evidence.split_pending is False and action is None:
+        return None
+    if (
+        evidence.split_pending is not True
+        or not isinstance(action, SplitEvidence)
+        or not isinstance(action.effective_at, datetime)
+        or action.effective_at.utcoffset() is None
+        or action.effective_at.astimezone(UTC) != scheduled.astimezone(UTC)
+        or not isinstance(action.available_at, datetime)
+        or action.available_at.utcoffset() is None
+        or action.available_at.astimezone(UTC) > cutoff.astimezone(UTC)
+    ):
+        raise ValueError("Missing, conflicting, or late synthetic split evidence")
+    action.ratio()
+    return replace(
+        action,
+        effective_at=action.effective_at.astimezone(UTC),
+        available_at=action.available_at.astimezone(UTC),
+    )
 
 
 def prepare_synthetic_order(
@@ -50,23 +75,30 @@ def prepare_synthetic_order(
     close: MarketEvidence | None,
     close_equity: Decimal,
     held: tuple[int, int],
+    *,
+    split_basis: Decimal | None = None,
 ) -> tuple[Signal, CloseOrder]:
     """Lock the synthetic share ceilings and reserve using decision-close inputs."""
     signal = calculate_signal(sessions, returns, decision, as_of)
-    raw_closes = _require_prices(
+    market = _require_market(
         close, datetime.combine(decision, SYNTHETIC_CLOSE, EASTERN), signal.available_at, "close"
     )
     next_index = sessions.index(decision) + 1
     if next_index == len(sessions):
         raise ValueError("The next session is missing from the synthetic calendar")
+    next_session = sessions[next_index]
+    scheduled = datetime.combine(next_session, _SYNTHETIC_OPEN, EASTERN)
+    split = _require_split(market, scheduled, signal.available_at)
     order = size_at_close(
         decision_session=decision,
-        next_session=sessions[next_index],
+        next_session=next_session,
         signal_session=signal.available_at.date(),
         spy_weight=Decimal(str(signal.spy_weight)),
         close_equity=close_equity,
-        raw_closes=raw_closes,
+        raw_closes=market.prices,
         held=held,
+        split=split,
+        split_basis=split_basis,
     )
     return signal, order
 
@@ -80,11 +112,15 @@ def fill_synthetic_open(
 ) -> OpenResult:
     """Fill the submitted synthetic order only at its declared next open."""
     scheduled = datetime.combine(order.next_session, _SYNTHETIC_OPEN, EASTERN)
-    raw_opens = _require_prices(opening, scheduled, scheduled, "opening")
+    market = _require_market(opening, scheduled, scheduled, "opening")
+    submitted_split = order.split.evidence if order.split is not None else None
+    cutoff = submitted_split.available_at if submitted_split is not None else scheduled
+    if _require_split(market, scheduled, cutoff) != submitted_split:
+        raise ValueError("Opening split evidence must match the submitted order")
     return fill_next_open(
         order,
         scheduled,
-        raw_opens,
+        market.prices,
         settled_cash,
         sale_proceeds_eligible,
         split_pending=False,
