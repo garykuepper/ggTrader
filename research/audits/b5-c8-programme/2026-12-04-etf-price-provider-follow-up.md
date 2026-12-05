@@ -116,6 +116,16 @@ and 2025-11-20. The returned EOD row fields did not include payable dates or tax
 These are observed counts, not a reconciliation or evidence that missing events did not occur;
 separately timed payable and tax-character records are still required.
 
+An in-memory join against the current State Street historical-distributions workbook checked the
+2011-03-01–2026-04-30 B5 diagnostic window. Its 61 nonzero SPY dividend rows all had payable dates,
+and all matched Tiingo's 61 nonzero ex-dates and amounts within $0.000005 per share. For BIL,
+the issuer had 91 nonzero rows, all with payable dates; Tiingo contained all 91 ex-dates plus
+2022-03-01, when Tiingo reports $0.0215 and the issuer's dividend field reports zero. Twelve of
+the 91 matched BIL rows differed in amount by more than $0.000005, with the largest absolute
+difference $0.000150 per share; these differences were between 2018-05-01 and 2019-12-20.
+The join compared current snapshots, not historical publication or original payment records.
+The BIL discrepancies require resolution before using the series as a complete accounting input.
+
 These checks establish that the configured API can return useful historical data for these windows.
 They do not establish auction-price construction, complete distribution and tax records, historical
 publication and revision times, or a retained reproducibility pin. The owner directed the technical

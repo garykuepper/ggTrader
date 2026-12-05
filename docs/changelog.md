@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-05: Reconciled current Tiingo and State Street SPY/BIL distributions for the B5
+  diagnostic window in memory. SPY matched within tolerance; BIL has a nonzero-versus-zero dividend
+  and 12 amount differences requiring investigation. Historical vintages remain unverified.
+
 - 2026-12-05: Recorded Tiingo's observed split and distribution counts for the diagnostic windows;
   its EOD price rows do not supply payable dates or dividend tax character.
 

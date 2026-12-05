@@ -60,6 +60,9 @@ retained and do not establish past publication, revisions or complete action cov
 directed the technical assessment to continue despite the documented terms. The EOD rows contain
 the known BIL and SSO split dates but no payable-date or tax-character fields. See the
 [provider follow-up](../../../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
+Current SPY distributions match all 61 nonzero issuer rows within $0.000005 per share; BIL has
+one extra Tiingo nonzero date and 12 amount differences beyond that tolerance. The comparison
+uses current snapshots, not point-in-time vintages.
 
 ## Task 3: Specify and validate one accounting owner
 

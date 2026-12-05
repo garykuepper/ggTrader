@@ -7,6 +7,10 @@ BIL and four SSO splits but lack payable-date and tax-character fields. The owne
 technical assessment to proceed despite the documented terms. See the
 [provider follow-up](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
 
+The current issuer workbook and Tiingo response agree on all 61 nonzero SPY dividend dates and
+amounts within $0.000005 for the 2011-03-01–2026-04-30 diagnostic. BIL has one extra Tiingo
+nonzero date and 12 amount differences beyond that tolerance; reconcile them before using BIL.
+
 2026-12-04: The [provider follow-up](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md) found that Tiingo Starter prohibits the durable capture required for reproducible research. Paid Power also has retention and reconciliation restrictions; no purchase is authorized or made. A suitable free, cutoff-verified 273-close source remains unverified. The proposed September 30, 2027 end is unchanged.
 
 2026-12-03. The owner approved the [blocker-resolution implementation plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md). Task 1 is Done. The [historical source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#historical-source-audit-for-the-blocker-resolution-plan-2026-12-03-eastern) found no complete as-traded price and publication history for any case. Registration and scoring remain blocked.

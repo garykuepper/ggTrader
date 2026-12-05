@@ -5,6 +5,8 @@
 semantics remain unverified; EOD rows lack payable-date and tax-character fields. The data and
 registration gates remain blocked. The owner directed
 the technical assessment to proceed despite the documented terms. [Evidence](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
+The current SPY distribution join matches 61 issuer rows within $0.000005; BIL has one extra
+nonzero Tiingo date and 12 amount differences requiring reconciliation.
 
 2026-12-04 source update: Tiingo Starter cannot support the proposed durable ETF capture under its
 current terms. The [provider follow-up](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md)
