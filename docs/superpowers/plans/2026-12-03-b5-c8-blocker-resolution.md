@@ -54,6 +54,12 @@ The [historical source audit](../../../research/audits/b5-c8-programme/2026-12-0
 
 The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) records conditional calendar estimates. Tiingo's free Starter terms do not allow the proposed persistent capture; its paid plan has additional retention and reconciliation limits. Source semantics, decision-time availability and a 273-close warm-up are not yet verified. The new checks are synthetic, not an accounting adapter.
 
+On 2026-12-05 an in-memory Tiingo API check returned complete calendar-matching price rows for the
+requested historical windows and both 273-session SPY warm-ups. Those current responses were not
+retained and do not establish past publication, revisions or complete action coverage. The owner
+directed the technical assessment to continue despite the documented terms. See the
+[provider follow-up](../../../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
+
 ## Task 3: Specify and validate one accounting owner
 
 - [x] **Done:** Write a versioned contract for one common research entry point: inputs, output events and fixed source pins; durable independent head/pending-request storage; chronological close/funding; lot identity; dividends, splits and tax characterization; supported opening history, losses, carries, refunds and wash scope. Preserve all unsupported cases as explicit stops.

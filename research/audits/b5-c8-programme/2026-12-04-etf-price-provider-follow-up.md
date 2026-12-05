@@ -84,3 +84,34 @@ and fills, a complete dated SPY calibration with action evidence, and release or
 that binds the exact price and action revisions to the applicable cutoff. This review used public
 documentation only. No market-data files were retrieved, tested or ingested. A focused independent
 source review confirmed the main claims and identified the paid-plan limits recorded above.
+
+## In-memory API feasibility check — 2026-12-05
+
+At approximately 23:44 UTC, following the owner's direction to continue the technical assessment,
+the existing configured key successfully requested Tiingo's EOD historical price endpoint. Responses
+were checked in memory; no response files or database records were written. The results below are
+counts from the current responses, not a pinned historical vintage or proof of first publication.
+NYSE session counts came from `pandas_market_calendars` using inclusive bounds. Each returned row
+in the four long windows had positive `open` and `close` fields, with no missing, extra or duplicate
+session dates against that calendar.
+
+| Instrument and inclusive bounds | Returned rows | Calendar sessions |
+|---|---:|---:|
+| SPY, 2010-01-29–2026-04-30 | 4,088 | 4,088 |
+| BIL, 2011-03-01–2026-04-30 | 3,815 | 3,815 |
+| SPY, 2006-06-21–2026-09-29 | 5,100 | 5,100 |
+| SSO, 2006-06-21–2026-09-29 | 5,100 | 5,100 |
+
+The API also returned 273 SPY rows on each of the two proposed warm-up intervals,
+2010-01-29–2011-02-28 and 2019-12-31–2021-01-29, matching the 273 NYSE sessions in each interval.
+The current BIL response reports an unadjusted 2017-11-29 close of $45.74 and a November 30
+`splitFactor` of 0.5, consistent with the independent newspaper and issuer evidence cited in the
+[historical source audit](2026-12-03-etf-data-feasibility.md). The current SSO response reports a
+November 20, 2025 `splitFactor` of 2.0, consistent with the previously documented split.
+
+These checks establish that the configured API can return useful historical data for these windows.
+They do not establish auction-price construction, complete distribution and tax records, historical
+publication and revision times, or a retained reproducibility pin. The owner directed the technical
+assessment to proceed despite the license restrictions documented above; that direction does not
+turn the missing provenance into verified evidence. The registration and real-accounting gates
+remain blocked.

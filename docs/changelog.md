@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-05: Checked Tiingo historical API responses in memory for the requested ETF windows and
+  SPY warm-ups. Calendar coverage matched; historical availability and action evidence remain
+  unverified. No response files or database records were written.
+
 - 2026-12-04: Documented Tiingo's Starter storage restriction and paid-plan retention and
   reconciliation limits. The proposed reproducible ETF capture remains blocked pending an eligible
   source and verified price and action coverage; no provider data was ingested.

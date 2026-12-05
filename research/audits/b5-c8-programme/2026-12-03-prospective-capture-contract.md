@@ -6,9 +6,11 @@ is unchanged. The required 273-close SPY warm-up is not verified.
 
 ## Candidate sources
 
-Tiingo's free Starter plan is not eligible for the proposed persistent capture: its current terms
-prohibit retaining the data and derived products in durable storage. Its paid Power plan also has
-deletion and independent-reconciliation restrictions, so paying does not by itself clear the gate.
+Tiingo's free Starter terms prohibit retaining data and derived products in durable storage. The
+owner has directed the technical assessment to proceed despite that restriction. An in-memory API
+check returned calendar-matching rows for both proposed historical warm-ups; this shows mechanical
+access, not historical publication timing or a verified capture. Paid Power also has deletion and
+independent-reconciliation restrictions, so paying does not by itself clear the evidence gate.
 See the [dated provider follow-up](2026-12-04-etf-price-provider-follow-up.md).
 Tiingo's [EOD documentation](https://www.tiingo.com/documentation/end-of-day)
 describes `open` and `close` separately from `adjOpen` and `adjClose`; the latter reflect splits and
