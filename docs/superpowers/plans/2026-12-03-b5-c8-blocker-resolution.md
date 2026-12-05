@@ -57,7 +57,8 @@ The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-p
 On 2026-12-05 an in-memory Tiingo API check returned complete calendar-matching price rows for the
 requested historical windows and both 273-session SPY warm-ups. Those current responses were not
 retained and do not establish past publication, revisions or complete action coverage. The owner
-directed the technical assessment to continue despite the documented terms. See the
+directed the technical assessment to continue despite the documented terms. The EOD rows contain
+the known BIL and SSO split dates but no payable-date or tax-character fields. See the
 [provider follow-up](../../../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
 
 ## Task 3: Specify and validate one accounting owner

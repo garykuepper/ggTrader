@@ -1,5 +1,8 @@
 # Changelog
 
+- 2026-12-05: Recorded Tiingo's observed split and distribution counts for the diagnostic windows;
+  its EOD price rows do not supply payable dates or dividend tax character.
+
 - 2026-12-05: Checked Tiingo historical API responses in memory for the requested ETF windows and
   SPY warm-ups. Calendar coverage matched; historical availability and action evidence remain
   unverified. No response files or database records were written.

@@ -2,7 +2,8 @@
 
 2026-12-05: An in-memory Tiingo API check returned calendar-matching SPY/BIL and SPY/SSO historical
 rows and both 273-session SPY warm-ups. The current responses do not prove historical publication
-times, action completeness or price construction, and were not retained. The owner directed the
+times, action completeness or price construction, and were not retained. They include the known
+BIL and four SSO splits but lack payable-date and tax-character fields. The owner directed the
 technical assessment to proceed despite the documented terms. See the
 [provider follow-up](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
 

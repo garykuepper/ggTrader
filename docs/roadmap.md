@@ -2,7 +2,8 @@
 
 2026-12-05 source check: Tiingo returned calendar-matching historical prices and both proposed
 273-session SPY warm-ups in memory. Historical revision times, action coverage and raw execution
-semantics remain unverified; the data and registration gates remain blocked. The owner directed
+semantics remain unverified; EOD rows lack payable-date and tax-character fields. The data and
+registration gates remain blocked. The owner directed
 the technical assessment to proceed despite the documented terms. [Evidence](../research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md#in-memory-api-feasibility-check--2026-12-05).
 
 2026-12-04 source update: Tiingo Starter cannot support the proposed durable ETF capture under its

@@ -109,6 +109,13 @@ The current BIL response reports an unadjusted 2017-11-29 close of $45.74 and a 
 [historical source audit](2026-12-03-etf-data-feasibility.md). The current SSO response reports a
 November 20, 2025 `splitFactor` of 2.0, consistent with the previously documented split.
 
+For the same current EOD responses, nonzero `divCash` appeared on 61 SPY and 92 BIL dates in
+2011-03-01–2026-04-30, and 71 SSO dates in 2006-06-21–2026-09-29. BIL had one non-unit
+`splitFactor` in its window, on 2017-11-30. SSO had four: 2015-05-20, 2020-08-18, 2022-01-13
+and 2025-11-20. The returned EOD row fields did not include payable dates or tax character.
+These are observed counts, not a reconciliation or evidence that missing events did not occur;
+separately timed payable and tax-character records are still required.
+
 These checks establish that the configured API can return useful historical data for these windows.
 They do not establish auction-price construction, complete distribution and tax records, historical
 publication and revision times, or a retained reproducibility pin. The owner directed the technical
