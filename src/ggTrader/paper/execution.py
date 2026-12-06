@@ -112,7 +112,8 @@ class OrderExecutor:
             ledger: records the order intents, attaches broker ids and settles terminal fills.
             hooks: the clock, uuid and sleep seams the executor calls instead of the real ones.
             lock: returns the run lock whose ``verify()`` runs just before every submit.
-            read_only: submit writes nothing and places no order (the dry run).
+            read_only: ``submit_order`` raises ``RuntimeError`` and ``reconcile`` skips its writes,
+                so a dry run places no order and books no fill.
             current: builds a fresh executor from the trader's state at the moment it is called.
                 The submit, poll and reconcile entry points and the stale-order alert run on
                 what it returns, so a collaborator or flag the trader replaced mid-run applies to

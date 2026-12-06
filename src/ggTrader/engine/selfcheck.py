@@ -66,7 +66,7 @@ def rust_available() -> bool:
 
 def _run_probe(engine: str | None) -> dict[str, Any]:
     """Run a tiny trailing-stop from_signals and count calls into the Rust simulator."""
-    # Lazy: the Rust extension is optional; _probe_rust reports whether it loads.
+    # Lazy: the Rust extension is optional; _run_probe reports whether it loads.
     import vectorbt_rust.portfolio as rust_portfolio  # noqa: PLC0415 - heavy optional dependency
 
     calls = {"n": 0}

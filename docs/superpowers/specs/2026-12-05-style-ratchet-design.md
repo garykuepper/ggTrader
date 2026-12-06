@@ -125,7 +125,7 @@ Both runs must pass to close the work.
 
 ### PLC0415 keep-lazy list
 
-- CLI dispatch in `cli/main.py` and `cli/cmd_db.py` (23 findings). Use a per-file survivor entry.
+- CLI dispatch in `cli/main.py` and `cli/cmd_db.py` (27 findings). Use a per-file survivor entry.
 - Imports that tests replace when the function is called. Use
   `# noqa: PLC0415 - patched by <test>` at `lab/data.py:77`, `lab/blend.py:81-82`,
   `lab/cli.py:196`, `cli/main.py:83`, `data/bars.py:236`, and in the paper CLI

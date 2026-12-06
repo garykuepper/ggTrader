@@ -84,8 +84,8 @@ def contract_problems(cls: type) -> list[str]:
     ``grid`` (``ParamGrid``) plus a callable ``build`` that takes ``(bars, grid)`` for signal
     strategies and ``(bars, grid, rebal, eligible)`` for weight strategies.
     """
-    # Kept local: the contract import must fail inside discover()'s StrategyModuleError boundary,
-    # which names the strategy file; a top-level import would raise past it.
+    # Kept local: this import first runs during discover(), which wraps a strategy module's import
+    # failures in StrategyModuleError naming the file.
     from ggTrader.lab.strategies.contract import ParamGrid  # noqa: PLC0415 - discovery error boundary
 
     problems: list[str] = []

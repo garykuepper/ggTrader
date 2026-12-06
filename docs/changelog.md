@@ -18,10 +18,10 @@
 
 - 2026-12-06: Enabled Ruff's PEP 8 naming family (`N`) for `src/ggTrader` and renamed the 10
   findings: the two `pairwise_correlation` arguments `Y` and `C` became `y` and `c` (every caller
-  passes them by position), the local `_MAP` became `_map`, and the five `PgConnection`/`PgCursor`
-  import aliases became `pg_connection`/`pg_cursor`. `N818` and `N999` stay ignored because
-  renaming the public exceptions and the `ggTrader` package is out of scope. Style only: no logic
-  changed and no public name moved.
+  passes them by position), the local `_MAP` became `_map`, and the seven `PgConnection`/`PgCursor`
+  import aliases in six modules became `pg_connection`/`pg_cursor`. `N818` and `N999` stay ignored
+  because renaming the public exceptions and the `ggTrader` package is out of scope. Style only: no
+  logic changed and no public name moved.
 
 - 2026-12-06: Enabled Ruff's whole docstring family (`D`) for `src/ggTrader`, so module, class,
   method and function docstrings now follow the Google layout: a one-line summary, a blank line,

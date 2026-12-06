@@ -206,7 +206,7 @@ class AlpacaBroker:
             return empty
 
     def get_split_corrections(self, symbols: list[str], since: date) -> dict[str, float]:
-        """Propose a split correction per symbol, from the feed rather than the activity log.
+        """Propose a split correction per symbol, from the feed and this account's activities.
 
         Cross-reference the broker's corporate-actions feed against this account's own SPLIT
         activities to propose a correction for each symbol in `symbols` that has split events but

@@ -89,7 +89,7 @@ class TelegramNotifier:
         errors: list[str] | None = None,
         starting_capital: float | None = None,
     ) -> bool:
-        """Build the daily summary from already-corrected inputs.
+        """Build and send the daily summary from already-corrected inputs.
 
         `portfolio_value`/`positions`/`total_pnl`/`unrealized_pnl` are all
         expected to already be split-corrected AND dividend-accrual-adjusted
