@@ -1,6 +1,6 @@
 """Apply the consolidation schema after the Kaggle schema."""
 
-from psycopg2.extensions import connection as PgConnection
+from psycopg2.extensions import connection as pg_connection
 
 from ggTrader.utils.paths import REPO_ROOT
 
@@ -14,7 +14,7 @@ COVERAGE_VALUES = (
 )
 
 
-def apply_ddl(conn: PgConnection) -> None:
+def apply_ddl(conn: pg_connection) -> None:
     """Apply the consolidation schema and backfill coverage in one transaction."""
     sql = (REPO_ROOT / "sql" / "consolidation_schema.sql").read_text(encoding="utf-8")
     try:

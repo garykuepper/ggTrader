@@ -17,12 +17,14 @@ force-exclude = true
 select = [
     "E", "F", "W", "I", "TID251", "UP006", "UP035", "UP045", "B", "S110",
     "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002",
-    "ANN", "T201", "D",
+    "ANN", "T201", "D", "N",
 ]
 # D105 (magic method docstring) and D107 (``__init__`` docstring) are not selected: the class
 # docstring covers ``__init__``, and a dunder's name is its description.
 # ANN401 (``Any``): ``Any`` is the honest type at the pandas and vectorbt boundaries.
-ignore = ["ANN401", "D105", "D107"]
+# N818 (error suffix) and N999 (invalid module name) are not selected: renaming the public
+# exceptions and the ``ggTrader`` package is out of scope.
+ignore = ["ANN401", "D105", "D107", "N818", "N999"]
 
 # Allow autofix for all enabled rules (when `--fix`) is provided.
 fixable = ["ALL"]
@@ -81,7 +83,7 @@ convention = "google"
 # them. Each rule is added to the select list and to this one negated glob together.
 "!src/ggTrader/**" = [
     "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002", "ANN",
-    "T201", "D",
+    "T201", "D", "N",
 ]
 # ARG001/ARG002 survivors (`ruff check --select ARG001,ARG002 src/ggTrader`: 11 findings, 2 fixed by
 # dropping the unused parameter of the two membership check handlers; 9 listed here). An unused

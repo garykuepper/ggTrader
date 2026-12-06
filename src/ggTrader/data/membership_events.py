@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from psycopg2.extensions import connection as PgConnection
+from psycopg2.extensions import connection as pg_connection
 
 from ggTrader.data.universe_algebra import (
     MAX_MEMBERS,
@@ -342,7 +342,7 @@ def collect_evidence(
 
 
 def prepare_events_load(
-    conn: PgConnection,
+    conn: pg_connection,
     *,
     events_path: Path,
     evidence_dir: Path | None,

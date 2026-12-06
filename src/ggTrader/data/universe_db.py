@@ -23,8 +23,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 import psycopg2
-from psycopg2.extensions import connection as PgConnection
-from psycopg2.extensions import cursor as PgCursor
+from psycopg2.extensions import connection as pg_connection
+from psycopg2.extensions import cursor as pg_cursor
 from psycopg2.extras import Json, execute_values
 
 from ggTrader.data.core.index_constituents import (
@@ -221,7 +221,7 @@ def loader_url() -> str:
     return to_psycopg_url(os.environ.get(LOADER_URL_ENV) or get_db_connection_string())
 
 
-def connect(url: str | None = None, *, read_only: bool = False) -> PgConnection:
+def connect(url: str | None = None, *, read_only: bool = False) -> pg_connection:
     """Open a psycopg2 connection; a read-only one is server-enforced (the ``bars.py`` pattern)."""
     options = f"-c statement_timeout={READ_STATEMENT_TIMEOUT_MS}" if read_only else ""
     if read_only:
@@ -256,7 +256,7 @@ def git_sha() -> str:
     return f"{sha}-dirty" if dirty else sha
 
 
-def apply_ddl(conn: PgConnection, sql_file: Path = SCHEMA_SQL) -> None:
+def apply_ddl(conn: pg_connection, sql_file: Path = SCHEMA_SQL) -> None:
     """Run the idempotent DDL file in one transaction (spec step M0); safe to repeat."""
     sql = sql_file.read_text(encoding="utf-8")
     with conn.cursor() as cur:
@@ -264,14 +264,14 @@ def apply_ddl(conn: PgConnection, sql_file: Path = SCHEMA_SQL) -> None:
     conn.commit()
 
 
-def _dict_row(cur: PgCursor) -> dict[str, Any] | None:
+def _dict_row(cur: pg_cursor) -> dict[str, Any] | None:
     row = cur.fetchone()
     if row is None:
         return None
     return dict(zip([d.name for d in cur.description], row, strict=True))
 
 
-def latest_load(cur: PgCursor, index_name: str) -> dict[str, Any] | None:
+def latest_load(cur: pg_cursor, index_name: str) -> dict[str, Any] | None:
     """The newest ``loads`` row of an index, or None when nothing was loaded."""
     cur.execute(
         "SELECT * FROM universe.loads WHERE index_name = %s ORDER BY load_id DESC LIMIT 1",
@@ -280,7 +280,7 @@ def latest_load(cur: PgCursor, index_name: str) -> dict[str, Any] | None:
     return _dict_row(cur)
 
 
-def read_vintage(cur: PgCursor, load_id: int, index_name: str = INDEX_NAME) -> VintageData:
+def read_vintage(cur: pg_cursor, load_id: int, index_name: str = INDEX_NAME) -> VintageData:
     """Read a vintage with the Q2 visibility rule: ``load_id <= v`` and not superseded by v."""
     cur.execute(
         "SELECT * FROM universe.loads WHERE load_id = %s AND index_name = %s",
@@ -375,7 +375,7 @@ def _new_report(
     )
 
 
-def load_vintage(conn: PgConnection, req: LoadRequest) -> LoadReport:
+def load_vintage(conn: pg_connection, req: LoadRequest) -> LoadReport:
     """Validate a constituent file and write it as the next vintage (dry run unless ``commit``).
 
     One transaction. The advisory lock is its first statement; the latest vintage is re-read
@@ -526,7 +526,7 @@ def save_report_json(report: dict[str, Any], path: Path) -> None:
 
 
 def _write_vintage(
-    cur: PgCursor,
+    cur: pg_cursor,
     req: LoadRequest,
     report: LoadReport,
     history: History,
@@ -650,7 +650,7 @@ def _write_vintage(
 
 
 def _verify_readback(
-    cur: PgCursor, load_id: int, index_name: str, history: History, content_hash: str
+    cur: pg_cursor, load_id: int, index_name: str, history: History, content_hash: str
 ) -> None:
     """Read the new vintage back with the Q2 rule; any difference from the input aborts the load."""
     back = read_vintage(cur, load_id, index_name)
@@ -661,7 +661,7 @@ def _verify_readback(
         raise LoadRefused(["visible interval count differs from n_intervals; rolled back"])
 
 
-def _verify_evidence_readback(cur: PgCursor, load_id: int, req: LoadRequest) -> None:
+def _verify_evidence_readback(cur: pg_cursor, load_id: int, req: LoadRequest) -> None:
     """Read the stored evidence and ticker changes back; any difference aborts the load."""
     if not req.evidence and not req.symbol_changes:
         return
@@ -675,7 +675,7 @@ def _verify_evidence_readback(cur: PgCursor, load_id: int, req: LoadRequest) -> 
         raise LoadRefused(["read-back of symbol_changes differs from the input; rolled back"])
 
 
-def read_evidence(cur: PgCursor, load_id: int) -> dict[str, dict[str, Any]]:
+def read_evidence(cur: pg_cursor, load_id: int) -> dict[str, dict[str, Any]]:
     """The evidence rows of a vintage by file name (``content_gz`` as bytes)."""
     cur.execute(
         "SELECT name, kind, source_url, sha256, size_bytes, content_gz "
@@ -694,7 +694,7 @@ def read_evidence(cur: PgCursor, load_id: int) -> dict[str, dict[str, Any]]:
     return out
 
 
-def read_symbol_changes(cur: PgCursor, load_id: int) -> list[SymbolChange]:
+def read_symbol_changes(cur: pg_cursor, load_id: int) -> list[SymbolChange]:
     """The ticker changes a vintage states, ordered by date."""
     cur.execute(
         "SELECT old_symbol, new_symbol, effective_date, evidence FROM universe.symbol_changes "
@@ -705,7 +705,7 @@ def read_symbol_changes(cur: PgCursor, load_id: int) -> list[SymbolChange]:
 
 
 def _insert_check(
-    cur: PgCursor,
+    cur: pg_cursor,
     req: LoadRequest,
     raw_hash: str,
     outcome: str,
@@ -734,7 +734,7 @@ def _insert_check(
 
 
 def reinstate_vintage(
-    conn: PgConnection,
+    conn: pg_connection,
     *,
     load_id: int,
     reason: str,
@@ -850,7 +850,7 @@ def reinstate_vintage(
 
 
 def verify_vintage(
-    conn: PgConnection,
+    conn: pg_connection,
     load_id: int,
     csv_path: Path | None = None,
     index_name: str = INDEX_NAME,
@@ -914,7 +914,7 @@ def verify_vintage(
     return report
 
 
-def _verify_stored_evidence(report: VerifyReport, cur: PgCursor, vintage: VintageData) -> None:
+def _verify_stored_evidence(report: VerifyReport, cur: pg_cursor, vintage: VintageData) -> None:
     """Hash-check the evidence files and count the ticker changes of a curated vintage."""
     load_id = vintage.load["load_id"]
     evidence = read_evidence(cur, load_id)
@@ -937,7 +937,7 @@ def _verify_stored_evidence(report: VerifyReport, cur: PgCursor, vintage: Vintag
 
 def _verify_into(
     report: VerifyReport,
-    cur: PgCursor,
+    cur: pg_cursor,
     vintage: VintageData,
     raw: bytes,
     file_history: History,

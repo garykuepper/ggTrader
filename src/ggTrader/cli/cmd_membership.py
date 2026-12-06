@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from psycopg2.extensions import connection as PgConnection
+from psycopg2.extensions import connection as pg_connection
 
 from ggTrader.data.membership import (
     DbMembershipSource,
@@ -283,7 +283,7 @@ def _parent_pin(text: str | None) -> int | str | None:
 
 
 @contextmanager
-def _connection(*, read_only: bool = False) -> Iterator[PgConnection]:
+def _connection(*, read_only: bool = False) -> Iterator[pg_connection]:
     """Open the universe database for one command and always close it.
 
     ``connect`` is looked up here at call time so a test can replace ``cmd_membership.connect``;

@@ -33,11 +33,11 @@ APPROVED_LINK_SETTINGS = LinkSettings(
 
 
 def pairwise_correlation(
-    Y: np.ndarray, C: np.ndarray, min_shared: int
+    y: np.ndarray, c: np.ndarray, min_shared: int
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute Pearson correlations on each pair's shared observations."""
-    y = np.asarray(Y, dtype=np.float64)
-    c = np.asarray(C, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64)
+    c = np.asarray(c, dtype=np.float64)
     if y.ndim != 2 or c.ndim != 2 or y.shape[0] != c.shape[0]:
         raise ValueError("returns must be two matrices with matching rows")
     ym = np.isfinite(y).astype(np.float64)

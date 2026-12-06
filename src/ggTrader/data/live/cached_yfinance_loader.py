@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import psycopg2
-from psycopg2.extensions import connection as PgConnection
+from psycopg2.extensions import connection as pg_connection
 from psycopg2.extras import execute_values
 
 from ggTrader.data.live.yfinance_loader import YFinanceDataLoader
@@ -57,7 +57,7 @@ class CachedYFinanceLoader(YFinanceDataLoader):
 
     @staticmethod
     def _interval_to_timedelta(interval: str) -> pd.Timedelta:
-        _MAP = {
+        _map = {
             "1m": pd.Timedelta(minutes=1),
             "5m": pd.Timedelta(minutes=5),
             "15m": pd.Timedelta(minutes=15),
@@ -71,15 +71,15 @@ class CachedYFinanceLoader(YFinanceDataLoader):
             "1mo": pd.Timedelta(days=30),
             "3mo": pd.Timedelta(days=90),
         }
-        if interval not in _MAP:
+        if interval not in _map:
             raise ValueError(f"Unknown interval {interval!r}")
-        return _MAP[interval]
+        return _map[interval]
 
     # ------------------------------------------------------------------
     # DB access
     # ------------------------------------------------------------------
 
-    def _connect(self) -> PgConnection:
+    def _connect(self) -> pg_connection:
         return psycopg2.connect(self.connection_string)
 
     def _db_coverage(self, symbols: list[str], interval: str) -> dict[str, tuple]:
