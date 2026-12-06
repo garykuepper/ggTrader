@@ -13,8 +13,8 @@ _log = logging.getLogger(__name__)
 
 
 class TimescaleDBLoader(BaseDataLoader):
-    """
-    Historical data loader connecting to TimescaleDB (PostgreSQL).
+    """Historical data loader connecting to TimescaleDB (PostgreSQL).
+
     Reads historical OHLCV data for backtesting.
     """
 
@@ -41,9 +41,9 @@ class TimescaleDBLoader(BaseDataLoader):
         quote: str = "USD",
         venue: str = "kraken_spot",
     ) -> pd.DataFrame:
-        """
-        Fetch historical OHLCV data from TimescaleDB and format it as a MultiIndex DataFrame
-        suitable for VectorBT (columns: symbol -> metric).
+        """Fetch historical OHLCV data from TimescaleDB.
+
+        Format it as a MultiIndex DataFrame suitable for VectorBT (columns: symbol -> metric).
         """
         if not symbols:
             return pd.DataFrame()

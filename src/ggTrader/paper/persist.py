@@ -343,10 +343,13 @@ class PgPaperLedger:
         order_id: str,
         reason: str | None = None,
     ) -> None:
-        """`reason` tags why the trade happened (e.g. "cash_sweep" for a sweep
+        """Record one trade, tagging why it happened.
+
+        `reason` tags the trade (e.g. "cash_sweep" for a sweep
         order -- see `cash_sweep.SWEEP_TRADE_REASON`); NULL/omitted means an
         ordinary strategy trade, preserving the historical meaning of this
-        ledger for every caller that doesn't pass it."""
+        ledger for every caller that doesn't pass it.
+        """
         with _get_engine().begin() as conn:
             conn.execute(
                 text("SELECT pg_advisory_xact_lock(hashtextextended(:id, 0))"), {"id": order_id}
@@ -455,8 +458,9 @@ class PgPaperLedger:
         order_id: str,
         reason: str | None = None,
     ) -> None:
-        """Record an order that was submitted but had not filled by run end, so the
-        next run can reconcile its final status. Idempotent on order_id.
+        """Record an order that was submitted but had not filled by run end.
+
+        The next run can then reconcile its final status. Idempotent on order_id.
 
         `reason` mirrors `log_trade`'s tag (e.g. "cash_sweep"), NULL for an
         ordinary strategy order.
@@ -503,7 +507,8 @@ class PgPaperLedger:
         """Flag a pending order as having already triggered a staleness alert.
 
         The row is left in place (reconciliation keeps polling it) -- this only
-        stops the notifier from re-alerting on it every run."""
+        stops the notifier from re-alerting on it every run.
+        """
         with _get_engine().begin() as conn:
             conn.execute(
                 text(
@@ -631,8 +636,9 @@ class PgPaperLedger:
         }
 
     def get_snapshot_history(self) -> list[tuple]:
-        """Return all persisted snapshots as `[(run_date, positions_dict), ...]`
-        ascending by `run_date`.
+        """Return all persisted snapshots, ascending by `run_date`.
+
+        Each entry is `(run_date, positions_dict)`.
 
         Used by dividend accrual (see `dividend_check.qty_held_at_ex_date`) to
         establish, from what's already persisted, whether -- and how much of --
@@ -683,9 +689,11 @@ class PgPaperLedger:
         return {symbol: run_date for symbol, run_date in rows}
 
     def get_accrued_dividend_keys(self) -> set[tuple]:
-        """Return `{(symbol, ex_date), ...}` already recorded in
-        `paper_dividend_accruals` -- the idempotency guard so a re-run never
-        double-credits the same dividend event."""
+        """Return `{(symbol, ex_date), ...}` already recorded in `paper_dividend_accruals`.
+
+        That set is the idempotency guard so a re-run never double-credits the same
+        dividend event.
+        """
         with _get_engine().connect() as conn:
             rows = conn.execute(text("SELECT symbol, ex_date FROM paper_dividend_accruals")).all()
         return {(symbol, ex_date) for symbol, ex_date in rows}
@@ -693,8 +701,11 @@ class PgPaperLedger:
     def log_dividend_accrual(
         self, symbol: str, ex_date: date | str, rate: float, qty: float, amount: float
     ) -> None:
-        """Persist one dividend accrual. Idempotent on `(symbol, ex_date)` --
-        a conflicting insert is a no-op, never a double-credit."""
+        """Persist one dividend accrual.
+
+        Idempotent on `(symbol, ex_date)` -- a conflicting insert is a no-op, never a
+        double-credit.
+        """
         with _get_engine().begin() as conn:
             conn.execute(
                 text(
@@ -712,8 +723,10 @@ class PgPaperLedger:
             )
 
     def get_total_dividend_accrual(self) -> float:
-        """Cumulative dollar total of all persisted dividend accruals -- a
-        reporting-only correction, not real cash (see `dividend_check.py`)."""
+        """Cumulative dollar total of all persisted dividend accruals.
+
+        A reporting-only correction, not real cash (see `dividend_check.py`).
+        """
         with _get_engine().connect() as conn:
             row = conn.execute(
                 text("SELECT COALESCE(SUM(amount), 0) FROM paper_dividend_accruals")
@@ -738,8 +751,9 @@ class PgPaperLedger:
             )
 
     def get_open_split_corrections(self) -> dict[str, float]:
-        """Return `{symbol: factor}` for every split this account has detected
-        as broker-unapplied and not yet confirmed applied.
+        """Return `{symbol: factor}` for every split detected but not yet confirmed applied.
+
+        Each one is broker-unapplied as far as this account can tell.
 
         Persists past `trader._SPLIT_LOOKBACK_DAYS` (the rolling window used to
         detect *new* splits from the broker's corporate-actions feed) so a
@@ -753,9 +767,10 @@ class PgPaperLedger:
         return {symbol: float(factor) for symbol, factor in rows}
 
     def get_open_split_states(self) -> dict[str, dict]:
-        """Return `{symbol: {"factor": float, "ex_date": date}}` for every
-        persisted split-correction row -- a richer sibling of
-        `get_open_split_corrections()` that also surfaces the stored `ex_date`.
+        """Return `{symbol: {"factor": float, "ex_date": date}}` for every persisted row.
+
+        A richer sibling of `get_open_split_corrections()` that also surfaces the stored
+        `ex_date`.
 
         `get_open_split_corrections()` is kept unchanged (its existing
         factor-only contract is already relied on); this getter exists so a
@@ -774,8 +789,10 @@ class PgPaperLedger:
         }
 
     def save_split_correction(self, symbol: str, ex_date: str, factor: float) -> None:
-        """Upsert a detected-unapplied split for `symbol`. Idempotent -- calling
-        again for the same symbol just refreshes `factor`/`updated_at`."""
+        """Upsert a detected-unapplied split for `symbol`.
+
+        Idempotent -- calling again for the same symbol just refreshes `factor`/`updated_at`.
+        """
         with _get_engine().begin() as conn:
             conn.execute(
                 text(
@@ -788,10 +805,12 @@ class PgPaperLedger:
             )
 
     def clear_split_correction(self, symbol: str) -> None:
-        """Remove a symbol's persisted split-correction state. Call once the
-        broker's own snapshot history confirms the split was actually applied
+        """Remove a symbol's persisted split-correction state.
+
+        Call once the broker's own snapshot history confirms the split was actually applied
         (qty jumped by ~factor) or the position is fully closed -- see
-        `CorporateActions.split_corrections`."""
+        `CorporateActions.split_corrections`.
+        """
         with _get_engine().begin() as conn:
             conn.execute(
                 text("DELETE FROM paper_split_state WHERE symbol = :symbol"),
@@ -868,10 +887,13 @@ def log_trade(
     order_id: str,
     reason: str | None = None,
 ) -> None:
-    """`reason` tags why the trade happened (e.g. "cash_sweep" for a sweep
+    """Record one trade, tagging why it happened.
+
+    `reason` tags the trade (e.g. "cash_sweep" for a sweep
     order -- see `cash_sweep.SWEEP_TRADE_REASON`); NULL/omitted means an
     ordinary strategy trade, preserving the historical meaning of this
-    ledger for every caller that doesn't pass it."""
+    ledger for every caller that doesn't pass it.
+    """
     return _pg().log_trade(run_date, side, symbol, amount, order_id, reason)
 
 
@@ -892,8 +914,9 @@ def log_pending_order(
     order_id: str,
     reason: str | None = None,
 ) -> None:
-    """Record an order that was submitted but had not filled by run end, so the
-    next run can reconcile its final status. Idempotent on order_id.
+    """Record an order that was submitted but had not filled by run end.
+
+    The next run can then reconcile its final status. Idempotent on order_id.
 
     `reason` mirrors `log_trade`'s tag (e.g. "cash_sweep"), NULL for an
     ordinary strategy order.
@@ -915,7 +938,8 @@ def mark_pending_order_stale(order_id: str) -> None:
     """Flag a pending order as having already triggered a staleness alert.
 
     The row is left in place (reconciliation keeps polling it) -- this only
-    stops the notifier from re-alerting on it every run."""
+    stops the notifier from re-alerting on it every run.
+    """
     return _pg().mark_pending_order_stale(order_id)
 
 
@@ -974,8 +998,9 @@ def get_rebalance_state() -> dict | None:
 
 
 def get_snapshot_history() -> list[tuple]:
-    """Return all persisted snapshots as `[(run_date, positions_dict), ...]`
-    ascending by `run_date`.
+    """Return all persisted snapshots, ascending by `run_date`.
+
+    Each entry is `(run_date, positions_dict)`.
 
     Used by dividend accrual (see `dividend_check.qty_held_at_ex_date`) to
     establish, from what's already persisted, whether -- and how much of --
@@ -1007,23 +1032,30 @@ def get_last_buy_dates() -> dict[str, date]:
 
 
 def get_accrued_dividend_keys() -> set[tuple]:
-    """Return `{(symbol, ex_date), ...}` already recorded in
-    `paper_dividend_accruals` -- the idempotency guard so a re-run never
-    double-credits the same dividend event."""
+    """Return `{(symbol, ex_date), ...}` already recorded in `paper_dividend_accruals`.
+
+    That set is the idempotency guard so a re-run never double-credits the same
+    dividend event.
+    """
     return _pg().get_accrued_dividend_keys()
 
 
 def log_dividend_accrual(
     symbol: str, ex_date: date | str, rate: float, qty: float, amount: float
 ) -> None:
-    """Persist one dividend accrual. Idempotent on `(symbol, ex_date)` --
-    a conflicting insert is a no-op, never a double-credit."""
+    """Persist one dividend accrual.
+
+    Idempotent on `(symbol, ex_date)` -- a conflicting insert is a no-op, never a
+    double-credit.
+    """
     return _pg().log_dividend_accrual(symbol, ex_date, rate, qty, amount)
 
 
 def get_total_dividend_accrual() -> float:
-    """Cumulative dollar total of all persisted dividend accruals -- a
-    reporting-only correction, not real cash (see `dividend_check.py`)."""
+    """Cumulative dollar total of all persisted dividend accruals.
+
+    A reporting-only correction, not real cash (see `dividend_check.py`).
+    """
     return _pg().get_total_dividend_accrual()
 
 
@@ -1033,8 +1065,9 @@ def save_rebalance_state(rebalance_date: str, weights: dict[str, float], scale: 
 
 
 def get_open_split_corrections() -> dict[str, float]:
-    """Return `{symbol: factor}` for every split this account has detected
-    as broker-unapplied and not yet confirmed applied.
+    """Return `{symbol: factor}` for every split detected but not yet confirmed applied.
+
+    Each one is broker-unapplied as far as this account can tell.
 
     Persists past `trader._SPLIT_LOOKBACK_DAYS` (the rolling window used to
     detect *new* splits from the broker's corporate-actions feed) so a
@@ -1047,9 +1080,10 @@ def get_open_split_corrections() -> dict[str, float]:
 
 
 def get_open_split_states() -> dict[str, dict]:
-    """Return `{symbol: {"factor": float, "ex_date": date}}` for every
-    persisted split-correction row -- a richer sibling of
-    `get_open_split_corrections()` that also surfaces the stored `ex_date`.
+    """Return `{symbol: {"factor": float, "ex_date": date}}` for every persisted row.
+
+    A richer sibling of `get_open_split_corrections()` that also surfaces the stored
+    `ex_date`.
 
     `get_open_split_corrections()` is kept unchanged (its existing
     factor-only contract is already relied on); this getter exists so a
@@ -1064,14 +1098,18 @@ def get_open_split_states() -> dict[str, dict]:
 
 
 def save_split_correction(symbol: str, ex_date: str, factor: float) -> None:
-    """Upsert a detected-unapplied split for `symbol`. Idempotent -- calling
-    again for the same symbol just refreshes `factor`/`updated_at`."""
+    """Upsert a detected-unapplied split for `symbol`.
+
+    Idempotent -- calling again for the same symbol just refreshes `factor`/`updated_at`.
+    """
     return _pg().save_split_correction(symbol, ex_date, factor)
 
 
 def clear_split_correction(symbol: str) -> None:
-    """Remove a symbol's persisted split-correction state. Call once the
-    broker's own snapshot history confirms the split was actually applied
+    """Remove a symbol's persisted split-correction state.
+
+    Call once the broker's own snapshot history confirms the split was actually applied
     (qty jumped by ~factor) or the position is fully closed -- see
-    `CorporateActions.split_corrections`."""
+    `CorporateActions.split_corrections`.
+    """
     return _pg().clear_split_correction(symbol)

@@ -5,8 +5,7 @@ from pathlib import Path
 
 
 def find_project_root() -> Path:
-    """
-    Find the project root directory by looking for pyproject.toml.
+    """Find the project root directory by looking for pyproject.toml.
 
     Returns:
         Path: The absolute path to the project root.

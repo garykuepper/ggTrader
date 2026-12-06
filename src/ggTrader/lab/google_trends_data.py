@@ -1,14 +1,12 @@
-"""Google Trends (retail search-attention) data: free, no key, via the
-unofficial pytrends client. Verified 2026-07-19: a single query per symbol
-spanning the full multi-year eval window returns MONTHLY-resolution
-interest_over_time data directly (Google Trends auto-downsamples long
-ranges) -- exactly the cadence this lab's monthly-rebalance harness needs,
-with no query-stitching or cross-batch-normalization problem (each
-symbol's full history comes from one continuous, internally-consistent
-0-100 scale). Rate-limit spot-check: 39/40 rapid successive queries
-succeeded with zero explicit delay; still rate-limited conservatively here
-since pytrends is an unofficial, historically fragile scraper of Google's
-own UI backend, not a supported public API.
+"""Google Trends (retail search-attention) data: free, no key, via the unofficial pytrends client.
+
+Verified 2026-07-19: a single query per symbol spanning the full multi-year eval window returns
+MONTHLY-resolution interest_over_time data directly (Google Trends auto-downsamples long ranges)
+-- exactly the cadence this lab's monthly-rebalance harness needs, with no query-stitching or
+cross-batch-normalization problem (each symbol's full history comes from one continuous,
+internally-consistent 0-100 scale). Rate-limit spot-check: 39/40 rapid successive queries
+succeeded with zero explicit delay; still rate-limited conservatively here since pytrends is an
+unofficial, historically fragile scraper of Google's UI backend, not a supported public API.
 """
 
 from __future__ import annotations
@@ -45,9 +43,11 @@ def _default_query_fn(query_term: str, timeframe: str) -> pd.DataFrame:
 
 
 def parse_interest_series(raw: pd.DataFrame, query_term: str) -> pd.Series:
-    """Extract the queried term's column from pytrends' interest_over_time()
-    frame (which also carries an 'isPartial' column and, for multi-term
-    queries, other terms' columns)."""
+    """Extract the queried term's column from pytrends' interest_over_time() frame.
+
+    The frame also carries an 'isPartial' column and, for multi-term queries, other terms'
+    columns.
+    """
     if raw.empty or query_term not in raw.columns:
         return pd.Series(dtype=float)
     return raw[query_term].astype(float)
@@ -98,8 +98,10 @@ def cache_symbol_interest(
     end: str,
     query_fn: Callable[[str, str], pd.DataFrame] = _default_query_fn,
 ) -> int:
-    """Fetch one symbol's search-interest history and upsert into the DB
-    cache. Returns rows written."""
+    """Fetch one symbol's search-interest history and upsert it into the DB cache.
+
+    Returns rows written.
+    """
     ensure_schema()
     df = fetch_symbol_interest(symbol, start, end, query_fn=query_fn)
     if df.empty:

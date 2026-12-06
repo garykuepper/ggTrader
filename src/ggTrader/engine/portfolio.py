@@ -157,7 +157,8 @@ def run_signals(
             can differ from entry signals.
         size: per-entry size as a fraction of the group's equity, a float or a per-bar frame
             (conviction or volatility-target sizing); overrides SIGNAL_POSITION_SIZE.
-        high: highs for the ATR stop; ``low`` likewise.
+        high: highs for the ATR stop.
+        low: lows for the ATR stop (with ``high``, what makes the stop intraday-capable).
         stop_open: opt into intraday stops; missing bars are forbidden during positions.
             With grid columns, open/high/low may instead have one column per symbol.
             Cannot be combined with the unreliable ``td_stop``.

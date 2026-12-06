@@ -1,5 +1,7 @@
-"""Typed records of the paper trader; `TypedDict`s describe mappings that are stored as JSON,
-dataclasses describe values the trader builds.
+"""Typed records of the paper trader.
+
+`TypedDict`s describe mappings that are stored as JSON, dataclasses describe values the trader
+builds.
 
 Public names: ``Account``, ``Position``, ``OrderStatus``, ``MarketClock``, ``SleeveSignals`` and
 ``SignalBundle`` (the mappings that cross the broker and signal boundaries, as
@@ -22,8 +24,10 @@ if TYPE_CHECKING:
 
 
 class Account(TypedDict, total=False):
-    """The keys of ``AlpacaBroker.get_account``; ``total=False`` because tests build accounts
-    without ``multiplier``."""
+    """The keys of ``AlpacaBroker.get_account``.
+
+    ``total=False`` because tests build accounts without ``multiplier``.
+    """
 
     cash: float
     portfolio_value: float
@@ -33,9 +37,12 @@ class Account(TypedDict, total=False):
 
 
 class Position(TypedDict, total=False):
-    """One entry of ``AlpacaBroker.get_positions``. A ``TypedDict``, not a dataclass: snapshots
+    """One entry of ``AlpacaBroker.get_positions``.
+
+    A ``TypedDict``, not a dataclass: snapshots
     store positions as JSON, and ``split_check``, ``dividend_check``, ``catastrophe_stop`` and the
-    studies take plain mappings."""
+    studies take plain mappings.
+    """
 
     qty: float
     market_value: float
@@ -48,8 +55,10 @@ class Position(TypedDict, total=False):
 
 
 class OrderStatus(TypedDict, total=False):
-    """The normalized order of ``AlpacaBroker.get_order``; the fill fields are ``None`` until the
-    broker reports them."""
+    """The normalized order of ``AlpacaBroker.get_order``.
+
+    The fill fields are ``None`` until the broker reports them.
+    """
 
     id: str
     client_order_id: str
@@ -63,8 +72,10 @@ class OrderStatus(TypedDict, total=False):
 
 
 class MarketClock(TypedDict, total=False):
-    """``AlpacaBroker.get_clock``; ``total=False`` because the trader reads it with ``.get`` and
-    fails open."""
+    """``AlpacaBroker.get_clock``.
+
+    ``total=False`` because the trader reads it with ``.get`` and fails open.
+    """
 
     is_open: bool
     next_open: str

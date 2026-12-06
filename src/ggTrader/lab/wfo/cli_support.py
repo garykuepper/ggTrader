@@ -180,8 +180,11 @@ def write_wfo_json(
     membership: MembershipSource | None = None,
     **fields: Any,
 ) -> Path:
-    """Write the run record with a provenance block that names the tape, the definitions and
-    (when given) the membership vintage; the payload itself is unchanged by it."""
+    """Write the run record with a provenance block.
+
+    The block names the tape, the definitions and (when given) the membership vintage; the
+    payload itself is unchanged by it.
+    """
     from ggTrader.data.bars import tape_sha256_of
     from ggTrader.engine.provenance import provenance
     from ggTrader.lab.strategies import registry

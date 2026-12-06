@@ -208,9 +208,10 @@ def equity_universe_between(
 def rebalance_dates(
     index: pd.DatetimeIndex, eval_start: pd.Timestamp, eval_end: pd.Timestamp
 ) -> list[pd.Timestamp]:
-    """Rebalance/decision dates: window start, then the last trading day of
-    each subsequent month in [eval_start, eval_end), excluding the final
-    month (selecting there would leave no forward period to trade).
+    """Rebalance/decision dates: the window start, then each subsequent month-end.
+
+    That is the last trading day of each subsequent month in [eval_start, eval_end), excluding
+    the final month (selecting there would leave no forward period to trade).
 
     Previously this returned *only* month-ends, so a weight-strategy window
     had no decision at all until the first month-end -- up to ~1 month spent

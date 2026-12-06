@@ -1,5 +1,7 @@
-"""Scoring sources of the walk-forward: one full-history simulation sliced per window (signal
-strategies) and fresh-start stacked windows (weight strategies).
+"""Scoring sources of the walk-forward.
+
+One full-history simulation sliced per window (signal strategies) and fresh-start stacked
+windows (weight strategies).
 
 Both answer the same questions for a window (a :class:`WindowReq`): the per-combination
 metrics the legacy ``curve_stats`` produced, the window returns and equity of one combination,

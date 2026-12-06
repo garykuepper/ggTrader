@@ -89,7 +89,9 @@ class TelegramNotifier:
         errors: list[str] | None = None,
         starting_capital: float | None = None,
     ) -> bool:
-        """`portfolio_value`/`positions`/`total_pnl`/`unrealized_pnl` are all
+        """Build the daily summary from already-corrected inputs.
+
+        `portfolio_value`/`positions`/`total_pnl`/`unrealized_pnl` are all
         expected to already be split-corrected AND dividend-accrual-adjusted
         by the caller (see `split_check.apply_corrections_to_positions` and
         `corporate_actions.CorporateActions.accrue_dividends`) -- this only adds a note

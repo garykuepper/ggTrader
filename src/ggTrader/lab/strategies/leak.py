@@ -60,6 +60,8 @@ def signal_leak_check(
 
     Args:
         strategy: object with ``build(bars, grid) -> SignalOut``.
+        bars: the tape every ``build`` call reads.
+        grid: the parameter grid passed unchanged to every ``build`` call.
         dates: bar dates to test.
         perturb: also run the perturbation test (truncation always runs).
 

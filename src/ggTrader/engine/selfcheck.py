@@ -44,7 +44,7 @@ def installed_versions() -> dict[str, str]:
 
 
 def check_version_pair() -> None:
-    """vectorbt and vectorbt-rust must share major.minor, or vectorbt falls back to numba."""
+    """Confirm vectorbt and vectorbt-rust share major.minor, or vectorbt falls back to numba."""
     versions = installed_versions()
     if not versions["vectorbt_rust"]:
         raise EngineError("vectorbt-rust is not installed (install vectorbt[rust])")

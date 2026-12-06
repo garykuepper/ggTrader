@@ -31,10 +31,10 @@ class CorporateActions:
     def split_corrections(
         self, positions: dict[str, dict], split_since: date, today: date
     ) -> dict[str, float]:
-        """Determine unapplied-split corrections for currently held
-        `positions`, using `paper_snapshots`/`paper_trades` history as the
-        primary evidence and the account's own SPLIT activities as a
-        secondary, fallback signal -- see `split_check.py`'s module
+        """Determine unapplied-split corrections for the currently held `positions`.
+
+        The `paper_snapshots`/`paper_trades` history is the primary evidence and the account's
+        own SPLIT activities a secondary, fallback signal -- see `split_check.py`'s module
         docstring for why the activities feed alone is no longer trusted
         (it is a no-op on this paper account, so a real applied split would
         otherwise be double-corrected).
@@ -153,9 +153,10 @@ class CorporateActions:
         return {**persisted, **new_corrections}
 
     def accrue_dividends(self, positions: dict[str, dict]) -> dict:
-        """Credit cash dividends Alpaca's corporate-actions feed knows about
-        but this account's own DIV activity log never booked (see
-        dividend_check.py's module docstring for the incident). Reporting
+        """Credit cash dividends the broker's feed knows about but this account never booked.
+
+        Alpaca's corporate-actions feed carries them, the account's own DIV activity log does
+        not (see dividend_check.py's module docstring for the incident). Reporting
         only -- never touches buying power, position sizing, or cash; see
         `AlpacaBroker.get_dividend_corrections` and `log_dividend_accrual`.
 

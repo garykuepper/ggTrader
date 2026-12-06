@@ -135,9 +135,9 @@ def raw_sha256(raw: bytes) -> str:
 
 
 def content_sha256(history: Mapping[date, Iterable[str]]) -> str:
-    """Canonical content hash (spec 1.4): the identity of a vintage in provenance.
+    r"""Canonical content hash (spec 1.4): the identity of a vintage in provenance.
 
-    sha256 of UTF-8 lines ``YYYY-MM-DD,<raw tickers sorted, joined by ','>\\n``, one per snapshot
+    sha256 of UTF-8 lines ``YYYY-MM-DD,<raw tickers sorted, joined by ','>\n``, one per snapshot
     date ascending, no header. Independent of the input's quoting, line endings and ticker order.
     """
     digest = hashlib.sha256()

@@ -55,8 +55,7 @@ def normalize_since(since: date | str) -> date:
 def qty_held_at_ex_date(
     symbol: str, ex_date: date, snapshot_history: list[tuple[date, dict]]
 ) -> float | None:
-    """Best-effort qty of `symbol` held as of `ex_date`, from persisted
-    daily snapshots.
+    """Best-effort qty of `symbol` held as of `ex_date`, from persisted daily snapshots.
 
     `snapshot_history` is `[(run_date, positions_dict), ...]` ascending by
     `run_date` (see `persist.get_snapshot_history`). Returns the qty from
@@ -80,9 +79,10 @@ def compute_dividend_accruals(
     already_accrued_keys: set[tuple[str, date]],
     snapshot_history: list[tuple[date, dict]],
 ) -> tuple[list[dict], list[dict]]:
-    """Return `(accruals, skipped)` for cash-dividend events the broker
-    knows about (`corp_dividends`, from the corporate-actions feed) but
-    this account hasn't already resolved.
+    """Return `(accruals, skipped)` for cash-dividend events still unresolved.
+
+    The events are the ones the broker knows about (`corp_dividends`, from the corporate-actions
+    feed) but this account hasn't already resolved.
 
     `corp_dividends` maps symbol -> `[(ex_date, rate), ...]`.
     `credited_keys` is `(symbol, ex_date)` pairs the broker *has* already

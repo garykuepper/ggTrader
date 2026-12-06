@@ -69,9 +69,9 @@ def compute_split_corrections(
 def _qty_around_ex_date(
     symbol: str, ex_date: date, snapshot_history: list[tuple[date, dict]]
 ) -> tuple[date | None, float | None, date | None, float | None]:
-    """Return `(before_date, qty_before, after_date, qty_after)` bracketing
-    `ex_date`: the last snapshot strictly before it, and the first snapshot
-    on/after it.
+    """Return `(before_date, qty_before, after_date, qty_after)` around `ex_date`.
+
+    That is the last snapshot strictly before it, and the first snapshot on/after it.
 
     `snapshot_history` is `[(run_date, positions_dict), ...]` ascending by
     `run_date` (see `persist.get_snapshot_history`). Any of the four
@@ -97,8 +97,9 @@ def find_split_applied_symbols(
     today: date,
     tolerance: float = _SPLIT_QTY_TOLERANCE,
 ) -> tuple[set[str], set[str]]:
-    """Return `(applied, unresolved)` using `paper_snapshots` history as the
-    primary evidence for whether a broker-known split was actually applied
+    """Return `(applied, unresolved)` from `paper_snapshots` evidence.
+
+    That history is the primary evidence for whether a broker-known split was actually applied
     to this account -- see the module docstring.
 
     Only events whose `ex_date` is `<= today` are considered (a future
@@ -165,8 +166,10 @@ def corrected_unrealized_pl(market_value: float, factor: float, cost_basis: floa
 def apply_corrections_to_positions(
     positions: dict[str, dict], corrections: dict[str, float]
 ) -> dict[str, dict]:
-    """Return a copy of `positions` with market_value/unrealized_pl/unrealized_plpc
-    corrected for symbols with a known `corrections` factor.
+    """Return a copy of `positions` with the value fields split-corrected.
+
+    market_value/unrealized_pl/unrealized_plpc are corrected for symbols with a known
+    `corrections` factor.
 
     `qty` is deliberately left untouched -- it is what the broker will
     actually let you transact (see `AlpacaBroker.submit_sell`), and must

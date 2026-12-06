@@ -1,8 +1,8 @@
-"""Portfolio-of-sleeves blend: run sleeves through the gated WFO and combine
-their OOS curves with the validated inverse-vol / target-vol overlay.
+"""Portfolio-of-sleeves blend: gated WFO per sleeve, combined by the vol overlay.
 
-blend_curves is the pure math (no I/O); run_blend orchestrates data load, WFO,
-blend, and persistence.
+Run each sleeve through the gated WFO and combine its OOS curve with the validated
+inverse-vol / target-vol overlay. blend_curves is the pure math (no I/O); run_blend
+orchestrates data load, WFO, blend, and persistence.
 """
 
 from __future__ import annotations
@@ -166,8 +166,10 @@ def run_blend(
     dead_stock_loss: float = 0.0,
     membership: MembershipSource | None = None,
 ) -> BlendResult:
-    """Run each (strategy, universe) sleeve through the gated WFO, blend the OOS
-    curves (inverse-vol -> target-vol), persist as a lab run, return BlendResult.
+    """Run every sleeve through the gated WFO and return the blended result.
+
+    The sleeve OOS curves are combined (inverse-vol -> target-vol) and persisted as a lab run;
+    the result is a ``BlendResult``.
 
     Each sleeve runs through the vectorbt-engine walk-forward (``lab.wfo``) using database bars
     by default (``snapshot`` selects a tape file); the ``lab_runs`` row carries provenance.

@@ -297,10 +297,12 @@ def generate_signals(
 
 
 def generate_blended_signals(membership: MembershipSource | None = None) -> dict:
-    """Generate today's signals for all three sleeves, recomputing the
-    inverse-vol/target-vol overlay monthly. On any failure to recompute
+    """Generate today's signals for all three sleeves.
+
+    Recomputes the inverse-vol/target-vol overlay monthly. On any failure to recompute
     (e.g. an OHLCV fetch error on a rebalance date), falls back to the last
-    stored weights/scale rather than raising."""
+    stored weights/scale rather than raising.
+    """
     today = pd.Timestamp.now(tz="UTC").normalize()
     sleeves = {
         universe: generate_signals(universe=universe, membership=membership)
@@ -343,8 +345,9 @@ def generate_blended_signals(membership: MembershipSource | None = None) -> dict
 def generate_core_signals(
     persist_tape: bool = True, membership: MembershipSource | None = None
 ) -> dict:
-    """Generate today's signals for the standalone SP500 core strategy,
-    wrapped in the same shape `generate_blended_signals()` returns so
+    """Generate today's signals for the standalone SP500 core strategy.
+
+    Wrapped in the same shape `generate_blended_signals()` returns so
     `trader.py`'s sleeve-iteration/buy-sizing logic needs no changes.
 
     Deployed 2026-09 in place of the 3-sleeve blend: the corrected-tape

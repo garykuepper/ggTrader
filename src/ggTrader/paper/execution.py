@@ -107,6 +107,12 @@ class OrderExecutor:
         """Wire the executor.
 
         Args:
+            broker: submits the orders and reports their status and the account's clock.
+            notifier: sends the catastrophe-stop, failure and trade alerts.
+            ledger: records the order intents, attaches broker ids and settles terminal fills.
+            hooks: the clock, uuid and sleep seams the executor calls instead of the real ones.
+            lock: returns the run lock whose ``verify()`` runs just before every submit.
+            read_only: submit writes nothing and places no order (the dry run).
             current: builds a fresh executor from the trader's state at the moment it is called.
                 The submit, poll and reconcile entry points and the stale-order alert run on
                 what it returns, so a collaborator or flag the trader replaced mid-run applies to
@@ -324,9 +330,11 @@ class OrderExecutor:
             raise
 
     def flag_if_stale(self, pending_order: dict, now: datetime) -> None:
-        """Send a one-time "stale pending order" alert once an order has been
-        open past `_STALE_PENDING_DAYS`. Idempotent via the `flagged_stale`
-        column -- reconciliation keeps polling the order regardless."""
+        """Send a one-time "stale pending order" alert once an order is open past the limit.
+
+        ``_STALE_PENDING_DAYS`` sets that limit. Idempotent via the `flagged_stale`
+        column -- reconciliation keeps polling the order regardless.
+        """
         if pending_order.get("flagged_stale"):
             return
         created_at = pending_order.get("created_at")
@@ -413,8 +421,9 @@ class OrderExecutor:
         return still_pending
 
     def poll_orders(self, orders: list[SubmittedOrder]) -> dict[str, OrderStatus]:
-        """Poll submitted orders until they reach a terminal status (or a
-        wait budget expires), returning `{order_id: order_info}`.
+        """Poll submitted orders until they reach a terminal status, or the wait budget expires.
+
+        Returns `{order_id: order_info}`.
 
         Shared by the main per-run order batch (strategy sells/buys, plus a
         cash-sweep sell if one was submitted) and the trailing cash-sweep buy,

@@ -58,19 +58,23 @@ def reserve_pct() -> float:
 
 
 def min_clip_usd() -> float:
-    """Minimum sweep-buy notional; below this, skip the trade (avoids
-    submitting tiny/noise orders for a few dollars of leftover cash)."""
+    """Minimum sweep-buy notional; below this, skip the trade.
+
+    This avoids submitting tiny/noise orders for a few dollars of leftover cash.
+    """
     raw = os.environ.get(_MIN_CLIP_ENV_VAR, "").strip()
     return float(raw) if raw else DEFAULT_MIN_CLIP_USD
 
 
 def buy_trigger_pct() -> float:
-    """Fraction of portfolio value cash must exceed before a sweep buy
-    fires -- a hysteresis dead-band above `reserve_pct()`'s 5% target, so a
+    """Fraction of portfolio value cash must exceed before a sweep buy fires.
+
+    A hysteresis dead-band above `reserve_pct()`'s 5% target, so a
     small daily surplus doesn't round-trip a buy every session (observed:
     15 sweep trades / $82.4K notional across 12 sessions,
     ~$5.5K/day churning against the reserve -- see
-    research/audits/artifacts-2026-09-09-perf-review/). Default 8%."""
+    research/audits/artifacts-2026-09-09-perf-review/). Default 8%.
+    """
     raw = os.environ.get(_BUY_TRIGGER_ENV_VAR, "").strip()
     return float(raw) if raw else DEFAULT_BUY_TRIGGER_PCT
 
@@ -126,8 +130,7 @@ def compute_sweep_sell_for_funding(
     current_sweep_position_value: float,
     reserve_pct: float = DEFAULT_RESERVE_PCT,
 ) -> SweepAction:
-    """Size a sweep SELL to free cash for strategy buys that need more than
-    is currently on hand.
+    """Size a sweep SELL to free cash for strategy buys that need more than is on hand.
 
     The strategy's buys, plus the untouchable reserve, must fit within
     `cash_available`; any shortfall is funded by selling down the existing
@@ -153,8 +156,9 @@ def estimate_prospective_buy_notional(
     slot_caps: dict[str, int],
     slots_available: int,
 ) -> float:
-    """Upper-bound estimate of how much cash the day's strategy buys could
-    consume, used to decide whether the sweep position must be sold down
+    """Upper-bound estimate of how much cash the day's strategy buys could consume.
+
+    Used to decide whether the sweep position must be sold down
     *before* those buys are submitted.
 
     This intentionally over-estimates rather than under-estimates: it

@@ -17,11 +17,12 @@ force-exclude = true
 select = [
     "E", "F", "W", "I", "TID251", "UP006", "UP035", "UP045", "B", "S110",
     "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002",
-    "ANN", "T201", "D100", "D101", "D102", "D103", "D104",
+    "ANN", "T201", "D",
 ]
-# D107 (``__init__`` docstring) is not selected: the class docstring covers it.
+# D105 (magic method docstring) and D107 (``__init__`` docstring) are not selected: the class
+# docstring covers ``__init__``, and a dunder's name is its description.
 # ANN401 (``Any``): ``Any`` is the honest type at the pandas and vectorbt boundaries.
-ignore = ["ANN401"]
+ignore = ["ANN401", "D105", "D107"]
 
 # Allow autofix for all enabled rules (when `--fix`) is provided.
 fixable = ["ALL"]
@@ -48,8 +49,8 @@ max-complexity = 15
 [lint.pylint]
 max-args = 8
 
-# D100-D104 (refactor completion II, D6): public modules, packages, classes, methods and
-# functions in src/ggTrader carry a one-line docstring.
+# The D family (refactor completion II, D6 and the style ratchet): public modules, packages,
+# classes, methods and functions in src/ggTrader carry a Google-convention docstring.
 [lint.pydocstyle]
 convention = "google"
 
@@ -80,7 +81,7 @@ convention = "google"
 # them. Each rule is added to the select list and to this one negated glob together.
 "!src/ggTrader/**" = [
     "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002", "ANN",
-    "T201", "D100", "D101", "D102", "D103", "D104",
+    "T201", "D",
 ]
 # ARG001/ARG002 survivors (`ruff check --select ARG001,ARG002 src/ggTrader`: 11 findings, 2 fixed by
 # dropping the unused parameter of the two membership check handlers; 9 listed here). An unused

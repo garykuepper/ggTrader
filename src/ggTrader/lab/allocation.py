@@ -55,8 +55,9 @@ def combine_sleeves(
     max_leverage: float = 1.0,
     rebalance: str = "ME",
 ) -> tuple[pd.Series, pd.DataFrame]:
-    """Blend sleeve return streams with rolling inverse-vol weights scaled to
-    a target volatility. Returns (blended_daily_returns, diagnostics).
+    """Blend sleeve return streams with rolling inverse-vol weights scaled to a target volatility.
+
+    Returns (blended_daily_returns, diagnostics).
 
     Out-of-sample: at each rebalance date, only returns strictly BEFORE that
     date inform the weights/scale that are then applied to forward days.

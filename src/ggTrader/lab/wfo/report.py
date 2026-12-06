@@ -57,8 +57,11 @@ def curve_summary(curve: pd.Series) -> dict[str, float]:
 
 
 def anchor_history(fold_results: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One record per fold: the anchor fit up to that fold's ``train_end``, what was deployed
-    and why the anchor was used (``None`` when the winner was deployed)."""
+    """One record per fold: the anchor fit up to that fold's ``train_end``.
+
+    Each record says what was deployed and why the anchor was used (``None`` when the winner was
+    deployed).
+    """
     return [
         {
             "fold": r["fold_num"],

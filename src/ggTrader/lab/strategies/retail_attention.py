@@ -84,6 +84,9 @@ class RetailAttention:
         """Target weights for every combination (flat cash when there is no interest data).
 
         Args:
+            bars: the tape; only ``close`` is read (history counts and the plans).
+            grid: parameter grid; ``None`` uses the strategy's own grid.
+            rebal: decision dates, required (a missing value raises ``ValueError``).
             eligible: bool ``dates x symbols`` PIT eligibility; ``None`` means every symbol with
                 at least ``min_history_bars`` closes up to the date.
         """

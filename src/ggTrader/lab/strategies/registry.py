@@ -256,9 +256,12 @@ def _package_imports(path: Path, package: str, package_dir: Path) -> list[Path]:
 
 
 def source_files(cls: type) -> list[Path]:
-    """Source files a strategy is made of: its module, its base classes' modules and the
-    sibling modules of ``ggTrader.lab.strategies`` they import (``voters``, ``vote``,
-    ``contract``...), followed transitively. ``registry.py`` itself is not part of a strategy."""
+    """Source files a strategy is made of.
+
+    Its module, its base classes' modules and the sibling modules of ``ggTrader.lab.strategies``
+    they import (``voters``, ``vote``, ``contract``...), followed transitively. ``registry.py``
+    itself is not part of a strategy.
+    """
     package = __name__.rsplit(".", 1)[0]
     package_dir = Path(__file__).resolve().parent
     files: dict[Path, None] = {}

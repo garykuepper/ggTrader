@@ -66,14 +66,14 @@ def _accessor(returns: Returns) -> Any:
 
 
 def _scalar_or_series(result: pd.Series | float, returns: Returns) -> float | pd.Series:
-    """vectorbt returns a Series per column; a Series input gets a plain float."""
+    """Return a plain float for a Series input, else vectorbt's Series result."""
     if isinstance(returns, pd.Series):
         return float(result) if not isinstance(result, pd.Series) else float(result.iloc[0])
     return result
 
 
 def _nan_if_nonfinite(values: pd.Series | float) -> pd.Series | float:
-    """inf and -inf become NaN."""
+    """Map inf and -inf to NaN."""
     if isinstance(values, pd.Series):
         return values.where(np.isfinite(values), np.nan)
     return float(values) if np.isfinite(values) else float("nan")
@@ -158,7 +158,7 @@ def losing_days(returns: Returns) -> pd.Series | int:
 def sortino(
     returns: Returns, n_trades: pd.Series | None = None, min_losing_days: int = 0
 ) -> float | pd.Series:
-    """vectorbt's Sortino (textbook downside deviation); NaN with no downside.
+    """Compute vectorbt's Sortino (textbook downside deviation); NaN with no downside.
 
     Args:
         returns: per-bar returns, a series or a (time x combination) frame.

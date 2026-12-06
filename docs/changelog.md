@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-06: Enabled Ruff's whole docstring family (`D`) for `src/ggTrader`, so module, class,
+  method and function docstrings now follow the Google layout: a one-line summary, a blank line,
+  then the description, with every argument listed. `D105` and `D107` stay ignored (a magic
+  method's name is its description, and the class docstring covers `__init__`). Style only: every
+  docstring edit leaves the parsed code identical, and no logic changed.
+
 - 2026-12-06: Enabled Ruff's whole annotation family (`ANN`) for `src/ggTrader` and annotated the
   19 remaining return types (13 private functions and 6 `__init__` methods in the CLI, kaggle
   importers, live loaders, engine stats and paper planners). `ANN401` (`Any`) stays ignored

@@ -95,6 +95,7 @@ def rsi_triples(close: pd.DataFrame, triples: Sequence[Params]) -> dict[Params, 
     """RSI voter: entry = RSI crosses below ``oversold``, exit = above ``exit_level``.
 
     Args:
+        close: ``dates x symbols`` closes.
         triples: distinct ``(rsi_period, rsi_oversold, rsi_exit)`` tuples.
     """
     symbols = list(close.columns)
@@ -122,6 +123,7 @@ def ema_pairs(close: pd.DataFrame, pairs: Sequence[Params]) -> dict[Params, Bool
     """EMA-cross voter: entry = fast crosses above slow, exit = fast crosses below slow.
 
     Args:
+        close: ``dates x symbols`` closes.
         pairs: distinct ``(ema_fast, ema_slow)`` tuples.
     """
     symbols = list(close.columns)
@@ -144,6 +146,7 @@ def macd_quads(close: pd.DataFrame, quads: Sequence[Params]) -> dict[Params, Boo
     for the first ``slow + signal + window`` bars (a global bar count, as the legacy rule).
 
     Args:
+        close: ``dates x symbols`` closes.
         quads: distinct ``(macd_fast, macd_slow, macd_signal, divergence_window)`` tuples.
     """
     symbols = list(close.columns)
@@ -174,6 +177,8 @@ def vbb_quads(
     (the double vote, spec OD3a, kept for parity).
 
     Args:
+        close: ``dates x symbols`` closes.
+        volume: ``dates x symbols`` volumes, the same shape as ``close``.
         quads: distinct ``(bb_period, bb_std, vol_period, vol_mult)`` tuples.
     """
     symbols = list(close.columns)

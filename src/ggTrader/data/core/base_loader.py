@@ -6,8 +6,8 @@ import pandas as pd
 
 
 class BaseDataLoader(ABC):
-    """
-    Abstract base class for all data loaders (live and historical).
+    """Abstract base class for all data loaders (live and historical).
+
     Ensures a unified interface and output format for the execution engine.
     """
 
@@ -20,8 +20,7 @@ class BaseDataLoader(ABC):
         end_date: pd.Timestamp | None = None,
         limit: int | None = None,
     ) -> pd.DataFrame:
-        """
-        Fetch OHLCV data.
+        """Fetch OHLCV data.
 
         Args:
             symbols: List of trading pairs/symbols.

@@ -17,8 +17,8 @@ def _load_env() -> None:
 
 
 def get_db_connection_string() -> str:
-    """
-    Get the PostgreSQL database connection string.
+    """Get the PostgreSQL database connection string.
+
     Checks for individual DB_HOST, DB_USER, etc. or falls back to POSTGRES_CONNECTION_STRING.
     """
     _load_env()

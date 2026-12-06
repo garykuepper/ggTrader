@@ -212,7 +212,9 @@ def pit_mask(
         min_history_bars: required non-NaN closes up to the bar (lab default 400; live/sweeps 60).
         max_stocks: keep only the first ``max_stocks`` eligible symbols alphabetically per bar.
         static_members: for a non-PIT universe, the fixed member list (skips the age check).
-        max_age_days, on_stale: constituent-file age policy, see :func:`check_constituent_age`.
+        max_age_days: how old the constituent file may be before ``on_stale`` applies.
+        on_stale: what a file older than ``max_age_days`` does: ``warn``, ``raise`` or ``ignore``
+            (see :func:`check_constituent_age`).
 
     Returns:
         Boolean frame shaped like ``close`` (same index and column order).

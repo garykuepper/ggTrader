@@ -170,19 +170,21 @@ class AlpacaBroker:
         return splits
 
     def _get_split_activity_symbols(self, since: date) -> set[str]:
-        """Symbols with a SPLIT activity already booked against this account
-        on/after `since`. Raises on failure -- see `_get_corporate_action_splits`."""
+        """Symbols with a SPLIT activity already booked against this account on/after `since`.
+
+        Raises on failure -- see `_get_corporate_action_splits`.
+        """
         activities = self._client.get("/account/activities/SPLIT", {"after": since.isoformat()})
         return {a["symbol"] for a in activities if a.get("symbol")}
 
     def get_split_evidence(
         self, symbols: list[str], since: date
     ) -> dict[str, dict[str, list[tuple[date, float]]] | set[str]]:
-        """Return the ingredients behind a split-correction decision for
-        `symbols`: the broker's corporate-actions feed (`corp_splits`) and,
-        as a secondary signal only, this account's own SPLIT activities
-        (`activity_applied`) -- see `split_check`'s module docstring for why
-        `paper_snapshots` history, not this activities feed, is the primary
+        """Return the ingredients behind a split-correction decision for `symbols`.
+
+        The broker's corporate-actions feed (`corp_splits`) and, as a secondary signal only, this
+        account's own SPLIT activities (`activity_applied`) -- see `split_check`'s module
+        docstring for why `paper_snapshots` history, not this activities feed, is the primary
         evidence for whether a split was actually applied to this account.
 
         Returns `{"corp_splits": {symbol: [(ex_date, factor), ...]},
@@ -204,10 +206,12 @@ class AlpacaBroker:
             return empty
 
     def get_split_corrections(self, symbols: list[str], since: date) -> dict[str, float]:
-        """Cross-reference the broker's corporate-actions feed against this
-        account's own SPLIT activities to propose a correction for each symbol
-        in `symbols` that has split events but no SPLIT activity and whose combined factor is not
-        1.0. That absence is a signal, not proof that the split went unapplied.
+        """Propose a split correction per symbol, from the feed rather than the activity log.
+
+        Cross-reference the broker's corporate-actions feed against this account's own SPLIT
+        activities to propose a correction for each symbol in `symbols` that has split events but
+        no SPLIT activity and whose combined factor is not 1.0. That absence is a signal, not
+        proof that the split went unapplied.
 
         Returns `{symbol: correction_factor}` (see
         `split_check.compute_split_corrections`). Built on `get_split_evidence`,
@@ -244,9 +248,10 @@ class AlpacaBroker:
         return dividends
 
     def _get_dividend_activity_keys(self, since: date) -> set[tuple[str, date]]:
-        """`(symbol, date)` pairs already credited to this account via a
-        real DIV activity on/after `since`. Raises on failure -- see
-        `_get_corporate_action_dividends`."""
+        """`(symbol, date)` pairs already credited via a real DIV activity on/after `since`.
+
+        Raises on failure -- see `_get_corporate_action_dividends`.
+        """
         activities = self._client.get("/account/activities/DIV", {"after": since.isoformat()})
         keys: set[tuple[str, date]] = set()
         for a in activities:
@@ -260,9 +265,10 @@ class AlpacaBroker:
     def get_dividend_corrections(
         self, symbols: list[str], since: date | str
     ) -> dict[str, dict[str, list[tuple[date, float]]] | set[tuple[str, date]]]:
-        """Return the broker's cash-dividend events for `symbols` together with
-        this account's own credited DIV activities; the caller compares the two
-        to find dividend events with no returned DIV activity under the same (symbol, date) key.
+        """Return the broker's cash-dividend events for `symbols` and this account's credits.
+
+        The caller compares the two to find dividend events with no returned DIV activity under
+        the same (symbol, date) key.
 
         `since` is coerced via `dividend_check.normalize_since` *before* the
         fail-soft boundary below, so a caller passing the wrong type (e.g.

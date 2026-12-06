@@ -1,5 +1,6 @@
-"""Live overlay: recompute each sleeve's trailing equity curve and the
-resulting inverse-vol / target-vol weights, reusing the exact research
+"""Live overlay: recompute each sleeve's trailing equity curve and the resulting weights.
+
+Those are the inverse-vol / target-vol weights, reusing the exact research
 mechanism from lab/allocation.py and the vectorbt engine (``engine.run_signals``).
 
 The curve no longer goes through ``lab.simulate`` (legacy, deleted after the engine
@@ -95,8 +96,10 @@ def compute_weights_and_scale(
     window: int = 60,
     max_leverage: float = 1.0,
 ) -> tuple[dict[str, float], float]:
-    """Inverse-vol weights + target-vol leverage scale for the given sleeve
-    curves, reusing the unmodified lab/allocation.py functions."""
+    """Inverse-vol weights and the target-vol leverage scale for the given sleeve curves.
+
+    Reuses the unmodified lab/allocation.py functions.
+    """
     from ggTrader.lab.allocation import (
         inverse_vol_weights,
         target_vol_scale,
@@ -127,8 +130,7 @@ def compute_weights_and_scale(
 
 
 def should_rebalance(last_rebalance_date: str | None, today: pd.Timestamp) -> bool:
-    """True on the first run after entering a new calendar month, or if
-    there is no prior rebalance recorded."""
+    """True on the first run after entering a new calendar month, or with no prior rebalance."""
     if last_rebalance_date is None:
         return True
     last = pd.Timestamp(last_rebalance_date, tz="UTC")

@@ -1,7 +1,8 @@
-"""FRED (Federal Reserve Economic Data) series: free, no API key required
-via the public fredgraph.csv endpoint (a plain CSV download, distinct from
-FRED's key-gated JSON API). Used for policy-rate and CPI series backing the
-fx_hedge_overlay strategy's carry and value signals.
+"""FRED (Federal Reserve Economic Data) series: free, no API key required.
+
+Read through the public fredgraph.csv endpoint (a plain CSV download, distinct from FRED's
+key-gated JSON API). Used for policy-rate and CPI series backing the fx_hedge_overlay
+strategy's carry and value signals.
 """
 
 from __future__ import annotations

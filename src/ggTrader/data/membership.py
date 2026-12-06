@@ -193,8 +193,11 @@ class MembershipSource(Protocol):
         ...
 
     def history(self) -> pd.DataFrame:
-        """``load_sp500_history()``'s shape: UTC ``DatetimeIndex`` named ``date``, column
-        ``tickers`` holding the sorted raw tickers of each snapshot date. Do not mutate it."""
+        """Return ``load_sp500_history()``'s shape.
+
+        A UTC ``DatetimeIndex`` named ``date``, column ``tickers`` holding the sorted raw tickers
+        of each snapshot date. Do not mutate it.
+        """
         ...
 
     def snapshot_dates(self) -> list[date]:
@@ -210,8 +213,10 @@ class MembershipSource(Protocol):
         ...
 
     def all_members_between(self, start: Any, end: Any) -> list[str]:
-        """Sorted union of members over ``[start, end]``: the snapshot in force at ``start`` plus
-        every snapshot dated in ``(start, end]``."""
+        """Sorted union of members over ``[start, end]``.
+
+        That is the snapshot in force at ``start`` plus every snapshot dated in ``(start, end]``.
+        """
         ...
 
     @property

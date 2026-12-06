@@ -403,7 +403,8 @@ def load_bars(  # noqa: PLR0912, PLR0915
 
     Args:
         symbols: tickers to load (normalised to yfinance form, e.g. ``BRK.B`` to ``BRK-B``).
-        start, end: inclusive date bounds; ``None`` leaves that side open.
+        start: inclusive start of the bar window; ``None`` leaves the start open.
+        end: inclusive end of the bar window; ``None`` leaves the end open.
         universe: instead of ``symbols``, a universe name (``sp500`` = point-in-time union over
             ``universe_span``; static universes use their snapshot list).
         universe_span: ``(start, end)`` over which the membership union is taken; required with

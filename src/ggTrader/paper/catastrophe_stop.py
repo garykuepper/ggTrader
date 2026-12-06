@@ -1,5 +1,4 @@
-"""Catastrophe-stop backstop: force-exit a position the strategy's own RSI
-exit never fires on.
+"""Catastrophe-stop backstop: force-exit a position the strategy's own RSI exit never fires on.
 
 The ensemble strategy only ever sells on an RSI-based exit signal. A position
 that never produces one can decay indefinitely -- the live example that

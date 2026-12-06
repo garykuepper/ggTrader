@@ -88,8 +88,11 @@ def _peak_rss_mb() -> float:
 
 
 def _instantiate(strategy_name: str, strategy_cls: Any) -> Any:
-    """A strategy instance on the engine contract (``kind`` and ``build``), from a class,
-    a zero-argument factory or the strategy registry when ``strategy_cls`` is ``None``."""
+    """A strategy instance on the engine contract (``kind`` and ``build``).
+
+    Built from a class, a zero-argument factory or the strategy registry when ``strategy_cls``
+    is ``None``.
+    """
     if strategy_cls is None:
         from ggTrader.lab.strategies import registry
 
@@ -531,11 +534,15 @@ def run_wfo(
             the strategy defaults, as the legacy merged config did).
         ohlcv: ``Bars`` or a legacy ``(symbol, field)`` frame with a tz-aware UTC index.
         spy_close: benchmark close, scored over the OOS days.
-        eval_start, eval_end: evaluation window (pin both for any cited number).
+        eval_start: first evaluated day (pinned, with ``eval_end``, for any cited number).
+        eval_end: last evaluated day.
         market: label only.
         base_config: ``START_CASH``, ``FEES``, ``SLIPPAGE``, ``FREQ``, ``SIGNAL_POSITION_SIZE``.
         grid: a ``ParamGrid`` or the legacy list of combination dicts.
-        ndh_threshold, dsr_threshold: gate thresholds.
+        ndh_threshold: NDH plateau density the winner's neighborhood must reach, see
+            :func:`lab.wfo.gates.run_ndh`.
+        dsr_threshold: deflated-Sharpe the winner's training window must reach, see
+            :func:`lab.wfo.gates.run_dsr`.
         universe_fn: legacy ``(asof, past) -> symbols`` membership function (slow path).
         policy: breaker semantics.
         mask: boolean ``dates x symbols`` eligibility (``lab.universe.pit_mask``); preferred.

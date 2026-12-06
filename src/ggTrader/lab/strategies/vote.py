@@ -77,7 +77,8 @@ def vote(
         columns: ``(levels..., symbol)`` index with ``len(combos) * n_symbols`` entries, one
             block of symbols per combination in ``combos`` order.
         independent_exit: voter whose exit fires on its own, or ``None``.
-        entry_key, exit_key: combination names of the two thresholds.
+        entry_key: combination name of the entry threshold.
+        exit_key: combination name of the exit threshold.
         on_progress: optional callback with the number of combinations finished.
 
     Returns:
