@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-05: Corrected a study test helper import for importlib-mode full-suite collection.
+  The owner authorized local merge after a passing full tier without two-vendor review in this
+  session; research data and accounting gates remain open.
+
 - 2026-12-05: Reconciled current Tiingo and State Street SPY/BIL distributions for the B5
   diagnostic window in memory. SPY matched within tolerance; BIL has a nonzero-versus-zero dividend
   and 12 amount differences requiring investigation. Historical vintages remain unverified.

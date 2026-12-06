@@ -1,5 +1,8 @@
 # Roadmap
 
+2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
+without the unavailable two-vendor review. Research and registration gates remain open.
+
 2026-12-05 source check: Tiingo returned calendar-matching historical prices and both proposed
 273-session SPY warm-ups in memory. Historical revision times, action coverage and raw execution
 semantics remain unverified; EOD rows lack payable-date and tax-character fields. The data and

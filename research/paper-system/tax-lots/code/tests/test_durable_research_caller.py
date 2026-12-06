@@ -5,7 +5,7 @@ import json
 
 import comparison_journal
 import pytest
-from tax_lot_test_support import command, manifest, opening
+from tests.tax_lot_test_support import command, manifest, opening
 
 pytestmark = pytest.mark.study
 

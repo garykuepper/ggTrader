@@ -1,5 +1,9 @@
 # Next Steps
 
+2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
+without the two-vendor review unavailable in this session. This does not clear the source,
+accounting or research registration gates.
+
 2026-12-05: An in-memory Tiingo API check returned calendar-matching SPY/BIL and SPY/SSO historical
 rows and both 273-session SPY warm-ups. The current responses do not prove historical publication
 times, action completeness or price construction, and were not retained. They include the known

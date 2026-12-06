@@ -120,6 +120,10 @@ The [Task 5 v1 decision](../../../research/audits/b5-c8-accounting/evidence/2026
 
 ## Task 8: Close evidence and follow-up
 
+On 2026-12-05 the owner authorized the local merge after a passing full test tier without the
+two-vendor review, because cross-provider delegation was unavailable in this session. That
+one-time exception does not establish real accounting acceptance or complete the research plan.
+
 - [ ] **Planned:** Reconcile all figures to raw artifacts, run applicable study checks, `scripts/verify_pins.py --summary`, `python3 scripts/candidate_contents.py --check`, and targeted tests. Preserve both the 2027 scoring end and any later terminal-settlement date; unfinished or calm periods remain inconclusive.
 - [ ] **Planned:** After Task 6, decide whether a separate A24 brief is justified without changing its historical NO-GO or automatically promoting B13. Record the decision and reasons.
 - [ ] **Planned:** Obtain two independent vendor reviews and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
