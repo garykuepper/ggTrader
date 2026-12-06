@@ -44,7 +44,8 @@ def load_sp500_history(csv_path: Path | None = None) -> pd.DataFrame:
     (:func:`~ggTrader.data.membership.selected_source`); there is no implicit file default.
     """
     if csv_path is None:
-        from ggTrader.data.membership import selected_source
+        # Lazy: membership imports universe_db, which imports this module.
+        from ggTrader.data.membership import selected_source  # noqa: PLC0415 - cycle via universe_db
 
         return selected_source().history()
     if not csv_path.exists():
@@ -66,7 +67,7 @@ def _history(history: pd.DataFrame | None, membership: "MembershipSource" | None
     """The table to look up in: an explicit ``history``, else the source's (or selected) one."""
     if history is not None:
         return history
-    from ggTrader.data.membership import resolve_source
+    from ggTrader.data.membership import resolve_source  # noqa: PLC0415 - cycle via universe_db
 
     return resolve_source(membership).history()
 

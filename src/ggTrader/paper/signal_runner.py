@@ -77,8 +77,13 @@ def refresh_benchmark_tape(lookback_days: int = 30) -> list[str]:
     today = pd.Timestamp.now(tz="UTC").normalize()
     start = today - pd.Timedelta(days=lookback_days)
     try:
-        from ggTrader.data.live.cached_yfinance_loader import CachedYFinanceLoader
-        from ggTrader.data.live.yfinance_loader import YFinanceDataLoader
+        # Lazy: a failed import must not block trading, and tests replace both classes.
+        from ggTrader.data.live.cached_yfinance_loader import (  # noqa: PLC0415 - recoverable import failure; patched by tests/paper/test_signal_runner.py
+            CachedYFinanceLoader,
+        )
+        from ggTrader.data.live.yfinance_loader import (  # noqa: PLC0415 - recoverable import failure; patched by tests/paper/test_signal_runner.py
+            YFinanceDataLoader,
+        )
 
         df = YFinanceDataLoader().fetch_ohlcv(
             list(BENCHMARK_SYMBOLS), "1d", start_date=start, end_date=today
@@ -179,7 +184,10 @@ def _fetch_live_frame(
     """
     if persist_tape:
         return fetch_stock_ohlcv(symbols, start=str(start.date()), end=str(end.date()))
-    from ggTrader.data.live.yfinance_loader import YFinanceDataLoader
+    # Kept lazy: tests replace the class in its source module at call time.
+    from ggTrader.data.live.yfinance_loader import (  # noqa: PLC0415 - patched by tests/paper/test_signal_runner.py
+        YFinanceDataLoader,
+    )
 
     return YFinanceDataLoader().fetch_ohlcv(symbols, "1d", start_date=start, end_date=end)
 

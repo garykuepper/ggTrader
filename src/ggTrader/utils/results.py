@@ -30,7 +30,11 @@ def write_result_json(
     if PROVENANCE_KEY in payload:
         raise ValueError("payload already has a 'provenance' key; it is stamped here")
     if provenance is None:
-        from ggTrader.engine.provenance import provenance as build_provenance
+        # Kept lazy: engine.provenance loads vectorbt (through engine.selfcheck); this module is
+        # otherwise stdlib-only.
+        from ggTrader.engine.provenance import (  # noqa: PLC0415 - heavy optional dependency
+            provenance as build_provenance,
+        )
 
         provenance = build_provenance()
     text = json.dumps({**json_safe(payload), PROVENANCE_KEY: json_safe(provenance)}, indent=2)

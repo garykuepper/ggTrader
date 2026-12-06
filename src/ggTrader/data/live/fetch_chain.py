@@ -251,26 +251,35 @@ class OhlcvFetchChain:
 
 def _make_cache() -> CacheProvider:
     """Build the DB-first loader; the class is imported when called, as the original did."""
-    from ggTrader.data.live.cached_yfinance_loader import CachedYFinanceLoader
+    # Kept lazy: tests replace the class in its source module at call time.
+    from ggTrader.data.live.cached_yfinance_loader import (  # noqa: PLC0415 - patched by tests/data/test_fetch_chain.py
+        CachedYFinanceLoader,
+    )
 
     return CachedYFinanceLoader()
 
 
 def _import_yfinance() -> None:
     """Resolve the yfinance loader class up front; the original did so outside any guard."""
-    from ggTrader.data.live.yfinance_loader import YFinanceDataLoader  # noqa: F401
+    from ggTrader.data.live.yfinance_loader import (  # noqa: PLC0415 - patched by tests/data/test_fetch_chain.py
+        YFinanceDataLoader,  # noqa: F401
+    )
 
 
 def _make_yfinance() -> OhlcvProvider:
     """Build the plain yfinance loader; the class is imported when called."""
-    from ggTrader.data.live.yfinance_loader import YFinanceDataLoader
+    from ggTrader.data.live.yfinance_loader import (  # noqa: PLC0415 - patched by tests/data/test_fetch_chain.py
+        YFinanceDataLoader,
+    )
 
     return YFinanceDataLoader()
 
 
 def _make_tiingo() -> OhlcvProvider:
     """Build the Tiingo loader; the class is imported when called."""
-    from ggTrader.data.live.tiingo_loader import TiingoDataLoader
+    from ggTrader.data.live.tiingo_loader import (  # noqa: PLC0415 - patched by tests/data/test_fetch_chain.py
+        TiingoDataLoader,
+    )
 
     return TiingoDataLoader()
 

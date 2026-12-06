@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS google_trends_interest (
 
 
 def _default_query_fn(query_term: str, timeframe: str) -> pd.DataFrame:
-    from pytrends.request import TrendReq
+    # Kept lazy: pytrends is a network client loaded only when the default query runs.
+    from pytrends.request import TrendReq  # noqa: PLC0415 - heavy optional dependency
 
     pytrends = TrendReq(hl="en-US", tz=360)
     pytrends.build_payload([query_term], timeframe=timeframe)

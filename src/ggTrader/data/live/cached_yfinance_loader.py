@@ -48,7 +48,10 @@ class CachedYFinanceLoader(YFinanceDataLoader):
         conn = connection_string
         if conn is None:
             try:
-                from ggTrader.data.historical.timescaledb_loader import TimescaleDBLoader
+                # Lazy: a failed import falls back to the default connection string.
+                from ggTrader.data.historical.timescaledb_loader import (  # noqa: PLC0415 - recoverable import failure
+                    TimescaleDBLoader,
+                )
 
                 conn = TimescaleDBLoader().connection_string
             except Exception:

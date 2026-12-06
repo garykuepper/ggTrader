@@ -25,6 +25,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, TypeVar
 
+from ggTrader.lab.strategies.contract import ParamGrid
+
 REGISTRY: dict[str, type] = {}
 
 #: Modules of the package that are infrastructure, not strategies (not scanned for classes).
@@ -84,8 +86,6 @@ def contract_problems(cls: type) -> list[str]:
     ``grid`` (``ParamGrid``) plus a callable ``build`` that takes ``(bars, grid)`` for signal
     strategies and ``(bars, grid, rebal, eligible)`` for weight strategies.
     """
-    from ggTrader.lab.strategies.contract import ParamGrid
-
     problems: list[str] = []
     name = getattr(cls, "name", None)
     if not isinstance(name, str) or not name:

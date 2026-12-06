@@ -74,13 +74,18 @@ class _LabNegativeCache:
 
     def load_skip(self, interval: str) -> set[str]:
         """The symbols recorded as no-data for ``interval`` within the TTL window."""
-        from ggTrader.lab.negative_cache import load_skip_symbols
+        from ggTrader.lab.negative_cache import (  # noqa: PLC0415 - patched by tests/lab/test_fetch_stock_ohlcv_chain.py
+            load_skip_symbols,
+        )
 
         return load_skip_symbols(interval)
 
     def record(self, symbols: list[str], interval: str) -> None:
         """Remember ``symbols`` as no-data for ``interval``."""
-        from ggTrader.lab.negative_cache import record_no_data
+        # Kept lazy: the chain's import-boundary tests replace these names at call time.
+        from ggTrader.lab.negative_cache import (  # noqa: PLC0415 - patched by tests/lab/test_fetch_stock_ohlcv_chain.py
+            record_no_data,
+        )
 
         record_no_data(symbols, interval)
 

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import psycopg2
 from psycopg2.extensions import connection, cursor
+from psycopg2.extras import Json
 
 from ggTrader.data.kaggle_import.guards import backup_fresh, free_space_ok, verify_sha256
 from ggTrader.data.kaggle_import.loadlog import (
@@ -174,8 +175,6 @@ def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915
                 if stored.get("crsp_permno_sha256", fingerprint) != fingerprint:
                     raise LoadFailed("CRSP permno set changed since load began")
                 keys = permno_key_map(permnos)
-                from psycopg2.extras import Json
-
                 stored.update(crsp_load_ids=load_ids, crsp_permno_sha256=fingerprint)
                 if is_new:
                     stored.update(expected_chunks=expected, batch_rows=batch_rows)
@@ -195,8 +194,6 @@ def _load_spread_locked(  # noqa: C901, PLR0912, PLR0915
             ):
                 conn.rollback()
                 raise LoadFailed("batch size or file changed since the load began")
-            from psycopg2.extras import Json
-
             checks.update(batch_rows=batch_rows, expected_chunks=expected)
             cur.execute("UPDATE ref.loads SET checks=%s WHERE load_id=%s", (Json(checks), load_id))
             cur.execute("SELECT chunk_key, rows FROM ref.load_chunks WHERE load_id=%s", (load_id,))

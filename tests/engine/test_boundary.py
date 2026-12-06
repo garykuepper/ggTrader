@@ -344,10 +344,11 @@ def test_ruff_bans_vectorbt_outside_the_engine_and_allows_it_inside() -> None:
         return subprocess.run(
             [_ruff(), "check", "--no-cache", "--stdin-filename", stdin_name, "-"],
             input=(
-                '"""Snippet."""\n\nimport vectorbt\nfrom vectorbt import RSI\n\n\n'
+                '"""Snippet."""\n\nimport vectorbt\nimport vectorbt_rust\n'
+                "from vectorbt import RSI\n\n\n"
                 "def f() -> tuple:\n"
                 '    """Return the imports."""\n'
-                "    import vectorbt_rust\n    return vectorbt, RSI, vectorbt_rust\n"
+                "    return vectorbt, RSI, vectorbt_rust\n"
             ),
             cwd=ROOT,
             capture_output=True,

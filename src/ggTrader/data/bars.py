@@ -44,6 +44,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import psycopg2
 
 from ggTrader.data import snapshot
 from ggTrader.data.core.index_constituents import normalize_yf_ticker, universe_all_between
@@ -185,10 +186,11 @@ def validate_long(flat: pd.DataFrame) -> None:
 
 def connect_readonly(conn_str: str | None = None) -> Any:
     """Open a server-enforced read-only psycopg2 session; refuses if the server disagrees."""
-    import psycopg2
-
     if conn_str is None:
-        from ggTrader.utils.config import get_db_connection_string
+        # Kept lazy: tests replace config.get_db_connection_string at call time.
+        from ggTrader.utils.config import (  # noqa: PLC0415 - patched by tests/data/test_bars_default_pin.py
+            get_db_connection_string,
+        )
 
         conn_str = get_db_connection_string()
     conn_str = conn_str.replace("postgresql+psycopg2://", "postgresql://")
@@ -233,8 +235,13 @@ def _read_combined_long(
     and CRSP series ending at that file's last date. Total loss is always false
     in version one because that event is not represented in the release.
     """
-    from ggTrader.data.kaggle_import.reader import read_combined
-    from ggTrader.data.kaggle_import.release import ReleaseUnavailable
+    # Kept lazy: tests replace these names in their source modules at call time.
+    from ggTrader.data.kaggle_import.reader import (  # noqa: PLC0415 - patched by tests/data/test_bars_combined.py
+        read_combined,
+    )
+    from ggTrader.data.kaggle_import.release import (  # noqa: PLC0415 - patched by tests/data/test_bars_combined.py
+        ReleaseUnavailable,
+    )
 
     if batch_size < 1:
         raise ValueError("batch_size must be positive")

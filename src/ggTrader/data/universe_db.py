@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+import pandas as pd
 import psycopg2
 from psycopg2.extensions import connection as pg_connection
 from psycopg2.extensions import cursor as pg_cursor
@@ -1008,8 +1009,6 @@ def _verify_into(
     bad_days = [d for d in days if calendar[d] != history_members_asof(file_history, d)]
     detail = f"{len(days) - len(bad_days)}/{len(days)} calendar days equal the file's carry-forward"
     if oracle is not None:
-        import pandas as pd
-
         bad_oracle = [
             d for d in days if tuple(sp500_members_asof(pd.Timestamp(d), oracle)) != calendar[d]
         ]

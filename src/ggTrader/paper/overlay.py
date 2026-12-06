@@ -17,6 +17,7 @@ from ggTrader.data.core.index_constituents import normalize_yf_ticker, universe_
 from ggTrader.data.live.fetch_chain import fetch_stock_ohlcv
 from ggTrader.data.membership import MembershipSource
 from ggTrader.engine import portfolio as engine_portfolio
+from ggTrader.lab.allocation import inverse_vol_weights, target_vol_scale, trailing_realized_vol
 from ggTrader.lab.data import STOCK_BASE_CONFIG
 from ggTrader.paper.live_bars import bars_from_legacy_frame
 from ggTrader.paper.live_signals import (
@@ -100,12 +101,6 @@ def compute_weights_and_scale(
 
     Reuses the unmodified lab/allocation.py functions.
     """
-    from ggTrader.lab.allocation import (
-        inverse_vol_weights,
-        target_vol_scale,
-        trailing_realized_vol,
-    )
-
     # Curves are dropna()'d upstream, so there is no gap for pandas 2's old default padding to fill.
     returns = {
         label: curve.pct_change(fill_method=None).dropna() for label, curve in curves.items()

@@ -25,6 +25,8 @@ import pandas as pd
 from ggTrader.data.bars import Bars, to_legacy_frame
 from ggTrader.engine import config as engine_config
 from ggTrader.engine import portfolio as engine_portfolio
+from ggTrader.lab.dead_stocks import forced_exit_frames, simulation_close
+from ggTrader.lab.strategies import registry
 from ggTrader.lab.strategies.contract import ParamGrid
 from ggTrader.lab.strategy import LabConfig
 from ggTrader.lab.wfo import inputs
@@ -94,8 +96,6 @@ def _instantiate(strategy_name: str, strategy_cls: Any) -> Any:
     is ``None``.
     """
     if strategy_cls is None:
-        from ggTrader.lab.strategies import registry
-
         return registry.get(strategy_name)
     contract_cls = isinstance(strategy_cls, type) and hasattr(strategy_cls, "build")
     strategy = strategy_cls() if (contract_cls or not isinstance(strategy_cls, type)) else None
@@ -588,8 +588,6 @@ def run_wfo(
     if bars.provenance.get("source") == "combined":
         if intraday_stops:
             raise ValueError("intraday stops are not supported for combined bars")
-        from ggTrader.lab.dead_stocks import forced_exit_frames, simulation_close
-
         if bars.spans is None:
             raise ValueError("combined bars carry no release spans")
         _check_crsp_end(bars)

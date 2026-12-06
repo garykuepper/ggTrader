@@ -12,7 +12,12 @@ from psycopg2.extensions import connection, cursor
 from psycopg2.extras import Json, execute_values
 
 from ggTrader.data.kaggle_import.columns import plan_columns
-from ggTrader.data.kaggle_import.links import LinkSettings, join_returns_hash
+from ggTrader.data.kaggle_import.link_manifest import settings_dict, verify_link_manifest
+from ggTrader.data.kaggle_import.links import (
+    APPROVED_LINK_SETTINGS,
+    LinkSettings,
+    join_returns_hash,
+)
 from ggTrader.data.kaggle_import.loadlog import LoadFailed
 
 
@@ -27,9 +32,6 @@ def _verify_link_artifact(
     settings: LinkSettings,
     links_path: Path | None,
 ) -> dict:
-    from ggTrader.data.kaggle_import.link_manifest import settings_dict, verify_link_manifest
-    from ggTrader.data.kaggle_import.links import APPROVED_LINK_SETTINGS
-
     if links_path is None:
         raise ValueError("Link manifest missing; create it with scripts/kaggle_find_links.py")
     if settings_dict(settings) != settings_dict(APPROVED_LINK_SETTINGS):

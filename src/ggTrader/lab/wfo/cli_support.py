@@ -12,13 +12,16 @@ from typing import Any
 
 import pandas as pd
 
-from ggTrader.data.bars import Bars, legacy_exclusive_end, load_bars
+from ggTrader.data.bars import Bars, legacy_exclusive_end, load_bars, tape_sha256_of
 from ggTrader.data.membership import MembershipSource, resolve_source
+from ggTrader.engine.provenance import provenance
 from ggTrader.lab.data import equity_universe_between
+from ggTrader.lab.strategies import registry
 from ggTrader.lab.strategy import LabConfig
 from ggTrader.lab.wfo import inputs
 from ggTrader.lab.wfo.report import WfoResult, result_payload
 from ggTrader.lab.wfo.run import WfoNotRun, run_wfo
+from ggTrader.utils.results import write_result_json
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results" / "lab"
@@ -107,8 +110,6 @@ def run_vbt_wfo(
     ``membership`` is the S&P 500 list source (``None``: the one selected by ``GGT_MEMBERSHIP``,
     else an error); its vintage is recorded in the result's provenance block.
     """
-    from ggTrader.lab.strategies import registry
-
     try:
         instance = registry.get(strategy)
     except ValueError as exc:
@@ -185,11 +186,6 @@ def write_wfo_json(
     The block names the tape, the definitions and (when given) the membership vintage; the
     payload itself is unchanged by it.
     """
-    from ggTrader.data.bars import tape_sha256_of
-    from ggTrader.engine.provenance import provenance
-    from ggTrader.lab.strategies import registry
-    from ggTrader.utils.results import write_result_json
-
     cls = registry.REGISTRY.get(str(fields.get("strategy")))
     # The strategy's own source is part of what produced the number; hash it so an edited
     # or out-of-tree strategy is identified by its result.

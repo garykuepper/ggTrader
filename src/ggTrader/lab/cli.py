@@ -167,7 +167,8 @@ def run_lab(argv: list[str] | None = None) -> str:
     base_config = CRYPTO_BASE_CONFIG if args.market == "crypto" else STOCK_BASE_CONFIG
 
     if args.blend:
-        from ggTrader.lab.blend import run_blend
+        # Kept lazy: tests/lab/test_cli.py replaces run_blend in lab.blend at call time.
+        from ggTrader.lab.blend import run_blend  # noqa: PLC0415 - patched by tests/lab/test_cli.py
 
         sleeves = _parse_blend_sleeves(args.blend)
         result = run_blend(
@@ -193,7 +194,8 @@ def run_lab(argv: list[str] | None = None) -> str:
     if not args.strategy:
         raise SystemExit("--wfo needs --strategy NAME")
     check_strategy(args.strategy)
-    from ggTrader.lab.wfo.cli_support import run_vbt_wfo
+    # Kept lazy: tests/lab/test_cli.py replaces run_vbt_wfo in cli_support at call time.
+    from ggTrader.lab.wfo.cli_support import run_vbt_wfo  # noqa: PLC0415 - patched by tests/lab/test_cli.py
 
     print(f"WFO: {args.strategy} | vectorbt engine", flush=True)
     outcome = run_vbt_wfo(

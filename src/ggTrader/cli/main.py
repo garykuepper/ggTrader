@@ -80,7 +80,11 @@ def paper(
     """
     if live and (dry_run_writes or notify):
         raise typer.BadParameter("--dry-run-writes and --notify only apply to a dry run")
-    from ggTrader.paper.trader import LIVE_MEMBERSHIP_SPEC, run_paper_trading
+    # Lazy CLI dispatch; tests/paper/test_trader.py patches the trader module's seams.
+    from ggTrader.paper.trader import (  # noqa: PLC0415 - lazy CLI dispatch; patched by tests/paper/test_trader.py
+        LIVE_MEMBERSHIP_SPEC,
+        run_paper_trading,
+    )
 
     result = run_paper_trading(
         dry_run=not live,

@@ -13,10 +13,13 @@ from typing import Any, NamedTuple
 
 import pandas as pd
 
+from ggTrader.data.bars import tape_sha256_of
 from ggTrader.data.membership import MembershipSource, resolve_source
+from ggTrader.engine.provenance import provenance as build_provenance
 from ggTrader.lab import persist
 from ggTrader.lab.allocation import combine_sleeves
 from ggTrader.lab.data import STOCK_BASE_CONFIG
+from ggTrader.lab.strategies import registry
 from ggTrader.lab.strategy import LabConfig
 from ggTrader.lab.wfo.report import curve_summary
 
@@ -76,10 +79,12 @@ def _engine_curves(
     dead_stock_loss: float,
 ) -> tuple[dict[str, pd.Series], pd.Series, dict[str, Any]]:
     """Per-sleeve OOS curves, the SPY close and the provenance block, on the engine."""
-    from ggTrader.engine.provenance import provenance as build_provenance
-    from ggTrader.lab.strategies import registry
-    from ggTrader.lab.wfo import WfoNotRun, run_wfo
-    from ggTrader.lab.wfo.cli_support import load_run_bars, sleeve_inputs
+    # Kept lazy: tests/lab/test_blend.py and tests/lab/test_cli.py replace these names at call time.
+    from ggTrader.lab.wfo import WfoNotRun, run_wfo  # noqa: PLC0415 - patched by tests/lab/test_blend.py
+    from ggTrader.lab.wfo.cli_support import (  # noqa: PLC0415 - patched by tests/lab/test_blend.py
+        load_run_bars,
+        sleeve_inputs,
+    )
 
     es = pd.Timestamp(eval_start, tz="UTC")
     ee = pd.Timestamp(eval_end, tz="UTC")
@@ -134,8 +139,6 @@ def _engine_curves(
         rule = result.diagnostics.get("dead_stock_rule")
         if rule is not None:
             rules[label] = rule
-    from ggTrader.data.bars import tape_sha256_of
-
     extra = {"strategy_sources": sources}
     if rules:
         extra["dead_stock_loss"] = dead_stock_loss

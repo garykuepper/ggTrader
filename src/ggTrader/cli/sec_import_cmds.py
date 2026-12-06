@@ -61,7 +61,9 @@ def register_sec_parsers(subs: argparse._SubParsersAction) -> list[argparse.Argu
 def _inspect(args: argparse.Namespace) -> Any:
     """Inspect the inputs without writing or opening a database."""
     if args.import_command == "sec-gap-index":
-        from ggTrader.data.gap_import.sec_zips import entries_from_zips
+        from ggTrader.data.gap_import.sec_zips import (  # noqa: PLC0415 - lazy CLI dispatch
+            entries_from_zips,
+        )
 
         entries = entries_from_zips(args.folder.resolve())
         print(f"{len(entries)} verified quarterly indexes")
@@ -98,7 +100,7 @@ def _load(conn: Any, args: argparse.Namespace, source: Any) -> int:
     """Call the appropriate loader with the inspected source."""
     options = {"backup_dir": args.backup_dir, "db_free_path": args.db_free_path}
     if args.import_command == "sec-gap-index":
-        from ggTrader.data.gap_import.sec_zips import QUARTERS
+        from ggTrader.data.gap_import.sec_zips import QUARTERS  # noqa: PLC0415 - lazy CLI dispatch
 
         return load_index(
             conn, source, only_quarters=QUARTERS, dataset="sec-index-1994-98", **options

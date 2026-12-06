@@ -46,7 +46,7 @@ def excess_stats(
     periods_per_year: int = 252,
 ) -> ExcessStats:
     """Measure excess returns after aligning curves, using the shared CAGR calculation."""
-    from ggTrader.lab.wfo.report import curve_summary  # lazy: keeps the module import light
+    from ggTrader.lab.wfo.report import curve_summary  # noqa: PLC0415 - lazy curve_summary import (research/CODEMOVED.csv)
 
     curves = (
         pd.concat(
@@ -98,7 +98,10 @@ def holm(p_values: Sequence[float], alpha: float = 0.05) -> tuple[np.ndarray, np
         ``(reject, adjusted)``: which hypotheses survive at ``alpha`` and the Holm-adjusted
         p-values, both in the input order.
     """
-    from statsmodels.stats.multitest import multipletests
+    # Kept lazy: statsmodels loads only when a correction runs (research/CODEMOVED.csv).
+    from statsmodels.stats.multitest import (  # noqa: PLC0415 - heavy optional dependency
+        multipletests,
+    )
 
     reject, adjusted, _, _ = multipletests(np.asarray(p_values, dtype=float), alpha, "holm")
     return reject, adjusted
