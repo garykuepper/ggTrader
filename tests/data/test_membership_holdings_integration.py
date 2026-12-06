@@ -174,7 +174,9 @@ def test_a_match_is_recorded_archived_and_read_by_the_gate_and_nothing_else_chan
 
     vintage = DbMembershipSource("latest", store=store).vintage()
     assert vintage.known_through == date(2026, 11, 5) and vintage.matched_at is not None
-    assert decide_gate(vintage, TODAY).level == "pass"
+    # The database stamps the match with the real clock, so judge the gate on that day; a fixed
+    # TODAY would read the match as dated in the future once the wall clock passes it.
+    assert decide_gate(vintage, vintage.matched_at.date()).level == "pass"
 
 
 def test_every_outcome_writes_one_row_and_never_touches_the_list(

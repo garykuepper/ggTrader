@@ -117,6 +117,7 @@ def test_a_clean_run_records_everything_and_leaves_the_list_alone(conn, db_url, 
         assert set(rows) == {
             "chinobing_changes",
             "chinobing_components",
+            "sp_press_listing",
             "spy_holdings",
             "wikipedia_current",
             "wikipedia_ledger",
@@ -132,7 +133,8 @@ def test_a_clean_run_records_everything_and_leaves_the_list_alone(conn, db_url, 
         assert gzip.decompress(bytes(cur.fetchone()[0])) == world.spy
     vintage = DbMembershipSource("latest", store=store).vintage()
     assert vintage.known_through == date(2026, 11, 5) and vintage.matched_at is not None
-    assert decide_gate(vintage, date(2026, 11, 9)).level == "pass"
+    # Judge the gate on the day the database stamped the match (the real clock), not a fixed day.
+    assert decide_gate(vintage, vintage.matched_at.date()).level == "pass"
     assert PgWeeklyStore(db_url).known_through(1, "sp500") == date(2026, 11, 5)
 
 

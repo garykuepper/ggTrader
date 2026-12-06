@@ -109,6 +109,14 @@ Tests marked `integration` and `db` (for example the eight in `tests/data/test_b
 3. Run `GGT_TEST_DB_URL=postgresql://postgres:$PW@127.0.0.1:$PORT/postgres scripts/run_tests.sh -m integration tests/data/test_bars_combined.py -q`. Expect `8 passed` and no skips; a skip means the variable did not reach the run. If the runner reports too little free memory for its default 4 GB cap, set `GGT_TEST_MEM_MAX=2G GGT_HEAVY_MARGIN=2G` for this run.
 4. Check `docker ps -a` shows no `ggt-scratch-pg` container left and `ggtrader_db` still runs.
 
+To run every `integration` test (523 on 2026-12-06) on the same server, use `scripts/run_tests.sh -m integration -rs -q` and set three more things in the same shell command:
+
+- `GGT_SCRATCH_DB_ADMIN_URL`, the same server URL, for `tests/paper/test_persist_real_db.py`.
+- `POSTGRES_CONNECTION_STRING`, written with the `postgresql+psycopg2://` prefix (plain `postgresql://` makes SQLAlchemy look for the uninstalled `psycopg` driver), pointing at an empty scratch database. Eight tests (`test_cached_yfinance_loader.py`, `test_google_trends_data.py`, `test_negative_cache.py`, `test_persist.py`, `test_fred_data.py`) use the project's usual engine.
+- A `public.ohlcv` table in that scratch database, with the live table's columns (`timestamp` timestamp, `symbol` varchar(20), `interval` varchar(5), `open`, `high`, `low`, `close`, `volume` double precision, `trades` integer, `venue` varchar(20) default `'kraken_spot'`) and primary key `(timestamp, symbol, interval, venue)`. Read the layout from the live database with `\d public.ohlcv` (read only); the DDL is not in the repository. One test needs it.
+
+One test skips on purpose: `test_membership_db_integration.py:200` reads the production database and needs `GGT_TEST_PROD_READONLY=1`. Last full run, 2026-12-06: 520 passed, 1 skipped, 2 failed. The two failures were membership tests whose fixed "today" no longer matched the wall clock and whose expected source list predated `sp_press_listing`; both are fixed in the tests.
+
 Never point `GGT_TEST_DB_URL` at port 5433 or the `ggtrader` database. Last run: 2026-12-06, image `timescale/timescaledb:latest-pg16` (id `sha256:e2139f5d2fe2`), TimescaleDB 2.25.1, `8 passed`, on main at `05ccc252`.
 
 ## SEC imports and records
