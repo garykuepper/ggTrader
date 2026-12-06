@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Hashable, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -59,7 +60,7 @@ DEFINITION_LABELS = {
 Returns = pd.Series | pd.DataFrame
 
 
-def _accessor(returns: Returns):
+def _accessor(returns: Returns) -> Any:
     """The vectorbt returns accessor with the explicit 252-day year and daily frequency."""
     return returns.vbt.returns(freq=config.BAR_FREQ, year_freq=config.YEAR_FREQ)
 
@@ -102,7 +103,9 @@ def _n_obs(returns: Returns) -> pd.Series | int:
     return int(counts) if isinstance(returns, pd.Series) else counts
 
 
-def _zero_trades_to_nan(out: float | pd.Series, n_trades: pd.Series | int | None):
+def _zero_trades_to_nan(
+    out: float | pd.Series, n_trades: pd.Series | int | None
+) -> float | pd.Series:
     """NaN where a column has no trade; a column missing from the counts has none."""
     if n_trades is None:
         return out

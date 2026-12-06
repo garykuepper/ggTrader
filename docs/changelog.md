@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-06: Enabled Ruff's whole annotation family (`ANN`) for `src/ggTrader` and annotated the
+  19 remaining return types (13 private functions and 6 `__init__` methods in the CLI, kaggle
+  importers, live loaders, engine stats and paper planners). `ANN401` (`Any`) stays ignored
+  because `Any` is the honest type at the pandas and vectorbt boundaries. Style only: no logic
+  change.
+
 - 2026-12-05: Corrected a study test helper import for importlib-mode full-suite collection.
   The owner authorized local merge after a passing full tier without two-vendor review in this
   session; research data and accounting gates remain open.

@@ -18,7 +18,7 @@ class TimescaleDBLoader(BaseDataLoader):
     Reads historical OHLCV data for backtesting.
     """
 
-    def __init__(self, connection_string: str | None = None):
+    def __init__(self, connection_string: str | None = None) -> None:
         """Initialize the DB connection lazily or explicitly."""
         self.connection_string = connection_string or get_db_connection_string()
         # Keep engine None until needed to prevent connection drops in long processes

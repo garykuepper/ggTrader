@@ -17,10 +17,11 @@ force-exclude = true
 select = [
     "E", "F", "W", "I", "TID251", "UP006", "UP035", "UP045", "B", "S110",
     "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002",
-    "ANN001", "ANN201", "T201", "D100", "D101", "D102", "D103", "D104",
+    "ANN", "T201", "D100", "D101", "D102", "D103", "D104",
 ]
 # D107 (``__init__`` docstring) is not selected: the class docstring covers it.
-ignore = []
+# ANN401 (``Any``): ``Any`` is the honest type at the pandas and vectorbt boundaries.
+ignore = ["ANN401"]
 
 # Allow autofix for all enabled rules (when `--fix`) is provided.
 fixable = ["ALL"]
@@ -78,7 +79,7 @@ convention = "google"
 # Rules enabled for src/ggTrader only (refactor phase 6); scripts, tests and research are outside
 # them. Each rule is added to the select list and to this one negated glob together.
 "!src/ggTrader/**" = [
-    "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002", "ANN001", "ANN201",
+    "C901", "PLR0912", "PLR0915", "PLR0913", "DTZ", "G004", "ARG001", "ARG002", "ANN",
     "T201", "D100", "D101", "D102", "D103", "D104",
 ]
 # ARG001/ARG002 survivors (`ruff check --select ARG001,ARG002 src/ggTrader`: 11 findings, 2 fixed by

@@ -2,6 +2,7 @@
 
 import csv as stdlib_csv
 import io
+from collections.abc import Iterator
 from pathlib import Path
 
 import pyarrow as pa
@@ -31,7 +32,7 @@ _TYPES = {
 }
 
 
-def _batches(path: Path, batch_rows: int):
+def _batches(path: Path, batch_rows: int) -> Iterator[pa.Table]:
     options = csv.ConvertOptions(
         column_types={name: _TYPES[kind] for name, kind in MCGILL_COLUMNS},
         strings_can_be_null=True,
@@ -54,7 +55,7 @@ def _batches(path: Path, batch_rows: int):
         yield pa.Table.from_batches(parts)
 
 
-def _prepare(table: pa.Table, load_id: int, offset: int):
+def _prepare(table: pa.Table, load_id: int, offset: int) -> tuple[pa.Table, int]:
     columns = {}
     nulled = 0
     for name, kind in MCGILL_COLUMNS:
@@ -192,7 +193,7 @@ def load_mcgill(
             buffer: io.BytesIO = buffer,
             nulled: int = nulled,
             rows: int = output.num_rows,
-        ):
+        ) -> int:
             columns = ", ".join(name for name, _ in MCGILL_COLUMNS)
             cur.copy_expert(
                 f"COPY kaggle_chars.mcgill (load_id, {columns}) "

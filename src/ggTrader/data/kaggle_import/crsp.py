@@ -39,7 +39,9 @@ def _first_error(table: pa.Table, mask: pa.Array, message: str) -> None:
         )
 
 
-def _prepare(table: pa.Table, group: int, indices: pa.Array, load_id: int):
+def _prepare(
+    table: pa.Table, group: int, indices: pa.Array, load_id: int
+) -> tuple[pa.Table, list[tuple[str, dict, str]], int]:
     stamps = table["date"]
     _first_error(
         table,
@@ -92,7 +94,7 @@ def _write_chunk(  # noqa: PLR0913 — chunk inputs
     year: int | None,
     free_path: Path,
     margin: int,
-):
+) -> None:
     with conn.cursor() as cur:
         cur.execute(
             "SELECT 1 FROM ref.load_chunks WHERE load_id=%s AND chunk_key=%s", (load_id, key)

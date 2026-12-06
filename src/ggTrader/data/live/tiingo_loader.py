@@ -39,7 +39,7 @@ def _get_api_key() -> str:
 class TiingoDataLoader(BaseDataLoader):
     """Stock data loader using Tiingo. Free tier, 20yr+ history, delisted coverage."""
 
-    def __init__(self, api_key: str | None = None, batch_size: int = 50):
+    def __init__(self, api_key: str | None = None, batch_size: int = 50) -> None:
         self.logger = logging.getLogger(__name__)
         self.api_key = api_key or _get_api_key()
         self.batch_size = batch_size

@@ -401,7 +401,7 @@ def _exit_unless_zero(code: int) -> None:
         sys.exit(code)
 
 
-def _db_diag():
+def _db_diag() -> None:
     engine = create_db_engine_or_exit()
     queries = {
         "Total DB Size": "SELECT pg_size_pretty(pg_database_size('ggtrader'))",
@@ -422,7 +422,7 @@ def _db_diag():
                 print(dict(zip(result.keys(), row, strict=False)))
 
 
-def _db_clean():
+def _db_clean() -> None:
     engine = create_db_engine_or_exit()
     print("\n--- Cleaning Database ---")
     with engine.begin() as conn:
@@ -435,7 +435,7 @@ def _db_clean():
         print(f"Deleted {res.rowcount} rows.")
 
 
-def _db_truncate():
+def _db_truncate() -> None:
     engine = create_db_engine_or_exit()
     print("\n--- Wiping OHLCV Table (TRUNCATE) ---")
     with engine.begin() as conn:
@@ -443,7 +443,7 @@ def _db_truncate():
         print("Table truncated. All data cleared.")
 
 
-def _db_enable_compression():
+def _db_enable_compression() -> None:
     engine = create_db_engine_or_exit()
     with engine.begin() as conn:
         print("\n--- Enabling TimescaleDB Compression ---")
@@ -477,7 +477,7 @@ def _db_enable_compression():
                 print(f"{table}: skipped ({e})")
 
 
-def _db_check_compression():
+def _db_check_compression() -> None:
     engine = create_db_engine_or_exit()
     with engine.connect() as conn:
         print("\n--- Compression Stats ---")

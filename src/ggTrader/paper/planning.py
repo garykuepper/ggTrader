@@ -79,7 +79,7 @@ class StopPlanner:
         corrected_positions: Mapping[str, Position],
         threshold: float,
         pending_symbols: frozenset[str],
-    ):
+    ) -> None:
         self.assessable = assessable
         self.strategy_positions = strategy_positions
         self.corrected_positions = corrected_positions
@@ -291,7 +291,7 @@ class BuyPlanner:
         risk: RiskLimits,
         portfolio_value: float,
         open_by_sleeve: Mapping[str, int],
-    ):
+    ) -> None:
         self.sleeves = iter(buys_by_sleeve.items())
         self.symbols = iter(())
         self.notional_by_sleeve = notional_by_sleeve

@@ -15,7 +15,7 @@ from ggTrader.data.core.stock_constants import SP500_SYMBOLS, YFINANCE_INTERVAL_
 class YFinanceDataLoader(BaseDataLoader):
     """Stock data loader using yfinance. Free, no API key, daily bars back to 1980+."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger(__name__)
 
     def fetch_ohlcv(

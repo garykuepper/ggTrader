@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import psycopg2
+from psycopg2.extensions import connection as PgConnection
 from psycopg2.extras import execute_values
 
 from ggTrader.data.live.yfinance_loader import YFinanceDataLoader
@@ -42,7 +43,7 @@ def _as_utc(value: Any) -> pd.Timestamp:
 class CachedYFinanceLoader(YFinanceDataLoader):
     """Stock data loader with TimescaleDB caching. All yfinance fetches are persisted."""
 
-    def __init__(self, connection_string: str | None = None):
+    def __init__(self, connection_string: str | None = None) -> None:
         super().__init__()
         conn = connection_string
         if conn is None:
@@ -78,7 +79,7 @@ class CachedYFinanceLoader(YFinanceDataLoader):
     # DB access
     # ------------------------------------------------------------------
 
-    def _connect(self):
+    def _connect(self) -> PgConnection:
         return psycopg2.connect(self.connection_string)
 
     def _db_coverage(self, symbols: list[str], interval: str) -> dict[str, tuple]:
