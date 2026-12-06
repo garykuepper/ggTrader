@@ -100,6 +100,17 @@ UPDATE _timescaledb_catalog.metadata SET value = '<installed version>' WHERE key
 
 The drill performs this alignment automatically and reports whether it changed a row.
 
+## Running the database tests
+
+Tests marked `integration` and `db` (for example the eight in `tests/data/test_bars_combined.py`) create a throwaway `ggt_test_<id>` database on the server named by `GGT_TEST_DB_URL`. Skip the live container: run them on a disposable TimescaleDB container, which the Kaggle schema needs for its hypertables. Only the controller runs these commands.
+
+1. Start `timescale/timescaledb:latest-pg16` with a random password in a shell variable, a memory cap, `--tmpfs /var/lib/postgresql/data` and a Docker-assigned loopback port (`-p 127.0.0.1::5432`). Install a trap that removes the container on exit. Refuse port 5433 and any non-loopback binding.
+2. Wait until an authenticated `select 1` works inside the container.
+3. Run `GGT_TEST_DB_URL=postgresql://postgres:$PW@127.0.0.1:$PORT/postgres scripts/run_tests.sh -m integration tests/data/test_bars_combined.py -q`. Expect `8 passed` and no skips; a skip means the variable did not reach the run. If the runner reports too little free memory for its default 4 GB cap, set `GGT_TEST_MEM_MAX=2G GGT_HEAVY_MARGIN=2G` for this run.
+4. Check `docker ps -a` shows no `ggt-scratch-pg` container left and `ggtrader_db` still runs.
+
+Never point `GGT_TEST_DB_URL` at port 5433 or the `ggtrader` database. Last run: 2026-12-06, image `timescale/timescaledb:latest-pg16` (id `sha256:e2139f5d2fe2`), TimescaleDB 2.25.1, `8 passed`, on main at `05ccc252`.
+
 ## SEC imports and records
 
 The four SEC loaders record saved responses, quarterly filing index entries, filing headers, and
