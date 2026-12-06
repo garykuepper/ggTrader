@@ -15,7 +15,6 @@ import pandas as pd
 
 from ggTrader.data.bars import tape_sha256_of
 from ggTrader.data.membership import MembershipSource, resolve_source
-from ggTrader.engine.provenance import provenance as build_provenance
 from ggTrader.lab import persist
 from ggTrader.lab.allocation import combine_sleeves
 from ggTrader.lab.data import STOCK_BASE_CONFIG
@@ -80,6 +79,11 @@ def _engine_curves(
 ) -> tuple[dict[str, pd.Series], pd.Series, dict[str, Any]]:
     """Per-sleeve OOS curves, the SPY close and the provenance block, on the engine."""
     # Kept lazy: tests/lab/test_blend.py and tests/lab/test_cli.py replace these names at call time.
+    # Kept lazy: the provenance import runs engine.config.configure(), which configures vectorbt
+    # and installs a process-wide warning filter; SQLAlchemy and the persistence logger load first.
+    from ggTrader.engine.provenance import (  # noqa: PLC0415 - import-order dependency
+        provenance as build_provenance,
+    )
     from ggTrader.lab.wfo import WfoNotRun, run_wfo  # noqa: PLC0415 - patched by tests/lab/test_blend.py
     from ggTrader.lab.wfo.cli_support import (  # noqa: PLC0415 - patched by tests/lab/test_blend.py
         load_run_bars,

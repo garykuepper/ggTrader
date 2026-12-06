@@ -1,16 +1,20 @@
 # Changelog
 
 - 2026-12-06: Enabled Ruff's `PLC0415` (import outside the top of a module) for `src/ggTrader`.
-  Of the 77 findings in 25 files, 21 imports moved to the top of their module (no test replaces
-  them at call time and the module still imports without a cycle) and 56 stay lazy with a
-  recorded reason: 29 CLI dispatch imports (`ggt db` and `ggt lab` subcommands load their
-  importer and runner modules only when invoked; 27 as two per-file entries in `ruff.toml`),
-  14 that tests replace at call time, 4 heavy or optional dependencies loaded only when used
-  (the Rust engine probe, pytrends, statsmodels, and the vectorbt-backed provenance builder),
-  4 recorded in `research/CODEMOVED.csv` (`fred_data`, `significance`), 3 inside error handlers
-  where a failed import is recovered, and 2 in an import cycle (`index_constituents` through
-  `universe_db`). Style only: no logic changed. The combined-tape integration test was skipped
-  because no scratch database (`GGT_TEST_DB_URL`) was configured.
+  Of the 77 findings in 25 files, 19 imports moved to the top of their module (no test replaces
+  them at call time, the module still imports without a cycle and no error boundary or load
+  order changes) and 58 stay lazy with a recorded reason: 29 CLI dispatch imports (`ggt db` and
+  `ggt lab` subcommands load their importer and runner modules only when invoked; 27 as two
+  per-file entries in `ruff.toml`), 13 that tests replace at call time, 4 heavy or optional
+  dependencies loaded only when used (the Rust engine probe, pytrends, statsmodels, and the
+  vectorbt-backed provenance builder), 4 recorded in `research/CODEMOVED.csv` (`fred_data`,
+  `significance`), 3 inside error handlers where a failed import is recovered, 2 in an import
+  cycle (`index_constituents` through `universe_db`), 1 on the combined-tape-only path
+  (`ReleaseUnavailable`, raised by `read_combined`), the registry's `ParamGrid` import (it must
+  fail inside discovery's `StrategyModuleError` boundary, which names the strategy file) and the
+  blend provenance import (it configures vectorbt and installs a warning filter, after SQLAlchemy
+  and the persistence logger have loaded). Style only: no logic changed. The combined-tape
+  integration test was skipped because no scratch database (`GGT_TEST_DB_URL`) was configured.
 
 - 2026-12-06: Enabled Ruff's PEP 8 naming family (`N`) for `src/ggTrader` and renamed the 10
   findings: the two `pairwise_correlation` arguments `Y` and `C` became `y` and `c` (every caller

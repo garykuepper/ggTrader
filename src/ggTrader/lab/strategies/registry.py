@@ -25,8 +25,6 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, TypeVar
 
-from ggTrader.lab.strategies.contract import ParamGrid
-
 REGISTRY: dict[str, type] = {}
 
 #: Modules of the package that are infrastructure, not strategies (not scanned for classes).
@@ -86,6 +84,10 @@ def contract_problems(cls: type) -> list[str]:
     ``grid`` (``ParamGrid``) plus a callable ``build`` that takes ``(bars, grid)`` for signal
     strategies and ``(bars, grid, rebal, eligible)`` for weight strategies.
     """
+    # Kept local: the contract import must fail inside discover()'s StrategyModuleError boundary,
+    # which names the strategy file; a top-level import would raise past it.
+    from ggTrader.lab.strategies.contract import ParamGrid  # noqa: PLC0415 - discovery error boundary
+
     problems: list[str] = []
     name = getattr(cls, "name", None)
     if not isinstance(name, str) or not name:

@@ -239,7 +239,9 @@ def _read_combined_long(
     from ggTrader.data.kaggle_import.reader import (  # noqa: PLC0415 - patched by tests/data/test_bars_combined.py
         read_combined,
     )
-    from ggTrader.data.kaggle_import.release import (  # noqa: PLC0415 - patched by tests/data/test_bars_combined.py
+
+    # Kept lazy: this exception belongs to the combined-only path and is raised by read_combined.
+    from ggTrader.data.kaggle_import.release import (  # noqa: PLC0415 - combined-tape-only path
         ReleaseUnavailable,
     )
 
