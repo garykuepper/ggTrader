@@ -128,9 +128,14 @@ Both runs must pass to close the work.
 
 - CLI dispatch in `cli/main.py` and `cli/cmd_db.py` (27 findings). Use a per-file survivor entry.
 - Imports that tests replace when the function is called. Use
-  `# noqa: PLC0415 - patched by <test>` at `lab/data.py:77`, `lab/blend.py:81-82`,
+  `# noqa: PLC0415 - patched by <test>` at `lab/data.py:77`, `lab/blend.py:91-92`,
   `lab/cli.py:196`, `cli/main.py:83`, `data/bars.py:236`, and in the paper CLI
   `run_paper_trading`.
+- The `registry` import at `lab/blend.py:88`. Hoisting it moves strategy discovery ahead of the
+  engine import, so a broken strategy module escapes discovery's `StrategyModuleError`
+  boundary; its position is an init-order dependency.
+- Resolved at call time on one path: the dead-stock helpers (`forced_exit_frames`,
+  `simulation_close`) at `lab/wfo/run.py:590`, reached only from the combined-tape branch.
 - Import cycle through `universe_db` at `data/core/index_constituents.py:47`.
 - Deliberate lazy imports recorded in `research/CODEMOVED.csv` (`significance.py`,
   `fred_data.py`), plus the `utils/results.py` provenance import, a deferred heavy dependency
