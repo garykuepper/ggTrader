@@ -98,8 +98,9 @@ def holm(p_values: Sequence[float], alpha: float = 0.05) -> tuple[np.ndarray, np
         ``(reject, adjusted)``: which hypotheses survive at ``alpha`` and the Holm-adjusted
         p-values, both in the input order.
     """
-    # Kept lazy: statsmodels loads only when a correction runs (research/CODEMOVED.csv).
-    from statsmodels.stats.multitest import (  # noqa: PLC0415 - heavy optional dependency
+    # Kept lazy: statsmodels loads only when a correction runs; the CODEMOVED row records the
+    # curve_summary import above, not this one.
+    from statsmodels.stats.multitest import (  # noqa: PLC0415 - heavy; loaded only when used
         multipletests,
     )
 

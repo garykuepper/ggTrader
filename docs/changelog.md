@@ -1,27 +1,35 @@
 # Changelog
 
 - 2026-12-06: Enabled Ruff's `PLC0415` (import outside the top of a module) for `src/ggTrader`.
-  Of the 77 findings in 25 files, 19 imports moved to the top of their module (no test replaces
+  Of the 77 findings in 25 files, 17 imports moved to the top of their module (no test replaces
   them at call time, the module still imports without a cycle and no error boundary or load
-  order changes) and 58 stay lazy with a recorded reason: 29 CLI dispatch imports (`ggt db` and
+  order changes) and 60 stay lazy with a recorded reason: 29 CLI dispatch imports (`ggt db` and
   `ggt lab` subcommands load their importer and runner modules only when invoked; 27 as two
-  per-file entries in `ruff.toml`), 13 that tests replace at call time, 4 heavy or optional
-  dependencies loaded only when used (the Rust engine probe, pytrends, statsmodels, and the
-  vectorbt-backed provenance builder), 4 recorded in `research/CODEMOVED.csv` (`fred_data`,
-  `significance`), 3 inside error handlers where a failed import is recovered, 2 in an import
-  cycle (`index_constituents` through `universe_db`), 1 on the combined-tape-only path
-  (`ReleaseUnavailable`, raised by `read_combined`), the registry's `ParamGrid` import (it must
-  fail inside discovery's `StrategyModuleError` boundary, which names the strategy file) and the
-  blend provenance import (it configures vectorbt and installs a warning filter, after SQLAlchemy
-  and the persistence logger have loaded). Style only: no logic changed. The combined-tape
-  integration test was skipped because no scratch database (`GGT_TEST_DB_URL`) was configured.
+  per-file entries in `ruff.toml`), 13 that tests replace at call time, 4 heavy dependencies
+  loaded only when used (the Rust engine probe, pytrends, statsmodels, and the vectorbt-backed
+  provenance builder), 4 recorded in `research/CODEMOVED.csv` (`fred_data`, `significance`),
+  3 inside error handlers where a failed import is recovered, 2 in an import cycle
+  (`index_constituents` through `universe_db`), 2 on the combined-tape-only path
+  (`ReleaseUnavailable`, raised by `read_combined`, and the `wfo/run.py` dead-stock helpers),
+  2 at discovery's `StrategyModuleError` boundary (the registry's `ParamGrid` import, which must
+  fail inside that boundary and names the strategy file, and `lab/blend.py`'s registry import,
+  because `lab.strategies` runs `discover()` when imported) and the blend provenance import,
+  kept for load order: hoisted, the engine would load (its `__init__` configures it) before
+  `lab.persist` loaded SQLAlchemy and the persistence logger. The 60 lazy findings are 33
+  line-level `noqa` reasons and 27 covered by the two `cli` file-wide entries. Style only: no
+  logic changed. The combined-tape integration test was skipped because no scratch database
+  (`GGT_TEST_DB_URL`) was configured. In `tests/engine/test_boundary.py` the snippet's
+  `vectorbt_rust` import moved to the top of the snippet to satisfy the rule, so that test now
+  checks that the engine may import vectorbt rather than a banned in-function import.
 
 - 2026-12-06: Enabled Ruff's PEP 8 naming family (`N`) for `src/ggTrader` and renamed the 10
   findings: the two `pairwise_correlation` arguments `Y` and `C` became `y` and `c` (every caller
   passes them by position), the local `_MAP` became `_map`, and the seven `PgConnection`/`PgCursor`
-  import aliases in six modules became `pg_connection`/`pg_cursor`. `N818` and `N999` stay ignored
-  because renaming the public exceptions and the `ggTrader` package is out of scope. Style only: no
-  logic changed and no public name moved.
+  import aliases in six modules became `pg_connection`/`pg_cursor`. One of the ten, the alias in
+  `data/live/cached_yfinance_loader.py`, exists only because the return-types batch added that
+  import; on `main` the family reports 9 findings (6 aliases in 5 modules). `N818` and `N999` stay
+  ignored because renaming the public exceptions and the `ggTrader` package is out of scope. Style
+  only: no logic changed and no public name moved.
 
 - 2026-12-06: Enabled Ruff's whole docstring family (`D`) for `src/ggTrader`, so module, class,
   method and function docstrings now follow the Google layout: a one-line summary, a blank line,

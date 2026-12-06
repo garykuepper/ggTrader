@@ -32,7 +32,7 @@ def write_result_json(
     if provenance is None:
         # Kept lazy: engine.provenance loads vectorbt (through engine.selfcheck); this module is
         # otherwise stdlib-only.
-        from ggTrader.engine.provenance import (  # noqa: PLC0415 - heavy optional dependency
+        from ggTrader.engine.provenance import (  # noqa: PLC0415 - heavy; loaded only when used
             provenance as build_provenance,
         )
 

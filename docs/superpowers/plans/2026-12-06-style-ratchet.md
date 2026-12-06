@@ -76,14 +76,14 @@ Run from the repo root and require all to pass:
 
 **Files:**
 - Modify: `ruff.toml` (add `"N"` to `select` and the negated list; add `"N818", "N999"` to `ignore` with a comment: renaming public exceptions and the `ggTrader` package name is out of scope)
-- Modify (9 findings): `data/kaggle_import/links.py:36` (`Y` → `y`, `C` → `c` in `pairwise_correlation`; callers pass positionally); `data/live/cached_yfinance_loader.py:59` (`_MAP` → `_map`); `PgConnection`/`PgCursor` aliases in `cli/cmd_membership.py:14`, `data/kaggle_import/ddl.py:3`, `data/membership_events.py:31`, `data/sec_import/ddl.py:3`, `data/universe_db.py:26-27`
+- Modify (10 findings: the 9 `main` reports, plus the `PgConnection` import Task 1's annotations added to `data/live/cached_yfinance_loader.py`): `data/kaggle_import/links.py:36` (`Y` → `y`, `C` → `c` in `pairwise_correlation`; callers pass positionally); `data/live/cached_yfinance_loader.py:59` (`_MAP` → `_map`); `PgConnection`/`PgCursor` aliases in `cli/cmd_membership.py:14`, `data/kaggle_import/ddl.py:3`, `data/membership_events.py:31`, `data/sec_import/ddl.py:3`, `data/universe_db.py:26-27`
 - Test: `tests/data`, `tests/data/kaggle_import`, `tests/db`
 
 **Interfaces:**
 - Produces: lowercase argument, variable and alias names. `pairwise_correlation(y, c, min_sessions)` keeps its positional signature.
 
 - [ ] **Step 1: Check callers.** Run `grep -rn "pairwise_correlation(\|PgConnection\|PgCursor" src tests scripts research`. Expected: positional calls only, and no import of the aliases from outside their module. If a keyword caller or an outside import appears, stop and keep that finding as a survivor in `ruff.toml` instead.
-- [ ] **Step 2: Enable the family and see it fail.** Run `.venv/bin/ruff check src`. Expected: 9 findings.
+- [ ] **Step 2: Enable the family and see it fail.** Run `.venv/bin/ruff check src`. Expected: 10 findings (the 9 on `main`, because Task 1's annotation batch adds the `PgConnection` alias in `data/live/cached_yfinance_loader.py`).
 - [ ] **Step 3: Rename** the arguments and variable, and give each alias a lowercase name (`pg_connection`, `pg_cursor`), updating every use inside its module.
 - [ ] **Step 4: Run the shared check.**
 - [ ] **Step 5: Commit** `style: enforce PEP 8 naming in src/ggTrader`.
@@ -98,7 +98,7 @@ Run from the repo root and require all to pass:
 **Interfaces:**
 - Produces: imports at the top of modules except the keep-lazy cases below, each recorded.
 
-Keep lazy (design section "PLC0415 keep-lazy list"): CLI dispatch in `cli/main.py` and `cli/cmd_db.py` (27 findings, one per-file survivor entry); imports that tests replace at call time, `# noqa: PLC0415 - patched by <test>` at `lab/data.py:77`, `lab/blend.py:81-82`, `lab/cli.py:196`, `cli/main.py:83`, `data/bars.py:236` and the paper CLI `run_paper_trading`; the cycle at `data/core/index_constituents.py:47` through `universe_db`; the lazy imports recorded in `research/CODEMOVED.csv` (`utils/results.py`, `significance.py`, `fred_data.py`); imports inside an error handler where an import failure is recoverable. Prefer line-level `noqa` so new offenders in those files still fail.
+Keep lazy (design section "PLC0415 keep-lazy list"): CLI dispatch in `cli/main.py` and `cli/cmd_db.py` (27 findings, one per-file survivor entry); imports that tests replace at call time, `# noqa: PLC0415 - patched by <test>` at `lab/data.py:77`, `lab/blend.py:81-82`, `lab/cli.py:196`, `cli/main.py:83`, `data/bars.py:236` and the paper CLI `run_paper_trading`; the cycle at `data/core/index_constituents.py:47` through `universe_db`; the lazy imports recorded in `research/CODEMOVED.csv` (`significance.py`, `fred_data.py`) and the `utils/results.py` provenance import, a deferred heavy dependency with no CODEMOVED row; imports inside an error handler where an import failure is recoverable. Prefer line-level `noqa` so new offenders in those files still fail.
 
 - [ ] **Step 1: Enable the rule and see it fail.** Run `.venv/bin/ruff check src`. Expected: 77 findings.
 - [ ] **Step 2: Work file by file.** For each file: move an import to the top only if no test patches it at call time (`grep -rn "<module>" tests`) and the module still imports cleanly (`.venv/bin/python -c "import ggTrader.<module>"`); otherwise annotate per the list above. After each file run its folder's tests via `scripts/run_tests.sh tests/<area> -q`.

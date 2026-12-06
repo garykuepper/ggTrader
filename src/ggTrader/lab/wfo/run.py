@@ -25,7 +25,6 @@ import pandas as pd
 from ggTrader.data.bars import Bars, to_legacy_frame
 from ggTrader.engine import config as engine_config
 from ggTrader.engine import portfolio as engine_portfolio
-from ggTrader.lab.dead_stocks import forced_exit_frames, simulation_close
 from ggTrader.lab.strategies import registry
 from ggTrader.lab.strategies.contract import ParamGrid
 from ggTrader.lab.strategy import LabConfig
@@ -535,7 +534,7 @@ def run_wfo(
         ohlcv: ``Bars`` or a legacy ``(symbol, field)`` frame with a tz-aware UTC index.
         spy_close: benchmark close, scored over the OOS days.
         eval_start: first evaluated day (pinned, with ``eval_end``, for any cited number).
-        eval_end: last evaluated day.
+        eval_end: the evaluation-window boundary (the final complete fold may end earlier).
         market: label only.
         base_config: ``START_CASH``, ``FEES``, ``SLIPPAGE``, ``FREQ``, ``SIGNAL_POSITION_SIZE``.
         grid: a ``ParamGrid`` or the legacy list of combination dicts.
@@ -588,6 +587,11 @@ def run_wfo(
     if bars.provenance.get("source") == "combined":
         if intraday_stops:
             raise ValueError("intraday stops are not supported for combined bars")
+        from ggTrader.lab.dead_stocks import (  # noqa: PLC0415 - combined-tape-only path
+            forced_exit_frames,
+            simulation_close,
+        )
+
         if bars.spans is None:
             raise ValueError("combined bars carry no release spans")
         _check_crsp_end(bars)

@@ -102,7 +102,8 @@ are in docstrings, and both hand fixes meet the conditions above.
 
 ### 3. Naming
 
-Enable `N` minus `N818` and `N999` (9 findings). Rename `Y` and `C` in
+Enable `N` minus `N818` and `N999` (10 findings; the annotation batch in
+[section 1](#1-return-types) adds one alias, so `main` reports 9). Rename `Y` and `C` in
 `pairwise_correlation`. The caller check found that every caller passes them by position.
 Fix the other `N812` and `N806` findings.
 
@@ -131,8 +132,9 @@ Both runs must pass to close the work.
   `lab/cli.py:196`, `cli/main.py:83`, `data/bars.py:236`, and in the paper CLI
   `run_paper_trading`.
 - Import cycle through `universe_db` at `data/core/index_constituents.py:47`.
-- Deliberate lazy imports recorded in `research/CODEMOVED.csv` (`utils/results.py`,
-  `significance.py`, `fred_data.py`).
+- Deliberate lazy imports recorded in `research/CODEMOVED.csv` (`significance.py`,
+  `fred_data.py`), plus the `utils/results.py` provenance import, a deferred heavy dependency
+  (it has no CODEMOVED row).
 - Imports inside an error handler where an import failure is recoverable.
 
 Prefer line-level `noqa` so Ruff still catches new findings in the same files. Merge file-wide
