@@ -15,12 +15,12 @@ The first batch (2026-07-16) has no letters, only the numbers 1 to 14.
 
 Candidates are ordered by audit priority, then ID. Each link opens its card and full entry. Run `python scripts/candidate_contents.py --write` after changes.
 
-**67 candidates:** 16 resolved, 47 untriaged, 2 infeasible, 1 built, 1 parked.
+**67 candidates:** 16 resolved, 46 untriaged, 2 infeasible, 2 built, 1 parked.
 
 | Candidate | Current status | Type | Priority | Audit disposition | Next action |
 | --- | --- | --- | --- | --- | --- |
 | [B5. Volatility-managed SPY holding](#b5-volatility-managed-spy-holding-inverse-realized-variance-capped-10x) | untriaged | overlay | high | blocked | Verify the 273-close SPY calibration inputs, dated SPY/BIL prices and actions, and the bill proxy release manifest before accepting execution and accounting and seeking separate registration. |
-| [C8. Realistic LETF simulation and after-tax accounting standard](#c8-realistic-letf-simulation-and-after-tax-accounting-standard-method) | untriaged | method | high | method to apply elsewhere | Before a selected A23/A24/B13 brief uses an accounting engine, identify that engine and independently audit its year-level tax/payment event order; specify feasible fill timing and an exposure-matched benchmark. |
+| [C8. Realistic LETF simulation and after-tax accounting standard](#c8-realistic-letf-simulation-and-after-tax-accounting-standard-method) | built, blocked on live data | method | high | method to apply elsewhere | Before a selected A23/A24/B13 brief uses an accounting engine, identify that engine and independently audit its year-level tax/payment event order; specify feasible fill timing and an exposure-matched benchmark. |
 | [2. Analyst estimate-revision momentum](#2-analyst-estimate-revision-momentum-sue--earnings-revision-breadth) | untriaged | strategy | medium | needs investigation | Check whether a free dated-snapshot source records actual availability and coverage before specifying a prospective study. |
 | [7. Anomaly-Driven Demand](#7-anomaly-driven-demand-add--factor-crowding-rebalancing-pressure--infeasible-checked-2026-07-18) | infeasible, checked 2026-07-18 | strategy | medium | needs investigation | Measure predictor-to-release PERMNO and date coverage and determine whether direct PERMNO historical research is viable. |
 | [8. Retail-attention-conditioned factor anomalies](#8-retail-attention-conditioned-factor-anomalies--built-blocked-on-live-data-2026-07-19) | built, blocked on live data | strategy | medium | blocked | Investigate permitted, reproducible point-in-time attention data and whether the documented Google Trends access block has cleared without circumventing it. |
@@ -1418,12 +1418,12 @@ Rejected on intake:
 - Full entry: [research/candidates/drawdown-controlled-de-leveraging-grossman-zhou-cppi-style-of-the-leverage-sleeve.md](candidates/drawdown-controlled-de-leveraging-grossman-zhou-cppi-style-of-the-leverage-sleeve.md)
 
 ### C8. Realistic LETF simulation and after-tax accounting standard (method)
-- [ ] Status: untriaged; method; required for any brief from A23/A24/B13
+- [ ] Status: built, blocked on live data; SPY/SSO fixtures only; Option A capture and registration await separate approval
 - Idea: Set a common simulation and tax standard for leveraged exchange-traded fund tests, with signals that use only data available when each order is decided and a static benchmark at the same average exposure.
 - How it works: To test a rule, use the prior day's signal for a closing trade or a documented snapshot from about 15:50 Eastern Time with matching prices. Track taxes by purchase lot. Compare after-tax wealth with SPY and a static portfolio at the rule's average exposure.
-- Evidence: Our result: none stated. Paper (Sialm and Zhang, 2015, and Avellaneda and Zhang, 2010): none stated.
+- Evidence: Our result: the [SPY/SSO offline fixture](allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md) reconciles costs, taxes and terminal cash. The [prospective proposal](allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) awaits authorized, verified capture and registration. Paper (Sialm and Zhang, 2015, and Avellaneda and Zhang, 2010): none stated.
 - Data: Use real SSO from 2006-06 and UPRO from 2009-06. Label earlier prices as synthetic and include financing, fund expenses and daily reset. The tax calculation needs acquisition dates, cost bases and distributions.
-- Next: Apply the standard to any brief from this batch. Freeze the settings from the literature before opening the data and check nearby settings for sensitivity.
+- Next: Verify the Option A ledger and forward runner before registering SPY/SSO. Keep A24’s historical NO-GO. Any future A24 or B13 brief needs its own evidence and approval.
 - Full entry: [research/candidates/realistic-letf-simulation-and-after-tax-accounting-standard-method.md](candidates/realistic-letf-simulation-and-after-tax-accounting-standard-method.md)
 
 #### Appended to existing entries this batch

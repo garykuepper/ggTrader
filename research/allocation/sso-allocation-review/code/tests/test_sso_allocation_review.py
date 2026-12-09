@@ -1,6 +1,5 @@
 """Exercise the offline C8 fixture through the verified journal and reporting surfaces."""
 
-import importlib
 import subprocess
 import sys
 from dataclasses import replace
@@ -107,11 +106,22 @@ def test_tax_wash_and_execution_cost_variants_use_the_journal(result: dict[str, 
     )
 
 
-@pytest.mark.parametrize("rates", [{"st_rate": True, "lt_rate": 0.15}, {"st_rate": 0.408}])
-def test_v25_rejects_malformed_tax_rates(rates: dict[str, Any]) -> None:
+@pytest.mark.parametrize(
+    "opening_fields",
+    [
+        {"tax_rates": {"st_rate": True, "lt_rate": 0.15}},
+        {"tax_rates": {"st_rate": 0.408}},
+        {"tax_rates": {"st_rate": float("nan"), "lt_rate": 0.15}},
+        {"tax_rates": {"st_rate": 0.24, "lt_rate": -0.01}},
+        {"tax_rates": {"st_rate": 1.01, "lt_rate": 0.15}},
+        {"tax_params": {"st_rate": 0.24, "lt_rate": 0.15}},
+    ],
+    ids=["boolean", "missing-key", "nan", "negative", "above-one", "raw-tax-params"],
+)
+def test_v25_rejects_malformed_tax_rates(opening_fields: dict[str, Any]) -> None:
     with pytest.raises(ValueError, match="tax rates"):
         journal.initial_head(
-            {"cash": 100, "source_pin": "fixture", "tax_rates": rates},
+            {"cash": 100, "source_pin": "fixture", **opening_fields},
             {"version": 25, "cost_required": True, "wash_scope": "same_symbol", "events": []},
         )
 
@@ -128,9 +138,8 @@ def test_legacy_opening_cannot_change_tax_rates() -> None:
         )
 
 
-def test_covariance_gap_on_matched_nonzero_index_days() -> None:
-    metrics = importlib.import_module("metrics")
-    gap = metrics.covariance_gap([-0.02, 0, 0.02], [-0.04, 0, 0.04], [-0.02, 0.01, 0.06])
+def test_covariance_gap_on_matched_nonzero_index_days(driver: Any) -> None:
+    gap = driver.metrics.covariance_gap([-0.02, 0, 0.02], [-0.04, 0, 0.04], [-0.02, 0.01, 0.06])
     assert gap == pytest.approx(
         {
             "synthetic": 0.0,
@@ -142,10 +151,9 @@ def test_covariance_gap_on_matched_nonzero_index_days() -> None:
     )
 
 
-def test_stress_recovery_uses_peak_value_and_calendar_days() -> None:
-    metrics = importlib.import_module("metrics")
+def test_stress_recovery_uses_peak_value_and_calendar_days(driver: Any) -> None:
     days = [date(2026, 1, day) for day in (2, 5, 6, 7, 9)]
-    result = metrics.path_metrics(dict(zip(days, [100, 110, 55, 95, 110], strict=True)))
+    result = driver.metrics.path_metrics(dict(zip(days, [100, 110, 55, 95, 110], strict=True)))
     assert result["max_drawdown"] == pytest.approx(-0.5)
     assert result["recovery_days"] == 3
 

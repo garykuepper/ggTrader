@@ -682,13 +682,16 @@ def toml_problems(card: dict[str, Any], ref: StudyRef, table: dict[int, str]) ->
     return problems
 
 
-def naming_problems(ref: StudyRef) -> list[str]:
+def naming_problems(ref: StudyRef, kind: str | None) -> list[str]:
     """Report and results file names at the top of the study folder."""
     problems: list[str] = []
     pattern = re.compile(
         rf"^\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(ref.slug)}(-brief|-nogo|-amendment)?\.md$"
     )
+    proposal = re.compile(r"^\d{4}-\d{2}-\d{2}-prospective-registration-proposal\.md$")
     for path in sorted(ref.path.glob("*.md")):
+        if kind == "prospective" and proposal.fullmatch(path.name):
+            continue
         registration_template = (
             ref.category == "stock-signals"
             and ref.slug == "forward-check"
@@ -774,7 +777,7 @@ def check_study(ref: StudyRef) -> list[str]:
     except tomllib.TOMLDecodeError as exc:
         return [*problems, f"study.toml: not valid TOML ({exc})"]
     problems += toml_problems(card, ref, table)
-    problems += naming_problems(ref)
+    problems += naming_problems(ref, card.get("kind"))
 
     check_report = load_lens_checker()
     documents = [card.get("brief"), *card.get("reports", [])]

@@ -10,10 +10,12 @@ controller.
 
 | Evidence | Pin |
 | --- | --- |
-| Accounting, adapter and test code | Git `38fb8960aff9b4230e2a61f32d8da73b03779aa1` |
+| Accounting and adapter code with configurable v25 tax rates | Git `5089a2156dc1d2af9b9a1bba826aad944dde2dde` |
+| Original v25 accounting acceptance run | Git `38fb8960aff9b4230e2a61f32d8da73b03779aa1` |
 | [Precommitted hand cases](2026-12-09-c8-real-action-hand-cases.md), original version | Git `e23c8008`, SHA-256 `65c50f1ad3726d6cb3f6d738b7a6d0c47b856a3fa9d2dc4e47c2a7eade243022` |
+| [Reconciled hand cases](2026-12-09-c8-real-action-hand-cases.md), as of Task 4 | Git `5089a215`, SHA-256 `2fc5f31492e780f5222fcf234305055be523631f6db7de090b7fc3aaf49268f4` |
 | [Real-shape fixture inputs](../../../paper-system/tax-lots/code/tests/fixtures/c8_v25_sessions.json) | SHA-256 `27dc6ae4b7cc7fa13142b0af1160aa769ece39b6b1ff65c7a92716be5840a9af` |
-| [Fixture construction and checks](../../../paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py) | SHA-256 `45d47ce6ccb8d74fc1aac5320dc2ce39a7b13a52eb20b9d4cc81c42c2323fce4` |
+| [Fixture construction and checks at the original acceptance revision](../../../paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py) | Git `38fb8960`, SHA-256 `45d47ce6ccb8d74fc1aac5320dc2ce39a7b13a52eb20b9d4cc81c42c2323fce4` |
 | [Raw fixture journal results and per-session capture heads](_c8_v25_fixture_results.json) | SHA-256 `d2727912e39a673b8d231238b4626a3f8ab17a1c5232ec98daab31bb5a0512be` |
 
 The November 20, 2025 SSO split uses the issuer's date and 2-for-1 ratio.
@@ -63,9 +65,10 @@ their existing checks.
 
 **Option A live ledger binding remains open.** Massive Stocks Basic and
 the issuer supplements are the prospective source selection through
-2027-09-30. This task made no authenticated Massive API capture. Tasks 4/5
-must authenticate and pin a forward ledger with raw opens and closes,
-source revision times and complete issuer actions. The historical
+2027-09-30. This task made no authenticated Massive API capture. The
+[prospective proposal](../../../allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md)
+requires an authorized pilot to authenticate and pin a forward ledger with raw
+opens and closes, source revision times and complete issuer actions. The historical
 2006-06-21 through 2026-09-29 execution window stays outside Option A.
 BIL, DTB3 and the B5 warm-up stay on the separate B5 track. The prior
 [blocked decision](2026-12-04-task-5-blocked-decision-v1.md) remains as

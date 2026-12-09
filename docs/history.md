@@ -74,3 +74,10 @@ The SPY/SSO benchmark and inherited-lot transition reconciled through the
 version 25 journal on fictional prices. The study remains open for
 prospective registration and verified Option A capture.
 [Fixture report](../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md).
+
+## 2026-12-09: C8 prospective registration proposal
+
+The SPY/SSO proposal pins the Option A data and accounting requirements.
+It specifies a 2027-09-30 scoring end and a separate 2028-06-30 terminal
+accounting cutoff. Owner approval and verified capture are open.
+[Proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md).

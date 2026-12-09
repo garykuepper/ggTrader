@@ -318,6 +318,60 @@ def test_c8_paired_wash_is_an_explicit_basis_and_holding_period_sensitivity(
     assert adjustments == ([42] if wash_scope == "spy_sso_paired" else [])
 
 
+def test_c8_paired_buy_matches_same_symbol_before_using_partial_remainder(tmp_path: Path) -> None:
+    caller = _caller(
+        tmp_path,
+        _opening(100, "2026-01-02", _lot("SPY", 1, 100), _lot("SSO", 3, 50)),
+        _manifest(wash_scope="spy_sso_paired"),
+    )
+    caller.transact("paired-loss", _sell("SSO", 3, 20, "2026-01-05", 3))
+    caller.transact("same-loss", _sell("SPY", 1, 80, "2026-01-06", 1))
+    day = "2026-01-07"
+    caller.transact(
+        "buy", _command("fill", side="buy", symbol="SPY", qty=3, price=50, day=day, cost=3)
+    )
+    result = caller.transact("audit", _command("audit", day=day))
+
+    # The newer SPY loss uses one share before the older SSO loss uses the other two.
+    assert [
+        (
+            event["payload"]["qty"],
+            event["payload"]["disallowed"],
+            event["payload"]["basis_per_share"],
+        )
+        for event in result["audit"]
+        if event["kind"] == "wash_adjustment"
+    ] == [(1, 21, 72), (2, 62, 82)]
+
+
+def test_c8_paired_sell_matches_same_symbol_before_using_partial_remainder(tmp_path: Path) -> None:
+    caller = _caller(
+        tmp_path,
+        _opening(
+            100,
+            "2025-11-13",
+            _lot("SPY", 3, 100),
+            _lot("SPY", 1, 70, recent=True),
+            {**_lot("SSO", 4, 40, recent=True), "date": "2025-11-11"},
+        ),
+        _manifest(wash_scope="spy_sso_paired"),
+    )
+    day = "2025-11-20"
+    caller.transact("sale", _sell("SPY", 3, 80, day, 3))
+    result = caller.transact("audit", _command("audit", day=day))
+
+    # The newer SPY lot takes one loss share before two of the four SSO shares are adjusted.
+    assert [
+        (
+            event["payload"]["qty"],
+            event["payload"]["disallowed"],
+            event["payload"]["basis_per_share"],
+        )
+        for event in result["audit"]
+        if event["kind"] == "wash_adjustment"
+    ] == [(1, 21, 91), (2, 42, 61)]
+
+
 def test_c8_attested_opening_lots_transition_and_cost_rollback(tmp_path: Path) -> None:
     opening = _opening(2, "2026-01-02", _lot("SPY", 7, 80), _lot("SSO", 6, 30))
     manifest = _manifest()
@@ -485,6 +539,25 @@ def test_v25_does_not_close_an_open_wash_window_while_trading_continues(tmp_path
             "fund", _command("close_and_fund", year=2025, payment_date="2026-01-02", sales=[])
         )
     assert caller.read() == sold
+
+
+def test_v25_close_year_seals_a_flat_book_with_a_terminal_loss(tmp_path: Path) -> None:
+    caller = _caller(tmp_path, _opening(10, "2025-12-22", _lot("SPY", 1, 100)), _manifest())
+    caller.transact("sale", _sell("SPY", 1, 80, "2025-12-30", 1))
+    day = "2025-12-31"
+    closed = caller.transact("close", _command("close_year", year=2025, day=day))
+    assert closed["cash"] == 89
+    result = caller.transact("audit", _command("audit", day=day))
+    assessment = next(
+        event["payload"] for event in result["audit"] if event["kind"] == "tax_assessment"
+    )
+    assert (assessment["amount"], assessment["cf_st"], assessment["cf_lt"]) == (0, 0, -21)
+    with pytest.raises(ValueError, match="Account is closed"):
+        caller.transact(
+            "late-buy",
+            _command("fill", side="buy", symbol="SPY", qty=1, price=80, day="2026-01-02", cost=1),
+        )
+    assert DurableCaller(caller.path, journal).read() == result
 
 
 def test_v24_keeps_the_terminal_loss_rejection(tmp_path: Path) -> None:

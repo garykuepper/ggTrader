@@ -10,6 +10,8 @@
 
 **Spec:** [B5 and C8 blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); [C8 backlog specification](../../research/candidates/realistic-letf-simulation-and-after-tax-accounting-standard-method.md); preserves prior blocked evidence in [Task 5 v1 blocked decision](../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) and supersedes only `C8`'s dependency coupling inside [the combined blocker-resolution plan](2026-12-03-b5-c8-blocker-resolution.md).
 
+Phase status: Running. The offline milestones are complete. Independent review and prospective activation remain open.
+
 ## Global Constraints
 
 - Paper trader and cron remain stopped; no live orders, Alpaca broker calls, production-state changes, database bulk loads, collector deployment, push, or merge without explicit owner authorization.
@@ -89,6 +91,8 @@ git commit -m "docs(c8): scope SPY/SSO source decision and provider contract che
 
 ### Task 2: Build and Test the Verified `SPY`/`SSO` Capture-to-Accounting Bridge
 
+Status: Done for the synthetic bridge and its scoped independent recheck. Live Option A delivery and ledger verification remain open.
+
 Implement the missing provider-to-accounting adapter (`Task 4` of the prior plan, scoped to `C8`) linking `ggTrader.lab.etf_capture` + `etf_provider_contract` into `ggTrader.lab.research_accounting_caller.DurableCaller` + `research_accounting_journal`, ensuring every Review Focus invariant fails closed without mutating the retained journal head.
 
 **Files:**
@@ -122,19 +126,19 @@ The fixtures cover ledger corruption, interrupted appends, raw price and session
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh tests/lab/test_etf_provider_adapter.py tests/lab/test_etf_capture.py tests/utils/test_import_rules.py`
   Result: 88 targeted tests passed. Ruff lint and formatting checks passed.
 
-- [ ] **Step 5: Independent review of the bridge & commit** (Running)
+- [x] **Step 5: Independent review of the bridge & commit** (Done)
 
 The first review fixes correct the tax year for January-paid regulated investment company
 (RIC) distributions and match issuer revisions to the accounting command's evidence.
 Targeted tests cover mandatory settlement evidence, duplicate receipts across journal paths,
-manifest version gating, and costed funding and terminal sales. Independent recheck, live
-source verification and accounting acceptance remain open.
+manifest version gating, and costed funding and terminal sales. The scoped independent recheck
+closed the bridge findings at `3da44721`. Live source verification stays open.
 
 ---
 
 ### Task 3: Close Real-Input `v24` Exclusions & Issue `C8` Accounting Acceptance (`Task 5 v2`)
 
-Status: Running. [Task 5 v2](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the C8 accounting mechanics on pinned v25 fixtures. The controller's independent whole-path review is pending. Option A live ledger binding remains open for Tasks 4/5.
+Status: Done for pinned fixture mechanics. [Task 5 v2](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the C8 accounting mechanics on pinned v25 fixtures. The controller’s independent whole-path review and Option A live ledger binding remain open.
 
 Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining `v24` exclusions named in [Task 5 v1 blocked decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md#L31-L41), extend the manifest to `v25` while preserving `v1`–`v24` replay, and record the supported mechanics at a pinned code revision and fixture hashes. Authentication of the Option A forward ledger remains a separate gate.
 
@@ -172,8 +176,9 @@ def test_c8_precommitted_sso_split_and_capital_loss_carry_end_to_end(tmp_path: P
   - `/home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary`
   Expected: All targeted suites PASS; 0 pin failures.
 
-- [ ] **Step 5: Issue `2026-12-09-c8-task-5-acceptance-v2.md`, obtain independent whole-path review, update docs, and commit** (Running)
-  The scoped decision and repository updates are committed. The controller owns the pending independent review. Record the exact implementation commit and real-shape fixture SHA-256 values. For Option A, record prospective-only bounds and the outstanding live ledger binding. Independent whole-path review is assigned to the controller. Update `docs/roadmap.md` and `docs/next_steps.md`.
+- [x] **Step 5: Issue the scoped acceptance decision, complete scoped review and commit** (Done)
+  The decision pins the implementation and fixture hashes. The scoped independent review is
+  complete. Cross-task review is tracked in Task 5, Step 3. Verified Option A capture remains open.
 
 ```bash
 git add src/ggTrader/lab/research_accounting.py src/ggTrader/lab/research_accounting_journal.py \
@@ -247,43 +252,22 @@ git commit -m "feat(c8): add sso-allocation-review study and C8 verification out
 
 ### Task 5: Prospective Registration Package, Repo-Wide Gates, Two-Vendor Reviews & Doc Reconciliation (`Task 8`)
 
-Prepare the timestamped prospective `C8` / `SPY`–`SSO` registration brief for `2027-09-30` scoring (without activating collection or placing orders), run full repo validation, obtain two independent reviews from different vendors, and synchronize all roadmap/next-steps/changelog/snapshot records.
+Status: Running. The [timestamped proposal](../../../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) and local
+verification are complete. The controller owns the two-vendor review. The proposal requires separate
+authorization for capture and registration and verified readiness before scoring.
 
-**Files:**
-- Create: `research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md`
-- Modify: `docs/roadmap.md`, `docs/next_steps.md`, `docs/changelog.md`, `research/RESEARCH_SNAPSHOT.md`, `research/RESEARCH_INDEX.md`, `docs/superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md` (cross-reference `C8` completion cleanly while leaving `B5` items intact)
-
-**Interfaces:**
-- Consumes: Verified study outputs from Task 4, Task 1 source pin, Task 3 acceptance v2.
-- Produces: Ready-for-owner-approval prospective registration proposal (`2027-09-30` scoring end + post-settlement terminal accounting date) and two-vendor review record.
-
-- [ ] **Step 1: Draft the prospective registration proposal (`2026-12-09-prospective-registration-proposal.md`)**
-  Fix proposed prospective start (strictly after registration approval + verified provider ledger initialization), `2027-09-30` scoring end, later terminal settlement window for late-year dividends/classifications/wash periods, exact `DurableCaller` + ledger pin requirements, and separate owner decision items (never auto-registering or starting paper trading).
-
-- [ ] **Step 2: Run full repository validation gates**
-  Run serially via the capped runner:
-  - `/home/flynn/ggTrader/.venv/bin/ruff check . && /home/flynn/ggTrader/.venv/bin/ruff format --check .`
-  - `/home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary`
-  - `/home/flynn/ggTrader/.venv/bin/python scripts/candidate_contents.py --check`
-  - `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --full`
-  Expected: `ruff`, pins, candidate contents, and `--full` test tier all PASS with 0 failures or skipped assertions.
-
-- [ ] **Step 3: Obtain two independent vendor reviews**
-  Dispatch two independent reviews (from different model vendors, per `AGENTS.md` and `~/docs/MODEL_STRATEGY.md`) inspecting the full diff across Tasks 2–5, raw JSON reconciliation, and documentation consistency; resolve any findings and re-run affected tests if code changed.
-
-- [ ] **Step 4: Reconcile docs & regenerate `research/RESEARCH_SNAPSHOT.md`**
-  Update `docs/roadmap.md`, `docs/next_steps.md` (recording `C8` completion status and remaining `B5`-only blockers plus open owner decisions for prospective registration), `docs/changelog.md`, `research/WEB_RESEARCH_CANDIDATES.md` + `python scripts/candidate_contents.py --write` (if `C8` moves from `untriaged` to `resolved` / `built`), and regenerate `research/RESEARCH_SNAPSHOT.md`. Read `docs/roadmap.md` and `docs/next_steps.md` once before finishing to verify zero mismatch.
-
-- [ ] **Step 5: Final commit (awaiting owner word before any push or registration activation)**
-
-```bash
-git add docs/roadmap.md docs/next_steps.md docs/changelog.md \
-        docs/superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md \
-        research/allocation/sso-allocation-review/ \
-        research/RESEARCH_SNAPSHOT.md research/RESEARCH_INDEX.md \
-        research/WEB_RESEARCH_CANDIDATES.md
-git commit -m "docs(c8): complete C8 analysis, prospective proposal, and doc sync"
-```
+- [x] **Step 1 (Done): Draft the prospective registration proposal.** The common start is strictly after
+  registration approval and verified Option A ledger initialization. The proposed scoring end is
+  2027-09-30 and the proposed terminal accounting cutoff is 2028-06-30, Eastern time.
+- [x] **Step 2 (Done): Run repository gates after the edits.** Check Ruff lint and formatting,
+  evidence pins, candidate contents, the verdict register and both study layouts. Run
+  `scripts/run_tests.sh --full` with the local project interpreter and capped runner.
+- [ ] **Step 3 (Running): Obtain two independent reviews from different vendors.** The
+  controller reviews the combined Tasks 2–5 evidence and resolves findings before any merge.
+- [x] **Step 4 (Done): Reconcile the tracking documents and research roster.** The C8 backlog card
+  is built, blocked on live data. B5's source, warm-up and accounting gates remain in its plan.
+- [x] **Step 5 (Done): Commit the proposal, tests and tracking updates locally.** Push and
+  activation require separate owner authorization.
 
 ---
 

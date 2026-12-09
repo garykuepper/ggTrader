@@ -116,11 +116,11 @@ reported figures. This fixture leaves that verdict and its evidence intact.
 
 ## 5. Operational Roadmap: Recommended First Action
 
-**Prepare the prospective registration and explicit capture approval
-for the 2027-09-30 scoring end.** The fixed first scoring date depends on
-registration and verified forward capture. Final terminal wealth can require
-later settlement evidence. The paper-trading freeze applies throughout.
-[Completion plan](../../../docs/superpowers/plans/2026-12-09-c8-completion.md#task-5-prospective-registration-package-repo-wide-gates-two-vendor-reviews--doc-reconciliation-task-8).
+The prospective proposal is drafted for owner review. The scoring end is
+2027-09-30. The first scored session depends on explicit registration approval
+and verified forward capture, and 2028-06-30 is the proposed terminal
+accounting cutoff. The paper-trading freeze applies throughout.
+[Prospective registration proposal](2026-12-09-prospective-registration-proposal.md).
 
 ## 6. Contrarian Evaluation & Parked Research
 

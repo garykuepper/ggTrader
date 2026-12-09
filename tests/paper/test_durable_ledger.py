@@ -159,17 +159,18 @@ def test_every_ledger_class_declares_durable() -> None:
 
 def test_the_flag_defaults_to_false_in_a_fresh_interpreter() -> None:
     code = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
         "import ggTrader.paper.ledger as m; "
         "print(m.ALLOW_NON_DURABLE_LEDGER is False, "
         "m.NonDurableLedgerError.__mro__[1].__name__, m.__file__)"
     )
     done = subprocess.run(
-        [sys.executable, "-I", "-c", code],
+        [sys.executable, "-I", "-c", code, str(REPO_ROOT / "src")],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=True,
-        env={"PYTHONPATH": str(REPO_ROOT / "src")},
+        env={},
     )
     flag, base, path = done.stdout.split()
     assert (flag, base) == ("True", "RuntimeError")

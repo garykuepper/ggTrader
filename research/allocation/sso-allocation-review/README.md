@@ -5,6 +5,7 @@ This prospective study is open. Its fixture uses fictional prices. Verified
 Option A capture and prospective registration remain pending.
 
 - [Frozen fixture brief](2026-12-09-sso-allocation-review-brief.md)
+- [Prospective registration proposal](2026-12-09-prospective-registration-proposal.md)
 - [Fixture report](2026-12-09-sso-allocation-review.md)
 - [Raw fixture results](_sso_allocation_fixture_results.json)
 - [Study card](study.toml)

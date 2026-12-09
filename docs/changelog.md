@@ -1,5 +1,16 @@
 # Changelog
 
+- 2026-12-09. Drafted the C8 SPY/SSO prospective registration under Option A.
+  Scoring would end 2027-09-30, with a separate proposed 2028-06-30 accounting
+  cutoff. Capture and registration await separate approvals. Added coverage
+  for same-symbol wash priority in either fill direction, a terminal loss
+  close and invalid v25 rates. The study checker accepts the dated proposal
+  filename for prospective studies. The driver resolves its default output
+  after parsing options and calculates returns without filling missing prices.
+  The tests expect the two new evidence pins and bind the isolated paper
+  check to the current worktree.
+  [Proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md).
+
 - 2026-12-09: Fixed C8 study drawdown to count opening wealth as a possible peak.
   Regression tests cover an immediate loss with and without recovery. The refreshed
   offline fixture returned the same figures for all 68 cases.

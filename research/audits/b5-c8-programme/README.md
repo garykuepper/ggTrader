@@ -35,11 +35,13 @@ exposure comparison. No historical result is rescored here.
 
 ## Work and phase mapping
 
-This separate programme milestone tracks cross-phase work without reopening the completed
-investigation. Both lanes are Running:
+This separate programme milestone tracks cross-phase work. B5 preparation and the C8
+package review are Running.
 
-- Accounting and allocation: Task 2 has six synthetic checks but [accounting acceptance remains blocked](../b5-c8-accounting/2026-12-03-b5-c8-accounting.md); Task 3 establishes ETF and cash
-  data; Task 5 depends on both. Task 7 separately considers A24 after Task 5.
+- C8 SPY/SSO: The [offline fixture](../../allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md) and
+  [registration proposal](../../allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) are complete. Whole-package review is open.
+  Capture verification, forward readiness and separate owner approval are needed before
+  scoring. Task 7 separately considers A24 after the allocation comparison.
 - B5: Task 4 has documented a [proposed rule and blocked triage](../../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md); Task 6 depends on Tasks 3 and 4 and
   accounting acceptance where needed.
   The [synthetic signal-to-open case](../../allocation/b5-volatility-overlay/evidence/2026-12-03-b5-signal-to-open.md) connects the prior-close SPY/BIL signal and orders to cash-limited next-open fills. Task 4 remains open.

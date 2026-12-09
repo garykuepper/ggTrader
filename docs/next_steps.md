@@ -1,12 +1,10 @@
 # Next Steps
 
-2026-12-09 C8 source decision (Option A approved). The owner selected Option A ($0/month
-Massive Stocks Basic with `adjusted=false` + State Street SPY / ProShares SSO issuer
-supplements) for forward `C8` capture through 2027-09-30. Unauthenticated probes cannot verify
-live delivery, auction-close semantics, or full `2006–2026` execution opens (out of scope under
-Option A). The first C8 accounting bridge review fixes passed synthetic tests and await an
-independent recheck. Paid purchase and live collector deployment remain unapproved.
-[Options, costs and evidence](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
+The C8 SPY/SSO proposal is ready for review. The open decisions are whether
+to authorize the authenticated Option A pilot and, separately, whether to
+register the study once verified capture and forward readiness are established.
+The proposal ends scoring on 2027-09-30 and allows accounting through 2028-06-30.
+[Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md).
 
 2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
 without the two-vendor review unavailable in this session. This does not clear the source,
@@ -218,7 +216,7 @@ Review fixes seal a successfully terminally liquidated book against further econ
 
 The study-local synthetic accounting interface now combines guarded opening history, close and funding, and exact-lot atomic terminal liquidation. Six new integration checks and 83 existing targeted checks passed. Direct actions can bypass the funding operation, inputs remain attestations, and independent review and accounting acceptance remain open; no production use is authorized.
 
-What needs a decision or a date right now. Last updated 2026-12-03. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
+What needs a decision or a date right now. Last updated 2026-12-09. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
 
 ## Where are we?
 
@@ -226,24 +224,20 @@ The lab can now test an idea quickly on better price histories, including stocks
 
 ## Running phases
 
-None. No phase has a milestone under way right now. The separate [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running, with accounting/allocation and B5 preparation in parallel. The [interim evidence note](../research/audits/b5-c8-programme/2026-12-03-interim-evidence.md) records which synthetic checks ran and why real comparisons remain blocked.
+None. No numbered phase has a milestone under way. The separate
+[B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
-The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) is Running. The historical source audit is complete. Verified price, action and publication history still blocks registration and scoring. For B5, the proposed September 30, 2027 end remains conditional on a verified historical warm-up or a later owner decision.
+The [B5 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md)
+is Running. B5 still needs verified BIL and bill-rate proxy inputs, a 273-close
+warm-up and accepted accounting. Its proposed 2027-09-30 end remains conditional
+on a verified historical warm-up or a later owner decision.
 
-The C8 SPY/SSO source decision is Done. Option A uses Massive Basic and issuer supplements
-for forward capture through September 30, 2027. The bridge's first review fixes passed
-targeted checks. Task 2 is Running pending independent recheck under the [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md).
-
-Task 3 is Done for the scoped synthetic shared owner and its independent whole-path re-review at `52a5ded8`. Its [contract and exclusions](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) remain applicable. Verified sources, integration, unsupported tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked by their stated gates.
-
-C8 Task 3 is Running pending independent whole-path review. [Task 5 v2](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the SPY/SSO accounting mechanics on pinned v25 fixtures. The authenticated Option A forward ledger and its pin remain open for prospective scoring.
-
-C8 Task 4 is Done for the offline allocation fixture. The drawdown fix passed
-regression tests, and all 68 fixture cases reproduced. The study remains open
-for Task 5 prospective registration and separate authorization of verified
-Option A capture, with a proposed 2027-09-30 scoring end. Historical execution
-opens and the observed SSO covariance comparison remain blocked.
-[Study report](../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md).
+The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) is
+Running while the controller arranges independent whole-package review by two
+vendors. Option A is the chosen source at $0/month. Authenticated capture,
+forward readiness and registration are Waiting. Real historical execution
+opens remain outside Option A. The scoped bridge, journal and allocation
+fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).
 
 B5 accounting acceptance is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
 
@@ -271,7 +265,7 @@ Cross-year opening replay now assesses each December 31 after that day’s fills
 
 Replay now requires a separate explicit attestation that no cash movements other than the recorded fills occurred during the history window, including tax payments, transfers, fees and income. Same-year imports without attested prior tax history reject reads of tax balances and loss carries. A versioned carry adjustment records each changed assessed-year carry even when tax dollars do not change. Cash-roundoff reconciliation treats target_cash as the authoritative balance. These synthetic fixes are self-reviewed; independent review, verified complete history and accounting acceptance remain open.
 
-The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) records why pinned capture records cannot yet supply verified prices and dividend entitlements to the synthetic book. No adapter was added; completeness, price semantics, payable dates, tax-character timing and availability still need evidence. Registration and accounting acceptance remain blocked. This assessment is self-reviewed.
+The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#capture-to-accounting-assessment-2026-12-03) recorded the December 3 gaps before the C8 fixture adapter existed. Completeness, price semantics, payable dates, tax-character timing and availability still need verified real inputs. See the separate C8 and B5 work above.
 
 ## Decisions for the owner
 
@@ -282,9 +276,16 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 5. The early-decades lock files: the early-decades test is scored. Its one-run lock files (`_early-A.claim`, `_early-B.claim` and `_early-C.claim`, which block a second scoring run on the same dates) stay in place until you decide what to do with them.
 
-6. The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open. The owner chose 2027-09-30 as the proposed forward end for both B5 and the allocation comparison and chose to review both risk/return trade-offs without a numerical pass bar. Each registration must separately fix its start, end and timestamp after its gates pass. The owner must also approve each registration after the applicable checks. Verified ETF data coverage is required for both; Task 3's capture path resolves action claims to source-qualified pinned records, compares effective dates, distribution amounts and tax character, and split ratios across overlapping claims, selects exact revisions as of a decision cutoff, rejects unresolved conflicts, sizes from one dated raw-price reference, and recovers interrupted appends with a synced atomic publication. Action coverage verifies the full pinned ledger before selecting claims and events available by the decision time. Its 45 synthetic checks pass. The [issuer-source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03) verified hashed current files: SPY and BIL distribution rows and four SSO split events with exact dated coverage. These accessible snapshots do not prove complete histories or historical point-in-time availability; SPY and BIL split coverage remains unresolved. The owner selected BIL and a Treasury-bill rate proxy as separate B5 research cases, subject to verified data and a defined proxy return. ETF registration remains blocked. The [B5 proposed brief](../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) proposes a 75/25 fixed mix in each selected cash case, subject to data verification and remaining implementation choices; realized exposure mismatch is unknown and will be reported in Task 6 only if a valid comparison runs. The calibration anchor and opening execution are proposed. Source coverage, execution validation and accounting acceptance remain open. Verify the bill-rate release manifest and validate the proposed cash and execution assumptions. Accounting acceptance blocks the allocation comparison and also B5 if B5 uses that accounting path. Six synthetic checks matched, but the [accounting audit](../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md) has a synthetic opening-lot and pre-window history prototype whose review fixes preserve purchase identity, require purchase ordering, guard chronology and reject ambiguous slices; the recheck also rejects ambiguous unused slices and noncanonical tickers and protects the public interface and recorded rates. Private state is not a security boundary, the pinned tax book’s terminal liquidation remains non-atomic; the experimental OpeningBook stages and rolls back failed actions, and now integrates exact fractional-lot terminal liquidation, completeness assumptions require verification, and acceptance still requires a complete lot policy, chronological year closing and tax-funding path. Review fixes enforce the next year-end boundary, reject prematurely dated assessments and nonfinite aggregates, and handle a tiny absolute cash-roundoff shortfall atomically. A focused recheck requires December 31 assessments for all prior modeled years since import and records any tiny cash adjustment as a dated event. A synthetic year-close and funding operation now tests dated, costed sales, actual-year gains and atomic failure, but the caller can bypass it and complete-path acceptance and independent review remain open. A study-local wrapper rolls back terminal insolvency and has fractional-lot and sale-accounting parity checks, but it is not an accepted shared comparison path.
+6. The synthetic close now rejects an existing December 31 assessment followed by a same-day economic action, using event order for every modeled year. Each buy records a dated version 1 `buy_cash_balance` event referencing the original buy; its `cash` is the authoritative resulting balance for reconciliation, not another transaction. The pinned book and historical results are unchanged. These fixes are self-reviewed; direct-action bypass, complete history, terminal integration, independent review and accounting acceptance remain open. The owner chose 2027-09-30 as the proposed forward end for both B5 and the allocation comparison and chose to review both risk/return trade-offs without a numerical pass bar. Each registration must separately fix its start, end and timestamp after its gates pass. The owner must also approve each registration after the applicable checks. Verified ETF data coverage is required for both; Task 3's capture path resolves action claims to source-qualified pinned records, compares effective dates, distribution amounts and tax character, and split ratios across overlapping claims, selects exact revisions as of a decision cutoff, rejects unresolved conflicts, sizes from one dated raw-price reference, and recovers interrupted appends with a synced atomic publication. Action coverage verifies the full pinned ledger before selecting claims and events available by the decision time. Its 45 synthetic checks pass. The [issuer-source audit](../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md#issuer-source-verification-2026-12-03) verified hashed current files: SPY and BIL distribution rows and four SSO split events with exact dated coverage. These accessible snapshots do not prove complete histories or historical point-in-time availability; SPY and BIL split coverage remains unresolved. The owner selected BIL and a Treasury-bill rate proxy as separate B5 research cases, subject to verified data and a defined proxy return. ETF registration remains blocked. The [B5 proposed brief](../research/allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md) proposes a 75/25 fixed mix in each selected cash case, subject to data verification and remaining implementation choices; realized exposure mismatch is unknown and will be reported in Task 6 only if a valid comparison runs. The calibration anchor and opening execution are proposed. Source coverage, execution validation and accounting acceptance remain open. Verify the bill-rate release manifest and validate the proposed cash and execution assumptions. This earlier broad accounting blocker still applies to B5 where that path is needed. C8 has a separate scoped fixture acceptance and awaits verified forward readiness. Six synthetic checks matched, but the [accounting audit](../research/audits/b5-c8-accounting/2026-12-03-b5-c8-accounting.md) has a synthetic opening-lot and pre-window history prototype whose review fixes preserve purchase identity, require purchase ordering, guard chronology and reject ambiguous slices; the recheck also rejects ambiguous unused slices and noncanonical tickers and protects the public interface and recorded rates. Private state is not a security boundary, the pinned tax book’s terminal liquidation remains non-atomic; the experimental OpeningBook stages and rolls back failed actions, and now integrates exact fractional-lot terminal liquidation, completeness assumptions require verification, and acceptance still requires a complete lot policy, chronological year closing and tax-funding path. Review fixes enforce the next year-end boundary, reject prematurely dated assessments and nonfinite aggregates, and handle a tiny absolute cash-roundoff shortfall atomically. A focused recheck requires December 31 assessments for all prior modeled years since import and records any tiny cash adjustment as a dated event. A synthetic year-close and funding operation now tests dated, costed sales, actual-year gains and atomic failure, but the caller can bypass it and complete-path acceptance and independent review remain open. A study-local wrapper rolls back terminal insolvency and has fractional-lot and sale-accounting parity checks, but it is not an accepted shared comparison path.
 7. Which of the remaining candidate backlog audit recommendations to pursue beyond B5 and C8 remains an open owner decision.
 8. At the 2027-09-30 allocation checkpoint, review the completed evidence; the account's funding remains unverified. The 85/15 arm and illustrative existing-lot transition are research scenarios, not a policy change. A24 needs a separate decision after the allocation baseline; B13 is not automatically promoted.
+
+9. C8 capture and registration need separate approvals. First decide whether to authorize
+   authenticated Option A capture and retention for verification. Then review the verified
+   capture start, exact first scoring session, 2027-09-30 scoring end, 2028-06-30
+   terminal accounting cutoff and modeled assumptions before approving registration.
+   A purchase, if ever proposed, requires its own approval.
+   [Decision list](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md#decisions-requiring-explicit-owner-approval).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

@@ -10,6 +10,9 @@
 
 **Spec:** [Approved blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); preserve the [approved B5/C8 design](../specs/2026-12-03-b5-c8-full-triage-testing-design.md).
 
+Phase status: Running. B5 source and accounting work remain open. The
+[C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
+
 ## Global constraints
 
 - Free sources first; research paid alternatives without purchase and present exact coverage, limitations and price to the owner before any expenditure.
@@ -96,9 +99,9 @@ Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import
 ## Task 4: Bind verified source records to accounting
 
 The [C8 completion plan, Task 2](2026-12-09-c8-completion.md#task-2-build-and-test-the-verified-spysso-capture-to-accounting-bridge)
-tracks the synthetic SPY/SSO implementation and the first review fixes for dividend settlement.
-The fixes passed targeted tests and await independent recheck.
-This task still tracks the combined programme's verified-provider gates.
+records the synthetic SPY/SSO implementation and the independently rechecked dividend
+settlement fixes. Authenticated forward SPY/SSO binding remains open under the C8 proposal.
+The B5 verified-provider gates below stay open.
 
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
 - [ ] **Planned:** Test incomplete intervals, a wrong instrument/date, missing payable date, duplicate action, adjusted price masquerading as raw, an eligible correction after a decision, and a corrupted future blob. Assert all required failures leave the journal and its retained head unchanged.
@@ -111,11 +114,23 @@ This task still tracks the combined programme's verified-provider gates.
 
 The [Task 5 v1 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) is **BLOCKED** for real accounting acceptance. The synthetic owner is scoped and reviewed; real inputs, the provider bridge, reconciliation and excluded tax cases remain open.
 
+The separate [C8 v25 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md)
+accepts the scoped SPY/SSO mechanics on pinned fixtures. The v1 decision continues to document
+the broader blocked path, including the outstanding B5 accounting checks.
+
 ## Task 6: Allocation comparison
 
-- [ ] **Planned:** After Tasks 1–5 satisfy the relevant gates, scaffold the allocation study using `scripts/study.py new` and prepare fresh 70/30 versus 85/15 arms plus a separately labeled illustrative existing-lot transition and no-transition control. Include SPY on the same dates, fixed 22–38% and 7–23% SSO bands, lot policy, fees, tax timing and terminal treatment; disclose the advisory/annual-review mismatch and 1.30x/1.15x exposure versus production 1.0x.
-- [ ] **Planned:** Add synthetic tests for transition lots, funded taxes, control, same-date benchmark and missing input stops. Run targeted wrapper tests, then run a labeled historical diagnostic only when its inputs and exact dates are pinned. Save raw JSON and all failures.
-- [ ] **Planned:** Complete applicable fast screen and one-run checks. Prepare a timestamped prospective registration with a viable end and seek separate owner approval only after its gates pass. Do not backdate or silently extend the proposed end.
+The [fixture report](../../../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md)
+records the completed offline ladder, transition and stress checks. The
+[proposal](../../../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) sets out the prospective
+SPY/SSO comparison. Verified historical execution opens are outside Option A.
+Live capture verification, forward-driver readiness and owner registration approval remain open.
+
+- [x] **Done:** Scaffold the SPY/SSO study and run the fresh-cash ladder and inherited-lot transition versus control on fictional prices. Document the costs, tax timing, fixed bands, execution assumptions and exposures relative to production 1.0x.
+- [x] **Done:** Exercise the benchmark, funded taxes, opening lots and missing-input stops through the capped test runner. Pin the offline dates and raw JSON. The historical diagnostic remains blocked under Option A.
+- [x] **Done:** Draft the timestamped prospective proposal with separate scoring and terminal accounting dates.
+- [ ] **Waiting:** Verify the authorized Option A ledger and forward runner, complete independent review and obtain explicit registration approval. Complete the applicable one-run controls before scoring.
+
 
 ## Task 7: B5 comparison
 
@@ -124,6 +139,10 @@ The [Task 5 v1 decision](../../../research/audits/b5-c8-accounting/evidence/2026
 - [ ] **Planned:** If verified data exists, run a dated historical diagnostic with raw JSON and realized exposure mismatch. Complete the applicable fast screen and one-run controls; present a separate prospective registration to the owner after gates pass. Preserve all failed or inconclusive outcomes.
 
 ## Task 8: Close evidence and follow-up
+
+[C8 completion Task 5](2026-12-09-c8-completion.md#task-5-prospective-registration-package-repo-wide-gates-two-vendor-reviews--doc-reconciliation-task-8)
+records the SPY/SSO proposal and repository checks. The controller's two-vendor
+review remains open. The combined programme's B5 closeout is tracked below.
 
 On 2026-12-05 the owner authorized the local merge after a passing full test tier without the
 two-vendor review, because cross-provider delegation was unavailable in this session. That

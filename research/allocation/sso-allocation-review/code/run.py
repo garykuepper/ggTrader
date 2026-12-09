@@ -610,13 +610,9 @@ def main(argv: list[str] | None = None) -> int:
         "--eval-start", default=EVAL_START, help="inclusive first main fixture date"
     )
     parser.add_argument("--eval-end", default=EVAL_END, help="inclusive last main fixture date")
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=study_dir(__file__) / "_sso_allocation_fixture_results.json",
-        help="output JSON",
-    )
+    parser.add_argument("--out", type=Path, help="output JSON (defaults to the study folder)")
     args = parser.parse_args(argv)
+    output = args.out or study_dir(__file__) / "_sso_allocation_fixture_results.json"
     with TemporaryDirectory(prefix="c8-allocation-fixture-") as work:
         result = run_study(Path(work), args.eval_start, args.eval_end)
     code = (
@@ -626,7 +622,7 @@ def main(argv: list[str] | None = None) -> int:
         ROOT / "src/ggTrader/lab/research_accounting.py",
     )
     write_json(
-        args.out,
+        output,
         {
             "study": "sso-allocation-review",
             "kind": "synthetic_fixture_only",

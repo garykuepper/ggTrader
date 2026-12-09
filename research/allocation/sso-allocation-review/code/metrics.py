@@ -45,7 +45,7 @@ def path_metrics(path: Mapping[date, float]) -> dict[str, float | int | None]:
     trough = drawdown.idxmin()
     recovery = wealth.loc[trough:]
     recovered = recovery[recovery >= peak.loc[trough]]
-    returns = wealth.pct_change()
+    returns = wealth.pct_change(fill_method=None)
     sharpe = stats.sharpe(returns.dropna())
     return {
         "max_drawdown": stats.max_drawdown(returns.fillna(0.0)),
