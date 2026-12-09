@@ -1,10 +1,6 @@
 # C8 SPY and SSO data source decision
 
-**Decision pending.** Choose A, B or C below. A is the free route to test first for forward
-capture. B is an option if the historical diagnostic matters enough to pay for access. EODHD
-has the more suitable retention terms of the two paid plans. C is the operating state while the
-decision is pending. Verified execution prices, complete actions and evidence of when each
-revision was available are required before accounting acceptance or scoring.
+**Owner selection (2026-12-09): Option A — Free prospective only (`Massive Stocks Basic`, `$0/month` + `State Street`/`ProShares` issuer supplements).** The owner approved pursuing Option A for forward capture through `2027-09-30`. Under Option A, the `2006-06-21–2026-09-29` historical diagnostic execution opens remain unverified and outside scope. Verified execution prices, complete actions and evidence of when each revision was available are still required from live/licensed endpoints before accounting acceptance or prospective scoring.
 
 | Option | Cost | What it could support | Evidence still required |
 |---|---:|---|---|

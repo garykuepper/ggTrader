@@ -141,7 +141,7 @@ remain blocked.
 | EODHD All-World personal, $19.99/month | Advertises 30+ years of EOD prices where available. Documents regular-session raw `open` and `close`, splits, and JSON dividend amounts with declared, record and payable dates where supplied. Private retention after cancellation is documented. The public demo returned HTTP 403 for the requested symbols, so their coverage and price construction are unverified. |
 | Tiingo Power, $30/month | Documents raw daily `open` and `close`, `divCash` and `splitFactor`. The December 5 check did not find payable-date or tax-character fields. Sections 1.6(b) and (c) impose deletion after paid access ends and restrict cross-validation. The December 9 review used public documentation for Tiingo. |
 
-The issuer review found 81 nonzero SPY distributions with payable dates in the target interval.
+The issuer review for `2006-06-21–2026-09-29` found 81 nonzero SPY distributions with payable dates.
 The SSO issuer endpoint supplied 46 with payable dates against the earlier vendor count of 71.
 All four 2:1 SSO issuer split dates matched the earlier vendor dates. The full row-by-row
 distribution match and the three other vendor split ratios remain unverified. See the dated

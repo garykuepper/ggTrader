@@ -247,7 +247,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 |---|---|---|
 | Audit free historical sources | Done | [Task 1](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-1-audit-free-historical-evidence) |
 | Prospective provider and capture contract | Running | [Task 2](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-2-specify-prospective-provider-and-capture-contract); [contract](../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) |
-| Licensed C8 SPY/SSO source and provenance | Waiting | [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md). [Source decision and evidence](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md). |
+| Licensed C8 SPY/SSO source and provenance | Done | [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md#task-1-resolve-spy--sso-data-source--provenance-gate-c8-subset-of-task-2); [Option A source decision](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md) |
 | Shared research accounting owner | Done | [Task 3](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-3-specify-and-validate-one-accounting-owner); [contract and limited owner](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) |
 | Accounting acceptance | Running | [Task 5](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md#task-5-accounting-acceptance); [blocked decision v1](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) |
 

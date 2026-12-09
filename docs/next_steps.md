@@ -1,10 +1,11 @@
 # Next Steps
 
-2026-12-09 C8 owner decision. Choose free forward capture with Massive Basic, paid history
-and forward capture with EODHD All-World or Tiingo Power, or continued read-only and synthetic
-verification. The C8 source gate is Waiting. Full issuer-to-vendor reconciliation, raw execution
-price semantics and historical revision timing remain unverified. Purchase and durable capture
-require explicit approval. [Options, costs and evidence](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
+2026-12-09 C8 source decision (Option A approved). The owner selected Option A ($0/month
+Massive Stocks Basic with `adjusted=false` + State Street SPY / ProShares SSO issuer
+supplements) for forward `C8` capture through 2027-09-30. Unauthenticated probes cannot verify
+live delivery, auction-close semantics, or full `2006–2026` execution opens (out of scope under
+Option A). Proceeding to build the `C8` capture-to-accounting adapter (`Task 2`); paid purchase
+and live collector deployment remain unapproved. [Options, costs and evidence](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
 
 2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
 without the two-vendor review unavailable in this session. This does not clear the source,
@@ -228,8 +229,7 @@ None. No phase has a milestone under way right now. The separate [B5 and C8 prog
 
 The approved [B5 and C8 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md) is Running. The historical source audit is complete. Verified price, action and publication history still blocks registration and scoring. The proposed September 30, 2027 end remains conditional on a verified historical B5 warm-up or a later owner decision.
 
-Within the programme, the C8 SPY/SSO source milestone is Waiting for the owner decision above.
-The fixture and source schema are documented in the [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md).
+Within the programme, the C8 SPY/SSO source decision is Done (`Option A`: Massive Basic + issuer supplements for forward `2026–2027-09-30` capture); `Task 2` (`etf_provider_adapter.py`) is Running under the [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md).
 
 Task 3 is Done for the scoped synthetic shared owner and its independent whole-path re-review at `52a5ded8`. Its [contract and exclusions](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) remain applicable. Verified sources, integration, unsupported tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked by their stated gates.
 

@@ -33,9 +33,7 @@
 
 ### Task 1: Resolve `SPY` + `SSO` Data Source & Provenance Gate (C8 Subset of Task 2)
 
-Status: Waiting. The [source decision memo](../../../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
-and synthetic fixture are complete. The licensed tier, full-window reconciliation and verified
-execution data are pending. The owner must choose a path before purchase or durable capture.
+Status: Done (2026-12-09). Owner selected **Option A** (`Massive Stocks Basic` `$0/mo` + `State Street`/`ProShares` issuer supplements) for forward `C8` (`SPY` + `SSO`) through `2027-09-30`; historical `2006-06-21–2026-09-29` execution opens remain unverified/out of scope under Option A. See the [source decision memo](../../../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md).
 
 Narrow the open [provider and capture contract](../../../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) strictly to **`SPY` and `SSO`** (raw `open`/`close`, splits, distributions with ex/payable dates, and issuer tax character), obtain an explicit owner decision on the licensed data path, and record an immutable `C8` source specification.
 

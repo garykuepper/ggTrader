@@ -119,3 +119,5 @@ price pair marked adjusted. The existing payable-date fixture checks independent
 The proposed real-input path uses `capture_raw`, `verify_ledger`, `ledger_pin` and
 `PublishedRevision` for provenance, with `raw_tiingo_prices` and `require_payable_date` as
 existing contract checks. A provider adapter and real source verification remain pending.
+
+**2026-12-09, C8DataSpec v1.1 (Option A approved).** Owner selected **Option A** (`Massive Stocks Basic`, `$0/mo` with `adjusted=false` `o`/`c` bars, `dividends`, and `splits`, paired with `State Street` SPY and `ProShares` SSO issuer supplements) for forward `C8` capture through `2027-09-30`. `etf_capture` coverage checks (`require_action_coverage`, `read_action_coverage_v1`) must accept explicit `instruments=("SPY", "SSO")` without requiring `BIL`. Live authenticated delivery, auction-close behavior, and payable/tax-character reconciliation remain gated before scoring.
