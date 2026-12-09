@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-09: Documented the C8 SPY/SSO source and provenance contract and added a synthetic
+  check that rejects a missing raw open or an adjusted price pair. The read-only source review
+  found 81 SPY and 46 SSO issuer distributions with payable dates in the diagnostic window.
+  The full vendor comparison and source approval remain pending.
+  [C8 source decision](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
+
 - 2026-12-06: Enabled Ruff's `PLC0415` (import outside the top of a module) for `src/ggTrader`.
   Of the 77 findings in 25 files, 17 imports moved to the top of their module (no test replaces
   them at call time, the module still imports without a cycle and no error boundary or load

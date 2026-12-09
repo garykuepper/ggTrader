@@ -33,7 +33,11 @@
 
 ### Task 1: Resolve `SPY` + `SSO` Data Source & Provenance Gate (C8 Subset of Task 2)
 
-Narrow the open [provider and capture contract](../../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) strictly to **`SPY` and `SSO`** (raw `open`/`close`, splits, distributions with ex/payable dates, and issuer tax character), obtain an explicit owner decision on the licensed data path, and record an immutable `C8` source specification.
+Status: Waiting. The [source decision memo](../../../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
+and synthetic fixture are complete. The licensed tier, full-window reconciliation and verified
+execution data are pending. The owner must choose a path before purchase or durable capture.
+
+Narrow the open [provider and capture contract](../../../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) strictly to **`SPY` and `SSO`** (raw `open`/`close`, splits, distributions with ex/payable dates, and issuer tax character), obtain an explicit owner decision on the licensed data path, and record an immutable `C8` source specification.
 
 **Files:**
 - Modify: `research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md` (add scoped `C8 SPY/SSO` source decision appendix; preserve existing `B5` notes)
@@ -45,16 +49,20 @@ Narrow the open [provider and capture contract](../../research/audits/b5-c8-prog
 - Consumes: `src/ggTrader/lab/etf_capture.py` (`capture_raw`, `verify_ledger`, `ledger_pin`, `PublishedRevision`), `src/ggTrader/lab/etf_provider_contract.py` (`raw_tiingo_prices`, `require_payable_date`).
 - Produces: `C8DataSpec` fixture/schema contract specifying exact raw price fields, availability cutoff (`decision_at`), issuer action CSV/XLSX provenance (`State Street` SPY workbook SHA-256 `8a300282...`, `ProShares` SSO splits SHA-256 `0b5de5b7...` and `2014–2025` ICI supplements), and owner-approved source tier.
 
-- [ ] **Step 1: Read-only verification of `SPY`/`SSO` candidate source coverage & licensing gaps**
+- [x] **Step 1: Read-only review of `SPY`/`SSO` candidate source coverage & licensing gaps** (Done)
   Check public docs (no ingestion, no purchase) for:
-  1. **Free prospective-only path:** Massive Stocks Basic (`adjusted=false`, personal-use storage permitted, next-midnight availability paired cleanly with prior-day `t-1` signal → `t+1` open/close, plus `Massive` dividends/splits endpoints) reconciled against State Street `SPY` and ProShares `SSO` issuer files. Verify whether Massive Basic's 2-year window covers both `2025–2026` prospective warm-up and ongoing `2027-09-30` capture, and confirm `UPRO` (`2009-06` onward) availability notes for `C8` completeness.
+  1. **Free prospective-only path:** Massive Stocks Basic (`adjusted=false`, personal-use storage, release timing for a prior-day `t-1` signal and `t+1` open or close, plus dividends and splits endpoints) checked against State Street `SPY` and ProShares `SSO` issuer files where available. Verify whether Massive Basic's 2-year window covers both `2025–2026` prospective warm-up and ongoing `2027-09-30` capture, and confirm `UPRO` (`2009-06` onward) availability notes for `C8` completeness.
   2. **Low-cost historical+prospective path:** EODHD All-World (`$19.99/mo`, personal noncommercial storage permitted, 30+ yr raw OHLC + splits/dividends declaration/record/payment dates) vs Tiingo Power (`$30/mo`, noting `§1.6(b)` delete-on-cancel and `§1.6(c)` no-cross-validation restrictions).
   3. **Reconcile issuer actions for `SPY` (`2006-06-21`–`2026-09-29`) and `SSO` (`2006-06-21`–`2026-09-29`):** Check whether any `SPY` distribution discrepancies exist beyond `BIL` (the 2026-12-05 check showed all 61 `SPY` rows in `2011–2026` matched within `$0.000005`; extend the read-only issuer-to-vendor cross-check back to `2006-06-21` for `SPY` and all `71` `SSO` rows + `4` `SSO` 2:1 splits).
 
-- [ ] **Step 2: Write `research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md` and present owner decision gate**
+  Result: Current Massive documentation gives 20:15 Eastern for Basic REST. The public
+  probes did not supply vendor records for the full reconciliation. The memo records
+  the issuer counts, split comparison and remaining checks.
+
+- [x] **Step 2: Write `research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md` and prepare the owner decision gate** (Done)
   Record the exact trade-off table comparing (A) Free prospective-only (`Massive Basic` + issuer supplements for forward `2026–2027-09-30` scoring, leaving `2006–2026` diagnostic unverified for execution opens), vs (B) Paid personal historical+prospective (`EODHD $19.99/mo` or `Tiingo Power $30/mo`), vs (C) Continuing read-only/synthetic verification only. **Stop for owner approval** before purchasing any subscription or ingesting real market bytes into a durable ledger.
 
-- [ ] **Step 3: Add provider-contract fixture tests for the chosen `C8` source schema in `tests/lab/test_etf_capture.py`**
+- [x] **Step 3: Add provider-contract fixture tests for the `C8` raw price schema in `tests/lab/test_etf_capture.py`** (Done)
 
 ```python
 def test_c8_provider_contract_rejects_missing_raw_open_or_split_adjusted_close() -> None:
@@ -64,17 +72,18 @@ def test_c8_provider_contract_rejects_missing_raw_open_or_split_adjusted_close()
         raw_tiingo_prices({"open": 499.0, "close": 500.0, "adjusted": True})
 ```
 
-- [ ] **Step 4: Run targeted capture tests to verify contract checks pass**
+- [x] **Step 4: Run targeted capture tests to verify contract checks pass** (Done)
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh tests/lab/test_etf_capture.py`
-  Expected: `PASS` with zero failures.
+  Result: 51 passed, zero failures. This verifies the synthetic capture contract.
 
-- [ ] **Step 5: Update tracking docs (`docs/roadmap.md`, `docs/next_steps.md`) and commit Task 1 deliverable**
+- [x] **Step 5: Update tracking docs and commit Task 1 deliverable** (Done)
 
 ```bash
 git add research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md \
         research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md \
         research/audits/b5-c8-programme/2026-12-04-etf-price-provider-follow-up.md \
-        tests/lab/test_etf_capture.py docs/roadmap.md docs/next_steps.md
+        tests/lab/test_etf_capture.py docs/roadmap.md docs/next_steps.md \
+        docs/changelog.md docs/superpowers/plans/2026-12-09-c8-completion.md
 git commit -m "docs(c8): scope SPY/SSO source decision and provider contract checks"
 ```
 

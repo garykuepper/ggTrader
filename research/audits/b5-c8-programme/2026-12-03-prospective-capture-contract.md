@@ -75,3 +75,47 @@ The local library's *Algorithmic Trading A–Z* bundle, “In-Sample Backtesting
 problem of using information unavailable during the period being analyzed. The Trading and
 Mathematics-Statistics paper index was stale; 42 papers were unclassified and 75 bundle items lacked
 searchable text, so that search is not exhaustive.
+
+## C8 SPY and SSO source contract
+
+**2026-12-09, C8DataSpec v1.** This version fixes the proposed input schema for C8.
+The approval fields remain pending. Record a new version with the owner's decision and source
+pins after verification. [Options and evidence](2026-12-09-c8-spy-sso-source-decision.md)
+
+| Field | Required evidence |
+|---|---|
+| `instruments`, `currency` | Exactly `SPY` and `SSO`, in USD, identified by source symbol and exchange session. |
+| `source_tier`, `approval` | Pending. Pin the selected vendor, plan, endpoints, settings, dated terms, permitted retention and reconciliation, and an explicit owner decision. |
+| `session_date`, `open`, `close` | Exchange session and two finite positive, as-traded prices without split or dividend adjustments. Massive uses `o` and `c` with request and response evidence of `adjusted=false`. EODHD uses EOD `open` and `close`, and Tiingo uses EOD `open` and `close`. For every candidate, pin the session and price construction, verify the intended execution reference and stop on missing or ambiguous fields. Exclude adjusted or split-restated prices. |
+| `decision_at` | A timezone-aware cutoff pinned before the intended execution open or close. Verify the prior-session reference was available by this cutoff and use it for sizing. Require a verified separate pre-close snapshot if an order uses same-session information. |
+| `splits` | Source-qualified event ID, instrument, effective session, new-to-old share ratio and separately evidenced availability. Verify completeness, including an explicit covered interval with zero splits where supported. |
+| `distributions` | Source-qualified event ID, instrument, ex-date, payable date and original USD cash per share. Establish entitlement and cash availability separately. Missing, late or unmatched payable evidence blocks treating the distribution as spendable. |
+| `tax_character` | Issuer classification tied to the same economic event, with component amounts, tax year and the independently dated classification revision. Late annual classifications are available only for subsequent processing. |
+| `provenance`, `ledger_pin` | Exact bytes, SHA-256, source and endpoint, revision, requested dates, observation time in UTC and any independently evidenced publication time for the exact revision. Verify a pinned ledger head and all blobs before selecting prices and action claims. |
+
+For prospective inputs, the response or issuer artifact must have been observed by
+`decision_at`. When a publication instant is supplied, it must also be at or before that cutoff.
+For historical reconstruction, an earlier publication instant is usable only through
+`PublishedRevision` when it binds the exact byte digest. Otherwise use `observed_at_utc`.
+A bar timestamp, general release schedule or HTTP modification date alone cannot establish
+historical knowledge. The eventual execution-session price can be used to account for the fill
+once available. Order sizing uses the eligible prior-session reference.
+
+Issuer provenance for this draft uses the dated audit identifiers below. Each later retrieved
+revision needs its own hash, observation time, source locator and coverage check.
+
+| Instrument and stream | Issuer artifact and pin |
+|---|---|
+| SPY distributions | State Street historical distributions workbook, `dividend` sheet, 2026-12-03 SHA-256 `8a300282cc92565346d8e0a9d0bacda343524d6c6e168fe331e8f13deb139837`. The Dec. 9 version is recorded in the source decision. |
+| SPY splits | Complete issuer or listing-venue coverage remains pending. |
+| SPY tax character | State Street ICI primary and secondary workbooks for the applicable years. The Dec. 3 audit pins the 2025 workbook versions. Historical-year coverage remains pending. |
+| SSO splits | ProShares split history CSV, 2026-12-03 SHA-256 `0b5de5b78ccefc166a57f6c16a2da779e701bf5f8db92009b15d86383ee7d7be`, matched on 2026-12-09. |
+| SSO distributions and tax character | ProShares annual fund distribution records and Investment Company Institute (ICI) primary and secondary supplements, with public archive years 2014–2025 as of review. Pin the relevant year and exact revision and resolve earlier gaps with issuer evidence. |
+
+[Dec. 3 issuer audit and exact source URLs](2026-12-03-etf-data-feasibility.md#retrieval-provenance), [ProShares tax supplement archive](https://www.proshares.com/resources/tax-and-filing-documents/tax-supplements)
+
+The synthetic fixture exercises the existing raw-price check, including a missing open and a
+price pair marked adjusted. The existing payable-date fixture checks independent availability.
+The proposed real-input path uses `capture_raw`, `verify_ledger`, `ledger_pin` and
+`PublishedRevision` for provenance, with `raw_tiingo_prices` and `require_payable_date` as
+existing contract checks. A provider adapter and real source verification remain pending.

@@ -45,6 +45,14 @@ def test_tiingo_raw_fields_cannot_be_replaced_with_adjusted_fields() -> None:
     assert raw_tiingo_prices({"open": 98, "close": 100, "adjOpen": 49, "adjClose": 50}) == (98, 100)
 
 
+def test_c8_provider_contract_rejects_missing_raw_open_or_split_adjusted_close() -> None:
+    """Reject incomplete or split-adjusted C8 execution prices."""
+    with pytest.raises(CaptureError, match="raw open and close"):
+        raw_tiingo_prices({"open": None, "close": 500.0, "adjusted": False})
+    with pytest.raises(CaptureError, match="raw open and close"):
+        raw_tiingo_prices({"open": 499.0, "close": 500.0, "adjusted": True})
+
+
 def test_payable_evidence_is_not_available_before_its_own_observation() -> None:
     """An ex-date and amount alone cannot establish a payable cash date."""
     distribution = {
