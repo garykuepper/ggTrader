@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, pandas, Decimal, `pandas_market_calendars`, `ggTrader.lab` file-backed capture and journal modules, pytest via `scripts/run_tests.sh`, Ruff (`ruff check .`, `ruff format --check .`).
 
-**Spec:** [B5 and C8 blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); [C8 backlog specification](../../research/candidates/realistic-letf-simulation-and-after-tax-accounting-standard-method.md); preserves prior blocked evidence in [Task 5 v1 blocked decision](../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) and supersedes only `C8`'s dependency coupling inside [the combined blocker-resolution plan](2026-12-03-b5-c8-blocker-resolution.md).
+**Spec:** [B5 and C8 blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md). The [C8 backlog specification](../../../research/candidates/realistic-letf-simulation-and-after-tax-accounting-standard-method.md) and [Task 5 v1 blocked decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) document the requirements and prior blocked evidence. This plan supersedes C8's dependency coupling in [the combined blocker-resolution plan](2026-12-03-b5-c8-blocker-resolution.md).
 
 Phase status: Running. The offline milestones are complete. Independent review and prospective activation remain open.
 
@@ -138,7 +138,7 @@ closed the bridge findings at `3da44721`. Live source verification stays open.
 
 ### Task 3: Close Real-Input `v24` Exclusions & Issue `C8` Accounting Acceptance (`Task 5 v2`)
 
-Status: Done for pinned fixture mechanics. [Task 5 v2](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the C8 accounting mechanics on pinned v25 fixtures. The controller’s independent whole-path review and Option A live ledger binding remain open.
+Status: Done for pinned fixture mechanics. [Task 5 v2](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the C8 accounting mechanics on pinned v25 fixtures. The final scoped re-review and Option A live ledger binding remain open.
 
 Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining `v24` exclusions named in [Task 5 v1 blocked decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md#L31-L41), extend the manifest to `v25` while preserving `v1`–`v24` replay, and record the supported mechanics at a pinned code revision and fixture hashes. Authentication of the Option A forward ledger remains a separate gate.
 
@@ -253,7 +253,7 @@ git commit -m "feat(c8): add sso-allocation-review study and C8 verification out
 ### Task 5: Prospective Registration Package, Repo-Wide Gates, Two-Vendor Reviews & Doc Reconciliation (`Task 8`)
 
 Status: Running. The [timestamped proposal](../../../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) and local
-verification are complete. The controller owns the two-vendor review. The proposal requires separate
+verification are complete. The review fixes are ready for the controller's final scoped re-review. The proposal requires separate
 authorization for capture and registration and verified readiness before scoring.
 
 - [x] **Step 1 (Done): Draft the prospective registration proposal.** The common start is strictly after
@@ -263,7 +263,8 @@ authorization for capture and registration and verified readiness before scoring
   evidence pins, candidate contents, the verdict register and both study layouts. Run
   `scripts/run_tests.sh --full` with the local project interpreter and capped runner.
 - [ ] **Step 3 (Running): Obtain two independent reviews from different vendors.** The
-  controller reviews the combined Tasks 2–5 evidence and resolves findings before any merge.
+  initial reviews are complete and their findings have been addressed. The controller owns
+  the final scoped re-review before any merge.
 - [x] **Step 4 (Done): Reconcile the tracking documents and research roster.** The C8 backlog card
   is built, blocked on live data. B5's source, warm-up and accounting gates remain in its plan.
 - [x] **Step 5 (Done): Commit the proposal, tests and tracking updates locally.** Push and

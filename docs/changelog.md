@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-12-09. The C8 adapter rejects multiple split events for one instrument
+  in a session before the caller advances its journal. Added coverage for
+  that rejection and the prospective study proposal filename. A clean rerun
+  reproduced all 68 offline fixture cases. The review fixes are ready for
+  the controller's final scoped re-review.
+  [Fixture report](../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md).
+
 - 2026-12-09. Drafted the C8 SPY/SSO prospective registration under Option A.
   Scoring would end 2027-09-30, with a separate proposed 2028-06-30 accounting
   cutoff. Capture and registration await separate approvals. Added coverage

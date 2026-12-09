@@ -20965,14 +20965,14 @@
     }
   },
   "provenance": {
-    "git_sha": "65f75d84840166951917a0880d45fc49717a37fc",
-    "git_dirty": true,
-    "diff_sha256": "2126e39daebce220f7a79f0547cad7d1584686b6532d98e09632fbaadbcf8ff1",
+    "git_sha": "8b8a45d94fc722eb28420c3a62c92dee614de61e",
+    "git_dirty": false,
+    "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13",
     "code_sha256": {
-      "research/allocation/sso-allocation-review/code/run.py": "7c843a160f2760fa0b3d300f7303c5a326e933bf9c1d16c0dc9a09be8c6f78b7",
-      "research/allocation/sso-allocation-review/code/metrics.py": "f68e4dee5c7699e342477358e1f85fafc5d3769257fe1900f1e3d26ccc2daa47",
+      "research/allocation/sso-allocation-review/code/run.py": "1e1039ace550389783d515de6f64cd8f8a59576b15790946abe94b856c4d61f8",
+      "research/allocation/sso-allocation-review/code/metrics.py": "67aab8c71c6a813988265e96a0ee6513d467e52f0629dac802d0f359cff25cb0",
       "src/ggTrader/lab/research_accounting_journal.py": "0311b11aa1d0c2977bcd13037b8d9855039c58a4f9c0b48270ba209b2011bf8d",
       "src/ggTrader/lab/research_accounting.py": "631975c9a644d50eae58ee2faf6c9a43552edcb72b8dc7cc3c240de3183dfe7e"
     }

@@ -233,8 +233,8 @@ warm-up and accepted accounting. Its proposed 2027-09-30 end remains conditional
 on a verified historical warm-up or a later owner decision.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) is
-Running while the controller arranges independent whole-package review by two
-vendors. Option A is the chosen source at $0/month. Authenticated capture,
+Running. The review fixes are ready for the controller's final scoped re-review.
+Option A is the chosen source at $0/month. Authenticated capture,
 forward readiness and registration are Waiting. Real historical execution
 opens remain outside Option A. The scoped bridge, journal and allocation
 fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).

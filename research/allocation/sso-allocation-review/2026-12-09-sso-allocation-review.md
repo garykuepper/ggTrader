@@ -16,6 +16,10 @@ tax from portfolio cash in January. The inherited 70/30 control paid $0 for
 that year. The main fixture ran from 2025-12-29 through 2026-01-08.
 [Raw results, `comparisons` and `stress`](_sso_allocation_fixture_results.json).
 
+The clean rerun at Git `8b8a45d94fc722eb28420c3a62c92dee614de61e` reproduced all
+68 cases. The raw results file has SHA-256
+`1c633c0f81ef24b062af4b277292947d9f1712cbf4d49a0b77ca857a72e8b639`.
+
 The driver checks the NYSE calendar and reads fictional, timestamped raw
 open and close records through the verified SPY/SSO adapter. Orders use the
 prior session's close and fill at the next open. The version 25 journal

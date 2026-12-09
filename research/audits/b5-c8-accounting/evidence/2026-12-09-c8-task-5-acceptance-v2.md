@@ -10,13 +10,17 @@ controller.
 
 | Evidence | Pin |
 | --- | --- |
-| Accounting and adapter code with configurable v25 tax rates | Git `5089a2156dc1d2af9b9a1bba826aad944dde2dde` |
+| Final verified accounting and adapter source with configurable v25 tax rates | Git `8b8a45d94fc722eb28420c3a62c92dee614de61e` |
 | Original v25 accounting acceptance run | Git `38fb8960aff9b4230e2a61f32d8da73b03779aa1` |
 | [Precommitted hand cases](2026-12-09-c8-real-action-hand-cases.md), original version | Git `e23c8008`, SHA-256 `65c50f1ad3726d6cb3f6d738b7a6d0c47b856a3fa9d2dc4e47c2a7eade243022` |
 | [Reconciled hand cases](2026-12-09-c8-real-action-hand-cases.md), as of Task 4 | Git `5089a215`, SHA-256 `2fc5f31492e780f5222fcf234305055be523631f6db7de090b7fc3aaf49268f4` |
 | [Real-shape fixture inputs](../../../paper-system/tax-lots/code/tests/fixtures/c8_v25_sessions.json) | SHA-256 `27dc6ae4b7cc7fa13142b0af1160aa769ece39b6b1ff65c7a92716be5840a9af` |
 | [Fixture construction and checks at the original acceptance revision](../../../paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py) | Git `38fb8960`, SHA-256 `45d47ce6ccb8d74fc1aac5320dc2ce39a7b13a52eb20b9d4cc81c42c2323fce4` |
 | [Raw fixture journal results and per-session capture heads](_c8_v25_fixture_results.json) | SHA-256 `d2727912e39a673b8d231238b4626a3f8ab17a1c5232ec98daab31bb5a0512be` |
+
+After `5089a215`, commit `8b8a45d9` added a guard against multiple split events
+for one instrument in a session. The regression test confirms the adapter
+rejects the session and preserves the durable caller's head.
 
 The November 20, 2025 SSO split uses the issuer's date and 2-for-1 ratio.
 The remaining account and session inputs are constructed. The issuer audit
