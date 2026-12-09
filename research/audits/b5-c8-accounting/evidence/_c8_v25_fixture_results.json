@@ -1,0 +1,710 @@
+{
+  "provenance": {
+    "code_commit": "38fb8960aff9b4230e2a61f32d8da73b03779aa1",
+    "source": "constructed provider-shaped fixture sessions and standalone journal tests",
+    "live_option_a_capture": false,
+    "manifest_version": 25
+  },
+  "result": {
+    "split_and_carry_taxable": {
+      "eval_start": "2025-11-18",
+      "eval_end": "2026-01-21",
+      "cash": 2272.07,
+      "journal_head": "b9e3068600b2aee6e52d4aa132376b894e6e754a93dd4bf780b6dd7733c5cb9b",
+      "marks": [
+        {
+          "day": "2025-11-20",
+          "gross_value": 2215.0,
+          "provisional": true,
+          "tax_liability": 0.0,
+          "value": 2215.0
+        },
+        {
+          "day": "2025-12-31",
+          "gross_value": 2215.0,
+          "provisional": true,
+          "tax_liability": 0.0,
+          "value": 2215.0
+        },
+        {
+          "day": "2026-01-20",
+          "gross_value": 2440.92,
+          "provisional": false,
+          "tax_liability": 0.0,
+          "value": 2440.92
+        }
+      ],
+      "confirmed_close": {
+        "day": "2026-01-21",
+        "gross_value": 2272.07,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 2272.07
+      },
+      "scoring_mark": {
+        "day": "2026-01-21",
+        "gross_value": 2272.07,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 2272.07
+      },
+      "capture_sessions": [
+        {
+          "day": "2025-11-18",
+          "final_record_sha256": "c36b7e3c8a3c73fe63f7b93b5c3cc2e7b4d0b52aa52bf1e96176ccc27e85e091",
+          "record_count": 7
+        },
+        {
+          "day": "2025-11-19",
+          "final_record_sha256": "74d3d06ef249a94485073929cbdb6fa0cc39da0bbc6e8b18925e4eae05abf69d",
+          "record_count": 6
+        },
+        {
+          "day": "2025-11-20",
+          "final_record_sha256": "dc81a8fda93e45f24f76db1b53c6f79d6896eadd18a57efe60b6e0e102cb38dd",
+          "record_count": 7
+        },
+        {
+          "day": "2025-11-21",
+          "final_record_sha256": "15dcb8584f0ab69cd0ee84a89cb786c0cd5d927d85de093c7e56a4f99169ec93",
+          "record_count": 7
+        },
+        {
+          "day": "2025-12-31",
+          "final_record_sha256": "e15fc9b99b70e51a42efca481aff88033b3b6d523a124fdae6288889ae78ce73",
+          "record_count": 6
+        },
+        {
+          "day": "2026-01-02",
+          "final_record_sha256": "0b0e41b32280d7f5442213682365e95c1f8aab03c152a2fa4a02bf14d49c5ec9",
+          "record_count": 6
+        },
+        {
+          "day": "2026-01-20",
+          "final_record_sha256": "360071af17290c49fbf2efa52c8c51b9f1c2389efca9d78a1fc2141409223eaf",
+          "record_count": 7
+        },
+        {
+          "day": "2026-01-21",
+          "final_record_sha256": "29c7863977b412289c9f952eb4e600d81a24b6f0f4d475913459dec568f5d4ab",
+          "record_count": 6
+        }
+      ],
+      "tax_and_wash_events": [
+        {
+          "date": "2025-12-31",
+          "hash": "a69037f961400b1d1118e201961d4bded5476bb21d4fca0af12515d6d84e85be",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 0.0,
+            "cf_lt": -2.0,
+            "cf_st": -43.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "st_tax": 0.0,
+            "year": 2025
+          }
+        },
+        {
+          "date": "2026-01-02",
+          "hash": "1bbdef420954e9ece963d5c8ef14cda119eb55628e2386d11f81f9d8b78c00cf",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 0.0
+          }
+        },
+        {
+          "date": "2026-01-20",
+          "hash": "ae3182e97af3ac5e7c10cf9447775060dd7b1d8d8a242877696ddde39cea9235",
+          "kind": "in_year_ric_classification",
+          "payload": {
+            "classification": {
+              "available": "2026-01-20",
+              "complete_holding_history": true,
+              "eligible_fraction": 0.5,
+              "no_diminished_risk": true,
+              "ordinary": true,
+              "revision": "fixture-character-v1",
+              "source": "proshares"
+            },
+            "id": "fixture-sso-dividend",
+            "qualified_amount": 8.0,
+            "tax_year": 2025,
+            "unqualified_amount": 12.0
+          }
+        },
+        {
+          "date": "2026-01-20",
+          "hash": "21807da65937598226c3d3177b9ac2fc2de35344769a14cbb76cef122f383be1",
+          "kind": "tax_adjustment",
+          "payload": {
+            "amount": 4.08,
+            "cf_lt": -2.0,
+            "cf_st": -43.0,
+            "dividend_tax": 4.08,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "ref_seq": 10,
+            "revised_tax": 4.08,
+            "st_tax": 0.0,
+            "year": 2025
+          }
+        },
+        {
+          "date": "2026-01-20",
+          "hash": "2065a9fb8167335191720ded123123b7476aa9e11e1dac417ae30c05ba608c6e",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 4.08
+          }
+        },
+        {
+          "date": "2026-01-21",
+          "hash": "657e45f038594147fa262cbc4ac24ee4f116ceb355291659718f0dc288f5cb85",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 2.85,
+            "cf_lt": 0.0,
+            "cf_st": 0.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 2.85,
+            "st_tax": 0.0,
+            "year": 2026
+          }
+        },
+        {
+          "date": "2026-01-21",
+          "hash": "f8be5782610b8277af6c2facc3ef7c2f16659efebaba2a237a8030ddde52ac3f",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 2.8499999999999996
+          }
+        }
+      ]
+    },
+    "split_and_carry_tax_floor": {
+      "eval_start": "2025-11-18",
+      "eval_end": "2026-01-21",
+      "cash": 2254.92,
+      "journal_head": "c45ab0494f3de9251f06c0d0c49fb56903ad3c4cd23198c5f81030bfa6970d3a",
+      "marks": [
+        {
+          "day": "2025-11-20",
+          "gross_value": 2215.0,
+          "provisional": true,
+          "tax_liability": 0.0,
+          "value": 2215.0
+        },
+        {
+          "day": "2025-12-31",
+          "gross_value": 2215.0,
+          "provisional": true,
+          "tax_liability": 0.0,
+          "value": 2215.0
+        },
+        {
+          "day": "2026-01-20",
+          "gross_value": 2440.92,
+          "provisional": false,
+          "tax_liability": 0.0,
+          "value": 2440.92
+        }
+      ],
+      "confirmed_close": {
+        "day": "2026-01-21",
+        "gross_value": 2254.92,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 2254.92
+      },
+      "scoring_mark": {
+        "day": "2026-01-21",
+        "gross_value": 2254.92,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 2254.92
+      },
+      "capture_sessions": [
+        {
+          "day": "2025-11-18",
+          "final_record_sha256": "c36b7e3c8a3c73fe63f7b93b5c3cc2e7b4d0b52aa52bf1e96176ccc27e85e091",
+          "record_count": 7
+        },
+        {
+          "day": "2025-11-19",
+          "final_record_sha256": "74d3d06ef249a94485073929cbdb6fa0cc39da0bbc6e8b18925e4eae05abf69d",
+          "record_count": 6
+        },
+        {
+          "day": "2025-11-20",
+          "final_record_sha256": "dc81a8fda93e45f24f76db1b53c6f79d6896eadd18a57efe60b6e0e102cb38dd",
+          "record_count": 7
+        },
+        {
+          "day": "2025-11-21",
+          "final_record_sha256": "15dcb8584f0ab69cd0ee84a89cb786c0cd5d927d85de093c7e56a4f99169ec93",
+          "record_count": 7
+        },
+        {
+          "day": "2025-12-31",
+          "final_record_sha256": "e15fc9b99b70e51a42efca481aff88033b3b6d523a124fdae6288889ae78ce73",
+          "record_count": 6
+        },
+        {
+          "day": "2026-01-02",
+          "final_record_sha256": "0b0e41b32280d7f5442213682365e95c1f8aab03c152a2fa4a02bf14d49c5ec9",
+          "record_count": 6
+        },
+        {
+          "day": "2026-01-20",
+          "final_record_sha256": "360071af17290c49fbf2efa52c8c51b9f1c2389efca9d78a1fc2141409223eaf",
+          "record_count": 7
+        },
+        {
+          "day": "2026-01-21",
+          "final_record_sha256": "9d6df1a62854580230e839dbcce6259e1c01b34903517a64b2ca2ad298afaf75",
+          "record_count": 6
+        }
+      ],
+      "tax_and_wash_events": [
+        {
+          "date": "2025-12-31",
+          "hash": "a69037f961400b1d1118e201961d4bded5476bb21d4fca0af12515d6d84e85be",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 0.0,
+            "cf_lt": -2.0,
+            "cf_st": -43.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "st_tax": 0.0,
+            "year": 2025
+          }
+        },
+        {
+          "date": "2026-01-02",
+          "hash": "1bbdef420954e9ece963d5c8ef14cda119eb55628e2386d11f81f9d8b78c00cf",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 0.0
+          }
+        },
+        {
+          "date": "2026-01-20",
+          "hash": "ae3182e97af3ac5e7c10cf9447775060dd7b1d8d8a242877696ddde39cea9235",
+          "kind": "in_year_ric_classification",
+          "payload": {
+            "classification": {
+              "available": "2026-01-20",
+              "complete_holding_history": true,
+              "eligible_fraction": 0.5,
+              "no_diminished_risk": true,
+              "ordinary": true,
+              "revision": "fixture-character-v1",
+              "source": "proshares"
+            },
+            "id": "fixture-sso-dividend",
+            "qualified_amount": 8.0,
+            "tax_year": 2025,
+            "unqualified_amount": 12.0
+          }
+        },
+        {
+          "date": "2026-01-20",
+          "hash": "21807da65937598226c3d3177b9ac2fc2de35344769a14cbb76cef122f383be1",
+          "kind": "tax_adjustment",
+          "payload": {
+            "amount": 4.08,
+            "cf_lt": -2.0,
+            "cf_st": -43.0,
+            "dividend_tax": 4.08,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "ref_seq": 10,
+            "revised_tax": 4.08,
+            "st_tax": 0.0,
+            "year": 2025
+          }
+        },
+        {
+          "date": "2026-01-20",
+          "hash": "2065a9fb8167335191720ded123123b7476aa9e11e1dac417ae30c05ba608c6e",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 4.08
+          }
+        },
+        {
+          "date": "2026-01-21",
+          "hash": "a6d40ed6df5fe6ed3aaac6c81100f7db0370b884e3052ec8f6d6b7a20ec41b3e",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 0.0,
+            "cf_lt": 0.0,
+            "cf_st": -1.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "st_tax": 0.0,
+            "year": 2026
+          }
+        },
+        {
+          "date": "2026-01-21",
+          "hash": "35984c63084e7523adcd2e7db894fe21ec955cdea8fddbfca3875f9ebd27792e",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 0.0
+          }
+        }
+      ]
+    },
+    "wash_sell_first_same_symbol": {
+      "eval_start": "2026-01-05",
+      "eval_end": "2026-02-06",
+      "cash": 310.64,
+      "journal_head": "caaa07c8bcbde10032031bf092ab65b8135681e976ec46a953708006e5dd5f9f",
+      "marks": [],
+      "confirmed_close": {
+        "day": "2026-02-06",
+        "gross_value": 310.64,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 310.64
+      },
+      "scoring_mark": {
+        "day": "2026-02-06",
+        "gross_value": 310.64,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 310.64
+      },
+      "capture_sessions": [
+        {
+          "day": "2026-01-05",
+          "final_record_sha256": "b2b9afb24f2c36ca0029b4b1c1fee2a24f82f372831b2393796563d85e14d623",
+          "record_count": 6
+        },
+        {
+          "day": "2026-02-06",
+          "final_record_sha256": "6615d1b6b19f57fa953929caa14c769d65eb01d64390d467c7561cf08b29b9ae",
+          "record_count": 6
+        }
+      ],
+      "tax_and_wash_events": [
+        {
+          "date": "2026-02-06",
+          "hash": "cf8298bb393572c359b5d6fe0d411ba413a1ecdf0b56b94f3dab4d7faf92ccf9",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 3.36,
+            "cf_lt": 0.0,
+            "cf_st": 0.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "st_tax": 3.36,
+            "year": 2026
+          }
+        },
+        {
+          "date": "2026-02-06",
+          "hash": "98c2b3d8b40d177b24382d08ce456ce345a71b33967cd3dcdd0976297ce30b1f",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 3.36
+          }
+        }
+      ]
+    },
+    "wash_sell_first_paired": {
+      "eval_start": "2026-01-05",
+      "eval_end": "2026-02-06",
+      "cash": 311.9,
+      "journal_head": "3a54559b937d1df5db42e201367fe8ed04f5a23b10123f721867761e60294d81",
+      "marks": [],
+      "confirmed_close": {
+        "day": "2026-02-06",
+        "gross_value": 311.9,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 311.9
+      },
+      "scoring_mark": {
+        "day": "2026-02-06",
+        "gross_value": 311.9,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 311.9
+      },
+      "capture_sessions": [
+        {
+          "day": "2026-01-05",
+          "final_record_sha256": "b2b9afb24f2c36ca0029b4b1c1fee2a24f82f372831b2393796563d85e14d623",
+          "record_count": 6
+        },
+        {
+          "day": "2026-02-06",
+          "final_record_sha256": "6615d1b6b19f57fa953929caa14c769d65eb01d64390d467c7561cf08b29b9ae",
+          "record_count": 6
+        }
+      ],
+      "tax_and_wash_events": [
+        {
+          "date": "2026-01-05",
+          "hash": "1a65b5d608ec5520402d63ce934c47a933baea93ebefa231bda4f2919f117b85",
+          "kind": "wash_adjustment",
+          "payload": {
+            "acquired": "2024-10-01T00:00:00",
+            "basis_per_share": 42.0,
+            "disallowed": 42.0,
+            "qty": 2.0,
+            "ref_seq": 2,
+            "replacement_lot_id": "L000001",
+            "sold_lot_id": "SPY-old"
+          }
+        },
+        {
+          "date": "2026-02-06",
+          "hash": "840e98effc81299b7b4c14eea143f898be95a4efdd5e5602b908037b3785d18c",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 2.1,
+            "cf_lt": 0.0,
+            "cf_st": 0.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 2.1,
+            "st_tax": 0.0,
+            "year": 2026
+          }
+        },
+        {
+          "date": "2026-02-06",
+          "hash": "e52147f6e98cbd04dedb2f85997de42d4406377157ac41428dad1798a7857d56",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 2.1
+          }
+        }
+      ]
+    },
+    "wash_buy_first_same_symbol": {
+      "eval_start": "2026-01-05",
+      "eval_end": "2026-02-06",
+      "cash": 310.64,
+      "journal_head": "0275077441beb88fb1c48a07c2f568b85e60a6939d7aaa3e5ceabebdc91f1419",
+      "marks": [],
+      "confirmed_close": {
+        "day": "2026-02-06",
+        "gross_value": 310.64,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 310.64
+      },
+      "scoring_mark": {
+        "day": "2026-02-06",
+        "gross_value": 310.64,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 310.64
+      },
+      "capture_sessions": [
+        {
+          "day": "2026-01-05",
+          "final_record_sha256": "b2b9afb24f2c36ca0029b4b1c1fee2a24f82f372831b2393796563d85e14d623",
+          "record_count": 6
+        },
+        {
+          "day": "2026-02-06",
+          "final_record_sha256": "6615d1b6b19f57fa953929caa14c769d65eb01d64390d467c7561cf08b29b9ae",
+          "record_count": 6
+        }
+      ],
+      "tax_and_wash_events": [
+        {
+          "date": "2026-02-06",
+          "hash": "3a05a7a6dd5344bd5f7a1103cc112fa84b63c90b266c196060a13f5cb7602eef",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 3.36,
+            "cf_lt": 0.0,
+            "cf_st": 0.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 0.0,
+            "st_tax": 3.36,
+            "year": 2026
+          }
+        },
+        {
+          "date": "2026-02-06",
+          "hash": "1432c79871592a8e5f7306a76e4a5f63fc43fab43ac07b7838c9658fd32be85f",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 3.36
+          }
+        }
+      ]
+    },
+    "wash_buy_first_paired": {
+      "eval_start": "2026-01-05",
+      "eval_end": "2026-02-06",
+      "cash": 311.9,
+      "journal_head": "2faff619b22af67c3963adfd5a6451eb066058d9c34d6e39df5b0aa854c387e7",
+      "marks": [],
+      "confirmed_close": {
+        "day": "2026-02-06",
+        "gross_value": 311.9,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 311.9
+      },
+      "scoring_mark": {
+        "day": "2026-02-06",
+        "gross_value": 311.9,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 311.9
+      },
+      "capture_sessions": [
+        {
+          "day": "2026-01-05",
+          "final_record_sha256": "b2b9afb24f2c36ca0029b4b1c1fee2a24f82f372831b2393796563d85e14d623",
+          "record_count": 6
+        },
+        {
+          "day": "2026-02-06",
+          "final_record_sha256": "6615d1b6b19f57fa953929caa14c769d65eb01d64390d467c7561cf08b29b9ae",
+          "record_count": 6
+        }
+      ],
+      "tax_and_wash_events": [
+        {
+          "date": "2026-01-05",
+          "hash": "55c02db85685a208618dc3ce159254b952819b117dd682d6e68ac81dee9d0ea1",
+          "kind": "wash_adjustment",
+          "payload": {
+            "acquired": "2024-10-01T00:00:00",
+            "basis_per_share": 42.0,
+            "disallowed": 42.0,
+            "qty": 2.0,
+            "ref_seq": 4,
+            "replacement_lot_id": "L000001",
+            "sold_lot_id": "SPY-old"
+          }
+        },
+        {
+          "date": "2026-02-06",
+          "hash": "50d18f4bebde63bb997708d9383d8c166a96b91d74c66221a792c1f398733007",
+          "kind": "tax_assessment",
+          "payload": {
+            "amount": 2.1,
+            "cf_lt": 0.0,
+            "cf_st": 0.0,
+            "dividend_tax": 0.0,
+            "interest_tax": 0.0,
+            "lt_tax": 2.1,
+            "st_tax": 0.0,
+            "year": 2026
+          }
+        },
+        {
+          "date": "2026-02-06",
+          "hash": "712d39c0ec406798a8b4c95e2a2c1bb641affba03414e79de6ed5843e2ccb1f2",
+          "kind": "tax_payment",
+          "payload": {
+            "amount": 2.1
+          }
+        }
+      ]
+    },
+    "transition": {
+      "eval_start": "2026-01-05",
+      "eval_end": "2026-01-05",
+      "cash": 0.0,
+      "journal_head": "bef9ed93e377934c865f7daefa0239ab82ee4eaf8246c5ded359ba115a0fb57c",
+      "marks": [
+        {
+          "day": "2026-01-05",
+          "gross_value": 1000.0,
+          "provisional": false,
+          "tax_liability": 8.85,
+          "value": 991.15
+        }
+      ],
+      "confirmed_close": null,
+      "scoring_mark": null,
+      "capture_sessions": [
+        {
+          "day": "2026-01-05",
+          "final_record_sha256": "6b51d0525c0621a592656edb57dc7989ffc2ccb8795d0e7231d8466f9af818f3",
+          "record_count": 6
+        }
+      ]
+    },
+    "terminal_same_year_receipt": {
+      "eval_start": "2025-11-18",
+      "eval_end": "2025-11-21",
+      "cash": 90.52,
+      "journal_head": "e9be4cf3cfefa4768a4e9b2b3a802eab44af86394175ada8b45218517c770f2c",
+      "marks": [],
+      "confirmed_close": {
+        "day": "2025-11-21",
+        "gross_value": 90.52,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 90.52
+      },
+      "scoring_mark": {
+        "day": "2025-11-19",
+        "gross_value": 91.0,
+        "provisional": true,
+        "tax_liability": 0.0,
+        "value": 91.0
+      },
+      "capture_sessions": [
+        {
+          "day": "2025-11-18",
+          "final_record_sha256": "c36b7e3c8a3c73fe63f7b93b5c3cc2e7b4d0b52aa52bf1e96176ccc27e85e091",
+          "record_count": 7
+        },
+        {
+          "day": "2025-11-19",
+          "final_record_sha256": "74d3d06ef249a94485073929cbdb6fa0cc39da0bbc6e8b18925e4eae05abf69d",
+          "record_count": 6
+        },
+        {
+          "day": "2025-11-21",
+          "final_record_sha256": "15dcb8584f0ab69cd0ee84a89cb786c0cd5d927d85de093c7e56a4f99169ec93",
+          "record_count": 7
+        }
+      ]
+    },
+    "terminal_january_receipt": {
+      "eval_start": "2025-12-23",
+      "eval_end": "2026-01-05",
+      "cash": 90.52,
+      "journal_head": "4fe3ecb35b1e03f0eb94141062aa305235d61195e67e5863999436e2a139e1d3",
+      "marks": [],
+      "confirmed_close": {
+        "day": "2026-01-05",
+        "gross_value": 90.52,
+        "provisional": false,
+        "tax_liability": 0.0,
+        "value": 90.52
+      },
+      "scoring_mark": {
+        "day": "2025-12-30",
+        "gross_value": 91.0,
+        "provisional": true,
+        "tax_liability": 0.0,
+        "value": 91.0
+      },
+      "capture_sessions": []
+    }
+  }
+}

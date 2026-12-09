@@ -2,10 +2,11 @@
 
 **Question:** Can the existing accounting path support an allocation comparison?
 
-**Kind:** audit. **Status:** open; accounting acceptance blocked. **Category:** audits (placement row 3).
+**Kind:** audit. **Status:** open. **Category:** audits (placement row 3).
 
 The [brief](2026-12-03-b5-c8-accounting-brief.md) describes six synthetic examples;
 the [audit and acceptance record](2026-12-03-b5-c8-accounting.md) records their results and blockers.
+[Task 5 v2](evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts C8 accounting mechanics on pinned fixtures. Authenticated Option A capture and B5 accounting acceptance remain open.
 The [raw JSON](_b5_c8_accounting_results.json) identifies the examined source and execution.
 
 Reproduce from the repository root with the editable host environment:

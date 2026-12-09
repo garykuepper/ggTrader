@@ -236,13 +236,13 @@ targeted checks. Task 2 is Running pending independent recheck under the [C8 com
 
 Task 3 is Done for the scoped synthetic shared owner and its independent whole-path re-review at `52a5ded8`. Its [contract and exclusions](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) remain applicable. Verified sources, integration, unsupported tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked by their stated gates.
 
-C8 Task 3 is Running. v25 implementation and local checks are complete for the [precommitted SPY/SSO accounting hand cases](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md).
+C8 Task 3 is Running pending independent whole-path review. [Task 5 v2](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the SPY/SSO accounting mechanics on pinned v25 fixtures. The authenticated Option A forward ledger and its pin remain open for Tasks 4/5.
 
-Task 5 is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
+B5 accounting acceptance is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
 
 The manifest checks intervening events through settlement's as-of date, enforces earlier registrations, and preserves an origin-bound conflict stop even when the reused ID belongs to another command. The scoped synthetic path was independently re-reviewed at `52a5ded8`.
 
-The shared journal now exposes dated lot and tax audit events. Its durable synthetic tests cover the precommitted mixed-term, day-30/day-31 wash, costed funding gain and insufficient-funding rollback cases. Atomic terminal liquidation and an atomic year-end mark plus January funding are supported under limited synthetic rules; version 3 reports both gross value and after-tax value net of accrued modeled liability. Terminal losses remain unsupported. A separate close mark blocks later same-day economic actions. Real input verification and independent review remain required.
+The shared journal now exposes dated lot and tax audit events. Its durable synthetic tests cover the precommitted mixed-term, day-30/day-31 wash, costed funding gain and insufficient-funding rollback cases. Atomic terminal liquidation and an atomic year-end mark plus January funding are supported under limited synthetic rules; version 3 reports both gross value and after-tax value net of accrued modeled liability. Terminal losses were excluded in this historical slice and are supported in the v25 C8 fixture scope. A separate close mark blocks later same-day economic actions. Real input verification and independent review remain required.
 
 Version 4 daily marks now report gross, accrued modeled tax and after-tax value, with provisional flags for unresolved distributions, wash losses and unsupported loss carries. Real source semantics and completeness remain unverified.
 

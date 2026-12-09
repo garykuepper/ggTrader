@@ -134,7 +134,7 @@ source verification and accounting acceptance remain open.
 
 ### Task 3: Close Real-Input `v24` Exclusions & Issue `C8` Accounting Acceptance (`Task 5 v2`)
 
-Status: Running. v25 implementation and local verification are complete. The [hand cases](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md) fix the expected values before implementation.
+Status: Running. [Task 5 v2](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the C8 accounting mechanics on pinned v25 fixtures. The controller's independent whole-path review is pending. Option A live ledger binding remains open for Tasks 4/5.
 
 Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining `v24` exclusions named in [Task 5 v1 blocked decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md#L31-L41), extend the manifest to `v25` while preserving `v1`–`v24` replay, and record the supported mechanics at a pinned code revision and fixture hashes. Authentication of the Option A forward ledger remains a separate gate.
 
@@ -172,8 +172,8 @@ def test_c8_precommitted_sso_split_and_capital_loss_carry_end_to_end(tmp_path: P
   - `/home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary`
   Expected: All targeted suites PASS; 0 pin failures.
 
-- [ ] **Step 5: Issue `2026-12-09-c8-task-5-acceptance-v2.md`, obtain independent whole-path review, update docs, and commit**
-  Record the exact implementation commit and real-shape fixture SHA-256 values. For Option A, record prospective-only bounds and the outstanding live ledger binding. Independent whole-path review is assigned to the controller. Update `docs/roadmap.md` and `docs/next_steps.md`.
+- [ ] **Step 5: Issue `2026-12-09-c8-task-5-acceptance-v2.md`, obtain independent whole-path review, update docs, and commit** (Running)
+  The scoped decision and repository updates are committed. The controller owns the pending independent review. Record the exact implementation commit and real-shape fixture SHA-256 values. For Option A, record prospective-only bounds and the outstanding live ledger binding. Independent whole-path review is assigned to the controller. Update `docs/roadmap.md` and `docs/next_steps.md`.
 
 ```bash
 git add src/ggTrader/lab/research_accounting.py src/ggTrader/lab/research_accounting_journal.py \
