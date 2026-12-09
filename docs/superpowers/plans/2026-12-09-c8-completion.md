@@ -134,6 +134,8 @@ source verification and accounting acceptance remain open.
 
 ### Task 3: Close Real-Input `v24` Exclusions & Issue `C8` Accounting Acceptance (`Task 5 v2`)
 
+Status: Running. The [hand cases](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md) fix the expected values before implementation.
+
 Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining `v24` exclusions named in [Task 5 v1 blocked decision](../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md#L31-L41), extend the versioned manifest (`v25` if needed while preserving `v1`–`v24` replay), precommit hand calculations on real-shape `SPY`/`SSO` corporate actions, and issue `Task 5 v2: ACCEPTED (C8 SPY/SSO)` with pinned code + real-input hashes.
 
 **Files:**
@@ -146,7 +148,7 @@ Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining 
 - Consumes: `resolve_c8_session_bundle`, `apply_c8_session_to_caller` (Task 2), `ResearchAccounting` / `research_accounting_journal` (`src/ggTrader/lab/`).
 - Produces: Versioned accepted `C8` accounting manifest (`version >= 24`) requiring explicit transaction costs (`cost_required=True`) and documenting exact treatment of capital-loss carryforwards, `SSO` 2:1 forward splits across ex-date dividends, and same-symbol vs cross-symbol `SPY`/`SSO` wash-sale mode (`wash_scope: "same_symbol" | "spy_sso_paired"`).
 
-- [ ] **Step 1: Audit `v24` exclusions against `SPY` + `SSO` historical/prospective sequences & precommit hand cases**
+- [x] **Step 1: Audit `v24` exclusions against `SPY` + `SSO` historical/prospective sequences & precommit hand cases** (Done)
   Inspect whether real `SPY`/`SSO` runs trigger: (a) cross-year capital-loss carryforwards (`2008`, `2022` drawdowns followed by gains), (b) an `SSO` 2:1 forward split occurring between a distribution ex-date and payable date, (c) explicit mandatory execution-cost validation (rejecting omitted `cost`), and (d) opening existing-lot transition inputs (for Task 4's `70/30 -> 85/15` existing-lot transition arm). Write precommitted hand figures into `2026-12-09-c8-real-action-hand-cases.md` **before** editing code.
 
 - [ ] **Step 2: Write failing tests in `research/paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py`**
