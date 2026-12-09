@@ -93,52 +93,38 @@ Implement the missing provider-to-accounting adapter (`Task 4` of the prior plan
 
 **Files:**
 - Create: `src/ggTrader/lab/etf_provider_adapter.py`
-- Modify: `src/ggTrader/lab/etf_provider_contract.py` (add typed provider normalization helpers for the owner-approved source from Task 1)
+- Modify: `src/ggTrader/lab/etf_capture.py` and `etf_provider_contract.py` for scoped coverage and Massive normalization.
+- Modify: `src/ggTrader/lab/research_accounting_caller.py` and `research_accounting_journal.py` for preflight and a single atomic session.
 - Create: `tests/lab/test_etf_provider_adapter.py`
 
 **Interfaces:**
-- Consumes: `verify_ledger`, `require_action_coverage`, `select_revision`, `require_as_of`, `ActionCoverageV1` (`src/ggTrader/lab/etf_capture.py`), `raw_tiingo_prices`, `require_payable_date` (`src/ggTrader/lab/etf_provider_contract.py`), `DurableCaller` (`src/ggTrader/lab/research_accounting_caller.py`), `research_accounting_journal` (`create`, `read`, `transact`).
+- Consumes: `verify_ledger`, `read_action_coverage_v1`, `select_revision`, `require_as_of`, `ActionCoverageV1` (`src/ggTrader/lab/etf_capture.py`), `raw_massive_prices`, `require_payable_date` (`src/ggTrader/lab/etf_provider_contract.py`), `DurableCaller` (`src/ggTrader/lab/research_accounting_caller.py`), `research_accounting_journal` (`create`, `read`, `transact`).
 - Produces:
   - `VerifiedSessionBundle` (`dataclass(frozen=True)`: `session_date: date`, `decision_at: datetime`, `ledger_pin: dict[str, Any]`, `prices: dict[str, tuple[float, float]]`, `splits: tuple[dict[str, Any], ...]`, `distributions: tuple[dict[str, Any], ...]`, `classifications: tuple[dict[str, Any], ...]`)
   - `resolve_c8_session_bundle(ledger_root: Path, *, expected_pin: dict[str, Any], instruments: tuple[str, ...], session_date: date, decision_at: datetime) -> VerifiedSessionBundle`
   - `apply_c8_session_to_caller(caller: DurableCaller, bundle: VerifiedSessionBundle, commands: list[dict[str, Any]]) -> dict[str, Any]`
 
-- [ ] **Step 1: Write failing adapter tests covering all Review Focus failure modes in `tests/lab/test_etf_provider_adapter.py`**
+- [x] **Step 1: Write failing adapter tests for the bridge in `tests/lab/test_etf_provider_adapter.py`** (Done)
 
-```python
-def test_adapter_rejects_corrupted_blob_adjusted_price_and_late_payable_without_moving_head(
-    tmp_path: Path,
-) -> None:
-    # Verify initial caller head before failure
-    # 1. Corrupt a future blob digest -> CaptureError, caller head unchanged
-    # 2. Supply adjusted=True raw bar -> CaptureError, caller head unchanged
-    # 3. Supply ex-date entitlement with missing/future payable_date -> CaptureError, caller head unchanged
-    # 4. Supply late tax classification (> decision_at) -> excluded from decision snapshot
-    assert caller.read()["head"] == initial_head
-```
+The fixtures cover ledger corruption, interrupted appends, raw price and session validation, dated distributions and classifications, cost validation, split parity, duplicate IDs, and atomic retry.
 
-- [ ] **Step 2: Run the new test file to confirm it fails before implementation**
+- [x] **Step 2: Run the new test file to confirm it fails before implementation** (Done)
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh tests/lab/test_etf_provider_adapter.py`
-  Expected: FAIL with `ModuleNotFoundError: No module named 'ggTrader.lab.etf_provider_adapter'`.
+  Result: collection failed with `ModuleNotFoundError: No module named 'ggTrader.lab.etf_provider_adapter'`.
 
-- [ ] **Step 3: Implement `etf_provider_adapter.py` and typed provider parsers in `etf_provider_contract.py`**
+- [x] **Step 3: Implement `etf_provider_adapter.py` and typed provider parsers in `etf_provider_contract.py`** (Done)
   - Verify full ledger against `expected_pin` (`verify_ledger`) before parsing any record.
   - Enforce `require_as_of` and `select_revision` against `decision_at` so future revisions (`published_at_utc > decision_at` or `observed_at_utc > decision_at`) never enter decision pricing or pre-cutoff entitlements, while remaining eligible for later accounting dates.
   - Validate positive finite raw `open`/`close`, verify split factors (`2.0` forward split parity), bind `source_pin` + `event_id` + `receipt_id` uniqueness, and require explicit nonzero/finite `cost` fields on every trade command passed to `DurableCaller.transact`.
   - Guarantee failed validation raises `CaptureError` or `JournalBlocked` **before** mutating `DurableCaller` state.
 
-- [ ] **Step 4: Run adapter, capture, and import-boundary tests**
+- [x] **Step 4: Run adapter, capture, and import-boundary tests** (Done)
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh tests/lab/test_etf_provider_adapter.py tests/lab/test_etf_capture.py tests/utils/test_import_rules.py`
-  Expected: All targeted tests PASS.
+  Result: 88 targeted tests passed. Ruff lint and formatting checks passed.
 
-- [ ] **Step 5: Independent review of the bridge & commit**
-  Obtain independent code review on `etf_provider_adapter.py` against Review Focus items, record any fixes, and commit:
+- [ ] **Step 5: Independent review of the bridge & commit** (Running)
 
-```bash
-git add src/ggTrader/lab/etf_provider_adapter.py src/ggTrader/lab/etf_provider_contract.py \
-        tests/lab/test_etf_provider_adapter.py
-git commit -m "feat(c8): add fail-closed SPY/SSO capture-to-accounting adapter"
-```
+The implementation slice is committed. Independent review of the synthetic bridge is pending. Live source verification and accounting acceptance are separate open gates.
 
 ---
 

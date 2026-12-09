@@ -4,7 +4,7 @@ import fcntl
 import json
 import os
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -141,8 +141,14 @@ class DurableCaller:
             _write(self.path, state)
             return result
 
-    def transact(self, identifier: str, command: dict[str, Any]) -> dict[str, Any]:
-        """Persist, execute and recover the exact request under a caller lock."""
+    def transact(
+        self,
+        identifier: str,
+        command: dict[str, Any],
+        *,
+        preflight: Callable[[str, str, dict[str, Any], str], None] | None = None,
+    ) -> dict[str, Any]:
+        """Validate new intent if requested, then persist and execute it under the caller lock."""
         request = {"kind": "transaction", "id": identifier, "command": json.loads(_encode(command))}
         with self._lock():
             state = self._load()
@@ -162,6 +168,8 @@ class DurableCaller:
                 raise ValueError("Another request requires recovery")
             retry = pending is not None
             if not retry:
+                if preflight is not None:
+                    preflight(state["journal"], identifier, request["command"], state["head"])
                 state["pending"] = request
                 _write(self.path, state)
             blocked = None

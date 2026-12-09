@@ -1,9 +1,15 @@
 # Changelog
 
+- 2026-12-09: Added the synthetic C8 SPY/SSO bridge for raw Massive prices, dated issuer
+  evidence and scoped action coverage. It verifies the capture ledger and checks costs and
+  corporate actions before the journal can record a session. A rejected session leaves the
+  caller's persisted state unchanged. Independent review and live source verification are pending.
+  [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md#task-2-build-and-test-the-verified-spysso-capture-to-accounting-bridge)
+
 - 2026-12-09: Documented the C8 SPY/SSO source and provenance contract and added a synthetic
   check that rejects a missing raw open or an adjusted price pair. The read-only source review
   found 81 SPY and 46 SSO issuer distributions with payable dates in the diagnostic window.
-  The full vendor comparison and source approval remain pending.
+  The full vendor comparison remains pending.
   [C8 source decision](../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md)
 
 - 2026-12-06: Enabled Ruff's `PLC0415` (import outside the top of a module) for `src/ggTrader`.

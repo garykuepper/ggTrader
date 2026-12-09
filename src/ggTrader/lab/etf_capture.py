@@ -330,6 +330,7 @@ def _event_action(
     stream: str,
     source: str,
     action_records: dict[str, list[dict[str, Any]]],
+    prospective_cutoff: datetime | None,
 ) -> tuple[dict[str, str], date, Decimal, str | None]:
     """Resolve a coverage event to its pinned record and economic action value."""
     matches = [
@@ -341,9 +342,12 @@ def _event_action(
     ]
     if not matches:
         raise CaptureError(f"missing action event {event_id} for {instrument}:{stream}")
-    if len({item["raw_sha256"] for item in matches}) > 1:
-        raise CaptureError(f"unresolved action revision conflict: {event_id}")
-    action_record = min(matches, key=decision_available_at)
+    if prospective_cutoff is not None:
+        action_record = _select_matching_revision(matches, prospective_cutoff, prospective=True)
+    else:
+        if len({item["raw_sha256"] for item in matches}) > 1:
+            raise CaptureError(f"unresolved action revision conflict: {event_id}")
+        action_record = min(matches, key=decision_available_at)
     action_value_key = "amount" if stream == "distribution" else "ratio"
     raw = _verified_blob(root, action_record)
     try:
@@ -367,11 +371,25 @@ def _event_action(
     return _record_identity(action_record), effective_date, action_value, tax_character
 
 
-def _missing_action_coverage(coverage: dict[tuple[str, str], ActionStreamEvidence]) -> list[str]:
-    """List fixed-manifest action streams without complete dated evidence."""
+def _validate_coverage_instruments(instruments: tuple[str, ...]) -> None:
+    """Reject empty, repeated or unknown action coverage instruments."""
+    if (
+        not instruments
+        or any(instrument not in INSTRUMENTS for instrument in instruments)
+        or len(set(instruments)) != len(instruments)
+    ):
+        raise CaptureError("invalid action coverage instruments")
+
+
+def _missing_action_coverage(
+    coverage: dict[tuple[str, str], ActionStreamEvidence],
+    instruments: tuple[str, ...] = INSTRUMENTS,
+) -> list[str]:
+    """List requested action streams without complete dated evidence."""
+    _validate_coverage_instruments(instruments)
     return [
         f"{instrument}:{stream}"
-        for instrument in INSTRUMENTS
+        for instrument in instruments
         for stream in ACTION_STREAMS
         if (instrument, stream) not in coverage
     ]
@@ -384,13 +402,20 @@ def _resolve_coverage_events(
     dates: tuple[date, date, date, date],
     events: list[str],
     action_records: dict[str, list[dict[str, Any]]],
+    prospective_cutoff: datetime | None,
 ) -> list[tuple[dict[str, str], date, Decimal, str | None]]:
     """Resolve a complete claim's event IDs to records from its own source."""
     evidence_start, evidence_end, requested_start, requested_end = dates
     resolved: list[tuple[dict[str, str], date, Decimal, str | None]] = []
     for event_id in events:
         identity, effective_date, action_value, tax_character = _event_action(
-            root, event_id, record["instrument"], stream, record["source"], action_records
+            root,
+            event_id,
+            record["instrument"],
+            stream,
+            record["source"],
+            action_records,
+            prospective_cutoff,
         )
         if not evidence_start <= effective_date <= evidence_end:
             raise CaptureError(f"action event {event_id} is outside coverage dates")
@@ -438,7 +463,13 @@ def _parse_coverage_dates(start: str, end: str) -> tuple[date, date]:
 
 
 def require_action_coverage(
-    root: Path, *, start: str, end: str, decision_at: datetime, expected_pin: dict[str, Any]
+    root: Path,
+    *,
+    start: str,
+    end: str,
+    decision_at: datetime,
+    expected_pin: dict[str, Any],
+    instruments: tuple[str, ...] = INSTRUMENTS,
 ) -> dict[str, list[dict[str, str]]]:
     """Resolve source-qualified action identities available by the decision cutoff."""
     result = _read_action_coverage(
@@ -448,6 +479,7 @@ def require_action_coverage(
         decision_at=decision_at,
         expected_pin=expected_pin,
         prefer_first=False,
+        instruments=instruments,
     )
     return {
         f"{item.coverage['instrument']}:{item.stream}": list(item.actions)
@@ -457,7 +489,14 @@ def require_action_coverage(
 
 
 def read_action_coverage_v1(
-    root: Path, *, start: str, end: str, decision_at: datetime, expected_pin: dict[str, Any]
+    root: Path,
+    *,
+    start: str,
+    end: str,
+    decision_at: datetime,
+    expected_pin: dict[str, Any],
+    instruments: tuple[str, ...] = INSTRUMENTS,
+    prospective: bool = False,
 ) -> ActionCoverageV1:
     """Return the first eligible full claim per stream and its pinned actions.
 
@@ -471,6 +510,8 @@ def read_action_coverage_v1(
         decision_at=decision_at,
         expected_pin=expected_pin,
         prefer_first=True,
+        instruments=instruments,
+        prospective=prospective,
     )
 
 
@@ -482,16 +523,20 @@ def _read_action_coverage(
     decision_at: datetime,
     expected_pin: dict[str, Any],
     prefer_first: bool,
+    instruments: tuple[str, ...] = INSTRUMENTS,
+    prospective: bool = False,
 ) -> ActionCoverageV1:
     """Verify claims and resolve their actions through the same cutoff."""
+    _validate_coverage_instruments(instruments)
     cutoff = _utc(decision_at)
     requested_start, requested_end = _parse_coverage_dates(start, end)
     records = verify_ledger(root, expected_pin=expected_pin)
     eligible = [
         record
         for record in records
-        if record["record_kind"] in ("action_coverage", *ACTION_STREAMS)
-        and decision_available_at(record) <= cutoff
+        if record["instrument"] in instruments
+        and record["record_kind"] in ("action_coverage", *ACTION_STREAMS)
+        and decision_available_at(record, prospective=prospective) <= cutoff
     ]
     action_records: dict[str, list[dict[str, Any]]] = {}
     for record in eligible:
@@ -526,6 +571,7 @@ def _read_action_coverage(
             (evidence_start, evidence_end, overlap_start, overlap_end),
             events,
             action_records,
+            cutoff if prospective else None,
         )
 
         key = (record["instrument"], stream)
@@ -555,20 +601,23 @@ def _read_action_coverage(
                     tuple(identity for identity, _, _, _ in resolved_events),
                 )
 
-    missing = _missing_action_coverage(coverage)
+    missing = _missing_action_coverage(coverage, instruments)
     if missing:
         raise CaptureError(f"missing dated action coverage: {', '.join(missing)}")
     streams = tuple(coverage.values())
     if prefer_first:
         streams = tuple(
-            coverage[instrument, stream] for instrument in INSTRUMENTS for stream in ACTION_STREAMS
+            coverage[instrument, stream] for instrument in instruments for stream in ACTION_STREAMS
         )
     return ActionCoverageV1(requested_start.isoformat(), requested_end.isoformat(), cutoff, streams)
 
 
-def decision_available_at(record: dict[str, Any]) -> datetime:
-    """Use publication time only when it identifies the exact captured revision."""
+def decision_available_at(record: dict[str, Any], *, prospective: bool = False) -> datetime:
+    """Use both clocks prospectively, or allow a digest-bound historical publication."""
     published = record.get("published_at_utc")
+    if prospective:
+        observed = _utc(datetime.fromisoformat(record["observed_at_utc"]))
+        return max(observed, _utc(datetime.fromisoformat(published))) if published else observed
     revision_digest = record.get("published_revision_sha256")
     exact_revision = (
         published is not None
@@ -580,9 +629,11 @@ def decision_available_at(record: dict[str, Any]) -> datetime:
     return _utc(datetime.fromisoformat(value))
 
 
-def require_as_of(record: dict[str, Any], decision_at: datetime) -> None:
+def require_as_of(
+    record: dict[str, Any], decision_at: datetime, *, prospective: bool = False
+) -> None:
     """Reject an input that was not demonstrably available by the decision cutoff."""
-    if decision_available_at(record) > _utc(decision_at):
+    if decision_available_at(record, prospective=prospective) > _utc(decision_at):
         raise CaptureError("record was not available by the decision timestamp")
 
 
@@ -595,6 +646,7 @@ def select_revision(
     record_kind: str,
     decision_at: datetime,
     expected_pin: dict[str, Any],
+    prospective: bool = False,
 ) -> dict[str, Any]:
     """Select the latest pinned revision available by the decision cutoff."""
     cutoff = _utc(decision_at)
@@ -607,19 +659,28 @@ def select_revision(
         and record["source_id"] == source_id
         and record["record_kind"] == record_kind
     ]
-    eligible = [record for record in matching if decision_available_at(record) <= cutoff]
+    return _select_matching_revision(matching, cutoff, prospective=prospective)
+
+
+def _select_matching_revision(
+    matching: list[dict[str, Any]], cutoff: datetime, *, prospective: bool
+) -> dict[str, Any]:
+    """Select from already verified records sharing one source identity."""
+    eligible = []
+    for record in matching:
+        available = decision_available_at(record, prospective=prospective)
+        if available <= cutoff:
+            eligible.append((available, record))
     if not eligible:
         raise CaptureError("no matching revision was available by the decision timestamp")
-    earliest_by_digest: dict[str, dict[str, Any]] = {}
-    for record in eligible:
+    earliest_by_digest: dict[str, tuple[datetime, dict[str, Any]]] = {}
+    for available, record in eligible:
         digest = record["raw_sha256"]
-        if digest not in earliest_by_digest or decision_available_at(
-            record
-        ) < decision_available_at(earliest_by_digest[digest]):
-            earliest_by_digest[digest] = record
-    distinct = list(earliest_by_digest.values())
-    latest_available = max(decision_available_at(record) for record in distinct)
-    latest = [record for record in distinct if decision_available_at(record) == latest_available]
+        if digest not in earliest_by_digest or available < earliest_by_digest[digest][0]:
+            earliest_by_digest[digest] = (available, record)
+    distinct = earliest_by_digest.values()
+    latest_available = max(available for available, _ in distinct)
+    latest = [record for available, record in distinct if available == latest_available]
     if len({record["raw_sha256"] for record in latest}) > 1:
         raise CaptureError("unresolved revision conflict at the decision timestamp")
     return latest[0]

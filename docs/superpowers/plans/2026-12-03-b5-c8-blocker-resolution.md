@@ -95,6 +95,10 @@ Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import
 
 ## Task 4: Bind verified source records to accounting
 
+The [C8 completion plan, Task 2](2026-12-09-c8-completion.md#task-2-build-and-test-the-verified-spysso-capture-to-accounting-bridge)
+tracks the synthetic SPY/SSO implementation, which passed targeted tests and awaits independent review.
+This task still tracks the combined programme's verified-provider gates.
+
 - [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
 - [ ] **Planned:** Test incomplete intervals, a wrong instrument/date, missing payable date, duplicate action, adjusted price masquerading as raw, an eligible correction after a decision, and a corrupted future blob. Assert all required failures leave the journal and its retained head unchanged.
 - [ ] **Planned:** Run the affected capture and accounting tests with the wrapper. Record the exact provider assumptions and independently review the bridge; do not claim provider completeness from synthetic tests.

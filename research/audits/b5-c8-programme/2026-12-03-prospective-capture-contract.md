@@ -118,6 +118,25 @@ The synthetic fixture exercises the existing raw-price check, including a missin
 price pair marked adjusted. The existing payable-date fixture checks independent availability.
 The proposed real-input path uses `capture_raw`, `verify_ledger`, `ledger_pin` and
 `PublishedRevision` for provenance, with `raw_tiingo_prices` and `require_payable_date` as
-existing contract checks. A provider adapter and real source verification remain pending.
+existing contract checks. The synthetic C8 adapter now covers the approved Massive and issuer shapes. Real source verification remains pending.
 
 **2026-12-09, C8DataSpec v1.1 (Option A approved).** Owner selected **Option A** (`Massive Stocks Basic`, `$0/mo` with `adjusted=false` `o`/`c` bars, `dividends`, and `splits`, paired with `State Street` SPY and `ProShares` SSO issuer supplements) for forward `C8` capture through `2027-09-30`. `etf_capture` coverage checks (`require_action_coverage`, `read_action_coverage_v1`) must accept explicit `instruments=("SPY", "SSO")` without requiring `BIL`. Live authenticated delivery, auction-close behavior, and payable/tax-character reconciliation remain gated before scoring.
+
+
+### Synthetic C8 bridge records
+
+Capture a `price` record from `massive` under the requested session's ISO date. Its JSON
+row carries `session_date`, `adjusted: false`, `o` and `c`. Coverage continues to use
+explicit `action_coverage` claims, with `effective_date` and `ratio` or `amount`
+on the corresponding action. The Massive fields are checked against those coverage values.
+A `payable` record may supply a missing `pay_date`. A `receipt` record requires an
+`actual_date` and stable `receipt_id`. A `classification` record comes from
+`state_street` for SPY or `proshares` for SSO and carries a `tax_year` and the issuer's
+classification facts. Issuer supplements carry an explicit `event_id` that identifies the
+same economic action. The capture cutoffs use observation and publication times.
+
+The bridge accepts already-sized opening fills and checks their prices against the raw open.
+It checks daily marks and terminal prices against the raw close. The study driver must pin
+the prior-session sizing inputs and its execution schedule. The journal records one request per
+session, with the capture head, cutoff and accounting commands. Before recording pending intent,
+the caller checks that replaying the complete session against its retained head succeeds.

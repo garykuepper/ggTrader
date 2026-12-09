@@ -178,6 +178,7 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
     else:
         raise ValueError("Unsupported opening")
     owner._journal_blocked = False
+    owner._c8_receipts = set()
     owner._manifest_version = manifest["version"]
     owner._enforce_receipt_unique = manifest["version"] >= 6
     owner._receipt_revision_independent = manifest["version"] >= 7
@@ -501,10 +502,68 @@ def _check_expected(
         raise ValueError("Expected entitlement must be registered first")
 
 
+def _check_c8_settlement(
+    owner: ResearchAccounting, command: dict[str, Any], binding: dict[str, Any]
+) -> None:
+    """Verify the source-qualified event and receipt against the replayed account."""
+    ident = binding["event_id"]
+    item = owner._distributions.get(ident)
+    if (
+        command["inputs"].get("ident") != ident
+        or item is None
+        or item["symbol"] != binding["instrument"]
+    ):
+        raise ValueError("Settlement event does not match a registered distribution")
+    if "tax_year" in binding and item["pay_date"].year != binding["tax_year"]:
+        raise ValueError("Classification does not match the distribution tax year")
+    if "receipt_id" in binding:
+        key = (owner._source_pin, binding["receipt_id"])
+        if key in owner._c8_receipts:
+            raise ValueError("Duplicate C8 receipt identity")
+        owner._c8_receipts.add(key)
+
+
+def _apply_c8_session(
+    owner: ResearchAccounting, manifest: dict[str, Any], inputs: dict[str, Any]
+) -> dict[str, Any]:
+    """Stage one session on the disposable replay owner before any journal append."""
+    if not isinstance(inputs, dict) or set(inputs) != {
+        "day",
+        "decision_at",
+        "ledger_pin",
+        "commands",
+        "settlements",
+    }:
+        raise ValueError("Invalid C8 session request")
+    commands, settlements = inputs["commands"], inputs["settlements"]
+    if (
+        not isinstance(commands, list)
+        or not commands
+        or not isinstance(settlements, list)
+        or len(settlements) != len(commands)
+    ):
+        raise ValueError("Invalid C8 session commands")
+    for command, binding in zip(commands, settlements, strict=True):
+        if not isinstance(command, dict) or command.get("kind") == "c8_session":
+            raise ValueError("C8 sessions cannot contain nested sessions or malformed commands")
+        if binding is not None:
+            _check_c8_settlement(owner, command, binding)
+        result = _apply(owner, manifest, command)
+        if result.get("blocked"):
+            raise ValueError("C8 session has conflicting entitlement or receipt evidence")
+    return result
+
+
 def _apply(
     owner: ResearchAccounting, manifest: dict[str, Any], command: dict[str, Any]
 ) -> dict[str, Any]:
     """Enforce asserted expected events before an operation may advance."""
+    if (
+        isinstance(command, dict)
+        and set(command) == {"kind", "inputs"}
+        and (command["kind"] == "c8_session")
+    ):
+        return _apply_c8_session(owner, manifest, command["inputs"])
     if manifest["version"] == 1:
         return _execute(owner, command)
     if owner._journal_blocked:
@@ -634,6 +693,22 @@ def read(path: str | Path, expected_head: str) -> dict[str, Any]:
             raise ValueError("Expected journal head mismatch")
         _sync_directory(path.parent)
         return _result(owner, head)
+
+
+def validate_c8_session(
+    path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
+) -> None:
+    """Replay a new C8 session without writing pending intent or a journal entry."""
+    if command.get("kind") != "c8_session":
+        raise ValueError("C8 preflight requires a session command")
+    path = _path(path)
+    with _lock(path):
+        data, owner, head = _load(path)
+        if head != expected_head:
+            raise ValueError("Expected journal head mismatch")
+        if any(item["id"] == identifier for item in data["transactions"]):
+            raise ValueError("Conflicting transaction ID")
+        _apply(owner, data["manifest"], command)
 
 
 def transact(
