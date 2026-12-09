@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-09: Fixed the C8 bridge to use the ex-date year for January-paid regulated investment
+  company (RIC) distributions and to check issuer revisions against the command's evidence.
+  C8 sessions require manifest v24 and dated evidence for each receipt or classification.
+  Targeted tests also cover receipt reuse across journal paths and funding and terminal costs.
+  [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md#task-2-build-and-test-the-verified-spysso-capture-to-accounting-bridge)
+
 - 2026-12-09: Added the synthetic C8 SPY/SSO bridge for raw Massive prices, dated issuer
   evidence and scoped action coverage. It verifies the capture ledger and checks costs and
   corporate actions before the journal can record a session. A rejected session leaves the

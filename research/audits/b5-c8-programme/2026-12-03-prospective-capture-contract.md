@@ -133,10 +133,14 @@ A `payable` record may supply a missing `pay_date`. A `receipt` record requires 
 `actual_date` and stable `receipt_id`. A `classification` record comes from
 `state_street` for SPY or `proshares` for SSO and carries a `tax_year` and the issuer's
 classification facts. Issuer supplements carry an explicit `event_id` that identifies the
-same economic action. The capture cutoffs use observation and publication times.
+same economic action. The capture cutoffs use observation and publication times. January-paid
+regulated investment company (RIC) distributions use the ex-date year. Other distributions
+use the payable year. For classification commands that carry nested facts, any issuer revision
+must agree with the revision in those facts.
 
 The bridge accepts already-sized opening fills and checks their prices against the raw open.
 It checks daily marks and terminal prices against the raw close. The study driver must pin
 the prior-session sizing inputs and its execution schedule. The journal records one request per
-session, with the capture head, cutoff and accounting commands. Before recording pending intent,
+session under manifest v24, with the capture head, cutoff, accounting commands and evidence
+binding each receipt or classification to its distribution. Before recording pending intent,
 the caller checks that replaying the complete session against its retained head succeeds.

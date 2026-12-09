@@ -369,11 +369,12 @@ def _settlement_binding(
     item = rows[0]
     binding = {"instrument": item["instrument"], "event_id": item["event_id"]}
     if kind in _CLASSIFICATIONS:
-        for field in ("character", "classification", "revision"):
-            if field == "character" and kind == "classify_in_year_ric":
-                continue
-            if inputs.get(field) != item.get(field):
-                raise CaptureError("classification terms do not match issuer evidence")
+        if (
+            inputs.get("classification") != item.get("classification")
+            or (kind != "classify_in_year_ric" and inputs.get("character") != item.get("character"))
+            or (kind == "classify_ric" and inputs.get("revision") != item.get("revision"))
+        ):
+            raise CaptureError("classification terms do not match issuer evidence")
         available_day = item["available_at"].astimezone(_MARKET_TIME).date().isoformat()
         if kind == "classify_ric" and (
             inputs.get("available_date") != available_day
@@ -385,8 +386,9 @@ def _settlement_binding(
             not isinstance(facts, dict)
             or facts.get("available") != available_day
             or facts.get("source") != item["source"]
+            or (item.get("revision") is not None and facts.get("revision") != item["revision"])
         ):
-            raise CaptureError("classification facts do not match verified availability")
+            raise CaptureError("classification facts do not match verified issuer evidence")
         year = item.get("tax_year")
         if type(year) is not int:
             raise CaptureError("classification requires a verified tax year")

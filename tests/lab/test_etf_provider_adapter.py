@@ -129,21 +129,63 @@ def _resolve(
     )
 
 
-def _caller(root: Path, *, distribution: bool = False) -> DurableCaller:
+def _caller(
+    root: Path,
+    *,
+    distribution: bool = False,
+    version: int = 24,
+    events: tuple[dict[str, Any], ...] = (),
+) -> DurableCaller:
     return DurableCaller.create(
         root / "caller.json",
         root / "journal.json",
         journal,
         {"cash": 1000, "source_pin": PIN},
         {
-            "version": 24,
-            "events": (
-                [{"revision": "div-rev-1", "known_date": DAY, "inputs": ENTITLEMENT}]
-                if distribution
-                else []
-            ),
+            "version": version,
+            "events": [
+                {"revision": "div-rev-1", "known_date": item["ex_date"], "inputs": item}
+                for item in ((ENTITLEMENT,) if distribution else events)
+            ],
         },
     )
+
+
+def _entitle(item: dict[str, Any] = ENTITLEMENT) -> dict[str, Any]:
+    return {"kind": "entitle", "inputs": {**item, "manifest_revision": "div-rev-1"}}
+
+
+def _session(
+    root: Path, day: str, *supplements: tuple[str, dict[str, Any]]
+) -> VerifiedSessionBundle:
+    session = date.fromisoformat(day)
+    cutoff = datetime.fromisoformat(f"{day}T22:00:00+00:00")
+    records = _capture(root, price={**PRICE, "session_date": day}, day=session, observed=cutoff)
+    for kind, row in supplements:
+        records.append(
+            _record(root, "SPY", kind, f"sp-{kind}", row, source="state_street", observed=cutoff)
+        )
+    return _resolve(root, records, day=session, cutoff=cutoff)
+
+
+def _fund(day: str, *sales: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "kind": "close_and_fund",
+        "inputs": {"year": 2026, "payment_date": day, "source_pin": PIN, "sales": list(sales)},
+    }
+
+
+def _journal_session(command: dict[str, Any], binding: Any) -> dict[str, Any]:
+    return {
+        "kind": "c8_session",
+        "inputs": {
+            "day": DAY,
+            "decision_at": f"{DAY}T22:00:00+00:00",
+            "ledger_pin": {"count": 1, "head": "a" * 64},
+            "commands": [command],
+            "settlements": [binding],
+        },
+    }
 
 
 def _fill(symbol: str = "SPY", **changes: Any) -> dict[str, Any]:
@@ -471,7 +513,12 @@ def test_receipt_and_issuer_classification_are_separate_accounting_steps(tmp_pat
             "SPY",
             "classification",
             "ss-tax-1",
-            {"event_id": "div-1", "character": "unqualified", "tax_year": 2026},
+            {
+                "event_id": "div-1",
+                "character": "unqualified",
+                "tax_year": 2026,
+                "revision": "tax-rev-1",
+            },
             source="state_street",
             observed=receipt_at + timedelta(minutes=45),
         )
@@ -530,3 +577,271 @@ def test_uncertain_session_retry_requires_the_same_request(
     assert result["cash"] == 899
     assert restarted.read() == result
     assert (tmp_path / "journal.json").read_bytes() == applied
+
+
+def _january_ric() -> dict[str, Any]:
+    return {
+        **ENTITLEMENT,
+        "issuer": "ric",
+        "pay_date": "2027-01-11",
+        "ric_facts": {
+            "declaration": "2026-12-08",
+            "record": "2026-12-10",
+            "known_date": DAY,
+            "earliest_cash_date": "2027-01-11",
+        },
+    }
+
+
+def _observe_ric() -> dict[str, Any]:
+    return {
+        "kind": "observe_ric",
+        "inputs": {
+            "ident": "div-1",
+            "actual_date": "2027-01-11",
+            "observed_date": "2027-01-11",
+            "source_pin": PIN,
+            "observed_amount": 3,
+            "receipt_id": "jan-receipt",
+            "revision": "receipt-rev-1",
+        },
+    }
+
+
+def _open_ric(caller: DurableCaller, item: dict[str, Any]) -> None:
+    caller.transact(
+        "policy",
+        {"kind": "enable_conservative_ric", "inputs": {"day": "2026-10-01", "source_pin": PIN}},
+    )
+    caller.transact("opening-spy", _fill(day="2026-10-01", price=48))
+    caller.transact("entitle", _entitle(item))
+
+
+def test_january_paid_ric_uses_ex_date_tax_year(tmp_path: Path) -> None:
+    item = _january_ric()
+    caller = _caller(tmp_path, events=(item,))
+    _open_ric(caller, item)
+    funding_day = "2027-01-04"
+    apply_c8_session_to_caller(
+        caller, _session(tmp_path / "funding", funding_day), [_fund(funding_day)]
+    )
+
+    observe = _observe_ric()
+    receipt_day = observe["inputs"]["observed_date"]
+    receipt = {
+        "event_id": "div-1",
+        "actual_date": receipt_day,
+        "observed_amount": 3,
+        "receipt_id": "jan-receipt",
+        "revision": "receipt-rev-1",
+    }
+    receipt_bundle = _session(tmp_path / "receipt", receipt_day, ("receipt", receipt))
+    with pytest.raises(CaptureError, match="receipt terms"):
+        apply_c8_session_to_caller(
+            caller,
+            receipt_bundle,
+            [{**observe, "inputs": {**observe["inputs"], "observed_amount": 4}}],
+        )
+    observed = apply_c8_session_to_caller(caller, receipt_bundle, [observe])
+    assert observed["cash"] == 906
+
+    day = "2027-02-12"
+    issuer = {
+        "event_id": "div-1",
+        "character": "unqualified",
+        "tax_year": 2026,
+        "revision": "tax-1",
+    }
+    command = {
+        "kind": "classify_ric",
+        "inputs": {
+            "ident": "div-1",
+            "available_date": day,
+            "payment_date": day,
+            "source_pin": PIN,
+            "character": "unqualified",
+            "classification_source": "state_street",
+            "revision": "tax-1",
+        },
+    }
+    wrong_year = _session(
+        tmp_path / "wrong-year", day, ("classification", {**issuer, "tax_year": 2027})
+    )
+    with pytest.raises(CaptureError, match="tax year"):
+        apply_c8_session_to_caller(caller, wrong_year, [command])
+    assert caller.read() == observed
+    bundle = _session(tmp_path / "classification", day, ("classification", issuer))
+    result = apply_c8_session_to_caller(caller, bundle, [command])
+    assert result["cash"] == pytest.approx(905.28)
+    assert DurableCaller(caller.path, journal).read() == result
+
+
+def test_in_year_ric_matches_nested_issuer_revision(tmp_path: Path) -> None:
+    item = {**ENTITLEMENT, "issuer": "ric_in_year"}
+    caller = _caller(tmp_path, events=(item,))
+    caller.transact("opening-spy", _fill(day="2026-10-01", price=48))
+    caller.transact("entitle", _entitle(item))
+    caller.transact(
+        "receive",
+        {
+            "kind": "receive",
+            "inputs": {"ident": "div-1", "day": item["pay_date"], "source_pin": PIN},
+        },
+    )
+    initial = caller.transact("fund", _fund("2027-01-04"))
+    day = "2027-02-12"
+    facts = {
+        "eligible_fraction": 0.5,
+        "available": day,
+        "source": "state_street",
+        "revision": "tax-1",
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    issuer = {"event_id": "div-1", "tax_year": 2026, "classification": facts, "revision": "tax-1"}
+    command = {
+        "kind": "classify_in_year_ric",
+        "inputs": {
+            "ident": "div-1",
+            "classification": facts,
+            "payment_date": day,
+            "source_pin": PIN,
+            "sales": [],
+        },
+    }
+    wrong_revision = _session(
+        tmp_path / "wrong-revision", day, ("classification", {**issuer, "revision": "tax-2"})
+    )
+    with pytest.raises(CaptureError, match="classification"):
+        apply_c8_session_to_caller(caller, wrong_revision, [command])
+    assert caller.read() == initial
+    bundle = _session(tmp_path / "classification", day, ("classification", issuer))
+    result = apply_c8_session_to_caller(caller, bundle, [command])
+    assert result["cash"] == pytest.approx(905.415)
+    assert DurableCaller(caller.path, journal).read() == result
+
+
+@pytest.mark.parametrize("version", [1, 23])
+def test_c8_session_requires_manifest_24(tmp_path: Path, version: int) -> None:
+    caller = _caller(tmp_path, version=version)
+    initial = caller.read()
+    bundle = _session(tmp_path / "capture", DAY)
+    audit = {"kind": "audit", "inputs": {"day": DAY, "source_pin": PIN}}
+    with pytest.raises(CaptureError, match="manifest version 24"):
+        apply_c8_session_to_caller(caller, bundle, [audit])
+    assert caller.read() == initial
+
+
+@pytest.mark.parametrize(
+    ("kind", "binding"),
+    [
+        ("receive", None),
+        ("observe_ric", None),
+        ("classify", None),
+        ("classify_ric", None),
+        ("classify_in_year_ric", None),
+        ("receive", []),
+        ("receive", {}),
+        ("receive", {"event_id": "div-1", "instrument": "SPY"}),
+        ("receive", {"event_id": "div-1", "instrument": "SPY", "receipt_id": []}),
+        ("receive", {"event_id": [], "instrument": "SPY", "receipt_id": "receipt-1"}),
+        ("receive", {"event_id": "div-1", "instrument": "SPY", "tax_year": 2026}),
+        ("fill", {"event_id": "div-1", "instrument": "SPY", "receipt_id": "receipt-1"}),
+    ],
+)
+def test_journal_requires_kind_specific_settlement_binding(
+    tmp_path: Path, kind: str, binding: Any
+) -> None:
+    caller = _caller(tmp_path, distribution=True)
+    caller.transact("entitle", _entitle())
+    initial = caller.read()
+    path = tmp_path / "journal.json"
+    saved = path.read_bytes()
+    command = {
+        "kind": kind,
+        "inputs": {"ident": "div-1", "day": ENTITLEMENT["pay_date"], "source_pin": PIN},
+    }
+    with pytest.raises(ValueError, match="settlement binding"):
+        journal.transact(path, "session", _journal_session(command, binding), initial["head"])
+    assert path.read_bytes() == saved
+    assert caller.read() == initial
+
+
+def test_journal_rejects_malformed_settlement_inputs(tmp_path: Path) -> None:
+    caller = _caller(tmp_path, distribution=True)
+    caller.transact("entitle", _entitle())
+    initial = caller.read()
+    binding = {"event_id": "div-1", "instrument": "SPY", "receipt_id": "receipt-1"}
+    command = _journal_session({"kind": "receive", "inputs": []}, binding)
+    with pytest.raises(ValueError, match="malformed commands"):
+        journal.transact(tmp_path / "journal.json", "session", command, initial["head"])
+    assert caller.read() == initial
+
+
+@pytest.mark.parametrize("c8_first", [False, True])
+def test_receipt_id_cannot_be_shared_by_direct_and_c8_commands(
+    tmp_path: Path, c8_first: bool
+) -> None:
+    ric = _january_ric()
+    ordinary = {
+        **ENTITLEMENT,
+        "ident": "div-2",
+        "economic_id": "div-2",
+        "issuer": "non_ric_non_reit",
+        "pay_date": "2027-01-11",
+    }
+    caller = _caller(tmp_path, events=(ric, ordinary))
+    _open_ric(caller, ric)
+    caller.transact("ordinary", _entitle(ordinary))
+    caller.transact("fund", _fund("2027-01-04"))
+
+    day = ordinary["pay_date"]
+    receipt = {"event_id": "div-2", "actual_date": day, "receipt_id": "jan-receipt"}
+    bundle = _session(tmp_path / "capture", day, ("receipt", receipt))
+    command = {"kind": "receive", "inputs": {"ident": "div-2", "day": day, "source_pin": PIN}}
+    if c8_first:
+        initial = apply_c8_session_to_caller(caller, bundle, [command])
+        with pytest.raises(journal.JournalBlocked) as stopped:
+            caller.transact("observe", _observe_ric())
+        assert stopped.value.result["cash"] == initial["cash"]
+        assert caller.read()["blocked"] is True
+    else:
+        initial = caller.transact("observe", _observe_ric())
+        with pytest.raises(CaptureError, match="Duplicate C8 receipt identity"):
+            apply_c8_session_to_caller(caller, bundle, [command])
+        assert caller.read() == initial
+
+
+def test_funding_sale_requires_positive_finite_cost(tmp_path: Path) -> None:
+    caller = _caller(tmp_path)
+    initial = caller.transact("opening-spy", _fill(day=DAY, price=48))
+    day = "2027-01-04"
+    bundle = _session(tmp_path / "capture", day)
+    sale = {"symbol": "SPY", "qty": 1, "price": 50, "date": day}
+    for invalid in (sale, {**sale, "cost": 0}, {**sale, "cost": float("inf")}):
+        with pytest.raises(CaptureError, match="funding sale cost"):
+            apply_c8_session_to_caller(caller, bundle, [_fund(day, invalid)])
+        assert caller.read() == initial
+    result = apply_c8_session_to_caller(caller, bundle, [_fund(day, {**sale, "cost": 1})])
+    assert result["cash"] == 952
+
+
+@pytest.mark.parametrize("kind", ["begin_terminal", "terminal_liquidate"])
+def test_terminal_sale_requires_cost_for_each_symbol(tmp_path: Path, kind: str) -> None:
+    pending = kind == "begin_terminal"
+    caller = _caller(tmp_path, distribution=pending)
+    initial = caller.transact("opening-spy", _fill(day="2026-12-08", price=48))
+    root = tmp_path / "capture"
+    bundle = _resolve(root, _capture(root, dividend=DIVIDEND if pending else None))
+    commands = [_entitle()] if pending else []
+    inputs = {"prices": {"SPY": 52}, "day": DAY, "source_pin": PIN}
+    for costs in ({}, {"SSO": 1}, {"SPY": 0}, {"SPY": float("nan")}):
+        command = {"kind": kind, "inputs": {**inputs, "costs": costs}}
+        with pytest.raises(CaptureError, match="terminal cost"):
+            apply_c8_session_to_caller(caller, bundle, [*commands, command])
+        assert caller.read() == initial
+    command = {"kind": kind, "inputs": {**inputs, "costs": {"SPY": 1}}}
+    result = apply_c8_session_to_caller(caller, bundle, [*commands, command])
+    assert result["terminal_pending"] is pending
+    assert result["cash"] == pytest.approx(1006 if pending else 1004.56)

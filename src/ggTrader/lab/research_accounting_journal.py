@@ -19,6 +19,14 @@ from ggTrader.lab.research_accounting import (
 )
 from ggTrader.lab.research_accounting_caller import _encode, _sync_directory, _write
 
+_C8_SETTLEMENT_FIELDS = {
+    "receive": "receipt_id",
+    "observe_ric": "receipt_id",
+    "classify": "tax_year",
+    "classify_ric": "tax_year",
+    "classify_in_year_ric": "tax_year",
+}
+
 
 class JournalBlocked(ValueError):
     """Reserve the caller protocol's durable blocked-outcome type."""
@@ -70,6 +78,8 @@ def _receipt_conflict(owner: ResearchAccounting, command: dict[str, Any]) -> boo
         inputs["revision"],
         owner._receipt_revision_independent,
     )
+    if all(isinstance(part, str) for part in identity) and identity in owner._c8_receipts:
+        return True
     if owner._enforce_receipt_unique and any(
         other is not item
         and other.get("receipt_evidence") is not None
@@ -503,30 +513,57 @@ def _check_expected(
 
 
 def _check_c8_settlement(
-    owner: ResearchAccounting, command: dict[str, Any], binding: dict[str, Any]
-) -> None:
-    """Verify the source-qualified event and receipt against the replayed account."""
+    owner: ResearchAccounting, kind: str, inputs: dict[str, Any], binding: Any
+) -> tuple[str, str] | None:
+    """Validate settlement evidence and return any receipt identity to reserve."""
+    field = _C8_SETTLEMENT_FIELDS.get(kind)
+    if field is None:
+        if binding is not None:
+            raise ValueError("Unexpected C8 settlement binding")
+        return None
+    if (
+        not isinstance(binding, dict)
+        or set(binding) != {"event_id", "instrument", field}
+        or any(
+            not isinstance(binding[key], str) or not binding[key].strip()
+            for key in ("event_id", "instrument")
+        )
+    ):
+        raise ValueError("Invalid C8 settlement binding")
     ident = binding["event_id"]
     item = owner._distributions.get(ident)
-    if (
-        command["inputs"].get("ident") != ident
-        or item is None
-        or item["symbol"] != binding["instrument"]
-    ):
+    if inputs.get("ident") != ident or item is None or item["symbol"] != binding["instrument"]:
         raise ValueError("Settlement event does not match a registered distribution")
-    if "tax_year" in binding and item["pay_date"].year != binding["tax_year"]:
-        raise ValueError("Classification does not match the distribution tax year")
-    if "receipt_id" in binding:
-        key = (owner._source_pin, binding["receipt_id"])
-        if key in owner._c8_receipts:
-            raise ValueError("Duplicate C8 receipt identity")
-        owner._c8_receipts.add(key)
+    if field == "tax_year":
+        expected_year = item["ex_date"].year if item["issuer"] == "ric" else item["pay_date"].year
+        if type(binding[field]) is not int or binding[field] != expected_year:
+            raise ValueError("Classification does not match the distribution tax year")
+        return None
+    receipt_id = binding[field]
+    if (
+        not isinstance(receipt_id, str)
+        or not receipt_id.strip()
+        or (kind == "observe_ric" and inputs.get("receipt_id") != receipt_id)
+    ):
+        raise ValueError("Invalid C8 receipt settlement binding")
+    key = (owner._source_pin, receipt_id)
+    if key in owner._c8_receipts or any(
+        (evidence["source_pin"], evidence["receipt_id"]) == key
+        for other in owner._distributions.values()
+        if (evidence := other.get("receipt_evidence")) is not None
+    ):
+        raise ValueError("Duplicate C8 receipt identity")
+    return key
 
 
 def _apply_c8_session(
     owner: ResearchAccounting, manifest: dict[str, Any], inputs: dict[str, Any]
 ) -> dict[str, Any]:
     """Stage one session on the disposable replay owner before any journal append."""
+    if manifest["version"] < 24:
+        raise ValueError("C8 sessions require manifest version 24 or later")
+    if owner._journal_blocked:
+        raise ValueError("Journal is blocked")
     if not isinstance(inputs, dict) or set(inputs) != {
         "day",
         "decision_at",
@@ -544,13 +581,20 @@ def _apply_c8_session(
     ):
         raise ValueError("Invalid C8 session commands")
     for command, binding in zip(commands, settlements, strict=True):
-        if not isinstance(command, dict) or command.get("kind") == "c8_session":
+        if (
+            not isinstance(command, dict)
+            or set(command) != {"kind", "inputs"}
+            or not isinstance(command["kind"], str)
+            or command["kind"] == "c8_session"
+            or not isinstance(command["inputs"], dict)
+        ):
             raise ValueError("C8 sessions cannot contain nested sessions or malformed commands")
-        if binding is not None:
-            _check_c8_settlement(owner, command, binding)
+        receipt = _check_c8_settlement(owner, command["kind"], command["inputs"], binding)
         result = _apply(owner, manifest, command)
         if result.get("blocked"):
             raise ValueError("C8 session has conflicting entitlement or receipt evidence")
+        if receipt is not None:
+            owner._c8_receipts.add(receipt)
     return result
 
 

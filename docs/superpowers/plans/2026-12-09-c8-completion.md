@@ -124,7 +124,11 @@ The fixtures cover ledger corruption, interrupted appends, raw price and session
 
 - [ ] **Step 5: Independent review of the bridge & commit** (Running)
 
-The implementation slice is committed. Independent review of the synthetic bridge is pending. Live source verification and accounting acceptance are separate open gates.
+The first review fixes correct the tax year for January-paid regulated investment company
+(RIC) distributions and match issuer revisions to the accounting command's evidence.
+Targeted tests cover mandatory settlement evidence, duplicate receipts across journal paths,
+manifest version gating, and costed funding and terminal sales. Independent recheck, live
+source verification and accounting acceptance remain open.
 
 ---
 
