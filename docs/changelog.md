@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-09: Added the open C8 SPY/SSO allocation study and its offline version 25
+  fixture. The benchmark ladder, inherited-lot transition, stress paths and cost,
+  tax and wash sensitivities reconciled after costs and taxes. Optional v25 opening
+  tax rates are pinned in the journal. Verified historical execution opens and
+  forward market results remain pending. [Fixture report](../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md)
+
 - 2026-12-09: Added manifest v25 for C8 accounting. It requires execution costs, preserves
   dividend holding-period counts across splits, carries capital losses between years, settles
   terminal losses without a cash refund and uses attested existing lots. Paired SPY/SSO

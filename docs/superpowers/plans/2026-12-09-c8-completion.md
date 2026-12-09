@@ -188,6 +188,12 @@ git commit -m "feat(c8): close C8 exclusions and record Task 5 acceptance v2"
 
 ### Task 4: Scaffold `sso-allocation-review` & Run the Complete `C8` Analysis (`Task 6`)
 
+Status: Done (2026-12-09), fixture scope. The offline benchmark and transition
+ladder reconciled through v25. Option A leaves 2006-06-21–2026-09-29 real
+execution opens, matched market-on-close inputs and the observed covariance
+comparison blocked. The [study and fixture report](../../../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md)
+remain open for Task 5 registration and the proposed 2027-09-30 scoring end.
+
 Create the dedicated study folder `research/allocation/sso-allocation-review/` via `scripts/study.py new`, implement the full `C8` benchmark ladder, return decomposition, stress panel, wash/cost/tax sensitivity, and `70/30` vs `85/15` (fresh-cash + existing-lot transition) comparison through the accepted Task 2–3 pipeline, and run the labeled historical diagnostic (if Task 1 cleared historical data) plus synthetic-to-real Bianchi–Goldberg covariance verification.
 
 **Files:**
@@ -195,16 +201,16 @@ Create the dedicated study folder `research/allocation/sso-allocation-review/` v
 
 **Interfaces:**
 - Consumes: `resolve_c8_session_bundle`, `apply_c8_session_to_caller` (Task 2), accepted accounting path (Task 3), `ggTrader.engine.stats` (`252` bars/yr).
-- Produces: Provenance-bearing JSON outputs and final study report matching [the report template](../../research/TEMPLATE-research-report.md).
+- Produces: Provenance-bearing JSON outputs and final study report matching [the report template](../../../research/TEMPLATE-research-report.md).
 
-- [ ] **Step 1: Scaffold the study folder cleanly**
+- [x] **Step 1: Scaffold the study folder cleanly**
   Run: `/home/flynn/ggTrader/.venv/bin/python scripts/study.py new allocation sso-allocation-review --kind prospective --placement 7 --date 2026-12-09`
   Edit `2026-12-09-sso-allocation-review-brief.md` to freeze all `C8` parameters **before** opening/scoring data:
   - Arms: `SPY` (`1.0x`), `70/30 SPY/SSO` (`~1.30x`, `22–38%` SSO band), `85/15 SPY/SSO` (`~1.15x`, `7–23%` SSO band), static `1.25x`, `1.50x`, `100% SSO` (`~2.0x`), plus separate illustrative existing-lot `70/30 -> 85/15` transition vs `70/30` no-transition control. Label all leveraged arms against production `1.0x` and record the advisory monthly/annual review wording mismatch.
   - Execution & taxes: prior-close (`t-1`) signal → next-open (`t`) fill (plus matched MOC sensitivity where licensed), explicit per-share spread/fee costs, federal rates `24%/15%` and top-bracket `40.8%/23.8%`, same-symbol vs `SPY`/`SSO` paired wash-sale toggle, terminal actual-lot vs provisional-scoring close separation.
   - Decomposition & stress windows: gross leveraged return vs fund expense + financing drag + trading costs + taxes; stress metrics (max drawdown, switches, realized ST gains, recovery days, gap vs static comparator) for `2008`, `2011`, `2015–16`, `2020`, `2022` (plus labeled synthetic `1993–2006` / `2000–02` and Bianchi–Goldberg covariance gap if synthetic series is audited).
 
-- [ ] **Step 2: Write study unit & parity tests in `research/allocation/sso-allocation-review/code/tests/test_sso_allocation_review.py`**
+- [x] **Step 2: Write study unit & parity tests in `research/allocation/sso-allocation-review/code/tests/test_sso_allocation_review.py`**
 
 ```python
 pytestmark = pytest.mark.study
@@ -217,17 +223,17 @@ def test_c8_benchmark_ladder_transition_and_decomposition_invariants(tmp_path: P
     ...
 ```
 
-- [ ] **Step 3: Run tests to verify failure, then implement `code/metrics.py` and `code/run.py` using `ggTrader.utils.study.bootstrap(__file__)`**
+- [x] **Step 3: Run tests to verify failure, then implement `code/metrics.py` and `code/run.py` using `ggTrader.utils.study.bootstrap(__file__)`**
   Run failing test: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/allocation/sso-allocation-review/code/tests/test_sso_allocation_review.py`
   Implement the `C8` runner calling only Task 2–3's accepted `DurableCaller` path (`load` / `resolve_c8_session_bundle` / `apply_c8_session_to_caller`), saving raw JSON provenance, and outputting all stress windows and failed checks plainly.
 
-- [ ] **Step 4: Run verification tests and (if Task 1 cleared verified historical inputs) execute the labeled historical diagnostic**
+- [x] **Step 4: Run verification tests and (if Task 1 cleared verified historical inputs) execute the labeled historical diagnostic**
   Run study checks:
   - `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/allocation/sso-allocation-review/code/tests/`
   - `/home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/allocation/sso-allocation-review`
-  Run labeled historical diagnostic under `scripts/run_capped.sh` with `--eval-start` and `--eval-end` pinned; write results plainly into `2026-12-09-sso-allocation-review.md` (labeling historical runs as diagnostics of previously examined history, preserving any SPY underperformance or drawdown severity, and keeping `A24`'s historical NO-GO untouched).
+  Use `scripts/run_capped.sh` for the deterministic offline fixture selected under Option A. A historical diagnostic remains conditional on verified inputs. Run with `--eval-start` and `--eval-end` pinned; write results plainly into `2026-12-09-sso-allocation-review.md` (labeling the fixtures and blocked evidence and preserving `A24`'s historical NO-GO).
 
-- [ ] **Step 5: Close study pins (if diagnostic completed) or record prospective-only readiness, and commit**
+- [x] **Step 5: Close study pins (if diagnostic completed) or record prospective-only readiness, and commit**
 
 ```bash
 git add research/allocation/sso-allocation-review/

@@ -287,14 +287,16 @@ class ResearchAccounting:
 
     _book_type = TaxLotBook
 
-    def __init__(self, cash: float, source_pin: str) -> None:
+    def __init__(
+        self, cash: float, source_pin: str, *, tax_params: TaxParams | None = None
+    ) -> None:
         """Open an empty synthetic account with one fixed source identifier."""
         if isinstance(cash, bool):
             raise ValueError("Cash must be numeric, not boolean")
         if not isinstance(source_pin, str) or not source_pin.strip():
             raise ValueError("A source pin is required")
         self._source_pin = source_pin
-        self._book = self._book_type(TaxParams(), cash=cash)
+        self._book = self._book_type(tax_params or TaxParams(), cash=cash)
         self._date: date | None = None
         self._closed = False
         self._terminal_pending = False
@@ -319,6 +321,8 @@ class ResearchAccounting:
         no_prior_tax_or_pending_wash: bool,
         complete_opening: bool,
         no_prior_wash_adjustments: bool,
+        *,
+        tax_params: TaxParams | None = None,
     ) -> "ResearchAccounting":
         """Seed attested complete lots with per-share basis and original identities."""
         if (
@@ -327,7 +331,7 @@ class ResearchAccounting:
             or no_prior_wash_adjustments is not True
         ):
             raise ValueError("Complete opening and zero prior tax and wash attestation required")
-        account = cls(cash, source_pin)
+        account = cls(cash, source_pin, tax_params=tax_params)
         day = account._check(start, source_pin)
         ids = set()
         purchase_days = set()

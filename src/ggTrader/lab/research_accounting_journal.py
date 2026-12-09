@@ -19,6 +19,7 @@ from ggTrader.lab.research_accounting import (
     _receipt_key,
 )
 from ggTrader.lab.research_accounting_caller import _encode, _sync_directory, _write
+from ggTrader.lab.research_tax_lots_v1 import TaxParams
 
 _C8_SETTLEMENT_FIELDS = {
     "receive": "receipt_id",
@@ -180,6 +181,18 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
         raise ValueError("Invalid opening")
     values = dict(opening)
     kind = values.pop("kind", "cash")
+    if "tax_params" in values:
+        raise ValueError("Use the pinned tax rates opening field")
+    if "tax_rates" in values:
+        rates = values.pop("tax_rates")
+        if (
+            manifest["version"] < 25
+            or not isinstance(rates, dict)
+            or set(rates) != {"st_rate", "lt_rate"}
+            or any(type(rate) not in (int, float) or not 0 <= rate <= 1 for rate in rates.values())
+        ):
+            raise ValueError("Invalid v25 tax rates")
+        values["tax_params"] = TaxParams(**rates)
     owner_type = ResearchAccounting
     if manifest["version"] >= 25 and manifest["wash_scope"] == "spy_sso_paired":
         owner_type = PairedWashResearchAccounting

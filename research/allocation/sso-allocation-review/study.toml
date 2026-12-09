@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "sso-allocation-review"
+category = "allocation"
+placement_rule = 7
+question = "How do 70/30 and 85/15 SPY/SSO compare with same-date SPY after costs and taxes?"
+kind = "prospective"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-09-sso-allocation-review-brief.md"
+reports = ["2026-12-09-sso-allocation-review.md"]
+results = ["_sso_allocation_fixture_results.json"]
+uses_lib = []
+allow_paper_imports = false
