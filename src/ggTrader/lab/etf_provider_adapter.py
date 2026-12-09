@@ -304,7 +304,11 @@ def _execution_inputs(kind: str, inputs: dict[str, Any], bundle: VerifiedSession
 
 def _action_commands(commands: list[dict[str, Any]], bundle: VerifiedSessionBundle) -> None:
     """Require every covered ex-date action once before the session's trades."""
-    splits = {item["instrument"]: item["ratio"] for item in bundle.splits}
+    splits = {}
+    for item in bundle.splits:
+        if item["instrument"] in splits:
+            raise CaptureError("duplicate split for instrument in session")
+        splits[item["instrument"]] = item["ratio"]
     entitlements = {
         item["event_id"]: item for item in bundle.distributions if item["record_kind"] != "receipt"
     }

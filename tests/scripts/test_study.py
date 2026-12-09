@@ -60,10 +60,12 @@ def run(repo: Path, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int
     return code, captured.out + captured.err
 
 
-def new(repo: Path, capsys: pytest.CaptureFixture[str], slug: str = SLUG) -> Path:
+def new(
+    repo: Path, capsys: pytest.CaptureFixture[str], slug: str = SLUG, *, kind: str = "screen"
+) -> Path:
     """Scaffold a study and return its folder."""
     code, out = run(
-        repo, capsys, "new", CATEGORY, slug, "--kind", "screen", "--placement", "9",
+        repo, capsys, "new", CATEGORY, slug, "--kind", kind, "--placement", "9",
         "--date", "2026-11-07",
     )  # fmt: skip
     assert code == 0, out
@@ -751,3 +753,22 @@ def test_check_allows_forward_registration_template_only(
     assert check(repo, capsys, folder)[0] == 0
     (folder / "2026-MM-DD-forward-check-registration-OTHER.md").write_text("Not allowed.\n")
     assert check(repo, capsys, folder)[0] == 1
+
+
+def test_check_allows_dated_proposal_for_prospective_study(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = new(repo, capsys, kind="prospective")
+    (folder / "2026-12-09-prospective-registration-proposal.md").write_text("Proposal.\n")
+    assert check(repo, capsys, folder)[0] == 0
+
+
+def test_check_rejects_dated_proposal_for_screen_study(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = new(repo, capsys)
+    name = "2026-12-09-prospective-registration-proposal.md"
+    (folder / name).write_text("Proposal.\n")
+    code, out = check(repo, capsys, folder)
+    assert code == 1
+    assert f"{name}: expected YYYY-MM-DD-{SLUG}" in out

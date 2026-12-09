@@ -83,7 +83,7 @@ def _capture(
     *,
     price: dict[str, Any] = PRICE,
     dividend: dict[str, Any] | None = None,
-    split: dict[str, Any] | None = None,
+    splits: tuple[dict[str, Any], ...] = (),
     day: date = SESSION,
     observed: datetime = AT,
 ) -> list[dict[str, Any]]:
@@ -92,9 +92,14 @@ def _capture(
     for symbol in INSTRUMENTS:
         row = price if symbol == "SPY" else {**price, "o": 25, "c": 26}
         records.append(_record(root, symbol, "price", day_text, row, observed=observed))
-        for kind, action, event in (
-            ("distribution", dividend if symbol == "SPY" else None, "div-1"),
-            ("split", split if symbol == "SSO" else None, "split-1"),
+        for kind, events in (
+            ("distribution", {"div-1": dividend} if symbol == "SPY" and dividend else {}),
+            (
+                "split",
+                {f"split-{i}": split for i, split in enumerate(splits, 1)}
+                if symbol == "SSO"
+                else {},
+            ),
         ):
             records.append(
                 _record(
@@ -107,12 +112,12 @@ def _capture(
                         "start_date": day_text,
                         "end_date": day_text,
                         "complete": True,
-                        "events": [event] if action is not None else [],
+                        "events": list(events),
                     },
                     observed=observed,
                 )
             )
-            if action is not None:
+            for event, action in events.items():
                 records.append(_record(root, symbol, kind, event, action, observed=observed))
     return records
 
@@ -393,7 +398,7 @@ def test_split_fill_mark_and_retry_share_a_single_durable_head(tmp_path: Path) -
         },
     )
     root = tmp_path / "capture"
-    bundle = _resolve(root, _capture(root, split=SPLIT))
+    bundle = _resolve(root, _capture(root, splits=(SPLIT,)))
     assert bundle.splits[0]["ratio"] == 2
     commands = [
         {"kind": "split", "inputs": {"symbol": "SSO", "ratio": 2, "day": DAY, "source_pin": PIN}},
@@ -418,6 +423,26 @@ def test_split_fill_mark_and_retry_share_a_single_durable_head(tmp_path: Path) -
     assert restarted.read() == result
 
 
+def test_duplicate_same_day_splits_for_one_instrument_preserve_head(tmp_path: Path) -> None:
+    caller = _caller(tmp_path)
+    caller.transact("opening-fill", _fill("SSO", day="2026-12-08"))
+    initial = caller.read()
+    retained_head = caller.path.read_bytes()
+    root = tmp_path / "capture"
+    bundle = _resolve(root, _capture(root, splits=(SPLIT, SPLIT)))
+    assert {item["event_id"] for item in bundle.splits} == {"split-1", "split-2"}
+    command = {
+        "kind": "split",
+        "inputs": {"symbol": "SSO", "ratio": 2, "day": DAY, "source_pin": PIN},
+    }
+
+    with pytest.raises(CaptureError, match="duplicate split for instrument in session"):
+        apply_c8_session_to_caller(caller, bundle, [command])
+
+    assert caller.read() == initial
+    assert caller.path.read_bytes() == retained_head
+
+
 def test_duplicate_distribution_ids_and_manifest_mismatch_preserve_head(tmp_path: Path) -> None:
     caller = _caller(tmp_path, distribution=True)
     initial = caller.read()
@@ -438,7 +463,7 @@ def test_duplicate_distribution_ids_and_manifest_mismatch_preserve_head(tmp_path
 
 
 def test_split_ratio_must_agree_with_raw_provider_factor(tmp_path: Path) -> None:
-    records = _capture(tmp_path, split={**SPLIT, "ratio": 0.5})
+    records = _capture(tmp_path, splits=({**SPLIT, "ratio": 0.5},))
     with pytest.raises(CaptureError, match="split"):
         _resolve(tmp_path, records)
 
