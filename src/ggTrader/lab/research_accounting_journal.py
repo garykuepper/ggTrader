@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ggTrader.lab.research_accounting import (
+    PairedWashResearchAccounting,
     ResearchAccounting,
     _calendar,
     _match_receipt,
@@ -179,11 +180,14 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
         raise ValueError("Invalid opening")
     values = dict(opening)
     kind = values.pop("kind", "cash")
+    owner_type = ResearchAccounting
+    if manifest["version"] >= 25 and manifest["wash_scope"] == "spy_sso_paired":
+        owner_type = PairedWashResearchAccounting
     if kind == "cash":
-        owner = ResearchAccounting(**values)
+        owner = owner_type(**values)
     elif kind == "lots":
-        owner = ResearchAccounting.from_lots(**values)
-    elif kind == "history":
+        owner = owner_type.from_lots(**values)
+    elif kind == "history" and manifest["version"] < 25:
         owner = ResearchAccounting.from_history(**values)
     else:
         raise ValueError("Unsupported opening")
@@ -200,17 +204,30 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
     return owner
 
 
+def _validate_manifest_fields(manifest: dict[str, Any]) -> None:
+    """Require version 25 policy fields while preserving older manifest shapes."""
+    fields = {"version", "events"}
+    if manifest["version"] >= 25:
+        if manifest.get("cost_required") is not True:
+            raise ValueError("Version 25 requires cost_required=True")
+        if manifest.get("wash_scope") not in ("same_symbol", "spy_sso_paired"):
+            raise ValueError("Invalid wash_scope")
+        fields.update(("cost_required", "wash_scope"))
+    if set(manifest) != fields:
+        raise ValueError("Invalid synthetic manifest")
+
+
 def _validate_manifest(manifest: Any, opening: Any) -> None:
     """Validate versioned caller-asserted expected event identities and dates."""
     if (
         not isinstance(manifest, dict)
-        or set(manifest) != {"version", "events"}
-        or type(manifest["version"]) is not int
-        or not 1 <= manifest["version"] <= 24
-        or not isinstance(manifest["events"], list)
+        or type(manifest.get("version")) is not int
+        or not 1 <= manifest["version"] <= 25
+        or not isinstance(manifest.get("events"), list)
         or not isinstance(opening, dict)
     ):
         raise ValueError("Invalid synthetic manifest")
+    _validate_manifest_fields(manifest)
     if manifest["version"] == 1 and manifest["events"]:
         raise ValueError("Version 1 requires an empty placeholder manifest")
     seen = set()
@@ -281,12 +298,18 @@ def _after_tax_mark(owner: ResearchAccounting, day: str, gross: float) -> dict[s
     if owner._manifest_version >= 4:
         provisional = (
             provisional
-            or any(result.cf_st or result.cf_lt for result in years.values())
-            or any(
-                sale.realization.gain < 0
-                and sale.remaining > 0
-                and calendar_day - sale.realization.date.date() <= timedelta(days=30)
-                for sale in owner._book._sales
+            or (
+                not owner._c8_accounting
+                and any(result.cf_st or result.cf_lt for result in years.values())
+            )
+            or (
+                not (owner._c8_accounting and (owner._terminal_pending or owner._closed))
+                and any(
+                    sale.realization.gain < 0
+                    and sale.remaining > 0
+                    and calendar_day - sale.realization.date.date() <= timedelta(days=30)
+                    for sale in owner._book._sales
+                )
             )
         )
     return {
@@ -362,7 +385,11 @@ def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[s
         and isinstance(action_date, str)
         and (
             action_date < owner._journal_mark_date
-            or (action_date == owner._journal_mark_date and kind not in ("mark", "audit"))
+            or (
+                action_date == owner._journal_mark_date
+                and kind not in ("mark", "audit")
+                and not (owner._c8_accounting and kind == "close_and_fund")
+            )
         )
     ):
         raise ValueError("Action precedes or coincides with a saved mark")

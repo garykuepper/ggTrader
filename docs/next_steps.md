@@ -236,7 +236,7 @@ targeted checks. Task 2 is Running pending independent recheck under the [C8 com
 
 Task 3 is Done for the scoped synthetic shared owner and its independent whole-path re-review at `52a5ded8`. Its [contract and exclusions](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-contract.md) remain applicable. Verified sources, integration, unsupported tax cases and real accounting acceptance remain open; Tasks 4–8 remain blocked by their stated gates.
 
-C8 Task 3 is Running with [precommitted SPY/SSO accounting hand cases](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md).
+C8 Task 3 is Running. v25 implementation and local checks are complete for the [precommitted SPY/SSO accounting hand cases](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md).
 
 Task 5 is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
 

@@ -134,24 +134,25 @@ source verification and accounting acceptance remain open.
 
 ### Task 3: Close Real-Input `v24` Exclusions & Issue `C8` Accounting Acceptance (`Task 5 v2`)
 
-Status: Running. The [hand cases](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md) fix the expected values before implementation.
+Status: Running. v25 implementation and local verification are complete. The [hand cases](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md) fix the expected values before implementation.
 
-Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining `v24` exclusions named in [Task 5 v1 blocked decision](../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md#L31-L41), extend the versioned manifest (`v25` if needed while preserving `v1`–`v24` replay), precommit hand calculations on real-shape `SPY`/`SSO` corporate actions, and issue `Task 5 v2: ACCEPTED (C8 SPY/SSO)` with pinned code + real-input hashes.
+Verify whether `C8`'s real `SPY`/`SSO` sequences encounter any of the remaining `v24` exclusions named in [Task 5 v1 blocked decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md#L31-L41), extend the manifest to `v25` while preserving `v1`–`v24` replay, and record the supported mechanics at a pinned code revision and fixture hashes. Authentication of the Option A forward ledger remains a separate gate.
 
 **Files:**
-- Modify (if `v25` needed): `src/ggTrader/lab/research_accounting.py`, `src/ggTrader/lab/research_accounting_journal.py`
+- Modify: `src/ggTrader/lab/research_accounting.py`, `src/ggTrader/lab/research_accounting_journal.py`
+- Create: `src/ggTrader/lab/research_tax_lots_c8.py` for paired matching over the frozen lot book
 - Create: `research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md`
 - Create: `research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md`
 - Create: `research/paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py`
 
 **Interfaces:**
 - Consumes: `resolve_c8_session_bundle`, `apply_c8_session_to_caller` (Task 2), `ResearchAccounting` / `research_accounting_journal` (`src/ggTrader/lab/`).
-- Produces: Versioned accepted `C8` accounting manifest (`version >= 24`) requiring explicit transaction costs (`cost_required=True`) and documenting exact treatment of capital-loss carryforwards, `SSO` 2:1 forward splits across ex-date dividends, and same-symbol vs cross-symbol `SPY`/`SSO` wash-sale mode (`wash_scope: "same_symbol" | "spy_sso_paired"`).
+- Produces: Versioned accepted `C8` accounting manifest (`version = 25`) requiring explicit transaction costs (`cost_required=True`) and documenting exact treatment of capital-loss carryforwards, `SSO` 2:1 forward splits across ex-date dividends, and same-symbol vs cross-symbol `SPY`/`SSO` wash-sale mode (`wash_scope: "same_symbol" | "spy_sso_paired"`).
 
 - [x] **Step 1: Audit `v24` exclusions against `SPY` + `SSO` historical/prospective sequences & precommit hand cases** (Done)
   Inspect whether real `SPY`/`SSO` runs trigger: (a) cross-year capital-loss carryforwards (`2008`, `2022` drawdowns followed by gains), (b) an `SSO` 2:1 forward split occurring between a distribution ex-date and payable date, (c) explicit mandatory execution-cost validation (rejecting omitted `cost`), and (d) opening existing-lot transition inputs (for Task 4's `70/30 -> 85/15` existing-lot transition arm). Write precommitted hand figures into `2026-12-09-c8-real-action-hand-cases.md` **before** editing code.
 
-- [ ] **Step 2: Write failing tests in `research/paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py`**
+- [x] **Step 2: Write failing tests in `research/paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py`** (Done)
 
 ```python
 def test_c8_precommitted_sso_split_and_capital_loss_carry_end_to_end(tmp_path: Path) -> None:
@@ -160,11 +161,11 @@ def test_c8_precommitted_sso_split_and_capital_loss_carry_end_to_end(tmp_path: P
     assert terminal_result["after_tax_nav_series"][-1] == precommitted_scoring_nav
 ```
 
-- [ ] **Step 3: Run tests to confirm failure, then implement minimal `v25` manifest support if required**
+- [x] **Step 3: Run tests to confirm failure, then implement minimal `v25` manifest support if required** (Done)
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G scripts/run_tests.sh --studies research/paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py`
   Implement only the gaps needed for `C8` (`cost_required`, `wash_scope` toggle, loss carry / opening transition / split interaction), preserving `v1`–`v24` historical replay unchanged.
 
-- [ ] **Step 4: Re-run full accounting & study pin verification**
+- [x] **Step 4: Re-run full accounting & study pin verification** (Done)
   Run:
   - `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G scripts/run_tests.sh --studies research/paper-system/tax-lots/code/tests/ research/audits/b5-c8-accounting/code/`
   - `/home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/audits/b5-c8-accounting`
@@ -172,7 +173,7 @@ def test_c8_precommitted_sso_split_and_capital_loss_carry_end_to_end(tmp_path: P
   Expected: All targeted suites PASS; 0 pin failures.
 
 - [ ] **Step 5: Issue `2026-12-09-c8-task-5-acceptance-v2.md`, obtain independent whole-path review, update docs, and commit**
-  Record exact commit SHA, verified real-input ledger pin SHA-256 (or scoped prospective-only bounds if Task 1 selected prospective-only), independent reviewer verdict, and remaining non-C8 exclusions (`BIL`, `DTB3`). Update `docs/roadmap.md` and `docs/next_steps.md`.
+  Record the exact implementation commit and real-shape fixture SHA-256 values. For Option A, record prospective-only bounds and the outstanding live ledger binding. Independent whole-path review is assigned to the controller. Update `docs/roadmap.md` and `docs/next_steps.md`.
 
 ```bash
 git add src/ggTrader/lab/research_accounting.py src/ggTrader/lab/research_accounting_journal.py \

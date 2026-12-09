@@ -10,6 +10,7 @@ from typing import Any
 
 import pandas as pd
 
+from ggTrader.lab.research_tax_lots_c8 import PairedWashTaxLotBook
 from ggTrader.lab.research_tax_lots_v1 import (
     REL_TOL,
     WASH_WINDOW,
@@ -76,7 +77,9 @@ def _check_tax_totals(book: TaxLotBook) -> None:
         raise ValueError("nonfinite aggregate tax bucket")
 
 
-def _qualified_lot(book: TaxLotBook, lot: dict[str, Any], ex_date: date) -> float:
+def _qualified_lot(
+    book: TaxLotBook, lot: dict[str, Any], ex_date: date, splits: tuple[LedgerEvent, ...]
+) -> float:
     """Count the shares of one entitlement lot meeting the holding rule."""
     start, end = ex_date - timedelta(days=60), ex_date + timedelta(days=60)
     if lot["acquired"] != lot["purchased"] or lot["replacement_used"]:
@@ -86,9 +89,16 @@ def _qualified_lot(book: TaxLotBook, lot: dict[str, Any], ex_date: date) -> floa
         if sale.realization.lot_id != lot["id"] or sale.realization.date.date() < ex_date:
             continue
         disposed = sale.realization.date.date()
-        remaining -= sale.realization.qty
+        # Sale quantities use the units in effect at execution, even on a split day.
+        factor = math.prod(event.payload["ratio"] for event in splits if event.seq < sale.ref_seq)
+        if not math.isfinite(factor) or factor <= 0:
+            raise ValueError("Invalid cumulative qualification split ratio")
+        quantity = sale.realization.qty / factor
+        if not math.isfinite(quantity) or quantity <= 0:
+            raise ValueError("Invalid split-adjusted entitlement disposition")
+        remaining -= quantity
         if (min(disposed, end) - max(lot["acquired"], start - timedelta(days=1))).days > 60:
-            qualified += sale.realization.qty
+            qualified += quantity
     tolerance = max(1e-12, abs(lot["qty"]) * 1e-12)
     if remaining < -tolerance:
         raise ValueError("Disposition exceeds entitlement")
@@ -98,7 +108,13 @@ def _qualified_lot(book: TaxLotBook, lot: dict[str, Any], ex_date: date) -> floa
 
 
 def _qualified_ric(
-    book: TaxLotBook, item: dict[str, Any], facts: dict[str, Any], observed: date, payment: date
+    book: TaxLotBook,
+    item: dict[str, Any],
+    facts: dict[str, Any],
+    observed: date,
+    payment: date,
+    *,
+    allow_splits: bool = False,
 ) -> tuple[float, date]:
     """Compute qualified income after complete lot-level holding evidence."""
     if "snapshot_seq" in item:
@@ -110,12 +126,18 @@ def _qualified_ric(
             for event in book.events
         ):
             raise ValueError("Post-entitlement wash adjustment requires holding-period review")
-    if any(
-        event.kind == "split"
-        and event.payload["symbol"] == item["symbol"]
-        and event.date.date() >= item["ex_date"]
+    splits = tuple(
+        event
         for event in book.events
-    ):
+        if event.kind == "split"
+        and event.payload["symbol"] == item["symbol"]
+        and (
+            event.seq > item["snapshot_seq"]
+            if allow_splits
+            else event.date.date() >= item["ex_date"]
+        )
+    )
+    if splits and not allow_splits:
         raise ValueError("Qualification after a split is unsupported")
     required = {
         "eligible_fraction",
@@ -159,7 +181,7 @@ def _qualified_ric(
     if not lots or len({lot["id"] for lot in lots}) != len(lots):
         raise ValueError("Unsupported entitlement lot identity")
     total = math.fsum(lot["qty"] for lot in lots)
-    qualified = sum(_qualified_lot(book, lot, item["ex_date"]) for lot in lots)
+    qualified = sum(_qualified_lot(book, lot, item["ex_date"], splits) for lot in lots)
     if not math.isfinite(total) or total <= 0 or qualified > total + max(1e-12, total * 1e-12):
         raise ValueError("Invalid qualified share total")
     return item["amount"] * (min(qualified, total) / total) * fraction, revision
@@ -263,6 +285,8 @@ def _fund_sale(
 class ResearchAccounting:
     """Run same-year cash fills and final tax settlement; other actions are unsupported."""
 
+    _book_type = TaxLotBook
+
     def __init__(self, cash: float, source_pin: str) -> None:
         """Open an empty synthetic account with one fixed source identifier."""
         if isinstance(cash, bool):
@@ -270,7 +294,7 @@ class ResearchAccounting:
         if not isinstance(source_pin, str) or not source_pin.strip():
             raise ValueError("A source pin is required")
         self._source_pin = source_pin
-        self._book = TaxLotBook(TaxParams(), cash=cash)
+        self._book = self._book_type(TaxParams(), cash=cash)
         self._date: date | None = None
         self._closed = False
         self._terminal_pending = False
@@ -279,6 +303,11 @@ class ResearchAccounting:
         self._conservative_ric = False
         self._enforce_receipt_unique = True
         self._receipt_revision_independent = True
+
+    @property
+    def _c8_accounting(self) -> bool:
+        """Use C8 mechanics only when the journal pins manifest version 25."""
+        return getattr(self, "_manifest_version", 0) >= 25
 
     @classmethod
     def from_lots(
@@ -783,8 +812,7 @@ class ResearchAccounting:
         if (
             not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
             or book.unpaid_tax != 0
-            or book.cf_st
-            or book.cf_lt
+            or (not self._c8_accounting and (book.cf_st or book.cf_lt))
         ):
             raise ValueError("A fully funded prior-year assessment is required")
         prior_adjustments = [
@@ -799,7 +827,7 @@ class ResearchAccounting:
                 for index in prior_adjustments
             )
         )
-        if any(sale.realization.gain < 0 for sale in book._sales) or (
+        if (not self._c8_accounting and any(sale.realization.gain < 0 for sale in book._sales)) or (
             prior_adjustments and not recognized_adjustments
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
@@ -816,7 +844,12 @@ class ResearchAccounting:
             ):
                 raise ValueError("Conflicting classification evidence")
             qualified, revision_date = _qualified_ric(
-                book, item, classification, item["observed_date"], payment
+                book,
+                item,
+                classification,
+                item["observed_date"],
+                payment,
+                allow_splits=self._c8_accounting,
             )
         if revision_date < self._date:
             raise ValueError("Classification predates the last account action")
@@ -974,7 +1007,14 @@ class ResearchAccounting:
         qualified = 0.0
         book = self._staged(parsed)
         if character == "qualified" and getattr(self, "_manifest_version", 0) >= 20:
-            qualified, _ = _qualified_ric(book, item, classification, item["pay_date"], parsed)
+            qualified, _ = _qualified_ric(
+                book,
+                item,
+                classification,
+                item["pay_date"],
+                parsed,
+                allow_splits=self._c8_accounting,
+            )
         elif character != "unqualified" or classification is not None:
             raise ValueError("Unsupported dividend character or classification")
         book._income.append(
@@ -1030,16 +1070,17 @@ class ResearchAccounting:
         if (
             not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
             or book.unpaid_tax != 0
-            or book.cf_st
-            or book.cf_lt
+            or (not self._c8_accounting and (book.cf_st or book.cf_lt))
         ):
             raise ValueError("A fully funded provisional prior-year assessment is required")
-        if any(sale.realization.gain < 0 for sale in book._sales) or (
+        if (not self._c8_accounting and any(sale.realization.gain < 0 for sale in book._sales)) or (
             any(event.kind == "tax_adjustment" for event in book.events)
             and not (getattr(self, "_manifest_version", 0) >= 24 and _ric_adjustments_only(book))
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
-        qualified, revision = _qualified_ric(book, item, classification, item["pay_date"], payment)
+        qualified, revision = _qualified_ric(
+            book, item, classification, item["pay_date"], payment, allow_splits=self._c8_accounting
+        )
         if self._date is None or revision < self._date:
             raise ValueError("Classification predates the last account action")
         book._income.extend(
@@ -1119,6 +1160,8 @@ class ResearchAccounting:
             or not re.fullmatch(r"[A-Z0-9-]+", symbol)
         ):
             raise ValueError("Unsupported side or noncanonical symbol")
+        if self._c8_accounting and cost is None:
+            raise ValueError("An explicit execution cost is required")
         book = self._staged(parsed)
         actual_price = price
         if cost is not None:
@@ -1274,13 +1317,13 @@ class ResearchAccounting:
             raise ValueError("Funding sales must be a list")
         close = pd.Timestamp(date(year, 12, 31))
         book = self._staged(close.date())
-        for sale in book._sales:
-            if (
-                sale.realization.gain < 0
-                and sale.remaining > REL_TOL * sale.realization.qty
-                and close - sale.realization.date <= WASH_WINDOW
-            ):
-                raise ValueError("Unresolved wash window")
+        if not (self._c8_accounting and self._terminal_pending) and any(
+            sale.realization.gain < 0
+            and sale.remaining > REL_TOL * sale.realization.qty
+            and close - sale.realization.date <= WASH_WINDOW
+            for sale in book._sales
+        ):
+            raise ValueError("Unresolved wash window")
         tax = book.year_end(year, close)
         for ident, item in self._distributions.items():
             if item["issuer"] == "ric" and not item["received"]:
@@ -1294,7 +1337,7 @@ class ResearchAccounting:
                 if item["issuer"] == "ric_in_year" and item["received"] and not item["classified"]:
                     book._append("in_year_dividend_provisional", close, {"id": ident, "year": year})
         _check_tax_totals(book)
-        if book.cf_st or book.cf_lt:
+        if not self._c8_accounting and (book.cf_st or book.cf_lt):
             raise ValueError("Loss carry is unsupported")
         previous = date(year + 1, 1, 1)
         for sale in sales:
@@ -1320,16 +1363,16 @@ class ResearchAccounting:
         book = self._staged(parsed)
         if book._lots:
             raise ValueError("Liquidate every lot before final close")
-        for sale in book._sales:
-            if (
-                sale.realization.gain < 0
-                and sale.remaining > REL_TOL * sale.realization.qty
-                and pd.Timestamp(parsed) - sale.realization.date <= WASH_WINDOW
-            ):
-                raise ValueError("Unresolved wash window")
+        if not self._c8_accounting and any(
+            sale.realization.gain < 0
+            and sale.remaining > REL_TOL * sale.realization.qty
+            and pd.Timestamp(parsed) - sale.realization.date <= WASH_WINDOW
+            for sale in book._sales
+        ):
+            raise ValueError("Unresolved wash window")
         tax = book.year_end(year, pd.Timestamp(parsed))
         _check_tax_totals(book)
-        if book.cf_st or book.cf_lt:
+        if not self._c8_accounting and (book.cf_st or book.cf_lt):
             raise ValueError("Loss carry is unsupported")
         book.pay_tax(tax, pd.Timestamp(parsed))
         _check_tax_totals(book)
@@ -1364,7 +1407,7 @@ class ResearchAccounting:
         if not isinstance(costs, dict) or set(costs) != symbols:
             raise ValueError("Complete terminal costs are required")
         book = self._staged(parsed)
-        if any(sale.realization.gain < 0 for sale in book._sales):
+        if not self._c8_accounting and any(sale.realization.gain < 0 for sale in book._sales):
             raise ValueError("Terminal loss history is unsupported")
         for symbol in sorted(symbols):
             quantity = sum(lot.qty for lot in book._lots if lot.symbol == symbol)
@@ -1383,7 +1426,9 @@ class ResearchAccounting:
             _check_cost_precision(quantity, price, cost, actual_price, "sell")
             before = book.cash
             sales = book.sell(symbol, quantity, actual_price, pd.Timestamp(parsed))
-            if sum(sale.qty for sale in sales) != quantity or any(sale.gain < 0 for sale in sales):
+            if sum(sale.qty for sale in sales) != quantity or (
+                not self._c8_accounting and any(sale.gain < 0 for sale in sales)
+            ):
                 raise ValueError("Terminal underfill or loss is unsupported")
             _check_cost_cash(before, book.cash, quantity, price, cost, "sell")
             book._append(
@@ -1425,10 +1470,12 @@ class ResearchAccounting:
             for value in prices.values()
         ):
             raise ValueError("Invalid terminal prices")
-        if costs is not None and (not isinstance(costs, dict) or set(costs) != symbols):
+        if (self._c8_accounting or costs is not None) and (
+            not isinstance(costs, dict) or set(costs) != symbols
+        ):
             raise ValueError("Complete terminal costs are required")
         book = self._staged(parsed)
-        if any(
+        if not self._c8_accounting and any(
             sale.realization.gain < 0
             and sale.remaining > REL_TOL * sale.realization.qty
             and pd.Timestamp(parsed) - sale.realization.date <= WASH_WINDOW
@@ -1477,7 +1524,9 @@ class ResearchAccounting:
         book.year_end(parsed.year, pd.Timestamp(parsed))
         _check_tax_totals(book)
         book.pay_tax(book.unpaid_tax, pd.Timestamp(parsed))
-        if any(sale.gain < 0 for sale in terminal_sales) or book.cf_st or book.cf_lt:
+        if not self._c8_accounting and (
+            any(sale.gain < 0 for sale in terminal_sales) or book.cf_st or book.cf_lt
+        ):
             raise ValueError("Terminal losses and carry are unsupported")
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite terminal cash")
@@ -1493,3 +1542,9 @@ class ResearchAccounting:
     def audit_events(self) -> tuple[LedgerEvent, ...]:
         """Return immutable dated ledger events for reconciliation."""
         return self._book.events
+
+
+class PairedWashResearchAccounting(ResearchAccounting):
+    """Use the paired wash sensitivity selected by a C8 manifest."""
+
+    _book_type = PairedWashTaxLotBook

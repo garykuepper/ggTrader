@@ -99,3 +99,11 @@ and stays provisional while the payment and classification are pending.
 Upon receipt and classification on November 21, pay $0.48 and settle
 **$90.52**. The terminal sale seals trading, so a later purchase cannot
 create a replacement wash sale inside this account.
+
+A terminal year-boundary regression uses the same $10 cash and $100 basis
+with one SPY share, a December 23, 2025 ex-date, a December 30 sale, and a
+January 5, 2026 receipt and classification. The December 31 assessment has
+zero tax and a $21 long-term capital loss. January's receipt is prior-year
+ordinary income in this case. The scoring mark and final cash are again
+$91 and $90.52. An otherwise identical December loss while the book remains
+open still prevents closing the year until its replacement window is resolved.

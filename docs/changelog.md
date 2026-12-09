@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-09: Added manifest v25 for C8 accounting. It requires execution costs, preserves
+  dividend holding-period counts across splits, carries capital losses between years, settles
+  terminal losses without a cash refund and uses attested existing lots. Paired SPY/SSO
+  wash matching is an optional sensitivity. The v1 lot-book checksum and v1–v24 replay
+  checks pass. [C8 hand cases](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-real-action-hand-cases.md)
+
 - 2026-12-09: Fixed the C8 bridge to use the ex-date year for January-paid regulated investment
   company (RIC) distributions and to check issuer revisions against the command's evidence.
   C8 sessions require manifest v24 and dated evidence for each receipt or classification.
