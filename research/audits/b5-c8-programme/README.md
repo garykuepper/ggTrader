@@ -35,12 +35,13 @@ exposure comparison. No historical result is rescored here.
 
 ## Work and phase mapping
 
-This separate programme milestone tracks cross-phase work. B5 preparation and the C8
-package review are Running.
+This separate programme milestone tracks cross-phase work. B5 preparation is Running; the
+offline C8 package and two-vendor reviews are Done (awaiting separate owner approvals for
+live capture and registration).
 
-- C8 SPY/SSO: The [offline fixture](../../allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md) and
-  [registration proposal](../../allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) are complete. The review fixes are ready for the controller's final scoped re-review.
-  Capture verification, forward readiness and separate owner approval are needed before
+- C8 SPY/SSO: The [offline fixture](../../allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md),
+  [registration proposal](../../allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md),
+  and two-vendor reviews are complete. Capture verification, forward readiness and separate owner approval are needed before
   scoring. Task 7 separately considers A24 after the allocation comparison.
 - B5: Task 4 has documented a [proposed rule and blocked triage](../../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay.md); Task 6 depends on Tasks 3 and 4 and
   accounting acceptance where needed.

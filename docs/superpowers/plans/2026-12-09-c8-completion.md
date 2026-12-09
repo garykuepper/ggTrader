@@ -252,9 +252,10 @@ git commit -m "feat(c8): add sso-allocation-review study and C8 verification out
 
 ### Task 5: Prospective Registration Package, Repo-Wide Gates, Two-Vendor Reviews & Doc Reconciliation (`Task 8`)
 
-Status: Running. The [timestamped proposal](../../../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md) and local
-verification are complete. The review fixes are ready for the controller's final scoped re-review. The proposal requires separate
-authorization for capture and registration and verified readiness before scoring.
+Status: Done (2026-12-09). The [timestamped proposal](../../../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md),
+local `--full` verification, and both independent two-vendor reviews (`antigravity/gemini-4-neon`,
+`claudeAgent/claude-sonnet-5-5`) plus final scoped re-reviews are complete. The proposal requires
+separate owner authorization for capture and registration and verified readiness before scoring.
 
 - [x] **Step 1 (Done): Draft the prospective registration proposal.** The common start is strictly after
   registration approval and verified Option A ledger initialization. The proposed scoring end is
@@ -262,9 +263,9 @@ authorization for capture and registration and verified readiness before scoring
 - [x] **Step 2 (Done): Run repository gates after the edits.** Check Ruff lint and formatting,
   evidence pins, candidate contents, the verdict register and both study layouts. Run
   `scripts/run_tests.sh --full` with the local project interpreter and capped runner.
-- [ ] **Step 3 (Running): Obtain two independent reviews from different vendors.** The
-  initial reviews are complete and their findings have been addressed. The controller owns
-  the final scoped re-review before any merge.
+- [x] **Step 3 (Done): Obtain two independent reviews from different vendors.** Both whole-branch
+  reviews (`antigravity/gemini-4-neon` and `claudeAgent/claude-sonnet-5-5`) and final scoped
+  re-reviews passed cleanly after the Final Fix Wave (`8b8a45d9`, `11f8033b`).
 - [x] **Step 4 (Done): Reconcile the tracking documents and research roster.** The C8 backlog card
   is built, blocked on live data. B5's source, warm-up and accounting gates remain in its plan.
 - [x] **Step 5 (Done): Commit the proposal, tests and tracking updates locally.** Push and

@@ -232,10 +232,10 @@ is Running. B5 still needs verified BIL and bill-rate proxy inputs, a 273-close
 warm-up and accepted accounting. Its proposed 2027-09-30 end remains conditional
 on a verified historical warm-up or a later owner decision.
 
-The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) is
-Running. The review fixes are ready for the controller's final scoped re-review.
-Option A is the chosen source at $0/month. Authenticated capture,
-forward readiness and registration are Waiting. Real historical execution
+The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
+both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
+are Done. Option A is the chosen source at $0/month. Authenticated capture,
+forward readiness and registration remain Waiting on separate owner approvals. Real historical execution
 opens remain outside Option A. The scoped bridge, journal and allocation
 fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).
 
