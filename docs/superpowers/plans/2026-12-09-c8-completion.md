@@ -194,6 +194,9 @@ execution opens, matched market-on-close inputs and the observed covariance
 comparison blocked. The [study and fixture report](../../../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md)
 remain open for Task 5 registration and the proposed 2027-09-30 scoring end.
 
+The drawdown review fix counts opening wealth as a possible peak. Both initial-loss
+regression cases passed, and the refreshed JSON reproduced all 68 fixture results.
+
 Create the dedicated study folder `research/allocation/sso-allocation-review/` via `scripts/study.py new`, implement the full `C8` benchmark ladder, return decomposition, stress panel, wash/cost/tax sensitivity, and `70/30` vs `85/15` (fresh-cash + existing-lot transition) comparison through the accepted Task 2–3 pipeline, and run the labeled historical diagnostic (if Task 1 cleared historical data) plus synthetic-to-real Bianchi–Goldberg covariance verification.
 
 **Files:**

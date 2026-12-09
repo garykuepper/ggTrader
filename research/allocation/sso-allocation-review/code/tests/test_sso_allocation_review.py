@@ -150,6 +150,19 @@ def test_stress_recovery_uses_peak_value_and_calendar_days() -> None:
     assert result["recovery_days"] == 3
 
 
+@pytest.mark.parametrize(
+    ("marks", "drawdown", "recovery_days"),
+    [([100, 90, 80], -0.20, None), ([100, 90, 100], -0.10, 1)],
+)
+def test_drawdown_counts_opening_wealth_as_peak(
+    driver: Any, marks: list[float], drawdown: float, recovery_days: int | None
+) -> None:
+    days = [date(2026, 1, day) for day in (5, 6, 7)]
+    result = driver.metrics.path_metrics(dict(zip(days, marks, strict=True)))
+    assert result["max_drawdown"] == pytest.approx(drawdown)
+    assert result["recovery_days"] == recovery_days
+
+
 def test_missing_session_blocks_before_publishing(
     driver: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

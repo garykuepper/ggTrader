@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-09: Fixed C8 study drawdown to count opening wealth as a possible peak.
+  Regression tests cover an immediate loss with and without recovery. The refreshed
+  offline fixture returned the same figures for all 68 cases.
+  [Fixture report](../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md)
+
 - 2026-12-09: Added the open C8 SPY/SSO allocation study and its offline version 25
   fixture. The benchmark ladder, inherited-lot transition, stress paths and cost,
   tax and wash sensitivities reconciled after costs and taxes. Optional v25 opening

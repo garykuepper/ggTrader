@@ -238,10 +238,11 @@ Task 3 is Done for the scoped synthetic shared owner and its independent whole-p
 
 C8 Task 3 is Running pending independent whole-path review. [Task 5 v2](../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md) accepts the SPY/SSO accounting mechanics on pinned v25 fixtures. The authenticated Option A forward ledger and its pin remain open for prospective scoring.
 
-C8 Task 4 is Done for the offline allocation fixture. The study remains open for
-Task 5 prospective registration and separate authorization of verified Option A
-capture, with a proposed 2027-09-30 scoring end. Historical execution opens
-and the observed SSO covariance comparison remain blocked.
+C8 Task 4 is Done for the offline allocation fixture. The drawdown fix passed
+regression tests, and all 68 fixture cases reproduced. The study remains open
+for Task 5 prospective registration and separate authorization of verified
+Option A capture, with a proposed 2027-09-30 scoring end. Historical execution
+opens and the observed SSO covariance comparison remain blocked.
 [Study report](../research/allocation/sso-allocation-review/2026-12-09-sso-allocation-review.md).
 
 B5 accounting acceptance is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
