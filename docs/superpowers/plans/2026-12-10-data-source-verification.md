@@ -161,13 +161,14 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 - Consumes: `download_file`, `write_manifest`, `new_download_dir` (Task 1); `profile_parquet` (Task 2).
 - Produces: `EpsProfile` frozen dataclass (`rows`, `symbols`, `date_min`, `date_max`, `duplicate_symbol_dates`, `median_gap_days`); `profile_eps(path: Path) -> EpsProfile`; `classify_date_meaning(frame: pd.DataFrame) -> str` returning `snapshot_series`, `single_snapshot` or `event_dates`; `revision_counts(frame: pd.DataFrame) -> dict[str, int]` (symbol-and-period pairs with more than one distinct `avg_estimate_current_qtr` across dates); `compare_with_yfinance(frame: pd.DataFrame, symbols: Sequence[str]) -> dict[str, Any]`.
 
-- [ ] **Step 1: Write failing tests.** `test_classify_snapshot_series` (each symbol has at least 20 dates and a median gap of at most 31 days); `test_classify_single_snapshot` (one distinct date); `test_classify_event_dates` (a few irregular dates per symbol); `test_revision_counts_finds_changed_estimates`; `test_duplicate_symbol_dates_counted`.
-- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_eps.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement** to the signatures. `compare_with_yfinance` compares the latest file date's current-quarter average estimate with the live Yahoo estimate for 20 symbols and returns the spread of ratios. The report states it is a plausibility check, not a point-in-time check.
-- [ ] **Step 4: Download both files whole.** List each dataset's files through the Hugging Face tree API (`jwigginton/earnings-estimate-sp500`, `chuyin0321/earnings-estimate-stocks`), then fetch with `download_file` into a new dated folder and write the manifest. Expected: `complete=True` and the 74,376-byte and 123,905-byte sizes the earlier audit saw, or a recorded difference.
-- [ ] **Step 5: Run tests to pass, then run `--phase 2 --only eps`** live.
-- [ ] **Step 6: Write the EPS section.** Answer plainly: row count, symbols, date span, whether `date` is a snapshot date, revision count, and whether the files are a point-in-time history.
-- [ ] **Step 7: Commit** `feat(audit): phase 2 earnings-estimate files`.
+- [x] **Step 1: Write failing tests.** `test_classify_snapshot_series` (each symbol has at least 20 dates and a median gap of at most 31 days); `test_classify_single_snapshot` (one distinct date); `test_classify_event_dates` (a few irregular dates per symbol); `test_revision_counts_finds_changed_estimates`; `test_duplicate_symbol_dates_counted`. (Done)
+- [x] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_eps.py -q`. Expected: FAIL. (Done)
+- [x] **Step 3: Implement** to the signatures. `compare_with_yfinance` compares the latest file date's current-quarter average estimate with the live Yahoo estimate for 20 symbols and returns the spread of ratios. The report states it is a plausibility check, not a point-in-time check. (Done)
+- [x] **Step 4: Download both files whole.** List each dataset's files through the Hugging Face tree API (`jwigginton/earnings-estimate-sp500`, `chuyin0321/earnings-estimate-stocks`), then fetch with `download_file` into a new dated folder and write the manifest. Expected: `complete=True` and the 74,376-byte and 123,905-byte sizes the earlier audit saw, or a recorded difference. (Done)
+- [x] **Step 5: Run tests to pass, then run `--phase 2 --only eps`** live. (Done)
+- [x] **Step 6: Write the EPS section.** Answer plainly: row count, symbols, date span, whether `date` is a snapshot date, revision count, and whether the files are a point-in-time history. (Done)
+- [x] **Step 7: Commit** `feat(audit): phase 2 earnings-estimate files`. (Done)
+
 
 ### Task 6: Phase 2 part 4 (McGill, spread, SEC, not-loaded files, forward collection)
 

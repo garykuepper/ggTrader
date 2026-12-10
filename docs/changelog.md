@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-10. Checked two public earnings-estimate files: one spans 14 days and has 177 changed stock-quarter pairs; the other has one date. Publication timing remains unverified. [Results](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#3-earnings-estimate-files)
+
 - 2026-12-10. Corrected the Open Source Asset Pricing lag table. The check
   recorded 5 documented input waits and 2 assumed waits.
   For 202 predictors, the whole-month wait remains undocumented.
