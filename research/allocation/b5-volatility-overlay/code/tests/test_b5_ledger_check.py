@@ -119,9 +119,6 @@ def test_pin_mismatch_is_reported(ledger: dict) -> None:
 
 
 def test_missed_morning_coverage_is_reported(ledger: dict) -> None:
-    for record in ledger["records"]:
-        if record["record_kind"] == "action_coverage" and record["instrument"] == "SPY":
-            break
     # Use a later session with only evening coverage.
     ledger["today"] = date(2026, 12, 12)
     for symbol in ("SPY", "BIL"):
@@ -242,3 +239,91 @@ def test_same_time_price_conflict_is_reported(ledger: dict) -> None:
 def test_invalid_price_blob_is_reported(ledger: dict) -> None:
     add(ledger, "SPY", "price", "2026-12-10", {}, "2026-12-10T20:21:00-05:00")
     assert any("Invalid SPY price" in issue for issue in check(ledger))
+
+
+def test_bad_evening_revision_is_not_hidden_by_morning_revision(ledger: dict) -> None:
+    reset(ledger, "2026-12-10", "2026-12-11", "2026-12-10T15:59:00-05:00")
+    add(
+        ledger,
+        "SPY",
+        "price",
+        "2026-12-10",
+        {"session_date": "2026-12-10", "adjusted": False, "o": 101, "c": 101},
+        "2026-12-11T08:40:00-05:00",
+    )
+    assert any("Invalid SPY price" in issue for issue in check(ledger))
+
+
+def test_acknowledgement_suppresses_only_named_problems(
+    ledger: dict, tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    (ledger["repo_root"] / "pinned.py").write_text("changed")
+    ack = tmp_path / "ack.json"
+    args = [
+        "--ledger-root",
+        str(ledger["ledger_root"]),
+        "--ledger-pin",
+        str(ledger["pin_file"]),
+        "--repo-root",
+        str(ledger["repo_root"]),
+        "--registration",
+        str(ledger["registration"]),
+        "--today",
+        "2026-12-11",
+        "--acknowledged",
+        str(ack),
+    ]
+    assert check_module.main(args) == 1
+    ack.write_text(json.dumps(["Pinned file hash changed: pinned.py"]))
+    assert check_module.main(args) == 0
+    assert "acknowledged: Pinned file hash changed: pinned.py" in capsys.readouterr().out
+    (ledger["repo_root"] / "pinned.py").unlink()
+    assert check_module.main(args) == 1
+    ack.write_text("{}")
+    assert check_module.main(args) == 1
+
+
+def test_busy_lock_skips_check(
+    ledger: dict, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    from contextlib import contextmanager
+
+    @contextmanager
+    def busy(root: Path):
+        raise TimeoutError("busy")
+        yield
+
+    monkeypatch.setattr(check_module, "capture_lock", busy)
+    args = [
+        "--ledger-root",
+        str(ledger["ledger_root"]),
+        "--ledger-pin",
+        str(ledger["pin_file"]),
+        "--repo-root",
+        str(ledger["repo_root"]),
+        "--registration",
+        str(ledger["registration"]),
+    ]
+    assert check_module.main(args) == 0
+    assert "skipped: capture in progress" in capsys.readouterr().out
+
+
+def test_unapproved_source_receipt_does_not_hide_overdue_payable(ledger: dict) -> None:
+    add(
+        ledger,
+        "SPY",
+        "payable",
+        "div-1",
+        {"event_id": "div-1", "pay_date": "2026-12-10"},
+        "2026-12-10T08:40:00-05:00",
+    )
+    add(
+        ledger,
+        "SPY",
+        "receipt",
+        "div-1",
+        {"event_id": "div-1"},
+        "2026-12-10T20:21:00-05:00",
+        source="unapproved",
+    )
+    assert any("receipt intake overdue: SPY div-1" in issue for issue in check(ledger))

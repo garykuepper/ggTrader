@@ -39,7 +39,7 @@ def record(root: Path, symbol: str, kind: str, ident: str, row: dict, at: dateti
 def ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     """Create source evidence, a sidecar, and an isolated lock."""
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
-    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 4, 20, 30, tzinfo=ET))
+    monkeypatch.setattr(intake, "_now", lambda: AT)
     root, pin_file = tmp_path / "ledger", tmp_path / "pin.json"
     before = datetime(2027, 1, 4, 8, tzinfo=ET)
     records = []
@@ -172,7 +172,7 @@ def test_auto_dry_run_does_not_write(
                 "--ledger-pin",
                 str(ledger[1]),
                 "--as-of",
-                "2027-01-04T15:00:00-05:00",
+                "2027-01-04T20:20:00-05:00",
             ]
         )
         == 0
@@ -207,7 +207,7 @@ def test_auto_appends_due_receipt_once(
 def test_modeled_receipt_rejects_later_actual_date(
     ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 5, 13, tzinfo=ET))
+    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 5, 12, tzinfo=ET))
     with pytest.raises(CaptureError, match="payable"):
         append(
             ledger,
@@ -294,7 +294,7 @@ def test_corrected_payable_revision_allows_intake(
     ledger[1].write_text(json.dumps({"ledger_pin": ledger_pin(records)}))
     candidates = intake._candidates(ledger[0], records, datetime(2027, 1, 5, 12, tzinfo=ET))
     assert candidates[0]["actual_date"] == date(2027, 1, 5)
-    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 5, 13, tzinfo=ET))
+    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 5, 12, tzinfo=ET))
     pin = append(
         ledger, actual_date=date(2027, 1, 5), observed_at=datetime(2027, 1, 5, 12, tzinfo=ET)
     )
@@ -371,3 +371,169 @@ def test_non_object_payable_fails_closed(ledger: tuple[Path, Path]) -> None:
     records.append(record(ledger[0], "SPY", "payable", "div-1", [], AT))
     with pytest.raises(CaptureError, match="payable"):
         intake._candidates(ledger[0], records, AT)
+
+
+def test_decimal_receipt_amount_is_serialized(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from decimal import Decimal
+
+    monkeypatch.setattr(intake, "_now", lambda: AT)
+    pin = append(ledger, observed_per_share=Decimal("1.25"))
+    assert verify_ledger(ledger[0], expected_pin=pin)[-1]["record_kind"] == "receipt"
+
+
+def test_receipt_rejects_old_observation(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 4, 20, 30, tzinfo=ET))
+    with pytest.raises(CaptureError, match="5 minutes"):
+        append(ledger)
+
+
+def test_append_itself_fails_when_lock_is_held(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real_lock = intake.capture_lock
+    monkeypatch.setattr(intake, "capture_lock", lambda root: real_lock(root, timeout=0.05))
+    before = (ledger[0] / "observations.jsonl").read_bytes(), ledger[1].read_bytes()
+    with (ledger[0].parent / "ggtrader-b5-capture.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(TimeoutError, match="lock"):
+            append(ledger)
+    assert before == ((ledger[0] / "observations.jsonl").read_bytes(), ledger[1].read_bytes())
+
+
+def test_dry_run_rejects_backdated_observation(ledger: tuple[Path, Path]) -> None:
+    with pytest.raises(CaptureError, match="latest|backdat|5 minutes"):
+        intake.main(
+            [
+                "--mode",
+                "receipt",
+                "--auto-from-payable",
+                "--dry-run",
+                "--ledger-root",
+                str(ledger[0]),
+                "--ledger-pin",
+                str(ledger[1]),
+                "--as-of",
+                "2027-01-04T15:00:00-05:00",
+            ]
+        )
+
+
+def test_pin_write_failure_has_recovery_hint(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(intake, "_now", lambda: AT)
+
+    def fail(*args: object, **kwargs: object) -> None:
+        raise OSError("disk error")
+
+    monkeypatch.setattr(intake, "write_json", fail)
+    with pytest.raises(CaptureError, match="recover-interrupted-pin"):
+        append(ledger)
+
+
+def test_duplicate_cross_source_payable_rejected(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(intake, "_now", lambda: AT)
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(
+        capture_raw(
+            ledger[0],
+            instrument="SPY",
+            record_kind="payable",
+            source=intake._B5_ISSUERS["SPY"],
+            source_id="issuer-1",
+            observed_at=AT,
+            raw=json.dumps({"event_id": "div-1", "pay_date": str(DAY)}).encode(),
+        )
+    )
+    ledger[1].write_text(json.dumps({"ledger_pin": ledger_pin(records)}))
+    with pytest.raises(CaptureError, match="duplicate"):
+        append(ledger)
+
+
+@pytest.mark.parametrize("event", [None, [], "", " bad "])
+def test_invalid_payable_event_id_fails_closed(ledger: tuple[Path, Path], event: object) -> None:
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(
+        record(ledger[0], "SPY", "payable", "bad", {"event_id": event, "pay_date": str(DAY)}, AT)
+    )
+    with pytest.raises(CaptureError, match="event"):
+        intake._candidates(ledger[0], records, AT)
+
+
+def test_issuer_payable_requires_explicit_event_id(ledger: tuple[Path, Path]) -> None:
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(
+        capture_raw(
+            ledger[0],
+            instrument="SPY",
+            record_kind="payable",
+            source=intake._B5_ISSUERS["SPY"],
+            source_id="issuer-1",
+            observed_at=AT,
+            raw=json.dumps({"pay_date": str(DAY)}).encode(),
+        )
+    )
+    with pytest.raises(CaptureError, match="event"):
+        intake._candidates(ledger[0], records, AT)
+
+
+def test_cli_samples_clock_after_lock_acquired(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from contextlib import contextmanager
+
+    acquired = False
+    real_lock = intake.capture_lock
+
+    @contextmanager
+    def lock(root: Path):
+        nonlocal acquired
+        with real_lock(root):
+            acquired = True
+            yield
+
+    def clock() -> datetime:
+        assert acquired
+        return AT
+
+    monkeypatch.setattr(intake, "capture_lock", lock)
+    monkeypatch.setattr(intake, "_now", clock)
+    assert (
+        intake.main(
+            [
+                "--mode",
+                "receipt",
+                "--auto-from-payable",
+                "--dry-run",
+                "--ledger-root",
+                str(ledger[0]),
+                "--ledger-pin",
+                str(ledger[1]),
+            ]
+        )
+        == 0
+    )
+
+
+def test_post_append_verification_failure_has_recovery_hint(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real_verify = intake.verify_ledger
+    calls = 0
+
+    def verify(root: Path, *, expected_pin: dict) -> list[dict]:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise CaptureError("verification failed")
+        return real_verify(root, expected_pin=expected_pin)
+
+    monkeypatch.setattr(intake, "verify_ledger", verify)
+    with pytest.raises(CaptureError, match="recover-interrupted-pin"):
+        append(ledger)

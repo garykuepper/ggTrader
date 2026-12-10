@@ -3,7 +3,7 @@ Description=Run ggTrader B5 daily capture ledger check
 
 [Timer]
 OnCalendar=Mon..Fri *-*-* 08:00:00 America/New_York
-Persistent=true
+Persistent=false
 AccuracySec=30s
 
 [Install]

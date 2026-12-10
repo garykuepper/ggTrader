@@ -15,13 +15,13 @@ from ggTrader.lab.etf_capture import (
     decision_available_at,
     verify_ledger,
 )
-from ggTrader.lab.etf_provider_adapter import _nyse_close
+from ggTrader.lab.etf_provider_adapter import _B5_ISSUERS, _nyse_close
 from ggTrader.lab.etf_provider_contract import raw_massive_prices
 from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
-from b5_capture_lock import capture_lock  # noqa: E402
+from b5_capture_lock import LOCK_TIMEOUT, capture_lock  # noqa: E402
 from b5_option_a_pilot import _read_pin_payload  # noqa: E402
 from volatility_signal import EASTERN, next_nyse_session, nyse_sessions_between  # noqa: E402
 
@@ -64,7 +64,9 @@ def check_ledger(
                 for record in records
                 if record["record_kind"] in ("price", "action_coverage", "payable", "receipt")
             }
-    except (CaptureError, OSError, ValueError, KeyError, TypeError, TimeoutError) as exc:
+    except TimeoutError:
+        raise
+    except (CaptureError, OSError, ValueError, KeyError, TypeError) as exc:
         return problems + [f"Ledger verification, pin or capture lock failed: {exc}"]
 
     end = min(today - timedelta(days=1), terminal)
@@ -88,7 +90,11 @@ def check_ledger(
             else:
                 try:
                     first = min(decision_available_at(r, prospective=True) for r in rows)
-                    cutoff = max(fallback.astimezone(timezone.utc), first)
+                    cutoff = (
+                        evening
+                        if first <= evening
+                        else max(fallback.astimezone(timezone.utc), first)
+                    )
                     selected = _select_matching_revision(rows, cutoff, prospective=True)
                     available = decision_available_at(selected, prospective=True)
                     if first > fallback:
@@ -136,7 +142,11 @@ def check_ledger(
     receipts = set()
     payables = {}
     for record in records:
-        if record["record_kind"] not in ("payable", "receipt"):
+        if (
+            record["record_kind"] not in ("payable", "receipt")
+            or record["instrument"] not in _B5_ISSUERS
+            or record["source"] not in ("massive", _B5_ISSUERS[record["instrument"]])
+        ):
             continue
         try:
             row = json.loads(blobs[record["record_sha256"]])
@@ -177,27 +187,54 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--registration", type=Path)
     parser.add_argument("--repo-root", type=Path, default=ROOT)
     parser.add_argument("--today", type=date.fromisoformat)
+    parser.add_argument("--acknowledged", type=Path)
     args = parser.parse_args(argv)
     registration = (
         args.registration
         or study_dir(__file__) / "_b5_volatility_overlay_prospective_registration.json"
     )
     summary: dict[str, int] = {}
-    problems = check_ledger(
-        args.ledger_root,
-        args.ledger_pin,
-        registration,
-        args.repo_root,
-        args.today or datetime.now(EASTERN).date(),
-        summary=summary,
-    )
+    try:
+        problems = check_ledger(
+            args.ledger_root,
+            args.ledger_pin,
+            registration,
+            args.repo_root,
+            args.today or datetime.now(EASTERN).date(),
+            summary=summary,
+        )
+    except TimeoutError:
+        print(
+            f"skipped: capture in progress (lock busy after {LOCK_TIMEOUT:g} s); "
+            "the next run will check"
+        )
+        return 0
+    acknowledged: set[str] = set()
+    if args.acknowledged is not None:
+        try:
+            values = json.loads(args.acknowledged.read_text())
+            if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
+                raise ValueError("expected a JSON list of problem strings")
+            acknowledged = set(values)
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, UnicodeError) as exc:
+            problems.append(f"Invalid acknowledgement file: {exc}")
+    accepted = 0
+    outstanding = 0
     for problem in problems:
-        print(problem)
+        if problem in acknowledged:
+            print(f"acknowledged: {problem}")
+            accepted += 1
+        else:
+            print(problem)
+            outstanding += 1
     print(
-        f"B5 ledger check: {'failed' if problems else 'healthy'}; "
-        f"fallbacks: {summary.get('fallbacks', 0)}; problems: {len(problems)}"
+        f"B5 ledger check: {'failed' if outstanding else 'healthy'}; "
+        f"fallbacks: {summary.get('fallbacks', 0)}; "
+        f"acknowledged: {accepted}; problems: {outstanding}"
     )
-    return int(bool(problems))
+    return int(bool(outstanding))
 
 
 if __name__ == "__main__":

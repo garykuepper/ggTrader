@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-LOCK_TIMEOUT = 10.0
+LOCK_TIMEOUT = 180.0
 
 
 @contextmanager
