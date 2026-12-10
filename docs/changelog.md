@@ -1,5 +1,15 @@
 # Changelog
 
+- 2026-12-10. Built the first two B5 close-out tasks on `feat/b5-completion`. Task 1 adds
+  `b5_weekly_check.py` (reports a missing capture session, a record stamped after its cutoff, a
+  pin mismatch or a changed pinned code file; exits 1 on any problem) and tracks the two live
+  capture timers plus a new Saturday check timer and an `OnFailure` Telegram alert unit under
+  `deploy/b5_capture/`. Task 2 adds `b5_settlement_supplements.py`, which appends a modeled
+  receipt on a payout's published payable date under the shared capture lock and refreshes the
+  sidecar pin; a dry run on a copy of the live ledger proposed nothing, as expected. The weekly
+  check does not import the paper notifier because the study's boundary forbids it. No pinned
+  file, timer, ledger or registration changed. Reviews and installation remain.
+
 - 2026-12-10. Wrote the [B5 close-out plan](superpowers/plans/2026-12-10-b5-close-out.md): six
   stages from the running `SPY`/`BIL` collector (`--eval-start 2026-12-11`, `--eval-end
   2027-09-30`, terminal settlement cutoff `2028-06-30`) to the closed report, three gates (receipt
