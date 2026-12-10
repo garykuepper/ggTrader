@@ -2,6 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status** Done. Bounded probes and the held-file overlap are recorded in the
+[live audit report](../../../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
+
 **Goal:** Scaffold one `research/audits/free-data-lead-audit/` study that tests technical free downloadability and real schemas across all ~15 candidate leads (small samples only) and measures direct `(permno, yyyymm)` overlap between the held `OSAP` `Predictors.parquet` and held `CRSP` `crsp_1968_2024_daily_cleaned.parquet`.
 
 **Architecture:** All study modules live under `research/audits/free-data-lead-audit/code/` (using `ggTrader.utils.study.bootstrap(__file__)`), with unit tests under `code/tests/` marked `pytest.mark.study`. Remote probes use bounded byte reads (`Range` / `<= 1 MB`) and metadata APIs (Kaggle CLI file lists, Hugging Face tree API) without touching multi-GB archives, while the `OSAP` overlap module reads only key columns via `pyarrow`.
@@ -31,7 +34,7 @@
 
 ### Task 1: Scaffold Study & Bounded Remote Download/Header Probe
 
-The probe implementation and targeted checks are Done. Review of the latest fixes is pending.
+Done. The implementation and follow-up fixes passed targeted checks and review.
 
 **Files:**
 - Scaffold: `research/audits/free-data-lead-audit/` (via `scripts/study.py new audits free-data-lead-audit --kind audit --placement 3`)
@@ -144,6 +147,9 @@ git commit -m "feat(audit): add bounded free-data lead downloadability probes"
 
 ### Task 2: Local `OSAP` vs `CRSP` `PERMNO` Overlap Module
 
+Done. The overlap implementation passed targeted checks and review. The subsequent
+held-file run peaked at 2.02 GiB under the 6 GiB cap.
+
 **Files:**
 - Create: `research/audits/free-data-lead-audit/code/osap_overlap.py`
 - Test: `research/audits/free-data-lead-audit/code/tests/test_osap_overlap.py`
@@ -153,7 +159,7 @@ git commit -m "feat(audit): add bounded free-data lead downloadability probes"
   - `OverlapSummary` dataclass (`crsp_rows: int`, `osap_rows: int`, `crsp_permnos: int`, `osap_permnos: int`, `matched_permnos: int`, `crsp_sec_months: int`, `osap_sec_months: int`, `matched_sec_months: int`, `crsp_sec_month_pct: float`, `osap_sec_month_pct: float`, `osap_post_2024_rows: int`, `osap_post_2025_rows: int`, `osap_max_yyyymm: int`, `osap_predictor_count: int`, `sample_columns: list[str]`)
   - `compute_osap_crsp_overlap(osap_path: Path, crsp_path: Path) -> OverlapSummary`
 
-- [ ] **Step 1: Write failing tests in `research/audits/free-data-lead-audit/code/tests/test_osap_overlap.py`**
+- [x] **Step 1: Write failing tests in `research/audits/free-data-lead-audit/code/tests/test_osap_overlap.py`** (Done)
 
 ```python
 from pathlib import Path
@@ -204,21 +210,21 @@ def test_compute_osap_crsp_overlap_measures_denominators_and_tail_rows(tmp_path:
     assert res.osap_predictor_count == 1
 ```
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED** (Done)
 
 Run: `scripts/run_tests.sh research/audits/free-data-lead-audit/code/tests/test_osap_overlap.py -q`
 Expected: FAIL with `ModuleNotFoundError: No module named 'osap_overlap'`.
 
-- [ ] **Step 3: Implement `research/audits/free-data-lead-audit/code/osap_overlap.py`**
+- [x] **Step 3: Implement `research/audits/free-data-lead-audit/code/osap_overlap.py`** (Done)
 
 Read only `["permno", "yyyymm"]` from `osap_path` and `["permno", "year", "month"]` from `crsp_path` via `pyarrow.parquet.read_table`, inspect schema column names via `pq.read_schema(osap_path)`, compute distinct `(permno, yyyymm)` sets (handling null/cast safely), counts past `202412` and `202512`, and return `OverlapSummary`.
 
-- [ ] **Step 4: Run tests and Ruff**
+- [x] **Step 4: Run tests and Ruff** (Done)
 
 Run: `scripts/run_tests.sh research/audits/free-data-lead-audit/code/tests/test_osap_overlap.py -q && .venv/bin/ruff check research/audits/free-data-lead-audit`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit** (Done)
 
 ```bash
 git add research/audits/free-data-lead-audit/code/osap_overlap.py research/audits/free-data-lead-audit/code/tests/test_osap_overlap.py
@@ -228,6 +234,9 @@ git commit -m "feat(audit): add local OSAP vs CRSP PERMNO overlap check"
 ---
 
 ### Task 3: Audit Driver (`code/run.py`), Live Run, Scoreboard Report & Verification
+
+Done. All 23 lead outcomes and the overlap of 3,304,462 security-months are in the
+[audit report](../../../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
 
 **Files:**
 - Create: `research/audits/free-data-lead-audit/code/run.py`
@@ -240,7 +249,7 @@ git commit -m "feat(audit): add local OSAP vs CRSP PERMNO overlap check"
 - Consumes: `probe_all_leads` (`probe_leads.py`) and `compute_osap_crsp_overlap` (`osap_overlap.py`).
 - Produces: `main(argv: list[str] | None = None) -> int` writing `_summary.json` + Markdown scoreboard summary.
 
-- [ ] **Step 1: Write failing driver test in `research/audits/free-data-lead-audit/code/tests/test_run.py`**
+- [x] **Step 1: Write failing driver test in `research/audits/free-data-lead-audit/code/tests/test_run.py`** (Done)
 
 ```python
 import json
@@ -284,16 +293,18 @@ def test_main_writes_summary_json_with_mocked_probes(tmp_path: Path) -> None:
     assert payload["osap_overlap"]["matched_sec_months"] == 10
 ```
 
-- [ ] **Step 2: Run test to verify RED**
+- [x] **Step 2: Run test to verify RED** (Done)
 
 Run: `scripts/run_tests.sh research/audits/free-data-lead-audit/code/tests/test_run.py -q`
-Expected: FAIL with `ModuleNotFoundError: No module named 'run'`.
+RED failed with `AttributeError` for the missing `run.probe_all_leads` entry point.
+Task 1 had already created the driver scaffold. The full study tier also found a module name
+collision, so the test loads the audit driver by file path and patches that module directly.
 
-- [ ] **Step 3: Implement `research/audits/free-data-lead-audit/code/run.py`**
+- [x] **Step 3: Implement `research/audits/free-data-lead-audit/code/run.py`** (Done)
 
 Parse `--out-dir`, `--skip-remote`, `--skip-osap`, `--osap-path`, `--crsp-path` before importing `osap_overlap` (or keep `pyarrow` imported inside `osap_overlap.py` / function scope so `--help` stays clean under `test_scripts_have_help.py`!). Write `_summary.json` and print a concise scoreboard table.
 
-- [ ] **Step 4: Run tests, Ruff, and `study.py check`**
+- [x] **Step 4: Run tests, Ruff, and `study.py check`** (Done)
 
 Run:
 ```bash
@@ -303,7 +314,7 @@ scripts/run_tests.sh research/audits/free-data-lead-audit/code/tests -q
 ```
 Expected: All pass.
 
-- [ ] **Step 5: Run live audit via `scripts/run_capped.sh` and write report**
+- [x] **Step 5: Run live audit via `scripts/run_capped.sh` and write report** (Done)
 
 Run:
 ```bash
@@ -311,13 +322,16 @@ scripts/run_capped.sh .venv/bin/python research/audits/free-data-lead-audit/code
 ```
 Inspect `_summary.json` and write `research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md` following `research/TEMPLATE-research-report.md`, plus update `docs/changelog.md` and `STUDIES_MIN_COLLECTED` in `tests/tiers.py` if required by `--studies`.
 
-- [ ] **Step 6: Verify full fast + studies checks and commit**
+- [x] **Step 6: Verify studies, script help and tier definitions, and commit** (Done)
 
 Run:
 ```bash
 .venv/bin/python scripts/study.py check research/audits/free-data-lead-audit
 scripts/run_tests.sh --studies -q
 scripts/run_tests.sh tests/scripts/test_scripts_have_help.py -q
-git add research/audits/free-data-lead-audit docs/changelog.md tests/tiers.py
+scripts/run_tests.sh tests/test_tiers.py -q
+git add research/audits/free-data-lead-audit docs/changelog.md docs/history.md \
+  docs/roadmap.md docs/next_steps.md tests/tiers.py \
+  docs/superpowers/plans/2026-12-09-free-data-lead-validation.md
 git commit -m "feat(audit): run free-data lead downloadability and OSAP overlap check"
 ```

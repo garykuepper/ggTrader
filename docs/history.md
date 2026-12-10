@@ -81,3 +81,10 @@ The SPY/SSO proposal pins the Option A data and accounting requirements.
 It specifies a 2027-09-30 scoring end and a separate 2028-06-30 terminal
 accounting cutoff. Owner approval and verified capture are open.
 [Proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md).
+
+## 2026-12-09: free-data lead audit
+
+The audit probed 23 targets. Eight returned a sample or metadata, and Wikimedia supplied
+pageview fields from one hourly file. The held Open Source Asset Pricing file matched all
+3,304,462 security-month keys in the held CRSP file. Predictor availability on the labeled
+dates still needs verification. [Audit report](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).

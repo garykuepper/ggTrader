@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-09. Added the free-data audit driver, ran all 23 bounded remote probes, and saved
+  the scoreboard and raw results. Eight targets returned a sample or metadata. The held OSAP
+  file matched all 3,304,462 distinct CRSP security-month keys, or 59.60% of OSAP keys.
+  The two local files were read inside the memory cap. There were zero database writes.
+  [Audit report](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md)
+
 - 2026-12-09. The free-data lead audit uses the local Kaggle CLI for individual CSV files whose
   listed sizes fit the sample budget. It records catalog-only results as `Listed / Not Sampled`,
   reserves `Blocked` for observed HTTP access errors or HTML block pages, and continues after

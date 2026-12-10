@@ -1,47 +1,95 @@
-"""Driver for the free-data-lead-audit study: run it with --help for the options."""
+"""Probe free-data leads and compare the local OSAP and CRSP files."""
 
 from __future__ import annotations
 
 import argparse
+import logging
+from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ggTrader.utils.binding import binding
-from ggTrader.utils.io import write_json
-from ggTrader.utils.paths import EVAL_END_17, EVAL_START_17
 from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
-import free_data_lead_audit  # noqa: E402  (found on sys.path through bootstrap)
+from probe_leads import probe_all_leads  # noqa: E402
+
+if TYPE_CHECKING:
+    from osap_overlap import OverlapSummary
+
+DEFAULT_OSAP_PATH = Path("/media/thesix/ggTrader-data/open-source-asset-pricing/Predictors.parquet")
+DEFAULT_CRSP_PATH = Path(
+    "/media/thesix/ggTrader-data/market-data/crsp-kaggle/cleaned/"
+    "crsp_1968_2024_daily_cleaned.parquet"
+)
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """The command line: the evaluation window is pinned, never "today"."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--eval-start", default=EVAL_START_17, help="first evaluation date")
-    parser.add_argument("--eval-end", default=EVAL_END_17, help="last evaluation date")
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=study_dir(__file__) / "_free_data_lead_audit_results.json",
-        help="results JSON to write",
-    )
-    return parser
+def compute_osap_crsp_overlap(osap_path: Path, crsp_path: Path) -> OverlapSummary:
+    """Load the Parquet implementation only when the local check runs."""
+    from osap_overlap import compute_osap_crsp_overlap as compute_overlap
+
+    return compute_overlap(osap_path, crsp_path)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the study and write its results JSON with a provenance block."""
-    args = build_parser().parse_args(argv)
-    result = free_data_lead_audit.run_study(args.eval_start, args.eval_end)
+    """Write the audit evidence and print a compact scoreboard."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--out-dir", type=Path, help="directory for _summary.json (default: study folder)"
+    )
+    parser.add_argument("--skip-remote", action="store_true", help="skip remote probes")
+    parser.add_argument("--skip-osap", action="store_true", help="skip the local overlap check")
+    parser.add_argument(
+        "--osap-path", type=Path, default=DEFAULT_OSAP_PATH, help="OSAP Parquet file"
+    )
+    parser.add_argument(
+        "--crsp-path", type=Path, default=DEFAULT_CRSP_PATH, help="CRSP Parquet file"
+    )
+    args = parser.parse_args(argv)
+
+    from ggTrader.utils.io import write_json
+
+    started = datetime.now(UTC).isoformat(timespec="seconds")
+    leads = [] if args.skip_remote else probe_all_leads()
+    overlap = None
+    overlap_error = None
+    if not args.skip_osap:
+        try:
+            overlap = compute_osap_crsp_overlap(args.osap_path, args.crsp_path)
+        except (ImportError, OSError, ValueError) as exc:
+            overlap_error = str(exc)
+            logging.error("OSAP/CRSP overlap failed: %s", exc)
+
     payload = {
-        "study": "free-data-lead-audit",
-        "eval_start": args.eval_start,
-        "eval_end": args.eval_end,
-        "result": result,
+        "started_utc": started,
+        "remote_skipped": args.skip_remote,
+        "leads": [asdict(lead) for lead in leads],
+        "osap_skipped": args.skip_osap,
+        "osap_path": str(args.osap_path),
+        "crsp_path": str(args.crsp_path),
+        "osap_overlap": asdict(overlap) if overlap is not None else None,
+        "osap_overlap_error": overlap_error,
         "provenance": binding(ROOT),
     }
-    write_json(args.out, payload)
-    return 0
+    out_dir = args.out_dir or study_dir(__file__)
+    path = write_json(out_dir / "_summary.json", payload, strict=True)
+
+    if leads:
+        print("| Lead | Downloadable | Status | Verdict |")
+        print("|---|---|---|---|")
+        for lead in leads:
+            downloadable = "Yes" if lead.downloadable else "No"
+            print(f"| {lead.lead_id} | {downloadable} | {lead.status} | {lead.verdict} |")
+    if overlap is not None:
+        print(
+            f"Matched {overlap.matched_sec_months:,} security-months "
+            f"({overlap.crsp_sec_month_pct:.2f}% of CRSP, "
+            f"{overlap.osap_sec_month_pct:.2f}% of OSAP)."
+        )
+    print(f"Evidence written to {path}")
+    return int(overlap_error is not None)
 
 
 if __name__ == "__main__":
