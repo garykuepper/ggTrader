@@ -93,6 +93,7 @@ def prepare_synthetic_order(
     decision_cutoff: datetime | None = None,
     session_closes: Mapping[date, time] | None = None,
     frozen_prefix: FrozenCalibrationPrefix | None = None,
+    prior_cutoffs: Mapping[date, datetime] | None = None,
 ) -> tuple[Signal, CloseOrder]:
     """Lock the synthetic share ceilings and reserve using decision-close inputs."""
     amended_mode = (
@@ -107,6 +108,7 @@ def prepare_synthetic_order(
         decision_cutoff=decision_cutoff,
         session_closes=session_closes,
         frozen_prefix=frozen_prefix,
+        prior_cutoffs=prior_cutoffs,
     )
     close_time = nyse_close_time(decision) if amended_mode else SYNTHETIC_CLOSE
     market = _require_market(

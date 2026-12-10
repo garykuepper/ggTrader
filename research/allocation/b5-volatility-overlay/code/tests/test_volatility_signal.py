@@ -466,6 +466,7 @@ def test_two_decision_fallback_then_next_evening_accepts_0900_and_rejects_090001
         decision_time=AMENDED_DECISION_TIME,
         session_closes=session_closes,
         frozen_prefix=valid_prefix,
+        prior_cutoffs={early_session: monday_0900},
     )
     assert signal_monday.cutoff == monday_2030
     assert signal_monday.estimate_count == 254
@@ -481,4 +482,63 @@ def test_two_decision_fallback_then_next_evening_accepts_0900_and_rejects_090001
             decision_time=AMENDED_DECISION_TIME,
             session_closes=session_closes,
             frozen_prefix=valid_prefix,
+            prior_cutoffs={early_session: monday_0900},
         )
+
+
+def test_evening_decision_rejects_prior_fallback_substitution_and_invalid_prior_cutoffs() -> None:
+    prefix_sessions, early_session, monday_session = _case_f_calendar()
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    friday_2030 = datetime.combine(early_session, AMENDED_DECISION_TIME, EASTERN)
+    monday_0900 = datetime.combine(monday_session, FALLBACK_DECISION_TIME, EASTERN)
+    monday_2030 = datetime.combine(monday_session, AMENDED_DECISION_TIME, EASTERN)
+    session_closes = {early_session: time(13, 0)}
+
+    timely_friday_row = DatedReturn(
+        early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02
+    )
+    replacement_friday_row = DatedReturn(early_session, monday_0900, 0.03)
+    monday_row = DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.01)
+
+    baseline = calculate_signal(
+        [early_session, monday_session],
+        [timely_friday_row, monday_row],
+        monday_session,
+        monday_2030,
+        decision_time=AMENDED_DECISION_TIME,
+        session_closes=session_closes,
+        frozen_prefix=valid_prefix,
+        prior_cutoffs={early_session: friday_2030},
+    )
+    assert baseline.cutoff == monday_2030
+
+    # Both default and explicit 20:30 prior_cutoffs reject a Monday 09:00 replacement.
+    for prior_cutoffs in (None, {early_session: friday_2030}):
+        with pytest.raises(ValueError, match="availability"):
+            calculate_signal(
+                [early_session, monday_session],
+                [replacement_friday_row, monday_row],
+                monday_session,
+                monday_2030,
+                decision_time=AMENDED_DECISION_TIME,
+                session_closes=session_closes,
+                frozen_prefix=valid_prefix,
+                prior_cutoffs=prior_cutoffs,
+            )
+
+    # Arbitrary or naive timestamps in prior_cutoffs must be rejected.
+    for bad_cutoff in (
+        friday_2030 + timedelta(minutes=1),
+        datetime(2027, 11, 29, 9, 0),
+    ):
+        with pytest.raises(ValueError, match="prior_cutoff"):
+            calculate_signal(
+                [early_session, monday_session],
+                [timely_friday_row, monday_row],
+                monday_session,
+                monday_2030,
+                decision_time=AMENDED_DECISION_TIME,
+                session_closes=session_closes,
+                frozen_prefix=valid_prefix,
+                prior_cutoffs={early_session: bad_cutoff},
+            )

@@ -595,3 +595,54 @@ def test_prepare_synthetic_order_rejects_090001_cutoff_and_non_nyse_calendar() -
             session_closes={early_session: time(13, 0)},
             frozen_prefix=prefix,
         )
+
+
+def test_prepare_synthetic_order_enforces_prior_cutoffs_and_blocks_substitution() -> None:
+    prefix, early_session, monday_session, _ = _case_f_inputs()
+    tuesday_session = date(2027, 11, 30)
+    live_sessions = (early_session, monday_session, tuesday_session)
+    friday_2030 = datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN)
+    monday_0900 = datetime(2027, 11, 29, 9, 0, tzinfo=EASTERN)
+    monday_close_at = datetime(2027, 11, 29, 16, 0, tzinfo=EASTERN)
+    monday_2030 = datetime(2027, 11, 29, 20, 30, tzinfo=EASTERN)
+    session_closes = {early_session: time(13, 0)}
+    monday_close = MarketEvidence(
+        monday_close_at,
+        datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN),
+        (Decimal("103"), Decimal("100")),
+        False,
+    )
+    friday_fallback_row = DatedReturn(early_session, monday_0900, 0.02)
+    monday_row = DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.01)
+
+    signal, order = prepare_synthetic_order(
+        live_sessions,
+        [friday_fallback_row, monday_row],
+        monday_session,
+        monday_2030,
+        monday_close,
+        CASH,
+        (0, 0),
+        decision_time=AMENDED_DECISION_TIME,
+        session_closes=session_closes,
+        frozen_prefix=prefix,
+        prior_cutoffs={early_session: monday_0900},
+    )
+    assert signal.cutoff == monday_2030
+    assert order.next_session == tuesday_session
+
+    for prior_cutoffs in (None, {early_session: friday_2030}):
+        with pytest.raises(ValueError, match="availability"):
+            prepare_synthetic_order(
+                live_sessions,
+                [friday_fallback_row, monday_row],
+                monday_session,
+                monday_2030,
+                monday_close,
+                CASH,
+                (0, 0),
+                decision_time=AMENDED_DECISION_TIME,
+                session_closes=session_closes,
+                frozen_prefix=prefix,
+                prior_cutoffs=prior_cutoffs,
+            )

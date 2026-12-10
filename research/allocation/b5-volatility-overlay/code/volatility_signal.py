@@ -195,6 +195,42 @@ def _validate_session_closes(session_closes: Mapping[date, time] | None) -> None
             )
 
 
+def _validate_prior_cutoffs(
+    prior_cutoffs: Mapping[date, datetime] | None,
+    evening_time: time,
+    *,
+    require_nyse_session: bool,
+) -> dict[date, datetime]:
+    """Validate optional per-session causal cutoffs for sessions preceding decision."""
+    if prior_cutoffs is None:
+        return {}
+    if not isinstance(prior_cutoffs, Mapping):
+        raise ValueError("prior_cutoffs must be a mapping of session dates to datetimes")
+    validated: dict[date, datetime] = {}
+    for session, prior_cutoff in prior_cutoffs.items():
+        if (
+            type(session) is not date
+            or not isinstance(prior_cutoff, datetime)
+            or prior_cutoff.utcoffset() is None
+        ):
+            raise ValueError("Invalid prior_cutoff entry")
+        if require_nyse_session:
+            nyse_close_time(session)
+        evening_cutoff = datetime.combine(session, evening_time, EASTERN).astimezone(UTC)
+        cutoff_utc = prior_cutoff.astimezone(UTC)
+        if cutoff_utc != evening_cutoff:
+            fallback_cutoff = datetime.combine(
+                next_nyse_session(session), FALLBACK_DECISION_TIME, EASTERN
+            ).astimezone(UTC)
+            if cutoff_utc != fallback_cutoff:
+                raise ValueError(
+                    f"Invalid prior_cutoff for session {session}: must match "
+                    f"{evening_time.strftime('%H:%M')} ET or next NYSE session 09:00 ET"
+                )
+        validated[session] = cutoff_utc
+    return validated
+
+
 def calculate_signal(
     sessions: Sequence[date],
     returns: Sequence[DatedReturn],
@@ -205,6 +241,7 @@ def calculate_signal(
     decision_cutoff: datetime | None = None,
     session_closes: Mapping[date, time] | None = None,
     frozen_prefix: FrozenCalibrationPrefix | None = None,
+    prior_cutoffs: Mapping[date, datetime] | None = None,
 ) -> Signal:
     """Use the ordered synthetic session prefix through the decision cutoff.
 
@@ -223,6 +260,10 @@ def calculate_signal(
     _validate_session_closes(session_closes)
     amended_mode = (
         frozen_prefix is not None or session_closes is not None or decision_time != DECISION_TIME
+    )
+    evening_time = AMENDED_DECISION_TIME if decision_time != DECISION_TIME else DECISION_TIME
+    validated_prior_cutoffs = _validate_prior_cutoffs(
+        prior_cutoffs, evening_time, require_nyse_session=amended_mode
     )
 
     def _close_time(session: date) -> time:
@@ -315,12 +356,10 @@ def calculate_signal(
             close = datetime.combine(session, close_time, EASTERN).astimezone(UTC)
             if session == decision:
                 deadline = cutoff.astimezone(UTC)
-            elif decision_time in (AMENDED_DECISION_TIME, FALLBACK_DECISION_TIME):
-                deadline = datetime.combine(
-                    next_nyse_session(session), FALLBACK_DECISION_TIME, EASTERN
-                ).astimezone(UTC)
+            elif session in validated_prior_cutoffs:
+                deadline = validated_prior_cutoffs[session]
             else:
-                deadline = datetime.combine(session, DECISION_TIME, EASTERN).astimezone(UTC)
+                deadline = datetime.combine(session, evening_time, EASTERN).astimezone(UTC)
             released = row.available_at
             if (
                 not isinstance(released, datetime)
