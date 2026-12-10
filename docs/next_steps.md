@@ -1,7 +1,7 @@
 # Next Steps
 
-The C8 SPY/SSO Option A pilot is verified live against Massive Stocks Basic and State Street/ProShares feeds (501 sessions `2024-12-09–2026-12-08`, plus multi-year split, cross-year `ric` dividend, and cash-funded year-turn `close_and_fund` dry-runs; HIFO shortfall funding is covered by unit tests). The open decision is approving formal prospective registration (`--eval-start`, opening book, scoring end `2027-09-30`, terminal accounting through `2028-06-30`), and ensuring an attested October-to-December issuer `declaration` record is supplied for December Q4 `SPY` `ric` payouts.
-[Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md), [Option A pilot verification](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json).
+The B5 SPY/BIL offline completion build (`Option A-B5`: `$0/month` Massive Stocks Basic + State Street supplements; `DTB3` / ALFRED proxy explicitly deferred) is verified on pinned offline fixtures (`v26` journal, two-cutoff `09:00`/`20:30` + `price_decision_at` fallback bridge, three-arm Case (h) runner where the overlay trailed `SPY` by `$147.18` pre-sale / `$84.64` settled with `descriptive_only = true`, and `2027-09-30` registration proposal). Open owner gates: authenticated Option A-B5 capture/collector approval, opening-cash choice (`$100,000` brief vs `$1,000` current replay driver), verification of a historical 273-close Massive `SPY` calibration prefix before start, and explicit timestamped registration (`2027-09-30` end, `2028-06-30` settlement cutoff).
+[B5 fixture report](../research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md), [B5 v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md), [B5 prospective proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
 
 2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
 without the two-vendor review unavailable in this session. This does not clear the source,
@@ -225,11 +225,15 @@ None. No numbered phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
 The [B5 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md)
-is Running. The [B5 completion plan](superpowers/plans/2026-12-09-b5-completion.md)
-is Running with a tested offline SPY/BIL bridge. B5 still needs verified SPY/BIL inputs, a 273-close
-warm-up, the study runner and accepted accounting. The bill-rate proxy is deferred.
-The proposed 2027-09-30 end remains conditional
-on a verified historical warm-up or a later owner decision.
+is Running for the remaining programme checks. The
+[B5 completion plan](superpowers/plans/2026-12-09-b5-completion.md) offline build is
+complete (Tasks 1–6 Done: Option A-B5 `$0/month` Massive + State Street source policy,
+`20:30`/`09:00` + `price_decision_at` fallback bridge, `v26` journal & pinned-fixture
+acceptance, three-arm Case (h) fixture report, and `2027-09-30` registration proposal;
+`DTB3` / ALFRED proxy explicitly deferred). Task 7 repo-wide gates and two-vendor
+independent review are Running. Authenticated Option A-B5 capture, opening-cash
+reconciliation (`$100,000` vs `$1,000`), verified Massive 273-close `SPY` warm-up, and
+prospective registration remain Waiting on explicit owner approval.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
 both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
@@ -238,7 +242,7 @@ forward readiness and registration remain Waiting on separate owner approvals. R
 opens remain outside Option A. The scoped bridge, journal and allocation
 fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).
 
-B5 accounting acceptance is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
+B5 `v26` fixture accounting is accepted on pinned offline fixtures ([v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)), superseding the B5 fixture portion of the [December 4 blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md); live Option A-B5 capture, verified 273-close `SPY` warm-up, and `DTB3` (deferred) remain open outside the offline fixtures.
 
 The manifest checks intervening events through settlement's as-of date, enforces earlier registrations, and preserves an origin-bound conflict stop even when the reused ID belongs to another command. The scoped synthetic path was independently re-reviewed at `52a5ded8`.
 
@@ -288,6 +292,15 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
    session (`--eval-start`), choice of fresh cash or attested opening lots, `2027-09-30` scoring end,
    and `2028-06-30` terminal accounting cutoff. A paid subscription still requires separate approval.
    [Decision list](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md#decisions-requiring-explicit-owner-approval).
+10. B5 capture and registration (`Option A-B5`, `$0/month` Massive + State Street; `DTB3` proxy
+    explicitly deferred): offline build, `v26` accounting fixture acceptance, three-arm Case (h)
+    fixture report, and `2027-09-30` proposal are complete. Remaining owner decisions before any
+    scoring starts: (a) authorize authenticated Option A-B5 capture/collector deployment and verify a
+    historical 273-close `SPY` calibration prefix from Massive's two-year history (required to reach
+    an open before `2027-09-30`), (b) resolve opening cash (`$100,000` brief proposal vs `$1,000`
+    current replay constant in `b5_volatility_overlay.py`), and (c) approve timestamped prospective
+    registration (`--eval-start`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`).
+    [B5 proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

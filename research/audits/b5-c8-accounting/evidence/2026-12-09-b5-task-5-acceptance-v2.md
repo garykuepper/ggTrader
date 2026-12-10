@@ -22,9 +22,10 @@ whole-path review remain open. C8 retains its separate v25 SPY/SSO fixture accep
 
 SHA-256 is a fingerprint of the recorded bytes. A journal head is the final
 fingerprint in the chained record of transactions. Prior commit
-`eded6ed053169eca4a1cbbd2906249e6c0107e5e` passed 712 targeted study tests;
-commit `ec59fd90ead03a829f1bd156c086536cb48f67e4` then renamed `metrics.py` to
-`b5_overlay_metrics.py` and switched test imports to `study_dir(__file__)`
+`eded6ed053169eca4a1cbbd2906249e6c0107e5e` passed 709 targeted study tests in
+`tax-lots` and `b5-volatility-overlay` (before including the 3 `b5-c8-accounting`
+tests); commit `ec59fd90ead03a829f1bd156c086536cb48f67e4` then renamed `metrics.py`
+to `b5_overlay_metrics.py` and switched test imports to `study_dir(__file__)`
 for study-checker hygiene with zero behavioral change, after which all **712
 targeted tests** in `tax-lots`, `b5-volatility-overlay`, and
 `b5-c8-accounting` (`scripts/run_tests.sh --studies`) and the capped Case (h)
@@ -33,11 +34,13 @@ B5 runner integration tests, `19` C8 v25 parity/acceptance tests, plus `3`
 b5-c8-accounting tests and existing journal checks). The accounting JSON
 records the replay-verified heads, transaction checkpoints and audit events for
 cases (a)–(g), the capped Case (h) summary, and direct rejection records
-under `boundary_checks.rejections` (fractional splits, split cash-in-lieu,
-bare actions without coverage, duplicate economic identities, BIL unmodeled
-capital gains/nondividends, Case (d) washed SPY classification, and Case (e)
-`$49.95` insufficient cash) confirming `head_unchanged: true` across every
-rejected journal call. [Accounting fixture JSON](_b5_v26_fixture_results.json).
+under `boundary_checks.rejections`: six journal/bridge rejections (fractional
+splits, split cash-in-lieu, bare actions without coverage, duplicate economic
+identities, Case (d) washed SPY classification, and Case (e) `$49.95`
+unpaid-tax shortfall `"Frozen opening sales cannot cover unpaid tax"`) each
+recording `head_unchanged: true`, plus pre-journal `BIL` State Street parser
+rejections for unmodeled capital gains and nondividend payouts.
+[Accounting fixture JSON](_b5_v26_fixture_results.json).
 
 ## Reconciliation
 

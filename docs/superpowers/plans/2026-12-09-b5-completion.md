@@ -41,7 +41,7 @@
 - Consumes: [B5 Volatility Overlay Completion Design](../specs/2026-12-09-b5-completion-design.md), [2026-12-09-c8-spy-sso-source-decision.md](../../../research/audits/b5-c8-programme/2026-12-09-c8-spy-sso-source-decision.md).
 - Produces: Pinned exact arithmetic tables (cases `a`–`h` below) and `B5DataSpec v1` protocol pins consumed by Tasks 2–6.
 
-- [ ] **Step 1: Write and hand-verify `2026-12-09-b5-v26-hand-cases.md` before any code edits**
+- [x] **Done — Step 1: Write and hand-verify `2026-12-09-b5-v26-hand-cases.md` before any code edits**
   Compute exact decimal/float hand arithmetic for all eight required cases from Spec §3:
   - **(a) Jan 4 morning sequence:** simultaneous `entitle`, whole-share `split`, morning `observe_ric`/`receive`, `settle_tax`, and netted rebalance `fill` (`2026-12-31` assessed via `assess_year`).
   - **(b) Provisional Dec 31 wash + Jan wash-only `tax_adjustment`:** Dec selling loss inside 30-day window at `assess_year`, Jan replacement `fill` washing the Dec loss (no dividend following), and next-open `settle_tax` clearing `unpaid_tax`.
@@ -52,14 +52,14 @@
   - **(g) Pre-sale `--eval-end` `scoring_mark` vs `settled_terminal_cash`:** `--eval-end` daily `mark` frozen as `scoring_mark` before liquidation costs (`(1 - 0.0005)^2` net proceeds), followed by settlement-only dividend/classification clearing into `settled_terminal_cash`.
   - **(h) Three-arm reconciliation:** identical multi-session path across `B5 Overlay`, monthly `75/25 SPY/BIL`, and `SPY` buy-and-hold with exact `(1 ± 0.0005)^2` cost attribution and `37%/20%` taxes.
 
-- [ ] **Step 2: Write `2026-12-09-b5-spy-bil-source-decision.md` and update `2026-12-03-prospective-capture-contract.md` + B5 brief**
+- [x] **Done — Step 2: Write `2026-12-09-b5-spy-bil-source-decision.md` and update `2026-12-03-prospective-capture-contract.md` + B5 brief**
   Record Option A-B5 (`$0/mo` Massive Basic + State Street `SPY`/`BIL` supplements), `open_decision_at = 09:00 ET` vs `close_decision_at = 20:30 ET`, two-mode 273-close `SPY` warm-up, fractional-split/`cash_in_lieu` fail-closed boundary, and mark `DTB3` entries deferred in B5's 5-construction ledger.
 
-- [ ] **Step 3: Verify pin integrity on precommitted docs**
+- [x] **Done — Step 3: Verify pin integrity on precommitted docs**
   Run: `/home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary`
   Expected: `0` pin failures.
 
-- [ ] **Step 4: Commit precommitted hand cases and `B5DataSpec v1` amendment**
+- [x] **Done — Step 4: Commit precommitted hand cases and `B5DataSpec v1` amendment**
 ```bash
 git add research/audits/b5-c8-accounting/evidence/2026-12-09-b5-v26-hand-cases.md \
         research/audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md \
@@ -88,7 +88,7 @@ git commit -m "docs(b5): precommit v26 hand cases and B5DataSpec v1 source/timin
   - `size_at_close(..., cutoff_time: time = time(20, 30)) -> CloseOrder`
   - `fill_synthetic_open(order, opening, settled_cash, *, sale_proceeds_eligible, opening_cutoff=None) -> OpenResult` (allowing EOD-verified `open_t` settlement when `opening_cutoff` is explicitly pinned post-open while keeping pre-open split verification causal at `<= 09:00 ET`).
 
-- [ ] **Step 1: Write failing tests for `20:30 ET` default cutoff, `09:00 ET` fallback, NYSE early close (`13:00 ET`), `frozen_prefix` hash validation, and decoupled EOD `open_t` settlement**
+- [x] **Done — Step 1: Write failing tests for `20:30 ET` default cutoff, `09:00 ET` fallback, NYSE early close (`13:00 ET`), `frozen_prefix` hash validation, and decoupled EOD `open_t` settlement**
 
 ```python
 def test_calculate_signal_accepts_frozen_prefix_and_enforces_live_2030_cutoff() -> None:
@@ -104,18 +104,18 @@ def test_early_close_and_0900_fallback_split_cutoff() -> None:
     assert order.split is not None
 ```
 
-- [ ] **Step 2: Run targeted B5 unit tests to confirm failures**
+- [x] **Done — Step 2: Run targeted B5 unit tests to confirm failures**
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/allocation/b5-volatility-overlay/code/tests/`
   Expected: FAIL on missing `frozen_prefix`, `decision_time`, `cutoff_time`, and `opening_cutoff` parameters.
 
-- [ ] **Step 3: Implement updates in `volatility_signal.py`, `opening_execution.py`, and `signal_to_open.py`**
+- [x] **Done — Step 3: Implement updates in `volatility_signal.py`, `opening_execution.py`, and `signal_to_open.py`**
   Update default `DECISION_TIME` to `time(20, 30)`, support `FrozenCalibrationPrefix` SHA-256 verification for the pre-registration 273-close window while keeping strict `close <= released <= cutoff` on every live decision (respecting per-session `session_closes` for NYSE `13:00 ET` early closes), parameterize `cutoff_time` in `size_at_close`, and allow `fill_synthetic_open` to verify EOD `open_t` when `opening_cutoff` is explicitly provided without bypassing `09:00 ET` split matching.
 
-- [ ] **Step 4: Run B5 signal and execution tests**
+- [x] **Done — Step 4: Run B5 signal and execution tests**
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/allocation/b5-volatility-overlay/code/tests/`
   Expected: All tests in `test_volatility_signal.py`, `test_opening_execution.py`, and `test_signal_to_open.py` PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Done — Step 5: Commit**
 ```bash
 git add research/allocation/b5-volatility-overlay/code/
 git commit -m "feat(b5): add 20:30/09:00 cutoffs, frozen warm-up prefix, and EOD fill settlement"
@@ -138,7 +138,7 @@ git commit -m "feat(b5): add 20:30/09:00 cutoffs, frozen warm-up prefix, and EOD
   - `ResearchAccounting.settle_tax(day: str, source_pin: str, sales: list[dict[str, Any]]) -> dict[str, float]`
   - Updated `v26` behavior on `ResearchAccounting._check`, `receive(..., observed_date=...)`, `observe_ric`, `classify_ric`, `classify_in_year_ric`, `_qualified_ric`, `_ric_adjustments_only`, `begin_terminal`, and `terminal_liquidate`, plus `_validate_manifest`, `_check_version_and_mark`, `_execute`, and `_apply` in `research_accounting_journal.py`.
 
-- [ ] **Step 1: Write failing tests in `research/paper-system/tax-lots/code/tests/test_b5_v26_accounting.py`**
+- [x] **Done — Step 1: Write failing tests in `research/paper-system/tax-lots/code/tests/test_b5_v26_accounting.py`**
   Cover every `v26` invariant and precommitted case from Task 1:
   - `test_v26_rejects_bare_entitle_or_split_outside_session_bundle` (Review Focus)
   - `test_v26_jan_4_simultaneous_entitle_split_morning_ric_and_settle_tax` (case `a`)
@@ -149,11 +149,11 @@ git commit -m "feat(b5): add 20:30/09:00 cutoffs, frozen warm-up prefix, and EOD
   - `test_v26_presale_scoring_mark_preserved_across_terminal_liquidation_costs` (case `g`)
   - `test_v26_unmodeled_ici_component_fails_closed` (Review Focus)
 
-- [ ] **Step 2: Run new `v26` test suite to confirm failures**
+- [x] **Done — Step 2: Run new `v26` test suite to confirm failures**
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/paper-system/tax-lots/code/tests/test_b5_v26_accounting.py`
   Expected: FAIL on unsupported manifest `version = 26` / missing `assess_year` and `settle_tax`.
 
-- [ ] **Step 3: Implement `v26` rules in `research_accounting.py` and `research_accounting_journal.py`**
+- [x] **Done — Step 3: Implement `v26` rules in `research_accounting.py` and `research_accounting_journal.py`**
   Implement all six `v26` specifications from Spec §2.3 strictly gated behind `manifest_version >= 26` (zero behavioral change for `v1–v25`):
   1. `dynamic_actions=True`: allow `entitle`/`split` inside `c8_session`/`etf_session` without pre-listing in `manifest["events"]`; reject bare `entitle`/`split` when `dynamic_actions=True`; keep duplicate `ident`, duplicate `(symbol, ex_date)` vs distinct `event_id`, missing covered actions, and duplicate receipts fail-closed.
   2. `assess_year` + `settle_tax` + `_check` year-crossing (`self._date.year in self._book._assessments`): `observe_ric`, `classify_ric`, and `classify_in_year_ric` allow `book.unpaid_tax > 0` when `year in book._assessments`; both `classify_*` require `sales=[]` and delegate funding/payment to `settle_tax`; `settle_tax` permits funding losses/washes (`day.year`), verifies `strict_cost` and finite cash, and asserts `book.unpaid_tax == 0` on completion; later `fill` washes or afternoon `classify_*` may carry `book.unpaid_tax > 0` across evening `mark`.
@@ -162,11 +162,11 @@ git commit -m "feat(b5): add 20:30/09:00 cutoffs, frozen warm-up prefix, and EOD
   5. `eligible_fraction == 0.0` shortcut in both `research_accounting.py` (`_qualified_ric`) and `research_accounting_journal.py` (`_check_version_and_mark`) while keeping full validation (`source`, `revision`, `ordinary is True`, `available >= declaration`) and keeping full holding/wash/60d guards whenever `eligible_fraction > 0.0`; fail closed on unmodeled ICI distribution components.
   6. `begin_terminal` / `terminal_liquidate` allowed alongside/after pre-sale `--eval-end` `mark`, freezing `scoring_mark` before liquidation costs.
 
-- [ ] **Step 4: Run all tax-lot and accounting studies (verifying `v1–v25` & C8 stay green)**
+- [x] **Done — Step 4: Run all tax-lot and accounting studies (verifying `v1–v25` & C8 stay green)**
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G scripts/run_tests.sh --studies research/paper-system/tax-lots/code/tests/ research/audits/b5-c8-accounting/code/`
   Expected: All existing `v1–v25` + C8 tests and all new `test_b5_v26_accounting.py` tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Done — Step 5: Commit**
 ```bash
 git add src/ggTrader/lab/research_accounting.py src/ggTrader/lab/research_accounting_journal.py \
         research/paper-system/tax-lots/code/tests/test_b5_v26_accounting.py
@@ -225,7 +225,7 @@ git commit -m "feat(b5): add SPY/BIL two-cutoff bridge and State Street BIL pars
 ### Task 5: Implement B5 Three-Arm Study Runner & Causal Netting
 
 **Files:**
-- Create: `research/allocation/b5-volatility-overlay/code/metrics.py`
+- Create: `research/allocation/b5-volatility-overlay/code/b5_overlay_metrics.py` (renamed from `metrics.py` in Task 6 for study-checker shared-name hygiene)
 - Modify: `research/allocation/b5-volatility-overlay/code/b5_volatility_overlay.py`
 - Modify: `research/allocation/b5-volatility-overlay/code/run.py`
 - Modify: `research/allocation/b5-volatility-overlay/code/tests/test_b5_volatility_overlay.py`
@@ -236,7 +236,7 @@ git commit -m "feat(b5): add SPY/BIL two-cutoff bridge and State Street BIL pars
   - `metrics.summarize_arm(daily_marks, spy_exposures, ...) -> dict[str, float | int | bool | None]` (using `ggTrader.engine.stats` with 252 bars/yr, opening wealth as peak, and `exposure_mismatch_pp` + `descriptive_only: bool`)
   - `b5_volatility_overlay.run_fixture_study(root: Path, eval_start: str, eval_end: str, settlement_cutoff: str, ...) -> dict[str, Any]` and `run_study(...)` (supporting both programmatic fixture calls and `run.py` CLI)
 
-- [ ] **Step 1: Write failing study-runner & Review Focus tests in `test_b5_volatility_overlay.py`**
+- [x] **Done — Step 1: Write failing study-runner & Review Focus tests in `test_b5_volatility_overlay.py`**
   Cover:
   - `test_b5_three_arm_fixture_reconciles_to_precommitted_hand_case_h`
   - `test_b5_causal_preopen_freeze_and_gap_shortfall_cancels_buys_or_fails_closed` (Review Focus #2, case `e`)
@@ -246,18 +246,18 @@ git commit -m "feat(b5): add SPY/BIL two-cutoff bridge and State Street BIL pars
   - `test_b5_exposure_mismatch_beyond_5pp_sets_descriptive_only_flag`
   - `test_b5_cli_help`
 
-- [ ] **Step 2: Run B5 study tests to confirm failures**
+- [x] **Done — Step 2: Run B5 study tests to confirm failures**
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/allocation/b5-volatility-overlay/code/tests/test_b5_volatility_overlay.py`
   Expected: FAIL (`NotImplementedError` from stub `run_study`).
 
-- [ ] **Step 3: Implement `metrics.py`, `b5_volatility_overlay.py`, and `run.py`**
+- [x] **Done — Step 3: Implement `b5_overlay_metrics.py` (originally `metrics.py`), `b5_volatility_overlay.py`, and `run.py`**
   Implement all three arms (`B5 Overlay`, monthly `75/25 SPY/BIL`, `SPY` buy-and-hold) on identical NYSE sessions via `DurableCaller` + `v26`, using `sale_proceeds_eligible = True`, `0.995 * max(0, marked_equity - unpaid_tax)` target sizing, pre-`09:30` frozen sell quantities (`BIL` then `SPY`) targeting `unpaid_tax + reserve`, exact gap-shortfall behavior (`< unpaid_tax` -> fail-closed; `unpaid_tax <= cash < unpaid_tax + reserve` -> `settle_tax` + cancel buys; else `settle_tax` + buy `SPY` then `BIL` only for tickers unsold in Steps 1–2), `{"st_rate": 0.37, "lt_rate": 0.20}`, and pre-sale `scoring_mark` vs `settled_terminal_cash`.
 
-- [ ] **Step 4: Run complete B5 study tests**
+- [x] **Done — Step 4: Run complete B5 study tests**
   Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh --studies research/allocation/b5-volatility-overlay/code/tests/`
   Expected: All B5 unit and integration tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Done — Step 5: Commit**
 ```bash
 git add research/allocation/b5-volatility-overlay/code/
 git commit -m "feat(b5): implement three-arm SPY/BIL runner, causal netting, and metrics"
@@ -270,9 +270,9 @@ git commit -m "feat(b5): implement three-arm SPY/BIL runner, causal netting, and
 **Files:**
 - Create: `research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md`
 - Create: `research/audits/b5-c8-accounting/evidence/_b5_v26_fixture_results.json`
-- Create: `research/allocation/b5-volatility-overlay/2026-12-09-b5-fixture-review.md`
+- Create: `research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md` (study-slug filename required by `scripts/study.py check`, fulfilling the fixture report slot)
 - Create: `research/allocation/b5-volatility-overlay/_b5_volatility_overlay_results.json`
-- Create: `research/allocation/b5-volatility-overlay/2026-12-09-b5-prospective-registration-proposal.md`
+- Create: `research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md` (prospective proposal filename required by `scripts/study.py check`)
 - Modify: `research/allocation/b5-volatility-overlay/study.toml`
 - Modify: `research/allocation/b5-volatility-overlay/README.md`
 
@@ -280,22 +280,22 @@ git commit -m "feat(b5): implement three-arm SPY/BIL runner, causal netting, and
 - Consumes: Task 3 (`test_b5_v26_accounting.py`), Task 5 (`run.py`, `b5_volatility_overlay.py`).
 - Produces: Provenance-pinned acceptance record, deterministic fixture JSON/report matching `research/TEMPLATE-research-report.md`, and timestamped prospective registration proposal (`2027-09-30` scoring end, `2028-06-30` settlement cutoff) awaiting separate owner approval.
 
-- [ ] **Step 1: Execute deterministic B5 fixture runner via `scripts/run_capped.sh` and capture raw JSONs**
+- [x] **Done — Step 1: Execute deterministic B5 fixture runner via `scripts/run_capped.sh` and capture raw JSONs**
   Run:
   `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_capped.sh /home/flynn/ggTrader/.venv/bin/python research/allocation/b5-volatility-overlay/code/run.py --eval-start <fixture-start> --eval-end <fixture-end> --settlement-cutoff <fixture-settle>`
   Expected: Writes `_b5_volatility_overlay_results.json` with SHA-256 provenance and zero failed reconciliation checks.
 
-- [ ] **Step 2: Author `2026-12-09-b5-task-5-acceptance-v2.md`, `2026-12-09-b5-fixture-review.md`, and `2026-12-09-b5-prospective-registration-proposal.md`**
+- [x] **Done — Step 2: Author `2026-12-09-b5-task-5-acceptance-v2.md`, `2026-12-09-b5-volatility-overlay.md`, and `2026-12-09-prospective-registration-proposal.md`**
   Pin exact Git SHA, fixture JSON SHA-256s, `BIL` ICI distribution/fractional-split boundaries, all 3-arm fixture numbers, and explicit owner approval gates (Option A-B5 authenticated capture + separate timestamped registration before scoring). Update `study.toml` (`reports`, `results`) and `README.md`.
 
-- [ ] **Step 3: Run study layout & pin verification**
+- [x] **Done — Step 3: Run study layout & pin verification**
   Run:
   - `/home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/allocation/b5-volatility-overlay`
   - `/home/flynn/ggTrader/.venv/bin/python scripts/study.py check research/audits/b5-c8-accounting`
   - `/home/flynn/ggTrader/.venv/bin/python scripts/verify_pins.py --summary`
   Expected: All study checks and pin verifications PASS (`0` failures).
 
-- [ ] **Step 4: Commit**
+- [x] **Done — Step 4: Commit**
 ```bash
 git add research/audits/b5-c8-accounting/evidence/ research/allocation/b5-volatility-overlay/
 git commit -m "docs(b5): issue Task 5 v2 acceptance, fixture report, and 2027-09-30 registration proposal"
@@ -313,7 +313,7 @@ git commit -m "docs(b5): issue Task 5 v2 acceptance, fixture report, and 2027-09
 - Modify: `research/candidates/volatility-managed-spy-holding-inverse-realized-variance-capped-1-0x.md`
 - Modify: `research/RESEARCH_SNAPSHOT.md` (if candidate disposition/notes change)
 
-- [ ] **Step 1: Reconcile all tracking docs, B5 candidate card, and blocker-resolution plan**
+- [x] **Done — Step 1: Reconcile all tracking docs, B5 candidate card, and blocker-resolution plan**
   Mark B5 offline tasks Done, record `DTB3` deferral + Option A-B5 `$0/mo` selection, and keep live Option A-B5 capture and prospective registration marked `Waiting` on owner approval.
 
 - [ ] **Step 2: Run full repository lint, format, pin, candidate, and test gates**

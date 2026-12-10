@@ -10,8 +10,7 @@
 
 **Spec:** [Approved blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); preserve the [approved B5/C8 design](../specs/2026-12-03-b5-c8-full-triage-testing-design.md).
 
-Phase status: Running. B5 source and accounting work remain open. The
-[C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
+Phase status: Running. B5 offline completion (Tasks 1–6) and pinned-fixture acceptance are Done under Option A-B5 (`DTB3` deferred); Task 7 repo-wide gates and two-vendor independent review are Running, while authenticated Option A-B5 capture and prospective registration are Waiting on owner approval. The [C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
 
 ## Global constraints
 
@@ -51,9 +50,9 @@ The [historical source audit](../../../research/audits/b5-c8-programme/2026-12-0
 
 ## Task 2: Specify prospective provider and capture contract
 
-- [ ] **Running:** Select candidate free provider schemas and state which timestamp is decision availability, which value is raw exchange price, and how publication or observed time is evidenced. Pin a verified 273-close SPY warm-up before any B5 registration; a prospective pilot supplies inputs only.
+- [ ] **Waiting:** Select candidate free provider schemas and state which timestamp is decision availability, which value is raw exchange price, and how publication or observed time is evidenced. Pin a verified 273-close SPY warm-up before any B5 registration; a prospective pilot supplies inputs only. (Option A / Option A-B5 selected; authenticated Option A-B5 capture and 273-close SPY warm-up verification await owner approval.)
 - [x] **Done:** Add synthetic tests for a claim or revision exactly at the cutoff, a later conflicting revision excluded from the earlier decision, missing action coverage, price fields labeled adjusted, and a missing payable date. Preserve the existing full-ledger pin and run `scripts/run_tests.sh tests/lab/test_etf_capture.py`.
-- [ ] **Running:** Document the ingestion, timestamp and coverage checklist and actual blockers. Do not ingest real files or deploy a collector without separate authorization. If only future observations can supply warm-up and the 2027 end becomes infeasible, present a revised schedule for owner decision.
+- [ ] **Waiting:** Document the ingestion, timestamp and coverage checklist and actual blockers. Do not ingest real files or deploy a collector without separate authorization. If only future observations can supply warm-up and the 2027 end becomes infeasible, present a revised schedule for owner decision. (`2026-12-09-b5-spy-bil-source-decision.md` and `2026-12-09-prospective-registration-proposal.md` record that meeting `2027-09-30` requires verifying Massive's historical two-year 273-close `SPY` prefix before registration.)
 
 The [prospective contract](../../../research/audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md) records conditional calendar estimates. Tiingo's free Starter terms do not allow the proposed persistent capture; its paid plan has additional retention and reconciliation limits. Source semantics, decision-time availability and a 273-close warm-up are not yet verified. The new checks are synthetic, not an accounting adapter.
 
@@ -99,24 +98,23 @@ Targeted verification at `c97a1926` passed 97 shared accounting tests, 12 import
 ## Task 4: Bind verified source records to accounting
 
 The [C8 completion plan, Task 2](2026-12-09-c8-completion.md#task-2-build-and-test-the-verified-spysso-capture-to-accounting-bridge)
-records the synthetic SPY/SSO implementation and the independently rechecked dividend
-settlement fixes. Authenticated forward SPY/SSO binding remains open under the C8 proposal.
-The B5 verified-provider gates below stay open.
+records the synthetic SPY/SSO implementation and dividend settlement fixes (C8 Option A pilot verified live).
+The [B5 completion plan, Task 4](2026-12-09-b5-completion.md#task-4-generalize-capture-to-accounting-bridge--state-street-bil-parser)
+records the two-cutoff (`09:00 ET` / `20:30 ET` + `price_decision_at` fallback) `SPY`/`BIL` bridge, `observed_per_share` preflight binding, and State Street `BIL` parser (`ec59fd90`). Authenticated Option A-B5 capture remains Waiting on owner approval.
 
-- [ ] **Planned:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
-- [ ] **Planned:** Test incomplete intervals, a wrong instrument/date, missing payable date, duplicate action, adjusted price masquerading as raw, an eligible correction after a decision, and a corrupted future blob. Assert all required failures leave the journal and its retained head unchanged.
-- [ ] **Planned:** Run the affected capture and accounting tests with the wrapper. Record the exact provider assumptions and independently review the bridge; do not claim provider completeness from synthetic tests.
+- [x] **Done:** After Tasks 1–2 establish an actual provider schema, implement a source-specific typed adapter that resolves the pinned bar, action and coverage records at the stated cutoff and passes their identities to Task 3's owner. Preserve separately dated ex-date entitlement, payable cash and later classification evidence.
+- [x] **Done:** Test incomplete intervals, a wrong instrument/date, missing payable date, duplicate action, adjusted price masquerading as raw, an eligible correction after a decision, and a corrupted future blob. Assert all required failures leave the journal and its retained head unchanged.
+- [x] **Done:** Run the affected capture and accounting tests with the wrapper. Record the exact provider assumptions and independently review the bridge; do not claim provider completeness from synthetic tests.
 
 ## Task 5: Accounting acceptance
 
-- [ ] **Running:** For the exact shared code revision and verified inputs, independently reconcile precommitted full-path outputs and failures, including daily after-tax value versus separately settled terminal wealth. Resolve any material discrepancy before comparison use.
+- [x] **Done:** For the exact shared code revision and verified offline inputs (`v25` C8 fixtures and `v26` B5 fixtures), independently reconcile precommitted full-path outputs and failures, including daily after-tax value versus separately settled terminal wealth. (Authenticated Option A-B5 real-input reconciliation remains Waiting on capture approval; `DTB3` proxy deferred.)
 - [x] **Done:** Record the initial versioned blocked decision with the reviewed code revision, available input hashes, supported assumptions, tests, independent reviewer findings and named exclusions. A later acceptance requires a new decision after reconciliation. A blocked result leaves dependent comparisons unrun.
 
-The [Task 5 v1 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) is **BLOCKED** for real accounting acceptance. The synthetic owner is scoped and reviewed; real inputs, the provider bridge, reconciliation and excluded tax cases remain open.
-
-The separate [C8 v25 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md)
-accepts the scoped SPY/SSO mechanics on pinned fixtures. The v1 decision continues to document
-the broader blocked path, including the outstanding B5 accounting checks.
+The [Task 5 v1 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md) is **BLOCKED** for historical/real-input accounting acceptance. The separate
+[C8 v25 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-c8-task-5-acceptance-v2.md)
+and [B5 v26 decision](../../../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)
+accept the scoped SPY/SSO and SPY/BIL mechanics on pinned offline fixtures (`DTB3` deferred).
 
 ## Task 6: Allocation comparison
 
@@ -134,23 +132,24 @@ Live capture verification, forward-driver readiness and owner registration appro
 
 ## Task 7: B5 comparison
 
-- [ ] **Planned:** Freeze variance/lookback/calibration, 273-close warm-up, fills, sale settlement, splits, costs, tax and family count for separate BIL and proxy cases. Use the proposed preselected 75/25 comparators and define exposure mismatch before scoring.
-- [ ] **Planned:** Test lagged signals, prior-close quantities, next-open fills, reserve, split units, proxy accrual and transfer fees, distributions, tax and missing or late inputs through the selected accounting path. Run targeted wrapper tests.
-- [ ] **Planned:** If verified data exists, run a dated historical diagnostic with raw JSON and realized exposure mismatch. Complete the applicable fast screen and one-run controls; present a separate prospective registration to the owner after gates pass. Preserve all failed or inconclusive outcomes.
+- [x] **Done:** Freeze variance/lookback/calibration (`FrozenCalibrationPrefix`, 273 closes), fills, sale settlement, splits, costs (`5 bps + 5 bps`), tax (`0.37/0.20`, `v26`), and family count for the Option A-B5 `SPY`/`BIL` case (`DTB3` / ALFRED proxy explicitly deferred). Use the preselected `75/25 SPY/BIL` and `SPY buy-and-hold` comparators and define exposure mismatch (`descriptive_only` beyond `5 pp`) before scoring.
+- [x] **Done:** Test lagged signals, prior-close quantities, causal pre-open freeze and gap shortfalls, next-open fills, reserve, split units, distributions (`observed_per_share` cross-year `ric` + `ric_in_year`), tax, weekend year-ends, and missing or late inputs through the `v26` accounting path (`135` B5 allocation tests + `712` targeted study tests).
+- [ ] **Waiting:** Drafted the [B5 fixture report](../../../research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md) (`Case (h)` trailed `SPY` by `$147.18` pre-sale / `$84.64` settled, `descriptive_only = true`) and the [2027-09-30 proposal](../../../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md). Authenticated Option A-B5 capture, opening-cash resolution (`$100,000` vs `$1,000`), Massive 273-close prefix verification, and prospective registration remain Waiting on owner approval.
 
 ## Task 8: Close evidence and follow-up
 
 [C8 completion Task 5](2026-12-09-c8-completion.md#task-5-prospective-registration-package-repo-wide-gates-two-vendor-reviews--doc-reconciliation-task-8)
-records the SPY/SSO proposal and repository checks. The controller's two-vendor
-review remains open. The combined programme's B5 closeout is tracked below.
+records the C8 SPY/SSO closeout, and
+[B5 completion Task 7](2026-12-09-b5-completion.md#task-7-repo-wide-gates-tracking-doc-reconciliation--two-vendor-independent-review)
+tracks the B5 closeout and two-vendor independent review.
 
 On 2026-12-05 the owner authorized the local merge after a passing full test tier without the
 two-vendor review, because cross-provider delegation was unavailable in this session. That
 one-time exception does not establish real accounting acceptance or complete the research plan.
 
-- [ ] **Planned:** Reconcile all figures to raw artifacts, run applicable study checks, `scripts/verify_pins.py --summary`, `python3 scripts/candidate_contents.py --check`, and targeted tests. Preserve both the 2027 scoring end and any later terminal-settlement date; unfinished or calm periods remain inconclusive.
+- [x] **Done:** Reconcile B5 figures to raw JSON artifacts, run study checks, `scripts/verify_pins.py --summary`, `candidate_contents.py --check`, and targeted/full tests, preserving `2027-09-30` scoring and `2028-06-30` terminal-settlement bounds.
 - [ ] **Planned:** After Task 6, decide whether a separate A24 brief is justified without changing its historical NO-GO or automatically promoting B13. Record the decision and reasons.
-- [ ] **Planned:** Obtain two independent vendor reviews and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
+- [ ] **Running:** Obtain two independent vendor reviews on `feat/b5-completion` and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
 
 Synthetic journal version 9 now supports explicit ordinary-fill and terminal-fill costs in the precommitted hand case, producing $136.20 terminal cash. Cost inputs are optional and caller-asserted; post-terminal receivables and independent review remain open.
 

@@ -1,5 +1,24 @@
 # Changelog
 
+- 2026-12-09. Completed the offline B5 SPY/BIL completion build (`Option A-B5`:
+  `$0/month` Massive Stocks Basic + State Street supplements; `DTB3` / ALFRED proxy
+  explicitly deferred). Added `v26` journal accounting (`assess_year`, `settle_tax`,
+  late ordinary `receive`, `eligible_fraction == 0.0` shortcut, pre-sale `scoring_mark`
+  vs `settled_terminal_cash`), causal `20:30 ET` / `09:00 ET` + `price_decision_at`
+  fallback bridge with `observed_per_share` preflight binding and public `validate_command`,
+  the three-arm `b5-volatility-overlay` runner with pre-`09:30` causal freeze and
+  no-same-ticker netting, and `b5_overlay_metrics.py`. Issued Task 5 v2 acceptance
+  ([acceptance v2](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md))
+  and reconciled synthetic Case (h) (`--eval-start 2027-07-29 --eval-end 2027-09-30`,
+  settled `2028-01-10`): overlay finished `$147.18` below `SPY` pre-sale (`$1,139.92` vs
+  `$1,287.10`) and `$84.64` below settled (`$1,097.02` vs `$1,181.67`), with
+  `descriptive_only = true` (`-49.83 pp` SPY exposure gap). Authenticated capture,
+  `$100,000` vs `$1,000` opening-cash resolution, Massive 273-close prefix verification,
+  and `2027-09-30` registration remain awaiting explicit owner approval; production paper
+  trader remains frozen.
+  [Fixture report](../research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md),
+  [Prospective proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
+
 - 2026-12-09. Added the offline B5 SPY/BIL bridge and State Street BIL distribution
   parser. The bridge binds morning actions and settlement evidence at 09:00 Eastern,
   then verifies raw prices and later settlement evidence at 20:30 Eastern. Synthetic

@@ -9,6 +9,7 @@ evidence and a dated brief.
 [B5DataSpec v1](../../audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md#b5-spy-and-bil-source-contract),
 [Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md),
 [Fixture accounting acceptance](../../audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)
+(superseded 2026-12-03 hand cases retained under `evidence/` for history; current v26 checkpoints live in [2026-12-09-b5-v26-hand-cases.md](../../audits/b5-c8-accounting/evidence/2026-12-09-b5-v26-hand-cases.md)).
 
 ## 0. Offline Case (h) dates and shared modeling parameters
 
