@@ -115,13 +115,13 @@ def _phase_two_eps(audit_date: date | None, slug: str, sample_size: int) -> None
     run_eps(study_dir(__file__), audit_date=audit_date, slug=slug, sample_size=sample_size)
 
 
-def _phase_two_other() -> None:
+def _phase_two_other(*, replace_existing: bool) -> None:
     from ggTrader.utils.study import bootstrap, study_dir
 
     bootstrap(__file__)
     from check_held_other import run_other
 
-    run_other(study_dir(__file__))
+    run_other(study_dir(__file__), replace_existing=replace_existing)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -132,11 +132,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--eps-date", type=date.fromisoformat)
     parser.add_argument("--eps-slug", default="eps-estimates-retry2")
     parser.add_argument("--eps-sample-size", type=int, default=20)
+    parser.add_argument(
+        "--replace-held-other-result",
+        action="store_true",
+        help="Replace an existing result for --phase 2 --only other.",
+    )
     args = parser.parse_args(argv)
     if args.eps_sample_size < 1:
         parser.error("--eps-sample-size must be positive")
     if args.only and args.phase != 2:
         parser.error("--only is available with --phase 2")
+    if args.replace_held_other_result and (args.phase, args.only) != (2, "other"):
+        parser.error("--replace-held-other-result requires --phase 2 --only other")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if args.phase == 1:
         _phase_one()
@@ -147,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.phase == 2 and args.only == "eps":
         _phase_two_eps(args.eps_date, args.eps_slug, args.eps_sample_size)
     elif args.phase == 2 and args.only == "other":
-        _phase_two_other()
+        _phase_two_other(replace_existing=args.replace_held_other_result)
     else:
         parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0

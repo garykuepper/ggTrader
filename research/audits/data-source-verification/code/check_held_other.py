@@ -41,15 +41,29 @@ FORWARD_SAMPLE_DAYS = 3
 RUN_TIMING_FIELDS = ("started_utc", "elapsed_s", "peak_rss_kib")
 
 
-def write_held_result(path: Path, evidence: dict[str, Any], metadata: dict[str, Any]) -> Path:
+def _require_result_path(path: Path, replace_existing: bool) -> None:
+    if not replace_existing and (path.exists() or path.is_symlink()):
+        raise FileExistsError(f"Result already exists at {path}. Use --replace-held-other-result.")
+
+
+def write_held_result(
+    path: Path,
+    evidence: dict[str, Any],
+    metadata: dict[str, Any],
+    *,
+    replace_existing: bool = False,
+) -> Path:
     """Write the capture's original code binding alongside its audit measurements."""
+    _require_result_path(path, replace_existing)
     timing = {key: metadata[key] for key in RUN_TIMING_FIELDS}
     provenance = {key: value for key, value in metadata.items() if key not in timing}
     return write_result_json(path, {**timing, **evidence}, provenance=provenance)
 
 
-def run_other(destination: Path) -> None:
+def run_other(destination: Path, *, replace_existing: bool = False) -> None:
     """Run the pinned held-source audit, retaining a separate record if a step fails."""
+    result = destination / "_held_other_check.json"
+    _require_result_path(result, replace_existing)
     checkpoint = ROOT / ".superpowers/data-source-verification/phase-2-other-checkpoint.json"
     inventory = destination / "inventory.csv"
     evidence: dict[str, Any] = {}
@@ -124,7 +138,7 @@ def run_other(destination: Path) -> None:
             meta.as_dict(),
         )
         raise RuntimeError(f"Held-data audit failed at {step} ({type(exc).__name__})") from None
-    write_held_result(destination / "_held_other_check.json", evidence, meta.as_dict())
+    write_held_result(result, evidence, meta.as_dict(), replace_existing=replace_existing)
     if all(
         item["status"] in {"measured", "no retained file"}
         for group in evidence["not_loaded"].values()

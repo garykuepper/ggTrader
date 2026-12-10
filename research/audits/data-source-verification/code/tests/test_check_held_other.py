@@ -281,18 +281,26 @@ def test_empty_yahoo_selection_returns_without_a_query() -> None:
     assert forward_vs_yahoo(FakeConnection([]), []) == {}
 
 
-def test_cli_dispatches_other_without_running_live(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("replace_result", [False, True])
+def test_cli_dispatches_other_without_running_live(
+    monkeypatch: pytest.MonkeyPatch, replace_result: bool
+) -> None:
     import check_held_other
     from run import main
 
     paths = []
 
-    def capture(destination: Path) -> None:
-        paths.append(destination)
+    def capture(destination: Path, *, replace_existing: bool) -> None:
+        paths.append((destination, replace_existing))
 
     monkeypatch.setattr(check_held_other, "run_other", capture)
-    assert main(["--phase", "2", "--only", "other"]) == 0
-    assert paths[0].name == "data-source-verification"
+    args = ["--phase", "2", "--only", "other"]
+    if replace_result:
+        args.append("--replace-held-other-result")
+    assert main(args) == 0
+    assert [(path.name, replace) for path, replace in paths] == [
+        ("data-source-verification", replace_result)
+    ]
 
 
 def test_forward_rejects_naive_clock_and_handles_future_start() -> None:
@@ -656,3 +664,50 @@ def test_changed_file_during_profile_is_reported_without_checkpoint(
     result = files.HeldFileScan(checkpoint, {}).run(registry)
     assert result["moving"][0]["status"] == "files changed during profile"
     assert not checkpoint.exists()
+
+
+def test_other_run_refuses_existing_result_before_reading_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import check_held_other
+
+    result = tmp_path / "_held_other_check.json"
+    result.write_text("original", encoding="utf-8")
+
+    def unexpected_connection() -> None:
+        pytest.fail("The existing result must be rejected before opening the database")
+
+    monkeypatch.setattr(check_held_other, "connect_readonly", unexpected_connection)
+    with pytest.raises(FileExistsError, match="--replace-held-other-result"):
+        check_held_other.run_other(tmp_path)
+    assert result.read_text(encoding="utf-8") == "original"
+    assert list(tmp_path.iterdir()) == [result]
+
+
+def test_held_result_writer_requires_explicit_replacement(tmp_path: Path) -> None:
+    import json
+
+    from check_held_other import write_held_result
+
+    result = tmp_path / "_held_other_check.json"
+    metadata = {"started_utc": "2026-12-10T00:00:00Z", "elapsed_s": 1, "peak_rss_kib": 10}
+    metadata["git_sha"] = "capture-sha"
+    write_held_result(result, {"rows": 1}, metadata)
+    original = result.read_bytes()
+    with pytest.raises(FileExistsError, match="--replace-held-other-result"):
+        write_held_result(result, {"rows": 2}, metadata)
+    assert result.read_bytes() == original
+
+    write_held_result(result, {"rows": 3}, metadata, replace_existing=True)
+    payload = json.loads(result.read_text())
+    assert payload["rows"] == 3
+    assert payload["provenance"] == {"git_sha": "capture-sha"}
+
+
+def test_other_replacement_flag_is_scoped_to_other(capsys: pytest.CaptureFixture[str]) -> None:
+    from run import main
+
+    with pytest.raises(SystemExit) as exc:
+        main(["--phase", "2", "--only", "eps", "--replace-held-other-result"])
+    assert exc.value.code == 2
+    assert "requires --phase 2 --only other" in capsys.readouterr().err
