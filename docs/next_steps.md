@@ -248,7 +248,7 @@ are Done. Option A is the chosen source at $0/month, and prospective registratio
 historical execution opens remain outside Option A. The scoped bridge, journal and allocation
 fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).
 
-B5 `v26` fixture accounting is accepted on pinned offline fixtures ([v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)), superseding the B5 fixture portion of the [December 4 blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md); live Option A-B5 capture, verified 273-close `SPY` warm-up, and `DTB3` (deferred) remain open outside the offline fixtures.
+B5 `v26` fixture accounting is accepted on pinned offline fixtures ([v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)), superseding the B5 fixture portion of the [December 4 blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md); live Option A-B5 pilot verification and the `273`-close `SPY` warm-up are complete, while `DTB3` (deferred), prospective registration, collector timers, and receipt/ICI settlement follow-ups remain open.
 
 The manifest checks intervening events through settlement's as-of date, enforces earlier registrations, and preserves an origin-bound conflict stop even when the reused ID belongs to another command. The scoped synthetic path was independently re-reviewed at `52a5ded8`.
 

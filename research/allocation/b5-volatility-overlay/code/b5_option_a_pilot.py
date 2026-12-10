@@ -123,6 +123,7 @@ def _read_pin_payload(path: Path) -> Row:
     pin = payload["ledger_pin"] if "ledger_pin" in payload else payload
     if (
         not isinstance(pin, dict)
+        or set(pin.keys()) != {"record_count", "final_record_sha256"}
         or type(pin.get("record_count")) is not int
         or pin["record_count"] < 0
         or not isinstance(pin.get("final_record_sha256"), str)
@@ -754,17 +755,28 @@ def _resolve_out_path(options: argparse.Namespace) -> Path:
     return ROOT / "data" / "b5_option_a" / f"b5-option-a-{options.mode}.json"
 
 
+def _inside_dir(candidate: Path, directory: Path) -> bool:
+    """Return whether resolved candidate path equals or sits inside directory."""
+    resolved = candidate.resolve()
+    parent = directory.resolve()
+    return resolved == parent or parent in resolved.parents
+
+
 def _resolve_pin_file(options: argparse.Namespace, out_path: Path) -> tuple[Path, Row | None]:
     """Validate pin path existence and non-collision before touching an existing ledger."""
     ledger_exists = (options.ledger_root / "observations.jsonl").exists()
     pin_file = options.ledger_pin or _default_pin_path(options.ledger_root)
     if out_path.resolve() == pin_file.resolve():
         raise CaptureError("--out must differ from the sidecar pin path")
-    if options.frozen_prefix_out is not None and options.frozen_prefix_out.resolve() in (
-        pin_file.resolve(),
-        out_path.resolve(),
-    ):
-        raise CaptureError("--frozen-prefix-out must differ from --out and the sidecar pin path")
+    if _inside_dir(out_path, options.ledger_root):
+        raise CaptureError("--out must not live inside --ledger-root")
+    if options.frozen_prefix_out is not None:
+        if options.frozen_prefix_out.resolve() in (pin_file.resolve(), out_path.resolve()):
+            raise CaptureError(
+                "--frozen-prefix-out must differ from --out and the sidecar pin path"
+            )
+        if _inside_dir(options.frozen_prefix_out, options.ledger_root):
+            raise CaptureError("--frozen-prefix-out must not live inside --ledger-root")
     if options.ledger_pin is not None and not pin_file.exists():
         raise CaptureError(f"explicit --ledger-pin does not exist: {pin_file}")
     if ledger_exists and not pin_file.exists():

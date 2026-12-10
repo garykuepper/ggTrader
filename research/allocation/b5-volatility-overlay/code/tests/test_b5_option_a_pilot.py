@@ -248,23 +248,38 @@ def test_b5_pilot_dry_run_sidecar_paths_and_redaction(
             ]
         )
     saved_sidecar = sidecar.read_bytes()
-    sidecar.write_text(json.dumps({"ledger_pin": None}))
-    with pytest.raises(CaptureError, match="invalid external pin payload"):
+    for bad_payload in (
+        {"ledger_pin": None},
+        {"record_count": 2, "final_record_sha256": "a" * 64, "extra": 1},
+    ):
+        sidecar.write_text(json.dumps(bad_payload))
+        with pytest.raises(CaptureError, match="invalid external pin payload"):
+            b5_option_a_pilot.main(
+                [
+                    "--mode",
+                    "capture",
+                    "--start",
+                    start.isoformat(),
+                    "--end",
+                    end.isoformat(),
+                    "--ledger-root",
+                    str(ledger_root),
+                    "--env-file",
+                    str(env_file),
+                ]
+            )
+    sidecar.write_bytes(saved_sidecar)
+    with pytest.raises(CaptureError, match="must not live inside --ledger-root"):
         b5_option_a_pilot.main(
             [
                 "--mode",
-                "capture",
-                "--start",
-                start.isoformat(),
-                "--end",
-                end.isoformat(),
+                "dry-run",
                 "--ledger-root",
                 str(ledger_root),
-                "--env-file",
-                str(env_file),
+                "--frozen-prefix-out",
+                str(ledger_root / "observations.jsonl"),
             ]
         )
-    sidecar.write_bytes(saved_sidecar)
     with pytest.raises(CaptureError, match="frozen-prefix-out must differ"):
         b5_option_a_pilot.main(
             [
