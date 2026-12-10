@@ -627,24 +627,23 @@ def _record_cross_year_spy_event(
             }
         ).encode(),
     )
-    for stream in ("split",):
-        capture_raw(
-            capture,
-            instrument="SPY",
-            record_kind="action_coverage",
-            source="massive",
-            source_id=f"{stream}:{ex_day}",
-            observed_at=_at(ex_day, 8),
-            raw=json.dumps(
-                {
-                    "stream": stream,
-                    "start_date": ex_day,
-                    "end_date": ex_day,
-                    "complete": True,
-                    "events": [],
-                }
-            ).encode(),
-        )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="action_coverage",
+        source="massive",
+        source_id=f"split:{ex_day}",
+        observed_at=_at(ex_day, 8),
+        raw=json.dumps(
+            {
+                "stream": "split",
+                "start_date": ex_day,
+                "end_date": ex_day,
+                "complete": True,
+                "events": [],
+            }
+        ).encode(),
+    )
     for stream in ("split", "distribution"):
         capture_raw(
             capture,
@@ -766,10 +765,29 @@ def test_b5_run_study_capture_cross_year_ric_weekend_yearend_and_settlement(tmp_
             eval_end_2024,
         ]
 
-    # Non-session helper must reject real NYSE trading days (e.g. Friday 2027-12-31).
+    # Non-session helper must reject real NYSE trading days and exercise all preflight guards.
     bad_dir = tmp_path / "bad_assess"
     bad_dir.mkdir()
+    bad_caller = _caller(bad_dir, "2023-12-29", 100.0)
     with pytest.raises(ValueError, match="scheduled session"):
-        MODULE._assess_non_session_year_end(
-            _caller(bad_dir, "2027-12-30", 100.0), date(2027, 12, 31)
+        MODULE._assess_non_session_year_end(bad_caller, date(2027, 12, 31))
+    journal_path = str(bad_dir / "journal.json")
+    valid_head = bad_caller.read()["head"]
+    assess_cmd = _command("assess_year", year=2023, day="2023-12-31")
+    with pytest.raises(ValueError, match="head mismatch"):
+        MODULE._non_session_year_end_preflight(
+            journal_path, "b5-assess:2023-12-31", assess_cmd, "bad-head"
+        )
+    with pytest.raises(ValueError, match="assess_year only"):
+        MODULE._non_session_year_end_preflight(
+            journal_path,
+            "b5-mark:2023-12-31",
+            _command("mark", day="2023-12-31", prices={}),
+            valid_head,
+        )
+    MODULE._assess_non_session_year_end(bad_caller, date(2023, 12, 31))
+    assessed_head = bad_caller.read()["head"]
+    with pytest.raises(ValueError, match="Conflicting transaction ID"):
+        MODULE._non_session_year_end_preflight(
+            journal_path, "b5-assess:2023-12-31", assess_cmd, assessed_head
         )

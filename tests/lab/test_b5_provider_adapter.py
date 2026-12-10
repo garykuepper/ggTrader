@@ -339,9 +339,7 @@ def test_b5_adapter_accepts_per_share_observe_ric_and_rejects_mismatch(tmp_path:
     )
     bundle = _resolve(root, jan)
     before = caller.read()
-    with pytest.raises(
-        CaptureError, match="conflicting entitlement or receipt evidence|mismatch|amount"
-    ):
+    with pytest.raises(CaptureError, match="conflicting entitlement or receipt evidence"):
         _apply(
             caller,
             bundle,
@@ -370,6 +368,81 @@ def test_b5_adapter_accepts_per_share_observe_ric_and_rejects_mismatch(tmp_path:
         ),
     )
     assert observed["cash"] == 1006
+
+    # Evidence with mismatched observed_per_share (1.5 vs 2.0 entitled) must be rejected even when
+    # the command's observed_amount (6.0) matches the entitled total.
+    bad_dir = tmp_path / "wrong_rate"
+    bad_dir.mkdir()
+    bad_caller = _caller(bad_dir)
+    bad_root = bad_dir / "capture"
+    _capture(bad_root, _EX, distributions={"SPY": ("ric-dec", 2.0, jan)})
+    _record(
+        bad_root,
+        "SPY",
+        "payable_date",
+        "ric-dec",
+        {"event_id": "ric-dec", "payable_date": jan},
+        _at(_EX, 8),
+    )
+    _apply(
+        bad_caller,
+        _resolve(bad_root, _EX),
+        _command(
+            "entitle",
+            ident="ric-dec",
+            economic_id="ric-dec",
+            symbol="SPY",
+            per_share=2.0,
+            ex_date=_EX,
+            pay_date=jan,
+            issuer="ric",
+            ric_facts={
+                "declaration": "2026-12-10",
+                "record": _EX,
+                "known_date": _EX,
+                "earliest_cash_date": jan,
+            },
+        ),
+    )
+    _capture(bad_root, _YEAR_END)
+    _apply(
+        bad_caller,
+        _resolve(bad_root, _YEAR_END),
+        _command("assess_year", day=_YEAR_END, year=2026),
+        _command("mark", day=_YEAR_END, prices={"SPY": 110, "BIL": 110}),
+    )
+    _capture(bad_root, jan)
+    _record(
+        bad_root,
+        "SPY",
+        "receipt",
+        "ric-dec-receipt-wrong-rate",
+        {
+            "event_id": "ric-dec",
+            "actual_date": jan,
+            "receipt_id": "ric-dec-deposit-wrong",
+            "revision": "rec-v2",
+            "observed_per_share": 1.5,
+        },
+        _at(jan, 8, 50),
+        source="state_street",
+    )
+    bad_before = bad_caller.read()
+    with pytest.raises(CaptureError, match="per-share receipt disagrees with entitlement"):
+        _apply(
+            bad_caller,
+            _resolve(bad_root, jan),
+            _command(
+                "observe_ric",
+                ident="ric-dec",
+                actual_date=jan,
+                observed_date=jan,
+                observed_amount=6.0,
+                receipt_id="ric-dec-deposit-wrong",
+                revision="rec-v2",
+            ),
+        )
+    assert bad_caller.read() == bad_before
 
 
 def test_b5_adapter_blocks_afternoon_classification_from_triggering_morning_settle_tax(

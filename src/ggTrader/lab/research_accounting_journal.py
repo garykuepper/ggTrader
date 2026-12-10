@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
@@ -871,12 +871,15 @@ def read(path: str | Path, expected_head: str) -> dict[str, Any]:
         return _result(owner, head)
 
 
-def validate_c8_session(
-    path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
+def validate_command(
+    path: str | Path,
+    identifier: str,
+    command: dict[str, Any],
+    expected_head: str,
+    *,
+    check: Callable[[ResearchAccounting, int], None] | None = None,
 ) -> None:
-    """Replay a new C8 session without writing pending intent or a journal entry."""
-    if command.get("kind") not in _SESSION_KINDS:
-        raise ValueError("C8 preflight requires a session command")
+    """Replay a command without writing pending intent or a journal entry."""
     path = _path(path)
     with _lock(path):
         data, owner, head = _load(path)
@@ -884,7 +887,19 @@ def validate_c8_session(
             raise ValueError("Expected journal head mismatch")
         if any(item["id"] == identifier for item in data["transactions"]):
             raise ValueError("Conflicting transaction ID")
+        prior_events = len(owner.audit_events())
         _apply(owner, data["manifest"], command)
+        if check is not None:
+            check(owner, prior_events)
+
+
+def validate_c8_session(
+    path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
+) -> None:
+    """Replay a new C8 session without writing pending intent or a journal entry."""
+    if command.get("kind") not in _SESSION_KINDS:
+        raise ValueError("C8 preflight requires a session command")
+    validate_command(path, identifier, command, expected_head)
 
 
 def transact(

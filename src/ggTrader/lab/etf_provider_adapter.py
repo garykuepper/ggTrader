@@ -2,9 +2,10 @@
 
 import json
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -33,8 +34,13 @@ from ggTrader.lab.etf_provider_contract import (
     raw_massive_prices,
     require_payable_date,
 )
+from ggTrader.lab.research_accounting import ResearchAccounting
 from ggTrader.lab.research_accounting_caller import DurableCaller
-from ggTrader.lab.research_accounting_journal import JournalBlocked, validate_c8_session
+from ggTrader.lab.research_accounting_journal import (
+    JournalBlocked,
+    validate_c8_session,
+    validate_command,
+)
 
 _C8_ISSUERS = {"SPY": "state_street", "SSO": "proshares"}
 _B5_ISSUERS = {"SPY": "state_street", "BIL": "state_street"}
@@ -643,20 +649,27 @@ def _settlement_binding(  # noqa: PLR0913
         elif inputs.get("day") != actual.isoformat():
             raise CaptureError("receipt command does not match the verified date")
     if kind == "observe_ric":
-        if any(
-            inputs.get(field) is None or inputs[field] != item.get(field)
-            for field in ("actual_date", "receipt_id", "revision")
-        ):
-            raise CaptureError("RIC receipt terms do not match verified evidence")
-        if b5 and "observed_per_share" in item:
-            _positive_number(item["observed_per_share"], "observed per-share receipt")
-            _positive_number(inputs.get("observed_amount"), "command observed amount")
-            return {**binding, "receipt_id": receipt_id}
-        if inputs.get("observed_amount") is None or inputs["observed_amount"] != item.get(
-            "observed_amount"
-        ):
-            raise CaptureError("RIC receipt terms do not match verified evidence")
+        _observe_ric_terms(inputs, item, b5=b5)
     return {**binding, "receipt_id": receipt_id}
+
+
+def _observe_ric_terms(inputs: dict[str, Any], item: dict[str, Any], *, b5: bool) -> None:
+    """Validate observed RIC receipt terms against capture evidence."""
+    if any(
+        inputs.get(field) is None or inputs[field] != item.get(field)
+        for field in ("actual_date", "receipt_id", "revision")
+    ):
+        raise CaptureError("RIC receipt terms do not match verified evidence")
+    if b5 and "observed_per_share" in item:
+        _positive_number(item["observed_per_share"], "observed per-share receipt")
+        cmd_amount = _positive_number(inputs.get("observed_amount"), "command observed amount")
+        if "observed_amount" in item and cmd_amount != item["observed_amount"]:
+            raise CaptureError("RIC receipt terms do not match verified evidence")
+        return
+    if inputs.get("observed_amount") is None or inputs["observed_amount"] != item.get(
+        "observed_amount"
+    ):
+        raise CaptureError("RIC receipt terms do not match verified evidence")
 
 
 def _classification_year(kind: str, inputs: dict[str, Any], item: dict[str, Any]) -> int:
@@ -757,22 +770,66 @@ def _b5_settlement(
         )
 
 
-def _validate_b5_terminal(
-    path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
-) -> None:
-    """Use replayed quantities after same-day actions to verify terminal costs."""
-    path = journal._path(path)
-    with journal._lock(path):
-        data, owner, head = journal._load(path)
-        if head != expected_head:
-            raise ValueError("Expected journal head mismatch")
-        if any(item["id"] == identifier for item in data["transactions"]):
-            raise ValueError("Conflicting transaction ID")
-        prior_events = len(owner.audit_events())
-        journal._apply(owner, data["manifest"], command)
-        for item in owner.audit_events()[prior_events:]:
-            if item.kind == "execution_cost":
-                _require_b5_cost(item.payload["side"], item.payload["gross"], item.payload["cost"])
+def _b5_per_share_receipts(
+    commands: list[dict[str, Any]], bundle: B5SessionBundle
+) -> list[tuple[str, float, float]]:
+    """Collect (ident, expected_per_share, command_observed_amount) for per-share RIC receipts."""
+    by_receipt: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in (*bundle.morning_actions.receipts, *bundle.evening_actions.receipts):
+        if "observed_per_share" in row and "receipt_id" in row:
+            by_receipt[(row["event_id"], row["receipt_id"])] = row
+    result: list[tuple[str, float, float]] = []
+    for command in commands:
+        if command["kind"] != "observe_ric":
+            continue
+        inputs = command["inputs"]
+        row = by_receipt.get((inputs["ident"], inputs["receipt_id"]))
+        if row is not None:
+            result.append(
+                (
+                    inputs["ident"],
+                    float(row["observed_per_share"]),
+                    float(inputs["observed_amount"]),
+                )
+            )
+    return result
+
+
+def _make_b5_preflight(
+    *,
+    check_terminal: bool,
+    per_share_receipts: list[tuple[str, float, float]],
+) -> Callable[[str | Path, str, dict[str, Any], str], None]:
+    """Build a public-journal preflight checking terminal costs and per-share RIC receipts."""
+
+    def _check(owner: ResearchAccounting, prior_events: int) -> None:
+        if check_terminal:
+            for item in owner.audit_events()[prior_events:]:
+                if item.kind == "execution_cost":
+                    _require_b5_cost(
+                        item.payload["side"], item.payload["gross"], item.payload["cost"]
+                    )
+        for ident, expected_per_share, cmd_amount in per_share_receipts:
+            dist = owner._distributions.get(ident)
+            if dist is None:
+                raise CaptureError("RIC receipt disagrees with entitlement")
+            shares = sum(Decimal(str(lot["qty"])) for lot in dist["lots"])
+            expected_amount = float(shares * Decimal(str(expected_per_share)))
+            if not math.isclose(
+                dist["amount"], expected_amount, rel_tol=0.0, abs_tol=_B5_COST_TOLERANCE
+            ) or not math.isclose(
+                cmd_amount, expected_amount, rel_tol=0.0, abs_tol=_B5_COST_TOLERANCE
+            ):
+                raise CaptureError("RIC per-share receipt disagrees with entitlement or command")
+
+    def _preflight(
+        path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
+    ) -> None:
+        if command.get("kind") not in journal._SESSION_KINDS:
+            raise ValueError("C8 preflight requires a session command")
+        validate_command(path, identifier, command, expected_head, check=_check)
+
+    return _preflight
 
 
 def _apply_session(
@@ -791,7 +848,7 @@ def _apply_session(
     source_pins = set()
     bindings = []
     order = -1
-    preflight = validate_c8_session
+    has_terminal = False
     try:
         for command in commands:
             kind, inputs = _command_inputs(command, day, b5=b5)
@@ -807,7 +864,7 @@ def _apply_session(
                     raise CaptureError("B5 morning and afternoon commands are out of order")
                 order = next_order
                 if kind in _TERMINAL:
-                    preflight = _validate_b5_terminal
+                    has_terminal = True
             elif kind in _SETTLEMENTS:
                 binding = _settlement_binding(
                     kind, inputs, actions, bundle.session_date, cutoff, b5=False
@@ -816,6 +873,15 @@ def _apply_session(
         if len(source_pins) != 1:
             raise CaptureError("accounting source pins differ within the session")
         _action_commands(commands, actions, b5=b5)
+        per_share_receipts = _b5_per_share_receipts(commands, bundle) if b5 else []
+        preflight = (
+            _make_b5_preflight(
+                check_terminal=has_terminal,
+                per_share_receipts=per_share_receipts,
+            )
+            if (has_terminal or per_share_receipts)
+            else validate_c8_session
+        )
         return caller.transact(
             f"{label.lower()}-session:{day}",
             {

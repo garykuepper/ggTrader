@@ -601,28 +601,24 @@ def _audit(owner: ResearchAccounting) -> list[Row]:
     ]
 
 
+def _non_session_year_end_preflight(
+    path: str, identifier: str, command: Row, expected_head: str
+) -> None:
+    """Validate non-session year-end assessment through the public journal preflight."""
+    if command.get("kind") != "assess_year":
+        raise ValueError("Non-session boundary permits assess_year only")
+    journal.validate_command(path, identifier, command, expected_head)
+
+
 def _assess_non_session_year_end(caller: DurableCaller, day: date) -> None:
     """Post the prescribed calendar year boundary when NYSE has no December 31 session."""
     if (day.month, day.day) != (12, 31) or nyse_sessions_between(day, day):
         raise ValueError(f"{day} requires a scheduled session year-end assessment")
     owner, pinned = _preview(caller)
-
-    def _preflight(path: str, identifier: str, command: Row, expected_head: str) -> None:
-        journal_path = journal._path(path)
-        with journal._lock(journal_path):
-            data, replay, head = journal._load(journal_path)
-            if head != expected_head:
-                raise ValueError("Expected journal head mismatch")
-            if any(item["id"] == identifier for item in data["transactions"]):
-                raise ValueError("Conflicting transaction ID")
-            if command.get("kind") != "assess_year":
-                raise ValueError("Non-session boundary permits assess_year only")
-            journal._apply(replay, data["manifest"], command)
-
     pinned.transact(
         f"b5-assess:{day}",
         _command(owner, "assess_year", year=day.year, day=day.isoformat()),
-        preflight=_preflight,
+        preflight=_non_session_year_end_preflight,
     )
 
 
