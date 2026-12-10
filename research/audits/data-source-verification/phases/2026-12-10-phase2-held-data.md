@@ -174,7 +174,7 @@ to compare. Twenty-eight rows carry the last label, November 2027.
 Chen and Zimmermann describe carrying the last observation forward for data
 that update less often than monthly. The repeats are consistent with that
 practice. The release notes describe source coverage through December 2025,
-with exceptions. The audit could not trace the differing values or the
+with exceptions. The audit cites those notes by link only. The audit could not trace the differing values or the
 November 2027 cutoff to individual source records or a specific build step.
 [Working paper, p. 8](https://www.federalreserve.gov/econres/feds/open-source-cross-sectional-asset-pricing.htm),
 [release notes](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/Release%20Notes%202026.10.md).
@@ -187,6 +187,8 @@ for most annual accounting inputs and one quarter for most quarterly inputs.
 Some signals instead use an earnings report date. The authors assume that
 analyst estimates are available by the date of the estimate summary.
 The paper says the accounting lag is applied when preparing the source data.
+These general rules provide context. The audit assigns an input wait only
+where the documentation identifies it for the individual predictor.
 [Working paper, §2.2, printed p. 8, PDF p. 10 of 66, footnote 13, library ID `3a22b98783`](https://www.federalreserve.gov/econres/feds/open-source-cross-sectional-asset-pricing.htm).
 
 The publisher treats the month label as the month-end when a value can be
@@ -198,21 +200,35 @@ published month labels would count the wait again.
 [Dataset card, Data Format](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40/README.md#data-format),
 [lag table](../osap_lag_table.csv), [run results](../_osap_check.json).
 
-| Predictor class | Predictors | Documented input wait | First labeled month-end | Earliest verified use |
+| Lag class | Predictors | Recorded input wait | First labeled month-end | Earliest verified use |
 |---|---:|---|---|---|
-| Book equity input for `BMdec` | 1 | 6 months under the Fama–French schedule | 1951-12 | Unknown |
-| Residual institutional ownership input, ownership after adjusting for company size | 4 | 6 months | 1926-06 | Unknown |
-| Customer and supplier momentum inputs from the Bureau of Economic Analysis | 2 | 60 months assumed for industry tables | 1986-01 | Unknown |
-| Undocumented fixed-month lag | 202 | Unverified in whole months | 1925-12 | Unknown |
+| Documented | 5 | 6 months | 1926-06 | Unknown |
+| Assumed | 2 | 60 months | 1986-01 | Unknown |
+| Undocumented | 202 | Unknown in whole months | 1925-12 | Unknown |
+
+The documented six-month waits cover four measures based on residual
+institutional ownership, ownership adjusted for company size, and
+`fgr5yrLag`, a long-term earnings forecast. The two assumed waits apply
+to Bureau of Economic Analysis industry tables used in customer and
+supplier momentum. The audit found 202 predictors without a documented
+whole-month lag. `BMdec` is in that group. Its definition specifies
+December market equity and gives no publication wait.
+[SignalDoc definitions, release ref](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/SignalDoc.csv),
+[lag table](../osap_lag_table.csv).
 
 The signal documentation describes a four-day reporting wait for
 `ShortInterest`, the number of shares sold short relative to shares outstanding.
 It uses the mid-month observation. The lag table leaves its whole-month field
-blank. The public repository listing recorded 62 files and their byte sizes.
-Only the 183,100-byte `SignalDoc.csv` was downloaded, into a dated folder with
-its own fingerprint and manifest.
-[SignalDoc definitions](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/SignalDoc.csv),
-[repository listing and download record](../_osap_source_docs.json).
+blank. The public main-revision listing recorded 62 files and byte sizes.
+The 183,100-byte `SignalDoc.csv` at the `Data-Release-2026.10` release ref
+(`dd105425`) is byte-for-byte identical to the copy at main revision
+`ad1dfba5`. Both have SHA-256
+`0ceb11020c2138c2477b732948beaac2e67ccaad8428753e3a79af2bb5ea0178`.
+The two copies have separate dated folders and manifests.
+[Main revision SignalDoc](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40/SignalDoc.csv),
+[Data-Release-2026.10 SignalDoc](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/SignalDoc.csv),
+[main listing and download](../_osap_source_docs.json),
+[release listing and download](../_osap_release_source_docs.json).
 
 ### Comparison with McGill
 
@@ -230,15 +246,33 @@ alphabetically. The only match was `OScore` and `o_score`, measures of bankruptc
 | `BMdec` | `be_me` | 258,142 | 0.709 |
 | `OScore` | `o_score` | 128,949 | 0.418 |
 
-The public preview shows a `Size` field. The held release lacks a size, price,
-or market-equity column, so a size comparison was unavailable. All 273,373
-McGill stock-months in the window matched OSAP keys, covering 12.06% of the
-2,265,974 OSAP stock-months in that window. Each correlation used only matched
-rows with a finite value, one that is neither missing nor infinite, on both
-sides. These comparisons leave agreement outside the overlap and publication
-timing unverified. [Public preview](https://huggingface.co/datasets/OpenSourceAP/CrossSection),
-[dataset card](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/main/README.md),
+OSAP's `BM` takes the logarithm of book-to-market, which compresses
+differences at the high end. McGill's `be_me` appears to use the ratio
+directly. That difference in scale may understate agreement in the Pearson
+correlation. The audit set no agreement threshold in advance.
+[SignalDoc definitions, release ref](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/SignalDoc.csv),
 [run results](../_osap_check.json).
 
-The read-only scan took 30.09 seconds and peaked at 1,281,956 KiB of process memory.
+The public preview shows a `Size` field. The publisher's main-revision README
+says the downloadable predictor file deliberately omits `Price`, `Size`,
+and `STreversal`, a short-term reversal measure. Accessing those signals
+requires an account with Wharton Research Data Services (WRDS). The held
+file lacks a size field to compare.
+[Public preview](https://huggingface.co/datasets/OpenSourceAP/CrossSection),
+[README, main revision ad1dfba5](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40/README.md).
+
+All 273,373 McGill stock-months in the window matched OSAP keys, covering
+12.06% of the 2,265,974 OSAP stock-months in that window. Each correlation
+used only matched rows with finite values on both sides, meaning the values
+were present and neither was infinite. Publication timing and agreement
+outside the overlap remain unverified. [Run results](../_osap_check.json).
+
+### Tests, deviations and limits
+
+The audit skipped computing an earliest usable date for each class. Adding
+an input wait to a published month-end label would count that wait again.
+The tested `earliest_usable_yyyymm` helper adds a wait to an unadjusted input
+month when that date is available.
+
+The read-only scan took 49.15 seconds and peaked at 1,279,068 KiB of process memory.
 [Run results](../_osap_check.json).

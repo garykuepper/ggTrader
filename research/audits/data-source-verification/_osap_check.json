@@ -1,9 +1,9 @@
 {
-  "started_utc": "2026-12-10T20:11:42.826596+00:00",
-  "elapsed_s": 30.091372533999674,
-  "peak_rss_kib": 1281956,
+  "started_utc": "2026-12-10T20:24:31.175149+00:00",
+  "elapsed_s": 49.15313316399988,
+  "peak_rss_kib": 1279068,
   "provenance": {
-    "git_sha": "97b5abc35c520c4a869d9210bdc51f687a7d31ca",
+    "git_sha": "1d0658257f018a483d8c9ccaadd02065959ae728",
     "git_dirty": false,
     "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
@@ -50,22 +50,11 @@
     "nonnull_values": 942036,
     "predictors_with_nonnull_values": 50
   },
-  "lag_table_sha256": "5159ab1a853e81f82b87234bc0de1d512b4e576d9da37ae3181bfb11485c7dbe",
+  "lag_table_sha256": "832788e1f76385827fa90c803ef41a7a90081149e039eb1347ca37fee8f39747",
   "lag_summary": {
     "undocumented_predictors": 202,
     "classes": {
-      "annual_book_equity_assumption": {
-        "predictors": 1,
-        "documented_lags_months": [
-          6
-        ],
-        "first_labeled_yyyymm": 195112,
-        "first_label_by_predictor": {
-          "BMdec": 195112
-        },
-        "earliest_verified_usable_yyyymm": null
-      },
-      "bea_input_assumption": {
+      "assumed": {
         "predictors": 2,
         "documented_lags_months": [
           60
@@ -77,8 +66,8 @@
         },
         "earliest_verified_usable_yyyymm": null
       },
-      "ownership_input_lag": {
-        "predictors": 4,
+      "documented": {
+        "predictors": 5,
         "documented_lags_months": [
           6
         ],
@@ -87,7 +76,8 @@
           "RIO_Disp": 197601,
           "RIO_MB": 196206,
           "RIO_Turnover": 192606,
-          "RIO_Volatility": 192606
+          "RIO_Volatility": 192606,
+          "fgr5yrLag": 198206
         },
         "earliest_verified_usable_yyyymm": null
       },
@@ -110,6 +100,7 @@
           "AnnouncementReturn": 197107,
           "AssetGrowth": 195112,
           "BM": 195012,
+          "BMdec": 195112,
           "BPEBM": 196106,
           "Beta": 192802,
           "BetaFP": 192803,
@@ -283,7 +274,6 @@
           "dNoa": 196106,
           "dVolCall": 199602,
           "dVolPut": 199602,
-          "fgr5yrLag": 198206,
           "grcapx": 195212,
           "grcapx3y": 195312,
           "hire": 196501,

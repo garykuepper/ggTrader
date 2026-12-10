@@ -15,6 +15,7 @@ results = [
   "_crsp_gap_diagnostics.json",
   "_osap_check.json",
   "_osap_source_docs.json",
+  "_osap_release_source_docs.json",
 ]
 uses_lib = []
 allow_paper_imports = false
