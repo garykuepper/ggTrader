@@ -389,10 +389,10 @@ def run_osap(destination: Path) -> None:
             "predictors_with_nonnull_values": int(totals.gt(0).sum()),
         }
         lag_summary = summarize_lags(lags, scan.coverage)
-        scan.coverage.to_csv(destination / "osap_coverage_by_predictor.csv", index=False)
-        scan.annual.to_csv(destination / "osap_coverage_by_year.csv", index=False)
-
+    # These generated CSVs would otherwise change the Git state recorded by RunMeta.
     run_meta = metadata.as_dict()
+    scan.coverage.to_csv(destination / "osap_coverage_by_predictor.csv", index=False)
+    scan.annual.to_csv(destination / "osap_coverage_by_year.csv", index=False)
     result = {
         "started_utc": run_meta.pop("started_utc"),
         "elapsed_s": run_meta.pop("elapsed_s"),

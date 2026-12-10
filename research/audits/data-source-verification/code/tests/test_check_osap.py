@@ -123,3 +123,56 @@ def test_compare_with_mcgill_reports_correlation() -> None:
     assert by_predictor.loc["BM", "correlation"] == pytest.approx(1.0)
     assert by_predictor.loc["OScore", "shared_rows"] == 1
     assert math.isnan(by_predictor.loc["OScore", "correlation"])
+
+
+def test_audit_captures_provenance_before_writing_outputs(
+    tmp_path: Path, predictors_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The audit's generated files must not affect its recorded Git state."""
+    import json
+    from typing import Any
+
+    import check_osap
+    import runmeta
+
+    from ggTrader.utils.manifest import sha256_file
+
+    (tmp_path / "MANIFEST.json").write_text(
+        json.dumps(
+            {
+                "files": [
+                    {
+                        "name": predictors_file.name,
+                        "url": "https://example.invalid/resolve/"
+                        + "a" * 40
+                        + "/predictors.parquet",
+                        "sha256": sha256_file(predictors_file),
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "osap_lag_table.csv").write_text(
+        "predictor,documented_lag_months,source_locator,lag_class\n"
+        "BM,,,undocumented\n"
+        "Empty,,,undocumented\n",
+        encoding="utf-8",
+    )
+
+    def binding(root: Path) -> dict[str, Any]:
+        return {"git_dirty": any(tmp_path.glob("osap_coverage_*.csv"))}
+
+    def comparisons(path: Path, names: list[str], count: int) -> dict[str, Any]:
+        return {}
+
+    monkeypatch.setattr(check_osap, "OSAP_PATH", predictors_file)
+    monkeypatch.setattr(check_osap, "_read_comparisons", comparisons)
+    monkeypatch.setattr(runmeta, "binding", binding)
+
+    check_osap.run_osap(tmp_path)
+
+    results = json.loads((tmp_path / "_osap_check.json").read_text(encoding="utf-8"))
+    assert results["provenance"]["git_dirty"] is False
+    assert (tmp_path / "osap_coverage_by_predictor.csv").is_file()
+    assert (tmp_path / "osap_coverage_by_year.csv").is_file()
