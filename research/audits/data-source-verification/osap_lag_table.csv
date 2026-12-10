@@ -88,7 +88,7 @@ Herf,,,undocumented
 HerfAsset,,,undocumented
 HerfBE,,,undocumented
 High52,,,undocumented
-IO_ShortInterest,,,undocumented
+IO_ShortInterest,,SignalDoc.csv | Acronym=ShortInterest | Detailed Definition (four days),undocumented
 IdioVol3F,,,undocumented
 IdioVolAHT,,,undocumented
 Illiquidity,,,undocumented
@@ -155,13 +155,13 @@ RDIPO,,,undocumented
 RDS,,,undocumented
 RDcap,,,undocumented
 REV6,,,undocumented
-RIO_Disp,,,undocumented
-RIO_MB,,,undocumented
-RIO_Turnover,,,undocumented
-RIO_Volatility,,,undocumented
+RIO_Disp,6,SignalDoc.csv | Acronym=RIO_Disp | Detailed Definition (lagged RIO) and RIO_MB,ownership_input_lag
+RIO_MB,6,SignalDoc.csv | Acronym=RIO_MB | Detailed Definition (lagged RIO),ownership_input_lag
+RIO_Turnover,6,SignalDoc.csv | Acronym=RIO_Turnover | Detailed Definition (lagged RIO) and RIO_MB,ownership_input_lag
+RIO_Volatility,6,SignalDoc.csv | Acronym=RIO_Volatility | Detailed Definition (lagged RIO) and RIO_MB,ownership_input_lag
 RIVolSpread,,,undocumented
 RealizedVol,,,undocumented
-Recomm_ShortInterest,,,undocumented
+Recomm_ShortInterest,,SignalDoc.csv | Acronym=ShortInterest | Detailed Definition (four days),undocumented
 ResidualMomentum,,,undocumented
 ReturnSkew,,,undocumented
 ReturnSkew3F,,,undocumented
@@ -172,7 +172,7 @@ ShareIss1Y,,,undocumented
 ShareIss5Y,,,undocumented
 ShareRepurchase,,,undocumented
 ShareVol,,,undocumented
-ShortInterest,,,undocumented
+ShortInterest,,SignalDoc.csv | Acronym=ShortInterest | Detailed Definition (four days),undocumented
 SmileSlope,,,undocumented
 Spinoff,,,undocumented
 SurpriseRD,,,undocumented
