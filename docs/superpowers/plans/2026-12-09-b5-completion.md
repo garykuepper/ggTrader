@@ -177,6 +177,8 @@ git commit -m "feat(b5): implement v26 dynamic actions, assess_year/settle_tax, 
 
 ### Task 4: Generalize Capture-to-Accounting Bridge & State Street `BIL` Parser
 
+**Status** Done on synthetic capture and journal fixtures.
+
 **Files:**
 - Modify: `src/ggTrader/lab/etf_provider_contract.py`
 - Modify: `src/ggTrader/lab/etf_provider_adapter.py`
@@ -186,12 +188,12 @@ git commit -m "feat(b5): implement v26 dynamic actions, assess_year/settle_tax, 
 - Consumes: Task 3's `v26` journal commands (`assess_year`, `settle_tax`, `receive` `observed_date`) and `etf_capture.py` (`verify_ledger`, `_read_action_coverage_from_records`, `_select_revision_from_records`).
 - Produces:
   - `parse_ssga_distributions_xlsx(data: bytes, *, symbol: str = "SPY") -> list[dict[str, Any]]` (preserving `parse_ssga_spy_distributions_xlsx` wrapper)
-  - `B5SessionBundle` (or `VerifiedSessionBundle` extended cleanly with `open_decision_at: datetime`, `close_decision_at: datetime`, `morning_actions`, `evening_actions`)
-  - `resolve_b5_session_bundle(ledger_root: Path, *, expected_pin: dict[str, Any], instruments: tuple[str, ...], session_date: date, open_decision_at: datetime, close_decision_at: datetime) -> VerifiedSessionBundle`
-  - `resolve_b5_session_bundles(...) -> tuple[VerifiedSessionBundle, ...]`
-  - `apply_b5_session_to_caller(caller: DurableCaller, bundle: VerifiedSessionBundle, commands: list[dict[str, Any]]) -> dict[str, Any]`
+  - `B5SessionBundle` with `open_decision_at`, `close_decision_at`, `morning_actions` and `evening_actions`
+  - `resolve_b5_session_bundle(ledger_root: Path, *, expected_pin: dict[str, Any], instruments: tuple[str, ...], session_date: date, open_decision_at: datetime, close_decision_at: datetime) -> B5SessionBundle`
+  - `resolve_b5_session_bundles(..., sessions: Sequence[tuple[date, datetime, datetime]]) -> tuple[B5SessionBundle, ...]`
+  - `apply_b5_session_to_caller(caller: DurableCaller, bundle: B5SessionBundle, commands: list[dict[str, Any]]) -> dict[str, Any]`
 
-- [ ] **Step 1: Write failing adapter & contract tests in `tests/lab/test_b5_provider_adapter.py`**
+- [x] **Step 1: Write failing adapter & contract tests in `tests/lab/test_b5_provider_adapter.py`**
   Cover:
   - `test_b5_adapter_rejects_non_spy_bil_pairs_and_scopes_supplements_to_pair`
   - `test_b5_adapter_blocks_afternoon_classification_from_triggering_morning_settle_tax` (Review Focus #1)
@@ -200,18 +202,18 @@ git commit -m "feat(b5): implement v26 dynamic actions, assess_year/settle_tax, 
   - `test_b5_adapter_rejects_fractional_split_or_cash_in_lieu_without_mutating_head` (Review Focus #4)
   - `test_ssga_bil_parser_handles_monthly_distributions_and_rejects_unmodeled_cap_gain`
 
-- [ ] **Step 2: Run new bridge tests to confirm failures**
-  Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh tests/lab/test_b5_provider_adapter.py`
+- [x] **Step 2: Run new bridge tests to confirm failures**
+  Run: `GGT_TEST_PYTHON="$PWD/.venv/bin/python" scripts/run_tests.sh tests/lab/test_b5_provider_adapter.py`
   Expected: FAIL on missing `resolve_b5_session_bundle` / `apply_b5_session_to_caller` / `parse_ssga_distributions_xlsx`.
 
-- [ ] **Step 3: Implement `BIL` parser and two-cutoff B5 bridge in `etf_provider_contract.py` and `etf_provider_adapter.py`**
+- [x] **Step 3: Implement `BIL` parser and two-cutoff B5 bridge in `etf_provider_contract.py` and `etf_provider_adapter.py`**
   Keep `resolve_c8_session_bundle`, `resolve_c8_session_bundles`, and `apply_c8_session_to_caller` strict on `("SPY", "SSO")`; extract shared internal helpers parameterized by `(expected_instruments, issuers_map)`; add B5 two-cutoff bundle resolution (`open_decision_at` for `CloseOrder` / morning actions & morning receipts/classifications; `close_decision_at` for verified raw `open_t`/`close_t` & post-`fill` afternoon receipts/classifications) and enforce `v26` morning command ordering + exact `(1 ± 0.0005)^2` costs.
 
-- [ ] **Step 4: Run adapter, capture, and import-boundary tests**
-  Run: `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_tests.sh tests/lab/test_b5_provider_adapter.py tests/lab/test_etf_provider_adapter.py tests/lab/test_etf_capture.py tests/utils/test_import_rules.py`
+- [x] **Step 4: Run adapter, capture, and import-boundary tests**
+  Run: `GGT_TEST_PYTHON="$PWD/.venv/bin/python" scripts/run_tests.sh tests/lab/test_b5_provider_adapter.py tests/lab/test_etf_provider_adapter.py tests/lab/test_etf_capture.py tests/utils/test_import_rules.py`
   Expected: All targeted lab and import-boundary tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 ```bash
 git add src/ggTrader/lab/etf_provider_contract.py src/ggTrader/lab/etf_provider_adapter.py \
         tests/lab/test_b5_provider_adapter.py

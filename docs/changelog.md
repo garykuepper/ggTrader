@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-12-09. Added the offline B5 SPY/BIL bridge and State Street BIL distribution
+  parser. The bridge binds morning actions and settlement evidence at 09:00 Eastern,
+  then verifies raw prices and later settlement evidence at 20:30 Eastern. Synthetic
+  tests cover exact opening, funding and terminal trade costs and rejection of
+  fractional splits and cash in lieu before the caller writes pending state.
+  [B5 completion plan, Task 4](superpowers/plans/2026-12-09-b5-completion.md#task-4-generalize-capture-to-accounting-bridge--state-street-bil-parser).
+
 - 2026-12-09. Verified the authenticated C8 Option A pilot end-to-end against live Massive
   Stocks Basic and State Street/ProShares feeds. Reduced session-bundle verification from 4x to 1x
   full ledger scans, scoped the midnight-ET settlement cutoff fix strictly to non-RIC `receive`,

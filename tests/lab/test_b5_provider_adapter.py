@@ -1,0 +1,463 @@
+"""Check B5 cutoffs and execution accounting against a synthetic capture."""
+
+from __future__ import annotations
+
+import io
+import json
+from datetime import date, datetime, time
+from pathlib import Path
+from typing import Any
+from xml.sax.saxutils import escape
+from zipfile import ZipFile
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from ggTrader.lab import etf_provider_adapter as adapter
+from ggTrader.lab import etf_provider_contract as contract
+from ggTrader.lab import research_accounting_journal as journal
+from ggTrader.lab.etf_capture import CaptureError, _verify_ledger, capture_raw, ledger_pin
+from ggTrader.lab.research_accounting_caller import DurableCaller
+
+_ET = ZoneInfo("America/New_York")
+_PAIR = ("SPY", "BIL")
+_PIN = "b5-fixture"
+_EX = "2026-12-24"
+_YEAR_END = "2026-12-31"
+_DAY = "2027-01-04"
+_BUY_COST_100 = 0.100025
+_SELL_COST_100 = 0.099975
+
+
+def _at(day: str, hour: int, minute: int = 0) -> datetime:
+    return datetime.combine(date.fromisoformat(day), time(hour, minute), _ET)
+
+
+def _record(
+    root: Path,
+    symbol: str,
+    kind: str,
+    ident: str,
+    row: dict[str, Any],
+    at: datetime,
+    *,
+    source: str = "massive",
+) -> None:
+    capture_raw(
+        root,
+        instrument=symbol,
+        record_kind=kind,
+        source=source,
+        source_id=ident,
+        observed_at=at,
+        raw=json.dumps(row).encode(),
+    )
+
+
+def _capture(
+    root: Path,
+    day: str,
+    *,
+    distributions: dict[str, tuple[str, float, str]] | None = None,
+    split: dict[str, Any] | None = None,
+    action_at: datetime | None = None,
+    price_at: datetime | None = None,
+) -> None:
+    for symbol in _PAIR:
+        _record(
+            root,
+            symbol,
+            "price",
+            day,
+            {"session_date": day, "adjusted": False, "o": 100, "c": 110},
+            price_at or _at(day, 20, 15),
+        )
+        dist = (distributions or {}).get(symbol)
+        actions = {"distribution": {}, "split": {}}
+        if dist:
+            ident, amount, pay = dist
+            actions["distribution"][ident] = {
+                "effective_date": day,
+                "ex_dividend_date": day,
+                "amount": amount,
+                "cash_amount": amount,
+                "tax_character": "unknown",
+                "pay_date": pay,
+            }
+        if split and symbol == "BIL":
+            actions["split"]["bil-split"] = split
+        for kind, events in actions.items():
+            for ident, row in events.items():
+                _record(root, symbol, kind, ident, row, action_at or _at(day, 8))
+            _record(
+                root,
+                symbol,
+                "action_coverage",
+                f"{kind}:{day}",
+                {
+                    "stream": kind,
+                    "start_date": day,
+                    "end_date": day,
+                    "complete": True,
+                    "events": list(events),
+                },
+                action_at or _at(day, 8),
+            )
+
+
+def _resolve(root: Path, day: str, **overrides: Any) -> adapter.B5SessionBundle:
+    return adapter.resolve_b5_session_bundle(
+        root,
+        **{
+            "expected_pin": ledger_pin(_verify_ledger(root)),
+            "instruments": _PAIR,
+            "session_date": date.fromisoformat(day),
+            "open_decision_at": _at(day, 9),
+            "close_decision_at": _at(day, 20, 30),
+            **overrides,
+        },
+    )
+
+
+def _caller(root: Path, *, bil_qty: int = 2) -> DurableCaller:
+    return DurableCaller.create(
+        root / "caller.json",
+        root / "journal.json",
+        journal,
+        {
+            "kind": "lots",
+            "cash": 1000,
+            "source_pin": _PIN,
+            "start": "2026-12-22",
+            "complete_opening": True,
+            "no_prior_tax_or_pending_wash": True,
+            "no_prior_wash_adjustments": True,
+            "tax_rates": {"st_rate": 0.37, "lt_rate": 0.20},
+            "lots": [
+                {"id": "spy", "symbol": "SPY", "qty": 3, "basis": 80, "date": "2026-11-01"},
+                {"id": "bil", "symbol": "BIL", "qty": bil_qty, "basis": 80, "date": "2026-11-01"},
+            ],
+        },
+        {"version": 26, "events": [], "cost_required": True, "dynamic_actions": True},
+    )
+
+
+def _command(kind: str, **inputs: Any) -> dict[str, Any]:
+    return {"kind": kind, "inputs": {"source_pin": _PIN, **inputs}}
+
+
+def _fill(day: str, *, side: str = "buy", cost: float = _BUY_COST_100) -> dict[str, Any]:
+    return _command("fill", side=side, symbol="SPY", qty=1, price=100, day=day, cost=cost)
+
+
+def _split(day: str, ratio: float) -> dict[str, Any]:
+    return {
+        "effective_date": day,
+        "execution_date": day,
+        "ratio": ratio,
+        "split_from": 2,
+        "split_to": 2 * ratio,
+    }
+
+
+def _entitle(
+    day: str,
+    ident: str,
+    symbol: str,
+    amount: float,
+    pay: str,
+) -> dict[str, Any]:
+    return _command(
+        "entitle",
+        ex_date=day,
+        ident=ident,
+        economic_id=ident,
+        symbol=symbol,
+        per_share=amount,
+        pay_date=pay,
+        issuer="ric_in_year",
+    )
+
+
+def _apply(
+    caller: DurableCaller,
+    bundle: adapter.B5SessionBundle,
+    *commands: dict[str, Any],
+) -> dict[str, Any]:
+    return adapter.apply_b5_session_to_caller(caller, bundle, list(commands))
+
+
+def test_b5_adapter_rejects_non_spy_bil_pairs_and_scopes_supplements_to_pair(
+    tmp_path: Path,
+) -> None:
+    _capture(tmp_path, _DAY)
+    for symbol, source in (("SSO", "proshares"), ("BIL", "proshares")):
+        _record(tmp_path, symbol, "classification", "unrelated", {}, _at(_DAY, 8), source=source)
+    with pytest.raises(CaptureError, match="SPY and BIL"):
+        _resolve(tmp_path, _DAY, instruments=("SPY", "SSO"))
+    bundle = _resolve(tmp_path, _DAY)
+    assert bundle.morning_actions.classifications == bundle.evening_actions.classifications == ()
+    assert bundle.prices == {"SPY": (100, 110), "BIL": (100, 110)}
+    batch = adapter.resolve_b5_session_bundles(
+        tmp_path,
+        expected_pin=ledger_pin(_verify_ledger(tmp_path)),
+        instruments=_PAIR,
+        sessions=((date.fromisoformat(_DAY), _at(_DAY, 9), _at(_DAY, 20, 30)),),
+    )
+    assert batch == (bundle,)
+    with pytest.raises(CaptureError, match="SPY and SSO"):
+        adapter.apply_c8_session_to_caller(_caller(tmp_path), bundle, [_fill(_DAY)])
+
+
+@pytest.mark.parametrize("boundary", ["open", "close", "late_action", "late_price"])
+def test_b5_adapter_requires_both_cutoffs(tmp_path: Path, boundary: str) -> None:
+    capture_options = {}
+    resolve_options = {}
+    if boundary == "open":
+        resolve_options["open_decision_at"] = _at(_DAY, 9, 30)
+    elif boundary == "close":
+        resolve_options["close_decision_at"] = _at(_DAY, 20, 29)
+    elif boundary == "late_action":
+        capture_options["action_at"] = _at(_DAY, 9, 1)
+    else:
+        capture_options["price_at"] = _at(_DAY, 20, 31)
+    _capture(tmp_path, _DAY, **capture_options)
+    with pytest.raises(CaptureError):
+        _resolve(tmp_path, _DAY, **resolve_options)
+
+
+def test_b5_adapter_blocks_afternoon_classification_from_triggering_morning_settle_tax(
+    tmp_path: Path,
+) -> None:
+    caller = _caller(tmp_path)
+    root = tmp_path / "capture"
+    _capture(root, _EX, distributions={"BIL": ("prior", 5, _YEAR_END)})
+    _apply(caller, _resolve(root, _EX), _entitle(_EX, "prior", "BIL", 5, _YEAR_END))
+    _capture(root, _YEAR_END)
+    _record(
+        root,
+        "BIL",
+        "receipt",
+        "prior-receipt",
+        {"event_id": "prior", "actual_date": _YEAR_END, "receipt_id": "deposit"},
+        _at(_YEAR_END, 8),
+    )
+    _apply(
+        caller,
+        _resolve(root, _YEAR_END),
+        _command("receive", ident="prior", day=_YEAR_END),
+        _command("assess_year", day=_YEAR_END, year=2026),
+    )
+    _capture(root, _DAY)
+    facts = {
+        "source": "state_street",
+        "revision": "tax-v1",
+        "available": _DAY,
+        "eligible_fraction": 0.0,
+        "ordinary": True,
+    }
+    _record(
+        root,
+        "BIL",
+        "classification",
+        "prior-class",
+        {"event_id": "prior", "classification": facts, "revision": "tax-v1", "tax_year": 2026},
+        _at(_DAY, 12),
+        source="state_street",
+    )
+    bundle = _resolve(root, _DAY)
+    assert bundle.morning_actions.classifications == ()
+    assert bundle.evening_actions.classifications[0]["event_id"] == "prior"
+    classify = _command(
+        "classify_in_year_ric",
+        ident="prior",
+        payment_date=_DAY,
+        classification=facts,
+        sales=[],
+    )
+    settle = _command("settle_tax", day=_DAY, sales=[])
+    before = caller.read()
+    assert before["unpaid_tax"] == 0
+    with pytest.raises(CaptureError, match="morning|afternoon"):
+        _apply(caller, bundle, classify, settle, _fill(_DAY))
+    assert caller.read() == before
+    mark = _command("mark", day=_DAY, prices={"SPY": 110, "BIL": 110})
+    with pytest.raises(CaptureError, match="morning|afternoon"):
+        _apply(caller, bundle, _fill(_DAY), mark, classify)
+    closed = _apply(caller, bundle, _fill(_DAY), classify, mark)
+    assert closed["unpaid_tax"] == pytest.approx(3.7)
+
+
+@pytest.mark.parametrize("terminal_kind", ["begin_terminal", "terminal_liquidate"])
+def test_b5_adapter_verifies_exact_5bps_fee_and_slippage_cost_parity(
+    tmp_path: Path,
+    terminal_kind: str,
+) -> None:
+    caller = _caller(tmp_path)
+    root = tmp_path / "capture"
+    _capture(root, _YEAR_END)
+    bundle = _resolve(root, _YEAR_END)
+    buy = _fill(_YEAR_END)
+    sale = _fill(_YEAR_END, side="sell", cost=_SELL_COST_100)
+    mark = _command("mark", day=_YEAR_END, prices={"SPY": 110, "BIL": 110})
+    before = caller.read()
+    for bad in (0, 0.1, _BUY_COST_100 + 2e-9):
+        with pytest.raises(CaptureError, match="cost"):
+            _apply(caller, bundle, _fill(_YEAR_END, cost=bad))
+    with pytest.raises(CaptureError, match="cost"):
+        _apply(caller, bundle, _fill(_YEAR_END, side="sell", cost=_BUY_COST_100))
+    terminal = _command(
+        terminal_kind,
+        day=_YEAR_END,
+        prices={"SPY": 110, "BIL": 110},
+        costs={"SPY": 0.3299175, "BIL": 0.219945},
+    )
+    wrong_terminal = {
+        **terminal,
+        "inputs": {**terminal["inputs"], "costs": {"SPY": 0.33, "BIL": 0.219945}},
+    }
+    with pytest.raises(CaptureError, match="cost"):
+        _apply(caller, bundle, sale, buy, mark, wrong_terminal)
+    assert caller.read() == before
+    result = _apply(caller, bundle, sale, buy, mark, terminal)
+    assert result["scoring_mark"]["day"] == _YEAR_END
+    assert _apply(caller, bundle, sale, buy, mark, terminal) == result
+
+
+def test_b5_adapter_enforces_morning_order_entitle_split_receipt_settle_tax_fill(
+    tmp_path: Path,
+) -> None:
+    caller = _caller(tmp_path)
+    root = tmp_path / "capture"
+    _capture(root, _EX, distributions={"SPY": ("prior", 5, _YEAR_END)})
+    _apply(caller, _resolve(root, _EX), _entitle(_EX, "prior", "SPY", 5, _YEAR_END))
+    _capture(root, _YEAR_END)
+    assessed = _apply(
+        caller,
+        _resolve(root, _YEAR_END),
+        _fill(_YEAR_END, side="sell", cost=_SELL_COST_100),
+        _command("assess_year", day=_YEAR_END, year=2026),
+    )
+    assert assessed["unpaid_tax"] == pytest.approx(7.36300925, abs=1e-9, rel=0)
+    _capture(
+        root,
+        _DAY,
+        split=_split(_DAY, 2),
+        distributions={"SPY": ("new", 1, "2027-01-05")},
+    )
+    _record(
+        root,
+        "SPY",
+        "receipt",
+        "prior-receipt",
+        {"event_id": "prior", "actual_date": _YEAR_END, "receipt_id": "prior-deposit"},
+        _at(_DAY, 9),
+    )
+    bundle = _resolve(root, _DAY)
+    entitle = _entitle(_DAY, "new", "SPY", 1, "2027-01-05")
+    split = _command("split", day=_DAY, ratio=2, symbol="BIL")
+    receive = _command("receive", ident="prior", day=_YEAR_END, observed_date=_DAY)
+    sale = {"symbol": "BIL", "qty": 1, "price": 100, "date": _DAY, "cost": _SELL_COST_100}
+    settle = _command("settle_tax", day=_DAY, sales=[sale])
+    fill = _fill(_DAY)
+    before = caller.read()
+    for commands in (
+        (split, entitle, receive, settle, fill),
+        (entitle, receive, split, settle, fill),
+        (entitle, split, settle, receive, fill),
+        (entitle, split, receive, fill, settle),
+    ):
+        with pytest.raises(CaptureError, match="order|morning"):
+            _apply(caller, bundle, *commands)
+    bad_settle = _command("settle_tax", day=_DAY, sales=[{**sale, "cost": _BUY_COST_100}])
+    with pytest.raises(CaptureError, match="cost"):
+        _apply(caller, bundle, entitle, split, receive, bad_settle, fill)
+    assert caller.read() == before
+    result = _apply(
+        caller,
+        bundle,
+        entitle,
+        split,
+        receive,
+        settle,
+        fill,
+        _command("audit", day=_DAY),
+    )
+    kinds = iter(item["kind"] for item in result["audit"] if item["date"] == _DAY)
+    for kind in ("distribution_entitlement", "split", "distribution_receipt", "tax_payment", "buy"):
+        assert kind in kinds
+    assert result["unpaid_tax"] == 0
+
+
+@pytest.mark.parametrize("disposition", ["fractional", "capture_cash", "command_cash"])
+def test_b5_adapter_rejects_fractional_split_or_cash_in_lieu_without_mutating_head(
+    tmp_path: Path,
+    disposition: str,
+) -> None:
+    caller = _caller(tmp_path, bil_qty=1)
+    root = tmp_path / "capture"
+    ratio = 0.5 if disposition == "fractional" else 2
+    split = _split(_YEAR_END, ratio)
+    if disposition == "capture_cash":
+        split["cash_in_lieu"] = 0
+    _capture(root, _YEAR_END, split=split)
+    command = _command("split", day=_YEAR_END, symbol="BIL", ratio=ratio)
+    if disposition == "command_cash":
+        command["inputs"]["cash_in_lieu"] = 2
+    initial = (caller.path.read_bytes(), (tmp_path / "journal.json").read_bytes())
+    with pytest.raises(CaptureError, match="fractional|cash.in.lieu"):
+        _apply(caller, _resolve(root, _YEAR_END), command)
+    assert (caller.path.read_bytes(), (tmp_path / "journal.json").read_bytes()) == initial
+
+
+def _xlsx(*rows: tuple[str, ...]) -> bytes:
+    header = (
+        "TICKER",
+        "EX-DATE",
+        "RECORD DATE",
+        "PAYABLE DATE",
+        "DIVIDEND ($)",
+        "SHORT TERM CAPITAL GAIN ($)",
+        "LONG TERM CAPITAL GAIN ($)",
+        "FREQUENCY",
+        "NON-DIVIDEND DISTRIBUTION ($)",
+    )
+    xml_rows = []
+    for index, row in enumerate((header, *rows), 1):
+        cells = [
+            f'<c r="{col}{index}" t="inlineStr"><is><t>{escape(value)}</t></is></c>'
+            for col, value in zip("ABCDEFGHI", row, strict=True)
+        ]
+        xml_rows.append(f"<row>{''.join(cells)}</row>")
+    data = io.BytesIO()
+    with ZipFile(data, "w") as archive:
+        archive.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            f"<sheetData>{''.join(xml_rows)}</sheetData></worksheet>",
+        )
+    return data.getvalue()
+
+
+def test_ssga_bil_parser_handles_monthly_distributions_and_rejects_unmodeled_cap_gain() -> None:
+    bil = ("BIL", "12/1/2026", "12/1/2026", "12/4/2026", "0.25", "", "", "Monthly", "")
+    spy = ("SPY", "12/18/2026", "12/18/2026", "1/29/2027", "1.75", "0.2", "", "Quarterly", "")
+    workbook = _xlsx(bil, spy)
+    assert contract.parse_ssga_distributions_xlsx(workbook, symbol="BIL") == [
+        {
+            "ticker": "BIL",
+            "ex_date": "2026-12-01",
+            "record_date": "2026-12-01",
+            "pay_date": "2026-12-04",
+            "dividend": 0.25,
+            "stcg": 0.0,
+            "ltcg": 0.0,
+            "frequency": "Monthly",
+        }
+    ]
+    assert contract.parse_ssga_spy_distributions_xlsx(workbook)[0]["stcg"] == 0.2
+    for index in (5, 6, 8):
+        bad = list(bil)
+        bad[index] = "0.01"
+        with pytest.raises(CaptureError, match="unmodeled"):
+            contract.parse_ssga_distributions_xlsx(_xlsx(tuple(bad)), symbol="BIL")

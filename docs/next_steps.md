@@ -225,8 +225,10 @@ None. No numbered phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
 The [B5 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md)
-is Running. B5 still needs verified BIL and bill-rate proxy inputs, a 273-close
-warm-up and accepted accounting. Its proposed 2027-09-30 end remains conditional
+is Running. The [B5 completion plan](superpowers/plans/2026-12-09-b5-completion.md)
+is Running with a tested offline SPY/BIL bridge. B5 still needs verified SPY/BIL inputs, a 273-close
+warm-up, the study runner and accepted accounting. The bill-rate proxy is deferred.
+The proposed 2027-09-30 end remains conditional
 on a verified historical warm-up or a later owner decision.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
