@@ -222,7 +222,7 @@ What needs a decision or a date right now. Last updated 2026-12-10. The plan is 
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
 
-The held-source measurements are complete. Predictor publication dates remain unverified and candidate 7 is still blocked. The estimate files have one or two observation dates with unverified publication timing. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
+The planned held-source measurements are complete, with six sources assessed from the Phase 1 (Source inventory) measurements only. The provisional verdicts name the intended use for each source. Predictor publication dates remain unverified and candidate 7 is still blocked. The estimate files have one or two observation dates with unverified publication timing. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
 
 ## Running phases
 

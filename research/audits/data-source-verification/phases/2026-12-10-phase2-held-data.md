@@ -462,7 +462,11 @@ The Massive file counts include every inspected pilot blob, and the row counts
 include only saved daily price observations.
 
 The common date rule excludes dates before 1900-01-01 and after one day past the
-audit date. For the Shiller workbook, the early dates excluded by that common
+audit date. The first run logged nine empty Stooq files. The earliest accepted
+Stooq date, 1900-01-01, equals the lower cutoff and is probably a placeholder.
+The audit did not inspect those records further. [Empty-file log](2026-12-10-stooq-empty-file-log.txt).
+
+For the Shiller workbook, the early dates excluded by that common
 rule are legitimate older observations. The Finzdata price and company lists use
 different date fields and are displayed separately. Filing acceptance times in
 the submissions file and date labels in the stock files still require historical
@@ -487,10 +491,11 @@ same exchange calendar as the collector for holidays and early closes.
 [service](../../../../scripts/systemd/ggtrader-forward-collect.service).
 
 The plan incorrectly pointed to `src/ggTrader/data/forward.py` for table names.
-The audit used the collector and its schema definition. It checked names,
-column types and physical sizes of time-partitioned tables in PostgreSQL's
-read-only schema views. Exact row counts use the parent relations so they cover
-compressed and uncompressed parts. The forward queries use these columns.
+The audit used the collector and its schema definition. Read-only PostgreSQL
+views confirmed the table names and column types. All six forward tables are
+ordinary tables. The only hypertable among the inspected relations was
+`kaggle_crsp.daily`. A hypertable stores rows in time-based parts. The forward
+queries use these columns.
 
 - `loads` uses `load_id`, `day`, `source` and `created_at`.
 - `listing_snapshots` uses `day`.
@@ -513,16 +518,26 @@ compressed and uncompressed parts. The forward queries use these columns.
 | 2026-12-08 | 1 | 13,312 | 5,307 | 128 | 5,307 | 1 |
 | 2026-12-09 | 1 | 13,314 | 5,285 | 151 | 5,285 | 0 |
 
+The collector stores the full listing and requests price bars for a narrower
+set of common-stock candidates and previously tracked symbols, with gaps
+recorded for missing bars. The share-count table had one row each on
+2026-12-01 and 2026-12-08.
+[Collector selection](../../../../scripts/forward_collect.py#L509),
+[daily counts](../_held_other_check.json).
+
 The Yahoo sample used 2026-12-07, 2026-12-08, 2026-12-09. The rule took up to
 5 stock symbols per day ranked by forward volume times
 closing price and chose the latest saved bar for each symbol and day. Alpaca's
 SIP is a consolidated U.S. exchange feed. Yahoo daily open, high, low, close
 and volume came from yfinance with automatic dividend adjustments turned off.
-Yahoo's own handling of splits and the vendors' session boundaries can still
-affect comparisons. Of 15 selected stock-days, 15 returned comparable bars. 3 closing prices agreed within one millionth of a percent. The median absolute close gap was 0.000003% and the maximum was 0.000006%.
-Failures by symbol were none.
-Yahoo returned no rate-limit error.
-The highest-volume-dollar sample covers a small, selected set of stocks.
+All 15 selected stock-days returned comparable bars across seven symbols. Three
+closing prices agreed within one millionth of a percent. The median absolute
+close gap was 0.000003%, and the maximum was 0.000006%. SIP volume was below
+Yahoo volume in all 15 pairs, by about 0.45% to 5.86% of Yahoo volume. SIP opening
+prices were about half a cent below Yahoo in six pairs spanning MSFT, MU and
+TSLA. The causes of the price and volume gaps are unverified. This plausibility
+comparison describes the 15 selected pairs. It leaves the accuracy of the feeds
+and the broader symbol set unvalidated.
 [Raw price observations](../_held_other_check.json).
 
 ### Run evidence
@@ -531,62 +546,83 @@ The clean first run at `f273a352` kept an error for the S&P 500 event file:
 a stock-date key assumed a single ticker column. It also measured repeated
 SEC facts within batches. The retry used the event fields where appropriate
 and counted matching SEC fact fingerprints across the whole file.
-The retry reused 8 file-source profiles from the clean first run after checking path, file size, modification time and the profile rules. The JSON records each reused profile and its original code revision.
+The retry reused eight file-source profiles. Reuse across commits required two
+clean commits, matching inventory hashes and audit dates, matching file paths,
+sizes and modification times, and a matching manual `FILE_PROFILE_VERSION`
+for each source. That version is maintained when profile rules change. The
+retry JSON records each reused profile's original Git revision.
 The retry at `842dcb8f` ran in 292.98 seconds with peak process
 memory of 2,876,312 KiB under the 6 GiB cap.
-Both JSON files place the Git binding recorded during their live runs in the
-study's provenance block. [First run](../_held_other_first_attempt.json), [retry evidence](../_held_other_check.json).
+The results were repackaged after capture to put the original Git binding in
+the study's provenance block. The original flat captures are committed beside
+this report. The table gives the full SHA-256 fingerprints before and after
+repackaging. SHA-256 is a fingerprint of the file's bytes.
+The replacement guard changes only when the writer may save a result. The review
+fix used the same measurements and required no new live run.
+[Repackaging invocation](../README.md#repackage-the-held-data-captures).
+
+| Run | Original capture | Original SHA-256 | Repackaged result | Repackaged SHA-256 |
+|---|---|---|---|---|
+| First run | [Original](_held_other_first_capture_flat.json) | `a8d97c26cd3d549ed11ee618aa5dafe2389f12a8ecfd77acf06fa48911ee654e` | [Repackaged result](../_held_other_first_attempt.json) | `ddc3d31f7ab46f032fa558bbb46bc9bf148a1b51f705091e1ecda72a212e940c` |
+| Retry | [Original](_held_other_retry_capture_flat.json) | `50109e14cfae83493974f725dc83b62a390f3bd783e5ee667e489b3f82423098` | [Repackaged result](../_held_other_check.json) | `23b6307b4befc345ab228d08f93e412187c429d374699ddddc966c57d5bd1602` |
 
 ## Gate 2 (Held data known)
 
-Phase 2 (Held data checks) measured the sources listed here and recorded a provisional
-verdict and an evidence-backed availability status for each. The written gate
-requires a stated earliest usable date for every held source. It remains open
-because historical availability is unverified for some sources. Candidate 7
-still lacks evidence that its Open Source Asset Pricing predictors were public
-on the historical decision dates. The table covers the original held inventory
-and the two earnings-estimate files acquired earlier in Phase 2 (Held data checks).
-Each verdict applies to the use described in that row.
+Gate 2 (Held data known) remains open. It requires the earliest usable date for
+every held source, and many of those dates remain unverified. Candidate 7 still
+needs evidence that the Open Source Asset Pricing predictors were public on the
+historical decision dates. The table covers the original held inventory and the
+two earnings-estimate files acquired earlier in Phase 2 (Held data checks).
 [Phase 2 (Held data checks) design](../../../../docs/superpowers/specs/2026-12-10-data-source-verification-design.md#phase-2-held-data-checks),
 [candidate 7 evidence](#2-osap-predictor-availability).
 
-| Source | What was measured | Main limit found | Earliest usable date verified | provisional; final verdicts are written in Task 10 (Phase 6 (Verdicts and unblock list)) |
-|---|---|---|---|---|
-| CRSP daily stock prices | [Price and return comparison](#1-crsp-daily-prices) | Final gains and losses after delisting are missing. Add one delisting-return series for stocks that stopped trading. | not verified — the 1968-01-02 close has no retained publication timestamp. | usable with a fix |
-| CRSP-derived daily prices | [Inventory and coverage notes](../inventory.csv) | Carries the same missing final returns. Apply one delisting-return series at the last trade. | not verified — the underlying price history has no publication timestamps. | usable with a fix |
-| McGill stock measures | [Stock and size coverage](#4-mcgill-spread-and-loaded-sec-data) | Coverage favors larger stocks. Add one independently timed small-stock panel for an all-stock test. | not verified — the dates label observations and do not establish when each input became public. | usable with a fix |
-| Yahoo daily stock prices | [Daily Yahoo rows](../inventory.csv) | Includes gaps and lacks a complete history of stocks that stopped trading. Use for overlapping-price checks. | not verified — this rolling copy gives observation dates and has no saved historical versions. | usable now |
-| Frozen Yahoo daily copy | [Frozen copy](../inventory.csv) | One retained snapshot of an incomplete universe. Use as a pinned comparison tape. | not verified — snapshot dates do not establish historical publication times. | usable now |
-| Yahoo SPY 1993–99 | [SPY rows](../inventory.csv) | Covers one fund using the adjustments available at the time of the snapshot. Use as a benchmark comparison. | not verified — historical adjustment release times are absent. | usable now |
-| SEC load 4, saved responses | [Counts and fetch dates](#loaded-filings-and-transaction-dates) | Partial cache. Use to inspect the saved responses. | 2026-11-24 — first recorded local fetch date. | usable now |
-| SEC load 5, saved responses | [Counts and fetch dates](#loaded-filings-and-transaction-dates) | Second partial cache. Use to inspect the saved responses. | 2026-11-25 — first recorded local fetch date. | usable now |
-| SEC load 6, filings index | [Counts and filing dates](#loaded-filings-and-transaction-dates) | Filing list with calendar dates and no intraday timestamps. Use for finding filings. | not verified — the index gives the filing date, without public arrival time. | usable now |
-| SEC load 7, filing headers | [Counts and header dates](#loaded-filings-and-transaction-dates) | Selected filings. Use to cross-check the sampled filing IDs. | not verified — the header date omits the time of publication. | usable now |
-| SEC load 8, stock exit labels | [Counts and exit dates](#loaded-filings-and-transaction-dates) | Selected stock exits. Use as outcomes to check after the event. | not verified — last-trade dates precede the audit's retrospective labels. | usable now |
-| SEC load 9, stock exit labels | [Counts and exit dates](#loaded-filings-and-transaction-dates) | Selected stock exits from later years. Use as outcomes to check after the event. | not verified — last-trade dates precede the audit's retrospective labels. | usable now |
-| SEC load 11, gap filings index | [Counts and filing dates](#loaded-filings-and-transaction-dates) | Calendar dates without intraday timestamps. Use for finding filings in the gap years. | not verified — the index gives the filing date, without public arrival time. | usable now |
-| Estimated gaps between buy and sell quotes | [Raw CSV and stock coverage](#4-mcgill-spread-and-loaded-sec-data) | Some stock keys have no verified match. Resolve the unmatched stock keys before using them and pin one month-to-availability rule. | not verified — month labels give neither a publication date nor a time. | usable with a fix |
-| Open Source Asset Pricing predictors | [Release timing](#publication-timing) and [stock coverage](#4-mcgill-spread-and-loaded-sec-data) | Candidate 7 remains blocked. Verify predictor input dates for the intended signal set and match its stock keys to the intended price release. | not verified — source publication dates are absent. | usable with a fix |
-| S&P 500 membership periods | [Latest version and period count](../phases/2026-12-10-phase1-inventory.md#changes-from-the-dated-inventory) | Effective dates need announcement dates for a test that trades announcements. Add one announcement-date field for the intended events. | not verified — the period start gives effective membership. | usable with a fix |
-| Saved S&P 500 membership versions | [Versions and latest coverage](../_inventory_summary.json) | Each saved version has a coverage window. Use it as a reproducible snapshot. | not verified — the coverage-end field gives the dates covered by the version. | usable now |
-| Forward collection | [Runs, NYSE sessions and Yahoo spot check](#6-forward-collection) | Short observation history and a limited price comparison. Use the dated captured bars and account for listed gaps. | 2026-11-30 — first recorded local daily capture with bars. | usable now |
-| Loaded Form 4 transactions | [Trade-date and filing-date checks](#loaded-filings-and-transaction-dates) | Has impossible dates. Reject those records and verify one filing source and timestamp per event used. | not verified — date fields alone do not establish intraday availability. | usable with a fix |
-| Gu–Kelly–Xiu stock measures | [File profile](#5-downloaded-files-and-provider-entries) | The dates label a monthly stock panel. Validate one forecasting cutoff rule for the intended measure set. | not verified — this scan measured month labels and keys. | usable with a fix |
-| Downloaded insider transactions | [File profile](#5-downloaded-files-and-provider-entries) | Contains out-of-range dates. Exclude them and join used events to SEC filing timestamps. | not verified — the file's date meaning and filing-time link are unverified. | usable with a fix |
-| SEC company facts | [File profile](#5-downloaded-files-and-provider-entries) | Period-end dates describe the business report. Join facts to the corresponding submissions by filing ID and verify units. | not verified — the facts file gives no availability time. | usable with a fix |
-| SEC company submissions | [Acceptance-date profile](#5-downloaded-files-and-provider-entries) | The accepted field supplies a filing-time candidate. Validate its timezone and match it to the filing IDs used. | not verified — the profile checked date ranges, without validating time of day or timezone. | usable with a fix |
-| SPY holdings files | [File profile](#5-downloaded-files-and-provider-entries) | The files label a year. Recover a dated snapshot for each intended index cross-check. | not verified — a year in a filename does not date a holdings observation. | usable with a fix |
-| S&P 500 membership and daily features | [File profile](#5-downloaded-files-and-provider-entries) | Dates label rows and event coverage differs by stock. Match each index event used to a dated announcement. | not verified — no announcement timing was checked. | usable with a fix |
-| Quandl WIKI prices | [File profile](#5-downloaded-files-and-provider-entries) | The held copy misses earlier stocks that stopped trading. Verify the copy's origin and terms and add one independent delisted-stock price source for full-market tests. | not verified — the audit measured price dates only. | usable with a fix |
-| Stooq daily data | [File profile](#5-downloaded-files-and-provider-entries) | Mixes markets and includes early date labels needing checks. Validate the instrument and adjustment history for the subset used. | not verified — date labels carry no publication or revision history. | usable with a fix |
-| Arandkei delisted stocks | [File profile](#5-downloaded-files-and-provider-entries) | Selected exits and some unreadable dates. Repair or exclude affected rows and cross-check the exits used against one independent history. | not verified — the file has price dates without a verified historical vintage. | usable with a fix |
-| Finzdata sample | [Separate input profiles](#5-downloaded-files-and-provider-entries) | Price, company-list and strategy-result files have different coverage. Use independently as a narrow research comparison. | not verified — the price window and company last-trade dates label different events. | usable now |
-| Fama–French series | [Archive profile](#5-downloaded-files-and-provider-entries) | Multiple portfolios and periods. Use the cited series for retrospective comparisons. | not verified — monthly and annual observation labels give no release dates. | usable now |
-| Shiller series | [Workbook profile](#5-downloaded-files-and-provider-entries) | The common date cutoff excludes legitimate early records. Use the workbook for retrospective context within the checked range. | not verified — this workbook gives observation months with no historical release dates. | usable now |
-| Alpaca SPY minute bars | [Bar-chunk profile](#5-downloaded-files-and-provider-entries) | Covers one fund. Use for retained price-history comparisons. | not verified — bars give trade times and no historical publication log. | usable now |
-| Alpaca SIP provider entry | [Catalog-only evidence](#5-downloaded-files-and-provider-entries) | This inventory entry has no separate held copy. The minute and forward datasets have their own rows. | not verified — no file to date. | [dead](#5-downloaded-files-and-provider-entries) |
-| Massive pilot prices | [Saved pilot bar profiles](#5-downloaded-files-and-provider-entries) | A short saved fund sample. Use for replay of the indicated research pilots. | not verified — retained files label the session and the profile did not establish historical availability. | usable now |
-| State Street distribution workbook | [Workbook profile](#5-downloaded-files-and-provider-entries) | Ex-dates give the first trading day without the payout. Match one dated issuer declaration for each payout used in a test. | not verified — ex-dates give no declaration time. | usable with a fix |
-| ProShares provider entry | [Catalog-only evidence](#5-downloaded-files-and-provider-entries) | No issuer workbook retained. Retain one SSO distribution workbook with dated issuer declarations for the window used. | not verified — no held file to date. | usable with a fix |
-| jwigginton earnings estimates | [Estimate-file observations](#3-earnings-estimate-files) | Two observation days leave almost all historical changes unobserved. | not verified — the date definition and release timing were not verified. | [dead](#3-earnings-estimate-files) |
-| chuyin earnings estimates | [Estimate-file observations](#3-earnings-estimate-files) | One date and no history of changes. | not verified — release timing and the date definition are unverified. | [dead](#3-earnings-estimate-files) |
+**Usable now** means usable today, without further work, for the stated use.
+A use marked **Calendar dates only** is retrospective and relies on the
+source's own date labels. A **Point-in-time** use requires evidence that the
+information was available by the decision date. A point-in-time use with
+unverified availability needs a fix. The effort estimates assume one scoped
+sample or research window, existing project tools and access to the named
+records. They exclude waiting for access or publisher responses.
+
+| Source | What was measured | Stated use | Main limit and any fix | Earliest usable date verified | Provisional verdict |
+|---|---|---|---|---|---|
+| CRSP daily stock prices | [Price and return comparison](#1-crsp-daily-prices) | Calendar dates only. Check historical common-stock total returns through delisting. | Final gains and losses after delisting are missing. Match and test a delisting-return series for the study universe (estimated 2–4 days). | not verified — the 1968-01-02 close has no retained publication timestamp. | usable with a fix |
+| CRSP-derived daily prices | [Inventory and coverage notes](../inventory.csv). Measured in Phase 1 only (inventory), not re-measured in Phase 2. | Calendar dates only. Compare derived returns through stocks' final exits. | The inventory identifies CRSP daily as the source. Check the derived rows for missing exit returns and attach a delisting-return series for the study universe (estimated 2–4 days). | not verified — the underlying price history has no publication timestamps. | usable with a fix |
+| McGill stock measures | [Stock and size coverage](#4-mcgill-spread-and-loaded-sec-data) | Point-in-time. Test company measures across stock sizes as they were known on decision dates. | Coverage favors larger stocks. Add a small-stock sample and verify publication dates for the measures used in both samples (estimated 3–5 days). | not verified — the dates label observations and do not establish when each input became public. | usable with a fix |
+| Yahoo daily stock prices | [Daily Yahoo rows](../inventory.csv). Measured in Phase 1 only (inventory), not re-measured in Phase 2. | Calendar dates only. Check overlapping daily prices on shared calendar dates. | The inventory records dated prices for use where the series overlap. | not verified — the inventory records observation dates, with no public-date field verified. | usable now |
+| Frozen Yahoo daily copy | [Frozen copy](../inventory.csv). Measured in Phase 1 only (inventory), not re-measured in Phase 2. | Calendar dates only. Use the retained copy for repeatable overlapping-price comparisons. | The inventory records a retained copy with dated price rows. | not verified — the inventory records observation dates, with no public-date field verified. | usable now |
+| Yahoo SPY 1993–99 | [SPY rows](../inventory.csv). Measured in Phase 1 only (inventory), not re-measured in Phase 2. | Calendar dates only. Compare SPY benchmark prices over the covered dates. | The inventory lists prices for one fund over a fixed window. | not verified — the inventory did not verify a public-date field. | usable now |
+| SEC load 4, saved responses | [Counts and fetch dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Inspect the retained responses by fetch date. | The partial cache has recorded local fetch dates for the responses it contains. | 2026-11-24 — first recorded local fetch date. | usable now |
+| SEC load 5, saved responses | [Counts and fetch dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Inspect the second cache by fetch date. | The second partial cache has recorded local fetch dates for the responses it contains. | 2026-11-25 — first recorded local fetch date. | usable now |
+| SEC load 6, filings index | [Counts and filing dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Find filings by their recorded filing dates. | The index contains calendar dates sufficient for a lookup. | not verified — the index gives the filing date, without public arrival time. | usable now |
+| SEC load 7, filing headers | [Counts and header dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Cross-check filing IDs in the sampled headers. | The retained headers cover selected filings and contain the IDs used in the check. | not verified — the header date omits the time of publication. | usable now |
+| SEC load 8, stock exit labels | [Counts and exit dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Check selected stock exits as outcomes after the event. | The recorded last-trade dates support an outcome comparison for the selected stocks. | not verified — last-trade dates precede the audit's retrospective labels. | usable now |
+| SEC load 9, stock exit labels | [Counts and exit dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Check selected later stock exits as outcomes after the event. | The recorded last-trade dates support an outcome comparison for the later sample. | not verified — last-trade dates precede the audit's retrospective labels. | usable now |
+| SEC load 11, gap filings index | [Counts and filing dates](#loaded-filings-and-transaction-dates) | Calendar dates only. Find filings by calendar date in the gap years. | The index contains calendar dates sufficient for a lookup. | not verified — the index gives the filing date, without public arrival time. | usable now |
+| Estimated gaps between buy and sell quotes | [Raw CSV and stock coverage](#4-mcgill-spread-and-loaded-sec-data) | Point-in-time. Use monthly spread estimates known on each test date. | Some stock keys remain unmatched. Resolve the stock keys used in the study and verify when the monthly values were published (estimated 2–4 days). | not verified — month labels give neither a publication date nor a time. | usable with a fix |
+| Open Source Asset Pricing predictors | [Release timing](#publication-timing) and [stock coverage](#4-mcgill-spread-and-loaded-sec-data) | Point-in-time. Test candidate 7 using predictors available on each decision date. | Candidate 7 remains blocked on predictor timing. Verify publication dates for the chosen predictors and match their stock IDs to the study's price release (estimated 3–5 days). | not verified — source publication dates are absent. | usable with a fix |
+| S&P 500 membership periods | [Latest version and period count](../phases/2026-12-10-phase1-inventory.md#changes-from-the-dated-inventory). Measured in Phase 1 only (inventory), not re-measured in Phase 2. | Point-in-time. Trade index announcements using the information then available. | The inventory records effective dates. Verify and record the publication dates of the announcements used in the test (estimated 1–3 days). | not verified — the period start gives effective membership. | usable with a fix |
+| Saved S&P 500 membership versions | [Versions and latest coverage](../_inventory_summary.json). Measured in Phase 1 only (inventory), not re-measured in Phase 2. | Calendar dates only. Compare past effective membership across saved versions. | The inventory records versions and their coverage windows for retrospective comparison. | not verified — the coverage-end field gives the dates covered by the version. | usable now |
+| Forward collection | [Runs, NYSE sessions and Yahoo spot check](#6-forward-collection) | Point-in-time. Replay decisions only after the recorded local capture time. | The collector records local capture times and gaps for the short period covered. | 2026-11-30 — first recorded local daily capture with bars. | usable now |
+| Loaded Form 4 transactions | [Trade-date and filing-date checks](#loaded-filings-and-transaction-dates) | Point-in-time. Test signals based on filings as they became public. | Some dates are out of range. Exclude those events and verify the public filing timestamp for each event in the sample (estimated 1–3 days). | not verified — date fields alone do not establish intraday availability. | usable with a fix |
+| Gu–Kelly–Xiu stock measures | [File profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Test a subset of measures available at each monthly forecast cutoff. | The file labels stock-months. Verify publication dates for the selected measures against one forecast cutoff rule (estimated 2–4 days). | not verified — this scan measured month labels and keys. | usable with a fix |
+| Downloaded insider transactions | [File profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Test signals using transactions after their filings became public. | Some dates are out of range. Exclude those events and join the sample to verified SEC publication timestamps (estimated 2–4 days). | not verified — the file's date meaning and filing-time link are unverified. | usable with a fix |
+| SEC company facts | [File profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Test financial measures available by each historical decision date. | The facts carry period dates. Join the sample to the filings, verify their public acceptance timestamps and check the units (estimated 2–4 days). | not verified — the facts file gives no availability time. | usable with a fix |
+| SEC company submissions | [Acceptance-date profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Date when sampled filings were available for decisions. | The acceptance field needs checking. Match the filing IDs and verify public acceptance times and their time zone (estimated 1–2 days). | not verified — the profile checked date ranges, without validating time of day or timezone. | usable with a fix |
+| SPY holdings files | [File profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Use only holdings disclosed by each index cross-check date. | The filenames specify a year. Recover and verify a publication date for each holdings snapshot used (estimated 2–3 days). | not verified — a year in a filename does not date a holdings observation. | usable with a fix |
+| S&P 500 membership and daily features | [File profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Use index changes after their announcements were public. | The files label dates and events. Match each sampled event to a verified publication date for its announcement (estimated 2–3 days). | not verified — no announcement timing was checked. | usable with a fix |
+| Quandl WIKI prices | [File profile](#5-downloaded-files-and-provider-entries) | Calendar dates only. Compare full-market price histories, including stocks that stopped trading. | Earlier exits are missing from the held copy. Verify permitted use and supplement earlier delisted-stock prices within the comparison window (estimated 3–5 days). | not verified — the audit measured price dates only. | usable with a fix |
+| Stooq daily data | [File profile](#5-downloaded-files-and-provider-entries) | Calendar dates only. Compare retrospective prices for a selected set of instruments. | The files mix markets and the first accepted date may be a placeholder. Check the instrument IDs, earliest observations and historical price adjustments in the subset (estimated 1–2 days). | not verified — date labels carry no publication or revision history. | usable with a fix |
+| Arandkei delisted stocks | [File profile](#5-downloaded-files-and-provider-entries) | Calendar dates only. Cross-check selected stocks' retrospective price histories through delisting. | The sample has unreadable dates. Correct or exclude those records and compare the selected exits against an independent history (estimated 1–2 days). | not verified — the file has price dates without a verified historical vintage. | usable with a fix |
+| Finzdata sample | [Separate input profiles](#5-downloaded-files-and-provider-entries) | Calendar dates only. Compare the supplied prices and company records within their respective date windows. | Separate measured spans let the price file and company list be compared within their own coverage. | not verified — the price window and company last-trade dates label different events. | usable now |
+| Fama–French series | [Archive profile](#5-downloaded-files-and-provider-entries) | Calendar dates only. Compare past returns against the published portfolio series by period. | The archive supplies separate portfolio and period labels for retrospective matching. | not verified — monthly and annual observation labels give no release dates. | usable now |
+| Shiller series | [Workbook profile](#5-downloaded-files-and-provider-entries) | Calendar dates only. Use the workbook for retrospective context within the checked range. | The workbook supplies observation months within that range. The common cutoff excludes some legitimate early records. | not verified — this workbook gives observation months with no historical release dates. | usable now |
+| Alpaca SPY minute bars | [Bar-chunk profile](#5-downloaded-files-and-provider-entries) | Calendar dates only. Compare retained SPY minute price histories. | The saved chunks provide timed bars for the one fund covered. | not verified — bars give trade times and no historical publication log. | usable now |
+| Alpaca SIP provider entry | [Catalog-only evidence](#5-downloaded-files-and-provider-entries) | Point-in-time. Use a separate SIP history for dates or symbols outside the retained captures. | This entry is a provider catalog. The held SIP bars are recorded under forward collection. Obtain a separate sample and verify when its bars were available (estimated 1–2 days). | not verified — the catalog entry has no separate retained dataset. | usable with a fix |
+| Massive pilot prices | [Saved pilot bar profiles](#5-downloaded-files-and-provider-entries) | Point-in-time. Replay the fund research pilots with prices available by each decision time. | The retained files label sessions. Verify when the sampled bars were available using the pilot records and provider timestamps (estimated 1–2 days). | not verified — retained files label the session and the profile did not establish historical availability. | usable with a fix |
+| State Street distribution workbook | [Workbook profile](#5-downloaded-files-and-provider-entries) | Point-in-time. Use payout announcements only after issue by the fund. | The ex-date is the first trading day without the payout. Verify the public declaration date for every payout used in the window (estimated 1–2 days). | not verified — ex-dates give no declaration time. | usable with a fix |
+| ProShares provider entry | [Catalog-only evidence](#5-downloaded-files-and-provider-entries) | Point-in-time. Use SSO payout information known on each decision date. | This entry is a provider catalog. Retain an issuer workbook and verify the publication dates of its payout declarations for the window (estimated 1–2 days). | not verified — no held file to date. | usable with a fix |
+| jwigginton earnings estimates | [Estimate-file observations](#3-earnings-estimate-files) | Calendar dates only. Reconstruct a sustained retrospective series of earnings-estimate revisions. | The held file has two observation days, so it cannot reconstruct the revision history. | not verified — the date definition and release timing were not verified. | [dead](#3-earnings-estimate-files) |
+| chuyin earnings estimates | [Estimate-file observations](#3-earnings-estimate-files) | Calendar dates only. Reconstruct a sustained retrospective series of earnings-estimate revisions. | The held file has one observation day and no history of changes. | not verified — release timing and the date definition are unverified. | [dead](#3-earnings-estimate-files) |
+
+Final verdicts are written in Task 10 (Phase 6 (Verdicts and unblock list)).

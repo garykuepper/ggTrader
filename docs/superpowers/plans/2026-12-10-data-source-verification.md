@@ -185,14 +185,14 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 - [x] **Step 3: Implement.** Read table names for the forward collector from `src/ggTrader/data/forward.py`. Profile every file in the inventory's "Downloaded but not loaded" table read-only, including Gu-Kelly-Xiu (3.8 GB; run those under `scripts/run_capped.sh`). Remeasure what the McGill `large_stocks_only` and OSAP and spread `unaudited_sample` labels cover and report the spread file's first year, which the load notes left unstated. Insider-trade dates are filtered for impossible values before any extrema are reported. (Done)
 - [x] **Step 4: Run tests to pass, then run `--phase 2 --only other`** live. (Done)
 - [x] **Step 5: Finish the Phase 2 report** with a verdict line and an earliest-usable date for every held source. (Done)
-- [x] **Step 6: Gate 2 (Held data known).** Check: every held source has a verdict and an earliest-usable date, and the OSAP section answers candidate 7 with evidence. Run `scripts/study.py check`, update roadmap, next steps and changelog. Commit `feat(audit): phase 2 held-data checks complete`. (Done)
+- [ ] **Step 6: Gate 2 (Held data known).** Check: every held source has a verdict and an earliest-usable date, and the OSAP section answers candidate 7 with evidence. Run `scripts/study.py check`, update roadmap, next steps and changelog. Commit `feat(audit): phase 2 held-data checks complete`. (Running)
 
 R15 corrected the outdated file pointer in Step 3. The audit used
 [the forward schema](../../../sql/forward_schema.sql) and
 [the collector](../../../scripts/forward_collect.py), then verified the columns read-only.
-Step 6 recorded the gate result. Gate 2 (Held data known) remains open under the design's
-earliest-use requirement. The closing table follows R14 and records explicit reasons where
-the earliest usable date is unverified.
+Step 6 is Running while Gate 2 (Held data known) awaits the design's required earliest
+usable dates. The report distinguishes calendar-date uses from uses that require proof
+the data was available at the time.
 
 ### Task 7: Phase 3 (Download and profile the partial leads)
 

@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-10. Retained both original held-data captures and published their
+  SHA-256 fingerprints alongside the repackaged results. The report now shows the
+  opening-price and volume gaps in the Yahoo comparison and ties each provisional
+  grade to its stated use. The audit requires explicit permission on the command
+  line to replace an existing result. [Held-data evidence](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#run-evidence)
+
 - 2026-12-10. Measured the remaining held sources, including stock coverage for McGill, Open Source Asset Pricing and the spread file, SEC filing dates and forward collection against the NYSE calendar and Yahoo. The report records provisional verdicts and unverified dates. [Held-data results](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
 - 2026-12-10. Checked two public earnings-estimate files: one has two dates, 14 days apart, and 177 changed stock-quarter pairs; the other has one date. Publication timing remains unverified. [Results](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#3-earnings-estimate-files)

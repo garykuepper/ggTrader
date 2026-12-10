@@ -12,3 +12,43 @@ Which data sources ggTrader holds or is considering are usable now, usable with 
 - [OSAP availability](phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability), [run results](_osap_check.json), [lag table](osap_lag_table.csv), [coverage by predictor](osap_coverage_by_predictor.csv), [coverage by year](osap_coverage_by_year.csv), [main source documentation](_osap_source_docs.json), and [release source documentation](_osap_release_source_docs.json)
 - [Earnings-estimate check](phases/2026-12-10-phase2-held-data.md#3-earnings-estimate-files), [results](_eps_check.json), [first attempt](_eps_first_attempt.json), and [first retry](_eps_check_retry1.json)
 - [Other held sources and Gate 2 (Held data known)](phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known), [run results](_held_other_check.json), and earlier evidence [_held_other_first_attempt.json](_held_other_first_attempt.json).
+
+## Repackage the held-data captures
+
+The [first capture](phases/_held_other_first_capture_flat.json) and
+[retry capture](phases/_held_other_retry_capture_flat.json) are the flat JSON
+files saved by the live runs. The audit later moved their existing Git and
+runtime environment metadata into the study's provenance block. The
+[run evidence](phases/2026-12-10-phase2-held-data.md#run-evidence) gives the
+fingerprints of both versions. A new live run with `--phase 2 --only other`
+requires `--replace-held-other-result` to replace an existing result.
+
+From the repository root, use the same writer and field selection to reproduce
+the repackaged JSON in a temporary directory and compare it with the study files.
+
+```bash
+.venv/bin/python - <<'PY'
+import json
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+study = Path("research/audits/data-source-verification").resolve()
+spec = spec_from_file_location("held_evidence", study / "code/check_held_other.py")
+module = module_from_spec(spec)
+spec.loader.exec_module(module)
+fields = (*module.RUN_TIMING_FIELDS, "git_sha", "git_dirty", "diff_sha256", "lock_sha256", "python")
+with TemporaryDirectory(dir=study) as scratch:
+    for capture, result in (
+        ("_held_other_first_capture_flat.json", "_held_other_first_attempt.json"),
+        ("_held_other_retry_capture_flat.json", "_held_other_check.json"),
+    ):
+        evidence = json.loads((study / "phases" / capture).read_text())
+        metadata = {name: evidence.pop(name) for name in fields}
+        assert metadata["git_dirty"] is False
+        output = Path(scratch) / result
+        module.write_held_result(output, evidence, metadata)
+        assert output.read_bytes() == (study / result).read_bytes(), result
+        print(result, "byte-identical")
+PY
+```

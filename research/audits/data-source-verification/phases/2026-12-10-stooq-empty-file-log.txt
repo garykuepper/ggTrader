@@ -1,0 +1,9 @@
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nasdaq stocks/1/hacqw.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nasdaq stocks/2/mtest-a.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nasdaq stocks/2/seam.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nyse etfs/2/shla.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nyse etfs/2/tipg.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nyse stocks/2/msgk-w.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/us/nyse stocks/2/msgr-w.us.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/world/cryptocurrencies/grow.v.txt
+No CSV header or records in /media/thesix/ggTrader-data/market-data/stooq/2026-11-22/extracted/data/daily/world/cryptocurrencies/pre-ipo stock (r.txt
