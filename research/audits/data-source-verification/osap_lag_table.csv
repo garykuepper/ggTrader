@@ -13,7 +13,7 @@ AnalystValue,,,undocumented
 AnnouncementReturn,,,undocumented
 AssetGrowth,,,undocumented
 BM,,,undocumented
-BMdec,6,SignalDoc.csv | Acronym=BMdec and README Data Format | Fama-French book equity,annual_book_equity_assumption
+BMdec,,SignalDoc.csv | Acronym=BMdec | Detailed Definition,undocumented
 BPEBM,,,undocumented
 Beta,,,undocumented
 BetaFP,,,undocumented
@@ -155,10 +155,10 @@ RDIPO,,,undocumented
 RDS,,,undocumented
 RDcap,,,undocumented
 REV6,,,undocumented
-RIO_Disp,6,SignalDoc.csv | Acronym=RIO_Disp | Detailed Definition (lagged RIO) and RIO_MB,ownership_input_lag
-RIO_MB,6,SignalDoc.csv | Acronym=RIO_MB | Detailed Definition (lagged RIO),ownership_input_lag
-RIO_Turnover,6,SignalDoc.csv | Acronym=RIO_Turnover | Detailed Definition (lagged RIO) and RIO_MB,ownership_input_lag
-RIO_Volatility,6,SignalDoc.csv | Acronym=RIO_Volatility | Detailed Definition (lagged RIO) and RIO_MB,ownership_input_lag
+RIO_Disp,6,SignalDoc.csv | Acronym=RIO_Disp | Detailed Definition (lagged RIO) and RIO_MB,documented
+RIO_MB,6,SignalDoc.csv | Acronym=RIO_MB | Detailed Definition (lagged RIO),documented
+RIO_Turnover,6,SignalDoc.csv | Acronym=RIO_Turnover | Detailed Definition (lagged RIO) and RIO_MB,documented
+RIO_Volatility,6,SignalDoc.csv | Acronym=RIO_Volatility | Detailed Definition (lagged RIO) and RIO_MB,documented
 RIVolSpread,,,undocumented
 RealizedVol,,,undocumented
 Recomm_ShortInterest,,SignalDoc.csv | Acronym=ShortInterest | Detailed Definition (four days),undocumented
@@ -191,12 +191,12 @@ dCPVolSpread,,,undocumented
 dNoa,,,undocumented
 dVolCall,,,undocumented
 dVolPut,,,undocumented
-fgr5yrLag,,,undocumented
+fgr5yrLag,6,SignalDoc.csv | Acronym=fgr5yrLag | Detailed Definition,documented
 grcapx,,,undocumented
 grcapx3y,,,undocumented
 hire,,,undocumented
-iomom_cust,60,SignalDoc.csv | Acronym=iomom_cust | Detailed Definition (BEA Make-Use Tables),bea_input_assumption
-iomom_supp,60,SignalDoc.csv | Acronym=iomom_supp | Detailed Definition (BEA Make-Use Tables),bea_input_assumption
+iomom_cust,60,SignalDoc.csv | Acronym=iomom_cust | Detailed Definition (assumed BEA Make-Use Tables lag),assumed
+iomom_supp,60,SignalDoc.csv | Acronym=iomom_supp | Detailed Definition (assumed BEA Make-Use Tables lag),assumed
 realestate,,,undocumented
 retConglomerate,,,undocumented
 roaq,,,undocumented

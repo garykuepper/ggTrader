@@ -36,6 +36,7 @@ EVAL_END = date(2023, 12, 31)
 MCGILL_LOAD_ID = 2
 OSAP_LOAD_ID = 12
 LAG_COLUMNS = ["predictor", "documented_lag_months", "source_locator", "lag_class"]
+LAG_CLASSES = {"documented", "assumed", "undocumented"}
 COVERAGE_COLUMNS = [
     "predictor",
     "first_yyyymm",
@@ -184,17 +185,32 @@ def future_rows_summary(path: Path, as_of_yyyymm: int) -> dict[str, Any]:
 
 def load_lag_table(path: Path) -> pd.DataFrame:
     """Read the predictor timing table with blank lags preserved as missing values."""
-    return pd.read_csv(
+    table = pd.read_csv(
         path,
         usecols=LAG_COLUMNS,
         dtype={"documented_lag_months": "Int64"},
         keep_default_na=False,
         na_values={"documented_lag_months": [""]},
     )
+    _validate_lag_classes(table)
+    return table
+
+
+def _validate_lag_classes(table: pd.DataFrame) -> None:
+    classes = table["lag_class"]
+    invalid = ~classes.isin(LAG_CLASSES)
+    if invalid.any():
+        names = table.loc[invalid, "predictor"].tolist()
+        raise ValueError(f"Invalid lag_class for {names}. Expected one of {sorted(LAG_CLASSES)}")
+    assumed = classes.eq("assumed")
+    locators = table.loc[assumed, "source_locator"].astype("string")
+    if not locators.str.contains(r"\b(?:assumed|assumption)\b", case=False, na=False).all():
+        raise ValueError("Each assumed lag must identify the assumption in source_locator")
 
 
 def validate_lag_coverage(table: pd.DataFrame, predictors: Sequence[str]) -> None:
-    """Require every predictor exactly once and a source for each documented lag."""
+    """Require every predictor exactly once with a valid lag class and source."""
+    _validate_lag_classes(table)
     recorded = table["predictor"]
     missing = set(predictors) - set(recorded)
     extra = set(recorded) - set(predictors)
@@ -204,13 +220,16 @@ def validate_lag_coverage(table: pd.DataFrame, predictors: Sequence[str]) -> Non
             f"Lag table missing {sorted(missing)}, extra {sorted(extra)}, duplicates {duplicates}"
         )
     lag = table["documented_lag_months"]
-    documented = lag.notna()
+    has_lag = lag.notna()
+    locators = table.loc[has_lag, "source_locator"].astype("string").fillna("")
     if (
-        not documented.eq(table["lag_class"].ne("undocumented")).all()
+        not has_lag.eq(table["lag_class"].ne("undocumented")).all()
         or lag.lt(0).any()
-        or table.loc[documented, "source_locator"].str.strip().eq("").any()
+        or locators.str.strip().eq("").any()
     ):
-        raise ValueError("Each documented lag needs a nonnegative month count, class and source")
+        raise ValueError(
+            "Each documented or assumed lag needs a nonnegative month count and source"
+        )
 
 
 def earliest_usable_yyyymm(yyyymm: int, lag_months: int) -> int:

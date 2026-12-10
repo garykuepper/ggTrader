@@ -25,15 +25,16 @@ from runmeta import RunMeta
 
 BASE_URL = "https://huggingface.co"
 REPO = "OpenSourceAP/CrossSection"
-API_URL = f"{BASE_URL}/api/datasets/{REPO}/revision/main?blobs=true"
+REVISION_API = f"{BASE_URL}/api/datasets/{REPO}/revision"
 DATA_ROOT = Path("/media/thesix/ggTrader-data")
 DOC_NAMES = ("SignalDoc.csv", "SignalDoc.parquet")
 
 
-def fetch_signal_documentation(day: date, slug: str) -> dict[str, Any]:
+def fetch_signal_documentation(day: date, slug: str, *, ref: str = "main") -> dict[str, Any]:
     """Read repository metadata and save the small documentation file in a fresh folder."""
-    result: dict[str, Any] = {"listing_url": API_URL, "audit_date": day.isoformat()}
-    request = Request(API_URL, headers={"User-Agent": NEUTRAL_USER_AGENT})
+    url = f"{REVISION_API}/{quote(ref, safe='')}?blobs=true"
+    result: dict[str, Any] = {"listing_url": url, "ref": ref, "audit_date": day.isoformat()}
+    request = Request(url, headers={"User-Agent": NEUTRAL_USER_AGENT})
     try:
         with urlopen(request, timeout=60) as response:
             metadata = json.load(response)
@@ -85,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     action.add_argument("--output", type=Path, help="Save the public listing and download record.")
     action.add_argument("--init-lag-table", type=Path, help="Create a blank lag table from schema.")
     parser.add_argument("--audit-date", type=date.fromisoformat)
+    parser.add_argument("--ref", default="main", help="Repository branch, tag, or commit to list.")
     parser.add_argument("--retry", action="store_true", help="Use a separate dated retry folder.")
     args = parser.parse_args(argv)
     if args.init_lag_table:
@@ -92,9 +94,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.audit_date is None:
         parser.error("--output requires --audit-date")
-    slug = "osap-signal-documentation-retry" if args.retry else "osap-signal-documentation"
+    slug = "osap-signal-documentation"
+    if args.ref != "main":
+        slug += "-release"
+    if args.retry:
+        slug += "-retry"
     with RunMeta() as metadata:
-        record = fetch_signal_documentation(args.audit_date, slug)
+        record = fetch_signal_documentation(args.audit_date, slug, ref=args.ref)
     provenance = metadata.as_dict()
     record["elapsed_s"] = provenance.pop("elapsed_s")
     record["peak_rss_kib"] = provenance.pop("peak_rss_kib")

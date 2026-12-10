@@ -54,6 +54,38 @@ def test_future_rows_reported_separately(predictors_file: Path) -> None:
     assert scan.future_values["no_value_in_last_historical_month"] == 1
 
 
+def test_future_values_different_from_the_last_historical_month(
+    tmp_path: Path, predictors_file: Path
+) -> None:
+    """Count a changed future value against the same stock's last historical value."""
+    from check_osap import scan_predictors
+
+    path = tmp_path / "changed.parquet"
+    frame = pd.read_parquet(predictors_file)
+    frame.loc[frame["permno"].eq(1) & frame["yyyymm"].eq(202502), "BM"] = 0.8
+    frame.to_parquet(path)
+
+    scan = scan_predictors(path, 202501)
+
+    assert scan.future_values["different_from_last_historical_month"] == 1
+    assert scan.future_values["same_as_last_historical_month"] == 0
+
+
+def test_future_values_without_any_historical_month(predictors_file: Path) -> None:
+    """Count every filled future value even when the comparison month does not exist."""
+    from check_osap import scan_predictors
+
+    scan = scan_predictors(predictors_file, 202410)
+
+    assert scan.future_values == {
+        "same_as_last_historical_month": 0,
+        "different_from_last_historical_month": 0,
+        "no_value_in_last_historical_month": 4,
+    }
+    assert scan.annual.empty
+    assert scan.coverage["first_yyyymm"].isna().all()
+
+
 def test_earliest_usable_adds_lag_across_year_end() -> None:
     from check_osap import earliest_usable_yyyymm
 
@@ -75,7 +107,7 @@ def test_lag_table_covers_every_predictor_column(predictors_file: Path, tmp_path
     path = tmp_path / "lag.csv"
     path.write_text(
         "predictor,documented_lag_months,source_locator,lag_class\n"
-        "BM,6,Example page 2,annual_statement\n"
+        "BM,6,Example page 2,documented\n"
         "Empty,,,undocumented\n",
         encoding="utf-8",
     )
@@ -85,12 +117,37 @@ def test_lag_table_covers_every_predictor_column(predictors_file: Path, tmp_path
     assert table.loc[0, "documented_lag_months"] == 6
     assert pd.isna(table.loc[1, "documented_lag_months"])
     summary = summarize_lags(table, predictor_coverage(predictors_file, 202501))
-    annual = summary["classes"]["annual_statement"]
+    annual = summary["classes"]["documented"]
     assert annual["documented_lags_months"] == [6]
     assert annual["first_labeled_yyyymm"] == 202411
     assert annual["earliest_verified_usable_yyyymm"] is None
     with pytest.raises(ValueError, match="Empty"):
         validate_lag_coverage(table.iloc[:1], predictor_names(predictors_file))
+
+
+@pytest.mark.parametrize(
+    ("lag_class", "locator", "error"),
+    [
+        ("ownership_input_lag", "Example page 2", "lag_class"),
+        ("assumed", "Example page 2", "assumed"),
+    ],
+)
+def test_lag_table_rejects_invalid_class_or_unmarked_assumption(
+    tmp_path: Path, lag_class: str, locator: str, error: str
+) -> None:
+    """Enforce the classification both when loading and when validating a DataFrame."""
+    from check_osap import load_lag_table, validate_lag_coverage
+
+    path = tmp_path / "lag.csv"
+    path.write_text(
+        f"predictor,documented_lag_months,source_locator,lag_class\nBM,6,{locator},{lag_class}\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match=error):
+        load_lag_table(path)
+    with pytest.raises(ValueError, match=error):
+        validate_lag_coverage(pd.read_csv(path), ["BM"])
 
 
 def test_compare_with_mcgill_reports_correlation() -> None:
