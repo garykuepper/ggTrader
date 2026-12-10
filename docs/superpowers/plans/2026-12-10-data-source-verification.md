@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 Done. Phase 2 Running.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. The checks are complete and Gate 2 (Held data known) remains open because some historical availability dates remain unverified.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -180,12 +180,19 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 - Consumes: `profile_parquet`, `profile_csv`, `profile_sql_table`, `RunMeta`.
 - Produces: `coverage_ratio_by_year(conn: Any, table: str, universe_table: str) -> pd.DataFrame`; `spread_first_year(path: Path) -> int | None`; `not_loaded_profiles(paths: Mapping[str, Path]) -> dict[str, TableProfile]`; `expected_trading_days(start: date, end: date, holidays: Sequence[date]) -> list[date]`; `forward_collection_report(conn: Any, since: date) -> dict[str, Any]` (days collected, missed expected days, per-day row counts); `forward_vs_yahoo(conn: Any, days: Sequence[date]) -> dict[str, float]`.
 
-- [ ] **Step 1: Write failing tests.** `test_expected_trading_days_skips_weekends_and_holidays`; `test_forward_report_lists_missed_days` on a fake connection; `test_spread_first_year_reads_min_date`; `test_not_loaded_profiles_flags_impossible_dates`.
-- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_held_other.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Read table names for the forward collector from `src/ggTrader/data/forward.py`. Profile every file in the inventory's "Downloaded but not loaded" table read-only, including Gu-Kelly-Xiu (3.8 GB; run those under `scripts/run_capped.sh`). Remeasure what the McGill `large_stocks_only` and OSAP and spread `unaudited_sample` labels cover and report the spread file's first year, which the load notes left unstated. Insider-trade dates are filtered for impossible values before any extrema are reported.
-- [ ] **Step 4: Run tests to pass, then run `--phase 2 --only other`** live.
-- [ ] **Step 5: Finish the Phase 2 report** with a verdict line and an earliest-usable date for every held source.
-- [ ] **Step 6: Gate 2 (Held data known).** Check: every held source has a verdict and an earliest-usable date, and the OSAP section answers candidate 7 with evidence. Run `scripts/study.py check`, update roadmap, next steps and changelog. Commit `feat(audit): phase 2 held-data checks complete`.
+- [x] **Step 1: Write failing tests.** `test_expected_trading_days_skips_weekends_and_holidays`; `test_forward_report_lists_missed_days` on a fake connection; `test_spread_first_year_reads_min_date`; `test_not_loaded_profiles_flags_impossible_dates`. (Done)
+- [x] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_held_other.py -q`. Expected: FAIL. (Done)
+- [x] **Step 3: Implement.** Read table names for the forward collector from `src/ggTrader/data/forward.py`. Profile every file in the inventory's "Downloaded but not loaded" table read-only, including Gu-Kelly-Xiu (3.8 GB; run those under `scripts/run_capped.sh`). Remeasure what the McGill `large_stocks_only` and OSAP and spread `unaudited_sample` labels cover and report the spread file's first year, which the load notes left unstated. Insider-trade dates are filtered for impossible values before any extrema are reported. (Done)
+- [x] **Step 4: Run tests to pass, then run `--phase 2 --only other`** live. (Done)
+- [x] **Step 5: Finish the Phase 2 report** with a verdict line and an earliest-usable date for every held source. (Done)
+- [x] **Step 6: Gate 2 (Held data known).** Check: every held source has a verdict and an earliest-usable date, and the OSAP section answers candidate 7 with evidence. Run `scripts/study.py check`, update roadmap, next steps and changelog. Commit `feat(audit): phase 2 held-data checks complete`. (Done)
+
+R15 corrected the outdated file pointer in Step 3. The audit used
+[the forward schema](../../../sql/forward_schema.sql) and
+[the collector](../../../scripts/forward_collect.py), then verified the columns read-only.
+Step 6 recorded the gate result. Gate 2 (Held data known) remains open under the design's
+earliest-use requirement. The closing table follows R14 and records explicit reasons where
+the earliest usable date is unverified.
 
 ### Task 7: Phase 3 (Download and profile the partial leads)
 

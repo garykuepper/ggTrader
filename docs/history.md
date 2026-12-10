@@ -93,3 +93,7 @@ verification. [Audit report](../research/audits/free-data-lead-audit/2026-12-09-
 ## 2026-12-10: data source verification inventory
 
 The source inventory counted local files and tables and recorded which entries give a date for public availability. The held-data checks follow. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md).
+
+## 2026-12-10: held-data measurements
+
+The audit profiled McGill, the spread file, loaded SEC records, retained files and forward collection. It recorded provisional verdicts with the evidence. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)

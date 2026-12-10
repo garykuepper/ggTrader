@@ -19,6 +19,8 @@ results = [
   "_eps_first_attempt.json",
   "_eps_check_retry1.json",
   "_eps_check.json",
+  "_held_other_check.json",
+  "_held_other_first_attempt.json",
 ]
 uses_lib = []
 allow_paper_imports = false

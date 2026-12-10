@@ -222,11 +222,11 @@ What needs a decision or a date right now. Last updated 2026-12-10. The plan is 
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
 
-The CRSP stock-price, Open Source Asset Pricing and earnings-estimate checks are Done. Predictor publication dates remain unverified. The estimate files contain a single date or two dates, 14 days apart, and their publication timing is unverified. The next check covers the other held sources. [OSAP availability](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability), [earnings-estimate check](superpowers/plans/2026-12-10-data-source-verification.md#task-5-phase-2-part-3-two-earnings-estimate-files)
+The held-source measurements are complete. Predictor publication dates remain unverified and candidate 7 is still blocked. The estimate files have one or two observation dates with unverified publication timing. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
 
 ## Running phases
 
-The data source verification programme is Running. The inventory is Done and checks on held sources are Running. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md), [held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
+The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
