@@ -1,5 +1,18 @@
 # Changelog
 
+- 2026-12-09. Calibrated native-catalog free-data discovery and added four focused modular
+  prompts under `research/prompts/` (`free-data-equity-micro-prompt.md`,
+  `free-data-macro-vintages-prompt.md`, `free-data-futures-fx-prompt.md`,
+  `free-data-etf-attention-prompt.md`). The Stage 1 calibration script
+  (`scripts/calibrate_data_discovery.py`) passed the blind Kaggle CRSP rediscovery check
+  (`23/23` metadata probes succeeded) and showed Kaggle dataset search indexes titles/tags rather
+  than Parquet/CSV column names (`PERMNO DLRET` returned `0` hits while `CRSP` returned `10` hits
+  including `meliodaz/crsp-with-mkt-ret-68-24` and `meliodaz/daily-crsp-df`), alongside live
+  HTTP 200 verification for FRASER H.15, SF Fed FOMC events, SEC Form N-PORT, and EIA daily NYMEX
+  WTI futures through 2024-04-05. Kept `research/prompts/data-gaps-free-sources-prompt.md` intact.
+  [Design](superpowers/specs/2026-12-09-free-data-discovery-prompts-design.md),
+  [Calibration log](../research/programme/2026-12-09-data-discovery-calibration.md).
+
 - 2026-12-09. Registered C8 `SPY`/`SSO` prospective evaluation under `$0/month` Option A
   (`--eval-start 2026-12-10`, `--eval-end 2027-09-30`, terminal cutoff `2028-06-30 23:59:59 ET`,
   `$10,000` fresh cash across all 6 fresh-cash arms; inherited transition pair deferred without
