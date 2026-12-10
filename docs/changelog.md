@@ -4,7 +4,10 @@
   it with its sidecar files to `/media/thesix/ggTrader-data/b5-ledger-backups/` and `~/b5-ledger-backups/` under both
   capture locks, re-checks the copy and writes `SHA256SUMS.txt`, skipping a copy when nothing changed. Also a one-shot
   Telegram reminder for 2026-12-18 (SPY Q4 declaration check). New files only; no pinned file, ledger record or
-  registration changed. Installation follows two independent reviews.
+  registration changed. Reviewed by Codex and DeepSeek (Gemini was out of quota) over several rounds that added a single snapshot for
+  all destinations, per-destination failure isolation, refusal of destinations inside the ledger folder, mount checks and
+  strict trust of prior copies. Full tiers passed (`6334` core, `3003` study); merged (`fdda1fd0`, not pushed) and the
+  backup and reminder timers installed and enabled. A first run through systemd wrote both copies.
 
 - 2026-12-10. The owner accepted the B5 receipt rule (Gate 1 (Receipt rule)): a payout counts as arrived on
   State Street's published payable date at the published amount, labeled "modeled receipt, not a bank deposit".
