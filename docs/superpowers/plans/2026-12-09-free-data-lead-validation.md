@@ -13,6 +13,7 @@
 ## Global Constraints
 
 - Small-sample cap: remote reads/downloads must never exceed `1 MiB` (`1_048_576` bytes) per lead during this audit; reject or skip multi-GB bulk downloads.
+- For a Kaggle single-file request, the listed size must fit the remaining budget. The CLI handles the transfer and extraction, and the probe caps its local read at that remaining budget.
 - Respect access controls: HTTP `401`/`403`/`429`, login walls, payment-card walls, or CAPTCHAs are recorded plainly as blocked; never circumvent.
 - Zero database writes and zero modifications to files under `/media/thesix/ggTrader-data/`.
 - License/terms verification is omitted per owner direction (*"just check if we can download"*).
@@ -29,6 +30,8 @@
 ---
 
 ### Task 1: Scaffold Study & Bounded Remote Download/Header Probe
+
+The probe implementation and targeted checks are Done. Review of the latest fixes is pending.
 
 **Files:**
 - Scaffold: `research/audits/free-data-lead-audit/` (via `scripts/study.py new audits free-data-lead-audit --kind audit --placement 3`)
@@ -47,12 +50,12 @@
   - `probe_kaggle_lead(lead: LeadSpec, held_files: set[str] | None = None) -> LeadProbeResult`
   - `probe_all_leads(leads: tuple[LeadSpec, ...] = DEFAULT_LEADS, held_crsp_schemas_path: Path | None = None) -> list[LeadProbeResult]`
 
-- [ ] **Step 1: Scaffold the study folder**
+- [x] **Step 1: Scaffold the study folder** (Done)
 
 Run: `.venv/bin/python scripts/study.py new audits free-data-lead-audit --kind audit --placement 3`
 Expected: Creates `research/audits/free-data-lead-audit/` with `code/`, `code/tests/`, `README.md`, and brief template.
 
-- [ ] **Step 2: Write failing tests in `research/audits/free-data-lead-audit/code/tests/test_probe_leads.py`**
+- [x] **Step 2: Write failing tests in `research/audits/free-data-lead-audit/code/tests/test_probe_leads.py`** (Done)
 
 ```python
 from pathlib import Path
@@ -113,21 +116,24 @@ def test_probe_kaggle_lead_flags_held_meliodaz_files(tmp_path: Path) -> None:
     assert "already held" in res.size_info.lower()
 ```
 
-- [ ] **Step 3: Run tests to verify RED**
+- [x] **Step 3: Run tests to verify RED** (Done)
 
 Run: `scripts/run_tests.sh research/audits/free-data-lead-audit/code/tests/test_probe_leads.py -q`
 Expected: FAIL with `ModuleNotFoundError: No module named 'probe_leads'`.
 
-- [ ] **Step 4: Implement `research/audits/free-data-lead-audit/code/probe_leads.py`**
+- [x] **Step 4: Implement `research/audits/free-data-lead-audit/code/probe_leads.py`** (Done)
 
-Implement bounded `Range`/stream HTTP sampling (supporting CSV, gzip/zip member listing on small samples, PDF text/status check for Bräuer's PDF, HTML rejection, `403`/`429` handling), Hugging Face Hub `api/datasets/<repo>/tree/main` + bounded single-file header/Parquet-magic check, and Kaggle file-list inspection against `parquet_schemas.json` (plus small single CSV sample download `<= 1 MB` via `kaggle datasets files` + bounded HTTP or skipping multi-MB files cleanly).
+Sample HTTP responses with a bounded read and Hugging Face files after a bounded tree listing.
+Compare Kaggle file listings with `parquet_schemas.json`. Use the local Kaggle CLI for one unheld
+CSV with a positive listed size within the remaining budget. Record a listing without an eligible
+file as `Listed / Not Sampled` and continue after errors on individual leads.
 
-- [ ] **Step 5: Run tests and Ruff**
+- [x] **Step 5: Run tests and Ruff** (Done)
 
 Run: `scripts/run_tests.sh research/audits/free-data-lead-audit/code/tests/test_probe_leads.py -q && .venv/bin/ruff check research/audits/free-data-lead-audit`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit** (Done)
 
 ```bash
 git add research/audits/free-data-lead-audit

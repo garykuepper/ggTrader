@@ -8,6 +8,7 @@ import json
 import logging
 import re
 import subprocess
+import tempfile
 import zlib
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -25,9 +26,10 @@ DEFAULT_HELD_SCHEMAS = Path(
     "/media/thesix/ggTrader-data/market-data/crsp-kaggle/parquet_schemas.json"
 )
 HUGGING_FACE = "https://huggingface.co"
-KAGGLE_DOWNLOAD = "https://www.kaggle.com/api/v1/datasets/download"
+ACCESS_BLOCK_STATUSES = {"HTTP 401", "HTTP 403", "HTTP 429"}
 BLOCKED = "Blocked / Missing Needed Fields"
 HTML_RESPONSE = "HTML response. No data file was retrieved."
+UNVERIFIED = "Unverified / Missing Needed Fields"
 PARTIAL = "Downloadable / Partial"
 HAS_FIELDS = "Downloadable + Has Needed Fields"
 HTML_START = re.compile(rb"^(?:<!--.*?-->\s*)*<(?:!doctype\s+html\b|html\b|head\b|body\b)", re.S)
@@ -268,7 +270,7 @@ urllib = SimpleNamespace(request=SimpleNamespace(urlopen=_open_sample))
 
 
 @dataclass(frozen=True)
-class _HttpSample:
+class _Sample:
     """Hold the evidence from one bounded response."""
 
     status: str
@@ -278,12 +280,12 @@ class _HttpSample:
     error: str | None = None
 
 
-def _read_sample(url: str, max_bytes: int, timeout: float) -> _HttpSample:
+def _read_sample(url: str, max_bytes: int, timeout: float) -> _Sample:
     """Read at most the advertised range, including when the host ignores it."""
     if not 0 < max_bytes <= MAX_LEAD_BYTES:
         raise ValueError(f"max_bytes must be between 1 and {MAX_LEAD_BYTES}")
     if urlsplit(url).scheme not in {"http", "https"}:
-        return _HttpSample("Invalid URL", b"", "", error="Expected an HTTP or HTTPS URL")
+        return _Sample("Invalid URL", b"", "", error="Expected an HTTP or HTTPS URL")
     request = Request(
         url,
         headers={
@@ -296,14 +298,14 @@ def _read_sample(url: str, max_bytes: int, timeout: float) -> _HttpSample:
         with urllib.request.urlopen(request, timeout=timeout) as resp:
             status = f"HTTP {resp.status}"
             if resp.status not in {200, 206}:
-                return _HttpSample(status, b"", "", error="Host declined the sample")
+                return _Sample(status, b"", "", error="Host declined the sample")
             raw = resp.read(max_bytes)
             length_text = resp.headers.get("Content-Length", "")
             length = int(length_text) if length_text.isascii() and length_text.isdecimal() else 0
             content_range = resp.headers.get("Content-Range", "")
             range_match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+|\*)", content_range)
             if resp.status == 206 and (not range_match or range_match[1] != "0"):
-                return _HttpSample(status, b"", "", error="Unexpected Content-Range for prefix")
+                return _Sample(status, b"", "", error="Unexpected Content-Range for prefix")
             size = range_match[3] if range_match else length
             truncated = (
                 len(raw) == max_bytes
@@ -321,13 +323,13 @@ def _read_sample(url: str, max_bytes: int, timeout: float) -> _HttpSample:
                 error = HTML_RESPONSE
             elif not raw:
                 error = "Empty response"
-            return _HttpSample(status, raw, size_info, truncated, error)
+            return _Sample(status, raw, size_info, truncated, error)
     except HTTPError as exc:
         exc.close()
-        return _HttpSample(f"HTTP {exc.code}", b"", "", error=str(exc.reason))
+        return _Sample(f"HTTP {exc.code}", b"", "", error=str(exc.reason))
     except (OSError, HTTPException, ValueError) as exc:
         error = str(exc.reason) if isinstance(exc, URLError) else str(exc)
-        return _HttpSample("HTTP request failed", b"", "", error=error)
+        return _Sample("HTTP request failed", b"", "", error=error)
 
 
 def looks_like_html(raw: bytes) -> bool:
@@ -481,8 +483,9 @@ def _inspect_payload(
 
 def _unavailable(lead: LeadSpec, status: str, error: str, size_info: str = "") -> LeadProbeResult:
     """Report a failed probe without inventing schema or row evidence."""
+    verdict = BLOCKED if status in ACCESS_BLOCK_STATUSES or error == HTML_RESPONSE else UNVERIFIED
     return LeadProbeResult(
-        lead.lead_id, lead.family, False, status, [], 0, "", size_info, BLOCKED, error
+        lead.lead_id, lead.family, False, status, [], 0, "", size_info, verdict, error
     )
 
 
@@ -490,9 +493,15 @@ def probe_http_sample(
     lead: LeadSpec, max_bytes: int = 262_144, timeout: float = 20.0
 ) -> LeadProbeResult:
     """Inspect a bounded HTTP sample without treating HTML as downloadable data."""
-    sample = _read_sample(lead.target, max_bytes, timeout)
+    return _inspect_sample(lead, _read_sample(lead.target, max_bytes, timeout))
+
+
+def _inspect_sample(lead: LeadSpec, sample: _Sample) -> LeadProbeResult:
+    """Turn sampled bytes and source evidence into a lead result."""
     if sample.error is not None:
         return _unavailable(lead, sample.status, sample.error, sample.size_info)
+    if looks_like_html(sample.raw):
+        return _unavailable(lead, sample.status, HTML_RESPONSE, sample.size_info)
     columns, row_count, dates, detail, error = _inspect_payload(sample.raw, sample.truncated, lead)
     required = REQUIRED_SAMPLE_FIELDS.get(lead.lead_id)
     verdict = (
@@ -559,6 +568,76 @@ def probe_huggingface_lead(
     return result
 
 
+def _kaggle_failure(
+    lead: LeadSpec, status: str, proc: subprocess.CompletedProcess[str], size_info: str = ""
+) -> LeadProbeResult:
+    """Classify Kaggle CLI errors without returning its potentially sensitive output."""
+    for output in (proc.stderr, proc.stdout):
+        match = re.search(
+            r"\bHTTP(?:Error)?[: ]+(401|403|429)\b"
+            r"|\b(401|403|429) (?:Client Error|Unauthorized|Forbidden|Too Many Requests)\b",
+            output,
+            re.IGNORECASE,
+        )
+        if match:
+            return _unavailable(lead, f"HTTP {match[1] or match[2]}", status, size_info)
+        if looks_like_html(output[:4096].encode()):
+            return _unavailable(lead, status, HTML_RESPONSE, size_info)
+    # The CLI uses the same help text for missing local credentials and a masked HTTP 401.
+    if proc.stdout.startswith("Authentication required to call the Kaggle API."):
+        error = "Kaggle CLI reported an authentication problem without an HTTP status"
+    else:
+        error = f"Kaggle CLI exited with code {proc.returncode}" if proc.returncode else status
+    return _unavailable(lead, status, error, size_info)
+
+
+def _sample_kaggle_csv(lead: LeadSpec, name: str, budget: int, size_info: str) -> LeadProbeResult:
+    """Download one listed CSV to a temporary directory and inspect its bounded prefix."""
+    failed = "Kaggle download failed"
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            proc = subprocess.run(
+                [
+                    "kaggle",
+                    "datasets",
+                    "download",
+                    lead.target,
+                    "-f",
+                    name,
+                    "--unzip",
+                    "-p",
+                    directory,
+                ],
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=30.0,
+                check=False,
+            )
+            if proc.returncode != 0:
+                return _kaggle_failure(lead, failed, proc, size_info)
+            basename = Path(name).name
+            output_names = {basename, quote(basename, safe="")}
+            paths = [
+                path
+                for path in Path(directory).rglob("*")
+                if path.name in output_names and not path.is_symlink() and path.is_file()
+            ]
+            if len(paths) != 1:
+                return _kaggle_failure(lead, "Kaggle sample file unavailable", proc, size_info)
+            path = paths[0]
+            truncated = path.stat().st_size > budget
+            with path.open("rb") as file:
+                raw = file.read(budget)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return _unavailable(lead, failed, type(exc).__name__, size_info)
+    size_info += f"; {len(raw):,} bytes sampled"
+    if truncated:
+        size_info += " (bounded prefix)"
+    sample = _Sample("Kaggle CSV sampled", raw, size_info, truncated, None if raw else "Empty file")
+    return _inspect_sample(lead, sample)
+
+
 def probe_kaggle_lead(lead: LeadSpec, held_files: set[str] | None = None) -> LeadProbeResult:
     """List Kaggle files and sample at most one small, verified, unheld CSV."""
     try:
@@ -566,14 +645,14 @@ def probe_kaggle_lead(lead: LeadSpec, held_files: set[str] | None = None) -> Lea
             ["kaggle", "datasets", "files", lead.target, "--csv"],
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=30.0,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return _unavailable(lead, "Kaggle file listing failed", str(exc))
+        return _unavailable(lead, "Kaggle file listing failed", type(exc).__name__)
     if proc.returncode != 0:
-        detail = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[:500]
-        return _unavailable(lead, "Kaggle file listing failed", detail)
+        return _kaggle_failure(lead, "Kaggle file listing failed", proc)
 
     metadata_bytes = len(proc.stdout.encode()) + len(proc.stderr.encode())
     if metadata_bytes >= MAX_LEAD_BYTES:
@@ -582,8 +661,7 @@ def probe_kaggle_lead(lead: LeadSpec, held_files: set[str] | None = None) -> Lea
     partial = any(line.startswith("Next Page Token") for line in lines)
     listing = csv.DictReader(line for line in lines if not line.startswith("Next Page Token"))
     if not {"name", "size"} <= set(listing.fieldnames or ()):
-        detail = (proc.stdout or proc.stderr or "No files listed").strip()[:500]
-        return _unavailable(lead, "Kaggle file listing unavailable", detail)
+        return _kaggle_failure(lead, "Kaggle file listing unavailable", proc)
 
     held = {Path(name).name for name in held_files or ()}
     names: list[str] = []
@@ -601,25 +679,26 @@ def probe_kaggle_lead(lead: LeadSpec, held_files: set[str] | None = None) -> Lea
             candidates.append((size, name))
         names.append(label)
 
+    if not names:
+        return _unavailable(lead, "Kaggle file listing unavailable", "No files listed")
     size_info = "; ".join(names)
     if partial:
         size_info += "; additional file-list pages exist"
     if not candidates:
-        return _unavailable(
-            lead,
-            "Kaggle file listing only",
-            "No unheld CSV with a verified size within budget",
+        size_info += "; no unheld CSV with a verified size within budget"
+        return LeadProbeResult(
+            lead.lead_id,
+            lead.family,
+            False,
+            "Listed, not sampled",
+            [],
+            0,
+            "",
             size_info,
+            "Listed / Not Sampled",
         )
     _, name = min(candidates)
-    target = f"{KAGGLE_DOWNLOAD}/{quote(lead.target, safe='/')}/{quote(name, safe='')}"
-    result = probe_http_sample(
-        LeadSpec(lead.lead_id, lead.family, lead.kind, target, lead.notes),
-        budget,
-    )
-    result.status = f"Kaggle file listing; {result.status}"
-    result.size_info = f"{size_info}; sample {name}: {result.size_info}"
-    return result
+    return _sample_kaggle_csv(lead, name, budget, f"{size_info}; sample {name}")
 
 
 def probe_all_leads(
@@ -641,13 +720,16 @@ def probe_all_leads(
 
     results: list[LeadProbeResult] = []
     for lead in leads:
-        if lead.kind in {"http", "github"}:
-            result = probe_http_sample(lead)
-        elif lead.kind == "huggingface":
-            result = probe_huggingface_lead(lead)
-        elif lead.kind == "kaggle":
-            result = probe_kaggle_lead(lead, held_files)
-        else:
-            result = _unavailable(lead, "Unsupported lead type", lead.kind)
+        try:
+            if lead.kind in {"http", "github"}:
+                result = probe_http_sample(lead)
+            elif lead.kind == "huggingface":
+                result = probe_huggingface_lead(lead)
+            elif lead.kind == "kaggle":
+                result = probe_kaggle_lead(lead, held_files)
+            else:
+                result = _unavailable(lead, "Unsupported lead type", lead.kind)
+        except Exception as exc:
+            result = _unavailable(lead, "Probe error", repr(exc))
         results.append(result)
     return results

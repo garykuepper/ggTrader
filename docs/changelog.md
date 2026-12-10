@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-09. The free-data lead audit uses the local Kaggle CLI for individual CSV files whose
+  listed sizes fit the sample budget. It records catalog-only results as `Listed / Not Sampled`,
+  reserves `Blocked` for observed HTTP access errors or HTML block pages, and continues after
+  individual probe exceptions. The fixes passed 26 offline study tests.
+  [Study](../research/audits/free-data-lead-audit/README.md)
+
 - 2026-12-09. Completed the offline B5 SPY/BIL completion build (`Option A-B5`:
   `$0/month` Massive Stocks Basic + State Street supplements; `DTB3` / ALFRED proxy
   explicitly deferred). Added `v26` journal accounting (`assess_year`, `settle_tax`,

@@ -20,7 +20,10 @@ Our four `research` runs and native-catalog calibration surfaced ~15 candidate f
   - **ETF, bonds & attention:** `Open Source Bond Asset Pricing`, `Wikimedia` pageviews, `SEC EDGAR` logs, `GDELT`, `SEC Form N-PORT`, and reading Bräuer's PDF directly (`A6` direction check).
   - **Macro, rates & futures:** `Peru GDP` (Zenodo), `SF Fed USMPD`, `Cboe VIX3M`, `FRASER H.15`, `Chicago Fed NFCI/ANFCI`, `BIS CBPOL`, `EIA` natural gas/heating oil, and `TurtleTrader`.
 - Run a **local read-only `PERMNO` overlap check** between the already-held `/media/thesix/ggTrader-data/open-source-asset-pricing/Predictors.parquet` (`OSAP`) and `kaggle_crsp.daily_of` (blocking/unblocking `#7` without downloading anything new).
-- Output one plain scoreboard (`Downloadable + Has Needed Fields`, `Downloadable / Partial`, or `Blocked / Missing Needed Fields`) in a `research/audits/` report + small JSON summary.
+- Output a scoreboard in a `research/audits/` report and small JSON summary. Include download and
+  field evidence for successful samples, `Listed / Not Sampled` for unsampled Kaggle listings,
+  `Blocked / Missing Needed Fields` for observed access blocks, and
+  `Unverified / Missing Needed Fields` for other probe failures.
 
 ### Non-Goals
 - No legal/terms/redistribution audit (dropped by owner direction).

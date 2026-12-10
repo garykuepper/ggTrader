@@ -227,6 +227,9 @@ The lab can now test an idea quickly on better price histories, including stocks
 None. No numbered phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
+The [free-data lead audit](superpowers/plans/2026-12-09-free-data-lead-validation.md) still needs
+review of the latest probe fixes, the local OSAP and CRSP overlap check, and the live probe report.
+
 The [B5 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md)
 is Running for the remaining programme checks. The
 [B5 completion plan](superpowers/plans/2026-12-09-b5-completion.md) offline build and
