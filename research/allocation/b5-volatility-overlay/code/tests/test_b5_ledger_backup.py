@@ -269,3 +269,24 @@ def test_failure_goes_to_stderr_and_other_destination_still_copies(
     captured = capsys.readouterr()
     assert "failed" in captured.err
     assert "copied" in captured.out
+
+
+def test_sidecar_change_between_destinations_does_not_split_the_snapshot(
+    ledger: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sidecar = ledger["root"].parent / "ledger-x-capture.json"
+    sidecar.write_text("first")
+    first, second = tmp_path / "a", tmp_path / "b"
+    original = backup_module.LedgerBackup._copy_to
+
+    def copy_then_change(self, *args, **kwargs):
+        result = original(self, *args, **kwargs)
+        sidecar.write_text("changed after the first copy")
+        return result
+
+    monkeypatch.setattr(backup_module.LedgerBackup, "_copy_to", copy_then_change)
+    assert run(ledger, [first, second]) == 0
+    sums = [next(d.glob(f"*/{backup_module.SUMS_NAME}")).read_text() for d in (first, second)]
+    assert sums[0] == sums[1]
+    copied = next(second.glob("*/ledger-x-capture.json")).read_text()
+    assert copied == "first"

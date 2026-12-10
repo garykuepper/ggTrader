@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -157,19 +158,28 @@ class LedgerBackup:
             # Verify the live ledger first so a damaged ledger is never copied as a good backup.
             verify_ledger(self.ledger_root, expected_pin=_read_pin_payload(self.pin_file))
             stamp = (now or datetime.now(timezone.utc)).strftime(STAMP_FORMAT)
-            for original, resolved, problem in checked:
-                try:
-                    if resolved is None:
-                        raise ValueError(problem)
-                    # Recheck after the lock wait: the volume may have unmounted meanwhile.
-                    self._require_mounted(original, resolved, mounts)
-                    report.messages.append(self._copy_to(resolved, stamp))
-                except Exception as exc:  # noqa: BLE001 - keep going to the next destination
-                    report.failures.append(f"backup to {original} failed: {exc}")
+            # Read the live files once so every destination gets the same snapshot.
+            with tempfile.TemporaryDirectory(prefix="b5-backup-") as scratch:
+                snapshot = Path(scratch) / "snapshot"
+                snapshot.mkdir()
+                sums = self._stage(snapshot)
+                verify_ledger(
+                    snapshot / self.ledger_root.name,
+                    expected_pin=_read_pin_payload(snapshot / self.pin_file.name),
+                )
+                for original, resolved, problem in checked:
+                    try:
+                        if resolved is None:
+                            raise ValueError(problem)
+                        # Recheck after the lock wait: the volume may have unmounted meanwhile.
+                        self._require_mounted(original, resolved, mounts)
+                        report.messages.append(self._copy_to(resolved, stamp, snapshot, sums))
+                    except Exception as exc:  # noqa: BLE001 - keep going to the next destination
+                        report.failures.append(f"backup to {original} failed: {exc}")
         return report
 
-    def _copy_to(self, destination: Path, stamp: str) -> str:
-        """Write one verified copy, or report that nothing changed since the last one."""
+    def _copy_to(self, destination: Path, stamp: str, snapshot: Path, sums: dict[str, str]) -> str:
+        """Publish the one staged snapshot here, or report nothing changed since the last copy."""
         if not destination.exists():
             destination.mkdir(parents=True, mode=0o700)
         final = destination / stamp
@@ -178,15 +188,16 @@ class LedgerBackup:
         for leftover in destination.glob(".tmp-*"):
             if STAGING_PATTERN.fullmatch(leftover.name) and not leftover.is_symlink():
                 shutil.rmtree(leftover, ignore_errors=True)
+        if sums == self._intact_latest_sums(destination):
+            return f"unchanged since the last copy in {destination}"
         staging = destination / f".tmp-{stamp}"
-        staging.mkdir(mode=0o700)
         try:
-            sums = self._stage(staging)
-            if sums == self._intact_latest_sums(destination):
-                return f"unchanged since the last copy in {destination}"
-            copied = staging / self.ledger_root.name
+            shutil.copytree(snapshot, staging)
+            staging.chmod(0o700)
+            if self._sums(staging) != sums:
+                raise OSError(f"copy in {destination} does not match the snapshot")
             pin = staging / self.pin_file.name
-            verify_ledger(copied, expected_pin=_read_pin_payload(pin))
+            verify_ledger(staging / self.ledger_root.name, expected_pin=_read_pin_payload(pin))
             lines = [f"{digest}  {name}\n" for name, digest in sorted(sums.items())]
             (staging / SUMS_NAME).write_text("".join(lines))
             staging.rename(final)
