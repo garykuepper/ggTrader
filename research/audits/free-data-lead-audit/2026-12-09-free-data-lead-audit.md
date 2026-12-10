@@ -59,7 +59,7 @@ established no value. The raw results preserve the full Kaggle listings. [Raw re
 | `brauer-fx-etf-pdf` | Yes | HTTP 206 | — | — | 262,144 bytes sampled of 1,393,894 bytes | No. The prefix confirmed a PDF signature. The forecast direction remains unverified. |
 | `peru-gdp-zenodo` | Yes | HTTP 200 | — | — | 186,553 bytes sampled of 186,553 bytes | No. Search results only. GDP release and vintage fields are unverified. |
 | `sffed-usmpd` | No | HTTP 200 | — | — | 119,059 bytes sampled | No. The tested URL returned HTML. |
-| `cboe-vix3m` | No | HTTP 307 | — | — | — | No. The tested URL returned a temporary redirect. |
+| `cboe-vix3m` | No | HTTP 307 after redirect attempts | — | — | — | No. The tested URL returned a temporary redirect. |
 | `fraser-h15` | No | HTTP request failed | — | — | — | No. The read timed out. |
 | `bis-cbpol` | No | HTTP 404 | — | — | — | No. The queried endpoint returned 404. |
 | `eia-natgas` | No | HTTP 206 | — | — | 11,758 bytes sampled of 11,758 bytes | No. The partial response contained HTML. |
@@ -99,12 +99,20 @@ For the attention lead, the single Wikimedia sample supports a follow-up check o
 time, handling of renamed pages, and treatment of automated traffic. This run cannot establish
 historical consistency from one file. [Raw results](_summary.json).
 
-## 4. Completed checks
+## 4. Completed checks and unverified leads
 
 All 23 configured remote endpoints were probed. The cleaned CRSP file and two other CRSP
 files appeared in the Kaggle listings under filenames already held. The companion sample
 did not establish volume, delisting returns, or security-name histories. Full listings and
 probe errors are recorded in the JSON. [Raw results](_summary.json).
+
+Five leads remain unverified. For `jwigginton-sp500-eps` and `chuyin-eps`, verify the
+Hugging Face resolve URLs, which returned HTTP 404 despite the files appearing in the
+repository trees. The `cboe-vix3m` probe returned HTTP 307 after redirect attempts.
+Check the CBOE data URL before retrying. Retry `fraser-h15` after the read timeout.
+Check the `bis-cbpol` endpoint, which returned HTTP 404, and record any timeout or
+access block on retry.
+[Raw results](_summary.json).
 
 ## 5. First operational action
 
@@ -113,7 +121,13 @@ in a historical test.** The key match resolves the identifier question on the he
 The November 2027 label makes the distinction between a row's month and the date its values
 were available material. [Raw results](_summary.json).
 
-## 6. Parked checks
+## 6. Next actions and parked checks
+
+- Re-probe the verified Hugging Face resolve URLs for `jwigginton-sp500-eps` and
+  `chuyin-eps` and check the earnings-estimate fields in any returned sample.
+- Verify the CBOE data endpoint for `cboe-vix3m` before re-probing it.
+- Retry the timed-out `fraser-h15` read. Check the `bis-cbpol` endpoint and distinguish
+  another HTTP 404 from a timeout or access block on retry.
 
 MarketParquet exit coverage remains unverified because the tested guide returned HTML.
 An actual price file is needed before comparing coverage against a dated exchange or SEC

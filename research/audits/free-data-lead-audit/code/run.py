@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ggTrader.utils.binding import binding
+from ggTrader.utils.io import write_json
 from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
@@ -49,8 +50,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    from ggTrader.utils.io import write_json
-
     started = datetime.now(UTC).isoformat(timespec="seconds")
     leads = [] if args.skip_remote else probe_all_leads()
     overlap = None
@@ -58,9 +57,9 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_osap:
         try:
             overlap = compute_osap_crsp_overlap(args.osap_path, args.crsp_path)
-        except (ImportError, OSError, ValueError) as exc:
-            overlap_error = str(exc)
-            logging.error("OSAP/CRSP overlap failed: %s", exc)
+        except Exception as exc:
+            overlap_error = f"{type(exc).__name__}: {exc}"
+            logging.error("OSAP/CRSP overlap failed: %s", overlap_error)
 
     payload = {
         "started_utc": started,
