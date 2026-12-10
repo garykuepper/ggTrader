@@ -1,0 +1,10 @@
+[Unit]
+Description=Run ggTrader B5 Option A evening bar capture before 20:30 ET decision cutoff
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 20:20:00 America/New_York
+Persistent=false
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
