@@ -161,3 +161,23 @@ def test_new_download_dir_is_fresh(tmp_path: Path) -> None:
     assert directory.is_dir()
     with pytest.raises(FileExistsError):
         new_download_dir(tmp_path, "audit", today)
+
+
+def test_non_sec_user_agent_is_neutral_on_every_hop(tmp_path: Path) -> None:
+    """A custom identification value must never reach a non-SEC host."""
+    target = "https://another.invalid/data.csv"
+    opener = Mock(side_effect=[response(302, Location=target), response(200, b"abc")])
+
+    record = download_file(
+        URL,
+        tmp_path / "data.csv",
+        source_id="source",
+        opener=opener,
+        headers_for=lambda url: {"user-agent": "private-contact"},
+    )
+
+    assert record.complete
+    assert [call.args[0].get_header("User-agent") for call in opener.call_args_list] == [
+        "ggTrader-data-audit/1.0",
+        "ggTrader-data-audit/1.0",
+    ]

@@ -9,7 +9,7 @@ from urllib.request import HTTPSHandler, Request
 from urllib.response import addinfourl
 
 import pytest
-from download import write_manifest
+from download import NEUTRAL_USER_AGENT, write_manifest
 from sec_fetch import SecUserAgentMissing, download_sec_file, load_contact_line, sec_headers_for
 
 pytestmark = pytest.mark.study
@@ -44,7 +44,7 @@ def test_redirect_off_sec_drops_contact(tmp_path: Path) -> None:
     first_request, second_request = [call.args[0] for call in opener.call_args_list]
     assert first_request.get_header("User-agent") == "test-contact"
     assert second_request.full_url == target
-    assert not second_request.has_header("User-agent")
+    assert second_request.get_header("User-agent") == NEUTRAL_USER_AGENT
 
 
 def test_default_opener_rebuilds_headers_after_sec_redirect(
@@ -73,7 +73,14 @@ def test_default_opener_rebuilds_headers_after_sec_redirect(
 
     assert record.complete
     assert [request.full_url for request in requests] == [URL, target]
-    assert [request.get_header("User-agent") for request in requests] == ["test-contact", None]
+    assert [(request.get_method(), request.data, request.timeout) for request in requests] == [
+        ("GET", None, 60.0),
+        ("GET", None, 60.0),
+    ]
+    assert [request.get_header("User-agent") for request in requests] == [
+        "test-contact",
+        NEUTRAL_USER_AGENT,
+    ]
 
 
 def test_contact_absent_from_record_manifest_and_errors(tmp_path: Path) -> None:

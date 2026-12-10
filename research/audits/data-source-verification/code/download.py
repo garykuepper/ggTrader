@@ -18,6 +18,7 @@ from ggTrader.utils.io import write_json
 
 Opener = Callable[[Request, float], Any]
 
+NEUTRAL_USER_AGENT = "ggTrader-data-audit/1.0"
 BLOCKED_STATUSES = {401, 403, 429}
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 DATA_SUFFIXES = {".csv", ".gz", ".json", ".parquet", ".pdf", ".tsv", ".xls", ".xlsx", ".zip"}
@@ -66,7 +67,13 @@ def _open_hop(
     headers_for: Callable[[str], Mapping[str, str]] | None,
 ) -> Any:
     """Open one HTTP hop and treat urllib's status errors as responses."""
-    request = Request(url, headers=dict(headers_for(url)) if headers_for is not None else {})
+    headers = dict(headers_for(url)) if headers_for is not None else {}
+    target = urlsplit(url)
+    host = target.hostname or ""
+    if target.scheme != "https" or (host != "sec.gov" and not host.endswith(".sec.gov")):
+        headers = {name: value for name, value in headers.items() if name.lower() != "user-agent"}
+        headers["User-Agent"] = NEUTRAL_USER_AGENT
+    request = Request(url, headers=headers)
     try:
         return opener(request, timeout)
     except HTTPError as response:
@@ -105,7 +112,11 @@ def download_file(
             if opener is None:
                 http = build_opener(_NoRedirect())
                 http.addheaders = []
-                opener = http.open
+
+                def open_request(request: Request, timeout: float) -> Any:
+                    return http.open(request, timeout=timeout)
+
+                opener = open_request
             for _ in range(max_redirects + 1):
                 if urlsplit(hop_url).scheme not in {"http", "https"}:
                     error = "invalid_url_scheme"
