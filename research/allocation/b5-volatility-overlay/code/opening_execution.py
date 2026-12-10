@@ -15,6 +15,8 @@ from fractions import Fraction
 from zoneinfo import ZoneInfo
 
 _EASTERN = ZoneInfo("America/New_York")
+AMENDED_CUTOFF_TIME = time(20, 30)
+FALLBACK_CUTOFF_TIME = time(9, 0)
 _SYMBOLS = ("SPY", "BIL")
 _COST = Decimal("0.0005")
 _RESERVE = Decimal("0.005")
@@ -126,10 +128,25 @@ def size_at_close(
     held: tuple[int, int],
     split: SplitEvidence | None = None,
     split_basis: Decimal | None = None,
+    cutoff_time: time = time(20, 0),
+    decision_cutoff: datetime | None = None,
 ) -> CloseOrder:
     """Size from the decision session using a caller-supplied regular calendar."""
     if signal_session != decision_session or next_session <= decision_session:
         raise ValueError("Expected a decision-session signal and a later next session")
+    if type(cutoff_time) is not time or cutoff_time.tzinfo is not None:
+        raise ValueError("Expected a naive cutoff time")
+    opening = datetime.combine(next_session, time(9, 30), _EASTERN)
+    if decision_cutoff is not None:
+        if not isinstance(decision_cutoff, datetime) or decision_cutoff.utcoffset() is None:
+            raise ValueError("Decision cutoff must have a timezone")
+        earliest_decision = datetime.combine(decision_session, time(9, 30), _EASTERN)
+        if (
+            not earliest_decision.astimezone(UTC)
+            <= decision_cutoff.astimezone(UTC)
+            < opening.astimezone(UTC)
+        ):
+            raise ValueError("Invalid decision cutoff timing")
     if not _nonnegative(spy_weight) or spy_weight > 1:
         raise ValueError("SPY weight must be finite and between zero and one")
     if not _nonnegative(close_equity) or close_equity == 0:
@@ -142,8 +159,12 @@ def size_at_close(
     references = [Fraction(price) for price in raw_closes]
     position = None
     if split is not None:
-        cutoff = datetime.combine(decision_session, time(20), _EASTERN)
-        opening = datetime.combine(next_session, time(9, 30), _EASTERN)
+        if decision_cutoff is not None:
+            cutoff = decision_cutoff
+        elif cutoff_time < time(9, 30):
+            cutoff = datetime.combine(next_session, cutoff_time, _EASTERN)
+        else:
+            cutoff = datetime.combine(decision_session, cutoff_time, _EASTERN)
         if (
             not isinstance(split.effective_at, datetime)
             or split.effective_at.utcoffset() is None

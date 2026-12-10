@@ -4,8 +4,16 @@ from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+import pandas_market_calendars as mcal
 import pytest
-from volatility_signal import DatedReturn, calculate_signal
+from volatility_signal import (
+    AMENDED_DECISION_TIME,
+    FALLBACK_DECISION_TIME,
+    DatedReturn,
+    FrozenCalibrationPrefix,
+    build_frozen_prefix,
+    calculate_signal,
+)
 
 pytestmark = pytest.mark.study
 EASTERN = ZoneInfo("America/New_York")
@@ -140,3 +148,169 @@ def test_require_every_declared_session_in_order(problem: str) -> None:
 
     with pytest.raises(ValueError, match="session"):
         calculate_signal(sessions, rows, sessions[-1], cutoff(sessions[-1]))
+
+
+def _case_f_calendar() -> tuple[tuple[date, ...], date, date]:
+    """Return the Case (f) 273-close prefix sessions, early close, and next open."""
+    nyse = mcal.get_calendar("NYSE")
+    schedule = nyse.schedule(start_date="2026-10-26", end_date="2027-11-29")
+    sessions = [ts.date() for ts in schedule.index]
+    prefix_sessions = tuple(sessions[:273])
+    assert prefix_sessions[0] == date(2026, 10, 26)
+    assert prefix_sessions[-1] == date(2027, 11, 24)
+    assert sessions[273] == date(2027, 11, 26)
+    assert sessions[274] == date(2027, 11, 29)
+    return prefix_sessions, sessions[273], sessions[274]
+
+
+def _case_f_prefix(prefix_sessions: tuple[date, ...]) -> FrozenCalibrationPrefix:
+    """Build the Case (f) 273-close prefix with 0.01 returns at multiples of 21."""
+    closes = [100.0 * (1.01 ** (i // 21 - 12)) for i in range(len(prefix_sessions))]
+    prefix_returns = [(closes[i] - closes[i - 1]) / closes[i - 1] for i in range(1, len(closes))]
+    return build_frozen_prefix(prefix_sessions, prefix_returns)
+
+
+def test_calculate_signal_accepts_frozen_prefix_and_enforces_live_2030_cutoff() -> None:
+    prefix_sessions, early_session, _ = _case_f_calendar()
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    live_rows = [DatedReturn(early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02)]
+    live_closes = {early_session: time(13, 0)}
+    as_of = datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN)
+
+    for tampered_prefix in (
+        replace(valid_prefix, sha256="0" * 64),
+        replace(valid_prefix, returns=(0.02,) + valid_prefix.returns[1:]),
+        replace(
+            valid_prefix,
+            sessions=(date(2026, 10, 23),) + valid_prefix.sessions[1:],
+        ),
+    ):
+        with pytest.raises(ValueError, match="frozen calibration prefix hash"):
+            calculate_signal(
+                [early_session],
+                live_rows,
+                early_session,
+                as_of,
+                decision_time=AMENDED_DECISION_TIME,
+                session_closes=live_closes,
+                frozen_prefix=tampered_prefix,
+            )
+
+    signal = calculate_signal(
+        [early_session],
+        live_rows,
+        early_session,
+        as_of,
+        decision_time=AMENDED_DECISION_TIME,
+        session_closes=live_closes,
+        frozen_prefix=valid_prefix,
+    )
+    assert signal.cutoff.hour == 20 and signal.cutoff.minute == 30
+    assert signal.estimate_count == 253
+    assert signal.annualized_variance == pytest.approx(0.0048)
+    assert signal.expanding_median == pytest.approx(0.0012)
+    assert signal.spy_weight == pytest.approx(0.25)
+
+    # Full-calendar invocation (prefix sessions + live sessions) must produce identical output.
+    full_signal = calculate_signal(
+        [*prefix_sessions, early_session],
+        live_rows,
+        early_session,
+        as_of,
+        decision_time=AMENDED_DECISION_TIME,
+        session_closes=live_closes,
+        frozen_prefix=valid_prefix,
+    )
+    assert full_signal == signal
+
+
+def test_calculate_signal_rejects_early_close_pre_close_release() -> None:
+    prefix_sessions, early_session, _ = _case_f_calendar()
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    pre_close_row = [
+        DatedReturn(early_session, datetime(2027, 11, 26, 12, 59, 59, tzinfo=EASTERN), 0.02)
+    ]
+    with pytest.raises(ValueError, match="availability"):
+        calculate_signal(
+            [early_session],
+            pre_close_row,
+            early_session,
+            datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )
+
+
+def test_calculate_signal_0900_fallback_cutoff_boundary() -> None:
+    prefix_sessions, early_session, next_session = _case_f_calendar()
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    fallback_cutoff = datetime.combine(next_session, FALLBACK_DECISION_TIME, EASTERN)
+    live_closes = {early_session: time(13, 0)}
+
+    on_time = [DatedReturn(early_session, fallback_cutoff, 0.02)]
+    signal = calculate_signal(
+        [early_session],
+        on_time,
+        early_session,
+        fallback_cutoff,
+        decision_time=FALLBACK_DECISION_TIME,
+        decision_cutoff=fallback_cutoff,
+        session_closes=live_closes,
+        frozen_prefix=valid_prefix,
+    )
+    assert signal.cutoff == fallback_cutoff
+    assert signal.spy_weight == pytest.approx(0.25)
+
+    late = [DatedReturn(early_session, fallback_cutoff + timedelta(seconds=1), 0.02)]
+    with pytest.raises(ValueError, match="availability"):
+        calculate_signal(
+            [early_session],
+            late,
+            early_session,
+            fallback_cutoff,
+            decision_time=FALLBACK_DECISION_TIME,
+            decision_cutoff=fallback_cutoff,
+            session_closes=live_closes,
+            frozen_prefix=valid_prefix,
+        )
+
+    # 09:00 on decision_session itself precedes the close and must fail closed.
+    with pytest.raises(ValueError, match="cutoff"):
+        calculate_signal(
+            [early_session],
+            on_time,
+            early_session,
+            fallback_cutoff,
+            decision_time=FALLBACK_DECISION_TIME,
+            session_closes=live_closes,
+            frozen_prefix=valid_prefix,
+        )
+
+
+def test_calculate_signal_rejects_short_or_mismatched_prefix() -> None:
+    prefix_sessions, early_session, _ = _case_f_calendar()
+    short_prefix = build_frozen_prefix(prefix_sessions[:-1], (0.01,) * 271)
+    live_rows = [DatedReturn(early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02)]
+    with pytest.raises(ValueError, match="273|prefix"):
+        calculate_signal(
+            [early_session],
+            live_rows,
+            early_session,
+            datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=short_prefix,
+        )
+
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    with pytest.raises(ValueError, match="prefix"):
+        calculate_signal(
+            [prefix_sessions[-1], early_session],
+            live_rows,
+            early_session,
+            datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )

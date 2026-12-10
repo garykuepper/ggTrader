@@ -1,6 +1,9 @@
 """Calculate the proposed B5 weight from explicitly dated synthetic total returns."""
 
-from collections.abc import Sequence
+import hashlib
+import json
+import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from sys import float_info
@@ -12,6 +15,8 @@ from numpy.lib.stride_tricks import sliding_window_view
 EASTERN = ZoneInfo("America/New_York")
 SYNTHETIC_CLOSE = time(16)
 DECISION_TIME = time(20)
+AMENDED_DECISION_TIME = time(20, 30)
+FALLBACK_DECISION_TIME = time(9, 0)
 RETURN_COUNT = 21
 MIN_ESTIMATES = 252
 SESSIONS_PER_YEAR = 252
@@ -27,6 +32,15 @@ class DatedReturn:
 
 
 @dataclass(frozen=True)
+class FrozenCalibrationPrefix:
+    """Pre-registration verified 273-close return prefix with pinned SHA-256."""
+
+    sessions: tuple[date, ...]
+    returns: tuple[float, ...]
+    sha256: str
+
+
+@dataclass(frozen=True)
 class Signal:
     """The candidate weight and the estimates that support it at the cutoff."""
 
@@ -36,9 +50,91 @@ class Signal:
     expanding_median: float
     spy_weight: float
 
+    @property
+    def cutoff(self) -> datetime:
+        """Return the decision cutoff instant."""
+        return self.available_at
+
+
+def compute_prefix_sha256(sessions: Sequence[date], returns: Sequence[float]) -> str:
+    """Return the canonical SHA-256 hex digest of a calibration prefix."""
+    payload = {
+        "sessions": [session.isoformat() for session in sessions],
+        "returns": [float(value) for value in returns],
+    }
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def build_frozen_prefix(
+    sessions: Sequence[date], returns: Sequence[float]
+) -> FrozenCalibrationPrefix:
+    """Construct a FrozenCalibrationPrefix with its canonical SHA-256 digest."""
+    session_tuple = tuple(sessions)
+    return_tuple = tuple(float(value) for value in returns)
+    return FrozenCalibrationPrefix(
+        session_tuple, return_tuple, compute_prefix_sha256(session_tuple, return_tuple)
+    )
+
+
+def _validate_frozen_prefix(prefix: FrozenCalibrationPrefix) -> None:
+    """Validate structure, numeric bounds, and SHA-256 of a frozen prefix."""
+    if not isinstance(prefix, FrozenCalibrationPrefix):
+        raise ValueError("Invalid frozen calibration prefix")
+    if (
+        not isinstance(prefix.sessions, tuple)
+        or not isinstance(prefix.returns, tuple)
+        or not isinstance(prefix.sha256, str)
+    ):
+        raise ValueError("Invalid frozen calibration prefix structure")
+    if len(prefix.sessions) != len(prefix.returns) + 1:
+        raise ValueError("Invalid frozen calibration prefix length")
+    if any(type(session) is not date for session in prefix.sessions) or any(
+        later <= earlier for earlier, later in zip(prefix.sessions, prefix.sessions[1:])
+    ):
+        raise ValueError("Frozen calibration prefix sessions must be strictly increasing dates")
+    if any(
+        type(value) not in (float, int)
+        or not math.isfinite(value)
+        or not -1 < value <= float_info.max
+        for value in prefix.returns
+    ):
+        raise ValueError("Invalid total return value in frozen calibration prefix")
+    expected_hash = compute_prefix_sha256(prefix.sessions, prefix.returns)
+    if prefix.sha256 != expected_hash:
+        raise ValueError("Invalid frozen calibration prefix hash")
+    required_sessions = RETURN_COUNT + MIN_ESTIMATES
+    if len(prefix.sessions) < required_sessions:
+        raise ValueError(f"Frozen calibration prefix requires at least {required_sessions} closes")
+
+
+def _validate_session_closes(session_closes: Mapping[date, time] | None) -> None:
+    """Validate an optional per-session scheduled close time mapping."""
+    if session_closes is None:
+        return
+    if not isinstance(session_closes, Mapping):
+        raise ValueError("session_closes must be a mapping of session dates to naive close times")
+    for session, close_time in session_closes.items():
+        if (
+            type(session) is not date
+            or type(close_time) is not time
+            or close_time.tzinfo is not None
+        ):
+            raise ValueError("Invalid entry in session_closes")
+
 
 def calculate_signal(
-    sessions: Sequence[date], returns: Sequence[DatedReturn], decision: date, as_of: datetime
+    sessions: Sequence[date],
+    returns: Sequence[DatedReturn],
+    decision: date,
+    as_of: datetime,
+    *,
+    decision_time: time = DECISION_TIME,
+    decision_cutoff: datetime | None = None,
+    session_closes: Mapping[date, time] | None = None,
+    frozen_prefix: FrozenCalibrationPrefix | None = None,
 ) -> Signal:
     """Use the ordered synthetic session prefix through the decision cutoff.
 
@@ -48,7 +144,24 @@ def calculate_signal(
     """
     if type(decision) is not date:
         raise ValueError("decision must be a session date")
-    cutoff = datetime.combine(decision, DECISION_TIME, EASTERN)
+    if type(decision_time) is not time or decision_time.tzinfo is not None:
+        raise ValueError("decision_time must be a naive time")
+    _validate_session_closes(session_closes)
+
+    def _close_time(session: date) -> time:
+        if session_closes is not None and session in session_closes:
+            return session_closes[session]
+        return SYNTHETIC_CLOSE
+
+    decision_close = datetime.combine(decision, _close_time(decision), EASTERN)
+    if decision_cutoff is not None:
+        if not isinstance(decision_cutoff, datetime) or decision_cutoff.utcoffset() is None:
+            raise ValueError("decision_cutoff must have a timezone")
+        cutoff = decision_cutoff.astimezone(EASTERN)
+    else:
+        cutoff = datetime.combine(decision, decision_time, EASTERN)
+    if cutoff.astimezone(UTC) < decision_close.astimezone(UTC):
+        raise ValueError("decision cutoff cannot precede the decision session close")
     if not isinstance(as_of, datetime) or as_of.utcoffset() is None:
         raise ValueError("as-of instant must have a timezone")
     if as_of.astimezone(UTC) < cutoff.astimezone(UTC):
@@ -58,21 +171,49 @@ def calculate_signal(
         later <= earlier for earlier, later in zip(sessions, sessions[1:])
     ):
         raise ValueError("expected session dates must be in strictly increasing order")
-    values = []
-    previous = None
-    for index, session in enumerate(sessions):
-        if type(session) is not date or (previous is not None and session <= previous):
-            raise ValueError("expected session dates must be in strictly increasing order")
+
+    if frozen_prefix is not None:
+        _validate_frozen_prefix(frozen_prefix)
+        prefix_end = frozen_prefix.sessions[-1]
+        if decision < prefix_end:
+            raise ValueError("decision cannot precede the frozen calibration prefix")
+        if not sessions:
+            raise ValueError("decision session is missing from the synthetic calendar")
+        values = [float(value) for value in frozen_prefix.returns]
+        if sessions[0] <= prefix_end:
+            prefix_len = len(frozen_prefix.sessions)
+            if len(sessions) < prefix_len or tuple(sessions[:prefix_len]) != frozen_prefix.sessions:
+                raise ValueError("sessions do not match the frozen calibration prefix")
+            live_sessions = sessions[prefix_len:]
+            previous: date | None = prefix_end
+        else:
+            live_sessions = sessions
+            previous = prefix_end
+        has_initial_close = False
+    else:
+        values = []
+        live_sessions = sessions
+        previous = None
+        has_initial_close = True
+
+    return_index = 0
+    for index, session in enumerate(live_sessions):
         if session > decision:
             break
-        if index:
-            if index > len(returns):
+        if not has_initial_close or index > 0:
+            if return_index >= len(returns):
                 raise ValueError(f"missing return for session {session}")
-            row = returns[index - 1]
+            row = returns[return_index]
+            return_index += 1
             if not isinstance(row, DatedReturn) or row.session != session:
                 raise ValueError(f"invalid or out-of-order return for session {session}")
-            close = datetime.combine(session, SYNTHETIC_CLOSE, EASTERN).astimezone(UTC)
-            deadline = datetime.combine(session, DECISION_TIME, EASTERN).astimezone(UTC)
+            close_time = _close_time(session)
+            close = datetime.combine(session, close_time, EASTERN).astimezone(UTC)
+            if session == decision:
+                deadline = cutoff.astimezone(UTC)
+            else:
+                prior_time = decision_time if decision_time >= close_time else AMENDED_DECISION_TIME
+                deadline = datetime.combine(session, prior_time, EASTERN).astimezone(UTC)
             released = row.available_at
             if (
                 not isinstance(released, datetime)
@@ -82,7 +223,7 @@ def calculate_signal(
                 raise ValueError(f"invalid return availability for session {session}")
             if type(row.value) not in (float, int) or not -1 < row.value <= float_info.max:
                 raise ValueError(f"invalid total return value for session {session}")
-            values.append(row.value)
+            values.append(float(row.value))
         previous = session
         if session == decision:
             break
@@ -90,7 +231,7 @@ def calculate_signal(
         raise ValueError("decision session is missing from the synthetic calendar")
     last_session = decision
     calendar = set(sessions)
-    for row in returns[len(values) :]:
+    for row in returns[return_index:]:
         if not isinstance(row, DatedReturn) or type(row.session) is not date:
             raise ValueError("invalid future return session")
         if row.session <= last_session or row.session not in calendar:

@@ -1,12 +1,21 @@
 """Join the B5 signal and opening checks on declared synthetic evidence."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
 from opening_execution import CloseOrder, OpenResult, SplitEvidence, fill_next_open, size_at_close
-from volatility_signal import EASTERN, SYNTHETIC_CLOSE, DatedReturn, Signal, calculate_signal
+from volatility_signal import (
+    DECISION_TIME,
+    EASTERN,
+    FALLBACK_DECISION_TIME,
+    SYNTHETIC_CLOSE,
+    DatedReturn,
+    FrozenCalibrationPrefix,
+    Signal,
+    calculate_signal,
+)
 
 _SYNTHETIC_OPEN = time(9, 30)
 
@@ -77,28 +86,50 @@ def prepare_synthetic_order(
     held: tuple[int, int],
     *,
     split_basis: Decimal | None = None,
+    decision_time: time = DECISION_TIME,
+    decision_cutoff: datetime | None = None,
+    session_closes: Mapping[date, time] | None = None,
+    frozen_prefix: FrozenCalibrationPrefix | None = None,
 ) -> tuple[Signal, CloseOrder]:
     """Lock the synthetic share ceilings and reserve using decision-close inputs."""
-    signal = calculate_signal(sessions, returns, decision, as_of)
+    signal = calculate_signal(
+        sessions,
+        returns,
+        decision,
+        as_of,
+        decision_time=decision_time,
+        decision_cutoff=decision_cutoff,
+        session_closes=session_closes,
+        frozen_prefix=frozen_prefix,
+    )
+    close_time = (
+        session_closes[decision]
+        if session_closes is not None and decision in session_closes
+        else SYNTHETIC_CLOSE
+    )
     market = _require_market(
-        close, datetime.combine(decision, SYNTHETIC_CLOSE, EASTERN), signal.available_at, "close"
+        close, datetime.combine(decision, close_time, EASTERN), signal.available_at, "close"
     )
     next_index = sessions.index(decision) + 1
     if next_index == len(sessions):
         raise ValueError("The next session is missing from the synthetic calendar")
     next_session = sessions[next_index]
     scheduled = datetime.combine(next_session, _SYNTHETIC_OPEN, EASTERN)
+    if signal.available_at.astimezone(UTC) >= scheduled.astimezone(UTC):
+        raise ValueError("Decision cutoff cannot be at or after the next open")
     split = _require_split(market, scheduled, signal.available_at)
     order = size_at_close(
         decision_session=decision,
         next_session=next_session,
-        signal_session=signal.available_at.date(),
+        signal_session=decision,
         spy_weight=Decimal(str(signal.spy_weight)),
         close_equity=close_equity,
         raw_closes=market.prices,
         held=held,
         split=split,
         split_basis=split_basis,
+        cutoff_time=decision_time,
+        decision_cutoff=signal.available_at,
     )
     return signal, order
 
@@ -109,12 +140,31 @@ def fill_synthetic_open(
     settled_cash: Decimal,
     *,
     sale_proceeds_eligible: bool | None,
+    opening_cutoff: datetime | None = None,
 ) -> OpenResult:
     """Fill the submitted synthetic order only at its declared next open."""
     scheduled = datetime.combine(order.next_session, _SYNTHETIC_OPEN, EASTERN)
-    market = _require_market(opening, scheduled, scheduled, "opening")
+    if opening_cutoff is not None:
+        if (
+            not isinstance(opening_cutoff, datetime)
+            or opening_cutoff.utcoffset() is None
+            or opening_cutoff.astimezone(UTC) < scheduled.astimezone(UTC)
+        ):
+            raise ValueError("Invalid opening cutoff timing")
+        latest_open = opening_cutoff
+    else:
+        latest_open = scheduled
+    market = _require_market(opening, scheduled, latest_open, "opening")
     submitted_split = order.split.evidence if order.split is not None else None
-    cutoff = submitted_split.available_at if submitted_split is not None else scheduled
+    pre_open_split_cutoff = datetime.combine(order.next_session, FALLBACK_DECISION_TIME, EASTERN)
+    if submitted_split is not None:
+        cutoff = (
+            min(submitted_split.available_at, pre_open_split_cutoff)
+            if opening_cutoff is not None
+            else submitted_split.available_at
+        )
+    else:
+        cutoff = pre_open_split_cutoff if opening_cutoff is not None else scheduled
     if _require_split(market, scheduled, cutoff) != submitted_split:
         raise ValueError("Opening split evidence must match the submitted order")
     return fill_next_open(
