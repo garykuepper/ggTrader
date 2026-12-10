@@ -15,6 +15,7 @@ reports = [
 results = [
     "_b5_volatility_overlay_results.json",
     "_b5_volatility_overlay_option_a_pilot.json",
+    "_b5_volatility_overlay_prospective_registration.json",
 ]
 uses_lib = []
 allow_paper_imports = false

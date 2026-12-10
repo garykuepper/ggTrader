@@ -1,0 +1,101 @@
+{
+  "study": "b5-volatility-overlay",
+  "kind": "prospective_registration",
+  "option": "Option A-B5",
+  "approved_at": "2026-12-10T07:06:33+00:00",
+  "approval_note": "10k and I approve",
+  "initialized_at": "2026-12-10T08:50:25.342196+00:00",
+  "registered_at": "2026-12-10T08:50:48.033383+00:00",
+  "eval_start": "2026-12-11",
+  "signal_baseline_session": "2026-12-10",
+  "eval_end": "2027-09-30",
+  "terminal_accounting_cutoff": "2028-06-30T23:59:59-04:00",
+  "pair": [
+    "SPY",
+    "BIL"
+  ],
+  "dtb3_proxy_status": "deferred",
+  "opening_book": {
+    "opening_wealth_per_arm": 10000.0,
+    "arms": [
+      "overlay",
+      "monthly_75_25",
+      "spy_buy_hold"
+    ],
+    "manifest_version": 26,
+    "tax_rates": {
+      "short_term": 0.37,
+      "long_term": 0.2
+    },
+    "lot_relief": "HIFO",
+    "execution_cost_bps_per_side": 10,
+    "sale_proceeds_eligible": false
+  },
+  "ledger_root_relative": "data/b5_option_a/prospective-b5-2026-12-11",
+  "ledger_pin": {
+    "record_count": 6,
+    "final_record_sha256": "19071fa94ec622d524155d8207d2b317747097ebd9e215a8af52f4f1a1ef00bd"
+  },
+  "initialization_reconciliation": {
+    "ok": true,
+    "aligned": true,
+    "start": "2026-12-09",
+    "end": "2026-12-09",
+    "calendar_days": 1,
+    "missing_days": {
+      "SPY": [],
+      "BIL": []
+    },
+    "extra_days": {
+      "SPY": [],
+      "BIL": []
+    },
+    "price_errors": {
+      "SPY": [],
+      "BIL": []
+    },
+    "split_mismatches": {},
+    "dividend_mismatches": {},
+    "ssga_workbook_sha256": "8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6"
+  },
+  "frozen_calibration_prefix": {
+    "file_relative": "data/b5_option_a/prospective-b5-2026-12-11-frozen-prefix.json",
+    "first_session": "2025-11-07",
+    "last_session": "2026-12-09",
+    "close_count": 273,
+    "return_count": 272,
+    "sha256": "57830b2df3929acb4d8996853e42a01c8976907da172767e9ef698907e5691d4",
+    "pilot_ledger_pin": {
+      "record_count": 3070,
+      "final_record_sha256": "0d6c9bc2d3ec50975d7069872c277494b5560d38fd28e373801be46b11e48a8a"
+    }
+  },
+  "collector_schedule": {
+    "morning_timer": "ggtrader-b5-morning-capture.timer (Mon..Fri 08:40:00 America/New_York)",
+    "evening_timer": "ggtrader-b5-evening-capture.timer (Mon..Fri 20:20:00 America/New_York)",
+    "read_only": true,
+    "unautomated_settlement_gates": [
+      "brokerage_cash_receipts",
+      "state_street_ici_tax_classifications"
+    ]
+  },
+  "provenance": {
+    "git_sha": "b56f83bd66afd83ad988651fcacffa87e4920e8c",
+    "python": "3.12.13",
+    "code_sha256": {
+      "research/allocation/b5-volatility-overlay/code/b5_volatility_overlay.py": "c3fce4e5c68f9602a68b65e673f74598dddaf1cbdef7ea805ef063f9228c5720",
+      "research/allocation/b5-volatility-overlay/code/volatility_signal.py": "d47d1fc1ce003aa2123799eb1b6c0edc09b8def985d7b0aa296813ee24599347",
+      "research/allocation/b5-volatility-overlay/code/opening_execution.py": "2c00206f409b796a871b1f71c7b79a5a3862c28753abf2128976bfab810f93d1",
+      "research/allocation/b5-volatility-overlay/code/signal_to_open.py": "7390cffbd305d7783625bf728a249623739a62573a43e33bd32af6baa8d7d418",
+      "research/allocation/b5-volatility-overlay/code/b5_overlay_metrics.py": "748cb41a2992b2d1c1eccb8d5aec9d3afbaf03f3606f729b6e495338c09e70f5",
+      "research/allocation/b5-volatility-overlay/code/run.py": "c61ffea1615eb517bc5c33cd2211a703baf632333ccf4aa6720d68d2e72d38c0",
+      "research/allocation/b5-volatility-overlay/code/b5_option_a_pilot.py": "031ccf4fcf1126cd1cd8906758423ae3117266c4a473b4b17c06e28dfed12d40",
+      "src/ggTrader/lab/etf_capture.py": "b81045f908bcdda710048cda1dc603ce2b7b39720871bd11c63527ca8177115b",
+      "src/ggTrader/lab/etf_provider_contract.py": "8650212fe45f209d5fb39953781b9f1a7ba38b7fb67d4d8293be91ff4ec15477",
+      "src/ggTrader/lab/etf_provider_adapter.py": "031623d5a370099ab47423e7cd9e3e824c7a04a56166e89edd3c452c080d5c4c",
+      "src/ggTrader/lab/massive_c8_client.py": "f02135b82ce30a33a9eb79877882ca3715c097a60a36c33247cd5746a1d6223c",
+      "src/ggTrader/lab/research_accounting.py": "c1916f0f4838ebfa57274a83ced3c2b9bcf0daca56f438684ea7737bbbb6efdc",
+      "src/ggTrader/lab/research_accounting_journal.py": "e44e59d8205c2eef2c6a126fba01d50d420966f4ca926e1bdb1e98ace68ab3ec"
+    }
+  }
+}

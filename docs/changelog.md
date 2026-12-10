@@ -1,9 +1,18 @@
 # Changelog
 
 - 2026-12-10. Verified live Option A-B5 (`Massive Stocks Basic` `$0/month` + `State Street`
-  SPDR workbook for `SPY` and `BIL`) and prepared daily capture tooling following owner
-  authorization (`2026-12-10T07:06:33+00:00`: `$10,000` opening cash per arm, collector
-  deployment, prospective start; `DTB3` / ALFRED proxy kept deferred). Scoped
+  SPDR workbook for `SPY` and `BIL`), merged `feat/b5-option-a-pilot` (`b56f83bd` after two
+  independent vendor approvals from `codex/gpt-6.2-sol` and `claudeAgent/claude-sonnet-5-5` and
+  `--full` passing `6,326` core + `2,879` study tests), and **registered B5 prospective tracking**
+  (`2026-12-10T08:50:48Z`, following owner authorization `"10k and I approve"` at
+  `2026-12-10T07:06:33+00:00`: `--eval-start 2026-12-11`, baseline `2026-12-10 20:30 ET`,
+  `--eval-end 2027-09-30`, terminal cutoff `2028-06-30`, `$10,000` opening cash per arm across
+  `overlay`/`monthly_75_25`/`spy_buy_hold`; `DTB3` / ALFRED proxy kept deferred). Initialized
+  `.gitignore`d `data/b5_option_a/prospective-b5-2026-12-11` through `2026-12-09` (`6` records,
+  pin `19071fa94ec622d524155d8207d2b317747097ebd9e215a8af52f4f1a1ef00bd`), pinned trailing
+  `273`-close `SPY` warm-up (`2025-11-07`–`2026-12-09`, SHA-256 `57830b2d...`), and enabled
+  read-only Mon–Fri systemd user timers (`ggtrader-b5-morning-capture.timer` `08:40 ET`,
+  `ggtrader-b5-evening-capture.timer` `20:20 ET`). Scoped
   `parse_ssga_distributions_xlsx(..., start=..., end=...)` so two pre-window `2008–2009` `BIL`
   STCG rows no longer block `2024–2026` capture while keeping full-workbook defaults and
   in-window fail-closed checks intact. Generalized `massive_c8_client.py` (`_B5_ISSUERS`,
@@ -12,10 +21,11 @@
   `build_frozen_prefix_from_ledger`, atomic sidecar pin updates, tracked-path guards, and
   retained `issuer/ssga-*.xlsx` snapshots. Live verification (`2024-12-10`–`2026-12-09`, `501`
   sessions, `3,070` records, zero price/split/dividend mismatches across `8` `SPY` and `24`
-  `BIL` dividends), trailing `273`-close `SPY` warm-up (`2025-11-07`–`2026-12-09`), and a
-  `$10,000` 6-session clean smoke replay (`clock_mode = reclocked_historical_pilot`,
-  `2026-12-02`–`2026-12-09`) passed; observed brokerage cash receipts and State Street ICI
-  tax-character workbooks remain separate follow-up supplements before payout settlement.
+  `BIL` dividends) and a `$10,000` 6-session clean smoke replay (`clock_mode =
+  reclocked_historical_pilot`, `2026-12-02`–`2026-12-09`) passed; observed brokerage cash
+  receipts and State Street ICI tax-character workbooks remain separate follow-up supplements
+  before payout settlement.
+  [B5 registration record](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_prospective_registration.json),
   [B5 pilot summary](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_option_a_pilot.json),
   [B5 source decision](../research/audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md#authenticated-option-a-b5-pilot-verification--2026-12-10).
 
