@@ -9,6 +9,6 @@ TimeoutStartSec=60
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONPATH=%h/ggTrader/src
 WorkingDirectory=%h/ggTrader
-ExecStart=%h/ggTrader/.venv/bin/python -c "from ggTrader.paper.notifier import TelegramNotifier; q = chr(39); assert TelegramNotifier().send(f'B5 ledger check or capture FAILED; run: journalctl --user -u {q}ggtrader-b5-*{q} -n 60')"
+ExecStart=%h/ggTrader/.venv/bin/python -c "from ggTrader.paper.notifier import TelegramNotifier; q = chr(39); assert TelegramNotifier().send(f'B5 ledger check, capture or backup FAILED; run: journalctl --user -u {q}ggtrader-b5-*{q} -n 60')"
 StandardOutput=journal
 StandardError=journal

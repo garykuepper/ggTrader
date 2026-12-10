@@ -1,0 +1,11 @@
+[Unit]
+Description=Run ggTrader B5 ledger backup after each capture
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09:10:00 America/New_York
+OnCalendar=Mon..Fri *-*-* 20:50:00 America/New_York
+Persistent=false
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
