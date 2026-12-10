@@ -11,6 +11,6 @@ Environment=PYTHONPATH=%h/ggTrader/src
 WorkingDirectory=%h/ggTrader
 TimeoutStartSec=900
 MemoryMax=1G
-ExecStart=%h/ggTrader/.venv/bin/python %h/ggTrader/research/allocation/b5-volatility-overlay/code/b5_ledger_backup.py --ledger-root %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11 --ledger-pin %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11-latest.json --destination /media/thesix/ggTrader-data/b5-ledger-backups --destination %h/b5-ledger-backups
+ExecStart=%h/ggTrader/.venv/bin/python %h/ggTrader/research/allocation/b5-volatility-overlay/code/b5_ledger_backup.py --ledger-root %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11 --ledger-pin %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11-latest.json --destination %h/b5-ledger-backups --destination /media/thesix/ggTrader-data/b5-ledger-backups --require-mounted /media/thesix
 StandardOutput=journal
 StandardError=journal

@@ -70,27 +70,14 @@ def test_two_destinations_get_identical_sums(ledger: dict, tmp_path: Path) -> No
     assert sums[0] == sums[1]
 
 
-def test_unchanged_ledger_is_not_copied_again(ledger: dict, tmp_path: Path, capsys) -> None:
+def test_unchanged_ledger_is_not_copied_again(ledger: dict, tmp_path: Path) -> None:
     dest = tmp_path / "bk"
-    stamps = iter(["20261210T200000Z", "20261210T210000Z"])
-    real = backup_module.LedgerBackup.run
-
-    def fixed(self, destinations, *, now=None):
-        stamp = next(stamps)
-        return real(
-            self,
-            destinations,
-            now=datetime.strptime(stamp, backup_module.STAMP_FORMAT).replace(tzinfo=timezone.utc),
-        )
-
-    backup_module.LedgerBackup.run = fixed
-    try:
-        assert run(ledger, [dest]) == 0
-        assert run(ledger, [dest]) == 0
-    finally:
-        backup_module.LedgerBackup.run = real
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    first = backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    second = backup.run([dest], now=datetime(2026, 12, 10, 21, 0, tzinfo=timezone.utc))
+    assert first[0].startswith("copied")
+    assert "unchanged since the last copy" in second[0]
     assert len([p for p in dest.iterdir() if not p.name.startswith(".")]) == 1
-    assert "unchanged since the last copy" in capsys.readouterr().out
     assert not [p for p in dest.iterdir() if p.name.startswith(".tmp-")]
 
 
@@ -130,3 +117,78 @@ def test_busy_lock_fails_clearly(ledger: dict, tmp_path: Path, monkeypatch, caps
     monkeypatch.setattr(backup_module, "capture_lock", busy)
     assert run(ledger, [tmp_path / "bk"]) == 1
     assert "busy" in capsys.readouterr().out
+
+
+def test_destination_inside_the_ledger_folder_is_refused(ledger: dict, capsys) -> None:
+    inside = ledger["root"] / "backups"
+    assert run(ledger, [inside]) == 1
+    assert "inside the live ledger folder" in capsys.readouterr().out
+    assert not inside.exists()
+    beside = ledger["root"].parent / "bk"
+    assert run(ledger, [beside]) == 1
+    assert not beside.exists()
+
+
+def test_damaged_previous_copy_does_not_suppress_a_new_one(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    (first,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    (first / "ledger-x" / "observations.jsonl").write_text("damaged")
+    backup.run([dest], now=datetime(2026, 12, 10, 21, 0, tzinfo=timezone.utc))
+    assert len([p for p in dest.iterdir() if not p.name.startswith(".")]) == 2
+
+
+def test_malformed_sums_file_does_not_block_the_next_copy(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    (first,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    (first / backup_module.SUMS_NAME).write_text("not a checksum line\n")
+    backup.run([dest], now=datetime(2026, 12, 10, 21, 0, tzinfo=timezone.utc))
+    assert len([p for p in dest.iterdir() if not p.name.startswith(".")]) == 2
+
+
+def test_only_named_sidecars_are_copied(ledger: dict, tmp_path: Path) -> None:
+    (ledger["root"].parent / "ledger-x-stray.json").write_text("{}")
+    (ledger["root"].parent / "ledger-x-capture.json").write_text("{}")
+    dest = tmp_path / "bk"
+    assert run(ledger, [dest]) == 0
+    (folder,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    assert (folder / "ledger-x-capture.json").is_file()
+    assert not (folder / "ledger-x-stray.json").exists()
+
+
+def test_unmounted_required_volume_fails_without_writing(
+    ledger: dict, tmp_path: Path, capsys
+) -> None:
+    volume = tmp_path / "vol"
+    volume.mkdir()
+    args = [
+        "--ledger-root",
+        str(ledger["root"]),
+        "--ledger-pin",
+        str(ledger["pin"]),
+        "--destination",
+        str(volume / "bk"),
+        "--require-mounted",
+        str(volume),
+    ]
+    assert backup_module.main(args) == 1
+    assert "not mounted" in capsys.readouterr().out
+    assert not (volume / "bk").exists()
+
+
+def test_new_destination_and_copy_are_private(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    assert run(ledger, [dest]) == 0
+    (folder,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    assert dest.stat().st_mode & 0o077 == 0
+    assert folder.stat().st_mode & 0o077 == 0
+
+
+def test_stale_staging_folder_is_removed(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    (dest / ".tmp-old").mkdir(parents=True)
+    assert run(ledger, [dest]) == 0
+    assert not (dest / ".tmp-old").exists()

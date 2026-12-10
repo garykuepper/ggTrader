@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,14 @@ from b5_option_a_pilot import _read_pin_payload  # noqa: E402
 
 SUMS_NAME = "SHA256SUMS.txt"
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
+# Sidecar files that sit beside the ledger folder, named by suffix so a stray file is never copied.
+SIDECAR_SUFFIXES = (
+    "-init.json",
+    "-capture.json",
+    "-latest.json",
+    "-frozen-prefix.json",
+    "-acknowledged.json",
+)
 
 
 class LedgerBackup:
@@ -26,10 +35,13 @@ class LedgerBackup:
     def __init__(self, ledger_root: Path, pin_file: Path) -> None:
         self.ledger_root = ledger_root
         self.pin_file = pin_file
-        # Sidecars share the ledger's name (init, capture, latest, frozen prefix, acknowledged).
-        self.sidecars = sorted(
-            path for path in ledger_root.parent.glob(f"{ledger_root.name}-*") if path.is_file()
-        )
+
+    def _sidecars(self) -> list[Path]:
+        """Return the sidecar files that exist now; call only while holding the locks."""
+        names = {f"{self.ledger_root.name}{suffix}" for suffix in SIDECAR_SUFFIXES}
+        found = {self.ledger_root.parent / name for name in names}
+        found.add(self.pin_file)
+        return sorted(path for path in found if path.is_file())
 
     @staticmethod
     def _sums(root: Path) -> dict[str, str]:
@@ -41,14 +53,14 @@ class LedgerBackup:
         }
 
     def _stage(self, staging: Path) -> dict[str, str]:
-        """Copy the ledger and sidecars into a staging folder, returning source hashes."""
+        """Copy the ledger and sidecars into a staging folder, returning the copy's hashes."""
         shutil.copytree(self.ledger_root, staging / self.ledger_root.name)
-        for sidecar in self.sidecars:
+        for sidecar in self._sidecars():
             shutil.copy2(sidecar, staging / sidecar.name)
         return self._sums(staging)
 
-    def _latest_sums(self, destination: Path) -> dict[str, str] | None:
-        """Return the hashes recorded by the newest finished copy, if any."""
+    def _intact_latest_sums(self, destination: Path) -> dict[str, str] | None:
+        """Return the newest copy's hashes only if its files still match and verify."""
         copies = sorted(
             path
             for path in destination.glob("2*T*Z")
@@ -56,12 +68,42 @@ class LedgerBackup:
         )
         if not copies:
             return None
-        lines = (copies[-1] / SUMS_NAME).read_text().splitlines()
-        return {line.split("  ", 1)[1]: line.split("  ", 1)[0] for line in lines if line}
+        newest = copies[-1]
+        try:
+            recorded = {}
+            for line in (newest / SUMS_NAME).read_text().splitlines():
+                digest, name = line.split("  ", 1)
+                recorded[name] = digest
+            if recorded != self._sums(newest):
+                return None
+            pin = newest / self.pin_file.name
+            verify_ledger(newest / self.ledger_root.name, expected_pin=_read_pin_payload(pin))
+        except (CaptureError, OSError, ValueError, KeyError, TypeError):
+            return None
+        return recorded
 
-    def run(self, destinations: list[Path], *, now: datetime | None = None) -> list[str]:
+    def _check_destination(self, destination: Path, required_mounts: list[Path]) -> None:
+        """Refuse a destination inside the ledger's own folder or on an unmounted volume."""
+        target = destination.resolve()
+        protected = self.ledger_root.parent.resolve()
+        if target == protected or protected in target.parents:
+            raise ValueError(f"destination is inside the live ledger folder: {destination}")
+        for mount in required_mounts:
+            if mount.resolve() in (target, *target.parents) and not os.path.ismount(mount):
+                raise OSError(f"required volume is not mounted: {mount}")
+
+    def run(
+        self,
+        destinations: list[Path],
+        *,
+        now: datetime | None = None,
+        required_mounts: list[Path] | None = None,
+    ) -> list[str]:
         """Back up under both collector locks; return one message per destination."""
         messages: list[str] = []
+        mounts = required_mounts or []
+        for destination in destinations:
+            self._check_destination(destination, mounts)
         with capture_lock(self.ledger_root):
             # Verify the live ledger first so a damaged ledger is never copied as a good backup.
             verify_ledger(self.ledger_root, expected_pin=_read_pin_payload(self.pin_file))
@@ -72,16 +114,18 @@ class LedgerBackup:
 
     def _copy_to(self, destination: Path, stamp: str) -> str:
         """Write one verified copy, or report that nothing changed since the last one."""
-        destination.mkdir(parents=True, exist_ok=True)
+        if not destination.exists():
+            destination.mkdir(parents=True, mode=0o700)
         final = destination / stamp
         if final.exists():
             raise FileExistsError(f"backup folder already exists: {final}")
+        for leftover in destination.glob(".tmp-*"):
+            shutil.rmtree(leftover, ignore_errors=True)
         staging = destination / f".tmp-{stamp}"
-        shutil.rmtree(staging, ignore_errors=True)
-        staging.mkdir()
+        staging.mkdir(mode=0o700)
         try:
             sums = self._stage(staging)
-            if sums == self._latest_sums(destination):
+            if sums == self._intact_latest_sums(destination):
                 return f"unchanged since the last copy in {destination}"
             copied = staging / self.ledger_root.name
             pin = staging / self.pin_file.name
@@ -100,12 +144,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ledger-root", type=Path, required=True)
     parser.add_argument("--ledger-pin", type=Path, required=True)
     parser.add_argument("--destination", type=Path, action="append", required=True)
+    parser.add_argument(
+        "--require-mounted",
+        type=Path,
+        action="append",
+        default=[],
+        help="Volume that must be a mount point before writing beneath it.",
+    )
     args = parser.parse_args(argv)
     backup = LedgerBackup(args.ledger_root, args.ledger_pin)
     failures = 0
     for destination in args.destination:
         try:
-            print(backup.run([destination])[0])
+            print(backup.run([destination], required_mounts=args.require_mounted)[0])
         except (CaptureError, OSError, ValueError, KeyError, TimeoutError) as exc:
             print(f"backup to {destination} failed: {exc}")
             failures += 1
