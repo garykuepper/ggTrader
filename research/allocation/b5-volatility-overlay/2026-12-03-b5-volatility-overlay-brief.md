@@ -1,13 +1,19 @@
 # Proposed brief: B5 volatility overlay
 
-**DRAFT — blocked.** Not approved, registered, queued, or ready to score. All values below are proposals, subject to source, accounting and owner decisions. No evaluation dates are fixed. The study checker requires actual ISO dates and flags these pending fields. A historical diagnostic needs its own pinned dates and brief before it runs; a later forward registration separately fixes future dates. Do not insert placeholder dates to satisfy the checker.
+**Draft registration, amended 2026-12-09.** The owner approved the offline SPY/BIL build under
+Option A-B5. Verified source coverage, accounting acceptance and separate approvals for live
+capture, collector deployment and prospective registration remain pending. No scoring window
+is registered. The study checker requires actual ISO dates. A historical diagnostic would
+require separate evidence and a dated brief.
+[B5DataSpec v1](../../audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md#b5-spy-and-bil-source-contract),
+[Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md)
 
 ## 0. Proposed parameters (not registered)
 
 - eval_start: pending
 - eval_end: pending (historical diagnostic); proposed forward end: 2027-09-30
 - max_leverage: 1.0
-- benchmark: SPY buy-and-hold and 75% SPY / 25% cash-leg comparator in each separate BIL and bill-rate-proxy case; identical dates and costs within each case
+- benchmark: SPY buy-and-hold and monthly 75% SPY / 25% BIL, with identical dates and costs across the three arms
 - costs: 5 bps per side fees plus 5 bps per side slippage
 - family_size: 5
 - seed: none
@@ -16,24 +22,105 @@
 
 ## 1. Question and arms
 
-**Question.** Does daily capped inverse-variance sizing of a SPY holding reduce losses enough to justify any sacrifice in after-tax growth, relative to SPY and a preselected fixed SPY/cash-leg mix? The BIL mix is an ETF proposal; the rate-proxy mix is synthetic, not investable. Illustrative starting wealth $100,000, fresh cash and no seeded lots, maximum gross exposure 1.0. Apply the same start, end, funding, taxes and transaction assumptions to all arms.
+**Question.** Does daily capped inverse-variance sizing of SPY with the balance in the BIL
+Treasury-bill ETF reduce losses enough to justify any sacrifice in after-tax growth against SPY
+and a fixed 75% SPY / 25% BIL mix? Start with illustrative wealth of $100,000 in fresh cash and
+no seeded lots. Use the same start, end, funding, taxes and transaction assumptions in all arms,
+with maximum gross exposure 1.0 and no margin or shorting.
 
-**Rule and family.** Candidate is one inverse-variance rule. On each trading day after close, use 21 consecutive split- and distribution-aware SPY close-to-close total returns, sample variance `ddof=1`, annualized by 252. Divide the median of all available past daily variance estimates (including today's, minimum 252 valid estimates) by today's estimate, cap in [0,1]; zero or missing variance stops scoring rather than silently selecting exposure. The first 252 estimates require 273 consecutive price observations. Use the 273 consecutive SPY closes ending at the last regular session whose 20:00 Eastern cutoff precedes registration. Require proof that its close and required action evidence were available before registration. Pin the first and last warm-up dates and the input hashes at registration. If a session inside that span is missing or its evidence is unverified, stop. Add each later estimate as of its decision cutoff without revising earlier decisions. Lagged inverse volatility remained an exploratory alternative. The five counted constructions are historical inverse variance and inverse volatility, proposed inverse variance with BIL, proposed inverse variance with the bill proxy, and the same proxy case with transfer friction. The SPY and fixed-mix arms are benchmarks. Reconcile this ledger before registration and amend the brief before scoring if any other rule or sensitivity is added.
+**Rule and warm-up.** On each trading day, use 21 consecutive split- and distribution-aware
+SPY close-to-close total returns. Calculate sample variance with `ddof=1` and annualize by
+252. Divide the expanding median of available variance estimates, including today's and with
+at least 252 valid estimates, by today's estimate. Cap the result at 1. Zero or missing
+variance blocks the decision. Before registration, freeze the 273 consecutive SPY closes
+ending at the last session whose 20:30 Eastern cutoff precedes registration. Verify closes
+and action evidence available before registration. Pin the NYSE calendar, first and last dates,
+data SHA-256 and ledger head. From registration forward, each scored session must satisfy
+`scheduled close <= verified release <= decision cutoff` using the actual exchange close,
+including early closes. Append later estimates as of their applicable cutoffs and retain the
+previous decisions. [Synthetic signal checks](evidence/2026-12-03-b5-signal-hand-cases.md)
 
-The [synthetic signal checks](evidence/2026-12-03-b5-signal-hand-cases.md) exercise the proposed variance, expanding median and cutoff using supplied return values and a declared synthetic calendar. Historical return construction and input coverage remain open.
+**Five-construction family ledger.** The benchmark arms do not count as candidate rules.
 
-**Holdings, comparator and exposure.** Run two separate research cases: one holding SPY and BIL (a short Treasury-bill ETF), and one using SPY and a Treasury-bill rate proxy. The [rate-proxy proposal](2026-12-03-b5-volatility-overlay-amendment.md) specifies a 90-day discount-to-price conversion, daily compounding, release-aware calendar accrual, illustrative ordinary-income tax and zero proxy transfer friction. It is synthetic and remains blocked on source-vintage coverage, integration, tax acceptance and other gates. Retain residual uninvested cash only as an execution consequence; no margin, shorting or leverage. Propose a **75% SPY / 25% cash leg** comparator in each case, proposed for rebalancing using the last trading session close of each calendar month and the next trading session open. Use this cadence in the proposed protocol, subject to approval. The fixed 75% is an ex-ante approximation to the historic 72% and 77% reported average weights, available before any future registration, rounded between them. It is a convenience proposal informed by spent, non-matched exploratory history, not an independently validated exposure match; no tuning against scoring outcomes. At each daily close measure SPY market value divided by total account value, include all cash, report both arms' mean daily exposure and overlay minus comparator in percentage points. Proposed tolerance is ±5 percentage points in the full scoring period, fixed before scoring; greater mismatch means the fixed comparison is not exposure matched and its results remain descriptive, never recalibrate retrospectively. Also show SPY buy-and-hold. Fixed-mix monthly rebalancing has costs and taxes too.
+| Construction | Disposition |
+|---|---|
+| Historical inverse variance | Retained historical construction |
+| Historical inverse volatility | Retained exploratory construction |
+| B5 inverse variance with SPY and BIL | Selected for offline completion under Option A-B5 |
+| B5 inverse variance with ALFRED/DTB3 cash proxy | Deferred and unrun |
+| B5 inverse variance with ALFRED/DTB3 cash proxy and 5 bps transfer friction | Deferred and unrun |
 
-**Proposed execution.** At 20:00 Eastern on each decision session, compute orders from evidence available by that cutoff. Size both ETF targets against 99.5% of close equity, including receivables in marked equity but excluding them from spendable cash. Use a whole-share model and round target shares down at the raw decision close. For an announced split effective at the fill, express holdings, reference prices and orders in post-split units before rounding. Apply regular strategy orders at the next regular-session raw open, modeled as 09:30 Eastern. A missing or delayed opening print stops the affected comparison under this proposal. The simulator fills sells first, then SPY buys, then BIL buys. Submitted buy quantities are ceilings. A buy fills only up to the whole shares affordable at the open with fees, eligible sale proceeds and the prior-close 0.5% reserve preserved. Cancel any unfilled remainder and record it. Deduct slippage from sale price or add it to purchase price. If the applicable cash-account settlement rule does not permit use of proceeds, they are unavailable for buys. Never borrow. On scheduled rebalances in the synthetic case, target proxy principal at the cash-leg weight times 99.5% of close equity. Cap pre-open redemption at the prior-close proxy balance above that target. Redeem at the next open before SPY buys, capped again at the available proxy balance. After fills, deposit only up to the remaining proxy shortfall and settled cash above the reserve. Apply transfer costs within those cash constraints and time interest at the same opening event. A fixed mix initially buys on the same open as the overlay, then only rebalances on the specified monthly schedule. SPY buy-and-hold buys on that same first open using the same transaction and cash constraints. The benchmark holds shares and distributions in the account, apart from any sales needed to pay the modeled tax. Its cash distributions earn zero in the proposal. At the first fill, use the previous session decision and price reference. Before registration, validate that a supported order and cash-account model can implement the opening sequence and proceeds rule. Any required change in price, decision cutoff, eligibility or fill model calls for a dated amendment before scoring. The [synthetic opening check](evidence/2026-12-03-b5-opening-hand-cases.md) verifies the no-split ETF arithmetic with a supplied dated weight and explicit proceeds eligibility. The [synthetic signal-to-open case](evidence/2026-12-03-b5-signal-to-open.md) connects that arithmetic to a dated signal and rejects missing or late synthetic inputs and unsupported splits. The [synthetic split check](evidence/2026-12-03-b5-split-hand-cases.md) verifies sizing and total basis for one affected synthetic lot when the entitlement is whole. It requires matching, timely action assertions and stops for fractional entitlements or cash-in-lieu. Verified action and price coverage, actual settlement policy, remaining split processing and accounting integration remain open.
+The [dated rate-proxy proposal](2026-12-03-b5-volatility-overlay-amendment.md) preserves
+the proposed accrual and friction rules for the two deferred constructions. Reconcile the
+family ledger before registration and amend the brief before adding a rule or sensitivity.
 
-**Costs and distributions.** Proposed conservative research assumption: 5 basis points per side fee plus 5 basis points per side slippage on each actual traded dollar of both ETFs, including opening and tax-funding trades; zero separate commission and no additional financing. This is an assumption, not observed quotes. Use unadjusted execution prices with dated splits and cash distributions, applying each exactly once; use a separately computed point-in-time total-return series only for signals. Propose recognizing an entitlement receivable at the ex-date and transferring it to cash on the payable date; include outstanding receivables in account value and value the receivable at the verified gross cash amount and assign it using shares held immediately before ex-date trading, with split units reconciled. Accept the event chronology and payment availability before scoring. Classify SPY and BIL distributions from actual dated tax-character evidence; distributions are not assumed qualified or tax-free. BIL's fund price and distribution embody bill return and fund expenses; no extra yield accrual or second fee. The separate rate-proxy case must specify an available yield, its conversion into a daily return and interest tax treatment, without also crediting BIL distributions. Uninvested reserve earns zero. Missing actions, entitlement, final tax character or price evidence stop scoring; pre-register a correction protocol rather than backfilling silently.
+**Comparators and exposure.** The fixed mix enters at the first open and rebalances from each
+month's last trading close at the next regular open. The 75% starting target rounds between
+the 72% and 77% mean exposures from the historical explorations. Report each arm's mean
+daily SPY exposure as its close SPY market value divided by total account value, including
+cash. Report overlay minus fixed mix in percentage points. An absolute difference above
+5 percentage points makes the comparison descriptive. Keep the target fixed throughout
+scoring. SPY buy-and-hold enters on the same first open and keeps receipts in cash,
+apart from sales needed for modeled tax. Uninvested cash earns zero across the arms.
 
-**Tax proposal pending accounting acceptance.** Illustrative federal-only rates: 37% ordinary/short-term gains, 20% long-term gains/qualified distributions, 0% state and 0% NIIT; not a claim about the owner's rates. Specific-lot sales choose highest basis per share first, tie by earliest acquisition then stable lot ID; long-term requires more than one year, determine eligibility on actual dates. The method for netting short- and long-term gains and losses, loss carryovers and any outside income offsets is an explicit unresolved pre-score choice requiring verified rules and accounting acceptance; model same-symbol 30-day wash sales with basis and holding-period adjustments, including pending losses near the end; verify the proposed same-symbol scope before registration. Any additional cross-symbol sensitivity requires a brief amendment and family recount. Propose paying annual tax from available cash on next year's first trading session. In the BIL case, sell BIL then SPY if needed; in the rate-proxy case, use available proxy cash before selling SPY. The proxy proposes zero transfer friction, with a required sensitivity charging 5 basis points of each proxy transfer in either direction, including initial, tax-funding and terminal transfers, in both the overlay and its fixed mix. Interest accrual carries no transfer charge. A [study-local check](2026-12-03-b5-volatility-overlay-amendment.md#transfer-friction-check-results) verifies the charge on invented transfers. Integration and accounting acceptance remain open. Assign a January funding sale to the new tax year; specify how any resulting tax is funded. Define settlement, any iteration and an insufficient-cash stop before scoring. Propose a separate terminal liquidation at the last scoring session close using the same ETF costs, then continue the settlement ledger until earned receivables, final tax character and applicable wash windows are resolved. Record this separately from the scored daily series. Before scoring, verify lot-level tax settlement, unresolved wash treatment and the handling of receipts after liquidation; report daily wealth after paid annual taxes and separately terminal liquidated wealth under that accepted convention. The shared engine must implement and pass the separate versioned accounting acceptance; these sentences do not prove it does. Tax character and rules need source verification and owner agreement before registration.
+**Execution.** Use 20:30 `America/New_York` on the prior session for SPY returns and raw
+closing references. If required prior-close evidence arrives late, use the same prior
+session's reference at the precommitted 09:00 Eastern fallback on the next session.
+`open_decision_at = 09:00 ET` freezes whole-share ceilings and funding sales, with
+entitlement, split, receipt and classification evidence available by then. Express every
+affected lot and raw reference in post-split units before rounding. Fractional lot
+entitlements and cash-in-lieu stop the session. `close_decision_at = 20:30 ET` on the execution
+session verifies the raw 09:30 open for the frozen trades and the raw close for marks.
+Process receipts and classifications observed after the morning cutoff after the opening
+fills. Carry newly unpaid tax to the next regular open.
 
-**Output and dates.** No eval dates or source hashes are fixed yet. Before scoring, pin `eval_start`, `eval_end`, registration timestamp and timezone, eligibility rules and source hashes. Begin scoring on the first regular-session open whose preceding decision cutoff is strictly after registration. Report actual start and end and use identical scoring sessions in all arms. The owner will review drawdown and after-tax return together without a numerical pass bar. Save provenance-bearing raw JSON beside the report. Report annualized return, risk-adjusted return, maximum drawdown, terminal wealth, turnover, tax, costs, exposure mismatch, failed checks and halts for all arms, on identical dates. The owner chose 2027-09-30 as the proposed forward end for both studies; registration must still fix the end and timestamp separately, and no retrospective start or automatic extension is allowed. If incomplete or underpowered, report inconclusive.
+Set investable equity to `0.995 × max(0, gross marked equity − unpaid_tax)` and reserve
+to `0.005 × max(0, gross marked equity − unpaid_tax)`. Include receivables in gross marked
+equity and wait for receipt evidence before spending them. Freeze target reductions first. If prior-close
+projected proceeds and spendable cash cannot cover tax plus reserve, freeze additional
+whole-share sales of BIL, then SPY. Stop when even selling the portfolio would leave the
+amount uncovered. At the open, if frozen proceeds and cash cannot cover tax, stop before
+committing any trade. If they cover tax but fall short of tax plus reserve, pay tax and
+cancel all buys. Otherwise pay tax and buy SPY then BIL up to the frozen ceilings and
+cash above the reserve. A ticker sold at the open is ineligible for an opening buy, and
+unfilled shares are canceled. The offline comparison uses eligible sale proceeds for this
+sequence. Validate that the applicable cash-account settlement and order model permits
+it before registration. [Precommitted v26 checks](../../audits/b5-c8-accounting/evidence/2026-12-09-b5-v26-hand-cases.md)
+
+**Costs and distributions.** Apply 5 basis points per side in fees and 5 in slippage
+to actual trades, including tax funding and terminal sales. Raw notional `N` costs a buyer
+`N × (1 + 0.0005)^2` and yields a seller `N × (1 - 0.0005)^2`. Use unadjusted prices
+and apply dated splits and distributions once. Use the separate point-in-time total-return
+series for the signal. Shares held immediately before ex-date trading earn a gross
+receivable. Exact observed receipt and issuer tax evidence govern cash and classification.
+BIL prices and distributions embody Treasury-bill returns and fund expenses. Verify dated
+State Street classification for both funds and stop on unmodeled components or missing
+required evidence. Pre-register the correction protocol.
+
+**Tax and terminal settlement.** Use illustrative federal-only rates of 37% for ordinary
+income and short-term gains and 20% for qualified dividends and long-term gains, with
+0% state tax and 0% net investment income tax. Sell highest-basis lots first, breaking
+ties by earliest acquisition and stable lot ID. Long-term requires more than one year.
+Use same-symbol 30-day wash handling with basis and holding-period adjustments.
+Assess December 31 before the closing mark, retaining lots and any provisional wash
+windows. Fund unpaid tax at the next open. A funding sale belongs to the year it executes,
+including any loss or wash. Morning classifications revise the assessment before that
+opening payment. Later classifications and wash adjustments can create a balance for
+the next open. Accept the settlement convention, including capital loss carryovers, before
+registration. Freeze the evaluation-end after-tax mark before selling at the raw close.
+Continue settlement through June 30, 2028, 23:59:59 Eastern, clearing earned receivables,
+classification revisions, washes and tax. Report the evaluation-end `scoring_mark` and
+`settled_terminal_cash` separately.
+
+**Output and dates.** No eval dates or source hashes are fixed yet. Before scoring, pin `eval_start`, `eval_end`, registration timestamp and timezone, eligibility rules and source hashes. Begin scoring on the first regular-session open whose preceding decision cutoff is strictly after both owner-approved registration and verified ledger initialization. Report actual start and end and use identical scoring sessions in all arms. The owner will review drawdown and after-tax return together without a numerical pass bar. Save provenance-bearing raw JSON beside the report. Report annualized return, risk-adjusted return, maximum drawdown, terminal wealth, turnover, tax, costs, exposure mismatch, failed checks and halts for all arms, on identical dates. The owner chose 2027-09-30 as the proposed forward end for both studies; registration must still fix the end and timestamp separately, and no retrospective start or automatic extension is allowed. If incomplete or underpowered, report inconclusive.
 
 ## 7. Owner trade-off and blockers
 
 A defensive allocation may soften losses while giving up some growth in rising markets, and daily repositioning can add costs and taxable gains. No saved result demonstrates how large the trade-off is after tax or against a fair fixed mix. On 2026-12-03 the owner chose to assess the drawdown and after-tax return trade-off without a numerical pass bar, for both B5 and the allocation comparison. The owner chose 2027-09-30 as the proposed forward end for both studies; materially consequential assumptions and separate registration approval remain open.
 
-Smallest next actions: (1) Verify the 273-close SPY warm-up, raw opens, action coverage and historical availability for SPY/BIL and release records for the proxy. (2) Validate cash settlement, order sizing and next-open fills with hand cases. (3) Accept the implemented taxable accounting path with dated entitlement, funding sales, wash handling and terminal reconciliation. (4) Complete the applicable fast screen and one-run controls described in [Task 6](../../../docs/superpowers/plans/2026-12-03-b5-c8-full-triage-testing.md#task-6-test-b5-if-it-survives), obtain owner acceptance of the material assumptions, then request a separately approved, timestamped registration. Decline registration if verified coverage or the proposed end cannot support it. Original tape recovery remains unresolved under the no-restricted-backups boundary. No test is queued by this handoff.
+Verify the frozen SPY warm-up, raw SPY/BIL prices, action coverage and the timing of exact
+revisions. Validate the opening sequence and the v26 accounting cases, including BIL
+tax-character boundaries. Complete the fixture and registration gates in the
+[approved completion design](../../../docs/superpowers/specs/2026-12-09-b5-completion-design.md)
+before requesting separate, timestamped registration. Decline registration if verified
+coverage cannot support the proposed end.

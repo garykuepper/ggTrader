@@ -23,7 +23,9 @@ the planned capture and research use.
 [Massive's aggregate schema](https://massive.com/docs/rest/stocks/aggregates/custom-bars) offers
 `adjusted=false` and an aggregate-window start time; its
 [Basic availability](https://massive.com/knowledge-base/article/on-the-free-basic-plan-when-can-i-pull-the-previous-trading-days-data)
-places the previous session's bars after Eastern midnight, too late for a same-day 20:00 decision.
+was recorded as after Eastern midnight in the initial draft. The December 9 C8 source decision
+records the revised documented 20:15 Eastern REST timing. The B5 contract below uses 20:30
+Eastern with a 09:00 fallback.
 [Alpha Vantage](https://www.alphavantage.co/documentation/) documents raw daily OHLC but its free
 compact response supplies only 100 observations, with decision-time availability and prior
 revisions unverified. Neither alternative currently establishes a complete qualifying warm-up.
@@ -144,3 +146,30 @@ the prior-session sizing inputs and its execution schedule. The journal records 
 session under manifest v24, with the capture head, cutoff, accounting commands and evidence
 binding each receipt or classification to its distribution. Before recording pending intent,
 the caller checks that replaying the complete session against its retained head succeeds.
+
+## B5 SPY and BIL source contract
+
+**2026-12-09, B5DataSpec v1 (Option A-B5).** The owner approved the $0/month
+Massive Stocks Basic and State Street path for offline completion, with a proposed
+prospective scoring end of 2027-09-30. Authenticated SPY/BIL delivery and action
+verification, collector deployment and scoring registration remain gated.
+[B5 source decision](2026-12-09-b5-spy-bil-source-decision.md)
+
+| Field | Required evidence |
+|---|---|
+| `instruments`, `currency`, `source` | Exactly `("SPY", "BIL")` in USD. Use `massive` for raw prices, dividend and split coverage and `state_street` for both symbols' distribution and tax supplements. |
+| `session_date`, `open`, `close` | Bind finite positive `o` and `c` with `adjusted=false` to the requested NYSE session. Pin exact response bytes and verify the intended open and close construction. Stocks Basic has a two-year rolling window. |
+| `open_decision_at` | Session `t`, 09:00 `America/New_York`. Freeze `CloseOrder` sizing against `close_{t-1}` and the split- and distribution-aware SPY signal available by 20:30 on `t-1`, with a 09:00 fallback on `t` if that evidence arrived late. Freeze morning entitlement, split, receipt and classification processing from evidence available by 09:00. |
+| `close_decision_at` | Session `t`, 20:30 `America/New_York`. Verify `open_t` for the pre-frozen 09:30 sales, tax payment and purchases. Verify `close_t` for the mark and the next decision. Post receipts and classifications observed after 09:00 through 20:30 after the opening fills. Any resulting unpaid tax carries to the next session's open. |
+| `splits`, `distributions` and action coverage | Pin covered intervals and source-qualified event IDs, including explicit zero-event coverage. Bind split terms to the effective session and require whole-share entitlements for each affected lot. Stop on any fractional entitlement or `cash_in_lieu`. Bind distributions to symbol, issuer, ex-date, original amount, payable date, tax year, observed receipt and independently dated classification. |
+| `tax_character` | Pin the exact State Street ICI revision and ordinary and eligible components. Verified ordinary distributions with eligible fraction zero skip qualification holding and wash checks. Positive eligible fractions require those checks. Unmodeled capital-gain or nondividend components stop the session. |
+| `provenance`, `ledger_pin` | Verify the pinned ledger head and all blobs, source and endpoint, revision, date bounds and evidence times. Each record must be available by its applicable cutoff. The eventual verified opening price accounts for the fill after the order ceilings are frozen. |
+
+The 273-close SPY warm-up has two modes. Before registration, verify and freeze a
+split- and distribution-aware prefix with NYSE calendar, first and last dates and SHA-256.
+From registration forward, every scored session must satisfy
+`scheduled close <= verified release <= decision cutoff`, using early closes and the
+precommitted next-session fallback. The verified prefix calibration and any final provider
+pins are still pending. The historical inverse-variance and inverse-volatility constructions,
+B5 SPY/BIL and both deferred DTB3 constructions remain in the five-construction ledger.
+[B5 brief](../../allocation/b5-volatility-overlay/2026-12-03-b5-volatility-overlay-brief.md)
