@@ -1,0 +1,89 @@
+{
+  "datasets": {
+    "jwigginton-sp500-eps": {
+      "tree_url": "https://huggingface.co/api/datasets/jwigginton/earnings-estimate-sp500/tree/main?recursive=true",
+      "revision": null,
+      "files": [
+        {
+          "type": "directory",
+          "oid": "2f538d1eeb776b2cfe9aadb34002c54919f27bd1",
+          "size": 0,
+          "path": "data"
+        },
+        {
+          "type": "file",
+          "oid": "28df5f900b358436f0267334b3e3e9af33f917ba",
+          "size": 2307,
+          "path": ".gitattributes"
+        },
+        {
+          "type": "file",
+          "oid": "558b6bdd509ab27646ccb82e8c326f9db953b6d4",
+          "size": 1522,
+          "path": "README.md"
+        },
+        {
+          "type": "file",
+          "oid": "ef7e93cc22ef6ef1c5c0e5f370eb7552ab016f80",
+          "size": 74376,
+          "lfs": {
+            "oid": "01d88a88761a1b51576f81113848e3d93181620fb3046796a607f0cd4b3c6c69",
+            "size": 74376,
+            "pointerSize": 130
+          },
+          "xetHash": "55df733d4a1803876efdca6fe185ee69b12a39562937375f2b9803d4d8fd0f7d",
+          "path": "data/train-00000-of-00001.parquet"
+        }
+      ],
+      "error": "tree response did not supply repository revision"
+    },
+    "chuyin-eps": {
+      "tree_url": "https://huggingface.co/api/datasets/chuyin0321/earnings-estimate-stocks/tree/main?recursive=true",
+      "revision": null,
+      "files": [
+        {
+          "type": "directory",
+          "oid": "874259bc581c1afbb811eec6a305f60103d486fd",
+          "size": 0,
+          "path": "data"
+        },
+        {
+          "type": "file",
+          "oid": "28df5f900b358436f0267334b3e3e9af33f917ba",
+          "size": 2307,
+          "path": ".gitattributes"
+        },
+        {
+          "type": "file",
+          "oid": "1983382db6f8baad26db405651c9c4f214bedde1",
+          "size": 1702,
+          "path": "README.md"
+        },
+        {
+          "type": "file",
+          "oid": "71dd60fe0d011fedf95ac95d2d6243092ee6ec6e",
+          "size": 123905,
+          "lfs": {
+            "oid": "f1bcbda32b9dc9b281cccaac2e58346fec9ce5dc58e9213f8958c006e8ae643e",
+            "size": 123905,
+            "pointerSize": 131
+          },
+          "xetHash": "b3c41d19cedbeac906fb400bdd07c287ce8cc8bb988f3357bf246ff9090d6d96",
+          "path": "data/train-00000-of-00001-105ea20aab97957b.parquet"
+        }
+      ],
+      "error": "tree response did not supply repository revision"
+    }
+  },
+  "manifest": "/media/thesix/ggTrader-data/eps-estimates-2026-12-10/MANIFEST.json",
+  "provenance": {
+    "started_utc": "2026-12-10T20:31:30.037768+00:00",
+    "elapsed_s": 0.2973827399982838,
+    "peak_rss_kib": 107888,
+    "git_sha": "12e034c05a294ceb765da069fde00f3943b28578",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}
