@@ -118,3 +118,47 @@ def test_inventory_resume_reuses_only_held_file_measurements(
 
     assert rows["crsp-daily"].rows == 1
     assert rows["stooq"] == saved["stooq"]
+
+
+def test_inventory_aggregates_unreadable_dates_and_flags_missing_span(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import inventory
+    from inventory_specs import FILES, HeldSpec, Input
+
+    for name, content in {
+        "mixed-a": "id,date\na,2020-01-02\nb,unknown\n",
+        "mixed-b": "id,date\nc,2020-01-03\nd\n",
+        "mixed-c": "id,date\ng,unknown\n",
+        "unreadable": "id,date\ne,???\nf,\n",
+    }.items():
+        (tmp_path / f"{name}.csv").write_text(content)
+
+    specs = (
+        HeldSpec(
+            "mixed",
+            "equity",
+            FILES,
+            "none",
+            (Input(tmp_path / "mixed-*.csv", "date", reader="csv"),),
+        ),
+        HeldSpec(
+            "unreadable",
+            "equity",
+            FILES,
+            "none",
+            (Input(tmp_path / "unreadable.csv", "date", reader="csv"),),
+        ),
+    )
+    monkeypatch.setattr(inventory, "HELD_SOURCE_SPECS", specs)
+
+    mixed, unreadable, *_ = inventory.build_inventory(None, SUMMARY)
+
+    assert mixed.rows == 5
+    assert mixed.date_span == "2020-01-02 to 2020-01-03"
+    assert "Blank or unparseable dates: 3." in mixed.note
+    assert "No parseable dates in date for 1 of the files." in mixed.note
+    assert unreadable.rows == 2
+    assert unreadable.date_span == ""
+    assert "Blank or unparseable dates: 2." in unreadable.note
+    assert "No parseable dates in date." in unreadable.note

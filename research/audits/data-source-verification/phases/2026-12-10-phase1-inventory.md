@@ -15,13 +15,14 @@ local files or database tables. The candidate entries preserve the earlier obser
 leave full counts blank. [Inventory CSV](../inventory.csv), [run summary](../_inventory_summary.json).
 
 A public-date column records when an observation became public. Five entries have a
-filing date or filing acceptance time that can be checked for that purpose. Each other entry
-says `none`. Market dates in the inventory identify when a price, membership change or company
-measure is labeled. The dates alone leave the first time a historical test could use each value
-unverified. [Inventory CSV](../inventory.csv).
+filing date or acceptance time that can be checked for that purpose. They are the SEC
+filing indexes from loads 6 and 11, the SEC filing headers from load 7, the Form 4
+transactions table, and the SEC company submissions file. Each other entry says `none`.
+Market dates label prices, membership changes or company measures. Their first usable
+dates in a historical test still need verification. [Inventory CSV](../inventory.csv).
 
-The run started at 17:41:58 UTC, took 343.36 seconds and used up to
-267,208 KiB of process memory. The database connection enforced read-only
+The run started at 18:13:04 UTC, took 296.59 seconds and used up to
+229,488 KiB of process memory. The database connection enforced read-only
 access. The run read held files and earlier audit evidence without contacting data providers.
 [Run summary](../_inventory_summary.json).
 
@@ -45,22 +46,30 @@ Empty Stooq files contributed zero rows. Yahoo counts use daily rows from Yahoo 
 table stores UTC without a time zone label. A bar is a record of prices during a fixed interval.
 [Inventory CSV](../inventory.csv), [run summary](../_inventory_summary.json).
 
-- Open Source Asset Pricing has 33,784 rows with month labels beyond the audit’s date limit.
+- Open Source Asset Pricing has 33,784 rows with month labels after the audit’s date limit.
   The rows remain in the total.
 - The downloaded insider-trade file has 20 dates outside the audit’s range.
 - The Shiller workbook has 348 dates before the audit’s lower limit. Those dates are legitimate
   early observations for that workbook.
+
+Rows with a blank or unreadable date remain in the row totals. The date spans omit those rows.
+The inventory notes flag any file with data rows and no readable dates. [Inventory CSV](../inventory.csv).
+
+| Source | Rows with blank or unreadable dates |
+|---|---:|
+| Arandkei delisted-stock price files | 31 |
 
 ### Changes from the dated inventory
 
 The SEC, the U.S. Securities and Exchange Commission, collects company filings. Form 4 reports
 transactions by company insiders.
 
-| Comparable count | Previous inventory | Measured now |
+| Comparison | Previous inventory | Measured now |
 |---|---:|---:|
 | Saved versions of S&P 500 membership | 3 | 4 |
 | Membership periods in the newest saved version | 1,269 | 1,271 |
 | Forward-collection records across its tables | 0 | 203,280 |
+| Newest membership version’s coverage end | 2026-11-04 | 2026-12-04 |
 
 The newest S&P 500 membership version is load 4 and covers
 1996-01-02 to 2026-12-04. Each membership period records when a stock belonged to
@@ -68,10 +77,10 @@ the index. [Run summary](../_inventory_summary.json), [dated inventory](../../..
 
 Counts matched for the CRSP price tables, McGill and Gu, Kelly and Xiu company measures, live
 and frozen Yahoo prices, frozen early SPY prices, SEC loads 4 through 9, saved SEC responses,
-Form 4 trades and the yearly SPY holdings files. The dated inventory gave approximate counts for two downloaded files. The insider-trade file has
-3,469,846 rows versus about 3,470,000 previously reported.
-The SEC company-facts file has 82,208,106 rows versus about
-82,000,000 previously reported. Those earlier rounded figures cannot establish
+Form 4 trades and the yearly SPY holdings files. The dated inventory gave approximate counts
+for two downloaded files. The insider-trade file has 3,469,846 rows versus about
+3,470,000 previously reported. The SEC company-facts file has 82,208,106 rows versus
+about 82,000,000 previously reported. Those earlier rounded figures cannot establish
 exact changes. [Run summary](../_inventory_summary.json).
 
 ## 3. Next research checks

@@ -31,7 +31,7 @@ def _phase_one() -> None:
             write_inventory_csv,
         )
         from runmeta import RunMeta
-        from table_profile import MIN_DATE, _latest_date
+        from table_profile import MIN_DATE, latest_date
 
         candidates = root / "research/audits/free-data-lead-audit/_summary.json"
         destination = study_dir(__file__)
@@ -71,7 +71,7 @@ def _phase_one() -> None:
         "elapsed_s": run_meta.pop("elapsed_s"),
         "peak_rss_kib": run_meta.pop("peak_rss_kib"),
         "provenance": run_meta,
-        "date_limits": {"first": MIN_DATE.isoformat(), "last": _latest_date().isoformat()},
+        "date_limits": {"first": MIN_DATE.isoformat(), "last": latest_date().isoformat()},
         "inventory_sha256": sha256_file(inventory_path),
         "resumed_file_sources": resume,
         "sources": len(rows),

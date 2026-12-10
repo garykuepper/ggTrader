@@ -75,8 +75,8 @@ def test_profile_sql_table_issues_only_select() -> None:
         def fetchall(self) -> list[tuple[str]]:
             return [("id",), ("day",)]
 
-        def fetchone(self) -> tuple[int, date, date, int]:
-            return 3, date(2020, 1, 2), date(2020, 1, 3), 1
+        def fetchone(self) -> tuple[int, date, date, int, int]:
+            return 5, date(2020, 1, 2), date(2020, 1, 3), 1, 2
 
     class Connection:
         def cursor(self) -> RecordingCursor:
@@ -86,8 +86,10 @@ def test_profile_sql_table_issues_only_select() -> None:
 
     result = profile_sql_table(Connection(), "public.sample", date_column="day", where="id = 1")
 
-    assert result.rows == 3
+    assert result.rows == 5
     assert result.columns == ("id", "day")
+    assert result.unparseable_dates == 2
+    assert '"day" IS NULL' in cursor.statements[-1]
     assert result.impossible_dates == 1
     assert (result.date_min, result.date_max) == ("2020-01-02", "2020-01-03")
     assert cursor.statements
@@ -117,5 +119,43 @@ def test_profile_csv_counts_rows_with_missing_dates(tmp_path: Path) -> None:
     result = profile_csv(path, date_column="date")
 
     assert result.rows == 2
+    assert result.impossible_dates == 0
+    assert (result.date_min, result.date_max) == ("2020-01-02", "2020-01-02")
+
+
+def test_csv_counts_blank_unparseable_and_short_rows(tmp_path: Path) -> None:
+    from table_profile import profile_csv
+
+    path = tmp_path / "dates.csv"
+    path.write_text("id,date,key\na,2020-01-02,k\nb,,m\nc,unknown,n\nd\ne,2999-01-01,p\n")
+
+    result = profile_csv(path, date_column="date", key_columns=("key",))
+
+    assert result.rows == 5
+    assert result.unparseable_dates == 3
+    assert result.impossible_dates == 1
+    assert result.duplicate_keys == 0
+    assert (result.date_min, result.date_max) == ("2020-01-02", "2020-01-02")
+
+
+@pytest.mark.parametrize(
+    "dates",
+    [
+        pa.array([None, "2020-01-02", "unknown"], type=pa.string()),
+        pa.array([None, date(2020, 1, 2), None], type=pa.date32()),
+    ],
+)
+def test_parquet_counts_unreadable_dates_in_text_and_date_columns(
+    tmp_path: Path, dates: pa.Array
+) -> None:
+    from table_profile import profile_parquet
+
+    path = tmp_path / "dates.parquet"
+    pq.write_table(pa.table({"date": dates}), path)
+
+    result = profile_parquet(path, date_column="date")
+
+    assert result.rows == 3
+    assert result.unparseable_dates == 2
     assert result.impossible_dates == 0
     assert (result.date_min, result.date_max) == ("2020-01-02", "2020-01-02")

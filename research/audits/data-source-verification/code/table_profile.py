@@ -27,18 +27,21 @@ class TableProfile:
     date_max: str | None
     duplicate_keys: int | None
     impossible_dates: int
+    unparseable_dates: int = 0
+    unreadable_date_inputs: int = 0
 
 
-def _latest_date() -> date:
+def latest_date() -> date:
+    """Return the upper date bound for the audit in UTC."""
     return datetime.now(UTC).date() + timedelta(days=1)
 
 
-def _parse_date(value: str | date | None) -> date | None:
+def _parse_date(value: object) -> date | None:
     if isinstance(value, datetime):
         return value.date()
     if isinstance(value, date):
         return value
-    return _parse_label(value) if value else None
+    return _parse_label(value) if isinstance(value, str) and value else None
 
 
 @lru_cache(maxsize=16_384)
@@ -59,14 +62,16 @@ def _parse_label(value: str) -> date | None:
         return None
 
 
-def _profile_dates(
-    dates: Iterable[str | date | None], latest: date
-) -> tuple[date | None, date | None, int]:
+def profile_dates(
+    dates: Iterable[object], latest: date
+) -> tuple[date | None, date | None, int, int]:
+    """Return valid date bounds and counts of out-of-range and unreadable dates."""
     first = last = None
-    impossible = 0
+    impossible = unparseable = 0
     for value in dates:
         day = _parse_date(value)
         if day is None:
+            unparseable += 1
             continue
         if not MIN_DATE <= day <= latest:
             impossible += 1
@@ -75,7 +80,7 @@ def _profile_dates(
             first = day
         if last is None or day > last:
             last = day
-    return first, last, impossible
+    return first, last, impossible, unparseable
 
 
 def profile_parquet(
@@ -93,9 +98,9 @@ def profile_parquet(
         if missing:
             raise ValueError(f"{path} lacks columns {sorted(missing)}")
         first = last = None
-        impossible = 0
+        impossible = unparseable = 0
         keys = set()
-        latest = _latest_date()
+        latest = latest_date()
         if requested:
             for batch in parquet.iter_batches(columns=list(requested)):
                 if key_columns:
@@ -111,27 +116,31 @@ def profile_parquet(
                         )
                         bounds = pc.min_max(pc.filter(days, valid)).as_py()
                         low, high = bounds["min"], bounds["max"]
-                        excluded = len(days) - days.null_count - (pc.sum(valid).as_py() or 0)
+                        unreadable = days.null_count
+                        excluded = len(days) - unreadable - (pc.sum(valid).as_py() or 0)
                     else:
-                        low, high, excluded = _profile_dates(values.to_pylist(), latest)
+                        low, high, excluded, unreadable = profile_dates(values.to_pylist(), latest)
                     if low is not None and (first is None or low < first):
                         first = low
                     if high is not None and (last is None or high > last):
                         last = high
                     impossible += excluded
+                    unparseable += unreadable
         rows = parquet.metadata.num_rows
     return TableProfile(
         rows,
         columns,
         date_column,
-        _iso(first),
-        _iso(last),
+        iso(first),
+        iso(last),
         rows - len(keys) if key_columns else None,
         impossible,
+        unparseable,
     )
 
 
-def _iso(value: date | None) -> str | None:
+def iso(value: date | None) -> str | None:
+    """Format a date bound and preserve missing values."""
     return value.isoformat() if value is not None else None
 
 
@@ -154,29 +163,32 @@ def profile_csv(
             key_indexes = tuple(columns.index(name) for name in key_columns)
         except ValueError as exc:
             raise ValueError(f"Requested column missing in {path}: {exc}") from exc
-        rows = 0
+        rows = counted_keys = 0
         keys = set()
+        last_key_index = max(key_indexes, default=-1)
 
         def dates() -> Iterable[str | None]:
-            nonlocal rows
+            nonlocal rows, counted_keys
             for row in reader:
                 if not row:
                     continue
                 rows += 1
-                if key_indexes:
+                if key_indexes and last_key_index < len(row):
                     keys.add(tuple(row[index] for index in key_indexes))
+                    counted_keys += 1
                 if date_index is not None:
-                    yield row[date_index]
+                    yield row[date_index] if date_index < len(row) else None
 
-        first, last, impossible = _profile_dates(dates(), _latest_date())
+        first, last, impossible, unparseable = profile_dates(dates(), latest_date())
     return TableProfile(
         rows,
         columns,
         date_column,
-        _iso(first),
-        _iso(last),
-        rows - len(keys) if key_columns else None,
+        iso(first),
+        iso(last),
+        counted_keys - len(keys) if key_columns else None,
         impossible,
+        unparseable,
     )
 
 
@@ -215,14 +227,18 @@ def profile_sql_table(
             return TableProfile(cursor.fetchone()[0], columns, None, None, None, None, 0)
         if date_column not in columns:
             raise ValueError(f"{table} has no date column {date_column!r}")
-        day = f"{_sql_identifier(date_column)}::date"
+        column = _sql_identifier(date_column)
+        day = f"{column}::date"
         valid = f"{day} BETWEEN %s AND %s"
-        cutoff = (MIN_DATE, _latest_date())
+        cutoff = (MIN_DATE, latest_date())
         cursor.execute(
             f"SELECT count(*), min({day}) FILTER (WHERE {valid}), "
             f"max({day}) FILTER (WHERE {valid}), "
-            f"count(*) FILTER (WHERE NOT ({valid})) FROM {relation}{clause}",
+            f"count(*) FILTER (WHERE NOT ({valid})), "
+            f"count(*) FILTER (WHERE {column} IS NULL) FROM {relation}{clause}",
             cutoff * 3,
         )
-        rows, first, last, impossible = cursor.fetchone()
-    return TableProfile(rows, columns, date_column, _iso(first), _iso(last), None, impossible)
+        rows, first, last, impossible, unparseable = cursor.fetchone()
+    return TableProfile(
+        rows, columns, date_column, iso(first), iso(last), None, impossible, unparseable
+    )

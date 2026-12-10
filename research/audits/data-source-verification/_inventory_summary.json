@@ -1,11 +1,11 @@
 {
-  "started_utc": "2026-12-10T17:41:58.520567+00:00",
-  "elapsed_s": 343.3561150910027,
-  "peak_rss_kib": 267208,
+  "started_utc": "2026-12-10T18:13:04.915227+00:00",
+  "elapsed_s": 296.59229995499845,
+  "peak_rss_kib": 229488,
   "provenance": {
-    "git_sha": "01d5d7755dd2154534fda53341a34abd887883c9",
+    "git_sha": "0e48ab75ebc08eb9125d2f43aac270613d087287",
     "git_dirty": true,
-    "diff_sha256": "3da08bf81ec3b4e0017556b7b7cebea537a51875b31513e73fe9fa17c7305278",
+    "diff_sha256": "b360200da1dccc6ca13a29d0cdfe1b59487c8596d309b989ee89839653c9476a",
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13"
   },
@@ -13,7 +13,7 @@
     "first": "1900-01-01",
     "last": "2026-12-11"
   },
-  "inventory_sha256": "92bd446d136dff6f5717f1843a108a381391d749f74fd99fe97ad6bafea773ad",
+  "inventory_sha256": "2c465a56e8c923aec6ba65879d16c3636ec4c110ed099e9ea680a0b50c2827f4",
   "resumed_file_sources": [],
   "sources": 61,
   "sources_by_status": {
@@ -97,6 +97,7 @@
         "current": 82208106
       }
     },
+    "previous_sp500_vintage_end": "2026-11-04",
     "latest_sp500_vintage": {
       "load_id": 4,
       "start": "1996-01-02",

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-10. The source inventory review rerun recorded 31 blank or unreadable date labels in the Arandkei files. The row counts still match the first run. Source definitions, readers and historical comparisons now have separate study modules. [Phase 1 inventory](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
+
 - 2026-12-10. Finished the read-only source inventory. It records 61 source entries, including 25 earlier leads. The run measured 34 local entries and recorded which sources have a field for a filing date or time. Held-source validation is next. [Phase 1 inventory](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
 
 - 2026-12-10. Scaffolded the data source verification audit. Its download helper records a
