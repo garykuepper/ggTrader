@@ -7,10 +7,12 @@ import hashlib
 import os
 import re
 import shutil
+import sys
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ggTrader.lab.etf_capture import CaptureError, verify_ledger
+from ggTrader.lab.etf_capture import verify_ledger
 from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
@@ -25,12 +27,22 @@ STAGING_PATTERN = re.compile(r"\.tmp-\d{8}T\d{6}Z")
 SUMS_LINE = re.compile(r"(?P<digest>[0-9a-f]{64})  (?P<name>[^\n]+)")
 # Sidecar files that sit beside the ledger folder, named by suffix so a stray file is never copied.
 SIDECAR_SUFFIXES = (
+    "-verify.json",
+    "-dry-run.json",
     "-init.json",
     "-capture.json",
     "-latest.json",
     "-frozen-prefix.json",
     "-acknowledged.json",
 )
+
+
+@dataclass
+class BackupReport:
+    """What one backup run did for each destination."""
+
+    messages: list[str] = field(default_factory=list)
+    failures: list[str] = field(default_factory=list)
 
 
 class LedgerBackup:
@@ -126,21 +138,35 @@ class LedgerBackup:
         *,
         now: datetime | None = None,
         required_mounts: list[Path] | None = None,
-    ) -> list[str]:
-        """Back up under both collector locks; return one message per destination."""
-        messages: list[str] = []
+    ) -> BackupReport:
+        """Back up one snapshot to every destination under both collector locks.
+
+        A bad destination is reported without stopping the others. A damaged live
+        ledger or a busy lock raises, because nothing may be copied then.
+        """
+        report = BackupReport()
         mounts = required_mounts or []
         # Write only to the paths that were checked, never to a path re-resolved later.
-        checked = [self._check_destination(d, mounts) for d in destinations]
+        checked: list[tuple[Path, Path | None, str]] = []
+        for destination in destinations:
+            try:
+                checked.append((destination, self._check_destination(destination, mounts), ""))
+            except Exception as exc:  # noqa: BLE001 - a bad path must not stop the others
+                checked.append((destination, None, str(exc)))
         with capture_lock(self.ledger_root):
             # Verify the live ledger first so a damaged ledger is never copied as a good backup.
             verify_ledger(self.ledger_root, expected_pin=_read_pin_payload(self.pin_file))
             stamp = (now or datetime.now(timezone.utc)).strftime(STAMP_FORMAT)
-            for original, resolved in zip(destinations, checked):
-                # Recheck after the lock wait: the volume may have unmounted meanwhile.
-                self._require_mounted(original, resolved, mounts)
-                messages.append(self._copy_to(resolved, stamp))
-        return messages
+            for original, resolved, problem in checked:
+                try:
+                    if resolved is None:
+                        raise ValueError(problem)
+                    # Recheck after the lock wait: the volume may have unmounted meanwhile.
+                    self._require_mounted(original, resolved, mounts)
+                    report.messages.append(self._copy_to(resolved, stamp))
+                except Exception as exc:  # noqa: BLE001 - keep going to the next destination
+                    report.failures.append(f"backup to {original} failed: {exc}")
+        return report
 
     def _copy_to(self, destination: Path, stamp: str) -> str:
         """Write one verified copy, or report that nothing changed since the last one."""
@@ -184,14 +210,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     backup = LedgerBackup(args.ledger_root, args.ledger_pin)
-    failures = 0
-    for destination in args.destination:
-        try:
-            print(backup.run([destination], required_mounts=args.require_mounted)[0])
-        except (CaptureError, OSError, ValueError, KeyError, TimeoutError) as exc:
-            print(f"backup to {destination} failed: {exc}")
-            failures += 1
-    return int(bool(failures))
+    try:
+        report = backup.run(args.destination, required_mounts=args.require_mounted)
+    except Exception as exc:  # noqa: BLE001 - report any refusal and exit non-zero for the alert
+        print(f"backup failed: {exc}", file=sys.stderr)
+        return 1
+    for message in report.messages:
+        print(message)
+    for failure in report.failures:
+        print(failure, file=sys.stderr)
+    return int(bool(report.failures))
 
 
 if __name__ == "__main__":

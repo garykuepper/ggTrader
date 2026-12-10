@@ -1,6 +1,6 @@
 [Unit]
 Wants=network-online.target
-After=network-online.target
+After=network-online.target ggtrader-b5-morning-capture.service ggtrader-b5-evening-capture.service
 Description=ggTrader B5 ledger backup copy (read-only on the ledger, verified)
 OnFailure=ggtrader-b5-ledger-check-alert.service
 

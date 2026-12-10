@@ -75,8 +75,8 @@ def test_unchanged_ledger_is_not_copied_again(ledger: dict, tmp_path: Path) -> N
     backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
     first = backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
     second = backup.run([dest], now=datetime(2026, 12, 10, 21, 0, tzinfo=timezone.utc))
-    assert first[0].startswith("copied")
-    assert "unchanged since the last copy" in second[0]
+    assert first.messages[0].startswith("copied")
+    assert "unchanged since the last copy" in second.messages[0]
     assert len([p for p in dest.iterdir() if not p.name.startswith(".")]) == 1
     assert not [p for p in dest.iterdir() if p.name.startswith(".tmp-")]
 
@@ -94,7 +94,7 @@ def test_damaged_ledger_is_not_copied(ledger: dict, tmp_path: Path, capsys) -> N
     ledger["pin"].write_text(json.dumps({"head": "wrong"}))
     dest = tmp_path / "bk"
     assert run(ledger, [dest]) == 1
-    assert "failed" in capsys.readouterr().out
+    assert "failed" in capsys.readouterr().err
     assert not dest.exists() or not list(dest.iterdir())
 
 
@@ -116,13 +116,13 @@ def test_busy_lock_fails_clearly(ledger: dict, tmp_path: Path, monkeypatch, caps
 
     monkeypatch.setattr(backup_module, "capture_lock", busy)
     assert run(ledger, [tmp_path / "bk"]) == 1
-    assert "busy" in capsys.readouterr().out
+    assert "busy" in capsys.readouterr().err
 
 
 def test_destination_inside_the_ledger_folder_is_refused(ledger: dict, capsys) -> None:
     inside = ledger["root"] / "backups"
     assert run(ledger, [inside]) == 1
-    assert "inside the live ledger folder" in capsys.readouterr().out
+    assert "inside the live ledger folder" in capsys.readouterr().err
     assert not inside.exists()
     beside = ledger["root"].parent / "bk"
     assert run(ledger, [beside]) == 1
@@ -175,7 +175,7 @@ def test_unmounted_required_volume_fails_without_writing(
         str(volume),
     ]
     assert backup_module.main(args) == 1
-    assert "not mounted" in capsys.readouterr().out
+    assert "not mounted" in capsys.readouterr().err
     assert not (volume / "bk").exists()
 
 
@@ -247,6 +247,25 @@ def test_destination_that_resolves_off_the_required_volume_is_refused(
     elsewhere.mkdir()
     (volume / "bk").symlink_to(elsewhere)
     backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
-    with pytest.raises(OSError, match="outside the required volume"):
-        backup.run([volume / "bk"], required_mounts=[volume])
+    report = backup.run([volume / "bk"], required_mounts=[volume])
+    assert "outside the required volume" in report.failures[0]
     assert not list(elsewhere.iterdir())
+
+
+def test_both_destinations_share_one_snapshot_and_stamp(ledger: dict, tmp_path: Path) -> None:
+    first, second = tmp_path / "a", tmp_path / "b"
+    assert run(ledger, [first, second]) == 0
+    names = [p.name for d in (first, second) for p in d.iterdir() if not p.name.startswith(".")]
+    assert names[0] == names[1]
+
+
+def test_failure_goes_to_stderr_and_other_destination_still_copies(
+    ledger: dict, tmp_path: Path, capsys
+) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    good = tmp_path / "good"
+    assert run(ledger, [blocker / "sub", good]) == 1
+    captured = capsys.readouterr()
+    assert "failed" in captured.err
+    assert "copied" in captured.out
