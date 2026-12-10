@@ -1,4 +1,5 @@
 [Unit]
+OnFailure=ggtrader-b5-ledger-check-alert.service
 Wants=network-online.target
 After=network-online.target
 Description=ggTrader B5 Option A evening SPY/BIL raw-bar capture (read-only)

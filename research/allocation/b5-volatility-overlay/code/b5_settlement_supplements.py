@@ -3,66 +3,100 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
-import math
-import os
-import time
-from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from ggTrader.lab.etf_capture import (
     CaptureError,
+    _select_matching_revision,
     _verified_blob,
     capture_raw,
+    decision_available_at,
     ledger_pin,
     verify_ledger,
 )
 from ggTrader.lab.etf_provider_adapter import _B5_ISSUERS
+from ggTrader.utils.io import write_json
 from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
 
-from b5_option_a_pilot import _read_pin_payload, write_json  # noqa: E402
+from b5_capture_lock import capture_lock  # noqa: E402
+from b5_option_a_pilot import _read_pin_payload  # noqa: E402
 
-LOCK_PATH = (
-    Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "ggtrader-b5-capture.lock"
-)
-LOCK_TIMEOUT = 10.0
 EASTERN = ZoneInfo("America/New_York")
 
 
-@contextmanager
-def _capture_lock() -> Iterator[None]:
-    """Serialize verification, append, and pin update with the capture timers."""
-    with LOCK_PATH.open("a") as lock:
-        deadline = time.monotonic() + LOCK_TIMEOUT
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise TimeoutError(f"timed out waiting for capture lock: {LOCK_PATH}") from None
-                time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
-        try:
-            yield
-        finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+def _now() -> datetime:
+    """Return the current time for receipt observation."""
+    return datetime.now(timezone.utc)
 
 
 def _rows(root: Path, records: list[dict[str, Any]], kind: str) -> list[tuple[dict, dict]]:
     """Read verified source rows of one kind."""
-    return [
-        (record, json.loads(_verified_blob(root, record)))
-        for record in records
-        if record["record_kind"] == kind
-        and record["instrument"] in _B5_ISSUERS
-        and record["source"] in ("massive", _B5_ISSUERS[record["instrument"]])
+    rows = []
+    for record in records:
+        if (
+            record["record_kind"] != kind
+            or record["instrument"] not in _B5_ISSUERS
+            or record["source"] not in ("massive", _B5_ISSUERS[record["instrument"]])
+        ):
+            continue
+        try:
+            row = json.loads(_verified_blob(root, record))
+        except (ValueError, UnicodeError) as exc:
+            raise CaptureError(f"invalid {kind} evidence") from exc
+        if not isinstance(row, dict):
+            raise CaptureError(f"invalid {kind} evidence: expected an object")
+        rows.append((record, row))
+    return rows
+
+
+def _eligible_rows(
+    root: Path, records: list[dict[str, Any]], kind: str, cutoff: datetime
+) -> list[tuple[dict, dict]]:
+    """Select the latest available revision for each provider identity."""
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for record in records:
+        if (
+            record["record_kind"] != kind
+            or record["instrument"] not in _B5_ISSUERS
+            or record["source"] not in ("massive", _B5_ISSUERS[record["instrument"]])
+            or (kind == "distribution" and record["source"] != "massive")
+            or decision_available_at(record, prospective=True) > cutoff
+        ):
+            continue
+        key = record["instrument"], record["source"], record["source_id"]
+        groups.setdefault(key, []).append(record)
+    selected = [
+        _select_matching_revision(rows, cutoff, prospective=True) for rows in groups.values()
     ]
+    return _rows(root, selected, kind)
+
+
+def _pay_date(row: dict[str, Any]) -> date:
+    """Parse a captured payable date or fail closed."""
+    try:
+        return date.fromisoformat(row.get("pay_date"))
+    except (TypeError, ValueError) as exc:
+        raise CaptureError("invalid payable date") from exc
+
+
+def _amount(value: Any) -> Decimal:
+    """Validate numeric money values before comparing decimal representations."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise CaptureError("invalid receipt amount")
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise CaptureError("invalid receipt amount") from exc
+    if not amount.is_finite() or amount <= 0:
+        raise CaptureError("invalid receipt amount")
+    return amount
 
 
 def _modeled_receipt(
@@ -109,42 +143,35 @@ def _append_locked(
         raise CaptureError("receipt observation must include a timezone")
     if actual_date > observed_at.astimezone(EASTERN).date():
         raise CaptureError("receipt cannot be observed before its actual date")
-    if (
-        isinstance(observed_per_share, bool)
-        or not math.isfinite(observed_per_share)
-        or observed_per_share <= 0
-    ):
-        raise CaptureError("receipt per-share amount must be positive and finite")
+    amount = _amount(observed_per_share)
+    if observed_at > _now():
+        raise CaptureError("receipt observation is later than the current time")
     records = verify_ledger(ledger_root, expected_pin=_read_pin_payload(pin_file))
+    if records and observed_at < max(datetime.fromisoformat(r["observed_at_utc"]) for r in records):
+        raise CaptureError("receipt observation predates the latest ledger record")
     payables = [
         (rec, row)
-        for rec, row in _rows(ledger_root, records, "payable")
-        if rec["instrument"] == instrument
-        and row.get("event_id", rec["source_id"]) == event_id
-        and datetime.fromisoformat(rec["observed_at_utc"]) <= observed_at
+        for rec, row in _eligible_rows(ledger_root, records, "payable", observed_at)
+        if rec["instrument"] == instrument and row.get("event_id", rec["source_id"]) == event_id
     ]
     if not payables:
         raise CaptureError("unknown or unavailable payable event")
-    pay_dates = {row.get("pay_date") for _, row in payables}
+    pay_dates = {_pay_date(row) for _, row in payables}
     if len(pay_dates) != 1:
         raise CaptureError("conflicting payable dates")
-    try:
-        pay_date = date.fromisoformat(next(iter(pay_dates)))
-    except (ValueError, TypeError) as exc:
-        raise CaptureError("invalid payable date") from exc
+    pay_date = next(iter(pay_dates))
     if actual_date < pay_date:
         raise CaptureError("receipt date precedes payable date")
     distributions = [
         row
-        for rec, row in _rows(ledger_root, records, "distribution")
-        if rec["instrument"] == instrument
-        and rec["source_id"] == event_id
-        and rec["source"] == "massive"
-        and datetime.fromisoformat(rec["observed_at_utc"]) <= observed_at
+        for rec, row in _eligible_rows(ledger_root, records, "distribution", observed_at)
+        if rec["instrument"] == instrument and rec["source_id"] == event_id
     ]
-    amounts = {row.get("cash_amount") for row in distributions}
-    if len(amounts) != 1 or next(iter(amounts)) != observed_per_share:
+    if len(distributions) != 1 or _amount(distributions[0].get("cash_amount")) != amount:
         raise CaptureError("receipt amount does not match captured distribution")
+    distribution_date = distributions[0].get("pay_date")
+    if distribution_date is not None and _pay_date(distributions[0]) != pay_date:
+        raise CaptureError("distribution and payable dates disagree")
     receipts = _rows(ledger_root, records, "receipt")
     if any(
         row.get("receipt_id") == receipt_id
@@ -165,7 +192,11 @@ def _append_locked(
         raw=json.dumps(row, sort_keys=True).encode(),
     )
     pin = ledger_pin([*records, record])
-    write_json(pin_file, {"ledger_pin": pin, "updated_at": observed_at.isoformat()}, strict=True)
+    write_json(
+        pin_file,
+        {"ledger_pin": pin, "updated_at": observed_at.astimezone(timezone.utc).isoformat()},
+        strict=True,
+    )
     return pin
 
 
@@ -182,7 +213,7 @@ def append_b5_receipt(
     revision: str,
 ) -> dict[str, Any]:
     """Append a validated modeled receipt and atomically refresh its sidecar pin."""
-    with _capture_lock():
+    with capture_lock(ledger_root):
         return _append_locked(
             ledger_root,
             pin_file,
@@ -200,25 +231,26 @@ def _candidates(root: Path, records: list[dict[str, Any]], now: datetime) -> lis
     """Find captured, due payout events without a receipt."""
     receipts = {
         (r["instrument"], row.get("event_id", r["source_id"]))
-        for r, row in _rows(root, records, "receipt")
+        for r, row in _eligible_rows(root, records, "receipt", now)
     }
     distributions = {
         (r["instrument"], r["source_id"]): row
-        for r, row in _rows(root, records, "distribution")
-        if datetime.fromisoformat(r["observed_at_utc"]) <= now
+        for r, row in _eligible_rows(root, records, "distribution", now)
     }
     candidates = {}
-    for rec, row in _rows(root, records, "payable"):
-        if datetime.fromisoformat(rec["observed_at_utc"]) > now:
-            continue
+    for rec, row in _eligible_rows(root, records, "payable", now):
         ident = row.get("event_id", rec["source_id"])
         key = rec["instrument"], ident
-        pay_date = date.fromisoformat(row["pay_date"])
+        pay_date = _pay_date(row)
         if key in receipts or pay_date > now.astimezone(EASTERN).date():
             continue
         if key not in distributions:
             raise CaptureError(f"payable has no captured distribution: {key}")
-        amount = distributions[key].get("cash_amount")
+        distribution = distributions[key]
+        amount = distribution.get("cash_amount")
+        _amount(amount)
+        if distribution.get("pay_date") is not None and _pay_date(distribution) != pay_date:
+            raise CaptureError("distribution and payable dates disagree")
         candidate = {
             "instrument": key[0],
             "event_id": ident,
@@ -243,17 +275,31 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--auto-from-payable", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--as-of", type=datetime.fromisoformat)
-    parser.add_argument("--instrument", choices=tuple(_B5_ISSUERS))
+    parser.add_argument("--instrument", choices=("SPY", "BIL"))
     parser.add_argument("--event-id")
     parser.add_argument("--actual-date", type=date.fromisoformat)
     parser.add_argument("--observed-per-share", type=float)
     parser.add_argument("--receipt-id")
     parser.add_argument("--revision")
     args = parser.parse_args(argv)
-    now = args.as_of or datetime.now(EASTERN)
+    if args.as_of and not args.dry_run:
+        parser.error("--as-of requires --dry-run")
+    if args.auto_from_payable and any(
+        value is not None
+        for value in (
+            args.instrument,
+            args.event_id,
+            args.actual_date,
+            args.observed_per_share,
+            args.receipt_id,
+            args.revision,
+        )
+    ):
+        parser.error("--auto-from-payable cannot be combined with manual receipt flags")
+    now = args.as_of or _now()
     if now.tzinfo is None or now.utcoffset() is None:
         parser.error("--as-of must include a timezone")
-    with _capture_lock():
+    with capture_lock(args.ledger_root):
         records = verify_ledger(args.ledger_root, expected_pin=_read_pin_payload(args.ledger_pin))
         if args.auto_from_payable:
             candidates = _candidates(args.ledger_root, records, now)
