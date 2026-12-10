@@ -4,10 +4,13 @@ import json
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
+
+from pandas_market_calendars import get_calendar
 
 from ggTrader.lab import research_accounting_journal as journal
 from ggTrader.lab.etf_capture import (
@@ -104,7 +107,7 @@ class SessionActions:
 
 @dataclass(frozen=True)
 class B5SessionBundle:
-    """A SPY/BIL session with separate opening and closing evidence."""
+    """A SPY/BIL session with separate opening, closing, and price evidence."""
 
     session_date: date
     open_decision_at: datetime
@@ -113,6 +116,7 @@ class B5SessionBundle:
     prices: dict[str, tuple[float, float]]
     morning_actions: SessionActions
     evening_actions: SessionActions
+    price_decision_at: datetime | None = None
 
 
 def _read_row(root: Path, record: dict[str, Any], cutoff: datetime) -> dict[str, Any]:
@@ -392,6 +396,31 @@ def _b5_cutoff(session: date, supplied: datetime, expected_time: time) -> dateti
     return _utc(supplied)
 
 
+@lru_cache(maxsize=256)
+def _next_nyse_session(session: date) -> date:
+    """Return the consecutive NYSE session following session."""
+    days = tuple(
+        ts.date() for ts in get_calendar("NYSE").valid_days(session, session + timedelta(days=14))
+    )
+    if len(days) < 2 or days[0] != session:
+        raise CaptureError(f"{session} is not followed by an NYSE session")
+    return days[1]
+
+
+def _b5_price_cutoff(session: date, supplied: datetime) -> datetime:
+    """Allow 20:30 ET on session or the 09:00 ET next-NYSE-session fallback."""
+    primary = datetime.combine(session, time(20, 30), _MARKET_TIME)
+    if isinstance(supplied, datetime) and _utc(supplied) == _utc(primary):
+        return _utc(supplied)
+    fallback_day = _next_nyse_session(session)
+    fallback = datetime.combine(fallback_day, time(9), _MARKET_TIME)
+    if not isinstance(supplied, datetime) or _utc(supplied) != _utc(fallback):
+        raise CaptureError(
+            f"B5 price cutoff must be 20:30 ET on {session} or 09:00 ET on {fallback_day}"
+        )
+    return _utc(supplied)
+
+
 def resolve_b5_session_bundle(
     ledger_root: Path,
     *,
@@ -400,13 +429,19 @@ def resolve_b5_session_bundle(
     session_date: date,
     open_decision_at: datetime,
     close_decision_at: datetime,
+    price_decision_at: datetime | None = None,
 ) -> B5SessionBundle:
-    """Resolve one SPY/BIL session at its pinned morning and evening cutoffs."""
+    """Resolve one SPY/BIL session at its pinned morning, evening, and price cutoffs."""
+    item = (
+        (session_date, open_decision_at, close_decision_at)
+        if price_decision_at is None
+        else (session_date, open_decision_at, close_decision_at, price_decision_at)
+    )
     return resolve_b5_session_bundles(
         ledger_root,
         expected_pin=expected_pin,
         instruments=instruments,
-        sessions=((session_date, open_decision_at, close_decision_at),),
+        sessions=(item,),
     )[0]
 
 
@@ -415,15 +450,23 @@ def resolve_b5_session_bundles(
     *,
     expected_pin: dict[str, Any],
     instruments: tuple[str, ...],
-    sessions: Sequence[tuple[date, datetime, datetime]],
+    sessions: Sequence[tuple[date, datetime, datetime] | tuple[date, datetime, datetime, datetime]],
 ) -> tuple[B5SessionBundle, ...]:
     """Resolve SPY/BIL sessions in input order from one verified capture."""
     _require_pair(instruments, _B5_ISSUERS, "B5")
     records = verify_ledger(ledger_root, expected_pin=expected_pin)
     result = []
-    for session, opening, closing in sessions:
+    for item in sessions:
+        if len(item) == 3:
+            session, opening, closing = item
+            price_cutoff = closing
+        elif len(item) == 4:
+            session, opening, closing, price_cutoff = item
+        else:
+            raise CaptureError("B5 session tuple must have 3 or 4 items")
         morning = _b5_cutoff(session, opening, time(9))
         evening = _b5_cutoff(session, closing, time(20, 30))
+        price_at = _b5_price_cutoff(session, price_cutoff)
         actions = _resolve_actions(ledger_root, records, instruments, session, morning, _B5_ISSUERS)
         late = {
             key: row
@@ -436,9 +479,10 @@ def resolve_b5_session_bundles(
                 morning,
                 evening,
                 dict(expected_pin),
-                _resolve_prices(ledger_root, records, instruments, session, evening),
+                _resolve_prices(ledger_root, records, instruments, session, price_at),
                 actions,
                 _session_actions(late),
+                price_at,
             )
         )
     return tuple(result)
@@ -655,6 +699,8 @@ def apply_b5_session_to_caller(
     _require_pair(tuple(bundle.prices), _B5_ISSUERS, "B5")
     _b5_cutoff(bundle.session_date, bundle.open_decision_at, time(9))
     _b5_cutoff(bundle.session_date, bundle.close_decision_at, time(20, 30))
+    if bundle.price_decision_at is not None:
+        _b5_price_cutoff(bundle.session_date, bundle.price_decision_at)
     return _apply_session(caller, bundle, commands, bundle.morning_actions)
 
 

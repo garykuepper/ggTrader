@@ -226,6 +226,61 @@ def test_b5_adapter_requires_both_cutoffs(tmp_path: Path, boundary: str) -> None
         _resolve(tmp_path, _DAY, **resolve_options)
 
 
+def test_b5_adapter_allows_next_session_0900_price_fallback_without_leaking_actions(
+    tmp_path: Path,
+) -> None:
+    prior, next_day = "2027-11-26", "2027-11-29"
+    _capture(tmp_path / "capture", prior, price_at=_at(next_day, 9))
+    _record(
+        tmp_path / "capture",
+        "BIL",
+        "classification",
+        "next-morning",
+        {"event_id": "next-morning", "tax_year": 2027},
+        _at(next_day, 8, 45),
+        source="state_street",
+    )
+    with pytest.raises(CaptureError, match="no matching revision"):
+        _resolve(tmp_path / "capture", prior)
+    for bad_cutoff in (_at(prior, 9), _at(next_day, 9, 1), _at("2027-11-30", 9)):
+        with pytest.raises(CaptureError, match="B5 price cutoff"):
+            _resolve(tmp_path / "capture", prior, price_decision_at=bad_cutoff)
+    bundle = _resolve(tmp_path / "capture", prior, price_decision_at=_at(next_day, 9))
+    assert bundle.prices == {"SPY": (100, 110), "BIL": (100, 110)}
+    assert bundle.evening_actions.classifications == ()
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "journal.json",
+        journal,
+        {
+            "kind": "lots",
+            "cash": 1000,
+            "source_pin": _PIN,
+            "start": "2027-11-24",
+            "complete_opening": True,
+            "no_prior_tax_or_pending_wash": True,
+            "no_prior_wash_adjustments": True,
+            "tax_rates": {"st_rate": 0.37, "lt_rate": 0.20},
+            "lots": [{"id": "spy", "symbol": "SPY", "qty": 1, "basis": 80, "date": "2027-11-01"}],
+        },
+        {"version": 26, "events": [], "cost_required": True, "dynamic_actions": True},
+    )
+    bad_bundle = adapter.B5SessionBundle(
+        bundle.session_date,
+        bundle.open_decision_at,
+        bundle.close_decision_at,
+        bundle.ledger_pin,
+        bundle.prices,
+        bundle.morning_actions,
+        bundle.evening_actions,
+        _at(next_day, 9, 1),
+    )
+    with pytest.raises(CaptureError, match="B5 price cutoff"):
+        _apply(caller, bad_bundle, _command("mark", day=prior, prices={"SPY": 110}))
+    marked = _apply(caller, bundle, _command("mark", day=prior, prices={"SPY": 110}))
+    assert marked["mark"]["day"] == prior
+
+
 def test_b5_adapter_blocks_afternoon_classification_from_triggering_morning_settle_tax(
     tmp_path: Path,
 ) -> None:
