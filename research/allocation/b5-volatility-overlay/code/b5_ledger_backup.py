@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,6 +20,9 @@ from b5_option_a_pilot import _read_pin_payload  # noqa: E402
 
 SUMS_NAME = "SHA256SUMS.txt"
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
+STAMP_PATTERN = re.compile(r"\d{8}T\d{6}Z")
+STAGING_PATTERN = re.compile(r"\.tmp-\d{8}T\d{6}Z")
+SUMS_LINE = re.compile(r"(?P<digest>[0-9a-f]{64})  (?P<name>[^\n]+)")
 # Sidecar files that sit beside the ledger folder, named by suffix so a stray file is never copied.
 SIDECAR_SUFFIXES = (
     "-init.json",
@@ -61,24 +65,34 @@ class LedgerBackup:
 
     def _intact_latest_sums(self, destination: Path) -> dict[str, str] | None:
         """Return the newest copy's hashes only if its files still match and verify."""
+        root = destination.resolve()
         copies = sorted(
             path
             for path in destination.glob("2*T*Z")
-            if path.is_dir() and (path / SUMS_NAME).is_file()
+            if STAMP_PATTERN.fullmatch(path.name)
+            and not path.is_symlink()
+            and path.is_dir()
+            and path.resolve().parent == root
+            and (path / SUMS_NAME).is_file()
         )
         if not copies:
             return None
         newest = copies[-1]
         try:
-            recorded = {}
+            recorded: dict[str, str] = {}
             for line in (newest / SUMS_NAME).read_text().splitlines():
-                digest, name = line.split("  ", 1)
-                recorded[name] = digest
+                match = SUMS_LINE.fullmatch(line)
+                if match is None or match["name"] in recorded:
+                    return None
+                recorded[match["name"]] = match["digest"]
+            required = {self.pin_file.name}
+            if not recorded or not required <= set(recorded):
+                return None
             if recorded != self._sums(newest):
                 return None
             pin = newest / self.pin_file.name
             verify_ledger(newest / self.ledger_root.name, expected_pin=_read_pin_payload(pin))
-        except (CaptureError, OSError, ValueError, KeyError, TypeError):
+        except Exception:  # noqa: BLE001 - any failure means the old copy is not trusted
             return None
         return recorded
 
@@ -104,6 +118,8 @@ class LedgerBackup:
         mounts = required_mounts or []
         for destination in destinations:
             self._check_destination(destination, mounts)
+        # Write only to the paths that were checked, never to a path re-resolved later.
+        destinations = [destination.resolve() for destination in destinations]
         with capture_lock(self.ledger_root):
             # Verify the live ledger first so a damaged ledger is never copied as a good backup.
             verify_ledger(self.ledger_root, expected_pin=_read_pin_payload(self.pin_file))
@@ -120,7 +136,8 @@ class LedgerBackup:
         if final.exists():
             raise FileExistsError(f"backup folder already exists: {final}")
         for leftover in destination.glob(".tmp-*"):
-            shutil.rmtree(leftover, ignore_errors=True)
+            if STAGING_PATTERN.fullmatch(leftover.name) and not leftover.is_symlink():
+                shutil.rmtree(leftover, ignore_errors=True)
         staging = destination / f".tmp-{stamp}"
         staging.mkdir(mode=0o700)
         try:

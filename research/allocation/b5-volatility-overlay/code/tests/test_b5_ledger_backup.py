@@ -187,8 +187,43 @@ def test_new_destination_and_copy_are_private(ledger: dict, tmp_path: Path) -> N
     assert folder.stat().st_mode & 0o077 == 0
 
 
-def test_stale_staging_folder_is_removed(ledger: dict, tmp_path: Path) -> None:
+def test_sums_without_the_pin_or_with_duplicates_are_not_trusted(
+    ledger: dict, tmp_path: Path
+) -> None:
     dest = tmp_path / "bk"
-    (dest / ".tmp-old").mkdir(parents=True)
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    (first,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    sums = first / backup_module.SUMS_NAME
+    good = sums.read_text()
+    for bad in ("", good + good.splitlines()[0] + "\n"):
+        sums.write_text(bad)
+        assert backup._intact_latest_sums(dest) is None
+
+
+def test_symlinked_previous_copy_is_not_trusted(ledger: dict, tmp_path: Path) -> None:
+    first, second = tmp_path / "a", tmp_path / "b"
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([first], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    (copy,) = [p for p in first.iterdir() if not p.name.startswith(".")]
+    second.mkdir()
+    (second / "20261210T200000Z").symlink_to(copy)
+    assert backup._intact_latest_sums(second) is None
+
+
+def test_only_own_staging_folders_are_removed(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    (dest / ".tmp-other-job").mkdir(parents=True)
+    (dest / ".tmp-20260101T000000Z").mkdir()
     assert run(ledger, [dest]) == 0
-    assert not (dest / ".tmp-old").exists()
+    assert (dest / ".tmp-other-job").exists()
+    assert not (dest / ".tmp-20260101T000000Z").exists()
+
+
+def test_null_ledger_record_in_previous_copy_does_not_crash(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    (first,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    (first / "ledger-x" / "observations.jsonl").write_text("null\n")
+    assert backup._intact_latest_sums(dest) is None
