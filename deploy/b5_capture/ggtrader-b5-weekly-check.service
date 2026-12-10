@@ -1,0 +1,16 @@
+[Unit]
+Wants=network-online.target
+After=network-online.target
+Description=ggTrader B5 weekly capture ledger check
+OnFailure=ggtrader-b5-weekly-check-alert.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/ggTrader/src
+WorkingDirectory=%h/ggTrader
+TimeoutStartSec=900
+MemoryMax=1G
+ExecStart=/bin/bash -lc 'exec /usr/bin/flock %t/ggtrader-b5-capture.lock %h/ggTrader/.venv/bin/python %h/ggTrader/research/allocation/b5-volatility-overlay/code/b5_weekly_check.py --ledger-root %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11 --ledger-pin %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11-latest.json'
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,11 @@
+[Unit]
+Description=ggTrader B5 weekly ledger check failure alert (Telegram, read-only)
+
+[Service]
+Type=oneshot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/ggTrader/src
+WorkingDirectory=%h/ggTrader
+ExecStart=%h/ggTrader/.venv/bin/python -c "from ggTrader.paper.notifier import TelegramNotifier; nl = chr(10); msg = nl.join(['<b>B5 weekly ledger check FAILED</b>', '', 'Run: journalctl --user -u ggtrader-b5-weekly-check.service -n 40', 'The check names the missing session, late record, pin mismatch or changed code file.']); assert TelegramNotifier().send(msg)"
+StandardOutput=journal
+StandardError=journal
