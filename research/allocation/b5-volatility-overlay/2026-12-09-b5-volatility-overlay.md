@@ -1,4 +1,4 @@
-# B5 volatility overlay fixture review — SPY and BIL accounting
+# B5 Volatility Overlay Fixture Review: SPY and BIL Accounting
 
 **Classification** — Internal Quantitative Research & Engineering Strategy
 
@@ -9,11 +9,18 @@
 ## 1. Executive Summary & Core Engine Audit
 
 The B5 overlay did not beat SPY buy-and-hold on synthetic Case (h), from
-**2027-07-29 through 2027-09-30**. After execution costs incurred through the
-evaluation close and known accrued tax, its pre-sale `scoring_mark` was
-**$147.17721870 lower** ($1,139.92255630 vs. $1,287.099775). After final sales,
-costs and all modeled tax, its `settled_terminal_cash` was **$84.641081735 lower**
-($1,097.02486079 vs. $1,181.665942525). All three arms settled on 2028-01-10,
+**2027-07-29 through 2027-09-30** (`--eval-start 2027-07-29 --eval-end 2027-09-30`).
+In Case (h), all trades used precommitted illustrative overlay weights (`50%`
+and then `25%` SPY) on an invented price path rather than live computed
+volatility signals; Case (f) tests the live signal-to-open calculation
+separately. After execution costs incurred through the evaluation close and
+known accrued tax, its pre-sale `scoring_mark` was **$147.17721870 lower**
+($1,139.92255630 vs. $1,287.099775). After final sales, costs and all modeled
+tax, its `settled_terminal_cash` was **$84.641081735 lower** ($1,097.02486079
+vs. $1,181.665942525). The settled gap is smaller because `scoring_mark` deducts
+only realized accrued tax (`$0` on unrealized gains held by SPY and the
+monthly mix), whereas terminal liquidation realizes and taxes all remaining
+gains before arriving at settled cash. All three arms settled on 2028-01-10,
 before the **2028-06-30T23:59:59-04:00** cutoff.
 [Raw results, `result.arms`](_b5_volatility_overlay_results.json).
 
@@ -73,24 +80,47 @@ taxes, equals terminal cash within the fixture's $0.000000001 absolute
 tolerance. All arms ended with zero unpaid tax.
 [Hand case (h), terminal cash identity](../../audits/b5-c8-accounting/evidence/2026-12-09-b5-v26-hand-cases.md#h-three-arm-reconciliation-on-one-session-path).
 
-The capped run used Git `eded6ed053169eca4a1cbbd2906249e6c0107e5e`.
+The capped run used Git `ec59fd90ead03a829f1bd156c086536cb48f67e4`.
 The raw results SHA-256, a fingerprint of the file's bytes, is
-`71fc9b10c876ebe86593517ee8bd84466f26be3fbb15eacba5f934e48ef3d03e`.
+`4f944b1e7b985c98593fb8726b8713874b34da04942727c3b5de5bee67004004`.
 [Raw CLI output](_b5_volatility_overlay_results.json).
 
 ## 3. Actionable Research Directions
 
-### Rank 1 — Complete the prospective test specification offline
+### Rank 1: Complete the prospective test specification offline
 
-The proposed overlay divides the median of available SPY return variance
-estimates by the latest estimate and caps the SPY weight at 100%. Variance
-measures how widely daily returns move around their average. The study
-would measure the same fixed rule, monthly 75/25 allocation and SPY
-buy-and-hold on identical sessions. It has no parameter sweep or numerical
-pass bar. The immediate offline work is to review the freeze and source
-requirements and reconcile the proposed opening cash with the replay driver
-before seeking authorization. Any reduction in drawdown on actual prices
-and its cost in after-tax growth remain unvalidated.
+**Mechanism.** Divide the expanding median of available 21-session SPY daily
+return variance estimates (how widely returns move around their average) by the
+latest estimate, cap SPY weight at `1.0` (`100%`), and target the remainder
+(`1 - w_SPY`) to `BIL` (the short-term Treasury-bill fund), leaving `0.5%`
+uninvested as a cash reserve.
+
+```text
+w_SPY(t) = min(1.0, median(var_1..var_k) / var_k),   k >= 252 (273 daily closes)
+```
+
+**Why it differs from rejected work.** Earlier historical backtests (the prior
+five-construction ledger) used backward-adjusted prices or ignored real-time
+cutoff availability, cash-settlement lags, and short-term vs. qualified tax
+character; this prospective design freezes inputs at real **20:30 ET** /
+**09:00 ET** capture cutoffs under Option A-B5 (`Massive` daily market-data
+vendor plus `State Street` issuer supplements for `SPY` and `BIL`).
+
+**WFO / prospective evaluation framework.** Fixed-rule forward evaluation (no
+parameter sweep or numerical pass bar) comparing `B5 overlay`, `monthly 75/25
+SPY/BIL`, and `SPY buy-and-hold` over identical NYSE (New York Stock Exchange)
+sessions through **2027-09-30** (`2028-06-30 23:59:59 America/New_York`
+settlement cutoff). Prerequisite owner gates: verify Massive + State Street
+coverage, resolve the opening cash balance ($100,000 brief proposal vs. $1,000
+current replay constant), and freeze the 273-close `SPY` calibration prefix.
+
+**Payoff / Effort / Failure.** Expected payoff magnitude: **unvalidated** (any
+drawdown protection and its after-tax cost vs. `monthly 75/25` or `SPY` have
+not been measured on actual prices). Effort: **S** (source verification plus
+opening-cash reconciliation in `code/b5_volatility_overlay.py` and dated
+registration commit). Primary risk: exposure mismatch exceeds 5 percentage points
+(making comparisons descriptive only), or delayed Massive two-year historical
+coverage prevents starting before `2027-09-30`.
 [Proposed brief](2026-12-03-b5-volatility-overlay-brief.md),
 [Registration proposal](2026-12-09-prospective-registration-proposal.md).
 
@@ -115,14 +145,22 @@ NYSE open and close, complete dated price and action coverage, and the
 
 ## 6. Contrarian Evaluation & Parked Research
 
-A lower SPY weight can give up gains in a rising market. Here the overlay
-held much less SPY, trailed both comparisons after costs and taxes, and
-had the deepest drawdown on the path. The size and sign of that trade-off
-on independently captured prices remain open. Retain any later exposure
-mismatch, failed check or halt with its measured consequences.
-[Raw results](_b5_volatility_overlay_results.json).
+**Contrarian question: Why continue a volatility overlay that underperformed
+SPY on the synthetic fixture, lags in rising markets, and holds ~50 percentage
+points less equity exposure than a monthly 75/25 mix?**
 
-### Parked Direction — Treasury-bill rate proxy
+Honest argument against continuing: scaling out of SPY whenever recent return
+variance rises above its historical median incurs extra turnover, short-term
+realized tax drag, and foregone equity compounding during volatile recoveries;
+on Case (h), the overlay even had a slightly worse drawdown (`-0.67%` vs.
+`-0.09%`) alongside lower pre-sale and settled wealth. Resolution: leave
+prospective scoring stopped until the owner explicitly reviews the registration
+proposal; if authorized, run **one bounded prospective evaluation through
+2027-09-30** (`2028-06-30` settlement cutoff) on verified Option A-B5 data, and
+retain any exposure mismatch, failed check, or underperformance plainly before
+closing or continuing. [Raw results](_b5_volatility_overlay_results.json).
+
+### Parked Direction: Treasury-bill rate proxy
 
 Both Treasury-bill proxy constructions using the DTB3 short-term bill yield,
 with and without the separate 5-basis-point transfer assumption, remain

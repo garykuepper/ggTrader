@@ -8,22 +8,28 @@
 BIL against monthly 75/25 SPY/BIL and SPY buy-and-hold. Assess after-tax growth
 and drawdown, the largest fall from a prior peak, without a numerical pass bar.
 
-Option A-B5 uses the $0/month Massive Stocks Basic tier and State Street
-supplements for both funds. The owner approved the offline build. Authenticated
-capture, collector deployment and registration each require separate
-authorization. [Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md).
+**Option A-B5** (the $0/month `SPY`/`BIL` feed plan using `Massive`, the daily
+market-data vendor on its Stocks Basic tier, and `State Street`, the fund
+issuer publishing daily/tax distribution supplements for both funds) has an
+owner-approved offline build. Authenticated capture, collector deployment and
+registration each require separate authorization.
+[Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md).
 
 ## Dates and decision cutoffs
 
 | Milestone | Proposed rule |
 | --- | --- |
-| First scored session, `--eval-start` | The first eligible NYSE open whose preceding decision cutoff is strictly after both the owner-approved timestamped registration and verified initialization of the authorized SPY/BIL ledger. Record the exact UTC approval, initialization and registration timestamps, the usable preceding cutoff and the first session date before the first open. |
+| First scored session, `--eval-start` | The first eligible NYSE (New York Stock Exchange) open whose preceding decision cutoff is strictly after both the owner-approved timestamped registration and verified initialization of the authorized SPY/BIL ledger. Record the exact UTC approval, initialization and registration timestamps, the usable preceding cutoff and the first session date before the first open. |
 | Last scored session, `--eval-end` | **2027-09-30**, inclusive, with the same scoring sessions in every arm. Preserve the pre-sale mark and provisional flag. Simulate final sales at the verified raw close once close semantics and the execution convention have been validated. |
 | Terminal accounting cutoff | **2028-06-30 at 23:59:59 America/New_York**. Continue earned receipts, tax classifications, wash adjustments and payments through the cutoff. Publish settled cash only after reconciliation. Report unresolved results as provisional or inconclusive. A later cutoff requires an explicit amendment. |
 
 If no valid start precedes the scoring end, leave the study unscored pending
-a new dated decision. Later settlement provides no extra return observations
-and leaves earlier orders and the scoring mark intact.
+a new dated decision. Reaching an open before **2027-09-30** requires verifying
+a historical 273-close `SPY` calibration prefix from `Massive`'s two-year
+history; collecting 273 closes solely from live daily runs would push the first
+scored open to roughly **2028-01-07**, after the proposed `2027-09-30` end.
+Later settlement provides no extra return observations and leaves earlier
+orders and the scoring mark intact.
 [Proposed brief](2026-12-03-b5-volatility-overlay-brief.md).
 
 - **Prior close** — Use the scheduled exchange close and evidence available

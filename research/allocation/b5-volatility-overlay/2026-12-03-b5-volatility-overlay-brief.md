@@ -1,9 +1,11 @@
 # Proposed brief: B5 volatility overlay
 
-**Draft registration, amended 2026-12-09.** The owner approved the offline SPY/BIL build under
-Option A-B5. The December 9 acceptance covers v26 accounting on offline fixtures. Verified
-source coverage and separate approvals for live capture, collector deployment and prospective
-registration remain pending. A historical diagnostic requires separate evidence and a dated brief.
+**Draft registration, amended 2026-12-09. No prospective scoring window is registered yet.**
+The owner approved the offline SPY/BIL build under Option A-B5 (`Massive` daily market-data
+vendor plus `State Street` issuer supplements). The December 9 acceptance covers v26 accounting
+on offline fixtures. Verified source coverage and separate approvals for live capture, collector
+deployment and prospective registration remain pending. A historical diagnostic requires separate
+evidence and a dated brief.
 [B5DataSpec v1](../../audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md#b5-spy-and-bil-source-contract),
 [Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md),
 [Fixture accounting acceptance](../../audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)

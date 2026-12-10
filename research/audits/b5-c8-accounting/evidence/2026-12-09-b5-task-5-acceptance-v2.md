@@ -12,22 +12,32 @@ whole-path review remain open. C8 retains its separate v25 SPY/SSO fixture accep
 
 | Evidence | Pin |
 | --- | --- |
-| Executed commit | Git `eded6ed053169eca4a1cbbd2906249e6c0107e5e` |
-| [Precommitted hand cases](2026-12-09-b5-v26-hand-cases.md) at the executed commit | SHA-256 `95af3cc49701e595d6e4de172e4ed35294918d204f1590de18473672f3af8890` |
+| Executed commit (clean post-layout code & tests) | Git `ec59fd90ead03a829f1bd156c086536cb48f67e4` |
+| [Precommitted hand cases](2026-12-09-b5-v26-hand-cases.md) | SHA-256 `95af3cc49701e595d6e4de172e4ed35294918d204f1590de18473672f3af8890` |
 | [v26 journal tests](../../../paper-system/tax-lots/code/tests/test_b5_v26_accounting.py) | SHA-256 `3c0b5d07633af1da84bd1dca72cacc21aabd18f93663c2a078ae74234b768e1b` |
-| [Cases (a)–(h), journal results and replay heads](_b5_v26_fixture_results.json) | SHA-256 `314682f28e513b694e331b359bd4f90e09c0534707d176f97518f61041b665ee` |
-| [Three-arm runner output](../../../allocation/b5-volatility-overlay/_b5_volatility_overlay_results.json) | SHA-256 `71fc9b10c876ebe86593517ee8bd84466f26be3fbb15eacba5f934e48ef3d03e` |
+| [B5 overlay tests](../../../allocation/b5-volatility-overlay/code/tests/test_b5_volatility_overlay.py) | SHA-256 `048755d09826bb968ea3f58fa6fee57512c003c655b9b8eb6e50d73c1fdae9a2` |
+| [B5 overlay metrics](../../../allocation/b5-volatility-overlay/code/b5_overlay_metrics.py) | SHA-256 `748cb41a2992b2d1c1eccb8d5aec9d3afbaf03f3606f729b6e495338c09e70f5` |
+| [Cases (a)–(h), journal results, rejections and replay heads](_b5_v26_fixture_results.json) | SHA-256 `b8af6088e7b46422bccdab6cea9f7926934380265190ad819bdc1b50c1ac345c` |
+| [Three-arm runner output](../../../allocation/b5-volatility-overlay/_b5_volatility_overlay_results.json) | SHA-256 `4f944b1e7b985c98593fb8726b8713874b34da04942727c3b5de5bee67004004` |
 
 SHA-256 is a fingerprint of the recorded bytes. A journal head is the final
-fingerprint in the chained record of transactions. The session ran the tax-lot and
-B5 allocation study test directories with `scripts/run_tests.sh --studies`.
-All 709 tests passed, including 17 B5 v26 journal tests, 12 B5 runner tests and 19 C8
-v25 acceptance and parity tests, alongside the existing earlier-version journal
-checks. From those runs, the accounting JSON records
-the replay-verified heads, transaction checkpoints and audit events for cases
-(a)–(g). The capped command-line run provides case (h), and the runner tests
-compare it with the precommitted arithmetic. Expected rejections verified that the
-record stayed at its prior state. [Accounting fixture JSON](_b5_v26_fixture_results.json).
+fingerprint in the chained record of transactions. Prior commit
+`eded6ed053169eca4a1cbbd2906249e6c0107e5e` passed 712 targeted study tests;
+commit `ec59fd90ead03a829f1bd156c086536cb48f67e4` then renamed `metrics.py` to
+`b5_overlay_metrics.py` and switched test imports to `study_dir(__file__)`
+for study-checker hygiene with zero behavioral change, after which all **712
+targeted tests** in `tax-lots`, `b5-volatility-overlay`, and
+`b5-c8-accounting` (`scripts/run_tests.sh --studies`) and the capped Case (h)
+CLI run reproduced identically on `ec59fd90` (`17` B5 v26 journal tests, `12`
+B5 runner integration tests, `19` C8 v25 parity/acceptance tests, plus `3`
+b5-c8-accounting tests and existing journal checks). The accounting JSON
+records the replay-verified heads, transaction checkpoints and audit events for
+cases (a)–(g), the capped Case (h) summary, and direct rejection records
+under `boundary_checks.rejections` (fractional splits, split cash-in-lieu,
+bare actions without coverage, duplicate economic identities, BIL unmodeled
+capital gains/nondividends, Case (d) washed SPY classification, and Case (e)
+`$49.95` insufficient cash) confirming `head_unchanged: true` across every
+rejected journal call. [Accounting fixture JSON](_b5_v26_fixture_results.json).
 
 ## Reconciliation
 

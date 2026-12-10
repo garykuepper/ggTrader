@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "code_commit": "eded6ed053169eca4a1cbbd2906249e6c0107e5e",
+    "code_commit": "ec59fd90ead03a829f1bd156c086536cb48f67e4",
     "manifest_version": 26,
     "source": "Constructed dated journals, capture records and CLI fixture",
     "live_option_a_b5_capture": false,
@@ -15,7 +15,11 @@
       },
       {
         "path": "research/allocation/b5-volatility-overlay/code/tests/test_b5_volatility_overlay.py",
-        "sha256": "a32da4cc34d861b08cc51b6f75c4e2e8a5912d644fbf55eba6886276a5dc7d71"
+        "sha256": "048755d09826bb968ea3f58fa6fee57512c003c655b9b8eb6e50d73c1fdae9a2"
+      },
+      {
+        "path": "research/allocation/b5-volatility-overlay/code/b5_overlay_metrics.py",
+        "sha256": "748cb41a2992b2d1c1eccb8d5aec9d3afbaf03f3606f729b6e495338c09e70f5"
       },
       {
         "path": "research/paper-system/tax-lots/code/tests/test_c8_real_path_acceptance.py",
@@ -24,13 +28,14 @@
     ],
     "three_arm_cli_json": {
       "path": "research/allocation/b5-volatility-overlay/_b5_volatility_overlay_results.json",
-      "sha256": "71fc9b10c876ebe86593517ee8bd84466f26be3fbb15eacba5f934e48ef3d03e"
+      "sha256": "4f944b1e7b985c98593fb8726b8713874b34da04942727c3b5de5bee67004004"
     },
     "test_counts": {
-      "targeted_studies_total": 709,
+      "targeted_studies_total": 712,
       "b5_v26_accounting": 17,
       "b5_overlay_integration": 12,
-      "c8_v25_acceptance_and_parity": 19
+      "c8_v25_acceptance_and_parity": 19,
+      "b5_c8_accounting": 3
     }
   },
   "result": {
@@ -6168,6 +6173,71 @@
           }
         }
       ]
+    },
+    "rejections": {
+      "fractional_split": {
+        "error_type": "CaptureError",
+        "error_message": "B5 accounting session rejected: A split producing fractional shares is unsupported",
+        "head_before": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_after": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_unchanged": true
+      },
+      "split_cash_in_lieu": {
+        "error_type": "CaptureError",
+        "error_message": "B5 split cash-in-lieu commands are unsupported",
+        "head_before": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_after": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_unchanged": true
+      },
+      "bare_entitle_without_coverage": {
+        "error_type": "CaptureError",
+        "error_message": "entitlement must match a unique verified distribution",
+        "head_before": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_after": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_unchanged": true
+      },
+      "bare_direct_entitle": {
+        "error_type": "ValueError",
+        "error_message": "Dynamic actions require a verified ETF session",
+        "head_before": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_after": "515956362280994151d54850dca9585bbade13d7f9966bac41e7c617e589825e",
+        "head_unchanged": true
+      },
+      "duplicate_economic_id": {
+        "error_type": "CaptureError",
+        "error_message": "B5 accounting session rejected: Invalid or duplicate distribution ID",
+        "head_before": "3c3cf12ed6afdb381c0e96c4237a5854dca49df76c73a58e9ee611c0a410e90c",
+        "head_after": "3c3cf12ed6afdb381c0e96c4237a5854dca49df76c73a58e9ee611c0a410e90c",
+        "head_unchanged": true
+      },
+      "bil_ssga_unmodeled_fields": {
+        "stcg": {
+          "error_type": "CaptureError",
+          "error_message": "unmodeled BIL capital gain or nondividend distribution"
+        },
+        "ltcg": {
+          "error_type": "CaptureError",
+          "error_message": "unmodeled BIL capital gain or nondividend distribution"
+        },
+        "nondividend": {
+          "error_type": "CaptureError",
+          "error_message": "unmodeled BIL capital gain or nondividend distribution"
+        }
+      },
+      "case_d_spy_washed_classification": {
+        "error_type": "CaptureError",
+        "error_message": "B5 accounting session rejected: Unsupported dividend qualification facts",
+        "head_before": "1dcab13044d654fe3c655e0687a226430908e5004bc8dff6fa4ab92314e31213",
+        "head_after": "1dcab13044d654fe3c655e0687a226430908e5004bc8dff6fa4ab92314e31213",
+        "head_unchanged": true
+      },
+      "case_e_insufficient_cash_49_95": {
+        "error_type": "ValueError",
+        "error_message": "Frozen opening sales cannot cover unpaid tax",
+        "head_before": "34d811ea4565c0cb62d7915f5beaa00e6f337a1600815f46d0173b34c73557fd",
+        "head_after": "34d811ea4565c0cb62d7915f5beaa00e6f337a1600815f46d0173b34c73557fd",
+        "head_unchanged": true
+      }
     }
   }
 }
