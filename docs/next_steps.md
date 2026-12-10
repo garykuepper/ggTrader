@@ -346,6 +346,7 @@ Each decision stands alone, so answering one does not answer the others. The rea
 | C8 Option A SPY/SSO daily capture (`ggtrader-c8-capture.timer`, read-only ledger append into `data/c8_option_a/prospective-c8-2026-12-10`, no orders) | Weekdays, 20:30 Eastern (17:30 Pacific). Enabled 2026-12-09. |
 | B5 Option A-B5 SPY/BIL morning capture (`ggtrader-b5-morning-capture.timer`, read-only ledger append into `data/b5_option_a/prospective-b5-2026-12-11`, no orders) | Weekdays, 08:40 Eastern (05:40 Pacific). Enabled 2026-12-10. |
 | B5 Option A-B5 SPY/BIL evening capture (`ggtrader-b5-evening-capture.timer`, same ledger, no orders) | Weekdays, 20:20 Eastern (17:20 Pacific). Enabled 2026-12-10. |
+| B5 daily ledger check (`ggtrader-b5-ledger-check.timer`, read-only, Telegram alert on failure) | Weekdays, 08:00 Eastern (05:00 Pacific). Enabled 2026-12-10, first run 2026-12-11. A capture in progress is skipped, not failed. Known unrepairable gaps go in `data/b5_option_a/prospective-b5-2026-12-11-acknowledged.json`. |
 
 ## Calendar actions (done by hand)
 
