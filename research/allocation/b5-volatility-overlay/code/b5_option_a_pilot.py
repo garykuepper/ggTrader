@@ -872,6 +872,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.frozen_prefix_out is not None:
         _require_untracked_b5_path(options.frozen_prefix_out, "--frozen-prefix-out")
     out_path = _resolve_out_path(options)
+    if options.ledger_root is not None:
+        if _inside_dir(out_path, options.ledger_root):
+            raise CaptureError("--out must not live inside --ledger-root")
+        pin_candidate = options.ledger_pin or _default_pin_path(options.ledger_root)
+        if out_path.resolve() == pin_candidate.resolve():
+            raise CaptureError("--out must differ from the sidecar pin path")
+        if options.frozen_prefix_out is not None and _inside_dir(
+            options.frozen_prefix_out, options.ledger_root
+        ):
+            raise CaptureError("--frozen-prefix-out must not live inside --ledger-root")
 
     secret = ""
     reconciliation = None

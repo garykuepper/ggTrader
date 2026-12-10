@@ -273,6 +273,23 @@ def test_b5_pilot_dry_run_sidecar_paths_and_redaction(
         b5_option_a_pilot.main(
             [
                 "--mode",
+                "verify",
+                "--start",
+                start.isoformat(),
+                "--end",
+                end.isoformat(),
+                "--ledger-root",
+                str(ledger_root),
+                "--out",
+                str(ledger_root / "observations.jsonl"),
+                "--env-file",
+                str(env_file),
+            ]
+        )
+    with pytest.raises(CaptureError, match="must not live inside --ledger-root"):
+        b5_option_a_pilot.main(
+            [
+                "--mode",
                 "dry-run",
                 "--ledger-root",
                 str(ledger_root),
