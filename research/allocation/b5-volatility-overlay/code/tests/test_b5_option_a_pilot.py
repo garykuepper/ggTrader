@@ -248,6 +248,34 @@ def test_b5_pilot_dry_run_sidecar_paths_and_redaction(
             ]
         )
     saved_sidecar = sidecar.read_bytes()
+    sidecar.write_text(json.dumps({"ledger_pin": None}))
+    with pytest.raises(CaptureError, match="invalid external pin payload"):
+        b5_option_a_pilot.main(
+            [
+                "--mode",
+                "capture",
+                "--start",
+                start.isoformat(),
+                "--end",
+                end.isoformat(),
+                "--ledger-root",
+                str(ledger_root),
+                "--env-file",
+                str(env_file),
+            ]
+        )
+    sidecar.write_bytes(saved_sidecar)
+    with pytest.raises(CaptureError, match="frozen-prefix-out must differ"):
+        b5_option_a_pilot.main(
+            [
+                "--mode",
+                "dry-run",
+                "--ledger-root",
+                str(ledger_root),
+                "--frozen-prefix-out",
+                str(sidecar),
+            ]
+        )
     sidecar.unlink()
     with pytest.raises(CaptureError, match="existing ledger requires an existing pin file"):
         b5_option_a_pilot.main(
@@ -561,15 +589,80 @@ def test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_
     assert later_rev < obs_base
 
     # Historical re-clocking keeps multiple price/distribution revisions strictly monotonic and
-    # prevents late revisions from becoming eligible at the initial session cutoff.
-    rev_price_at = obs_base + timedelta(minutes=5)
+    # pushes even early revisions (e.g. 20:25 ET price or 08:50 ET action) past 20:30 / 09:00 ET.
+    early_morning_rev = datetime.combine(sessions[272], time(8, 50), EASTERN).astimezone(
+        timezone.utc
+    )
     capture_raw(
         ledger_root,
+        instrument="SPY",
+        record_kind="distribution",
+        source="massive",
+        source_id="spy-early-rev",
+        observed_at=datetime.combine(sessions[271], time(8, 40), EASTERN).astimezone(timezone.utc),
+        raw=json.dumps(
+            {
+                "id": "spy-early-rev",
+                "ex_dividend_date": sessions[272].isoformat(),
+                "pay_date": "2026-12-20",
+                "cash_amount": 0.40,
+                "amount": 0.40,
+                "tax_character": "unknown",
+                "effective_date": sessions[272].isoformat(),
+                "event_id": "spy-early-rev",
+            }
+        ).encode(),
+    )
+    capture_raw(
+        ledger_root,
+        instrument="SPY",
+        record_kind="distribution",
+        source="massive",
+        source_id="spy-early-rev",
+        observed_at=early_morning_rev,
+        raw=json.dumps(
+            {
+                "id": "spy-early-rev",
+                "ex_dividend_date": sessions[272].isoformat(),
+                "pay_date": "2026-12-20",
+                "cash_amount": 0.42,
+                "amount": 0.42,
+                "tax_character": "unknown",
+                "effective_date": sessions[272].isoformat(),
+                "event_id": "spy-early-rev",
+            }
+        ).encode(),
+    )
+    # Remove/replace second price test at 20:25 ET (< 20:30 ET!) while initial was 20:20 ET:
+    rev_price_root = tmp_path / "reclock_2025"
+    for r in _verify_ledger(ledger_root):
+        if r["source_id"] != "spy-early-rev":
+            obs = datetime.fromisoformat(r["observed_at_utc"])
+            if (
+                r["record_kind"] == "price"
+                and r["instrument"] == "SPY"
+                and r["source_id"] == sessions[272].isoformat()
+            ):
+                obs = datetime.combine(sessions[272], time(20, 20), EASTERN).astimezone(
+                    timezone.utc
+                )
+            capture_raw(
+                rev_price_root,
+                instrument=r["instrument"],
+                record_kind=r["record_kind"],
+                source=r["source"],
+                source_id=r["source_id"],
+                observed_at=obs,
+                raw=b5_option_a_pilot._verified_blob(ledger_root, r),
+            )
+    rev_price_2025 = datetime.combine(sessions[272], time(20, 25), EASTERN).astimezone(timezone.utc)
+    capture_raw(
+        rev_price_root,
         instrument="SPY",
         record_kind="price",
         source="massive",
         source_id=sessions[272].isoformat(),
-        observed_at=rev_price_at,
+        observed_at=rev_price_2025,
         raw=json.dumps(
             {
                 **spy_bars[272],
@@ -579,10 +672,10 @@ def test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_
             }
         ).encode(),
     )
-    pin_with_dup = ledger_pin(_verify_ledger(ledger_root))
+    pin_with_dup = ledger_pin(_verify_ledger(rev_price_root))
     reclock_dir = tmp_path / "reclock_dup"
     reclock_pin, rebased_count = b5_option_a_pilot._historical_market_ledger(
-        ledger_root, reclock_dir, pin_with_dup, _verify_ledger(ledger_root)
+        rev_price_root, reclock_dir, pin_with_dup, _verify_ledger(rev_price_root)
     )
     assert rebased_count > 0
     prefix_reclocked = b5_option_a_pilot.build_frozen_prefix_from_ledger(
@@ -604,6 +697,27 @@ def test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_
     # Initial 20:30 ET bundle still sees original close and $0.30 morning dividend.
     assert reclock_bundles[0].prices["SPY"][1] == spy_bars[272]["c"]
     assert reclock_bundles[0].morning_actions.distributions[0]["per_share"] == 0.30
+
+    # Verify early-morning 08:50 ET distribution revision was also pushed past 09:00 ET
+    early_act_reclock_dir = tmp_path / "reclock_early_act"
+    early_pin, _ = b5_option_a_pilot._historical_market_ledger(
+        ledger_root,
+        early_act_reclock_dir,
+        ledger_pin(_verify_ledger(ledger_root)),
+        _verify_ledger(ledger_root),
+    )
+    early_dist_revs = [
+        r
+        for r in _verify_ledger(early_act_reclock_dir)
+        if r["record_kind"] == "distribution" and r["source_id"] == "spy-early-rev"
+    ]
+    assert len(early_dist_revs) == 2
+    assert datetime.fromisoformat(early_dist_revs[0]["observed_at_utc"]) <= datetime.combine(
+        sessions[272], time(9, 0), EASTERN
+    ).astimezone(timezone.utc)
+    assert datetime.fromisoformat(early_dist_revs[1]["observed_at_utc"]) > datetime.combine(
+        sessions[272], time(9, 0), EASTERN
+    ).astimezone(timezone.utc)
 
     # Cutoff before the 273rd close fails closed instead of silently reading future prices
     early_cutoff = datetime.combine(sessions[-2], time(15, 0), EASTERN).astimezone(timezone.utc)
@@ -861,11 +975,19 @@ def test_b5_ssga_snapshot_conflict_aborts_before_append_and_pin_recovery(tmp_pat
     )
     recovered = b5_option_a_pilot._recover_interrupted_pin(root, pre_pin)
     assert recovered["record_count"] == pre_pin["record_count"] + 1
+    with pytest.raises(CaptureError, match="not advanced beyond expected_pin"):
+        b5_option_a_pilot._recover_interrupted_pin(root, recovered)
+    with pytest.raises(CaptureError, match="invalid zero-record prefix digest"):
+        b5_option_a_pilot._recover_interrupted_pin(
+            root, {"record_count": 0, "final_record_sha256": "1" * 64}
+        )
+    empty_pin = b5_option_a_pilot.ledger_pin([])
+    assert b5_option_a_pilot._recover_interrupted_pin(root, empty_pin) == recovered
     with pytest.raises(CaptureError, match="not a valid ledger prefix"):
         b5_option_a_pilot._recover_interrupted_pin(
             root, {"record_count": 2, "final_record_sha256": "0" * 64}
         )
-    with pytest.raises(CaptureError, match="fewer records"):
+    with pytest.raises(CaptureError, match="not advanced beyond expected_pin"):
         b5_option_a_pilot._recover_interrupted_pin(
             root, {"record_count": pre_pin["record_count"] + 5, "final_record_sha256": "0" * 64}
         )

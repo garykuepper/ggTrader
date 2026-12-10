@@ -113,9 +113,23 @@ def _default_pin_path(root: Path) -> Path:
 
 
 def _read_pin_payload(path: Path) -> Row:
-    """Load an external Option A pin payload from disk."""
-    payload = json.loads(path.read_bytes())
-    return payload["ledger_pin"] if "ledger_pin" in payload else payload
+    """Load and validate an external Option A pin payload from disk."""
+    try:
+        payload = json.loads(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise CaptureError(f"invalid external pin JSON: {path}") from exc
+    if not isinstance(payload, dict):
+        raise CaptureError("invalid external pin payload")
+    pin = payload["ledger_pin"] if "ledger_pin" in payload else payload
+    if (
+        not isinstance(pin, dict)
+        or type(pin.get("record_count")) is not int
+        or pin["record_count"] < 0
+        or not isinstance(pin.get("final_record_sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", pin["final_record_sha256"])
+    ):
+        raise CaptureError("invalid external pin payload")
+    return pin
 
 
 def _read_secret(env_file: Path) -> str:
@@ -354,11 +368,19 @@ def _recover_interrupted_pin(ledger_root: Path, expected_pin: Row) -> Row:
     records = _verify_ledger(ledger_root)
     count = expected_pin.get("record_count")
     digest = expected_pin.get("final_record_sha256")
-    if not isinstance(count, int) or count < 0 or not isinstance(digest, str):
+    if (
+        type(count) is not int
+        or count < 0
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", digest)
+    ):
         raise CaptureError("expected pin payload is invalid for recovery")
-    if len(records) < count:
-        raise CaptureError("cannot recover pin: ledger has fewer records than expected_pin")
-    if count > 0 and records[count - 1]["record_sha256"] != digest:
+    if len(records) <= count:
+        raise CaptureError("cannot recover pin: ledger has not advanced beyond expected_pin")
+    if count == 0:
+        if digest != ledger_pin([])["final_record_sha256"]:
+            raise CaptureError("cannot recover pin: invalid zero-record prefix digest")
+    elif records[count - 1]["record_sha256"] != digest:
         raise CaptureError("cannot recover pin: expected_pin is not a valid ledger prefix")
     return ledger_pin(records)
 
@@ -424,19 +446,27 @@ def _historical_market_ledger(
             record = {key_name: val for key_name, val in row.items() if key_name != "record_sha256"}
             record["previous_record_sha256"] = previous
             if day is not None and record["published_at_utc"] is None:
+                existing_obs = datetime.fromisoformat(record["observed_at_utc"])
                 if rev_idx == 0:
                     clock = _eastern_stamp(day, base_time)
                     if kind == "price":
                         clock = max(_eastern_stamp(day, nyse_close_time(day)), clock)
+                    replay_clock = clock.astimezone(timezone.utc)
+                    target_clock = min(existing_obs, replay_clock)
                 else:
                     # Keep later revisions distinct and ineligible at the initial session cutoff.
                     late_base = AMENDED_DECISION_TIME if kind == "price" else FALLBACK_DECISION_TIME
                     clock = _eastern_stamp(day, late_base) + timedelta(minutes=rev_idx)
-                    clock = max(clock, last_reclock[key] + timedelta(seconds=1))
-                replay_clock = clock.astimezone(timezone.utc)
-                last_reclock[key] = replay_clock
-                if datetime.fromisoformat(record["observed_at_utc"]) > replay_clock:
-                    record["observed_at_utc"] = replay_clock.isoformat()
+                    prev_reclock = last_reclock.get(key)
+                    if prev_reclock is not None:
+                        clock = max(
+                            clock.astimezone(timezone.utc), prev_reclock + timedelta(seconds=1)
+                        )
+                    replay_clock = clock.astimezone(timezone.utc)
+                    target_clock = max(existing_obs, replay_clock)
+                last_reclock[key] = target_clock
+                if existing_obs != target_clock:
+                    record["observed_at_utc"] = target_clock.isoformat()
                     rebased += 1
             previous = hashlib.sha256(_canonical(record)).hexdigest()
             record["record_sha256"] = previous
@@ -730,6 +760,11 @@ def _resolve_pin_file(options: argparse.Namespace, out_path: Path) -> tuple[Path
     pin_file = options.ledger_pin or _default_pin_path(options.ledger_root)
     if out_path.resolve() == pin_file.resolve():
         raise CaptureError("--out must differ from the sidecar pin path")
+    if options.frozen_prefix_out is not None and options.frozen_prefix_out.resolve() in (
+        pin_file.resolve(),
+        out_path.resolve(),
+    ):
+        raise CaptureError("--frozen-prefix-out must differ from --out and the sidecar pin path")
     if options.ledger_pin is not None and not pin_file.exists():
         raise CaptureError(f"explicit --ledger-pin does not exist: {pin_file}")
     if ledger_exists and not pin_file.exists():

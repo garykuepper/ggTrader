@@ -235,9 +235,11 @@ Done (Option A-B5 `$0/month` Massive + State Street source policy, `20:30`/`09:0
 `price_decision_at` fallback bridge, `v26` journal & pinned-fixture acceptance, three-arm
 Case (h) fixture report, and `2027-09-30` registration proposal; `DTB3` / ALFRED proxy
 explicitly deferred; `--full` tier passed `6,298` core + `2,875` study tests at `a8bb2f6a`).
-Authenticated Option A-B5 capture, opening-cash choice (`$100,000` vs `$1,000` via
-`--opening-wealth`), verified Massive 273-close `SPY` warm-up, and prospective registration
-remain Waiting on explicit owner approval.
+On `2026-12-10T07:06:33+00:00`, the owner authorized `$10,000` opening cash per arm (`"10k and
+I approve"`), Option A-B5 live verification is Done (`501` sessions `2024-12-10`–`2026-12-09`,
+trailing `273`-close `SPY` warm-up verified, `$10,000` 6-session clean smoke dry-run complete),
+and post-merge prospective registration (`--eval-start 2026-12-11`), collector timer deployment,
+and manual/follow-up receipt + ICI classification settlement gates remain in progress.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
 both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
@@ -297,13 +299,14 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
    operational gate is supplying an issuer Oct–Dec `declaration` record ahead of the December
    Q4 `SPY` ex-date (~`2026-12-18`). Paid subscriptions still require separate approval.
 10. B5 capture and registration (`Option A-B5`, `$0/month` Massive + State Street; `DTB3` proxy
-    explicitly deferred): offline build, `v26` accounting fixture acceptance, three-arm Case (h)
-    fixture report, and `2027-09-30` proposal are complete. Remaining owner decisions before any
-    scoring starts: (a) authorize authenticated Option A-B5 capture/collector deployment and verify a
-    historical 273-close `SPY` calibration prefix from Massive's two-year history (required to reach
-    an open before `2027-09-30`), (b) resolve opening cash (`$100,000` brief proposal vs `$1,000`
-    default in `run.py` via `--opening-wealth`), and (c) approve timestamped prospective
-    registration (`--eval-start`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`).
+    explicitly deferred): owner authorized `$10,000` opening cash per arm (`"10k and I approve"`)
+    at `2026-12-10T07:06:33+00:00`. Live Option A-B5 pilot (`2024-12-10`–`2026-12-09`, `501`
+    sessions), trailing `273`-close `SPY` warm-up (`2025-11-07`–`2026-12-09`), and `$10,000`
+    6-session smoke replay are Done; post-merge prospective registration (`--eval-start
+    2026-12-11`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`), two-phase
+    `08:40`/`20:20 ET` collector timers, and manual/follow-up brokerage cash receipts + State
+    Street ICI tax-character intake remain in progress.
+    [B5 pilot summary](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_option_a_pilot.json),
     [B5 proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
