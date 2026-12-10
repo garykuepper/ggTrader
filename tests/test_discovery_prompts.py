@@ -26,6 +26,8 @@ def test_all_four_family_prompts_exist_and_are_portable() -> None:
         assert "i do not need any of these again" not in lower
         assert "prefer primary sources" not in lower
         assert "crypto" not in lower or "exclude crypto" in lower
+        _, _, body = text.partition("\n---\n")
+        assert 0 < len(body.strip()) <= 4096, f"{name} body exceeds DeepThought 4096-char cap"
 
 
 def test_prompts_enforce_usable_gate_and_channels() -> None:
