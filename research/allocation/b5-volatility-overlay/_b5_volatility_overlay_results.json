@@ -1,0 +1,1254 @@
+{
+  "study": "b5-volatility-overlay",
+  "eval_start": "2027-07-29",
+  "eval_end": "2027-09-30",
+  "settlement_cutoff": "2028-06-30T23:59:59-04:00",
+  "result": {
+    "pair": [
+      "SPY",
+      "BIL"
+    ],
+    "manifest_version": 26,
+    "tax_rates": {
+      "st_rate": 0.37,
+      "lt_rate": 0.2
+    },
+    "opening_wealth": 1000.0,
+    "sale_proceeds_eligible": true,
+    "eval_start": "2027-07-29",
+    "eval_end": "2027-09-30",
+    "settlement_cutoff": "2028-06-30T23:59:59-04:00",
+    "input_provenance": {
+      "fixture": "b5-v26-hand-case-h"
+    },
+    "price_cutoffs": {
+      "2027-07-28": "2027-07-28T20:30:00-04:00",
+      "2027-07-29": "2027-07-29T20:30:00-04:00",
+      "2027-07-30": "2027-07-30T20:30:00-04:00",
+      "2027-08-02": "2027-08-02T20:30:00-04:00",
+      "2027-08-03": "2027-08-03T20:30:00-04:00",
+      "2027-08-04": "2027-08-04T20:30:00-04:00",
+      "2027-08-05": "2027-08-05T20:30:00-04:00",
+      "2027-08-06": "2027-08-06T20:30:00-04:00",
+      "2027-08-09": "2027-08-09T20:30:00-04:00",
+      "2027-08-10": "2027-08-10T20:30:00-04:00",
+      "2027-08-11": "2027-08-11T20:30:00-04:00",
+      "2027-08-12": "2027-08-12T20:30:00-04:00",
+      "2027-08-13": "2027-08-13T20:30:00-04:00",
+      "2027-08-16": "2027-08-16T20:30:00-04:00",
+      "2027-08-17": "2027-08-17T20:30:00-04:00",
+      "2027-08-18": "2027-08-18T20:30:00-04:00",
+      "2027-08-19": "2027-08-19T20:30:00-04:00",
+      "2027-08-20": "2027-08-20T20:30:00-04:00",
+      "2027-08-23": "2027-08-23T20:30:00-04:00",
+      "2027-08-24": "2027-08-24T20:30:00-04:00",
+      "2027-08-25": "2027-08-25T20:30:00-04:00",
+      "2027-08-26": "2027-08-26T20:30:00-04:00",
+      "2027-08-27": "2027-08-27T20:30:00-04:00",
+      "2027-08-30": "2027-08-30T20:30:00-04:00",
+      "2027-08-31": "2027-08-31T20:30:00-04:00",
+      "2027-09-01": "2027-09-01T20:30:00-04:00",
+      "2027-09-02": "2027-09-02T20:30:00-04:00",
+      "2027-09-03": "2027-09-03T20:30:00-04:00",
+      "2027-09-07": "2027-09-07T20:30:00-04:00",
+      "2027-09-08": "2027-09-08T20:30:00-04:00",
+      "2027-09-09": "2027-09-09T20:30:00-04:00",
+      "2027-09-10": "2027-09-10T20:30:00-04:00",
+      "2027-09-13": "2027-09-13T20:30:00-04:00",
+      "2027-09-14": "2027-09-14T20:30:00-04:00",
+      "2027-09-15": "2027-09-15T20:30:00-04:00",
+      "2027-09-16": "2027-09-16T20:30:00-04:00",
+      "2027-09-17": "2027-09-17T20:30:00-04:00",
+      "2027-09-20": "2027-09-20T20:30:00-04:00",
+      "2027-09-21": "2027-09-21T20:30:00-04:00",
+      "2027-09-22": "2027-09-22T20:30:00-04:00",
+      "2027-09-23": "2027-09-23T20:30:00-04:00",
+      "2027-09-24": "2027-09-24T20:30:00-04:00",
+      "2027-09-27": "2027-09-27T20:30:00-04:00",
+      "2027-09-28": "2027-09-28T20:30:00-04:00",
+      "2027-09-29": "2027-09-29T20:30:00-04:00",
+      "2027-09-30": "2027-09-30T20:30:00-04:00"
+    },
+    "exposure_mismatch_pp": -49.83129867340979,
+    "descriptive_only": true,
+    "arms": {
+      "overlay": {
+        "daily_marks": [
+          {
+            "day": "2027-07-29",
+            "gross_value": 999.1497875,
+            "tax_liability": 0.0,
+            "value": 999.1497875,
+            "provisional": false
+          },
+          {
+            "day": "2027-07-30",
+            "gross_value": 1079.1497875,
+            "tax_liability": 0.0,
+            "value": 1079.1497875,
+            "provisional": false
+          },
+          {
+            "day": "2027-08-02",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-03",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-04",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-05",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-06",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-09",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-10",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-11",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-12",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-13",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-16",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-17",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-18",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-19",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-20",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-23",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-24",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-25",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-26",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-27",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-30",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-31",
+            "gross_value": 1086.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1071.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-01",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-02",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-03",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-07",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-08",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-09",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-10",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-13",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-14",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-15",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-16",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-17",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-20",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-21",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-22",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-23",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-24",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-27",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-28",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-29",
+            "gross_value": 1102.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1087.9225563,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-30",
+            "gross_value": 1154.55976,
+            "tax_liability": 14.637203700000002,
+            "value": 1139.9225563,
+            "provisional": true
+          }
+        ],
+        "spy_exposures": [
+          0.4003403743905615,
+          0.4447946017873816,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.22088062602281533,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.2176752759415054,
+          0.22519406011517323
+        ],
+        "scoring_mark": {
+          "day": "2027-09-30",
+          "gross_value": 1154.55976,
+          "tax_liability": 14.637203700000002,
+          "value": 1139.9225563,
+          "provisional": true
+        },
+        "settled_terminal_cash": 1097.02486079,
+        "settlement_day": "2028-01-10",
+        "unpaid_tax": 0.0,
+        "head": "d0920ceb0d159feeeba5cc67ebcad57e4d5753795e1d45d053b107232c36fc67",
+        "metrics": {
+          "sessions": 45,
+          "annualized_return": 1.0821017314366856,
+          "total_return": 0.13992255629999995,
+          "sharpe_252": 3.42108035925141,
+          "max_drawdown": -0.0066971529658944595,
+          "turnover": 2.532,
+          "costs": 2.531967,
+          "taxes": 56.443172210000036,
+          "mean_spy_exposure": 0.2285157406138925,
+          "exposure_mismatch_pp": -49.83129867340979,
+          "descriptive_only": true
+        }
+      },
+      "monthly_75_25": {
+        "daily_marks": [
+          {
+            "day": "2027-07-29",
+            "gross_value": 999.099775,
+            "tax_liability": 0.0,
+            "value": 999.099775,
+            "provisional": false
+          },
+          {
+            "day": "2027-07-30",
+            "gross_value": 1139.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1139.0997750000001,
+            "provisional": false
+          },
+          {
+            "day": "2027-08-02",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-03",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-04",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-05",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-06",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-09",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-10",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-11",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-12",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-13",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-16",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-17",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-18",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-19",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-20",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-23",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-24",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-25",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-26",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-27",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-30",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-31",
+            "gross_value": 1153.0497625,
+            "tax_liability": 0.0,
+            "value": 1153.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-01",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-02",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-03",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-07",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-08",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-09",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-10",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-13",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-14",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-15",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-16",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-17",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-20",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-21",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-22",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-23",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-24",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-27",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-28",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-29",
+            "gross_value": 1158.0497625,
+            "tax_liability": 0.0,
+            "value": 1158.0497625,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-30",
+            "gross_value": 1238.0497625,
+            "tax_liability": 0.0,
+            "value": 1238.0497625,
+            "provisional": true
+          }
+        ],
+        "spy_exposures": [
+          0.7006307252946784,
+          0.7374244279874429,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7285028168938199,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7253574303979877,
+          0.7350269977536544
+        ],
+        "scoring_mark": {
+          "day": "2027-09-30",
+          "gross_value": 1238.0497625,
+          "tax_liability": 0.0,
+          "value": 1238.0497625,
+          "provisional": true
+        },
+        "settled_terminal_cash": 1150.4244346500002,
+        "settlement_day": "2028-01-10",
+        "unpaid_tax": 0.0,
+        "head": "80fe95e97e751e818a8863c25f2bdac845fa78c82b6b2b740eeb690d1e412f7e",
+        "metrics": {
+          "sessions": 45,
+          "annualized_return": 2.30623231707059,
+          "total_return": 0.23804976249999998,
+          "sharpe_252": 3.436236595493218,
+          "max_drawdown": -0.0009002250000000878,
+          "turnover": 2.12,
+          "costs": 2.119945,
+          "taxes": 86.45562035000006,
+          "mean_spy_exposure": 0.7268287273479904,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false
+        }
+      },
+      "spy_buy_hold": {
+        "daily_marks": [
+          {
+            "day": "2027-07-29",
+            "gross_value": 999.099775,
+            "tax_liability": 0.0,
+            "value": 999.099775,
+            "provisional": false
+          },
+          {
+            "day": "2027-07-30",
+            "gross_value": 1179.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1179.0997750000001,
+            "provisional": false
+          },
+          {
+            "day": "2027-08-02",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-03",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-04",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-05",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-06",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-09",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-10",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-11",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-12",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-13",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-16",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-17",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-18",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-19",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-20",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-23",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-24",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-25",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-26",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-27",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-30",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-08-31",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-01",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-02",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-03",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-07",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-08",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-09",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-10",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-13",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-14",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-15",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-16",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-17",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-20",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-21",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-22",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-23",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-24",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-27",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-28",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-29",
+            "gross_value": 1197.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1197.0997750000001,
+            "provisional": true
+          },
+          {
+            "day": "2027-09-30",
+            "gross_value": 1287.0997750000001,
+            "tax_liability": 0.0,
+            "value": 1287.0997750000001,
+            "provisional": true
+          }
+        ],
+        "spy_exposures": [
+          0.9008109325217294,
+          0.9159530201759218,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9021804385519995,
+          0.9090204370519759
+        ],
+        "scoring_mark": {
+          "day": "2027-09-30",
+          "gross_value": 1287.0997750000001,
+          "tax_liability": 0.0,
+          "value": 1287.0997750000001,
+          "provisional": true
+        },
+        "settled_terminal_cash": 1181.665942525,
+        "settlement_day": "2028-01-10",
+        "unpaid_tax": 0.0,
+        "head": "d8c89fb3aea8baf472d608bfee06b0aa0fd254ea027862ee7798f30a07ad516f",
+        "metrics": {
+          "sessions": 45,
+          "annualized_return": 3.1098729878244207,
+          "total_return": 0.28709977500000017,
+          "sharpe_252": 3.2931500691184783,
+          "max_drawdown": -0.0009002250000000878,
+          "turnover": 2.07,
+          "costs": 2.0699325,
+          "taxes": 104.26412497500002,
+          "mean_spy_exposure": 0.9026080624207468,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false
+        }
+      }
+    }
+  },
+  "provenance": {
+    "git_sha": "eded6ed053169eca4a1cbbd2906249e6c0107e5e",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}

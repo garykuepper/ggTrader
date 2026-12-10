@@ -1,25 +1,25 @@
 # Proposed brief: B5 volatility overlay
 
 **Draft registration, amended 2026-12-09.** The owner approved the offline SPY/BIL build under
-Option A-B5. Verified source coverage, accounting acceptance and separate approvals for live
-capture, collector deployment and prospective registration remain pending. No scoring window
-is registered. The study checker requires actual ISO dates. A historical diagnostic would
-require separate evidence and a dated brief.
+Option A-B5. The December 9 acceptance covers v26 accounting on offline fixtures. Verified
+source coverage and separate approvals for live capture, collector deployment and prospective
+registration remain pending. A historical diagnostic requires separate evidence and a dated brief.
 [B5DataSpec v1](../../audits/b5-c8-programme/2026-12-03-prospective-capture-contract.md#b5-spy-and-bil-source-contract),
-[Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md)
+[Source decision](../../audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md),
+[Fixture accounting acceptance](../../audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)
 
-## 0. Proposed parameters (not registered)
+## 0. Offline Case (h) dates and shared modeling parameters
 
-- eval_start: pending
-- eval_end: pending (historical diagnostic); proposed forward end: 2027-09-30
+The dates in this section identify the invented fixture. The prospective start remains open.
+[Prospective registration proposal](2026-12-09-prospective-registration-proposal.md)
+
+- eval_start: 2027-07-29
+- eval_end: 2027-09-30
 - max_leverage: 1.0
 - benchmark: SPY buy-and-hold and monthly 75% SPY / 25% BIL, with identical dates and costs across the three arms
 - costs: 5 bps per side fees plus 5 bps per side slippage
 - family_size: 5
 - seed: none
-
-
-
 ## 1. Question and arms
 
 **Question.** Does daily capped inverse-variance sizing of SPY with the balance in the BIL
@@ -112,15 +112,15 @@ Continue settlement through June 30, 2028, 23:59:59 Eastern, clearing earned rec
 classification revisions, washes and tax. Report the evaluation-end `scoring_mark` and
 `settled_terminal_cash` separately.
 
-**Output and dates.** No eval dates or source hashes are fixed yet. Before scoring, pin `eval_start`, `eval_end`, registration timestamp and timezone, eligibility rules and source hashes. Begin scoring on the first regular-session open whose preceding decision cutoff is strictly after both owner-approved registration and verified ledger initialization. Report actual start and end and use identical scoring sessions in all arms. The owner will review drawdown and after-tax return together without a numerical pass bar. Save provenance-bearing raw JSON beside the report. Report annualized return, risk-adjusted return, maximum drawdown, terminal wealth, turnover, tax, costs, exposure mismatch, failed checks and halts for all arms, on identical dates. The owner chose 2027-09-30 as the proposed forward end for both studies; registration must still fix the end and timestamp separately, and no retrospective start or automatic extension is allowed. If incomplete or underpowered, report inconclusive.
+**Output and dates.** Before prospective scoring, pin `eval_start`, `eval_end`, registration timestamp and timezone, eligibility rules and verified source hashes. Begin scoring on the first regular-session open whose preceding decision cutoff is strictly after both owner-approved registration and verified ledger initialization. Report actual start and end and use identical scoring sessions in all arms. The owner will review drawdown and after-tax return together without a numerical pass bar. Save provenance-bearing raw JSON beside the report. Report annualized return, risk-adjusted return, maximum drawdown, terminal wealth, turnover, tax, costs, exposure mismatch, failed checks and halts for all arms, on identical dates. The owner chose 2027-09-30 as the proposed forward end for both studies. Registration must still fix the end and timestamp separately, and the start must be prospective with any extension requiring a separate decision. If incomplete or underpowered, report inconclusive.
 
 ## 7. Owner trade-off and blockers
 
 A defensive allocation may soften losses while giving up some growth in rising markets, and daily repositioning can add costs and taxable gains. No saved result demonstrates how large the trade-off is after tax or against a fair fixed mix. On 2026-12-03 the owner chose to assess the drawdown and after-tax return trade-off without a numerical pass bar, for both B5 and the allocation comparison. The owner chose 2027-09-30 as the proposed forward end for both studies; materially consequential assumptions and separate registration approval remain open.
 
 Verify the frozen SPY warm-up, raw SPY/BIL prices, action coverage and the timing of exact
-revisions. Validate the opening sequence and the v26 accounting cases, including BIL
-tax-character boundaries. Complete the fixture and registration gates in the
+revisions. Validate the opening sequence and v26 accounting on authorized captures, including
+BIL tax-character boundaries. Complete the remaining registration gates in the
 [approved completion design](../../../docs/superpowers/specs/2026-12-09-b5-completion-design.md)
 before requesting separate, timestamped registration. Decline registration if verified
 coverage cannot support the proposed end.

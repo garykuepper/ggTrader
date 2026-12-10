@@ -26,7 +26,7 @@ from ggTrader.lab.etf_provider_adapter import (
     resolve_b5_session_bundle,
 )
 from ggTrader.lab.research_accounting_caller import DurableCaller
-from ggTrader.utils.study import load_driver
+from ggTrader.utils.study import load_driver, study_dir
 
 pytestmark = pytest.mark.study
 
@@ -446,7 +446,7 @@ def test_b5_presale_scoring_mark_separated_from_settled_terminal_cash(tmp_path: 
 
 
 def test_b5_exposure_mismatch_beyond_5pp_sets_descriptive_only_flag() -> None:
-    metrics = load_driver(Path(__file__).resolve().parents[1] / "metrics.py")
+    metrics = load_driver(study_dir(__file__) / "code" / "b5_overlay_metrics.py")
     at_boundary = metrics.summarize_arm(
         [99.0, 101.0], [0.50, 0.50], opening_wealth=100.0, comparator_exposure=0.55
     )
@@ -465,7 +465,7 @@ def test_b5_exposure_mismatch_beyond_5pp_sets_descriptive_only_flag() -> None:
 
 
 def test_b5_cli_help() -> None:
-    path = Path(__file__).resolve().parents[1] / "run.py"
+    path = study_dir(__file__) / "code" / "run.py"
     result = subprocess.run(
         [sys.executable, str(path), "--help"], capture_output=True, text=True, check=False
     )
@@ -510,7 +510,7 @@ def test_b5_cli_replays_pinned_prices_and_writes_provenance(tmp_path: Path) -> N
         )
     )
     output = tmp_path / "results.json"
-    path = Path(__file__).resolve().parents[1] / "run.py"
+    path = study_dir(__file__) / "code" / "run.py"
     completed = subprocess.run(
         [
             sys.executable,

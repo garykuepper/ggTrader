@@ -753,8 +753,7 @@ def _run_arm(root: Path, tape: StudyTape, arm: str) -> Row:
 def _run_arms(root: Path, tape: StudyTape) -> Row:
     root.mkdir(parents=True, exist_ok=True)
     arms = {arm: _run_arm(root, tape, arm) for arm in ARMS}
-    # Load by path because sibling studies also have a module named metrics.
-    metrics = load_driver(Path(__file__).with_name("metrics.py"))
+    metrics = load_driver(Path(__file__).with_name("b5_overlay_metrics.py"))
     for name in ("monthly_75_25", "spy_buy_hold", "overlay"):
         arm = arms[name]
         comparator = arms["monthly_75_25"]["metrics"].get("mean_spy_exposure")
