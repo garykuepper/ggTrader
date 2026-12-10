@@ -21,8 +21,8 @@ transactions table, and the SEC company submissions file. Each other entry says 
 Market dates label prices, membership changes or company measures. Their first usable
 dates in a historical test still need verification. [Inventory CSV](../inventory.csv).
 
-The run started at 18:13:04 UTC, took 296.59 seconds and used up to
-229,488 KiB of process memory. The database connection enforced read-only
+The run started at 23:26:42 UTC from clean commit `873e0dd5`, took 1,712.76 seconds
+and used up to 263,848 KiB of process memory. The database connection enforced read-only
 access. The run read held files and earlier audit evidence without contacting data providers.
 [Run summary](../_inventory_summary.json).
 
@@ -34,7 +34,7 @@ access. The run read held files and earlier audit evidence without contacting da
 | Yahoo daily prices | 5,777,834 | 2000-01-03 to 2026-11-05 |
 | Open Source Asset Pricing company measures | 5,544,521 | 1925-12-31 to 2026-11-30 |
 | Estimated gaps between buy and sell prices | 4,770,785 | 1926-01-31 to 2021-12-31 |
-| Forward collection, data saved as it arrives | 203,280 | 2026-11-30 to 2026-12-09 |
+| Forward collection, data saved as it arrives | 227,352 | 2026-11-30 to 2026-12-10 |
 | Stooq daily market records | 46,717,991 | 1900-01-01 to 2026-11-30 |
 | Alpaca minute prices for SPY, the S&P 500 fund | 2,155,686 | 2016-01-04 to 2026-09-30 |
 | Massive daily prices saved by the fund research pilots | 2,004 | 2024-12-09 to 2026-12-09 |
@@ -68,7 +68,7 @@ transactions by company insiders.
 |---|---:|---:|
 | Saved versions of S&P 500 membership | 3 | 4 |
 | Membership periods in the newest saved version | 1,269 | 1,271 |
-| Forward-collection records across its tables | 0 | 203,280 |
+| Forward-collection records across its tables | 0 | 227,352 |
 | Newest membership version’s coverage end | 2026-11-04 | 2026-12-04 |
 
 The newest S&P 500 membership version is load 4 and covers
@@ -85,10 +85,9 @@ exact changes. [Run summary](../_inventory_summary.json).
 
 ## 3. Next research checks
 
-Start with the held CRSP prices and company measures. Check when each value could have been
-used in a historical test, and compare values with an independent source where one exists. Use
-the inventory to locate the files and the fields to check.
-[Implementation plan](../../../../docs/superpowers/plans/2026-12-10-data-source-verification.md#task-3-phase-2-part-1-crsp-daily-check).
+The held-data checks measured CRSP, company measures and other retained sources.
+The inventory locates files and fields for the remaining publication-date checks.
+[Phase 2 held-data checks](2026-12-10-phase2-held-data.md).
 
 ## 4. Completed inventory work
 
@@ -99,8 +98,7 @@ dated inventory.
 
 ## 5. Operational roadmap
 
-Continue with the read-only checks on held sources. Record the earliest date each source could
-supply a value to a historical test and show the evidence for that date.
+Verify when the held sources could first supply values to a historical test.
 [Roadmap](../../../../docs/roadmap.md#data-source-verification).
 
 ## 6. Open evidence gaps
@@ -111,3 +109,6 @@ inspected ProShares files, but the local inventory found no retained source work
 The ProShares and Alpaca catalog rows therefore have blank counts. The State Street count covers
 the saved distribution workbook, and the Massive count covers saved pilot price records. The
 recorded counts apply to those copies. [Inventory CSV](../inventory.csv).
+
+The previous inventory counted 203,280 forward records through 2026-12-09. The corrected run counted 227,352 over 2026-11-30 to 2026-12-10. The earlier CSV and run summary remain available.
+[Earlier inventory](inventory_dirty_run.csv), [earlier run summary](_inventory_summary_dirty_run.json).

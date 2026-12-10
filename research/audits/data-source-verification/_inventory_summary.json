@@ -1,11 +1,11 @@
 {
-  "started_utc": "2026-12-10T18:13:04.915227+00:00",
-  "elapsed_s": 296.59229995499845,
-  "peak_rss_kib": 229488,
+  "started_utc": "2026-12-10T23:26:42.395746+00:00",
+  "elapsed_s": 1712.7585408010054,
+  "peak_rss_kib": 263848,
   "provenance": {
-    "git_sha": "0e48ab75ebc08eb9125d2f43aac270613d087287",
-    "git_dirty": true,
-    "diff_sha256": "b360200da1dccc6ca13a29d0cdfe1b59487c8596d309b989ee89839653c9476a",
+    "git_sha": "873e0dd57a570266b16d604b8ba8e42ce8a0091a",
+    "git_dirty": false,
+    "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13"
   },
@@ -13,7 +13,7 @@
     "first": "1900-01-01",
     "last": "2026-12-11"
   },
-  "inventory_sha256": "2c465a56e8c923aec6ba65879d16c3636ec4c110ed099e9ea680a0b50c2827f4",
+  "inventory_sha256": "924ceb1b43acc6999759c5bc0b3af2a6af8c8f21da8589d7cfdc887ec8ab5e6f",
   "resumed_file_sources": [],
   "sources": 61,
   "sources_by_status": {
@@ -76,7 +76,7 @@
       },
       "forward-collection": {
         "previous": 0,
-        "current": 203280
+        "current": 227352
       },
       "gu-kelly-xiu": {
         "previous": 4117300,

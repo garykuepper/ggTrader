@@ -226,10 +226,9 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 ## Running phases
 
-The pre-merge rerun of the inventory and remaining held-data checks is Running.
-The inventory driver now records the code revision before writing the tracked
-CSV. The rerun verifies the inventory fingerprint in the held-data results
-before the full suite runs. [Task 6b](superpowers/plans/2026-12-10-data-source-verification.md#task-6b-pre-merge-rerun)
+The pre-merge inventory rerun is complete. It measured 227,352 forward records
+through 2026-12-10 and recorded a clean Git revision. The remaining held-data
+rerun is Running and uses that inventory's fingerprint. [Task 6b](superpowers/plans/2026-12-10-data-source-verification.md#task-6b-pre-merge-rerun)
 
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 

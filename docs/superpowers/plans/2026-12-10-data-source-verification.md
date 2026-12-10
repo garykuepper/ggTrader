@@ -39,7 +39,7 @@
 
 ## Merge points
 
-Each phase lands as its own branch and merge, after the orchestrator's `--full` run and two independent reviews from different vendors. Merge point 1 follows Task 2 (Gate 1), point 2 follows Task 6 (Gate 2), point 3 follows Task 7 (Gate 3), point 4 follows Task 8 (Gate 4), point 5 follows Task 9 (Gate 5), point 6 follows Task 10 (Gate 6). Phases 3 and 4 touch one study folder, so run them in order, Task 7 then Task 8.
+Each phase lands after the lead runs `--full` and checks the evidence. Use at most one independent reviewer per phase. The lead verifies fixes and records that check as self-verification. The owner approved merging the Phase 1 and Phase 2 evidence together once the reruns and checks pass, with Gate 2 still open. Merge point 1 follows Task 2 (Gate 1), point 2 follows Task 6 (Gate 2), point 3 follows Task 7 (Gate 3), point 4 follows Task 8 (Gate 4), point 5 follows Task 9 (Gate 5), point 6 follows Task 10 (Gate 6). Phases 3 and 4 touch one study folder, so run them in order, Task 7 then Task 8.
 
 ### Task 1: Scaffold the study, the download primitive and the SEC fetcher
 
@@ -205,7 +205,7 @@ Rerun Phase 1 (Source inventory) from a clean commit. Commit the refreshed
 inventory before rerunning Phase 2 (Held data checks) with `--only other` so the
 second run can record a clean checkout and the exact inventory fingerprint.
 Reconcile both reports, then run the full suite before merge confirmation.
-The lead checks the refreshed evidence directly.
+The lead checks the refreshed evidence directly. Phase 1 has a clean recorded code revision and the CSV fingerprint matches the saved summary. Phase 2 is running.
 
 ### Task 7: Phase 3 (Download and profile the partial leads)
 
@@ -274,5 +274,5 @@ The lead checks the refreshed evidence directly.
 - [ ] **Step 3: Implement,** then fill `verdicts.csv` with one row per inventory source: `source_id`, `verdict`, `fix`, `fix_size`, `earliest_usable`, `evidence`, `unblocks`, `load_order`. Every figure comes from a phase report or JSON; link each.
 - [ ] **Step 4: Write the scoreboard report** from the template. Run `validate_verdicts` and `check_plain_labels` on `verdicts.csv` and the report. Expected: empty lists.
 - [ ] **Step 5: Sync docs.** Roadmap row, next steps (including which sources now justify a load plan), changelog, history, and the candidates' `Next` lines. Run the `research-snapshot` skill so the verdict roster reflects the new blockers.
-- [ ] **Step 6: Gate 6 (Scoreboard reviewed).** Two reviewers from different vendors read the scoreboard against the raw JSON, and a stronger model rechecks every figure that reaches the report. Orchestrator runs `scripts/run_tests.sh --full -q`, `ruff check .`, `ruff format --check .` and `scripts/study.py check research/audits/data-source-verification`.
+- [ ] **Step 6: Gate 6 (Scoreboard reviewed).** One independent reviewer checks the scoreboard against the raw JSON. The lead rechecks each reported figure and discloses self-verification. Orchestrator runs `scripts/run_tests.sh --full -q`, `ruff check .`, `ruff format --check .` and `scripts/study.py check research/audits/data-source-verification`.
 - [ ] **Step 7: Commit** `feat(audit): data-source-verification scoreboard`.

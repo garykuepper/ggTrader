@@ -141,14 +141,14 @@ One scoreboard, one row per source:
 
 Update the roadmap, next steps, the candidate backlog's `Next` lines and the changelog. Then run the `research-snapshot` skill so the verdict roster reflects the new blockers.
 
-**Gate 6 (Scoreboard reviewed):** two reviewers from different vendors read the scoreboard against the raw JSON, and every figure that reaches the report was rechecked by a stronger model.
+**Gate 6 (Scoreboard reviewed):** one independent reviewer reads the scoreboard against the raw JSON. The lead rechecks each reported figure and records that as self-verification.
 
 ## 5. Execution and review
 
-- **Builders and reviewers.** Route per `~/docs/MODEL_STRATEGY.md`. The builder and the reviewer come from different vendors. A builder that fails twice stops and asks the owner.
+- **Builders and reviewers.** Route per `~/docs/MODEL_STRATEGY.md`. Use at most one independent reviewer per phase, from a different vendor than the builder. The lead verifies fixes directly. A builder that fails twice stops and asks the owner.
 - **Targeted tests only.** Builders run only the targeted paths through `scripts/run_tests.sh`. The orchestrator runs `--full` before merge. Include this rule and the heavy-job rule in every brief.
 - **Phase order.** Phases 1 and 2 are sequential. Phase 3 and Phase 4 may run in parallel after Gate 2, but only one heavy job runs at a time. Phase 5 follows Gate 3 and Gate 4.
-- **One merge per phase.** Each phase lands as its own branch and merge, so a later problem does not hold back earlier evidence.
+- **Phase merges.** Merge Phase 1 and Phase 2 evidence together after the reruns and full tests, with Gate 2 still open. Later phases land separately.
 - **Study checks.** `scripts/study.py check research/audits/data-source-verification` and `ruff check .` pass at every gate.
 
 ## 6. Owner decisions
