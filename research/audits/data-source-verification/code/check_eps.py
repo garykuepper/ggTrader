@@ -20,7 +20,13 @@ from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
 
-from download import NEUTRAL_USER_AGENT, download_file, new_download_dir, write_manifest
+from download import (
+    NEUTRAL_USER_AGENT,
+    DownloadRecord,
+    download_file,
+    new_download_dir,
+    write_manifest,
+)
 from runmeta import RunMeta
 from table_profile import profile_parquet
 
@@ -122,7 +128,8 @@ def compare_with_yfinance(frame: pd.DataFrame, symbols: Sequence[str]) -> dict[s
             break
     ratios = [row["ratio"] for row in observations]
     return {
-        "attempted": len(symbols),
+        "attempted": len(observations) + len(failures),
+        "selected": len(symbols),
         "observations": observations,
         "failures": failures,
         "ratio_min": min(ratios) if ratios else None,
@@ -131,54 +138,78 @@ def compare_with_yfinance(frame: pd.DataFrame, symbols: Sequence[str]) -> dict[s
 
 
 def run_eps(destination: Path) -> None:
-    """Download the listed files and save provenance and measurements."""
-    result: dict[str, Any] = {"datasets": {}}
-    records = []
+    """List repositories, save downloads and record provenance and measurements."""
+    result: dict[str, Any] = {"datasets": {}, "first_attempt": "_eps_first_attempt.json"}
+    records: list[DownloadRecord] = []
     with RunMeta() as meta:
         if disk_usage(DATA_ROOT).free < 10_000_000:
             raise OSError("Insufficient free space for EPS files")
-        directory = new_download_dir(DATA_ROOT, "eps-estimates", date(2026, 12, 10))
         for source, repo in REPOS.items():
-            url = f"https://huggingface.co/api/datasets/{repo}/tree/main?recursive=true"
-            entry: dict[str, Any] = {"tree_url": url}
+            tree_url = f"https://huggingface.co/api/datasets/{repo}/tree/main?recursive=true"
+            metadata_url = f"https://huggingface.co/api/datasets/{repo}"
+            entry: dict[str, Any] = {"tree_url": tree_url, "metadata_url": metadata_url}
             result["datasets"][source] = entry
-            try:
-                request = Request(url, headers={"User-Agent": NEUTRAL_USER_AGENT})
-                with urlopen(request, timeout=60) as response:
-                    listing = json.load(response)
-                    revision = response.headers.get("x-repo-commit")
-                entry.update(revision=revision, files=listing)
-                if not revision:
-                    entry["error"] = "tree response did not supply repository revision"
-                    continue
-                files = [item for item in listing if item.get("path", "").endswith(".parquet")]
-                if len(files) != 1:
-                    entry["error"] = f"expected one parquet file, found {len(files)}"
-                    continue
-                name = files[0]["path"]
-                file_url = (
-                    f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{quote(name)}"
-                )
-                record = download_file(file_url, directory / f"{source}.parquet", source_id=source)
-                records.append(record)
-                entry["download"] = asdict(record)
-                if record.complete:
-                    path = Path(record.path)
-                    frame = pd.read_parquet(path)
-                    entry.update(
-                        profile=asdict(profile_eps(path)),
-                        date_pattern=classify_date_meaning(frame),
-                        revisions=revision_counts(frame),
-                    )
-                    dates = pd.to_datetime(frame["date"], errors="coerce")
-                    symbols = sorted(frame.loc[dates == dates.max(), "symbol"].dropna().unique())[
-                        :20
-                    ]
-                    entry["yahoo"] = compare_with_yfinance(frame, symbols)
-            except HTTPError as exc:
-                entry["error"] = f"HTTP {exc.code}"
-            except (URLError, ValueError, KeyError, OSError) as exc:
-                entry["error"] = type(exc).__name__
+            for field, url in (("files", tree_url), ("metadata", metadata_url)):
+                try:
+                    request = Request(url, headers={"User-Agent": NEUTRAL_USER_AGENT})
+                    with urlopen(request, timeout=60) as response:
+                        value = json.load(response)
+                    entry[field] = value if field == "files" else {"sha": value.get("sha")}
+                    if field == "metadata" and not value.get("sha"):
+                        raise ValueError("missing repository revision")
+                except (HTTPError, URLError, ValueError, KeyError, OSError) as exc:
+                    error = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
+                    entry[field + "_error"] = error
+                    if field == "metadata":
+                        records.append(
+                            DownloadRecord(
+                                source_id=source + "-revision",
+                                url=url,
+                                path="",
+                                sha256="",
+                                bytes=0,
+                                expected_bytes=None,
+                                http_status=exc.code if isinstance(exc, HTTPError) else None,
+                                content_type="",
+                                complete=False,
+                                error=error,
+                            )
+                        )
+        directory = new_download_dir(DATA_ROOT, "eps-estimates-retry1", date(2026, 12, 10))
+        yahoo_failed = False
+        for source, repo in REPOS.items():
+            entry = result["datasets"][source]
+            files = [
+                item for item in entry.get("files", []) if item.get("path", "").endswith(".parquet")
+            ]
+            if len(files) != 1:
+                entry["error"] = f"expected one parquet file, found {len(files)}"
+                continue
+            revision = entry.get("metadata", {}).get("sha")
+            entry["revision"] = revision
+            name = files[0]["path"]
+            file_url = (
+                f"https://huggingface.co/datasets/{repo}/resolve/{revision or 'main'}/{quote(name)}"
+            )
+            record = download_file(file_url, directory / f"{source}.parquet", source_id=source)
+            records.append(record)
+            entry["download"] = asdict(record)
+            if not record.complete:
+                continue
+            path = Path(record.path)
+            frame = pd.read_parquet(path)
+            entry.update(
+                profile=asdict(profile_eps(path)),
+                date_pattern=classify_date_meaning(frame),
+                revisions=revision_counts(frame),
+            )
+            dates = pd.to_datetime(frame["date"], errors="coerce")
+            symbols = sorted(frame.loc[dates == dates.max(), "symbol"].dropna().unique())[:20]
+            if yahoo_failed:
+                entry["yahoo"] = {"skipped": "previous Yahoo call failed"}
+            else:
+                entry["yahoo"] = compare_with_yfinance(frame, symbols)
+                yahoo_failed = bool(entry["yahoo"]["failures"])
         result["manifest"] = str(write_manifest(directory, records))
     result["provenance"] = meta.as_dict()
     write_json(destination / "_eps_check.json", result, strict=True)
