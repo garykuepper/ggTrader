@@ -1,9 +1,9 @@
 {
-  "started_utc": "2026-12-10T18:36:26.024826+00:00",
-  "elapsed_s": 12.955614607002644,
-  "peak_rss_kib": 1307964,
+  "started_utc": "2026-12-10T19:43:39.184083+00:00",
+  "elapsed_s": 17.800291660998482,
+  "peak_rss_kib": 1247236,
   "provenance": {
-    "git_sha": "ef392e3147ac8eb4d49d8bf5878dab3023ac7345",
+    "git_sha": "df9be09ba5438c1465c4c8ed02468c1c47bf3200",
     "git_dirty": false,
     "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",

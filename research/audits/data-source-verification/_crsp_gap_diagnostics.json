@@ -1,0 +1,1991 @@
+{
+  "started_utc": "2026-12-10T19:43:39.184083+00:00",
+  "elapsed_s": 17.800291660998482,
+  "peak_rss_kib": 1247236,
+  "provenance": {
+    "git_sha": "df9be09ba5438c1465c4c8ed02468c1c47bf3200",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "eval_start": "2000-01-01",
+  "eval_end": "2024-12-31",
+  "crsp_sha256": "445f715b96262364e47f483bf544c057a4a278c45b8022fafce75b332d3fb080",
+  "yahoo_bars_sha256": "8c19da0be3f50d9bcf9870a788a096b9aa1fd33c636376656fb77c3dbd98ffbe",
+  "release_id": 1,
+  "largest_price_only_gap": {
+    "crsp_last_day": "2009-08-31T00:00:00",
+    "crsp_price_only": 9.360655737704919,
+    "yahoo_last_day": "2009-08-31T00:00:00",
+    "yahoo_return": 0.726775962691532,
+    "previous_day": "2009-07-31T00:00:00",
+    "crsp_total_return": 0.7267750959581238,
+    "permno": 79108,
+    "symbol": "SANM",
+    "month": "2009-08",
+    "price_only_difference": 8.633879775013387,
+    "total_return_difference": -8.667334081557954e-07,
+    "crsp_only_dates": [],
+    "yahoo_only_dates": [],
+    "largest_daily_gap": {
+      "date": "2009-08-14",
+      "crsp_total_return": 0.032258,
+      "yahoo_return": 0.02564110401662978,
+      "difference_pts": 0.6616895983370223,
+      "monthly_residual_pts": -1.1069699521943699
+    },
+    "daily": [
+      {
+        "crsp_raw_price": 0.61,
+        "crsp_total_return": 0.033898,
+        "yahoo_adjusted_close": 3.6600000858306885,
+        "yahoo_return": null,
+        "date": "2009-07-31"
+      },
+      {
+        "crsp_raw_price": 0.64,
+        "crsp_total_return": 0.04918,
+        "yahoo_adjusted_close": 3.8399999141693115,
+        "yahoo_return": 0.0491802798135097,
+        "date": "2009-08-03"
+      },
+      {
+        "crsp_raw_price": 0.64,
+        "crsp_total_return": 0.0,
+        "yahoo_adjusted_close": 3.8399999141693115,
+        "yahoo_return": 0.0,
+        "date": "2009-08-04"
+      },
+      {
+        "crsp_raw_price": 0.63,
+        "crsp_total_return": -0.015625,
+        "yahoo_adjusted_close": 3.7799999713897705,
+        "yahoo_return": -0.015624985448084439,
+        "date": "2009-08-05"
+      },
+      {
+        "crsp_raw_price": 0.73,
+        "crsp_total_return": 0.15873,
+        "yahoo_adjusted_close": 4.380000114440918,
+        "yahoo_return": 0.1587301977757818,
+        "date": "2009-08-06"
+      },
+      {
+        "crsp_raw_price": 0.85,
+        "crsp_total_return": 0.164384,
+        "yahoo_adjusted_close": 5.099999904632568,
+        "yahoo_return": 0.16438350944736313,
+        "date": "2009-08-07"
+      },
+      {
+        "crsp_raw_price": 0.82,
+        "crsp_total_return": -0.035294,
+        "yahoo_adjusted_close": 4.920000076293945,
+        "yahoo_return": -0.03529408464794692,
+        "date": "2009-08-10"
+      },
+      {
+        "crsp_raw_price": 0.77,
+        "crsp_total_return": -0.060976,
+        "yahoo_adjusted_close": 4.619999885559082,
+        "yahoo_return": -0.06097564757780294,
+        "date": "2009-08-11"
+      },
+      {
+        "crsp_raw_price": 0.82,
+        "crsp_total_return": 0.064935,
+        "yahoo_adjusted_close": 4.920000076293945,
+        "yahoo_return": 0.06493510782815948,
+        "date": "2009-08-12"
+      },
+      {
+        "crsp_raw_price": 0.775,
+        "crsp_total_return": -0.054878,
+        "yahoo_adjusted_close": 4.679999828338623,
+        "yahoo_return": -0.04878053744586641,
+        "date": "2009-08-13"
+      },
+      {
+        "crsp_raw_price": 0.8,
+        "crsp_total_return": 0.032258,
+        "yahoo_adjusted_close": 4.800000190734863,
+        "yahoo_return": 0.02564110401662978,
+        "date": "2009-08-14"
+      },
+      {
+        "crsp_raw_price": 4.45,
+        "crsp_total_return": -0.072917,
+        "yahoo_adjusted_close": 4.449999809265137,
+        "yahoo_return": -0.07291674324207531,
+        "date": "2009-08-17"
+      },
+      {
+        "crsp_raw_price": 4.86,
+        "crsp_total_return": 0.092135,
+        "yahoo_adjusted_close": 4.860000133514404,
+        "yahoo_return": 0.09213490827474313,
+        "date": "2009-08-18"
+      },
+      {
+        "crsp_raw_price": 4.82,
+        "crsp_total_return": -0.00823,
+        "yahoo_adjusted_close": 4.820000171661377,
+        "yahoo_return": -0.008230444599618192,
+        "date": "2009-08-19"
+      },
+      {
+        "crsp_raw_price": 4.8,
+        "crsp_total_return": -0.004149,
+        "yahoo_adjusted_close": 4.800000190734863,
+        "yahoo_return": -0.004149373488428698,
+        "date": "2009-08-20"
+      },
+      {
+        "crsp_raw_price": 5.14,
+        "crsp_total_return": 0.070833,
+        "yahoo_adjusted_close": 5.139999866485596,
+        "yahoo_return": 0.07083326296674164,
+        "date": "2009-08-21"
+      },
+      {
+        "crsp_raw_price": 5.25,
+        "crsp_total_return": 0.021401,
+        "yahoo_adjusted_close": 5.25,
+        "yahoo_return": 0.021400804741579682,
+        "date": "2009-08-24"
+      },
+      {
+        "crsp_raw_price": 5.13,
+        "crsp_total_return": -0.022857,
+        "yahoo_adjusted_close": 5.130000114440918,
+        "yahoo_return": -0.02285712105887272,
+        "date": "2009-08-25"
+      },
+      {
+        "crsp_raw_price": 5.23,
+        "crsp_total_return": 0.019493,
+        "yahoo_adjusted_close": 5.230000019073486,
+        "yahoo_return": 0.019493158362914986,
+        "date": "2009-08-26"
+      },
+      {
+        "crsp_raw_price": 5.5,
+        "crsp_total_return": 0.051625,
+        "yahoo_adjusted_close": 5.5,
+        "yahoo_return": 0.051625235170523975,
+        "date": "2009-08-27"
+      },
+      {
+        "crsp_raw_price": 6.17,
+        "crsp_total_return": 0.121818,
+        "yahoo_adjusted_close": 6.170000076293945,
+        "yahoo_return": 0.12181819568980834,
+        "date": "2009-08-28"
+      },
+      {
+        "crsp_raw_price": 6.32,
+        "crsp_total_return": 0.024311,
+        "yahoo_adjusted_close": 6.320000171661377,
+        "yahoo_return": 0.024311198300264847,
+        "date": "2009-08-31"
+      }
+    ]
+  },
+  "total_return_gaps": [
+    {
+      "crsp_last_day": "2004-05-28T00:00:00",
+      "crsp_price_only": -0.06383462062698775,
+      "yahoo_last_day": "2004-05-28T00:00:00",
+      "yahoo_return": 0.074881430558698,
+      "previous_day": "2004-04-30T00:00:00",
+      "crsp_total_return": -0.004017072628877627,
+      "permno": 20482,
+      "symbol": "ABT",
+      "month": "2004-05",
+      "price_only_difference": -0.13871605118568575,
+      "total_return_difference": -0.07889850318757563,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2004-05-03",
+        "crsp_total_return": 0.022808,
+        "yahoo_return": 0.10383370942335635,
+        "difference_pts": -8.102570942335635,
+        "monthly_residual_pts": 0.00021538896040063094
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 44.02,
+          "crsp_total_return": -0.008559,
+          "yahoo_adjusted_close": 11.085500717163086,
+          "yahoo_return": null,
+          "date": "2004-04-30"
+        },
+        {
+          "crsp_raw_price": 42.32,
+          "crsp_total_return": 0.022808,
+          "yahoo_adjusted_close": 12.236549377441406,
+          "yahoo_return": 0.10383370942335635,
+          "date": "2004-05-03"
+        },
+        {
+          "crsp_raw_price": 41.78,
+          "crsp_total_return": -0.01276,
+          "yahoo_adjusted_close": 12.080405235290527,
+          "yahoo_return": -0.012760471709347798,
+          "date": "2004-05-04"
+        },
+        {
+          "crsp_raw_price": 41.97,
+          "crsp_total_return": 0.004548,
+          "yahoo_adjusted_close": 12.135343551635742,
+          "yahoo_return": 0.004547721311924491,
+          "date": "2004-05-05"
+        },
+        {
+          "crsp_raw_price": 41.99,
+          "crsp_total_return": 0.000477,
+          "yahoo_adjusted_close": 12.141129493713379,
+          "yahoo_return": 0.00047678436568499016,
+          "date": "2004-05-06"
+        },
+        {
+          "crsp_raw_price": 41.5,
+          "crsp_total_return": -0.011669,
+          "yahoo_adjusted_close": 11.999444961547852,
+          "yahoo_return": -0.011669798286797817,
+          "date": "2004-05-07"
+        },
+        {
+          "crsp_raw_price": 40.79,
+          "crsp_total_return": -0.017108,
+          "yahoo_adjusted_close": 11.794157028198242,
+          "yahoo_return": -0.01710811908446208,
+          "date": "2004-05-10"
+        },
+        {
+          "crsp_raw_price": 40.93,
+          "crsp_total_return": 0.003432,
+          "yahoo_adjusted_close": 11.834634780883789,
+          "yahoo_return": 0.00343201744633137,
+          "date": "2004-05-11"
+        },
+        {
+          "crsp_raw_price": 41.22,
+          "crsp_total_return": 0.007085,
+          "yahoo_adjusted_close": 11.918486595153809,
+          "yahoo_return": 0.0070852895608966016,
+          "date": "2004-05-12"
+        },
+        {
+          "crsp_raw_price": 41.0,
+          "crsp_total_return": -0.005337,
+          "yahoo_adjusted_close": 11.854878425598145,
+          "yahoo_return": -0.005336933430921342,
+          "date": "2004-05-13"
+        },
+        {
+          "crsp_raw_price": 41.15,
+          "crsp_total_return": 0.003659,
+          "yahoo_adjusted_close": 11.898246765136719,
+          "yahoo_return": 0.003658269446688678,
+          "date": "2004-05-14"
+        },
+        {
+          "crsp_raw_price": 41.08,
+          "crsp_total_return": -0.001701,
+          "yahoo_adjusted_close": 11.878007888793945,
+          "yahoo_return": -0.0017009965200986965,
+          "date": "2004-05-17"
+        },
+        {
+          "crsp_raw_price": 40.99,
+          "crsp_total_return": -0.002191,
+          "yahoo_adjusted_close": 11.851984977722168,
+          "yahoo_return": -0.0021908481047843154,
+          "date": "2004-05-18"
+        },
+        {
+          "crsp_raw_price": 40.83,
+          "crsp_total_return": -0.003903,
+          "yahoo_adjusted_close": 11.805726051330566,
+          "yahoo_return": -0.003903053073266105,
+          "date": "2004-05-19"
+        },
+        {
+          "crsp_raw_price": 40.26,
+          "crsp_total_return": -0.01396,
+          "yahoo_adjusted_close": 11.640909194946289,
+          "yahoo_return": -0.013960755625504473,
+          "date": "2004-05-20"
+        },
+        {
+          "crsp_raw_price": 39.95,
+          "crsp_total_return": -0.0077,
+          "yahoo_adjusted_close": 11.551274299621582,
+          "yahoo_return": -0.0076999909391630705,
+          "date": "2004-05-21"
+        },
+        {
+          "crsp_raw_price": 39.55,
+          "crsp_total_return": -0.010013,
+          "yahoo_adjusted_close": 11.435624122619629,
+          "yahoo_return": -0.010011897735450859,
+          "date": "2004-05-24"
+        },
+        {
+          "crsp_raw_price": 40.62,
+          "crsp_total_return": 0.027054,
+          "yahoo_adjusted_close": 11.744999885559082,
+          "yahoo_return": 0.027053684138455436,
+          "date": "2004-05-25"
+        },
+        {
+          "crsp_raw_price": 41.04,
+          "crsp_total_return": 0.01034,
+          "yahoo_adjusted_close": 11.866438865661621,
+          "yahoo_return": 0.010339632293385748,
+          "date": "2004-05-26"
+        },
+        {
+          "crsp_raw_price": 41.55,
+          "crsp_total_return": 0.012427,
+          "yahoo_adjusted_close": 12.013904571533203,
+          "yahoo_return": 0.012427123886198821,
+          "date": "2004-05-27"
+        },
+        {
+          "crsp_raw_price": 41.21,
+          "crsp_total_return": -0.008183,
+          "yahoo_adjusted_close": 11.91559886932373,
+          "yahoo_return": -0.008182660485118731,
+          "date": "2004-05-28"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2016-08-31T00:00:00",
+      "crsp_price_only": -0.2018568433662774,
+      "yahoo_last_day": "2016-08-31T00:00:00",
+      "yahoo_return": -0.20185684020131178,
+      "previous_day": "2016-07-29T00:00:00",
+      "crsp_total_return": -0.164617701797645,
+      "permno": 91571,
+      "symbol": "EBS",
+      "month": "2016-08",
+      "price_only_difference": -3.164965622914906e-09,
+      "total_return_difference": 0.03723913840366677,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2016-08-01",
+        "crsp_total_return": -0.0292,
+        "yahoo_return": -0.07247679306769295,
+        "difference_pts": 4.327679306769294,
+        "monthly_residual_pts": -9.386994617166522e-05
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 33.39,
+          "crsp_total_return": 0.016438,
+          "yahoo_adjusted_close": 33.38999938964844,
+          "yahoo_return": null,
+          "date": "2016-07-29"
+        },
+        {
+          "crsp_raw_price": 30.97,
+          "crsp_total_return": -0.0292,
+          "yahoo_adjusted_close": 30.969999313354492,
+          "yahoo_return": -0.07247679306769295,
+          "date": "2016-08-01"
+        },
+        {
+          "crsp_raw_price": 30.47,
+          "crsp_total_return": -0.016145,
+          "yahoo_adjusted_close": 30.469999313354492,
+          "yahoo_return": -0.01614465647677288,
+          "date": "2016-08-02"
+        },
+        {
+          "crsp_raw_price": 30.42,
+          "crsp_total_return": -0.001641,
+          "yahoo_adjusted_close": 30.420000076293945,
+          "yahoo_return": -0.0016409333176005125,
+          "date": "2016-08-03"
+        },
+        {
+          "crsp_raw_price": 30.69,
+          "crsp_total_return": 0.008876,
+          "yahoo_adjusted_close": 30.690000534057617,
+          "yahoo_return": 0.008875754670825353,
+          "date": "2016-08-04"
+        },
+        {
+          "crsp_raw_price": 29.78,
+          "crsp_total_return": -0.029651,
+          "yahoo_adjusted_close": 29.780000686645508,
+          "yahoo_return": -0.029651346744104967,
+          "date": "2016-08-05"
+        },
+        {
+          "crsp_raw_price": 29.77,
+          "crsp_total_return": -0.000336,
+          "yahoo_adjusted_close": 29.770000457763672,
+          "yahoo_return": -0.00033580351414563836,
+          "date": "2016-08-08"
+        },
+        {
+          "crsp_raw_price": 29.63,
+          "crsp_total_return": -0.004703,
+          "yahoo_adjusted_close": 29.6299991607666,
+          "yahoo_return": -0.004702764354864497,
+          "date": "2016-08-09"
+        },
+        {
+          "crsp_raw_price": 27.44,
+          "crsp_total_return": -0.073912,
+          "yahoo_adjusted_close": 27.440000534057617,
+          "yahoo_return": -0.07391153185075972,
+          "date": "2016-08-10"
+        },
+        {
+          "crsp_raw_price": 27.6,
+          "crsp_total_return": 0.005831,
+          "yahoo_adjusted_close": 27.600000381469727,
+          "yahoo_return": 0.00583089811581905,
+          "date": "2016-08-11"
+        },
+        {
+          "crsp_raw_price": 26.87,
+          "crsp_total_return": -0.026449,
+          "yahoo_adjusted_close": 26.8700008392334,
+          "yahoo_return": -0.026449258411113674,
+          "date": "2016-08-12"
+        },
+        {
+          "crsp_raw_price": 27.42,
+          "crsp_total_return": 0.020469,
+          "yahoo_adjusted_close": 27.420000076293945,
+          "yahoo_return": 0.020468895418026323,
+          "date": "2016-08-15"
+        },
+        {
+          "crsp_raw_price": 26.56,
+          "crsp_total_return": -0.031364,
+          "yahoo_adjusted_close": 26.559999465942383,
+          "yahoo_return": -0.03136399007872648,
+          "date": "2016-08-16"
+        },
+        {
+          "crsp_raw_price": 26.9,
+          "crsp_total_return": 0.012801,
+          "yahoo_adjusted_close": 26.899999618530273,
+          "yahoo_return": 0.0128012108217046,
+          "date": "2016-08-17"
+        },
+        {
+          "crsp_raw_price": 27.92,
+          "crsp_total_return": 0.037918,
+          "yahoo_adjusted_close": 27.920000076293945,
+          "yahoo_return": 0.03791823316833942,
+          "date": "2016-08-18"
+        },
+        {
+          "crsp_raw_price": 28.01,
+          "crsp_total_return": 0.003224,
+          "yahoo_adjusted_close": 28.010000228881836,
+          "yahoo_return": 0.003223501158379438,
+          "date": "2016-08-19"
+        },
+        {
+          "crsp_raw_price": 27.77,
+          "crsp_total_return": -0.008568,
+          "yahoo_adjusted_close": 27.770000457763672,
+          "yahoo_return": -0.008568360198394243,
+          "date": "2016-08-22"
+        },
+        {
+          "crsp_raw_price": 27.63,
+          "crsp_total_return": -0.005041,
+          "yahoo_adjusted_close": 27.6299991607666,
+          "yahoo_return": -0.005041458217114658,
+          "date": "2016-08-23"
+        },
+        {
+          "crsp_raw_price": 27.06,
+          "crsp_total_return": -0.02063,
+          "yahoo_adjusted_close": 27.059999465942383,
+          "yahoo_return": -0.02062973985296368,
+          "date": "2016-08-24"
+        },
+        {
+          "crsp_raw_price": 27.25,
+          "crsp_total_return": 0.007021,
+          "yahoo_adjusted_close": 27.25,
+          "yahoo_return": 0.007021453725331694,
+          "date": "2016-08-25"
+        },
+        {
+          "crsp_raw_price": 27.59,
+          "crsp_total_return": 0.012477,
+          "yahoo_adjusted_close": 27.59000015258789,
+          "yahoo_return": 0.012477069819739173,
+          "date": "2016-08-26"
+        },
+        {
+          "crsp_raw_price": 27.46,
+          "crsp_total_return": -0.004712,
+          "yahoo_adjusted_close": 27.459999084472656,
+          "yahoo_return": -0.004711890808128172,
+          "date": "2016-08-29"
+        },
+        {
+          "crsp_raw_price": 27.06,
+          "crsp_total_return": -0.014567,
+          "yahoo_adjusted_close": 27.059999465942383,
+          "yahoo_return": -0.014566628982753849,
+          "date": "2016-08-30"
+        },
+        {
+          "crsp_raw_price": 26.65,
+          "crsp_total_return": -0.015152,
+          "yahoo_adjusted_close": 26.649999618530273,
+          "yahoo_return": -0.01515150981167368,
+          "date": "2016-08-31"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2000-06-30T00:00:00",
+      "crsp_price_only": -0.05555555555555558,
+      "yahoo_last_day": "2000-06-30T00:00:00",
+      "yahoo_return": -0.019235022664197854,
+      "previous_day": "2000-05-31T00:00:00",
+      "crsp_total_return": -0.055556216722296936,
+      "permno": 79686,
+      "symbol": "DECK",
+      "month": "2000-06",
+      "price_only_difference": -0.036320532891357726,
+      "total_return_difference": -0.03632119405809908,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2000-06-06",
+        "crsp_total_return": 0.058824,
+        "yahoo_return": 0.0,
+        "difference_pts": 5.8824000000000005,
+        "monthly_residual_pts": -8.879068956209935
+      },
+      "daily": [
+        {
+          "crsp_raw_price": -3.375,
+          "crsp_total_return": 0.038462,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": null,
+          "date": "2000-05-31"
+        },
+        {
+          "crsp_raw_price": 3.5,
+          "crsp_total_return": 0.037037,
+          "yahoo_adjusted_close": 0.19444400072097778,
+          "yahoo_return": 0.07691797280296253,
+          "date": "2000-06-01"
+        },
+        {
+          "crsp_raw_price": -3.40625,
+          "crsp_total_return": -0.026786,
+          "yahoo_adjusted_close": 0.19444400072097778,
+          "yahoo_return": 0.0,
+          "date": "2000-06-02"
+        },
+        {
+          "crsp_raw_price": 3.1875,
+          "crsp_total_return": -0.06422,
+          "yahoo_adjusted_close": 0.17708300054073334,
+          "yahoo_return": -0.08928534753384876,
+          "date": "2000-06-05"
+        },
+        {
+          "crsp_raw_price": -3.375,
+          "crsp_total_return": 0.058824,
+          "yahoo_adjusted_close": 0.17708300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-06-06"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": -0.037037,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.019612265026478504,
+          "date": "2000-06-07"
+        },
+        {
+          "crsp_raw_price": 3.5,
+          "crsp_total_return": 0.076923,
+          "yahoo_adjusted_close": 0.19444400072097778,
+          "yahoo_return": 0.07691797280296253,
+          "date": "2000-06-08"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": -0.071429,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": -0.07142417040618543,
+          "date": "2000-06-09"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-06-12"
+        },
+        {
+          "crsp_raw_price": 3.5,
+          "crsp_total_return": 0.076923,
+          "yahoo_adjusted_close": 0.19444400072097778,
+          "yahoo_return": 0.07691797280296253,
+          "date": "2000-06-13"
+        },
+        {
+          "crsp_raw_price": 3.5,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.19444400072097778,
+          "yahoo_return": 0.0,
+          "date": "2000-06-14"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": -0.071429,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": -0.07142417040618543,
+          "date": "2000-06-15"
+        },
+        {
+          "crsp_raw_price": 3.5,
+          "crsp_total_return": 0.076923,
+          "yahoo_adjusted_close": 0.19444400072097778,
+          "yahoo_return": 0.07691797280296253,
+          "date": "2000-06-16"
+        },
+        {
+          "crsp_raw_price": 3.125,
+          "crsp_total_return": -0.107143,
+          "yahoo_adjusted_close": 0.17361100018024445,
+          "yahoo_return": -0.10714139013539514,
+          "date": "2000-06-19"
+        },
+        {
+          "crsp_raw_price": 3.125,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.17361100018024445,
+          "yahoo_return": 0.0,
+          "date": "2000-06-20"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": 0.04,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.040003220369489334,
+          "date": "2000-06-21"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-06-22"
+        },
+        {
+          "crsp_raw_price": 3.375,
+          "crsp_total_return": 0.038462,
+          "yahoo_adjusted_close": 0.1875,
+          "yahoo_return": 0.038458986401481265,
+          "date": "2000-06-23"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": -0.037037,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": -0.03703467051188147,
+          "date": "2000-06-26"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-06-27"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-06-28"
+        },
+        {
+          "crsp_raw_price": 3.1875,
+          "crsp_total_return": -0.019231,
+          "yahoo_adjusted_close": 0.17708300054073334,
+          "yahoo_return": -0.019235022664197854,
+          "date": "2000-06-29"
+        },
+        {
+          "crsp_raw_price": -3.1875,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.17708300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-06-30"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2013-12-31T00:00:00",
+      "crsp_price_only": 0.03479304139172146,
+      "yahoo_last_day": "2013-12-31T00:00:00",
+      "yahoo_return": 0.009858188005929414,
+      "previous_day": "2013-11-29T00:00:00",
+      "crsp_total_return": 0.042695199535333295,
+      "permno": 91461,
+      "symbol": "WU",
+      "month": "2013-12",
+      "price_only_difference": 0.024934853385792044,
+      "total_return_difference": 0.03283701152940388,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2013-12-03",
+        "crsp_total_return": 0.010785,
+        "yahoo_return": -0.02092849514283568,
+        "difference_pts": 3.1713495142835684,
+        "monthly_residual_pts": 0.012233022138929961
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 16.67,
+          "crsp_total_return": -0.008918,
+          "yahoo_adjusted_close": 8.750264167785645,
+          "yahoo_return": null,
+          "date": "2013-11-29"
+        },
+        {
+          "crsp_raw_price": 16.69,
+          "crsp_total_return": 0.0012,
+          "yahoo_adjusted_close": 8.760764122009277,
+          "yahoo_return": 0.0011999585409419034,
+          "date": "2013-12-02"
+        },
+        {
+          "crsp_raw_price": 16.87,
+          "crsp_total_return": 0.010785,
+          "yahoo_adjusted_close": 8.577414512634277,
+          "yahoo_return": -0.02092849514283568,
+          "date": "2013-12-03"
+        },
+        {
+          "crsp_raw_price": 16.68,
+          "crsp_total_return": -0.011263,
+          "yahoo_adjusted_close": 8.480812072753906,
+          "yahoo_return": -0.011262419431645632,
+          "date": "2013-12-04"
+        },
+        {
+          "crsp_raw_price": 16.44,
+          "crsp_total_return": -0.014388,
+          "yahoo_adjusted_close": 8.358782768249512,
+          "yahoo_return": -0.014388870247040941,
+          "date": "2013-12-05"
+        },
+        {
+          "crsp_raw_price": 16.77,
+          "crsp_total_return": 0.020073,
+          "yahoo_adjusted_close": 8.526569366455078,
+          "yahoo_return": 0.020073089929181664,
+          "date": "2013-12-06"
+        },
+        {
+          "crsp_raw_price": 16.71,
+          "crsp_total_return": -0.003578,
+          "yahoo_adjusted_close": 8.496066093444824,
+          "yahoo_return": -0.0035774379705698633,
+          "date": "2013-12-09"
+        },
+        {
+          "crsp_raw_price": 16.81,
+          "crsp_total_return": 0.005984,
+          "yahoo_adjusted_close": 8.546905517578125,
+          "yahoo_return": 0.00598387813537915,
+          "date": "2013-12-10"
+        },
+        {
+          "crsp_raw_price": 16.58,
+          "crsp_total_return": -0.013682,
+          "yahoo_adjusted_close": 8.429964065551758,
+          "yahoo_return": -0.013682314819774,
+          "date": "2013-12-11"
+        },
+        {
+          "crsp_raw_price": 16.76,
+          "crsp_total_return": 0.010856,
+          "yahoo_adjusted_close": 8.521485328674316,
+          "yahoo_return": 0.01085666112107786,
+          "date": "2013-12-12"
+        },
+        {
+          "crsp_raw_price": 16.37,
+          "crsp_total_return": -0.015811,
+          "yahoo_adjusted_close": 8.385735511779785,
+          "yahoo_return": -0.015930299901795397,
+          "date": "2013-12-13"
+        },
+        {
+          "crsp_raw_price": 16.46,
+          "crsp_total_return": 0.005498,
+          "yahoo_adjusted_close": 8.43183708190918,
+          "yahoo_return": 0.005497617956663925,
+          "date": "2013-12-16"
+        },
+        {
+          "crsp_raw_price": 16.47,
+          "crsp_total_return": 0.000608,
+          "yahoo_adjusted_close": 8.436959266662598,
+          "yahoo_return": 0.0006074814662166972,
+          "date": "2013-12-17"
+        },
+        {
+          "crsp_raw_price": 17.0,
+          "crsp_total_return": 0.03218,
+          "yahoo_adjusted_close": 8.708464622497559,
+          "yahoo_return": 0.0321804748907315,
+          "date": "2013-12-18"
+        },
+        {
+          "crsp_raw_price": 16.88,
+          "crsp_total_return": -0.007059,
+          "yahoo_adjusted_close": 8.646988868713379,
+          "yahoo_return": -0.007059310274438291,
+          "date": "2013-12-19"
+        },
+        {
+          "crsp_raw_price": 17.01,
+          "crsp_total_return": 0.007701,
+          "yahoo_adjusted_close": 8.713580131530762,
+          "yahoo_return": 0.007701092695785006,
+          "date": "2013-12-20"
+        },
+        {
+          "crsp_raw_price": 17.08,
+          "crsp_total_return": 0.004115,
+          "yahoo_adjusted_close": 8.749444007873535,
+          "yahoo_return": 0.004115860048500286,
+          "date": "2013-12-23"
+        },
+        {
+          "crsp_raw_price": 17.18,
+          "crsp_total_return": 0.005855,
+          "yahoo_adjusted_close": 8.800665855407715,
+          "yahoo_return": 0.005854297425994748,
+          "date": "2013-12-24"
+        },
+        {
+          "crsp_raw_price": 17.24,
+          "crsp_total_return": 0.003492,
+          "yahoo_adjusted_close": 8.831401824951172,
+          "yahoo_return": 0.0034924595534520098,
+          "date": "2013-12-26"
+        },
+        {
+          "crsp_raw_price": 17.2,
+          "crsp_total_return": -0.00232,
+          "yahoo_adjusted_close": 8.8109130859375,
+          "yahoo_return": -0.002319987179813854,
+          "date": "2013-12-27"
+        },
+        {
+          "crsp_raw_price": 17.24,
+          "crsp_total_return": 0.002326,
+          "yahoo_adjusted_close": 8.831401824951172,
+          "yahoo_return": 0.0023253820363262623,
+          "date": "2013-12-30"
+        },
+        {
+          "crsp_raw_price": 17.25,
+          "crsp_total_return": 0.00058,
+          "yahoo_adjusted_close": 8.836525917053223,
+          "yahoo_return": 0.0005802127684388925,
+          "date": "2013-12-31"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2015-06-30T00:00:00",
+      "crsp_price_only": -0.07380410022779049,
+      "yahoo_last_day": "2015-06-30T00:00:00",
+      "yahoo_return": -0.09919129944337302,
+      "previous_day": "2015-05-29T00:00:00",
+      "crsp_total_return": -0.06711758358166142,
+      "permno": 91461,
+      "symbol": "WU",
+      "month": "2015-06",
+      "price_only_difference": 0.025387199215582523,
+      "total_return_difference": 0.032073715861711594,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2015-06-23",
+        "crsp_total_return": -0.001863,
+        "yahoo_return": -0.03610589403696718,
+        "difference_pts": 3.4242894036967177,
+        "monthly_residual_pts": 0.006949826997504349
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 21.95,
+          "crsp_total_return": 0.000456,
+          "yahoo_adjusted_close": 11.673805236816406,
+          "yahoo_return": null,
+          "date": "2015-05-29"
+        },
+        {
+          "crsp_raw_price": 21.95,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 11.673805236816406,
+          "yahoo_return": 0.0,
+          "date": "2015-06-01"
+        },
+        {
+          "crsp_raw_price": 22.12,
+          "crsp_total_return": 0.007745,
+          "yahoo_adjusted_close": 11.764217376708984,
+          "yahoo_return": 0.0077448730776696895,
+          "date": "2015-06-02"
+        },
+        {
+          "crsp_raw_price": 22.23,
+          "crsp_total_return": 0.004973,
+          "yahoo_adjusted_close": 11.822717666625977,
+          "yahoo_return": 0.004972731125558072,
+          "date": "2015-06-03"
+        },
+        {
+          "crsp_raw_price": 21.89,
+          "crsp_total_return": -0.015295,
+          "yahoo_adjusted_close": 11.641895294189453,
+          "yahoo_return": -0.01529448452845672,
+          "date": "2015-06-04"
+        },
+        {
+          "crsp_raw_price": 21.76,
+          "crsp_total_return": -0.005939,
+          "yahoo_adjusted_close": 11.572758674621582,
+          "yahoo_return": -0.005938605168728683,
+          "date": "2015-06-05"
+        },
+        {
+          "crsp_raw_price": 21.52,
+          "crsp_total_return": -0.011029,
+          "yahoo_adjusted_close": 11.44511890411377,
+          "yahoo_return": -0.011029329660845688,
+          "date": "2015-06-08"
+        },
+        {
+          "crsp_raw_price": 21.57,
+          "crsp_total_return": 0.002323,
+          "yahoo_adjusted_close": 11.47170639038086,
+          "yahoo_return": 0.002323041507024781,
+          "date": "2015-06-09"
+        },
+        {
+          "crsp_raw_price": 21.8,
+          "crsp_total_return": 0.010663,
+          "yahoo_adjusted_close": 11.59403133392334,
+          "yahoo_return": 0.010663186397888547,
+          "date": "2015-06-10"
+        },
+        {
+          "crsp_raw_price": 21.86,
+          "crsp_total_return": 0.002752,
+          "yahoo_adjusted_close": 11.625941276550293,
+          "yahoo_return": 0.0027522732781983805,
+          "date": "2015-06-11"
+        },
+        {
+          "crsp_raw_price": 21.47,
+          "crsp_total_return": -0.01075,
+          "yahoo_adjusted_close": 11.500068664550781,
+          "yahoo_return": -0.010826874917508778,
+          "date": "2015-06-12"
+        },
+        {
+          "crsp_raw_price": 21.19,
+          "crsp_total_return": -0.013041,
+          "yahoo_adjusted_close": 11.350088119506836,
+          "yahoo_return": -0.013041708655728623,
+          "date": "2015-06-15"
+        },
+        {
+          "crsp_raw_price": 21.29,
+          "crsp_total_return": 0.004719,
+          "yahoo_adjusted_close": 11.403654098510742,
+          "yahoo_return": 0.004719432874872975,
+          "date": "2015-06-16"
+        },
+        {
+          "crsp_raw_price": 21.14,
+          "crsp_total_return": -0.007046,
+          "yahoo_adjusted_close": 11.323307991027832,
+          "yahoo_return": -0.007045645789396815,
+          "date": "2015-06-17"
+        },
+        {
+          "crsp_raw_price": 21.28,
+          "crsp_total_return": 0.006623,
+          "yahoo_adjusted_close": 11.398296356201172,
+          "yahoo_return": 0.006622478628397044,
+          "date": "2015-06-18"
+        },
+        {
+          "crsp_raw_price": 21.3,
+          "crsp_total_return": 0.00094,
+          "yahoo_adjusted_close": 11.40900993347168,
+          "yahoo_return": 0.0009399279449933129,
+          "date": "2015-06-19"
+        },
+        {
+          "crsp_raw_price": 21.47,
+          "crsp_total_return": 0.007981,
+          "yahoo_adjusted_close": 11.500068664550781,
+          "yahoo_return": 0.007981300008509384,
+          "date": "2015-06-22"
+        },
+        {
+          "crsp_raw_price": 21.43,
+          "crsp_total_return": -0.001863,
+          "yahoo_adjusted_close": 11.084848403930664,
+          "yahoo_return": -0.03610589403696718,
+          "date": "2015-06-23"
+        },
+        {
+          "crsp_raw_price": 21.14,
+          "crsp_total_return": -0.013532,
+          "yahoo_adjusted_close": 10.934843063354492,
+          "yahoo_return": -0.013532466580506441,
+          "date": "2015-06-24"
+        },
+        {
+          "crsp_raw_price": 20.87,
+          "crsp_total_return": -0.012772,
+          "yahoo_adjusted_close": 10.795185089111328,
+          "yahoo_return": -0.012771831605996598,
+          "date": "2015-06-25"
+        },
+        {
+          "crsp_raw_price": 20.61,
+          "crsp_total_return": -0.012458,
+          "yahoo_adjusted_close": 10.660696983337402,
+          "yahoo_return": -0.012458156545141486,
+          "date": "2015-06-26"
+        },
+        {
+          "crsp_raw_price": 20.36,
+          "crsp_total_return": -0.01213,
+          "yahoo_adjusted_close": 10.531380653381348,
+          "yahoo_return": -0.012130194691601814,
+          "date": "2015-06-29"
+        },
+        {
+          "crsp_raw_price": 20.33,
+          "crsp_total_return": -0.001474,
+          "yahoo_adjusted_close": 10.515865325927734,
+          "yahoo_return": -0.0014732472374010541,
+          "date": "2015-06-30"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2000-05-31T00:00:00",
+      "crsp_price_only": -0.15625,
+      "yahoo_last_day": "2000-05-31T00:00:00",
+      "yahoo_return": -0.1874971920596341,
+      "previous_day": "2000-04-28T00:00:00",
+      "crsp_total_return": -0.15624998279303448,
+      "permno": 79686,
+      "symbol": "DECK",
+      "month": "2000-05",
+      "price_only_difference": 0.03124719205963411,
+      "total_return_difference": 0.03124720926659963,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2000-05-24",
+        "crsp_total_return": 0.054545,
+        "yahoo_return": 0.11538248866790113,
+        "difference_pts": -6.0837488667901125,
+        "monthly_residual_pts": 7.992377793874739
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 4.0,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.2222220003604889,
+          "yahoo_return": null,
+          "date": "2000-04-28"
+        },
+        {
+          "crsp_raw_price": 4.0,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.2222220003604889,
+          "yahoo_return": 0.0,
+          "date": "2000-05-01"
+        },
+        {
+          "crsp_raw_price": 3.6875,
+          "crsp_total_return": -0.078125,
+          "yahoo_adjusted_close": 0.20486100018024445,
+          "yahoo_return": -0.07812457880894508,
+          "date": "2000-05-02"
+        },
+        {
+          "crsp_raw_price": 3.75,
+          "crsp_total_return": 0.016949,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.01694807873355142,
+          "date": "2000-05-03"
+        },
+        {
+          "crsp_raw_price": -3.90625,
+          "crsp_total_return": 0.041667,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-05-04"
+        },
+        {
+          "crsp_raw_price": 3.75,
+          "crsp_total_return": -0.04,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-05-05"
+        },
+        {
+          "crsp_raw_price": 3.75,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-05-08"
+        },
+        {
+          "crsp_raw_price": 3.75,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-05-09"
+        },
+        {
+          "crsp_raw_price": 3.71875,
+          "crsp_total_return": -0.008333,
+          "yahoo_adjusted_close": 0.2065970003604889,
+          "yahoo_return": -0.008332814176048031,
+          "date": "2000-05-10"
+        },
+        {
+          "crsp_raw_price": 3.5625,
+          "crsp_total_return": -0.042017,
+          "yahoo_adjusted_close": 0.19791699945926666,
+          "yahoo_return": -0.04201416712767658,
+          "date": "2000-05-11"
+        },
+        {
+          "crsp_raw_price": 3.625,
+          "crsp_total_return": 0.017544,
+          "yahoo_adjusted_close": 0.20138899981975555,
+          "yahoo_return": 0.017542709165836223,
+          "date": "2000-05-12"
+        },
+        {
+          "crsp_raw_price": 3.40625,
+          "crsp_total_return": -0.060345,
+          "yahoo_adjusted_close": 0.18923600018024445,
+          "yahoo_return": -0.06034589600419149,
+          "date": "2000-05-15"
+        },
+        {
+          "crsp_raw_price": 3.75,
+          "crsp_total_return": 0.100917,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.10091631794319933,
+          "date": "2000-05-16"
+        },
+        {
+          "crsp_raw_price": 3.75,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.20833300054073334,
+          "yahoo_return": 0.0,
+          "date": "2000-05-17"
+        },
+        {
+          "crsp_raw_price": 3.875,
+          "crsp_total_return": 0.033333,
+          "yahoo_adjusted_close": 0.2152779996395111,
+          "yahoo_return": 0.03333604892528719,
+          "date": "2000-05-18"
+        },
+        {
+          "crsp_raw_price": 3.625,
+          "crsp_total_return": -0.064516,
+          "yahoo_adjusted_close": 0.20138899981975555,
+          "yahoo_return": -0.06451657783430287,
+          "date": "2000-05-19"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": -0.103448,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": -0.10344656639329364,
+          "date": "2000-05-22"
+        },
+        {
+          "crsp_raw_price": -3.4375,
+          "crsp_total_return": 0.057692,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-05-23"
+        },
+        {
+          "crsp_raw_price": 3.625,
+          "crsp_total_return": 0.054545,
+          "yahoo_adjusted_close": 0.20138899981975555,
+          "yahoo_return": 0.11538248866790113,
+          "date": "2000-05-24"
+        },
+        {
+          "crsp_raw_price": 3.625,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.20138899981975555,
+          "yahoo_return": 0.0,
+          "date": "2000-05-25"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": -0.103448,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": -0.10344656639329364,
+          "date": "2000-05-26"
+        },
+        {
+          "crsp_raw_price": 3.25,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-05-30"
+        },
+        {
+          "crsp_raw_price": -3.375,
+          "crsp_total_return": 0.038462,
+          "yahoo_adjusted_close": 0.18055599927902222,
+          "yahoo_return": 0.0,
+          "date": "2000-05-31"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2016-11-30T00:00:00",
+      "crsp_price_only": -0.2652990264255911,
+      "yahoo_last_day": "2016-11-30T00:00:00",
+      "yahoo_return": 0.0219690747242407,
+      "previous_day": "2016-10-31T00:00:00",
+      "crsp_total_return": 0.05175196355023326,
+      "permno": 85348,
+      "symbol": "YUM",
+      "month": "2016-11",
+      "price_only_difference": -0.2872681011498318,
+      "total_return_difference": 0.02978288882599256,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2016-11-01",
+        "crsp_total_return": 0.006954,
+        "yahoo_return": -0.021560147149597864,
+        "difference_pts": 2.8514147149597866,
+        "monthly_residual_pts": 1.874776189847438e-05
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 86.28,
+          "crsp_total_return": 0.006533,
+          "yahoo_adjusted_close": 52.18385314941406,
+          "yahoo_return": null,
+          "date": "2016-10-31"
+        },
+        {
+          "crsp_raw_price": 60.69,
+          "crsp_total_return": 0.006954,
+          "yahoo_adjusted_close": 51.05876159667969,
+          "yahoo_return": -0.021560147149597864,
+          "date": "2016-11-01"
+        },
+        {
+          "crsp_raw_price": 59.7,
+          "crsp_total_return": -0.016312,
+          "yahoo_adjusted_close": 50.22587966918945,
+          "yahoo_return": -0.016312223435211437,
+          "date": "2016-11-02"
+        },
+        {
+          "crsp_raw_price": 60.15,
+          "crsp_total_return": 0.007538,
+          "yahoo_adjusted_close": 50.60447311401367,
+          "yahoo_return": 0.007537816108305284,
+          "date": "2016-11-03"
+        },
+        {
+          "crsp_raw_price": 59.81,
+          "crsp_total_return": -0.005653,
+          "yahoo_adjusted_close": 50.31842041015625,
+          "yahoo_return": -0.005652715782909823,
+          "date": "2016-11-04"
+        },
+        {
+          "crsp_raw_price": 62.01,
+          "crsp_total_return": 0.036783,
+          "yahoo_adjusted_close": 52.16929244995117,
+          "yahoo_return": 0.03678319042426348,
+          "date": "2016-11-07"
+        },
+        {
+          "crsp_raw_price": 62.0,
+          "crsp_total_return": -0.000161,
+          "yahoo_adjusted_close": 52.16087341308594,
+          "yahoo_return": -0.0001613791652111951,
+          "date": "2016-11-08"
+        },
+        {
+          "crsp_raw_price": 61.87,
+          "crsp_total_return": -0.002097,
+          "yahoo_adjusted_close": 52.05149459838867,
+          "yahoo_return": -0.0020969513648869675,
+          "date": "2016-11-09"
+        },
+        {
+          "crsp_raw_price": 61.34,
+          "crsp_total_return": -0.008566,
+          "yahoo_adjusted_close": 51.605621337890625,
+          "yahoo_return": -0.0085660030310033,
+          "date": "2016-11-10"
+        },
+        {
+          "crsp_raw_price": 60.7,
+          "crsp_total_return": -0.010434,
+          "yahoo_adjusted_close": 51.067176818847656,
+          "yahoo_return": -0.01043383463048475,
+          "date": "2016-11-11"
+        },
+        {
+          "crsp_raw_price": 60.7,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 51.067176818847656,
+          "yahoo_return": 0.0,
+          "date": "2016-11-14"
+        },
+        {
+          "crsp_raw_price": 60.7,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 51.067176818847656,
+          "yahoo_return": 0.0,
+          "date": "2016-11-15"
+        },
+        {
+          "crsp_raw_price": 60.4,
+          "crsp_total_return": -0.004942,
+          "yahoo_adjusted_close": 50.81479263305664,
+          "yahoo_return": -0.004942199696809313,
+          "date": "2016-11-16"
+        },
+        {
+          "crsp_raw_price": 60.76,
+          "crsp_total_return": 0.00596,
+          "yahoo_adjusted_close": 51.11766815185547,
+          "yahoo_return": 0.00596038088723394,
+          "date": "2016-11-17"
+        },
+        {
+          "crsp_raw_price": 62.36,
+          "crsp_total_return": 0.026333,
+          "yahoo_adjusted_close": 52.4637565612793,
+          "yahoo_return": 0.0263331340824271,
+          "date": "2016-11-18"
+        },
+        {
+          "crsp_raw_price": 62.0,
+          "crsp_total_return": -0.005773,
+          "yahoo_adjusted_close": 52.16087341308594,
+          "yahoo_return": -0.0057731883503153725,
+          "date": "2016-11-21"
+        },
+        {
+          "crsp_raw_price": 62.73,
+          "crsp_total_return": 0.011774,
+          "yahoo_adjusted_close": 52.7750244140625,
+          "yahoo_return": 0.011774170192911049,
+          "date": "2016-11-22"
+        },
+        {
+          "crsp_raw_price": 63.15,
+          "crsp_total_return": 0.006695,
+          "yahoo_adjusted_close": 53.12837600708008,
+          "yahoo_return": 0.0066954321090455515,
+          "date": "2016-11-23"
+        },
+        {
+          "crsp_raw_price": 63.34,
+          "crsp_total_return": 0.003009,
+          "yahoo_adjusted_close": 53.288230895996094,
+          "yahoo_return": 0.0030088419961249446,
+          "date": "2016-11-25"
+        },
+        {
+          "crsp_raw_price": 63.11,
+          "crsp_total_return": -0.003631,
+          "yahoo_adjusted_close": 53.0947265625,
+          "yahoo_return": -0.003631277117714049,
+          "date": "2016-11-28"
+        },
+        {
+          "crsp_raw_price": 63.54,
+          "crsp_total_return": 0.006814,
+          "yahoo_adjusted_close": 53.45648193359375,
+          "yahoo_return": 0.006813395501112707,
+          "date": "2016-11-29"
+        },
+        {
+          "crsp_raw_price": 63.39,
+          "crsp_total_return": -0.002361,
+          "yahoo_adjusted_close": 53.330284118652344,
+          "yahoo_return": -0.0023607579544455692,
+          "date": "2016-11-30"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2009-04-30T00:00:00",
+      "crsp_price_only": 0.8360655737704921,
+      "yahoo_last_day": "2009-04-30T00:00:00",
+      "yahoo_return": 0.8064515426098542,
+      "previous_day": "2009-03-31T00:00:00",
+      "crsp_total_return": 0.8360656898722016,
+      "permno": 79108,
+      "symbol": "SANM",
+      "month": "2009-04",
+      "price_only_difference": 0.029614031160637877,
+      "total_return_difference": 0.029614147262347457,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2009-04-01",
+        "crsp_total_return": 0.081967,
+        "yahoo_return": 0.06451613109971022,
+        "difference_pts": 1.7450868900289782,
+        "monthly_residual_pts": 5.438471977203818e-05
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 0.305,
+          "crsp_total_return": -0.016129,
+          "yahoo_adjusted_close": 1.8600000143051147,
+          "yahoo_return": null,
+          "date": "2009-03-31"
+        },
+        {
+          "crsp_raw_price": 0.33,
+          "crsp_total_return": 0.081967,
+          "yahoo_adjusted_close": 1.9800000190734863,
+          "yahoo_return": 0.06451613109971022,
+          "date": "2009-04-01"
+        },
+        {
+          "crsp_raw_price": 0.36,
+          "crsp_total_return": 0.090909,
+          "yahoo_adjusted_close": 2.1600000858306885,
+          "yahoo_return": 0.0909091237491153,
+          "date": "2009-04-02"
+        },
+        {
+          "crsp_raw_price": 0.35,
+          "crsp_total_return": -0.027778,
+          "yahoo_adjusted_close": 2.0999999046325684,
+          "yahoo_return": -0.027777860562003376,
+          "date": "2009-04-03"
+        },
+        {
+          "crsp_raw_price": 0.35,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 2.0999999046325684,
+          "yahoo_return": 0.0,
+          "date": "2009-04-06"
+        },
+        {
+          "crsp_raw_price": 0.35,
+          "crsp_total_return": 0.0,
+          "yahoo_adjusted_close": 2.0999999046325684,
+          "yahoo_return": 0.0,
+          "date": "2009-04-07"
+        },
+        {
+          "crsp_raw_price": 0.43,
+          "crsp_total_return": 0.228571,
+          "yahoo_adjusted_close": 2.5799999237060547,
+          "yahoo_return": 0.2285714480341705,
+          "date": "2009-04-08"
+        },
+        {
+          "crsp_raw_price": 0.48,
+          "crsp_total_return": 0.116279,
+          "yahoo_adjusted_close": 2.880000114440918,
+          "yahoo_return": 0.11627914713420862,
+          "date": "2009-04-09"
+        },
+        {
+          "crsp_raw_price": 0.45,
+          "crsp_total_return": -0.0625,
+          "yahoo_adjusted_close": 2.700000047683716,
+          "yahoo_return": -0.06250002069605642,
+          "date": "2009-04-13"
+        },
+        {
+          "crsp_raw_price": 0.43,
+          "crsp_total_return": -0.044444,
+          "yahoo_adjusted_close": 2.5799999237060547,
+          "yahoo_return": -0.044444489577178836,
+          "date": "2009-04-14"
+        },
+        {
+          "crsp_raw_price": 0.44,
+          "crsp_total_return": 0.023256,
+          "yahoo_adjusted_close": 2.640000104904175,
+          "yahoo_return": 0.023255884873024435,
+          "date": "2009-04-15"
+        },
+        {
+          "crsp_raw_price": 0.48,
+          "crsp_total_return": 0.090909,
+          "yahoo_adjusted_close": 2.880000114440918,
+          "yahoo_return": 0.09090909090909083,
+          "date": "2009-04-16"
+        },
+        {
+          "crsp_raw_price": 0.504,
+          "crsp_total_return": 0.05,
+          "yahoo_adjusted_close": 3.0,
+          "yahoo_return": 0.04166662527455389,
+          "date": "2009-04-17"
+        },
+        {
+          "crsp_raw_price": 0.49,
+          "crsp_total_return": -0.027778,
+          "yahoo_adjusted_close": 2.940000057220459,
+          "yahoo_return": -0.019999980926513672,
+          "date": "2009-04-20"
+        },
+        {
+          "crsp_raw_price": 0.48,
+          "crsp_total_return": -0.020408,
+          "yahoo_adjusted_close": 2.880000114440918,
+          "yahoo_return": -0.020408143405366563,
+          "date": "2009-04-21"
+        },
+        {
+          "crsp_raw_price": 0.55,
+          "crsp_total_return": 0.145833,
+          "yahoo_adjusted_close": 3.299999952316284,
+          "yahoo_return": 0.1458332712451642,
+          "date": "2009-04-22"
+        },
+        {
+          "crsp_raw_price": 0.46,
+          "crsp_total_return": -0.163636,
+          "yahoo_adjusted_close": 2.759999990463257,
+          "yahoo_return": -0.16363635444115665,
+          "date": "2009-04-23"
+        },
+        {
+          "crsp_raw_price": 0.425,
+          "crsp_total_return": -0.076087,
+          "yahoo_adjusted_close": 2.5799999237060547,
+          "yahoo_return": -0.06521741571708839,
+          "date": "2009-04-24"
+        },
+        {
+          "crsp_raw_price": 0.44,
+          "crsp_total_return": 0.035294,
+          "yahoo_adjusted_close": 2.640000104904175,
+          "yahoo_return": 0.023255884873024435,
+          "date": "2009-04-27"
+        },
+        {
+          "crsp_raw_price": 0.5,
+          "crsp_total_return": 0.136364,
+          "yahoo_adjusted_close": 3.0,
+          "yahoo_return": 0.1363635912086043,
+          "date": "2009-04-28"
+        },
+        {
+          "crsp_raw_price": 0.55,
+          "crsp_total_return": 0.1,
+          "yahoo_adjusted_close": 3.299999952316284,
+          "yahoo_return": 0.09999998410542799,
+          "date": "2009-04-29"
+        },
+        {
+          "crsp_raw_price": 0.56,
+          "crsp_total_return": 0.018182,
+          "yahoo_adjusted_close": 3.359999895095825,
+          "yahoo_return": 0.018181801105005002,
+          "date": "2009-04-30"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2000-09-29T00:00:00",
+      "crsp_price_only": 0.1748251748251748,
+      "yahoo_last_day": "2000-09-29T00:00:00",
+      "yahoo_return": 0.20244675351705,
+      "previous_day": "2000-08-31T00:00:00",
+      "crsp_total_return": 0.17482578109334157,
+      "permno": 19561,
+      "symbol": "BA",
+      "month": "2000-09",
+      "price_only_difference": -0.027621578691875204,
+      "total_return_difference": -0.027620972423708423,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2000-09-29",
+        "crsp_total_return": -0.025145,
+        "yahoo_return": 0.0,
+        "difference_pts": -2.5145,
+        "monthly_residual_pts": 0.2681989827695075
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 53.625,
+          "crsp_total_return": 0.021429,
+          "yahoo_adjusted_close": 34.97090530395508,
+          "yahoo_return": null,
+          "date": "2000-08-31"
+        },
+        {
+          "crsp_raw_price": 54.75,
+          "crsp_total_return": 0.020979,
+          "yahoo_adjusted_close": 35.694149017333984,
+          "yahoo_return": 0.020681297984502356,
+          "date": "2000-09-01"
+        },
+        {
+          "crsp_raw_price": 55.4375,
+          "crsp_total_return": 0.012557,
+          "yahoo_adjusted_close": 36.14236068725586,
+          "yahoo_return": 0.012557006743716181,
+          "date": "2000-09-05"
+        },
+        {
+          "crsp_raw_price": 57.875,
+          "crsp_total_return": 0.043968,
+          "yahoo_adjusted_close": 37.69073486328125,
+          "yahoo_return": 0.042840980682575136,
+          "date": "2000-09-06"
+        },
+        {
+          "crsp_raw_price": 59.4375,
+          "crsp_total_return": 0.026998,
+          "yahoo_adjusted_close": 38.138973236083984,
+          "yahoo_return": 0.011892534715193692,
+          "date": "2000-09-07"
+        },
+        {
+          "crsp_raw_price": 58.125,
+          "crsp_total_return": -0.022082,
+          "yahoo_adjusted_close": 37.89448547363281,
+          "yahoo_return": -0.006410444270163462,
+          "date": "2000-09-08"
+        },
+        {
+          "crsp_raw_price": 58.875,
+          "crsp_total_return": 0.012903,
+          "yahoo_adjusted_close": 38.220436096191406,
+          "yahoo_return": 0.008601531818802188,
+          "date": "2000-09-11"
+        },
+        {
+          "crsp_raw_price": 59.25,
+          "crsp_total_return": 0.006369,
+          "yahoo_adjusted_close": 38.464935302734375,
+          "yahoo_return": 0.006397080502368535,
+          "date": "2000-09-12"
+        },
+        {
+          "crsp_raw_price": 59.375,
+          "crsp_total_return": 0.00211,
+          "yahoo_adjusted_close": 38.75014877319336,
+          "yahoo_return": 0.007414895364160623,
+          "date": "2000-09-13"
+        },
+        {
+          "crsp_raw_price": 58.375,
+          "crsp_total_return": -0.016842,
+          "yahoo_adjusted_close": 38.057464599609375,
+          "yahoo_return": -0.0178756519784814,
+          "date": "2000-09-14"
+        },
+        {
+          "crsp_raw_price": 56.875,
+          "crsp_total_return": -0.025696,
+          "yahoo_adjusted_close": 37.07954788208008,
+          "yahoo_return": -0.02569579260777488,
+          "date": "2000-09-15"
+        },
+        {
+          "crsp_raw_price": 56.9375,
+          "crsp_total_return": 0.001099,
+          "yahoo_adjusted_close": 37.12028884887695,
+          "yahoo_return": 0.0010987449719299658,
+          "date": "2000-09-18"
+        },
+        {
+          "crsp_raw_price": 56.75,
+          "crsp_total_return": -0.003293,
+          "yahoo_adjusted_close": 36.998043060302734,
+          "yahoo_return": -0.003293233764206427,
+          "date": "2000-09-19"
+        },
+        {
+          "crsp_raw_price": 59.625,
+          "crsp_total_return": 0.050661,
+          "yahoo_adjusted_close": 38.505680084228516,
+          "yahoo_return": 0.04074910182326397,
+          "date": "2000-09-20"
+        },
+        {
+          "crsp_raw_price": 60.125,
+          "crsp_total_return": 0.008386,
+          "yahoo_adjusted_close": 39.11688232421875,
+          "yahoo_return": 0.015873041033251933,
+          "date": "2000-09-21"
+        },
+        {
+          "crsp_raw_price": 64.0,
+          "crsp_total_return": 0.064449,
+          "yahoo_adjusted_close": 41.39870071411133,
+          "yahoo_return": 0.058333339834698794,
+          "date": "2000-09-22"
+        },
+        {
+          "crsp_raw_price": 63.875,
+          "crsp_total_return": -0.001953,
+          "yahoo_adjusted_close": 41.64316940307617,
+          "yahoo_return": 0.005905226124198526,
+          "date": "2000-09-25"
+        },
+        {
+          "crsp_raw_price": 66.125,
+          "crsp_total_return": 0.035225,
+          "yahoo_adjusted_close": 43.069305419921875,
+          "yahoo_return": 0.034246577224747776,
+          "date": "2000-09-26"
+        },
+        {
+          "crsp_raw_price": 64.5625,
+          "crsp_total_return": -0.023629,
+          "yahoo_adjusted_close": 42.091400146484375,
+          "yahoo_return": -0.02270538760500107,
+          "date": "2000-09-27"
+        },
+        {
+          "crsp_raw_price": 64.625,
+          "crsp_total_return": 0.000968,
+          "yahoo_adjusted_close": 42.05065155029297,
+          "yahoo_return": -0.0009680979024122571,
+          "date": "2000-09-28"
+        },
+        {
+          "crsp_raw_price": 63.0,
+          "crsp_total_return": -0.025145,
+          "yahoo_adjusted_close": 42.05065155029297,
+          "yahoo_return": 0.0,
+          "date": "2000-09-29"
+        }
+      ]
+    },
+    {
+      "crsp_last_day": "2000-02-29T00:00:00",
+      "crsp_price_only": 0.07211538461538458,
+      "yahoo_last_day": "2000-02-29T00:00:00",
+      "yahoo_return": 0.09852246262567155,
+      "previous_day": "2000-01-31T00:00:00",
+      "crsp_total_return": 0.07211500776342228,
+      "permno": 38156,
+      "symbol": "WMB",
+      "month": "2000-02",
+      "price_only_difference": -0.026407078010286966,
+      "total_return_difference": -0.02640745486224927,
+      "crsp_only_dates": [],
+      "yahoo_only_dates": [],
+      "largest_daily_gap": {
+        "date": "2000-02-01",
+        "crsp_total_return": -0.025641,
+        "yahoo_return": -0.0016424954737872532,
+        "difference_pts": -2.399850452621275,
+        "monthly_residual_pts": -0.00012156152868758596
+      },
+      "daily": [
+        {
+          "crsp_raw_price": 39.0,
+          "crsp_total_return": 0.031405,
+          "yahoo_adjusted_close": 10.632989883422852,
+          "yahoo_return": null,
+          "date": "2000-01-31"
+        },
+        {
+          "crsp_raw_price": 38.0,
+          "crsp_total_return": -0.025641,
+          "yahoo_adjusted_close": 10.615525245666504,
+          "yahoo_return": -0.0016424954737872532,
+          "date": "2000-02-01"
+        },
+        {
+          "crsp_raw_price": 38.625,
+          "crsp_total_return": 0.016447,
+          "yahoo_adjusted_close": 10.79012680053711,
+          "yahoo_return": 0.01644775466403625,
+          "date": "2000-02-02"
+        },
+        {
+          "crsp_raw_price": 38.1875,
+          "crsp_total_return": -0.011327,
+          "yahoo_adjusted_close": 10.667911529541016,
+          "yahoo_return": -0.011326583390105283,
+          "date": "2000-02-03"
+        },
+        {
+          "crsp_raw_price": 37.5625,
+          "crsp_total_return": -0.016367,
+          "yahoo_adjusted_close": 10.493310928344727,
+          "yahoo_return": -0.016366896248885654,
+          "date": "2000-02-04"
+        },
+        {
+          "crsp_raw_price": 38.4375,
+          "crsp_total_return": 0.023295,
+          "yahoo_adjusted_close": 10.73774528503418,
+          "yahoo_return": 0.023294302280625567,
+          "date": "2000-02-07"
+        },
+        {
+          "crsp_raw_price": 41.5,
+          "crsp_total_return": 0.079675,
+          "yahoo_adjusted_close": 11.593280792236328,
+          "yahoo_return": 0.07967552633182295,
+          "date": "2000-02-08"
+        },
+        {
+          "crsp_raw_price": 40.9375,
+          "crsp_total_return": -0.013554,
+          "yahoo_adjusted_close": 11.436138153076172,
+          "yahoo_return": -0.01355463064997009,
+          "date": "2000-02-09"
+        },
+        {
+          "crsp_raw_price": 42.25,
+          "crsp_total_return": 0.032061,
+          "yahoo_adjusted_close": 11.802791595458984,
+          "yahoo_return": 0.03206094902623979,
+          "date": "2000-02-10"
+        },
+        {
+          "crsp_raw_price": 42.0,
+          "crsp_total_return": -0.005917,
+          "yahoo_adjusted_close": 11.732952117919922,
+          "yahoo_return": -0.005917199924629024,
+          "date": "2000-02-11"
+        },
+        {
+          "crsp_raw_price": 41.9375,
+          "crsp_total_return": -0.001488,
+          "yahoo_adjusted_close": 11.715493202209473,
+          "yahoo_return": -0.0014880241166060904,
+          "date": "2000-02-14"
+        },
+        {
+          "crsp_raw_price": 43.125,
+          "crsp_total_return": 0.028316,
+          "yahoo_adjusted_close": 12.047235488891602,
+          "yahoo_return": 0.028316544677740474,
+          "date": "2000-02-15"
+        },
+        {
+          "crsp_raw_price": 44.375,
+          "crsp_total_return": 0.028986,
+          "yahoo_adjusted_close": 12.571022987365723,
+          "yahoo_return": 0.04347781687816177,
+          "date": "2000-02-16"
+        },
+        {
+          "crsp_raw_price": 43.4375,
+          "crsp_total_return": -0.021127,
+          "yahoo_adjusted_close": 12.134529113769531,
+          "yahoo_return": -0.0347222238026994,
+          "date": "2000-02-17"
+        },
+        {
+          "crsp_raw_price": 42.0,
+          "crsp_total_return": -0.033094,
+          "yahoo_adjusted_close": 11.732952117919922,
+          "yahoo_return": -0.033093743653713315,
+          "date": "2000-02-18"
+        },
+        {
+          "crsp_raw_price": 41.125,
+          "crsp_total_return": -0.020833,
+          "yahoo_adjusted_close": 11.488513946533203,
+          "yahoo_return": -0.020833475576311655,
+          "date": "2000-02-22"
+        },
+        {
+          "crsp_raw_price": 40.75,
+          "crsp_total_return": -0.009119,
+          "yahoo_adjusted_close": 11.383758544921875,
+          "yahoo_return": -0.009118272571966513,
+          "date": "2000-02-23"
+        },
+        {
+          "crsp_raw_price": 40.1875,
+          "crsp_total_return": -0.013804,
+          "yahoo_adjusted_close": 11.226622581481934,
+          "yahoo_return": -0.01380352216887426,
+          "date": "2000-02-24"
+        },
+        {
+          "crsp_raw_price": 39.25,
+          "crsp_total_return": -0.023328,
+          "yahoo_adjusted_close": 10.964723587036133,
+          "yahoo_return": -0.023328386836286574,
+          "date": "2000-02-25"
+        },
+        {
+          "crsp_raw_price": 41.0,
+          "crsp_total_return": 0.044586,
+          "yahoo_adjusted_close": 11.453600883483887,
+          "yahoo_return": 0.04458637671685284,
+          "date": "2000-02-28"
+        },
+        {
+          "crsp_raw_price": 41.8125,
+          "crsp_total_return": 0.019817,
+          "yahoo_adjusted_close": 11.680578231811523,
+          "yahoo_return": 0.01981711696056543,
+          "date": "2000-02-29"
+        }
+      ]
+    }
+  ]
+}

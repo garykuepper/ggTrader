@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-10. Saved the daily return evidence for the largest CRSP and Yahoo monthly gaps alongside the monthly comparison. In four months with unexplained gaps, changing a single day's return accounted for nearly all of the month's difference. [Phase 2 held-data checks](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#the-ten-largest-total-return-gaps)
+
 - 2026-12-10. Compared CRSP returns that include splits and dividends with adjusted Yahoo prices for the same 36,362 stock-months. The returns were within 0.05 percentage points in 98.73% of those months. [Phase 2 held-data checks](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
 
 - 2026-12-10. Verified the retained CRSP daily price file against its saved fingerprint and compared monthly returns with Yahoo for 200 linked stocks. The file has no delisting returns, the gains or losses when a stock stops trading. [Phase 2 held-data checks](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
