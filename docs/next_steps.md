@@ -222,7 +222,7 @@ What needs a decision or a date right now. Last updated 2026-12-10. The plan is 
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
 
-The CRSP stock-price check is Done. The next step in data source verification is to check when the Open Source Asset Pricing company measures became available for historical tests. [Phase 2 plan](superpowers/plans/2026-12-10-data-source-verification.md#task-4-phase-2-part-2-osap-predictor-availability-candidate-7)
+The CRSP stock-price and Open Source Asset Pricing checks are Done. The predictor file leaves historical publication dates unverified. The next check asks whether the two earnings-estimate files preserve a dated history of revisions. [OSAP availability](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability), [earnings-estimate check](superpowers/plans/2026-12-10-data-source-verification.md#task-5-phase-2-part-3-two-earnings-estimate-files)
 
 ## Running phases
 

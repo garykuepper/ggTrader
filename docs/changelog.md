@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-10. Measured coverage for all 209 held Open Source Asset Pricing
+  predictors and counted 28,681 rows labeled after December 2026 separately.
+  Historical publication dates remain unverified.
+  [OSAP availability](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability)
+
 - 2026-12-10. Saved the daily return evidence for the largest CRSP and Yahoo monthly gaps alongside the monthly comparison. In four months with unexplained gaps, changing a single day's return accounted for nearly all of the month's difference. [Phase 2 held-data checks](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#the-ten-largest-total-return-gaps)
 
 - 2026-12-10. Compared CRSP returns that include splits and dividends with adjusted Yahoo prices for the same 36,362 stock-months. The returns were within 0.05 percentage points in 98.73% of those months. [Phase 2 held-data checks](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)

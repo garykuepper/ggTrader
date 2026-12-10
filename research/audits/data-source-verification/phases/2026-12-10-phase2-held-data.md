@@ -137,3 +137,108 @@ The calculation used local read-only inputs. It took 17.80 seconds and peaked at
 1,247,236 KiB of process memory. Both result files record the exact code revision,
 the retained CRSP fingerprint and a fingerprint of the Yahoo bars read.
 [Run results](../_crsp_check.json), [daily gap evidence](../_crsp_gap_diagnostics.json).
+
+## 2. OSAP predictor availability
+
+Candidate 7's blocker remains. The held Open Source Asset Pricing (OSAP) predictor
+file contains the company measures. Their historical public dates remain
+unverified. The file also contains values labeled beyond the audit month.
+[Run results](../_osap_check.json), [candidate 7](../../../WEB_RESEARCH_CANDIDATES.md).
+
+### File coverage
+
+The file's SHA-256 fingerprint, a digest of its bytes, matched the saved
+fingerprint for revision `ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40`. It contains
+5,544,521 rows with positive stock identifiers and well-formed month labels
+from December 1925 through November 2027. The database copy, OSAP load 12, matched the row count and all
+209 predictor names after ignoring capitalization. The database check covered
+row counts and column names. [Run results](../_osap_check.json).
+
+Coverage through December 2026 used 5,515,840 rows. All 209 predictors had at
+least one filled value in those rows. The two coverage files record each
+predictor's first and last filled month and the share of the file's eligible
+rows with a value, overall and by year. The denominator is the set of
+stock-months in the file for the period measured.
+[Coverage by predictor](../osap_coverage_by_predictor.csv),
+[coverage by year](../osap_coverage_by_year.csv).
+
+### Future month labels
+
+The audit excluded 28,681 rows labeled January through November 2027 from
+historical coverage. Those rows held 942,036 filled values across 50 predictors.
+Of those values, 910,868 (96.69%) exactly matched the same stock and predictor
+in December 2026. Another 31,006 differed and 162 had no filled December value
+to compare. Twenty-eight rows carry the last label, November 2027.
+[Run results](../_osap_check.json).
+
+Chen and Zimmermann describe carrying the last observation forward for data
+that update less often than monthly. The repeats are consistent with that
+practice. The release notes describe source coverage through December 2025,
+with exceptions. The audit could not trace the differing values or the
+November 2027 cutoff to individual source records or a specific build step.
+[Working paper, p. 8](https://www.federalreserve.gov/econres/feds/open-source-cross-sectional-asset-pricing.htm),
+[release notes](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/Release%20Notes%202026.10.md).
+
+### Publication timing
+
+Chen and Zimmermann's 2021 working paper describes a standard publication
+lag, the wait from the end of an input's reporting period, of six months
+for most annual accounting inputs and one quarter for most quarterly inputs.
+Some signals instead use an earnings report date. The authors assume that
+analyst estimates are available by the date of the estimate summary.
+The paper says the accounting lag is applied when preparing the source data.
+[Working paper, §2.2, printed p. 8, PDF p. 10 of 66, footnote 13, library ID `3a22b98783`](https://www.federalreserve.gov/econres/feds/open-source-cross-sectional-asset-pricing.htm).
+
+The publisher treats the month label as the month-end when a value can be
+used to predict later returns. The table gives the first month-end under
+that convention. The held file has no source publication dates, so the audit
+could not verify an earliest usable date for any class. The documented waits
+apply to underlying inputs or to their construction. Adding them to the
+published month labels would count the wait again.
+[Dataset card, Data Format](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40/README.md#data-format),
+[lag table](../osap_lag_table.csv), [run results](../_osap_check.json).
+
+| Predictor class | Predictors | Documented input wait | First labeled month-end | Earliest verified use |
+|---|---:|---|---|---|
+| Book equity input for `BMdec` | 1 | 6 months under the Fama–French schedule | 1951-12 | Unknown |
+| Residual institutional ownership input, ownership after adjusting for company size | 4 | 6 months | 1926-06 | Unknown |
+| Customer and supplier momentum inputs from the Bureau of Economic Analysis | 2 | 60 months assumed for industry tables | 1986-01 | Unknown |
+| Undocumented fixed-month lag | 202 | Unverified in whole months | 1925-12 | Unknown |
+
+The signal documentation describes a four-day reporting wait for
+`ShortInterest`, the number of shares sold short relative to shares outstanding.
+It uses the mid-month observation. The lag table leaves its whole-month field
+blank. The public repository listing recorded 62 files and their byte sizes.
+Only the 183,100-byte `SignalDoc.csv` was downloaded, into a dated folder with
+its own fingerprint and manifest.
+[SignalDoc definitions](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/SignalDoc.csv),
+[repository listing and download record](../_osap_source_docs.json).
+
+### Comparison with McGill
+
+The comparison matched each stock and calendar month from 2000-01-01 through
+2023-12-31 against McGill load 2. Both OSAP book-to-market measures, which compare
+accounting equity with market value, were paired with McGill's `be_me`.
+The other pair came from the column names before checking any values. The rule
+lowercased the names, removed underscores and selected the first shared name
+alphabetically. The only match was `OScore` and `o_score`, measures of bankruptcy risk.
+[Run results](../_osap_check.json), [signal definitions](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/Data-Release-2026.10/SignalDoc.csv).
+
+| OSAP | McGill | Shared stock-months with finite values | Pearson correlation, how closely values move together |
+|---|---|---:|---:|
+| `BM` | `be_me` | 206,304 | 0.484 |
+| `BMdec` | `be_me` | 258,142 | 0.709 |
+| `OScore` | `o_score` | 128,949 | 0.418 |
+
+The public preview shows a `Size` field. The held release lacks a size, price,
+or market-equity column, so a size comparison was unavailable. All 273,373
+McGill stock-months in the window matched OSAP keys, covering 12.06% of the
+2,265,974 OSAP stock-months in that window. Each correlation used only matched
+rows with a finite value, one that is neither missing nor infinite, on both
+sides. These comparisons leave agreement outside the overlap and publication
+timing unverified. [Public preview](https://huggingface.co/datasets/OpenSourceAP/CrossSection),
+[dataset card](https://huggingface.co/datasets/OpenSourceAP/CrossSection/blob/main/README.md),
+[run results](../_osap_check.json).
+
+The read-only scan took 30.09 seconds and peaked at 1,281,956 KiB of process memory.
+[Run results](../_osap_check.json).

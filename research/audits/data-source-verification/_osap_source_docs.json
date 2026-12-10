@@ -1,0 +1,313 @@
+{
+  "listing_url": "https://huggingface.co/api/datasets/OpenSourceAP/CrossSection/revision/main?blobs=true",
+  "audit_date": "2026-12-10",
+  "listing_http_status": 200,
+  "revision": "ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40",
+  "files": [
+    {
+      "name": ".gitattributes",
+      "bytes": 2706
+    },
+    {
+      "name": "DailyPortfolios/CtsPredictorDecile.parquet",
+      "bytes": 324216632
+    },
+    {
+      "name": "DailyPortfolios/CtsPredictorDecileVW.parquet",
+      "bytes": 324363850
+    },
+    {
+      "name": "DailyPortfolios/CtsPredictorQuintile.parquet",
+      "bytes": 181658464
+    },
+    {
+      "name": "DailyPortfolios/CtsPredictorQuintileVW.parquet",
+      "bytes": 181720467
+    },
+    {
+      "name": "DailyPortfolios/DailyPortSummary.xlsx",
+      "bytes": 8591
+    },
+    {
+      "name": "DailyPortfolios/Predictor.parquet",
+      "bytes": 252218603
+    },
+    {
+      "name": "DailyPortfolios/PredictorVW.parquet",
+      "bytes": 252316520
+    },
+    {
+      "name": "Firm Level Characteristics/Placebos.parquet",
+      "bytes": 1011301142
+    },
+    {
+      "name": "Firm Level Characteristics/Predictors.parquet",
+      "bytes": 1934347395
+    },
+    {
+      "name": "Firm Level Characteristics/signed_predictors_dl_wide.parquet",
+      "bytes": 1934624051
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PlaceboPortsFull.parquet",
+      "bytes": 7936539
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_Deciles.parquet",
+      "bytes": 25146849
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_DecilesEW.parquet",
+      "bytes": 25118736
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_DecilesVW.parquet",
+      "bytes": 25651817
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_FF93style.parquet",
+      "bytes": 16200712
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_HoldPer_1.parquet",
+      "bytes": 18753833
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_HoldPer_12.parquet",
+      "bytes": 18785280
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_HoldPer_3.parquet",
+      "bytes": 19004713
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_HoldPer_6.parquet",
+      "bytes": 18906511
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet",
+      "bytes": 18770749
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_LiqScreen_NYSEonly.parquet",
+      "bytes": 18168656
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_LiqScreen_Price_gt_5.parquet",
+      "bytes": 18924495
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_LiqScreen_VWforce.parquet",
+      "bytes": 19003921
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_Quintiles.parquet",
+      "bytes": 13732473
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_QuintilesEW.parquet",
+      "bytes": 13717986
+    },
+    {
+      "name": "Portfolios/Full Sets Alt/PredictorAltPorts_QuintilesVW.parquet",
+      "bytes": 13896457
+    },
+    {
+      "name": "Portfolios/Full Sets OP/PlaceboPortsFull.parquet",
+      "bytes": 7936539
+    },
+    {
+      "name": "Portfolios/Full Sets OP/PlaceboSummary.xlsx",
+      "bytes": 408563
+    },
+    {
+      "name": "Portfolios/Full Sets OP/PredictorLSretWide.parquet",
+      "bytes": 1439671
+    },
+    {
+      "name": "Portfolios/Full Sets OP/PredictorPortsFull.parquet",
+      "bytes": 18651119
+    },
+    {
+      "name": "Portfolios/Full Sets OP/PredictorSummary.xlsx",
+      "bytes": 1070303
+    },
+    {
+      "name": "README.md",
+      "bytes": 25179
+    },
+    {
+      "name": "Release Notes 2026.10.md",
+      "bytes": 12112
+    },
+    {
+      "name": "Results/Rplots.pdf",
+      "bytes": 55231
+    },
+    {
+      "name": "Results/bigSignalTableClear.tex",
+      "bytes": 20051
+    },
+    {
+      "name": "Results/bigSignalTableLikely.tex",
+      "bytes": 6013
+    },
+    {
+      "name": "Results/bigSignalTablePlacebos.tex",
+      "bytes": 14950
+    },
+    {
+      "name": "Results/fig1Port_jointly.pdf",
+      "bytes": 18968
+    },
+    {
+      "name": "Results/fig1aPort_pairwisecorrelations.pdf",
+      "bytes": 14607
+    },
+    {
+      "name": "Results/fig1bPort_correlationSMB.pdf",
+      "bytes": 14216
+    },
+    {
+      "name": "Results/fig1cPort_correlationHML.pdf",
+      "bytes": 14441
+    },
+    {
+      "name": "Results/fig1dPort_correlationMom.pdf",
+      "bytes": 14131
+    },
+    {
+      "name": "Results/fig1ePort_correlationOP.pdf",
+      "bytes": 14196
+    },
+    {
+      "name": "Results/fig1fPort_correlationCMA.pdf",
+      "bytes": 13965
+    },
+    {
+      "name": "Results/fig2b_reprate_PredictorPlacebo_Jitter.pdf",
+      "bytes": 21093
+    },
+    {
+      "name": "Results/fig2b_reprate_data.pdf",
+      "bytes": 14322
+    },
+    {
+      "name": "Results/fig2b_reprate_data_Jitter.pdf",
+      "bytes": 16527
+    },
+    {
+      "name": "Results/fig4_holding_period_boxplot_meanJitter.pdf",
+      "bytes": 43303
+    },
+    {
+      "name": "Results/fig4_liquidity_boxplot_meanJitter.pdf",
+      "bytes": 44274
+    },
+    {
+      "name": "Results/fig5_MP_both.pdf",
+      "bytes": 30115
+    },
+    {
+      "name": "Results/fig_Decile_boxplot_meanJitter.pdf",
+      "bytes": 64554
+    },
+    {
+      "name": "Results/fig_mono.pdf",
+      "bytes": 58958
+    },
+    {
+      "name": "Results/fig_reprate_HXZ.pdf",
+      "bytes": 17596
+    },
+    {
+      "name": "Results/fig_reprate_MP.pdf",
+      "bytes": 13818
+    },
+    {
+      "name": "Results/fig_reprate_ourstudy.pdf",
+      "bytes": 20632
+    },
+    {
+      "name": "Results/fig_tstathand_vs_tstatOP.pdf",
+      "bytes": 32046
+    },
+    {
+      "name": "Results/fig_tstathand_vs_tstatOP_withHighlights.pdf",
+      "bytes": 32118
+    },
+    {
+      "name": "Results/xfig_altquant_check.pdf",
+      "bytes": 15385
+    },
+    {
+      "name": "SignalDoc.csv",
+      "bytes": 183100
+    },
+    {
+      "name": "SignalDoc.parquet",
+      "bytes": 65672
+    },
+    {
+      "name": "storage_checks.txt",
+      "bytes": 69757
+    }
+  ],
+  "manifest": "/media/thesix/ggTrader-data/osap-signal-documentation-retry-2026-12-10/MANIFEST.json",
+  "documentation": {
+    "source_id": "osap-signal-documentation",
+    "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/ad1dfba5a6d80c4ce53ce6b8127f5a949dda1e40/SignalDoc.csv",
+    "path": "/media/thesix/ggTrader-data/osap-signal-documentation-retry-2026-12-10/SignalDoc.csv",
+    "sha256": "0ceb11020c2138c2477b732948beaac2e67ccaad8428753e3a79af2bb5ea0178",
+    "bytes": 183100,
+    "expected_bytes": 183100,
+    "http_status": 200,
+    "content_type": "text/plain",
+    "complete": true,
+    "error": null
+  },
+  "documentation_csv": {
+    "columns": [
+      "Acronym",
+      "Cat.Signal",
+      "Predictability in OP",
+      "Signal Rep Quality",
+      "Authors",
+      "Year",
+      "LongDescription",
+      "Journal",
+      "Cat.Form",
+      "Cat.Data",
+      "Cat.Economic",
+      "SampleStartYear",
+      "SampleEndYear",
+      "Acronym2",
+      "Evidence Summary",
+      "Key Table in OP",
+      "Test in OP",
+      "Sign",
+      "Return",
+      "T-Stat",
+      "Stock Weight",
+      "LS Quantile",
+      "Quantile Filter",
+      "Portfolio Period",
+      "Start Month",
+      "Filter",
+      "Notes",
+      "Detailed Definition",
+      "GScholarCites202509"
+    ],
+    "rows": 331
+  },
+  "elapsed_s": 0.27372678800020367,
+  "peak_rss_kib": 118136,
+  "started_utc": "2026-12-10T20:09:19.181197+00:00",
+  "provenance": {
+    "git_sha": "ea7282a1b49f748654acb0831e101fa0071151d2",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}

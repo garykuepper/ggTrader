@@ -10,3 +10,4 @@ Which data sources ggTrader holds or is considering are usable now, usable with 
 - [Phase 1 inventory](phases/2026-12-10-phase1-inventory.md)
 - [Source inventory CSV](inventory.csv) and [run summary](_inventory_summary.json)
 - [Phase 2 held-data checks](phases/2026-12-10-phase2-held-data.md), [CRSP results](_crsp_check.json), and [daily gap evidence](_crsp_gap_diagnostics.json)
+- [OSAP availability](phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability), [run results](_osap_check.json), [lag table](osap_lag_table.csv), [coverage by predictor](osap_coverage_by_predictor.csv), [coverage by year](osap_coverage_by_year.csv), and [source documentation](_osap_source_docs.json)

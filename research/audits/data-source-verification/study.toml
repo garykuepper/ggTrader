@@ -9,6 +9,12 @@ verdict = ""
 aliases = []
 brief = "2026-12-10-data-source-verification-brief.md"
 reports = []
-results = ["_inventory_summary.json", "_crsp_check.json", "_crsp_gap_diagnostics.json"]
+results = [
+  "_inventory_summary.json",
+  "_crsp_check.json",
+  "_crsp_gap_diagnostics.json",
+  "_osap_check.json",
+  "_osap_source_docs.json",
+]
 uses_lib = []
 allow_paper_imports = false
