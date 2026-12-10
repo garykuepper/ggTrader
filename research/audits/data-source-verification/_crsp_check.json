@@ -1,0 +1,1142 @@
+{
+  "started_utc": "2026-12-10T18:31:17.874290+00:00",
+  "elapsed_s": 12.524273638002342,
+  "peak_rss_kib": 1078864,
+  "provenance": {
+    "git_sha": "39a182c6295800b8b38ab3cd3ff7de14d5a1330f",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "integrity": {
+    "rows": 68879302,
+    "columns": [
+      "permno",
+      "date",
+      "shrcd",
+      "exchcd",
+      "prc",
+      "ret",
+      "shrout",
+      "vwretd",
+      "year",
+      "month"
+    ],
+    "date_column": "date",
+    "date_min": "1968-01-02",
+    "date_max": "2024-12-31",
+    "duplicate_keys": 0,
+    "impossible_dates": 0,
+    "unparseable_dates": 0,
+    "unreadable_date_inputs": 0,
+    "path": "/media/thesix/ggTrader-data/market-data/crsp-kaggle/cleaned/crsp_1968_2024_daily_cleaned.parquet",
+    "bytes": 575866343,
+    "sums_path": "/media/thesix/ggTrader-data/market-data/crsp-kaggle/SHA256SUMS.txt",
+    "sha256_expected": "445f715b96262364e47f483bf544c057a4a278c45b8022fafce75b332d3fb080",
+    "sha256_actual": "445f715b96262364e47f483bf544c057a4a278c45b8022fafce75b332d3fb080",
+    "sha256_matches": true,
+    "distinct_permnos": 25754,
+    "distinct_dates_by_year": {
+      "1968": 226,
+      "1969": 250,
+      "1970": 254,
+      "1971": 253,
+      "1972": 251,
+      "1973": 252,
+      "1974": 253,
+      "1975": 253,
+      "1976": 253,
+      "1977": 252,
+      "1978": 252,
+      "1979": 253,
+      "1980": 253,
+      "1981": 253,
+      "1982": 253,
+      "1983": 253,
+      "1984": 253,
+      "1985": 252,
+      "1986": 253,
+      "1987": 253,
+      "1988": 253,
+      "1989": 252,
+      "1990": 253,
+      "1991": 253,
+      "1992": 254,
+      "1993": 253,
+      "1994": 252,
+      "1995": 252,
+      "1996": 254,
+      "1997": 253,
+      "1998": 252,
+      "1999": 252,
+      "2000": 252,
+      "2001": 248,
+      "2002": 252,
+      "2003": 252,
+      "2004": 252,
+      "2005": 252,
+      "2006": 251,
+      "2007": 251,
+      "2008": 253,
+      "2009": 252,
+      "2010": 252,
+      "2011": 252,
+      "2012": 250,
+      "2013": 252,
+      "2014": 252,
+      "2015": 252,
+      "2016": 252,
+      "2017": 251,
+      "2018": 251,
+      "2019": 252,
+      "2020": 253,
+      "2021": 252,
+      "2022": 251,
+      "2023": 250,
+      "2024": 252
+    },
+    "years_under_240_dates": {
+      "1968": 226
+    },
+    "negative_prices": 13713008,
+    "negative_price_share": 0.19908749946391732,
+    "null_prices": 0,
+    "share_code_counts": {
+      "10": 12319884,
+      "11": 56559418
+    },
+    "delisting_return_columns": [],
+    "null_returns": 0
+  },
+  "yahoo_comparison": {
+    "seed": 42,
+    "eval_start": "2000-01-01",
+    "eval_end": "2024-12-31",
+    "price_read_start": "1999-12-01",
+    "release_id": 1,
+    "eligible_permnos": 916,
+    "sample_size": 200,
+    "stocks_with_paired_months": 200,
+    "yahoo_bars_sha256": "8c19da0be3f50d9bcf9870a788a096b9aa1fd33c636376656fb77c3dbd98ffbe",
+    "samples": [
+      {
+        "permno": 81736,
+        "symbol": "RMD",
+        "paired_months": 299
+      },
+      {
+        "permno": 14889,
+        "symbol": "CFG",
+        "paired_months": 123
+      },
+      {
+        "permno": 11618,
+        "symbol": "FAST",
+        "paired_months": 299
+      },
+      {
+        "permno": 87055,
+        "symbol": "COST",
+        "paired_months": 299
+      },
+      {
+        "permno": 23876,
+        "symbol": "KVUE",
+        "paired_months": 19
+      },
+      {
+        "permno": 21723,
+        "symbol": "HOOD",
+        "paired_months": 41
+      },
+      {
+        "permno": 20189,
+        "symbol": "DASH",
+        "paired_months": 48
+      },
+      {
+        "permno": 15859,
+        "symbol": "AGR",
+        "paired_months": 107
+      },
+      {
+        "permno": 86964,
+        "symbol": "FFIV",
+        "paired_months": 299
+      },
+      {
+        "permno": 14579,
+        "symbol": "PAYC",
+        "paired_months": 128
+      },
+      {
+        "permno": 84381,
+        "symbol": "ROK",
+        "paired_months": 299
+      },
+      {
+        "permno": 87034,
+        "symbol": "LII",
+        "paired_months": 299
+      },
+      {
+        "permno": 76712,
+        "symbol": "AES",
+        "paired_months": 299
+      },
+      {
+        "permno": 14141,
+        "symbol": "SAIC",
+        "paired_months": 83
+      },
+      {
+        "permno": 79133,
+        "symbol": "ATR",
+        "paired_months": 83
+      },
+      {
+        "permno": 57817,
+        "symbol": "JWN",
+        "paired_months": 197
+      },
+      {
+        "permno": 11896,
+        "symbol": "MXIM",
+        "paired_months": 28
+      },
+      {
+        "permno": 11850,
+        "symbol": "XOM",
+        "paired_months": 299
+      },
+      {
+        "permno": 14295,
+        "symbol": "TWTR",
+        "paired_months": 42
+      },
+      {
+        "permno": 19851,
+        "symbol": "ARRY",
+        "paired_months": 50
+      },
+      {
+        "permno": 20892,
+        "symbol": "COIN",
+        "paired_months": 44
+      },
+      {
+        "permno": 72726,
+        "symbol": "STT",
+        "paired_months": 299
+      },
+      {
+        "permno": 79758,
+        "symbol": "BYD",
+        "paired_months": 197
+      },
+      {
+        "permno": 11752,
+        "symbol": "COHR",
+        "paired_months": 299
+      },
+      {
+        "permno": 77300,
+        "symbol": "SMG",
+        "paired_months": 197
+      },
+      {
+        "permno": 19081,
+        "symbol": "SITM",
+        "paired_months": 61
+      },
+      {
+        "permno": 86047,
+        "symbol": "AMKR",
+        "paired_months": 83
+      },
+      {
+        "permno": 82642,
+        "symbol": "EL",
+        "paired_months": 299
+      },
+      {
+        "permno": 85621,
+        "symbol": "MTD",
+        "paired_months": 299
+      },
+      {
+        "permno": 92852,
+        "symbol": "LOPE",
+        "paired_months": 83
+      },
+      {
+        "permno": 57568,
+        "symbol": "BALL",
+        "paired_months": 299
+      },
+      {
+        "permno": 19938,
+        "symbol": "ALGM",
+        "paired_months": 50
+      },
+      {
+        "permno": 61188,
+        "symbol": "SWX",
+        "paired_months": 83
+      },
+      {
+        "permno": 79108,
+        "symbol": "SANM",
+        "paired_months": 299
+      },
+      {
+        "permno": 24010,
+        "symbol": "ETR",
+        "paired_months": 299
+      },
+      {
+        "permno": 90126,
+        "symbol": "CYTK",
+        "paired_months": 83
+      },
+      {
+        "permno": 10299,
+        "symbol": "LLTC",
+        "paired_months": 13
+      },
+      {
+        "permno": 88152,
+        "symbol": "CCMP",
+        "paired_months": 167
+      },
+      {
+        "permno": 90038,
+        "symbol": "AIZ",
+        "paired_months": 250
+      },
+      {
+        "permno": 16664,
+        "symbol": "FND",
+        "paired_months": 83
+      },
+      {
+        "permno": 85348,
+        "symbol": "YUM",
+        "paired_months": 299
+      },
+      {
+        "permno": 92614,
+        "symbol": "AWK",
+        "paired_months": 200
+      },
+      {
+        "permno": 37284,
+        "symbol": "ANDV",
+        "paired_months": 224
+      },
+      {
+        "permno": 91571,
+        "symbol": "EBS",
+        "paired_months": 197
+      },
+      {
+        "permno": 16600,
+        "symbol": "HSY",
+        "paired_months": 299
+      },
+      {
+        "permno": 19818,
+        "symbol": "BSY",
+        "paired_months": 51
+      },
+      {
+        "permno": 88280,
+        "symbol": "BBT",
+        "paired_months": 294
+      },
+      {
+        "permno": 35991,
+        "symbol": "ROG",
+        "paired_months": 197
+      },
+      {
+        "permno": 93096,
+        "symbol": "DG",
+        "paired_months": 181
+      },
+      {
+        "permno": 14273,
+        "symbol": "CHGG",
+        "paired_months": 133
+      },
+      {
+        "permno": 46886,
+        "symbol": "KLAC",
+        "paired_months": 299
+      },
+      {
+        "permno": 14521,
+        "symbol": "TNET",
+        "paired_months": 129
+      },
+      {
+        "permno": 42286,
+        "symbol": "WWW",
+        "paired_months": 197
+      },
+      {
+        "permno": 38156,
+        "symbol": "WMB",
+        "paired_months": 299
+      },
+      {
+        "permno": 79824,
+        "symbol": "FFIN",
+        "paired_months": 83
+      },
+      {
+        "permno": 23229,
+        "symbol": "CMS",
+        "paired_months": 299
+      },
+      {
+        "permno": 90090,
+        "symbol": "SBNY",
+        "paired_months": 17
+      },
+      {
+        "permno": 12369,
+        "symbol": "GM",
+        "paired_months": 169
+      },
+      {
+        "permno": 86778,
+        "symbol": "MKSI",
+        "paired_months": 83
+      },
+      {
+        "permno": 61946,
+        "symbol": "BKH",
+        "paired_months": 197
+      },
+      {
+        "permno": 76282,
+        "symbol": "AN",
+        "paired_months": 299
+      },
+      {
+        "permno": 15408,
+        "symbol": "KHC",
+        "paired_months": 113
+      },
+      {
+        "permno": 46674,
+        "symbol": "GPC",
+        "paired_months": 299
+      },
+      {
+        "permno": 13901,
+        "symbol": "MO",
+        "paired_months": 299
+      },
+      {
+        "permno": 76892,
+        "symbol": "BOKF",
+        "paired_months": 197
+      },
+      {
+        "permno": 25181,
+        "symbol": "LB",
+        "paired_months": 5
+      },
+      {
+        "permno": 90664,
+        "symbol": "DXCM",
+        "paired_months": 236
+      },
+      {
+        "permno": 80928,
+        "symbol": "DAR",
+        "paired_months": 197
+      },
+      {
+        "permno": 80286,
+        "symbol": "TSCO",
+        "paired_months": 299
+      },
+      {
+        "permno": 42906,
+        "symbol": "HBAN",
+        "paired_months": 299
+      },
+      {
+        "permno": 78015,
+        "symbol": "MTX",
+        "paired_months": 197
+      },
+      {
+        "permno": 18649,
+        "symbol": "BCO",
+        "paired_months": 83
+      },
+      {
+        "permno": 85663,
+        "symbol": "URI",
+        "paired_months": 299
+      },
+      {
+        "permno": 13628,
+        "symbol": "WDAY",
+        "paired_months": 146
+      },
+      {
+        "permno": 12473,
+        "symbol": "KNX",
+        "paired_months": 83
+      },
+      {
+        "permno": 83509,
+        "symbol": "FCN",
+        "paired_months": 197
+      },
+      {
+        "permno": 20482,
+        "symbol": "ABT",
+        "paired_months": 299
+      },
+      {
+        "permno": 88648,
+        "symbol": "TTMI",
+        "paired_months": 83
+      },
+      {
+        "permno": 24965,
+        "symbol": "ULS",
+        "paired_months": 8
+      },
+      {
+        "permno": 13904,
+        "symbol": "VOYA",
+        "paired_months": 83
+      },
+      {
+        "permno": 92322,
+        "symbol": "ULTA",
+        "paired_months": 206
+      },
+      {
+        "permno": 14574,
+        "symbol": "MC",
+        "paired_months": 128
+      },
+      {
+        "permno": 91068,
+        "symbol": "CMG",
+        "paired_months": 227
+      },
+      {
+        "permno": 91392,
+        "symbol": "TNL",
+        "paired_months": 83
+      },
+      {
+        "permno": 61567,
+        "symbol": "HXL",
+        "paired_months": 83
+      },
+      {
+        "permno": 81655,
+        "symbol": "DRI",
+        "paired_months": 299
+      },
+      {
+        "permno": 43449,
+        "symbol": "MCD",
+        "paired_months": 299
+      },
+      {
+        "permno": 16932,
+        "symbol": "ROKU",
+        "paired_months": 87
+      },
+      {
+        "permno": 44644,
+        "symbol": "ADP",
+        "paired_months": 299
+      },
+      {
+        "permno": 41080,
+        "symbol": "CMI",
+        "paired_months": 299
+      },
+      {
+        "permno": 19433,
+        "symbol": "MP",
+        "paired_months": 54
+      },
+      {
+        "permno": 84032,
+        "symbol": "NOV",
+        "paired_months": 299
+      },
+      {
+        "permno": 23473,
+        "symbol": "CINF",
+        "paired_months": 299
+      },
+      {
+        "permno": 91907,
+        "symbol": "SMCI",
+        "paired_months": 195
+      },
+      {
+        "permno": 84636,
+        "symbol": "WTFC",
+        "paired_months": 83
+      },
+      {
+        "permno": 82598,
+        "symbol": "NTAP",
+        "paired_months": 299
+      },
+      {
+        "permno": 13687,
+        "symbol": "RH",
+        "paired_months": 83
+      },
+      {
+        "permno": 79906,
+        "symbol": "INCY",
+        "paired_months": 299
+      },
+      {
+        "permno": 90178,
+        "symbol": "ALNY",
+        "paired_months": 197
+      },
+      {
+        "permno": 17700,
+        "symbol": "DAY",
+        "paired_months": 69
+      },
+      {
+        "permno": 76201,
+        "symbol": "XLNX",
+        "paired_months": 34
+      },
+      {
+        "permno": 86719,
+        "symbol": "EWBC",
+        "paired_months": 83
+      },
+      {
+        "permno": 93179,
+        "symbol": "PPC",
+        "paired_months": 83
+      },
+      {
+        "permno": 16967,
+        "symbol": "CARG",
+        "paired_months": 86
+      },
+      {
+        "permno": 62148,
+        "symbol": "CSX",
+        "paired_months": 299
+      },
+      {
+        "permno": 46690,
+        "symbol": "CBT",
+        "paired_months": 83
+      },
+      {
+        "permno": 23660,
+        "symbol": "CTAS",
+        "paired_months": 299
+      },
+      {
+        "permno": 81774,
+        "symbol": "FCX",
+        "paired_months": 299
+      },
+      {
+        "permno": 84827,
+        "symbol": "RMBS",
+        "paired_months": 83
+      },
+      {
+        "permno": 77182,
+        "symbol": "PRGO",
+        "paired_months": 166
+      },
+      {
+        "permno": 19880,
+        "symbol": "MTZ",
+        "paired_months": 197
+      },
+      {
+        "permno": 84761,
+        "symbol": "TTWO",
+        "paired_months": 297
+      },
+      {
+        "permno": 32707,
+        "symbol": "HP",
+        "paired_months": 299
+      },
+      {
+        "permno": 88439,
+        "symbol": "ENTG",
+        "paired_months": 83
+      },
+      {
+        "permno": 88860,
+        "symbol": "ALGN",
+        "paired_months": 287
+      },
+      {
+        "permno": 13181,
+        "symbol": "GWRE",
+        "paired_months": 83
+      },
+      {
+        "permno": 20512,
+        "symbol": "CACI",
+        "paired_months": 83
+      },
+      {
+        "permno": 92611,
+        "symbol": "V",
+        "paired_months": 201
+      },
+      {
+        "permno": 28345,
+        "symbol": "MUR",
+        "paired_months": 299
+      },
+      {
+        "permno": 52090,
+        "symbol": "MKC",
+        "paired_months": 299
+      },
+      {
+        "permno": 23536,
+        "symbol": "WEC",
+        "paired_months": 299
+      },
+      {
+        "permno": 13527,
+        "symbol": "FIVE",
+        "paired_months": 83
+      },
+      {
+        "permno": 19502,
+        "symbol": "WBA",
+        "paired_months": 69
+      },
+      {
+        "permno": 77605,
+        "symbol": "BSX",
+        "paired_months": 299
+      },
+      {
+        "permno": 86111,
+        "symbol": "AMT",
+        "paired_months": 143
+      },
+      {
+        "permno": 28222,
+        "symbol": "APD",
+        "paired_months": 299
+      },
+      {
+        "permno": 19561,
+        "symbol": "BA",
+        "paired_months": 299
+      },
+      {
+        "permno": 83011,
+        "symbol": "WSM",
+        "paired_months": 299
+      },
+      {
+        "permno": 70500,
+        "symbol": "CCEP",
+        "paired_months": 195
+      },
+      {
+        "permno": 51043,
+        "symbol": "FNMA",
+        "paired_months": 125
+      },
+      {
+        "permno": 82486,
+        "symbol": "ERIE",
+        "paired_months": 299
+      },
+      {
+        "permno": 61815,
+        "symbol": "NBL",
+        "paired_months": 146
+      },
+      {
+        "permno": 16140,
+        "symbol": "TWLO",
+        "paired_months": 83
+      },
+      {
+        "permno": 23340,
+        "symbol": "CRBG",
+        "paired_months": 27
+      },
+      {
+        "permno": 93101,
+        "symbol": "LEA",
+        "paired_months": 83
+      },
+      {
+        "permno": 21776,
+        "symbol": "EXC",
+        "paired_months": 299
+      },
+      {
+        "permno": 87137,
+        "symbol": "DVN",
+        "paired_months": 299
+      },
+      {
+        "permno": 92121,
+        "symbol": "DFS",
+        "paired_months": 69
+      },
+      {
+        "permno": 76573,
+        "symbol": "MLI",
+        "paired_months": 83
+      },
+      {
+        "permno": 23085,
+        "symbol": "SCG",
+        "paired_months": 41
+      },
+      {
+        "permno": 87299,
+        "symbol": "AKAM",
+        "paired_months": 299
+      },
+      {
+        "permno": 78987,
+        "symbol": "MCHP",
+        "paired_months": 299
+      },
+      {
+        "permno": 58819,
+        "symbol": "LNT",
+        "paired_months": 299
+      },
+      {
+        "permno": 78981,
+        "symbol": "LSTR",
+        "paired_months": 83
+      },
+      {
+        "permno": 51625,
+        "symbol": "SCI",
+        "paired_months": 299
+      },
+      {
+        "permno": 90547,
+        "symbol": "ANRZQ",
+        "paired_months": 83
+      },
+      {
+        "permno": 89258,
+        "symbol": "PRU",
+        "paired_months": 276
+      },
+      {
+        "permno": 15826,
+        "symbol": "XYZ",
+        "paired_months": 109
+      },
+      {
+        "permno": 75100,
+        "symbol": "TIF",
+        "paired_months": 149
+      },
+      {
+        "permno": 69649,
+        "symbol": "RJF",
+        "paired_months": 299
+      },
+      {
+        "permno": 14231,
+        "symbol": "VEEV",
+        "paired_months": 134
+      },
+      {
+        "permno": 12490,
+        "symbol": "IBM",
+        "paired_months": 299
+      },
+      {
+        "permno": 14803,
+        "symbol": "HQY",
+        "paired_months": 83
+      },
+      {
+        "permno": 16431,
+        "symbol": "LW",
+        "paired_months": 97
+      },
+      {
+        "permno": 80926,
+        "symbol": "CPE",
+        "paired_months": 188
+      },
+      {
+        "permno": 91461,
+        "symbol": "WU",
+        "paired_months": 218
+      },
+      {
+        "permno": 84563,
+        "symbol": "SLGN",
+        "paired_months": 83
+      },
+      {
+        "permno": 91413,
+        "symbol": "EVR",
+        "paired_months": 83
+      },
+      {
+        "permno": 79637,
+        "symbol": "UHS",
+        "paired_months": 299
+      },
+      {
+        "permno": 13447,
+        "symbol": "NOW",
+        "paired_months": 149
+      },
+      {
+        "permno": 48506,
+        "symbol": "MCO",
+        "paired_months": 299
+      },
+      {
+        "permno": 47466,
+        "symbol": "NYT",
+        "paired_months": 299
+      },
+      {
+        "permno": 87006,
+        "symbol": "UTHR",
+        "paired_months": 83
+      },
+      {
+        "permno": 64186,
+        "symbol": "CI",
+        "paired_months": 299
+      },
+      {
+        "permno": 76081,
+        "symbol": "THO",
+        "paired_months": 83
+      },
+      {
+        "permno": 22103,
+        "symbol": "EMR",
+        "paired_months": 299
+      },
+      {
+        "permno": 76927,
+        "symbol": "STRL",
+        "paired_months": 83
+      },
+      {
+        "permno": 10693,
+        "symbol": "EHC",
+        "paired_months": 255
+      },
+      {
+        "permno": 93263,
+        "symbol": "CELH",
+        "paired_months": 83
+      },
+      {
+        "permno": 86228,
+        "symbol": "RSG",
+        "paired_months": 299
+      },
+      {
+        "permno": 15071,
+        "symbol": "SYNH",
+        "paired_months": 105
+      },
+      {
+        "permno": 84606,
+        "symbol": "EEFT",
+        "paired_months": 83
+      },
+      {
+        "permno": 90776,
+        "symbol": "WAL",
+        "paired_months": 83
+      },
+      {
+        "permno": 89946,
+        "symbol": "AEL",
+        "paired_months": 190
+      },
+      {
+        "permno": 82292,
+        "symbol": "THG",
+        "paired_months": 83
+      },
+      {
+        "permno": 91402,
+        "symbol": "GTLS",
+        "paired_months": 197
+      },
+      {
+        "permno": 93374,
+        "symbol": "FAF",
+        "paired_months": 83
+      },
+      {
+        "permno": 90708,
+        "symbol": "MORN",
+        "paired_months": 83
+      },
+      {
+        "permno": 59396,
+        "symbol": "ORI",
+        "paired_months": 83
+      },
+      {
+        "permno": 16649,
+        "symbol": "OKTA",
+        "paired_months": 83
+      },
+      {
+        "permno": 90199,
+        "symbol": "CBRE",
+        "paired_months": 246
+      },
+      {
+        "permno": 10182,
+        "symbol": "TECD",
+        "paired_months": 142
+      },
+      {
+        "permno": 88031,
+        "symbol": "MNST",
+        "paired_months": 299
+      },
+      {
+        "permno": 70519,
+        "symbol": "C",
+        "paired_months": 299
+      },
+      {
+        "permno": 17949,
+        "symbol": "BE",
+        "paired_months": 77
+      },
+      {
+        "permno": 73139,
+        "symbol": "SYK",
+        "paired_months": 299
+      },
+      {
+        "permno": 14759,
+        "symbol": "WMS",
+        "paired_months": 83
+      },
+      {
+        "permno": 80864,
+        "symbol": "RS",
+        "paired_months": 83
+      },
+      {
+        "permno": 25582,
+        "symbol": "LHX",
+        "paired_months": 299
+      },
+      {
+        "permno": 93436,
+        "symbol": "TSLA",
+        "paired_months": 174
+      },
+      {
+        "permno": 85926,
+        "symbol": "SEE",
+        "paired_months": 69
+      },
+      {
+        "permno": 89810,
+        "symbol": "GPK",
+        "paired_months": 83
+      },
+      {
+        "permno": 92050,
+        "symbol": "PODD",
+        "paired_months": 211
+      },
+      {
+        "permno": 88182,
+        "symbol": "ON",
+        "paired_months": 295
+      },
+      {
+        "permno": 45306,
+        "symbol": "IDCC",
+        "paired_months": 197
+      },
+      {
+        "permno": 16689,
+        "symbol": "BTU",
+        "paired_months": 92
+      },
+      {
+        "permno": 76605,
+        "symbol": "AZO",
+        "paired_months": 299
+      },
+      {
+        "permno": 76095,
+        "symbol": "HOLX",
+        "paired_months": 69
+      },
+      {
+        "permno": 10104,
+        "symbol": "ORCL",
+        "paired_months": 299
+      },
+      {
+        "permno": 79686,
+        "symbol": "DECK",
+        "paired_months": 299
+      }
+    ],
+    "differences": {
+      "n": 36362.0,
+      "median_abs_pts": 1.1613338807281437e-05,
+      "p95_abs_pts": 0.802043736355142,
+      "max_abs_pts": 863.3879775013387,
+      "share_within_0_05pts": 0.7918431329409823
+    },
+    "largest_difference": {
+      "crsp_last_day": "2009-08-31T00:00:00",
+      "crsp_return": 9.360655737704919,
+      "yahoo_last_day": "2009-08-31T00:00:00",
+      "yahoo_return": 0.726775962691532,
+      "difference": 8.633879775013387,
+      "previous_day": "2009-07-31T00:00:00",
+      "permno": 79108,
+      "symbol": "SANM"
+    }
+  }
+}

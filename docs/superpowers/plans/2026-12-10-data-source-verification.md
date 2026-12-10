@@ -127,9 +127,9 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 - [x] **Step 2: Run to confirm failure.** (Done) All six tests failed because `check_crsp` did not exist.
 - [x] **Step 3: Implement.** (Done) Read the file in batches of the required columns and compare sampled stock prices through published links and the default Yahoo reader.
 - [x] **Step 4: Run to confirm pass,** then Ruff. (Done)
-- [ ] **Step 5: Run live** under `GGT_RUN_MEM_MAX=6G scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 2 --only crsp`. Expected: `_crsp_check.json` with `elapsed_s` and `peak_rss_kib`. Exit 75 means busy; wait, never bypass.
-- [ ] **Step 6: Write the CRSP section** of the Phase 2 report: what matched, what differed, and the missing delisting returns stated plainly.
-- [ ] **Step 7: Commit** `feat(audit): phase 2 CRSP daily check`.
+- [x] **Step 5: Run live.** (Done) Ran `GGT_RUN_MEM_MAX=6G scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 2 --only crsp`. The [raw result](../../../research/audits/data-source-verification/_crsp_check.json) records elapsed time, peak memory and a clean code revision.
+- [x] **Step 6: Write the CRSP section.** (Done) The [Phase 2 report](../../../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md) records what matched, what differed and which returns are missing.
+- [x] **Step 7: Commit.** (Done) `39a182c6` contains the code and tests. The results and report are in a separate commit.
 
 ### Task 4: Phase 2 part 2 (OSAP predictor availability, candidate 7)
 

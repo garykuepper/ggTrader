@@ -9,3 +9,4 @@ Which data sources ggTrader holds or is considering are usable now, usable with 
 
 - [Phase 1 inventory](phases/2026-12-10-phase1-inventory.md)
 - [Source inventory CSV](inventory.csv) and [run summary](_inventory_summary.json)
+- [Phase 2 held-data checks](phases/2026-12-10-phase2-held-data.md) and [CRSP results](_crsp_check.json)

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-10. Verified the retained CRSP daily price file against its saved fingerprint and compared monthly returns with Yahoo for 200 linked stocks. The file has no delisting returns, the gains or losses when a stock stops trading. [Phase 2 held-data checks](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
+
 - 2026-12-10. The source inventory review rerun recorded 31 blank or unreadable date labels in the Arandkei files. The row counts still match the first run. Source definitions, readers and historical comparisons now have separate study modules. [Phase 1 inventory](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
 
 - 2026-12-10. Finished the read-only source inventory. It records 61 source entries, including 25 earlier leads. The run measured 34 local entries and recorded which sources have a field for a filing date or time. Held-source validation is next. [Phase 1 inventory](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)

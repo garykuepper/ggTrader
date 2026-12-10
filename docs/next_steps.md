@@ -222,11 +222,11 @@ What needs a decision or a date right now. Last updated 2026-12-10. The plan is 
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
 
-The next step in data source verification is to check the held files and tables, starting with CRSP stock prices. [Phase 2 plan](superpowers/plans/2026-12-10-data-source-verification.md#task-3-phase-2-part-1-crsp-daily-check)
+The CRSP stock-price check is Done. The next step in data source verification is to check when the Open Source Asset Pricing company measures became available for historical tests. [Phase 2 plan](superpowers/plans/2026-12-10-data-source-verification.md#task-4-phase-2-part-2-osap-predictor-availability-candidate-7)
 
 ## Running phases
 
-The data source verification programme is Running. The inventory is Done and checks on held sources are Running. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
+The data source verification programme is Running. The inventory is Done and checks on held sources are Running. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md), [held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
 
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.

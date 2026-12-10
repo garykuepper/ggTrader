@@ -9,6 +9,6 @@ verdict = ""
 aliases = []
 brief = "2026-12-10-data-source-verification-brief.md"
 reports = []
-results = ["_inventory_summary.json"]
+results = ["_inventory_summary.json", "_crsp_check.json"]
 uses_lib = []
 allow_paper_imports = false
