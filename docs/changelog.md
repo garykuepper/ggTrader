@@ -1,21 +1,25 @@
 # Changelog
 
 - 2026-12-10. Built the first two B5 close-out tasks on `feat/b5-completion`. Task 1 adds
-  `b5_weekly_check.py` (reports a missing capture session, a record stamped after its cutoff, a
-  pin mismatch or a changed pinned code file; exits 1 on any problem) and tracks the two live
-  capture timers plus a new Saturday check timer and an `OnFailure` Telegram alert unit under
-  `deploy/b5_capture/`. Task 2 adds `b5_settlement_supplements.py`, which appends a modeled
-  receipt on a payout's published payable date under the shared capture lock and refreshes the
-  sidecar pin; a dry run on a copy of the live ledger proposed nothing, as expected. The weekly
-  check does not import the paper notifier because the study's boundary forbids it. No pinned
-  file, timer, ledger or registration changed. Reviews and installation remain.
+  `b5_ledger_check.py`, run at 08:00 Eastern each weekday: it reports a missing session, a price
+  stamped before the close or after the 09:00 fallback, a missed morning action capture, a pin
+  mismatch, a changed pinned code file and an overdue receipt, and exits 1 on any problem. It
+  tracks the two live capture timers under `deploy/b5_capture/` and adds the check timer and
+  `OnFailure` Telegram alert units (the capture services get `OnFailure` too). Task 2 adds
+  `b5_settlement_supplements.py`, which appends a modeled receipt on a payout's published
+  payable date under both ledger locks and refreshes the pin file; its observation time cannot
+  be backdated or set in the future. Two independent reviews (Claude Sonnet, Gemini Neon) found
+  that the first version would have alarmed every day on the live ledger and missed a skipped
+  morning capture; both are fixed (`e5f66d28`) and a second review is pending. The full tier also
+  needed the verify-pins count and a roadmap dash from `feebdcc7`, cherry-picked here. No pinned
+  file, timer, ledger or registration changed. Installation remains.
 
 - 2026-12-10. Wrote the [B5 close-out plan](superpowers/plans/2026-12-10-b5-close-out.md): six
   stages from the running `SPY`/`BIL` collector (`--eval-start 2026-12-11`, `--eval-end
   2027-09-30`, terminal settlement cutoff `2028-06-30`) to the closed report, three gates (receipt
   rule, first State Street tax-character file, two-vendor close review), a dated calendar and a
   what-if table. Planned tasks: track the live capture units under `deploy/b5_capture/` and add a
-  Saturday ledger check (Task 1), receipt intake (Task 2, waits for the owner's answer), tax-character
+  daily ledger check (Task 1), receipt intake (Task 2, waits for the owner's answer), tax-character
   intake (Task 3, waits for the first published file), and the single canonical replay, report and
   close (Tasks 4 and 5). Added owner decision 11 to [next steps](next_steps.md), the B5 timers and
   calendar rows, and six B5 close-out rows to the [roadmap](roadmap.md). Docs only; no code, ledger,
