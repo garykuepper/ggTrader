@@ -1,5 +1,24 @@
 # Changelog
 
+- 2026-12-10. Verified live Option A-B5 (`Massive Stocks Basic` `$0/month` + `State Street`
+  SPDR workbook for `SPY` and `BIL`) and prepared daily capture tooling following owner
+  authorization (`2026-12-10T07:06:33+00:00`: `$10,000` opening cash per arm, collector
+  deployment, prospective start; `DTB3` / ALFRED proxy kept deferred). Scoped
+  `parse_ssga_distributions_xlsx(..., start=..., end=...)` so two pre-window `2008–2009` `BIL`
+  STCG rows no longer block `2024–2026` capture while keeping full-workbook defaults and
+  in-window fail-closed checks intact. Generalized `massive_c8_client.py` (`_B5_ISSUERS`,
+  mandatory B5 split/dividend bounds, morning `action_end >= end` phase split) and added
+  `b5-volatility-overlay/code/b5_option_a_pilot.py` with causal `action_coverage`-verified
+  `build_frozen_prefix_from_ledger`, atomic sidecar pin updates, tracked-path guards, and
+  retained `issuer/ssga-*.xlsx` snapshots. Live verification (`2024-12-10`–`2026-12-09`, `501`
+  sessions, `3,070` records, zero price/split/dividend mismatches across `8` `SPY` and `24`
+  `BIL` dividends), trailing `273`-close `SPY` warm-up (`2025-11-07`–`2026-12-09`), and a
+  `$10,000` 6-session clean smoke replay (`clock_mode = reclocked_historical_pilot`,
+  `2026-12-02`–`2026-12-09`) passed; observed brokerage cash receipts and State Street ICI
+  tax-character workbooks remain separate follow-up supplements before payout settlement.
+  [B5 pilot summary](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_option_a_pilot.json),
+  [B5 source decision](../research/audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md#authenticated-option-a-b5-pilot-verification--2026-12-10).
+
 - 2026-12-09. Completed the offline B5 SPY/BIL completion build (`Option A-B5`:
   `$0/month` Massive Stocks Basic + State Street supplements; `DTB3` / ALFRED proxy
   explicitly deferred). Added `v26` journal accounting (`assess_year`, `settle_tax`,

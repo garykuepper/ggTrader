@@ -24,10 +24,12 @@
       "BIL": []
     },
     "split_mismatches": {},
-    "dividend_mismatches": {}
+    "dividend_mismatches": {},
+    "ssga_workbook_sha256": "8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6"
   },
   "calibration_prefix_probe": {
     "required_closes": 273,
+    "as_of": "2026-12-10T07:44:46.022248+00:00",
     "pilot_prefix": {
       "first_session": "2024-12-10",
       "last_session": "2026-01-13",
@@ -59,7 +61,8 @@
         "record_count": 3070,
         "final_record_sha256": "c04f91f30c662bd86f8af8a09a25ff457a871b9b2cb05fa36918783976017052"
       },
-      "frozen_prefix_sha256": "362cc3134cf9d118d234a5d781ad8227a9bef4371b876920fd5a73aefc017716"
+      "frozen_prefix_sha256": "362cc3134cf9d118d234a5d781ad8227a9bef4371b876920fd5a73aefc017716",
+      "clock_mode": "reclocked_historical_pilot"
     },
     "arms": {
       "overlay": {
@@ -140,16 +143,21 @@
     }
   },
   "provenance": {
-    "git_sha": "9db43682165ac698b03b4e4d2ea3e0c04edd0973",
+    "git_sha": "89b8cec22cd08efc9f2cb85c50cdf7607e26dd92",
     "git_dirty": true,
-    "diff_sha256": "a7ec2d164ab3f555841cb6c50fd5a44bb7a7e11173b5223066461823704d8e6c",
+    "diff_sha256": "324bec412d6fb83e33d26572fe040a6c5dfd08f4831a1ee7513ff5a131a2cb62",
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13",
     "mode": "capture-and-dry-run",
     "phase": "full",
+    "clock_mode": "reclocked_historical_pilot",
     "price_pending_today": false,
     "pin_source": "captured",
-    "observed_at": "2026-12-10T07:19:30.651068+00:00",
-    "historical_market_records_reclocked": 3070
+    "observed_at": "2026-12-10T07:44:46.022248+00:00",
+    "historical_market_records_reclocked": 3070,
+    "unautomated_settlement_gates": [
+      "brokerage_cash_receipts",
+      "state_street_ici_tax_classifications"
+    ]
   }
 }

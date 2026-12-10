@@ -743,3 +743,157 @@ def test_b5_verify_and_capture_action_end_split_phases(tmp_path: Path) -> None:
     )
     assert bundles[0].prices["SPY"] == (502, 503)
     assert bundles[0].prices["BIL"] == (91, 92)
+
+
+def test_b5_rejects_unapproved_issuers_splits_missing_issuer_and_bad_action_end(
+    tmp_path: Path,
+) -> None:
+    from ggTrader.lab.etf_provider_adapter import _B5_ISSUERS
+    from ggTrader.lab.massive_c8_client import capture_option_a_window, reconcile_option_a_window
+
+    wb = _ssga_spy_bil_workbook()
+    spy_ssga = contract.parse_ssga_distributions_xlsx(wb, symbol="SPY", start=DAY, end=DAY)
+    bil_ssga = contract.parse_ssga_distributions_xlsx(wb, symbol="BIL", start=DAY, end=DAY)
+
+    with pytest.raises(CaptureError, match="approved C8 or B5"):
+        reconcile_option_a_window(
+            start=DAY,
+            end=DAY,
+            bars_by_ticker={},
+            dividends_by_ticker={},
+            splits_by_ticker={},
+            issuer_distributions={},
+            issuers={"SPY": "state_street", "QQQ": "invesco"},
+        )
+    with pytest.raises(CaptureError, match="requires issuer_distributions"):
+        reconcile_option_a_window(
+            start=DAY,
+            end=DAY,
+            bars_by_ticker={"SPY": [_bar(DAY)], "SSO": [_bar(DAY)]},
+            dividends_by_ticker={"SPY": [], "SSO": []},
+            splits_by_ticker={"SPY": [], "SSO": []},
+        )
+    with pytest.raises(CaptureError, match="missing dividend inputs"):
+        reconcile_option_a_window(
+            start=DAY,
+            end=DAY,
+            bars_by_ticker={"SPY": [_bar(DAY)], "BIL": [_bar(DAY)]},
+            dividends_by_ticker={"SPY": []},
+            splits_by_ticker={"SPY": [], "BIL": []},
+            issuer_distributions={"SPY": spy_ssga, "BIL": bil_ssga},
+            issuers=_B5_ISSUERS,
+        )
+
+    with pytest.raises(CaptureError, match="requires issuer_distributions"):
+        capture_option_a_window(
+            tmp_path / "missing-issuer",
+            start=DAY,
+            end=DAY,
+            bars_by_ticker={"SPY": [_bar(DAY)], "BIL": [_bar(DAY)]},
+            dividends_by_ticker={"SPY": [], "BIL": []},
+            splits_by_ticker={"SPY": [], "BIL": []},
+            observed_at=AT,
+            issuers=_B5_ISSUERS,
+        )
+    with pytest.raises(CaptureError, match="Massive and issuer dividends disagree"):
+        capture_option_a_window(
+            tmp_path / "mismatched-div",
+            start=DAY,
+            end=DAY,
+            bars_by_ticker={"SPY": [_bar(DAY)], "BIL": [_bar(DAY)]},
+            dividends_by_ticker={
+                "SPY": [{**DIVIDEND, "id": "spy-d1", "cash_amount": 0.99}],
+                "BIL": [],
+            },
+            splits_by_ticker={"SPY": [], "BIL": []},
+            observed_at=AT,
+            issuer_distributions={"SPY": spy_ssga, "BIL": []},
+            issuers=_B5_ISSUERS,
+        )
+    for split_ticker in ("SPY", "BIL"):
+        splits_map = {"SPY": [], "BIL": []}
+        splits_map[split_ticker] = [SPLIT]
+        with pytest.raises(CaptureError, match=f"splits disagree for {split_ticker}"):
+            capture_option_a_window(
+                tmp_path / f"unexpected-split-{split_ticker}",
+                start=DAY,
+                end=DAY,
+                bars_by_ticker={"SPY": [_bar(DAY)], "BIL": [_bar(DAY)]},
+                dividends_by_ticker={"SPY": [], "BIL": []},
+                splits_by_ticker=splits_map,
+                observed_at=AT,
+                issuer_distributions={"SPY": [], "BIL": []},
+                issuers=_B5_ISSUERS,
+            )
+    with pytest.raises(CaptureError, match="action end date must not precede"):
+        capture_option_a_window(
+            tmp_path / "bad-action-end",
+            start=DAY,
+            end=DAY + timedelta(days=1),
+            action_end=DAY,
+            bars_by_ticker={"SPY": [_bar(DAY)], "BIL": [_bar(DAY)]},
+            dividends_by_ticker={"SPY": [], "BIL": []},
+            splits_by_ticker={"SPY": [], "BIL": []},
+            observed_at=AT,
+            issuer_distributions={"SPY": [], "BIL": []},
+            issuers=_B5_ISSUERS,
+        )
+
+
+def test_ssga_bil_rejects_inwindow_return_of_capital_and_bad_dates() -> None:
+    namespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    headers = (
+        "TICKER",
+        "EX-DATE",
+        "RECORD DATE",
+        "PAYABLE DATE",
+        "DIVIDEND ($)",
+        "SHORT TERM CAPITAL GAIN ($)",
+        "LONG TERM CAPITAL GAIN ($)",
+        "RETURN OF CAPITAL ($)",
+        "FREQUENCY",
+    )
+
+    def build_roc(ex_str: str, roc: float) -> bytes:
+        vals = [*headers, "BIL", ex_str, "12/03/2025"]
+        strings = ET.Element("sst", xmlns=namespace)
+        for v in vals:
+            ET.SubElement(ET.SubElement(strings, "si"), "t").text = v
+        sheet = ET.Element("worksheet", xmlns=namespace)
+        rows = ET.SubElement(sheet, "sheetData")
+        spec = [
+            {col: ("s", i) for i, col in enumerate("ABCDEFGHI")},
+            {
+                "A": ("s", 9),
+                "B": ("s", 10),
+                "C": ("s", 10),
+                "D": ("s", 11),
+                "E": ("n", 0.30),
+                "F": ("n", 0.0),
+                "G": ("n", 0.0),
+                "H": ("n", roc),
+                "I": ("inlineStr", "Monthly"),
+            },
+        ]
+        for idx, fields in enumerate(spec, start=1):
+            r = ET.SubElement(rows, "row", r=str(idx))
+            for col, (k, val) in fields.items():
+                c = ET.SubElement(r, "c", r=f"{col}{idx}", t=k)
+                if k == "inlineStr":
+                    ET.SubElement(ET.SubElement(c, "is"), "t").text = str(val)
+                else:
+                    ET.SubElement(c, "v").text = str(val)
+        buf = io.BytesIO()
+        with ZipFile(buf, "w") as zf:
+            zf.writestr("xl/worksheets/sheet1.xml", ET.tostring(sheet))
+            zf.writestr("xl/sharedStrings.xml", ET.tostring(strings))
+        return buf.getvalue()
+
+    with pytest.raises(CaptureError, match="unmodeled BIL"):
+        contract.parse_ssga_distributions_xlsx(
+            build_roc("11/20/2025", 0.01), symbol="BIL", start=DAY, end=DAY
+        )
+    with pytest.raises(CaptureError, match="invalid issuer ex_date"):
+        contract.parse_ssga_distributions_xlsx(
+            build_roc("not-a-date", 0.0), symbol="BIL", start=DAY, end=DAY
+        )

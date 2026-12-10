@@ -67,10 +67,11 @@ endpoint settings and source revisions.
 
 ## Authenticated Option A-B5 pilot verification — 2026-12-10
 
-**Owner authorization (2026-12-10T07:06:33+00:00 / 2026-12-09 23:06:33 PST): `"10k and I approve"`.**
-Following owner authorization of `$10,000` opening cash per arm, live Massive capture, collector
-deployment, and prospective scoring (`Option A-B5` at `$0/month`; `DTB3` proxy kept deferred),
-authenticated live verification ran over `2024-12-10`–`2026-12-09` (`501` NYSE sessions):
+**Owner authorization (`2026-12-10T07:06:33+00:00` / `2026-12-09 23:06:33 PST`, session message
+`"10k and I approve"`).** The owner explicitly authorized `$10,000` opening cash per arm,
+authenticated Option A-B5 capture (`$0/month`; `DTB3` proxy kept deferred), daily collector
+deployment, and prospective scoring (`--eval-end 2027-09-30`, terminal cutoff `2028-06-30`).
+Authenticated live verification ran over `2024-12-10`–`2026-12-09` (`501` NYSE sessions):
 
 1. **State Street BIL historical rows (2008–2009 only).** Live inspection of the State Street
    `spdr-etf-historical-distributions.xlsx` workbook (`234` `BIL` rows total) found `2`
@@ -86,26 +87,32 @@ authenticated live verification ran over `2024-12-10`–`2026-12-09` (`501` NYSE
    0d6c9bc2d3ec50975d7069872c277494b5560d38fd28e373801be46b11e48a8a`): `missing_days = 0`,
    `extra_days = 0`, `price_errors = 0`, `split_mismatches = {}`, and `dividend_mismatches = {}`
    across `8` `SPY` quarterly dividends and `24` `BIL` monthly dividends (`0` splits in window).
-   Live `Massive` distribution payloads also supply `declaration_date` and `record_date` across all
-   checked `SPY` and `BIL` distributions; mid-December Q4 `SPY` and `BIL` declarations remain
-   monitored.
+   The exact fetched State Street workbook SHA-256 is pinned in the reconciliation report and
+   retained locally under `issuer/ssga-*.xlsx` inside the ledger directory. Live `Massive`
+   distribution payloads supply `declaration_date` and `record_date` across all checked `SPY` and
+   `BIL` distributions; mid-December Q4 `SPY` and `BIL` declarations remain monitored.
 3. **`273`-close `SPY` warm-up prefix verified.** Both the early pilot prefix (`2024-12-10`–
    `2026-01-13`, SHA-256 `362cc3134cf9d118d234a5d781ad8227a9bef4371b876920fd5a73aefc017716`) and
    the trailing live baseline prefix (`2025-11-07`–`2026-12-09`, `273` closes / `272` returns,
    SHA-256 `57830b2df3929acb4d8996853e42a01c8976907da172767e9ef698907e5691d4`) passed exact NYSE
-   calendar and digest validation. The trailing prefix JSON
-   (`prospective-b5-2026-12-11-frozen-prefix.json`) is saved in `.gitignore`d `data/b5_option_a/`
-   so vendor-derived series stay outside git.
-4. **`$10,000` clean smoke dry-run passed.** Using a temporary historical-market-clock copy
-   (`09:00 ET` actions, `20:15 ET` prices) over `2026-12-02`–`2026-12-09` (`6` distribution-free
-   NYSE sessions after costs, `v26` journal), all three `$10,000` arms completed (`overlay`
-   `$9,968.47` scoring mark / `$9,959.34` settled, `monthly_75_25` `$9,860.31` / `$9,850.60`,
-   `spy_buy_hold` `$9,818.80` / `$9,809.38`). This 6-session smoke test checks execution and
-   settlement plumbing only, not strategy performance.
-5. **Two-phase read-only collector schedule.** Mon–Fri in `America/New_York`: **`08:40 ET`**
-   (`--phase morning`, pre-open `action_coverage` / `distribution` / `split` / `payable` through day
-   `t` before `09:00 ET` plus `t - 1` price backfill) and **`20:20 ET`** (`--phase evening
-   --allow-pending-today`, capturing day `t` raw bars before `20:30 ET` once Massive posts `20:15 ET`
-   aggregates).
+   calendar, causal cutoff, and action-coverage validation. The trailing prefix file
+   (`prospective-b5-2026-12-11-frozen-prefix.json`, named for the proposed `--eval-start 2026-12-11`
+   first scored open following the `2026-12-10 20:30 ET` baseline cutoff) is stored in
+   `.gitignore`d `data/b5_option_a/` so vendor-derived return series stay outside git.
+4. **`$10,000` clean smoke dry-run passed (`clock_mode = reclocked_historical_pilot`).** Using an
+   explicitly flagged temporary historical-market-clock copy (`--historical-market-clock`: `09:00 ET`
+   actions, `20:15 ET` prices) over `2026-12-02`–`2026-12-09` (`6` distribution-free NYSE sessions
+   after costs, `v26` journal), all three `$10,000` arms completed (`overlay` `$9,968.47` scoring
+   mark / `$9,959.34` settled, `monthly_75_25` `$9,860.31` / `$9,850.60`, `spy_buy_hold` `$9,818.80`
+   / `$9,809.38`). This 6-session smoke test checks execution and settlement plumbing only, not
+   strategy performance.
+5. **Two-phase read-only collector schedule and unautomated settlement gates.** Mon–Fri in
+   `America/New_York`: **`08:40 ET`** (`--phase morning`, pre-open `action_coverage` /
+   `distribution` / `split` / `payable` through day `t` before `09:00 ET` plus `t - 1` price
+   backfill) and **`20:20 ET`** (`--phase evening --allow-pending-today`, capturing day `t` raw
+   bars before `20:30 ET` once Massive posts `20:15 ET` aggregates). Observed cash receipts
+   (`brokerage_cash_receipts`) and dated State Street tax-character workbooks
+   (`state_street_ici_tax_classifications`) remain separate follow-up supplements required before
+   settling across distribution payout dates.
 
 [B5 Option A pilot summary](../../allocation/b5-volatility-overlay/_b5_volatility_overlay_option_a_pilot.json)
