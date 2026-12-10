@@ -8,7 +8,7 @@ import json
 import os
 import re
 from collections.abc import Callable, Mapping, Sequence
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -21,6 +21,7 @@ from ggTrader.lab.etf_capture import (
     _read_action_coverage_from_records,
     _select_revision_from_records,
     _verified_blob,
+    _verify_ledger,
     capture_raw,
     decision_available_at,
     ledger_pin,
@@ -29,6 +30,7 @@ from ggTrader.lab.etf_capture import (
 )
 from ggTrader.lab.etf_provider_adapter import _B5_ISSUERS
 from ggTrader.lab.etf_provider_contract import (
+    massive_agg_session_date,
     normalize_massive_distribution,
     normalize_massive_split,
     parse_ssga_distributions_xlsx,
@@ -67,12 +69,17 @@ Row = dict[str, Any]
 REQUIRED_PREFIX_CLOSES = RETURN_COUNT + MIN_ESTIMATES
 _ENV_KEY = "MASSIVE_API_KEY"
 _SYMBOLS = tuple(_B5_ISSUERS)
-_HIST_PRICE_TIME = time(20, 15)
-_TRACKED_PILOT_JSON = study_dir(__file__) / "_b5_volatility_overlay_option_a_pilot.json"
+_HIST_PRICE_HOUR = 20
+_HIST_PRICE_MINUTE = 15
 _UNAUTOMATED_GATES = [
     "brokerage_cash_receipts",
     "state_street_ici_tax_classifications",
 ]
+
+
+def _tracked_pilot_json() -> Path:
+    """Return the checked-in Option A-B5 pilot summary file path."""
+    return study_dir(__file__) / "_b5_volatility_overlay_option_a_pilot.json"
 
 
 def _canonical(payload: Row) -> bytes:
@@ -191,7 +198,7 @@ def _fetch_b5_inputs(
 
 
 def _save_ssga_snapshot(root: Path, wb_bytes: bytes, sha256: str) -> None:
-    """Retain the exact fetched State Street workbook bytes alongside the ledger."""
+    """Retain the exact fetched State Street workbook bytes before touching the ledger."""
     issuer_dir = root / "issuer"
     issuer_dir.mkdir(parents=True, exist_ok=True)
     target = issuer_dir / f"ssga-{sha256[:12]}.xlsx"
@@ -316,15 +323,14 @@ def _capture_b5(
                 ticker: [
                     row
                     for row in inputs["bars"][ticker]
-                    if b5_volatility_overlay._check_bar_before(row, price_end)
+                    if massive_agg_session_date(row) <= price_end
                 ]
-                if hasattr(b5_volatility_overlay, "_check_bar_before")
-                else [row for row in inputs["bars"][ticker] if _bar_date(row) <= price_end]
                 for ticker in _SYMBOLS
             }
             pending_today = True
 
     reconciliation = _reconcile_b5(inputs, start, price_end, action_end)
+    _save_ssga_snapshot(root, inputs["ssga_bytes"], inputs["ssga_workbook_sha256"])
     observed_at = datetime.now(timezone.utc)
     capture = capture_option_a_window(
         root,
@@ -340,15 +346,21 @@ def _capture_b5(
         issuer_splits=(),
         issuers=_B5_ISSUERS,
     )
-    _save_ssga_snapshot(root, inputs["ssga_bytes"], inputs["ssga_workbook_sha256"])
     return capture["ledger_pin"], reconciliation, observed_at, pending_today
 
 
-def _bar_date(row: Row) -> date:
-    """Resolve one Massive raw daily aggregate timestamp onto its NY trading date."""
-    from ggTrader.lab.etf_provider_contract import massive_agg_session_date
-
-    return massive_agg_session_date(row)
+def _recover_interrupted_pin(ledger_root: Path, expected_pin: Row) -> Row:
+    """Verify and adopt an appended head strictly extending a pre-crash expected pin."""
+    records = _verify_ledger(ledger_root)
+    count = expected_pin.get("record_count")
+    digest = expected_pin.get("final_record_sha256")
+    if not isinstance(count, int) or count < 0 or not isinstance(digest, str):
+        raise CaptureError("expected pin payload is invalid for recovery")
+    if len(records) < count:
+        raise CaptureError("cannot recover pin: ledger has fewer records than expected_pin")
+    if count > 0 and records[count - 1]["record_sha256"] != digest:
+        raise CaptureError("cannot recover pin: expected_pin is not a valid ledger prefix")
+    return ledger_pin(records)
 
 
 def _copy_ledger(source: Path, dest: Path, records: list[Row]) -> None:
@@ -368,9 +380,10 @@ def _copy_ledger(source: Path, dest: Path, records: list[Row]) -> None:
 def _reclock_target(
     kind: str, row: Row, dest: Path, ex_dates: dict[tuple[str, str], date]
 ) -> tuple[date | None, time]:
-    """Choose historical pilot simulation session and Eastern clock per record kind."""
+    """Choose historical pilot simulation session and base Eastern clock per record kind."""
+    hist_price = time(_HIST_PRICE_HOUR, _HIST_PRICE_MINUTE)
     if kind == "price":
-        return date.fromisoformat(row["source_id"]), _HIST_PRICE_TIME
+        return date.fromisoformat(row["source_id"]), hist_price
     if kind == "action_coverage":
         return date.fromisoformat(row["source_id"].rsplit(":", 1)[-1]), FALLBACK_DECISION_TIME
     if kind == "payable":
@@ -381,13 +394,13 @@ def _reclock_target(
             date.fromisoformat(json.loads(_verified_blob(dest, row))["effective_date"]),
             FALLBACK_DECISION_TIME,
         )
-    return None, _HIST_PRICE_TIME
+    return None, hist_price
 
 
 def _historical_market_ledger(
     source: Path, dest: Path, expected_pin: Row, records: list[Row]
 ) -> tuple[Row, int]:
-    """Re-clock historical downloaded data to B5's morning-action / evening-price schedule."""
+    """Re-clock historical rows while keeping revised records ordered and distinct."""
     _copy_ledger(source, dest, records)
     ex_dates = {
         (row["instrument"], row["source_id"]): date.fromisoformat(
@@ -399,17 +412,29 @@ def _historical_market_ledger(
     rebased = 0
     replay_records = []
     previous = "0" * 64
+    rev_counts: dict[tuple[str, str, str, str], int] = {}
+    last_reclock: dict[tuple[str, str, str, str], datetime] = {}
     with (dest / "observations.jsonl").open("wb") as stream:
         for row in records:
             kind = row["record_kind"]
-            day, target_time = _reclock_target(kind, row, dest, ex_dates)
-            record = {key: value for key, value in row.items() if key != "record_sha256"}
+            key = (row["instrument"], kind, row["source"], row["source_id"])
+            rev_idx = rev_counts.get(key, 0)
+            rev_counts[key] = rev_idx + 1
+            day, base_time = _reclock_target(kind, row, dest, ex_dates)
+            record = {key_name: val for key_name, val in row.items() if key_name != "record_sha256"}
             record["previous_record_sha256"] = previous
             if day is not None and record["published_at_utc"] is None:
-                clock = _eastern_stamp(day, target_time)
-                if kind == "price":
-                    clock = max(_eastern_stamp(day, nyse_close_time(day)), clock)
+                if rev_idx == 0:
+                    clock = _eastern_stamp(day, base_time)
+                    if kind == "price":
+                        clock = max(_eastern_stamp(day, nyse_close_time(day)), clock)
+                else:
+                    # Keep later revisions distinct and ineligible at the initial session cutoff.
+                    late_base = AMENDED_DECISION_TIME if kind == "price" else FALLBACK_DECISION_TIME
+                    clock = _eastern_stamp(day, late_base) + timedelta(minutes=rev_idx)
+                    clock = max(clock, last_reclock[key] + timedelta(seconds=1))
                 replay_clock = clock.astimezone(timezone.utc)
+                last_reclock[key] = replay_clock
                 if datetime.fromisoformat(record["observed_at_utc"]) > replay_clock:
                     record["observed_at_utc"] = replay_clock.isoformat()
                     rebased += 1
@@ -612,18 +637,13 @@ def _cli_replay(
         source = clock_ledger
         records = verify_ledger(source, expected_pin=pin)
         clock_mode = "reclocked_historical_pilot"
-        prefix_as_of = as_of
     else:
         clock_mode = "live_captured_clocks"
-        prefix_as_of = as_of
 
-    sessions = _market_sessions(records, cutoff=prefix_as_of)
-    pilot_prefix = build_frozen_prefix_from_ledger(source, pin, as_of=prefix_as_of, trailing=False)
-    trailing_prefix = build_frozen_prefix_from_ledger(
-        source, pin, as_of=prefix_as_of, trailing=True
-    )
+    sessions = _market_sessions(records, cutoff=as_of)
+    pilot_prefix = build_frozen_prefix_from_ledger(source, pin, as_of=as_of, trailing=False)
+    trailing_prefix = build_frozen_prefix_from_ledger(source, pin, as_of=as_of, trailing=True)
     if options.frozen_prefix_out is not None:
-        _require_untracked_b5_path(options.frozen_prefix_out, "--frozen-prefix-out")
         write_json(
             options.frozen_prefix_out,
             {
@@ -659,7 +679,7 @@ def _cli_replay(
     )
     prefix_probe = {
         "required_closes": REQUIRED_PREFIX_CLOSES,
-        "as_of": prefix_as_of.isoformat(),
+        "as_of": as_of.isoformat(),
         "pilot_prefix": {
             "first_session": pilot_prefix.sessions[0].isoformat(),
             "last_session": pilot_prefix.sessions[-1].isoformat(),
@@ -686,8 +706,9 @@ def _cli_replay(
 
 def _resolve_out_path(options: argparse.Namespace) -> Path:
     """Protect tracked pilot artifacts from non-pilot capture or verify overwrites."""
+    tracked_pilot = _tracked_pilot_json()
     if options.out is not None:
-        if options.out.resolve() == _TRACKED_PILOT_JSON.resolve() and options.mode in (
+        if options.out.resolve() == tracked_pilot.resolve() and options.mode in (
             "capture",
             "verify",
         ):
@@ -697,10 +718,30 @@ def _resolve_out_path(options: argparse.Namespace) -> Path:
             )
         return options.out
     if options.mode == "capture-and-dry-run":
-        return _TRACKED_PILOT_JSON
+        return tracked_pilot
     if options.ledger_root is not None:
         return options.ledger_root.parent / f"{options.ledger_root.name}-{options.mode}.json"
     return ROOT / "data" / "b5_option_a" / f"b5-option-a-{options.mode}.json"
+
+
+def _resolve_pin_file(options: argparse.Namespace, out_path: Path) -> tuple[Path, Row | None]:
+    """Validate pin path existence and non-collision before touching an existing ledger."""
+    ledger_exists = (options.ledger_root / "observations.jsonl").exists()
+    pin_file = options.ledger_pin or _default_pin_path(options.ledger_root)
+    if out_path.resolve() == pin_file.resolve():
+        raise CaptureError("--out must differ from the sidecar pin path")
+    if options.ledger_pin is not None and not pin_file.exists():
+        raise CaptureError(f"explicit --ledger-pin does not exist: {pin_file}")
+    if ledger_exists and not pin_file.exists():
+        raise CaptureError(
+            "existing ledger requires an existing pin file; pass --ledger-pin or restore sidecar"
+        )
+    if not ledger_exists and pin_file.exists():
+        raise CaptureError(f"pin file already exists for uninitialized ledger: {pin_file}")
+    expected_pin = _read_pin_payload(pin_file) if pin_file.exists() else None
+    if expected_pin is not None and options.recover_interrupted_pin:
+        expected_pin = _recover_interrupted_pin(options.ledger_root, expected_pin)
+    return pin_file, expected_pin
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -729,6 +770,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-pending-today",
         action="store_true",
         help="in evening phase, allow today's bar to remain pending for morning 09:00 ET fallback",
+    )
+    parser.add_argument(
+        "--recover-interrupted-pin",
+        action="store_true",
+        help="adopt a strictly extending ledger head after an append-before-pin-write crash",
     )
     parser.add_argument("--ledger-root", type=Path, help="local Option A capture directory")
     parser.add_argument("--ledger-pin", type=Path, help="expected external pin JSON file")
@@ -776,6 +822,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.ledger_root is None:
             raise CaptureError(f"--mode {options.mode} requires --ledger-root")
         _require_untracked_b5_path(options.ledger_root, "--ledger-root")
+    if options.frozen_prefix_out is not None:
+        _require_untracked_b5_path(options.frozen_prefix_out, "--frozen-prefix-out")
     out_path = _resolve_out_path(options)
 
     secret = ""
@@ -793,8 +841,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         pin = None
     else:
-        pin_file = options.ledger_pin or _default_pin_path(options.ledger_root)
-        expected_pin = _read_pin_payload(pin_file) if pin_file.exists() else None
+        pin_file, expected_pin = _resolve_pin_file(options, out_path)
         if options.mode in ("capture", "capture-and-dry-run"):
             secret = _read_secret(options.env_file)
             client = MassiveBasicClient(secret)

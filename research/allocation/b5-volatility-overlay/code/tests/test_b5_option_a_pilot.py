@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 import json
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -212,6 +212,59 @@ def test_b5_pilot_dry_run_sidecar_paths_and_redaction(
         prefix_data["returns"],
     )
 
+    # Verify missing explicit pin path, existing unpinned ledger, and out==pin collision reject
+    with pytest.raises(CaptureError, match="explicit --ledger-pin does not exist"):
+        b5_option_a_pilot.main(
+            [
+                "--mode",
+                "capture",
+                "--start",
+                start.isoformat(),
+                "--end",
+                end.isoformat(),
+                "--ledger-root",
+                str(ledger_root),
+                "--ledger-pin",
+                str(tmp_path / "typo-pin.json"),
+                "--env-file",
+                str(env_file),
+            ]
+        )
+    with pytest.raises(CaptureError, match="out must differ from the sidecar pin"):
+        b5_option_a_pilot.main(
+            [
+                "--mode",
+                "capture",
+                "--start",
+                start.isoformat(),
+                "--end",
+                end.isoformat(),
+                "--ledger-root",
+                str(ledger_root),
+                "--out",
+                str(sidecar),
+                "--env-file",
+                str(env_file),
+            ]
+        )
+    saved_sidecar = sidecar.read_bytes()
+    sidecar.unlink()
+    with pytest.raises(CaptureError, match="existing ledger requires an existing pin file"):
+        b5_option_a_pilot.main(
+            [
+                "--mode",
+                "capture",
+                "--start",
+                start.isoformat(),
+                "--end",
+                end.isoformat(),
+                "--ledger-root",
+                str(ledger_root),
+                "--env-file",
+                str(env_file),
+            ]
+        )
+    sidecar.write_bytes(saved_sidecar)
     # Secret redaction actually masks secret substrings
     redacted = b5_option_a_pilot._redact_secrets(
         {"err": f"bearer {fake_secret}", "items": [fake_secret]}, [fake_secret]
@@ -241,7 +294,7 @@ def test_b5_pilot_dry_run_sidecar_paths_and_redaction(
                 "--env-file",
                 str(env_file),
                 "--out",
-                str(b5_option_a_pilot._TRACKED_PILOT_JSON),
+                str(b5_option_a_pilot._tracked_pilot_json()),
             ]
         )
     with pytest.raises(CaptureError, match="restricted to --phase full"):
@@ -460,11 +513,11 @@ def test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_
     records = _verify_ledger(ledger_root)
     pin = ledger_pin(records)
 
-    # Pre-revision cutoff ignores future 19:00 ET revision and matches 09:00 ET _total_return
+    # At freeze time (as_of=obs_base), prefix_post uses the $0.31 revision known by freeze time,
+    # whereas morning bundles at 09:00 ET see $0.30; all other 271 returns match _total_return.
     prefix_post = b5_option_a_pilot.build_frozen_prefix_from_ledger(
         ledger_root, pin, as_of=obs_base, trailing=False
     )
-    # Index 271 (rev_day) uses single revised $0.31 (not $0.30 + $0.31 = $0.61 double-count)
     rev_prior_close = Decimal(str(spy_bars[271]["c"]))
     rev_close = Decimal(str(spy_bars[272]["c"]))
     assert prefix_post.returns[271] == pytest.approx(
@@ -502,14 +555,55 @@ def test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_
             ),
             bundle.close_decision_at,
         )
-    before_rev = datetime.combine(rev_day, time(12, 0), EASTERN).astimezone(timezone.utc)
-    # Notice rev_day prices are captured at 20:15 ET; re-verify pre-revision on a cutoff after
-    # rev_day close (20:15) when revision arrives at 21:00 ET, or assert non-rev indices match.
     for idx in range(len(expected_returns)):
         if idx != 271:
             assert prefix_post.returns[idx] == expected_returns[idx]
     assert later_rev < obs_base
-    assert before_rev < later_rev
+
+    # Historical re-clocking keeps multiple price/distribution revisions strictly monotonic and
+    # prevents late revisions from becoming eligible at the initial session cutoff.
+    rev_price_at = obs_base + timedelta(minutes=5)
+    capture_raw(
+        ledger_root,
+        instrument="SPY",
+        record_kind="price",
+        source="massive",
+        source_id=sessions[272].isoformat(),
+        observed_at=rev_price_at,
+        raw=json.dumps(
+            {
+                **spy_bars[272],
+                "c": float(spy_bars[272]["c"]) + 0.25,
+                "session_date": sessions[272].isoformat(),
+                "price_basis": "raw",
+            }
+        ).encode(),
+    )
+    pin_with_dup = ledger_pin(_verify_ledger(ledger_root))
+    reclock_dir = tmp_path / "reclock_dup"
+    reclock_pin, rebased_count = b5_option_a_pilot._historical_market_ledger(
+        ledger_root, reclock_dir, pin_with_dup, _verify_ledger(ledger_root)
+    )
+    assert rebased_count > 0
+    prefix_reclocked = b5_option_a_pilot.build_frozen_prefix_from_ledger(
+        reclock_dir, reclock_pin, as_of=obs_base + timedelta(hours=2), trailing=False
+    )
+    assert len(prefix_reclocked.returns) == 272
+    reclock_bundles = resolve_b5_session_bundles(
+        reclock_dir,
+        expected_pin=reclock_pin,
+        instruments=("SPY", "BIL"),
+        sessions=[
+            (
+                sessions[272],
+                datetime.combine(sessions[272], time(9, 0), EASTERN),
+                datetime.combine(sessions[272], time(20, 30), EASTERN),
+            )
+        ],
+    )
+    # Initial 20:30 ET bundle still sees original close and $0.30 morning dividend.
+    assert reclock_bundles[0].prices["SPY"][1] == spy_bars[272]["c"]
+    assert reclock_bundles[0].morning_actions.distributions[0]["per_share"] == 0.30
 
     # Cutoff before the 273rd close fails closed instead of silently reading future prices
     early_cutoff = datetime.combine(sessions[-2], time(15, 0), EASTERN).astimezone(timezone.utc)
@@ -693,4 +787,85 @@ def test_b5_pilot_morning_and_evening_fallback_recovery(tmp_path: Path) -> None:
                     datetime.combine(d1, time(20, 30), EASTERN),
                 ),
             ),
+        )
+
+
+def test_b5_ssga_snapshot_conflict_aborts_before_append_and_pin_recovery(tmp_path: Path) -> None:
+    d1 = date(2026, 12, 9)
+    wb = _ssga_workbook()
+    wb_sha = b5_option_a_pilot.hashlib.sha256(wb).hexdigest()
+    root = tmp_path / "snap_ledger"
+    cap = capture_option_a_window(
+        root,
+        start=d1,
+        end=d1,
+        bars_by_ticker={"SPY": [_bar(d1, 600.0, 601.0)], "BIL": [_bar(d1, 91.5, 91.5)]},
+        dividends_by_ticker={"SPY": [], "BIL": []},
+        splits_by_ticker={"SPY": [], "BIL": []},
+        observed_at=datetime.combine(d1, time(20, 20), EASTERN).astimezone(timezone.utc),
+        issuer_distributions={"SPY": [], "BIL": []},
+        issuer_splits=(),
+        issuers=_B5_ISSUERS,
+    )
+    obs_before = (root / "observations.jsonl").read_bytes()
+
+    # Corrupt cached workbook on disk -> capture must abort before appending any ledger rows
+    issuer_dir = root / "issuer"
+    issuer_dir.mkdir(parents=True, exist_ok=True)
+    (issuer_dir / f"ssga-{wb_sha[:12]}.xlsx").write_bytes(b"corrupted")
+
+    def open_massive(request: Request, *, timeout: float = 30.0) -> io.BytesIO:
+        if "/range/" in request.full_url:
+            return io.BytesIO(
+                json.dumps({"adjusted": False, "results": [_bar(d1, 600.0, 601.0)]}).encode()
+            )
+        return io.BytesIO(json.dumps({"results": []}).encode())
+
+    client = MassiveBasicClient(
+        "test-only",
+        urlopen_fn=open_massive,
+        sleep_fn=lambda _: None,
+        monotonic_fn=lambda: 0.0,
+    )
+    with pytest.raises(CaptureError, match="workbook snapshot hash mismatch"):
+        b5_option_a_pilot._capture_b5(
+            root,
+            d1,
+            d1,
+            client,
+            cap["ledger_pin"],
+            urlopen_fn=lambda *_, **__: io.BytesIO(wb),
+        )
+    assert (root / "observations.jsonl").read_bytes() == obs_before
+
+    # Interrupted pin recovery accepts strictly extending head and rejects truncated prefix
+    pre_pin = cap["ledger_pin"]
+    capture_raw(
+        root,
+        instrument="SPY",
+        record_kind="action_coverage",
+        source="massive",
+        source_id=f"distribution:{date(2026, 12, 10).isoformat()}",
+        observed_at=datetime.combine(date(2026, 12, 10), time(8, 40), EASTERN).astimezone(
+            timezone.utc
+        ),
+        raw=json.dumps(
+            {
+                "stream": "distribution",
+                "start_date": "2026-12-10",
+                "end_date": "2026-12-10",
+                "events": [],
+                "complete": True,
+            }
+        ).encode(),
+    )
+    recovered = b5_option_a_pilot._recover_interrupted_pin(root, pre_pin)
+    assert recovered["record_count"] == pre_pin["record_count"] + 1
+    with pytest.raises(CaptureError, match="not a valid ledger prefix"):
+        b5_option_a_pilot._recover_interrupted_pin(
+            root, {"record_count": 2, "final_record_sha256": "0" * 64}
+        )
+    with pytest.raises(CaptureError, match="fewer records"):
+        b5_option_a_pilot._recover_interrupted_pin(
+            root, {"record_count": pre_pin["record_count"] + 5, "final_record_sha256": "0" * 64}
         )

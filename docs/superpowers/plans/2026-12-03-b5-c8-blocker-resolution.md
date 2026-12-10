@@ -10,7 +10,7 @@
 
 **Spec:** [Approved blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); preserve the [approved B5/C8 design](../specs/2026-12-03-b5-c8-full-triage-testing-design.md).
 
-Phase status: Running. B5 offline completion (Tasks 1–7) and two-vendor independent review (`codex/gpt-6.2-sol`, `claudeAgent/claude-sonnet-5-5`) are Done under Option A-B5 (`DTB3` deferred), while authenticated Option A-B5 capture and prospective registration remain Waiting on owner approval. The [C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
+Phase status: Running. B5 offline completion (Tasks 1–7) and two-vendor independent review (`codex/gpt-6.2-sol`, `claudeAgent/claude-sonnet-5-5`) are Done under Option A-B5 (`DTB3` deferred); on `2026-12-10T07:06:33+00:00` the owner authorized `$10,000` per arm (`"10k and I approve"`), live Option A-B5 pilot verification is Done (`2024-12-10`–`2026-12-09`, `501` sessions, `273`-close `SPY` warm-up verified), and prospective registration + collector activation + manual/follow-up receipt/ICI settlement gates remain in progress. The [C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
 
 ## Global constraints
 

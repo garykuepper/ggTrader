@@ -45,8 +45,6 @@ from ggTrader.lab.research_accounting_journal import (
 
 _C8_ISSUERS = {"SPY": "state_street", "SSO": "proshares"}
 _B5_ISSUERS = {"SPY": "state_street", "BIL": "state_street"}
-# Keep the legacy C8 issuer map exported for massive_c8_client callers.
-_ISSUERS = _C8_ISSUERS
 _MARKET_TIME = ZoneInfo("America/New_York")
 _B5_COST_RATE = 0.0005
 _B5_COST_TOLERANCE = 1e-9
