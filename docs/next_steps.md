@@ -299,6 +299,7 @@ Each decision stands alone, so answering one does not answer the others. The rea
 | Membership check (is our list of S&P 500 members still current) | Saturdays, 06:00 Pacific. Look for its heartbeat message. |
 | Database dump (a full backup copy) | Sundays, 04:30 Pacific. |
 | Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Last slot 2027-11-03. Its supervision job is paused (since 2026-11-06, reason unknown), so the manual checks under calendar actions below apply. |
+| C8 Option A SPY/SSO daily capture (`ggtrader-c8-capture.timer`, read-only ledger append into `data/c8_option_a/prospective-c8-2026-12-10`, no orders) | Weekdays, 20:30 Eastern (17:30 Pacific). Enabled 2026-12-09. |
 
 ## Calendar actions (done by hand)
 
