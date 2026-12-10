@@ -247,7 +247,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 |---|---|---|
 | Build and test bounded remote lead probes | Done | [Task 1](superpowers/plans/2026-12-09-free-data-lead-validation.md#task-1-scaffold-study--bounded-remote-downloadheader-probe) |
 | Measure the overlap of held OSAP and CRSP keys | Done | [Task 2](superpowers/plans/2026-12-09-free-data-lead-validation.md#task-2-local-osap-vs-crsp-permno-overlap-module) |
-| Run and report the live data lead audit | Done | [Task 3](superpowers/plans/2026-12-09-free-data-lead-validation.md#task-3-audit-driver-coderunpy-live-run-scoreboard-report--verification) |
+| Run and report the live data audit for 25 targets | Done | [Task 3](superpowers/plans/2026-12-09-free-data-lead-validation.md#task-3-audit-driver-coderunpy-live-run-scoreboard-report--verification) |
 
 ## B5 and C8 blocker resolution
 

@@ -84,7 +84,8 @@ accounting cutoff. Owner approval and verified capture are open.
 
 ## 2026-12-09: free-data lead audit
 
-The audit probed 23 targets. Eight returned a sample or metadata, and Wikimedia supplied
-pageview fields from one hourly file. The held Open Source Asset Pricing file matched all
-3,304,462 security-month keys in the held CRSP file. Predictor availability on the labeled
-dates still needs verification. [Audit report](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
+The clean audit probed 25 targets. Two met required-field checks, ten returned partial
+evidence, two were listed without a sample, two returned access blocks, and nine were
+unverified. The held Open Source Asset Pricing file matched all 3,304,462 security-month
+keys in the held CRSP file. Predictor availability on the labeled dates still needs
+verification. [Audit report](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).

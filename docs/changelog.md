@@ -1,9 +1,11 @@
 # Changelog
 
-- 2026-12-09. Added the free-data audit driver, ran all 23 bounded remote probes, and saved
-  the scoreboard and raw results. Eight targets returned a sample or metadata. The held OSAP
-  file matched all 3,304,462 distinct CRSP security-month keys, or 59.60% of OSAP keys.
-  The two local files were read inside the memory cap. There were zero database writes.
+- 2026-12-09. Fixed the host header on cross-host redirects, added Chicago Fed NFCI and
+  EIA heating oil, and reran the free-data audit from a clean commit. Twelve of 25 targets
+  returned a sample or metadata. Cboe VIX3M and Chicago Fed NFCI/ANFCI met the required-field
+  checks, and both earnings-estimate files exposed their schemas. The held OSAP file matched
+  all 3,304,462 distinct CRSP security-month keys, or 59.60% of OSAP keys. The run read both
+  held files inside the memory cap and made zero database writes.
   [Audit report](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md)
 
 - 2026-12-09. The free-data lead audit uses the local Kaggle CLI for individual CSV files whose

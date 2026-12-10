@@ -5,7 +5,7 @@
 **Status** Done. Bounded probes and the held-file overlap are recorded in the
 [live audit report](../../../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
 
-**Goal:** Scaffold one `research/audits/free-data-lead-audit/` study that tests technical free downloadability and real schemas across all ~15 candidate leads (small samples only) and measures direct `(permno, yyyymm)` overlap between the held `OSAP` `Predictors.parquet` and held `CRSP` `crsp_1968_2024_daily_cleaned.parquet`.
+**Goal:** Scaffold one `research/audits/free-data-lead-audit/` study that tests technical free downloadability and real schemas across 25 remote targets with small samples and measures direct `(permno, yyyymm)` overlap between the held `OSAP` `Predictors.parquet` and held `CRSP` `crsp_1968_2024_daily_cleaned.parquet`.
 
 **Architecture:** All study modules live under `research/audits/free-data-lead-audit/code/` (using `ggTrader.utils.study.bootstrap(__file__)`), with unit tests under `code/tests/` marked `pytest.mark.study`. Remote probes use bounded byte reads (`Range` / `<= 1 MB`) and metadata APIs (Kaggle CLI file lists, Hugging Face tree API) without touching multi-GB archives, while the `OSAP` overlap module reads only key columns via `pyarrow`.
 
@@ -24,8 +24,7 @@
 
 ## Review Focus
 
-- **Server ignores HTTP `Range` and streams gigabytes:** `probe_http_sample` must bound `resp.read(max_bytes + 1)` and never drain unbounded streams. Pinned in `code/tests/test_probe_leads.py`.
-- **HTML login/block page returned with HTTP `200`:** Header/schema parser must reject HTML responses (`<!doctype html`, `<html`) instead of treating HTML markup as CSV columns. Pinned in `code/tests/test_probe_leads.py`.
+- **HTTP range, redirects and HTML.** Bound reads to `max_bytes` and close redirect responses without reading them. Keep the sample headers and discard the prior host header on each hop. Record ordinary HTML pages as unverified and login walls as blocked. Pinned in `code/tests/test_probe_leads.py`.
 - **`OSAP` carry-forward rows or nulls past `CRSP` end:** Overlap calculation must drop/count null keys cleanly and report overlap separately through `202412` and rows past `202412`/`202512`. Pinned in `code/tests/test_osap_overlap.py`.
 - **Top-level side effects break `test_scripts_have_help.py` or `study.py check`:** `code/run.py` must parse `--help` before importing heavy libraries (`pyarrow`) or reading disk. Pinned in `code/tests/test_run.py`.
 - **Held `meliodaz` CRSP duplicates treated as new discoveries:** Audit must flag `meliodaz` files already listed in `/media/thesix/ggTrader-data/market-data/crsp-kaggle/parquet_schemas.json` and check companion files only for missing fields (volume, `DLRET`, `DSENAMES`). Pinned in `code/tests/test_probe_leads.py`.
@@ -45,7 +44,7 @@ Done. The implementation and follow-up fixes passed targeted checks and review.
 - Produces in `probe_leads.py`:
   - `LeadSpec` dataclass (`lead_id: str`, `family: str`, `kind: str`, `target: str`, `notes: str`)
   - `LeadProbeResult` dataclass (`lead_id: str`, `family: str`, `downloadable: bool`, `status: str`, `columns: list[str]`, `sample_rows: int`, `date_span: str`, `size_info: str`, `verdict: str`, `error: str | None = None`)
-  - `DEFAULT_LEADS: tuple[LeadSpec, ...]` (covers all ~15 remote leads + `meliodaz` companion check + Bräuer PDF check)
+  - `DEFAULT_LEADS: tuple[LeadSpec, ...]` (25 targets, including `meliodaz` companions and the Bräuer PDF)
   - `looks_like_html(raw: bytes) -> bool`
   - `extract_csv_header(raw: bytes) -> list[str]`
   - `probe_http_sample(lead: LeadSpec, max_bytes: int = 262_144, timeout: float = 20.0) -> LeadProbeResult`
@@ -235,7 +234,7 @@ git commit -m "feat(audit): add local OSAP vs CRSP PERMNO overlap check"
 
 ### Task 3: Audit Driver (`code/run.py`), Live Run, Scoreboard Report & Verification
 
-Done. All 23 lead outcomes and the overlap of 3,304,462 security-months are in the
+Done. All 25 lead outcomes and the overlap of 3,304,462 security-months are in the
 [audit report](../../../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
 
 **Files:**
@@ -318,7 +317,7 @@ Expected: All pass.
 
 Run:
 ```bash
-scripts/run_capped.sh .venv/bin/python research/audits/free-data-lead-audit/code/run.py
+GGT_RUN_MEM_MAX=6G scripts/run_capped.sh .venv/bin/python research/audits/free-data-lead-audit/code/run.py
 ```
 Inspect `_summary.json` and write `research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md` following `research/TEMPLATE-research-report.md`, plus update `docs/changelog.md` and `STUDIES_MIN_COLLECTED` in `tests/tiers.py` if required by `--studies`.
 
@@ -327,7 +326,7 @@ Inspect `_summary.json` and write `research/audits/free-data-lead-audit/2026-12-
 Run:
 ```bash
 .venv/bin/python scripts/study.py check research/audits/free-data-lead-audit
-scripts/run_tests.sh --studies -q
+scripts/run_tests.sh --studies --collect-only -q
 scripts/run_tests.sh tests/scripts/test_scripts_have_help.py -q
 scripts/run_tests.sh tests/test_tiers.py -q
 git add research/audits/free-data-lead-audit docs/changelog.md docs/history.md \

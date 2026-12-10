@@ -1,5 +1,5 @@
 {
-  "started_utc": "2026-12-10T07:01:52+00:00",
+  "started_utc": "2026-12-10T07:40:49+00:00",
   "remote_skipped": false,
   "leads": [
     {
@@ -11,32 +11,86 @@
       "sample_rows": 0,
       "date_span": "",
       "size_info": "22,225 bytes sampled",
-      "verdict": "Blocked / Missing Needed Fields",
+      "verdict": "Unverified / Missing Needed Fields",
       "error": "HTML response. No data file was retrieved."
     },
     {
       "lead_id": "jwigginton-sp500-eps",
       "family": "equity",
-      "downloadable": false,
-      "status": "HTTP 404",
-      "columns": [],
+      "downloadable": true,
+      "status": "HTTP 206",
+      "columns": [
+        "symbol",
+        "date",
+        "current_qtr",
+        "no_of_analysts_current_qtr",
+        "next_qtr",
+        "no_of_analysts_next_qtr",
+        "current_year",
+        "no_of_analysts_current_year",
+        "next_year",
+        "no_of_analysts_next_year",
+        "avg_estimate_current_qtr",
+        "avg_estimate_next_qtr",
+        "avg_estimate_current_year",
+        "avg_estimate_next_year",
+        "low_estimate_current_qtr",
+        "low_estimate_next_qtr",
+        "low_estimate_current_year",
+        "low_estimate_next_year",
+        "high_estimate_current_qtr",
+        "high_estimate_next_qtr",
+        "high_estimate_current_year",
+        "high_estimate_next_year",
+        "year_ago_eps_current_qtr",
+        "year_ago_eps_next_qtr",
+        "year_ago_eps_current_year",
+        "year_ago_eps_next_year"
+      ],
       "sample_rows": 0,
       "date_span": "",
-      "size_info": "data/train-00000-of-00001.parquet (74,376 bytes listed); ",
-      "verdict": "Unverified / Missing Needed Fields",
-      "error": "Not Found"
+      "size_info": "data/train-00000-of-00001.parquet (74,376 bytes listed); 74,376 bytes sampled of 74,376 bytes; Parquet footer inspected",
+      "verdict": "Downloadable / Partial",
+      "error": null
     },
     {
       "lead_id": "chuyin-eps",
       "family": "equity",
-      "downloadable": false,
-      "status": "HTTP 404",
-      "columns": [],
+      "downloadable": true,
+      "status": "HTTP 206",
+      "columns": [
+        "symbol",
+        "date",
+        "current_qtr",
+        "no_of_analysts_current_qtr",
+        "next_qtr",
+        "no_of_analysts_next_qtr",
+        "current_year",
+        "no_of_analysts_current_year",
+        "next_year",
+        "no_of_analysts_next_year",
+        "avg_estimate_current_qtr",
+        "avg_estimate_next_qtr",
+        "avg_estimate_current_year",
+        "avg_estimate_next_year",
+        "low_estimate_current_qtr",
+        "low_estimate_next_qtr",
+        "low_estimate_current_year",
+        "low_estimate_next_year",
+        "high_estimate_current_qtr",
+        "high_estimate_next_qtr",
+        "high_estimate_current_year",
+        "high_estimate_next_year",
+        "year_ago_eps_current_qtr",
+        "year_ago_eps_next_qtr",
+        "year_ago_eps_current_year",
+        "year_ago_eps_next_year"
+      ],
       "sample_rows": 0,
       "date_span": "",
-      "size_info": "data/train-00000-of-00001-105ea20aab97957b.parquet (123,905 bytes listed); ",
-      "verdict": "Unverified / Missing Needed Fields",
-      "error": "Not Found"
+      "size_info": "data/train-00000-of-00001-105ea20aab97957b.parquet (123,905 bytes listed); 123,905 bytes sampled of 123,905 bytes; Parquet footer inspected",
+      "verdict": "Downloadable / Partial",
+      "error": null
     },
     {
       "lead_id": "equitai-pit-scores",
@@ -88,7 +142,7 @@
         "RF"
       ],
       "sample_rows": 1185,
-      "date_span": "",
+      "date_span": "1926-07-01 to 2025-03-01",
       "size_info": "BAC_daily_download_dump.ipynb (34,480 bytes); F-F_Research_Data_Factors.csv (34,101 bytes); bac_monthly_data.parquet (96,774,971 bytes); bac_monthly_ret.parquet (8,778 bytes); bac_monthly_retv2.parquet (15,205 bytes); crsp_1968_2024_daily_cleaned.parquet (575,866,343 bytes) \u2014 already held (filename match); crsp_daily_log_returns_features.parquet (1,231,308,261 bytes); crsp_daily_log_returns_features_p2.parquet (2,204,636,468 bytes); crsp_daily_log_returns_features_p2_v2.parquet (2,750,237,191 bytes); crsp_daily_log_returns_features_p3.parquet (77,189,747 bytes); crsp_daily_log_returns_features_p3_v2.parquet (97,398,989 bytes); crsp_daily_log_returns_features_p4_v2.parquet (8,230,961 bytes); daily_df_crps_dump.parquet (693,078,454 bytes) \u2014 already held (filename match); daily_df_mkt_ret.parquet (313,516,938 bytes); monthly_corr_vol.parquet (53,284,466 bytes); sample F-F_Research_Data_Factors.csv; 34,101 bytes sampled; Delimited text",
       "verdict": "Downloadable / Partial",
       "error": null
@@ -138,7 +192,7 @@
       "sample_rows": 0,
       "date_span": "",
       "size_info": "75,098 bytes sampled",
-      "verdict": "Blocked / Missing Needed Fields",
+      "verdict": "Unverified / Missing Needed Fields",
       "error": "HTML response. No data file was retrieved."
     },
     {
@@ -150,7 +204,7 @@
       "sample_rows": 0,
       "date_span": "",
       "size_info": "111,782 bytes sampled",
-      "verdict": "Blocked / Missing Needed Fields",
+      "verdict": "Unverified / Missing Needed Fields",
       "error": "HTML response. No data file was retrieved."
     },
     {
@@ -239,20 +293,26 @@
       "sample_rows": 0,
       "date_span": "",
       "size_info": "119,059 bytes sampled",
-      "verdict": "Blocked / Missing Needed Fields",
+      "verdict": "Unverified / Missing Needed Fields",
       "error": "HTML response. No data file was retrieved."
     },
     {
       "lead_id": "cboe-vix3m",
       "family": "macro",
-      "downloadable": false,
-      "status": "HTTP 307",
-      "columns": [],
-      "sample_rows": 0,
-      "date_span": "",
-      "size_info": "",
-      "verdict": "Unverified / Missing Needed Fields",
-      "error": "Temporary Redirect"
+      "downloadable": true,
+      "status": "HTTP 200",
+      "columns": [
+        "DATE",
+        "OPEN",
+        "HIGH",
+        "LOW",
+        "CLOSE"
+      ],
+      "sample_rows": 4333,
+      "date_span": "2009-09-18 to 2026-12-09",
+      "size_info": "221,008 bytes sampled; Delimited text",
+      "verdict": "Downloadable + Has Needed Fields",
+      "error": null
     },
     {
       "lead_id": "fraser-h15",
@@ -265,6 +325,26 @@
       "size_info": "",
       "verdict": "Unverified / Missing Needed Fields",
       "error": "The read operation timed out"
+    },
+    {
+      "lead_id": "chicagofed-nfci",
+      "family": "macro",
+      "downloadable": true,
+      "status": "HTTP 200",
+      "columns": [
+        "Friday_of_Week",
+        "NFCI",
+        "ANFCI",
+        "Risk",
+        "Credit",
+        "Leverage",
+        "Nonfinancial_Leverage"
+      ],
+      "sample_rows": 2886,
+      "date_span": "1971-01-08 to 2026-04-24",
+      "size_info": "147,619 bytes sampled; Delimited text",
+      "verdict": "Downloadable + Has Needed Fields",
+      "error": null
     },
     {
       "lead_id": "bis-cbpol",
@@ -287,7 +367,19 @@
       "sample_rows": 0,
       "date_span": "",
       "size_info": "11,758 bytes sampled of 11,758 bytes",
-      "verdict": "Blocked / Missing Needed Fields",
+      "verdict": "Unverified / Missing Needed Fields",
+      "error": "HTML response. No data file was retrieved."
+    },
+    {
+      "lead_id": "eia-heating-oil",
+      "family": "futures-fx",
+      "downloadable": false,
+      "status": "HTTP 206",
+      "columns": [],
+      "sample_rows": 0,
+      "date_span": "",
+      "size_info": "23,697 bytes sampled of 23,697 bytes",
+      "verdict": "Unverified / Missing Needed Fields",
       "error": "HTML response. No data file was retrieved."
     },
     {
@@ -299,7 +391,7 @@
       "sample_rows": 0,
       "date_span": "",
       "size_info": "55,023 bytes sampled",
-      "verdict": "Blocked / Missing Needed Fields",
+      "verdict": "Unverified / Missing Needed Fields",
       "error": "HTML response. No data file was retrieved."
     }
   ],
@@ -338,9 +430,9 @@
   },
   "osap_overlap_error": null,
   "provenance": {
-    "git_sha": "5139841d5a7410d483822c5d63ed84408a467bf5",
-    "git_dirty": true,
-    "diff_sha256": "edf6229b59f589cdc750a22f96cbd24169f943222776e632beb836a6b683cf77",
+    "git_sha": "7591c9584fa05b70314cdac55ae23b20a0a44a05",
+    "git_dirty": false,
+    "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13"
   }

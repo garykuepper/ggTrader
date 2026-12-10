@@ -333,6 +333,10 @@ Each decision stands alone, so answering one does not answer the others. The rea
 
 Each item says what it waits for.
 
+- Before using OSAP in a historical test, verify when each predictor value was available
+  and check the held-file key match against the intended CRSP release. The two retrieved
+  earnings-estimate files also need row-level date coverage and release or revision checks.
+  [Free-data audit](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
 - Before a rule uses a tax-lot engine, check that specific engine against a hand-checked year. The 2026-12-02 chronological example matched `TaxLotBook` on one synthetic case; it does not validate that whole engine or the distinct historical A23 `Book`.
 - When a study proposes walk-forward runs, review how they fall back when a fold fails, before that study runs. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
 - Design the two-symbol paper sweep (parking idle cash in two funds) only after paper trading has restarted and its orders have been compared with the backtest. Building it is a separate owner decision. Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
