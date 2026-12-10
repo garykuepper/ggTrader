@@ -1,7 +1,7 @@
 # C8 SPY and SSO prospective registration proposal
 
 **Draft timestamp** — 2026-12-09T22:10:54Z  
-**State** — Proposal awaiting approval. The study has no registered start or score.  
+**State** — **Registered and running** (`--eval-start 2026-12-10`, `--eval-end 2027-09-30`, `$10,000` fresh cash across 6 arms; no score recorded yet). Approved `2026-12-10T02:26:26+00:00`, initialized `2026-12-10T02:28:25.550679+00:00`, registered `2026-12-10T02:29:30.617446+00:00` ([registration pin](_sso_allocation_prospective_registration.json)).  
 **Decision** — Compare keeping 70% SPY and 30% SSO with moving to 85% SPY
 and 15% SSO. Report the trade-off between after-tax wealth and drawdown, the
 largest fall from a prior high, without a numerical pass bar.
@@ -171,5 +171,14 @@ summary saved without raw quotes in [pilot JSON](_sso_allocation_option_a_pilot.
   (expected around `2026-12-18`) requires an explicit attested October–December issuer `declaration`
   record so `v25` can verify IRC §852(b)(7) spillover treatment fail-closed.
 
-Final prospective registration still awaits Decision #2 (`--eval-start` and exact opening capital
-or attested opening lots).
+Final prospective registration was approved on `2026-12-10T02:26:26+00:00` and recorded in
+[registration pin](_sso_allocation_prospective_registration.json):
+- `--eval-start`: **`2026-12-10`** (signal baseline session `2026-12-09`, captured and reconciled under
+  `data/c8_option_a/prospective-c8-2026-12-10` with `record_count=12`,
+  `final_record_sha256=a175f114ac64d29010ff4eb5d4952425754daedad41c109a9341b4edf9b3dc97`).
+- `--eval-end`: **`2027-09-30`**, terminal accounting cutoff **`2028-06-30T23:59:59-04:00`**.
+- Opening book: **`$10,000` fresh cash** across the 6 fresh-cash arms (`spy`, `70_30`, `85_15`,
+  `static_125`, `static_150`, `sso`); the inherited `70_30 -> 85_15` transition pair remains
+  deferred unless attested opening lots are separately supplied.
+- Operational reminder: attach an attested October–December issuer `declaration` record for
+  upcoming December `SPY` Q4 ex-dates (~`2026-12-18`).

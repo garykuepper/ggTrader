@@ -1,7 +1,7 @@
 # Next Steps
 
-The C8 SPY/SSO Option A pilot is verified live against Massive Stocks Basic and State Street/ProShares feeds (501 sessions `2024-12-09–2026-12-08`, plus multi-year split, cross-year `ric` dividend, and cash-funded year-turn `close_and_fund` dry-runs; HIFO shortfall funding is covered by unit tests). The open decision is approving formal prospective registration (`--eval-start`, opening book, scoring end `2027-09-30`, terminal accounting through `2028-06-30`), and ensuring an attested October-to-December issuer `declaration` record is supplied for December Q4 `SPY` `ric` payouts.
-[Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md), [Option A pilot verification](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json).
+C8 SPY/SSO prospective Option A tracking is **registered and running** (`--eval-start 2026-12-10`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`, `$10,000` fresh cash across the 6 arms; baseline initialized through `2026-12-09` with pin `a175f114...`). Keep capturing daily sessions into `data/c8_option_a/prospective-c8-2026-12-10` and attach an attested October-to-December issuer `declaration` record for upcoming December Q4 `SPY` `ric` payouts (~`2026-12-18`).
+[Prospective registration](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json), [Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md), [Option A pilot verification](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json).
 
 2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
 without the two-vendor review unavailable in this session. This does not clear the source,
@@ -231,9 +231,9 @@ on a verified historical warm-up or a later owner decision.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
 both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
-are Done. Option A is the chosen source at $0/month. Authenticated capture,
-forward readiness and registration remain Waiting on separate owner approvals. Real historical execution
-opens remain outside Option A. The scoped bridge, journal and allocation
+are Done. Option A is the chosen source at $0/month, and prospective registration
+(`--eval-start 2026-12-10`, `--eval-end 2027-09-30`) is now Running (`a175f114...`). Real
+historical execution opens remain outside Option A. The scoped bridge, journal and allocation
 fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).
 
 B5 accounting acceptance is Running with a [versioned blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md). Verified provider inputs, a reviewed source-to-owner bridge, real-input reconciliation and resolution of excluded tax cases are required before a new acceptance decision.
@@ -256,7 +256,7 @@ The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 
-No forward rule is registered. A forward rule is one we commit to before its test dates arrive, so new prices can judge it. None exists, so the collected prices are not being scored against anything yet.
+No standing stock-picking rule is registered in production. One separate research study (`C8 SPY/SSO` under Option A, [registration record](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json)) is registered for forward scoring (`--eval-start 2026-12-10` through `2027-09-30`); it places zero live or paper broker orders.
 
 Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, verified complete history and accounting acceptance remain open.
 
@@ -266,8 +266,8 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 ## Decisions for the owner
 
-1. The paper account: keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.
-2. Pushing to the shared repository: everything through `982b7e80` (2026-12-09 C8 completion merge) is pushed. Later Option A pilot commits wait for your word.
+1. The paper account: replaced the old paper account (`AVB` frozen holding) with fresh `$10,000` Alpaca paper keys (`status=ACTIVE`, `0` positions) in `.env`; a written clean-start decision and dry-run comparison are still required before restarting the paper trader.
+2. Pushing to the shared repository: `b5b4d4c7` (Option A pilot) is pushed; prospective registration commit follows on `main`.
 3. Restarting the paper trader: the trader and its schedule stay stopped until you say so.
 4. Deploying new code, which is separate from restarting: new code reaches the live container only through the image build, and only if you say so.
 
@@ -277,15 +277,15 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 7. Which of the remaining candidate backlog audit recommendations to pursue beyond B5 and C8 remains an open owner decision.
 8. At the 2027-09-30 allocation checkpoint, review the completed evidence; the account's funding remains unverified. The 85/15 arm and illustrative existing-lot transition are research scenarios, not a policy change. A24 needs a separate decision after the allocation baseline; B13 is not automatically promoted.
 
-9. C8 capture and registration: the authenticated Option A pilot is verified
-   ([pilot summary](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json),
-   ledger pin `7b0914af4e212b0724c7dccaa0a51d2486c8b5f720c50fb5ae55ac4179e6c983`), confirming
-   501-session `2024-12-09–2026-12-08` capture, year-turn HIFO funding, splits, and Q4 `SPY` `ric`
-   rules (requiring an issuer Oct–Dec `declaration` record for upcoming December Q4 dividends).
-   Remaining owner sign-off is approving formal prospective registration: exact first scoring
-   session (`--eval-start`), choice of fresh cash or attested opening lots, `2027-09-30` scoring end,
-   and `2028-06-30` terminal accounting cutoff. A paid subscription still requires separate approval.
-   [Decision list](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md#decisions-requiring-explicit-owner-approval).
+9. C8 capture and registration: **Approved & registered `2026-12-10T02:29:30Z`**
+   ([registration record](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json),
+   [proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md)).
+   Initialized Option A ledger `data/c8_option_a/prospective-c8-2026-12-10` through
+   `2026-12-09` (`record_count=12`, pin `a175f114ac64d29010ff4eb5d4952425754daedad41c109a9341b4edf9b3dc97`),
+   scoring `--eval-start 2026-12-10` through `--eval-end 2027-09-30` with `$10,000` fresh
+   cash across the 6 fresh-cash arms and terminal accounting cutoff `2028-06-30`. Next
+   operational gate is supplying an issuer Oct–Dec `declaration` record ahead of the December
+   Q4 `SPY` ex-date (~`2026-12-18`). Paid subscriptions still require separate approval.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

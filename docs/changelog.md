@@ -1,5 +1,13 @@
 # Changelog
 
+- 2026-12-09. Registered C8 `SPY`/`SSO` prospective evaluation under `$0/month` Option A
+  (`--eval-start 2026-12-10`, `--eval-end 2027-09-30`, terminal cutoff `2028-06-30 23:59:59 ET`,
+  `$10,000` fresh cash across all 6 fresh-cash arms; inherited transition pair deferred without
+  attested lots). Initialized `.gitignore`d `data/c8_option_a/prospective-c8-2026-12-10` across
+  `2026-12-08–2026-12-09` (`12` reconciled records, `final_record_sha256: a175f114...`).
+  [Registration pin](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json),
+  [Proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md).
+
 - 2026-12-09. Verified the authenticated C8 Option A pilot end-to-end against live Massive
   Stocks Basic and State Street/ProShares feeds. Reduced session-bundle verification from 4x to 1x
   full ledger scans, scoped the midnight-ET settlement cutoff fix strictly to non-RIC `receive`,

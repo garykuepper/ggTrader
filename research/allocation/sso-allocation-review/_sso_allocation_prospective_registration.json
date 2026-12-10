@@ -1,0 +1,70 @@
+{
+  "study": "sso-allocation-review",
+  "kind": "prospective_registration",
+  "status": "registered",
+  "approved_at": "2026-12-10T02:26:26+00:00",
+  "initialized_at": "2026-12-10T02:28:25.550679+00:00",
+  "registered_at": "2026-12-10T02:29:30.617446+00:00",
+  "eval_start": "2026-12-10",
+  "signal_baseline_session": "2026-12-09",
+  "eval_end": "2027-09-30",
+  "terminal_accounting_cutoff": "2028-06-30T23:59:59-04:00",
+  "opening_book": {
+    "mode": "fresh_cash",
+    "capital_per_arm": 10000.0,
+    "arms": [
+      "spy",
+      "70_30",
+      "85_15",
+      "static_125",
+      "static_150",
+      "sso"
+    ],
+    "inherited_transition_pair": "deferred_no_attested_lots"
+  },
+  "ledger_root_relative": "data/c8_option_a/prospective-c8-2026-12-10",
+  "ledger_pin": {
+    "record_count": 12,
+    "final_record_sha256": "a175f114ac64d29010ff4eb5d4952425754daedad41c109a9341b4edf9b3dc97"
+  },
+  "initialization_reconciliation": {
+    "ok": true,
+    "aligned": true,
+    "start": "2026-12-08",
+    "end": "2026-12-09",
+    "calendar_days": 2,
+    "missing_days": {
+      "SPY": [],
+      "SSO": []
+    },
+    "extra_days": {
+      "SPY": [],
+      "SSO": []
+    },
+    "price_errors": {
+      "SPY": [],
+      "SSO": []
+    },
+    "split_mismatches": {},
+    "dividend_mismatches": {}
+  },
+  "provenance": {
+    "git_sha": "b5b4d4c788380a35429543b36f40ba14cc607272",
+    "git_dirty": true,
+    "diff_sha256": "df8d8c0fdddf521c704d1e0ef0ae78d40834d4106adc679af3e37761a3b40010",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "pin_source": "captured",
+    "observed_at": "2026-12-10T02:28:25.550679+00:00",
+    "historical_market_records_reclocked": 0,
+    "code_sha256": {
+      "research/allocation/sso-allocation-review/code/option_a_pilot.py": "cf40f4ba000cb907354d76b1b17de3475dd082516327457f68c4a46c00622404",
+      "research/allocation/sso-allocation-review/code/run.py": "a7251c6fb1198f789c1aa495cec0a00c9e9aa4b79ccc48a3a5d11aa471ca4643",
+      "research/allocation/sso-allocation-review/code/metrics.py": "67aab8c71c6a813988265e96a0ee6513d467e52f0629dac802d0f359cff25cb0",
+      "src/ggTrader/lab/etf_provider_adapter.py": "a4f71101e679a562ba0c00e4bdb3a7f87bc68d560067cfcd00f79bfdf1e3e3c6",
+      "src/ggTrader/lab/massive_c8_client.py": "694c728cf75b9917a4b00574999c6cfa43838909e06abecd178a5d10bf7ad226",
+      "src/ggTrader/lab/research_accounting.py": "631975c9a644d50eae58ee2faf6c9a43552edcb72b8dc7cc3c240de3183dfe7e",
+      "src/ggTrader/lab/research_accounting_journal.py": "4a30847af36441006e02cf26d92cc245cf3890c57f15e6335d2df386aefeaecc"
+    }
+  }
+}
