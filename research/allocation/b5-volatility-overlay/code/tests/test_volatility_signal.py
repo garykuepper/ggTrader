@@ -314,3 +314,171 @@ def test_calculate_signal_rejects_short_or_mismatched_prefix() -> None:
             session_closes={early_session: time(13, 0)},
             frozen_prefix=valid_prefix,
         )
+
+
+def test_calculate_signal_rejects_arbitrary_decision_cutoff_and_decision_time() -> None:
+    prefix_sessions, early_session, next_session = _case_f_calendar()
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    fallback_cutoff = datetime.combine(next_session, FALLBACK_DECISION_TIME, EASTERN)
+    late_cutoff = fallback_cutoff + timedelta(seconds=1)
+    late_rows = [DatedReturn(early_session, late_cutoff, 0.02)]
+
+    with pytest.raises(ValueError, match="decision_cutoff|cutoff"):
+        calculate_signal(
+            [early_session],
+            late_rows,
+            early_session,
+            late_cutoff,
+            decision_time=FALLBACK_DECISION_TIME,
+            decision_cutoff=late_cutoff,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )
+
+    with pytest.raises(ValueError, match="decision_time"):
+        calculate_signal(
+            [early_session],
+            [DatedReturn(early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02)],
+            early_session,
+            datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN),
+            decision_time=time(19, 0),
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )
+
+    with pytest.raises(ValueError, match="decision_cutoff|cutoff"):
+        calculate_signal(
+            [early_session],
+            [DatedReturn(early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02)],
+            early_session,
+            datetime(2027, 11, 26, 20, 31, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            decision_cutoff=datetime(2027, 11, 26, 20, 31, tzinfo=EASTERN),
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )
+
+
+def test_calculate_signal_rejects_274_prefix_calendar_gaps_and_wrong_closes() -> None:
+    nyse = mcal.get_calendar("NYSE")
+    schedule = nyse.schedule(start_date="2026-10-26", end_date="2027-12-01")
+    all_sessions = [ts.date() for ts in schedule.index]
+    prefix_sessions = tuple(all_sessions[:273])
+    early_session = all_sessions[273]
+    monday_session = all_sessions[274]
+    tuesday_session = all_sessions[275]
+    valid_prefix = _case_f_prefix(prefix_sessions)
+
+    # 274-close prefix must fail exact 273-close length check.
+    prefix_274 = _case_f_prefix(tuple(all_sessions[:274]))
+    with pytest.raises(ValueError, match="273"):
+        calculate_signal(
+            [monday_session],
+            [DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.02)],
+            monday_session,
+            datetime(2027, 11, 29, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            frozen_prefix=prefix_274,
+        )
+
+    # 273-close prefix with a skipped NYSE session / holiday gap must fail.
+    gapped_sessions = prefix_sessions[:272] + (early_session,)
+    gapped_prefix = build_frozen_prefix(gapped_sessions, valid_prefix.returns)
+    with pytest.raises(ValueError, match="NYSE"):
+        calculate_signal(
+            [monday_session],
+            [DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.02)],
+            monday_session,
+            datetime(2027, 11, 29, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            frozen_prefix=gapped_prefix,
+        )
+
+    # Live calendar skipping Monday NYSE session must fail.
+    with pytest.raises(ValueError, match="NYSE"):
+        calculate_signal(
+            [early_session, tuesday_session],
+            [
+                DatedReturn(early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02),
+                DatedReturn(tuesday_session, datetime(2027, 11, 30, 16, 1, tzinfo=EASTERN), 0.0),
+            ],
+            tuesday_session,
+            datetime(2027, 11, 30, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )
+
+    # Live calendar skipping Friday after prefix end must fail.
+    with pytest.raises(ValueError, match="NYSE|prefix"):
+        calculate_signal(
+            [monday_session],
+            [DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.02)],
+            monday_session,
+            datetime(2027, 11, 29, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            frozen_prefix=valid_prefix,
+        )
+
+    # Fake 13:00 close on a regular NYSE session must fail.
+    with pytest.raises(ValueError, match="NYSE close|session_closes"):
+        calculate_signal(
+            [early_session, monday_session],
+            [
+                DatedReturn(early_session, datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN), 0.02),
+                DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.0),
+            ],
+            monday_session,
+            datetime(2027, 11, 29, 20, 30, tzinfo=EASTERN),
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes={early_session: time(13, 0), monday_session: time(13, 0)},
+            frozen_prefix=valid_prefix,
+        )
+
+
+def test_two_decision_fallback_then_next_evening_accepts_0900_and_rejects_090001() -> None:
+    prefix_sessions, early_session, monday_session = _case_f_calendar()
+    valid_prefix = _case_f_prefix(prefix_sessions)
+    monday_0900 = datetime.combine(monday_session, FALLBACK_DECISION_TIME, EASTERN)
+    monday_2030 = datetime.combine(monday_session, AMENDED_DECISION_TIME, EASTERN)
+    session_closes = {early_session: time(13, 0)}
+
+    friday_fallback_row = DatedReturn(early_session, monday_0900, 0.02)
+    monday_row = DatedReturn(monday_session, datetime(2027, 11, 29, 16, 1, tzinfo=EASTERN), 0.01)
+
+    signal_fallback = calculate_signal(
+        [early_session],
+        [friday_fallback_row],
+        early_session,
+        monday_0900,
+        decision_time=FALLBACK_DECISION_TIME,
+        decision_cutoff=monday_0900,
+        session_closes=session_closes,
+        frozen_prefix=valid_prefix,
+    )
+    assert signal_fallback.cutoff == monday_0900
+
+    signal_monday = calculate_signal(
+        [early_session, monday_session],
+        [friday_fallback_row, monday_row],
+        monday_session,
+        monday_2030,
+        decision_time=AMENDED_DECISION_TIME,
+        session_closes=session_closes,
+        frozen_prefix=valid_prefix,
+    )
+    assert signal_monday.cutoff == monday_2030
+    assert signal_monday.estimate_count == 254
+
+    # A Friday return released at 09:00:01 on Monday must still fail on Monday evening.
+    late_friday_row = DatedReturn(early_session, monday_0900 + timedelta(seconds=1), 0.02)
+    with pytest.raises(ValueError, match="availability"):
+        calculate_signal(
+            [early_session, monday_session],
+            [late_friday_row, monday_row],
+            monday_session,
+            monday_2030,
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes=session_closes,
+            frozen_prefix=valid_prefix,
+        )

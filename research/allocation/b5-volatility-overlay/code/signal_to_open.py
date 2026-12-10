@@ -15,6 +15,8 @@ from volatility_signal import (
     FrozenCalibrationPrefix,
     Signal,
     calculate_signal,
+    next_nyse_session,
+    nyse_close_time,
 )
 
 _SYNTHETIC_OPEN = time(9, 30)
@@ -65,10 +67,11 @@ def _require_split(
         or action.effective_at.astimezone(UTC) != scheduled.astimezone(UTC)
         or not isinstance(action.available_at, datetime)
         or action.available_at.utcoffset() is None
-        or action.available_at.astimezone(UTC) > cutoff.astimezone(UTC)
     ):
-        raise ValueError("Missing, conflicting, or late synthetic split evidence")
+        raise ValueError("Missing or conflicting synthetic split evidence")
     action.ratio()
+    if action.available_at.astimezone(UTC) > cutoff.astimezone(UTC):
+        raise ValueError("Late synthetic split evidence exceeds the split cutoff")
     return replace(
         action,
         effective_at=action.effective_at.astimezone(UTC),
@@ -92,6 +95,9 @@ def prepare_synthetic_order(
     frozen_prefix: FrozenCalibrationPrefix | None = None,
 ) -> tuple[Signal, CloseOrder]:
     """Lock the synthetic share ceilings and reserve using decision-close inputs."""
+    amended_mode = (
+        frozen_prefix is not None or session_closes is not None or decision_time != DECISION_TIME
+    )
     signal = calculate_signal(
         sessions,
         returns,
@@ -102,11 +108,7 @@ def prepare_synthetic_order(
         session_closes=session_closes,
         frozen_prefix=frozen_prefix,
     )
-    close_time = (
-        session_closes[decision]
-        if session_closes is not None and decision in session_closes
-        else SYNTHETIC_CLOSE
-    )
+    close_time = nyse_close_time(decision) if amended_mode else SYNTHETIC_CLOSE
     market = _require_market(
         close, datetime.combine(decision, close_time, EASTERN), signal.available_at, "close"
     )
@@ -114,6 +116,8 @@ def prepare_synthetic_order(
     if next_index == len(sessions):
         raise ValueError("The next session is missing from the synthetic calendar")
     next_session = sessions[next_index]
+    if amended_mode and next_session != next_nyse_session(decision):
+        raise ValueError("next_session must be the exact next NYSE session after decision")
     scheduled = datetime.combine(next_session, _SYNTHETIC_OPEN, EASTERN)
     if signal.available_at.astimezone(UTC) >= scheduled.astimezone(UTC):
         raise ValueError("Decision cutoff cannot be at or after the next open")

@@ -469,9 +469,21 @@ def test_fill_synthetic_open_eod_cutoff_keeps_preopen_split_causal_at_0900(
         False,
     )
     bad_opening = replace(OPEN, available_at=eod_cutoff, split_pending=True, split=late_split)
-    with pytest.raises(ValueError, match="split"):
+    with pytest.raises(ValueError, match="Late synthetic split evidence"):
         fill_synthetic_open(
             order, bad_opening, CASH, sale_proceeds_eligible=True, opening_cutoff=eod_cutoff
+        )
+
+    # Timely (<= 09:00 ET) opening split when submitted order was split-free fails order-match.
+    timely_unexpected_split = replace(
+        late_split, available_at=datetime.combine(NEXT, time(9, 0), EASTERN)
+    )
+    mismatched_opening = replace(
+        OPEN, available_at=eod_cutoff, split_pending=True, split=timely_unexpected_split
+    )
+    with pytest.raises(ValueError, match="must match the submitted order"):
+        fill_synthetic_open(
+            order, mismatched_opening, CASH, sale_proceeds_eligible=True, opening_cutoff=eod_cutoff
         )
 
     # Opening price arriving after opening_cutoff must still fail closed.
@@ -479,4 +491,107 @@ def test_fill_synthetic_open_eod_cutoff_keeps_preopen_split_causal_at_0900(
     with pytest.raises(ValueError, match="opening evidence"):
         fill_synthetic_open(
             order, too_late_opening, CASH, sale_proceeds_eligible=True, opening_cutoff=eod_cutoff
+        )
+
+
+def test_fill_synthetic_open_rejects_late_090001_split_matching_submitted_terms(
+    history: tuple[list[date], list[DatedReturn]],
+) -> None:
+    prefix, early_session, next_session, live_sessions = _case_f_inputs()
+    early_close_at = datetime(2027, 11, 26, 13, 0, tzinfo=EASTERN)
+    open_at = datetime(2027, 11, 29, 9, 30, tzinfo=EASTERN)
+    fallback_cutoff = datetime(2027, 11, 29, 9, 0, tzinfo=EASTERN)
+    eod_cutoff = datetime(2027, 11, 29, 20, 30, tzinfo=EASTERN)
+    submitted_split = SplitEvidence("BIL", 2, 1, open_at, fallback_cutoff, False)
+    close_evidence = MarketEvidence(
+        early_close_at, fallback_cutoff, (Decimal("102"), Decimal("100")), True, submitted_split
+    )
+    _, order = prepare_synthetic_order(
+        live_sessions,
+        [DatedReturn(early_session, fallback_cutoff, 0.02)],
+        early_session,
+        fallback_cutoff,
+        close_evidence,
+        CASH,
+        (0, 0),
+        split_basis=Decimal("0"),
+        decision_time=FALLBACK_DECISION_TIME,
+        decision_cutoff=fallback_cutoff,
+        session_closes={early_session: time(13, 0)},
+        frozen_prefix=prefix,
+    )
+
+    # Same split terms arriving at 09:00:01 ET must fail the 09:00 ET split cutoff check.
+    late_matching_split = replace(
+        submitted_split, available_at=fallback_cutoff + timedelta(seconds=1)
+    )
+    late_opening = MarketEvidence(
+        open_at, eod_cutoff, (Decimal("100"), Decimal("50")), True, late_matching_split
+    )
+    with pytest.raises(ValueError, match="Late synthetic split evidence"):
+        fill_synthetic_open(
+            order, late_opening, CASH, sale_proceeds_eligible=True, opening_cutoff=eod_cutoff
+        )
+
+    # Timely (<= 09:00 ET) confirmation with different terms (3:1 vs 2:1) fails order-match check.
+    wrong_ratio_split = replace(submitted_split, new_shares=3)
+    wrong_terms_opening = MarketEvidence(
+        open_at, eod_cutoff, (Decimal("100"), Decimal("50")), True, wrong_ratio_split
+    )
+    with pytest.raises(ValueError, match="must match the submitted order"):
+        fill_synthetic_open(
+            order, wrong_terms_opening, CASH, sale_proceeds_eligible=True, opening_cutoff=eod_cutoff
+        )
+
+    # Opening claiming split_pending=False when order carried a split also fails order-match check.
+    missing_split_opening = MarketEvidence(
+        open_at, eod_cutoff, (Decimal("100"), Decimal("50")), False, None
+    )
+    with pytest.raises(ValueError, match="must match the submitted order"):
+        fill_synthetic_open(
+            order,
+            missing_split_opening,
+            CASH,
+            sale_proceeds_eligible=True,
+            opening_cutoff=eod_cutoff,
+        )
+
+
+def test_prepare_synthetic_order_rejects_090001_cutoff_and_non_nyse_calendar() -> None:
+    prefix, early_session, next_session, live_sessions = _case_f_inputs()
+    early_close_at = datetime(2027, 11, 26, 13, 0, tzinfo=EASTERN)
+    late_cutoff = datetime(2027, 11, 29, 9, 0, 1, tzinfo=EASTERN)
+    late_close = MarketEvidence(
+        early_close_at, late_cutoff, (Decimal("102"), Decimal("100")), False
+    )
+    with pytest.raises(ValueError, match="decision_cutoff|cutoff"):
+        prepare_synthetic_order(
+            live_sessions,
+            [DatedReturn(early_session, late_cutoff, 0.02)],
+            early_session,
+            late_cutoff,
+            late_close,
+            CASH,
+            (0, 0),
+            decision_time=FALLBACK_DECISION_TIME,
+            decision_cutoff=late_cutoff,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=prefix,
+        )
+
+    # Calendar skipping Monday 2027-11-29 (jumping Friday -> Tuesday) must fail.
+    tuesday = date(2027, 11, 30)
+    verified_1301 = datetime(2027, 11, 26, 13, 1, tzinfo=EASTERN)
+    with pytest.raises(ValueError, match="NYSE"):
+        prepare_synthetic_order(
+            (early_session, tuesday),
+            [DatedReturn(early_session, verified_1301, 0.02)],
+            early_session,
+            datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN),
+            MarketEvidence(early_close_at, verified_1301, (Decimal("102"), Decimal("100")), False),
+            CASH,
+            (0, 0),
+            decision_time=AMENDED_DECISION_TIME,
+            session_closes={early_session: time(13, 0)},
+            frozen_prefix=prefix,
         )

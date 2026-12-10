@@ -14,9 +14,12 @@ from decimal import (
 from fractions import Fraction
 from zoneinfo import ZoneInfo
 
+from volatility_signal import next_nyse_session
+
 _EASTERN = ZoneInfo("America/New_York")
 AMENDED_CUTOFF_TIME = time(20, 30)
 FALLBACK_CUTOFF_TIME = time(9, 0)
+_VALID_CUTOFF_TIMES = (time(20, 0), AMENDED_CUTOFF_TIME, FALLBACK_CUTOFF_TIME)
 _SYMBOLS = ("SPY", "BIL")
 _COST = Decimal("0.0005")
 _RESERVE = Decimal("0.005")
@@ -134,18 +137,25 @@ def size_at_close(
     """Size from the decision session using a caller-supplied regular calendar."""
     if signal_session != decision_session or next_session <= decision_session:
         raise ValueError("Expected a decision-session signal and a later next session")
-    if type(cutoff_time) is not time or cutoff_time.tzinfo is not None:
-        raise ValueError("Expected a naive cutoff time")
+    if (
+        type(cutoff_time) is not time
+        or cutoff_time.tzinfo is not None
+        or cutoff_time not in _VALID_CUTOFF_TIMES
+    ):
+        raise ValueError("Invalid cutoff_time; expected 20:00, 20:30, or 09:00")
+    if cutoff_time != time(20, 0) and next_session != next_nyse_session(decision_session):
+        raise ValueError("next_session must be the exact next NYSE session")
     opening = datetime.combine(next_session, time(9, 30), _EASTERN)
     if decision_cutoff is not None:
         if not isinstance(decision_cutoff, datetime) or decision_cutoff.utcoffset() is None:
             raise ValueError("Decision cutoff must have a timezone")
-        earliest_decision = datetime.combine(decision_session, time(9, 30), _EASTERN)
-        if (
-            not earliest_decision.astimezone(UTC)
-            <= decision_cutoff.astimezone(UTC)
-            < opening.astimezone(UTC)
-        ):
+        if cutoff_time == FALLBACK_CUTOFF_TIME:
+            expected_cutoff = datetime.combine(
+                next_nyse_session(decision_session), FALLBACK_CUTOFF_TIME, _EASTERN
+            )
+        else:
+            expected_cutoff = datetime.combine(decision_session, cutoff_time, _EASTERN)
+        if decision_cutoff.astimezone(UTC) != expected_cutoff.astimezone(UTC):
             raise ValueError("Invalid decision cutoff timing")
     if not _nonnegative(spy_weight) or spy_weight > 1:
         raise ValueError("SPY weight must be finite and between zero and one")

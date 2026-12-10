@@ -324,3 +324,46 @@ def test_early_close_and_0900_fallback_split_cutoff() -> None:
             split_basis=Decimal("400"),
             decision_cutoff=effective_at,
         )
+
+
+def test_size_at_close_rejects_arbitrary_decision_cutoff_and_cutoff_time() -> None:
+    early_decision = date(2027, 11, 26)
+    next_open_day = date(2027, 11, 29)
+
+    with pytest.raises(ValueError, match="cutoff_time"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            cutoff_time=time(19, 0),
+        )
+
+    with pytest.raises(ValueError, match="cutoff"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            cutoff_time=time(9, 0),
+            decision_cutoff=datetime(2027, 11, 29, 9, 0, 1, tzinfo=EASTERN),
+        )
+
+    with pytest.raises(ValueError, match="cutoff"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            cutoff_time=time(20, 30),
+            decision_cutoff=datetime(2027, 11, 26, 20, 30, 1, tzinfo=EASTERN),
+        )
