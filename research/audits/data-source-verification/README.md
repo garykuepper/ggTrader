@@ -1,0 +1,8 @@
+# Data source verification
+
+Which data sources ggTrader holds or is considering are usable now, usable with a fix, or dead, and which candidates can they unblock?
+
+- [Study brief](2026-12-10-data-source-verification-brief.md)
+- [Design and phase gates](../../../docs/superpowers/specs/2026-12-10-data-source-verification-design.md)
+- [Implementation plan](../../../docs/superpowers/plans/2026-12-10-data-source-verification.md)
+- [Study card](study.toml)

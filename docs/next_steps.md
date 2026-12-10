@@ -216,11 +216,13 @@ Review fixes seal a successfully terminally liquidated book against further econ
 
 The study-local synthetic accounting interface now combines guarded opening history, close and funding, and exact-lot atomic terminal liquidation. Six new integration checks and 83 existing targeted checks passed. Direct actions can bypass the funding operation, inputs remain attestations, and independent review and accounting acceptance remain open; no production use is authorized.
 
-What needs a decision or a date right now. Last updated 2026-12-09. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
+What needs a decision or a date right now. Last updated 2026-12-10. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
 
 ## Where are we?
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
+
+The next step in data source verification is to inventory the sources ggTrader holds or is considering and record which field says when their values became public. [Data source verification plan](superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory)
 
 ## Running phases
 

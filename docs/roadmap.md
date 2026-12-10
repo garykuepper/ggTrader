@@ -249,6 +249,13 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Measure the overlap of held OSAP and CRSP keys | Done | [Task 2](superpowers/plans/2026-12-09-free-data-lead-validation.md#task-2-local-osap-vs-crsp-permno-overlap-module) |
 | Run and report the live data audit for 25 targets | Done | [Task 3](superpowers/plans/2026-12-09-free-data-lead-validation.md#task-3-audit-driver-coderunpy-live-run-scoreboard-report--verification) |
 
+## Data source verification
+
+| Milestone | Status | Plan |
+|---|---|---|
+| Scaffold the study and test the download helpers | Done | [Task 1](superpowers/plans/2026-12-10-data-source-verification.md#task-1-scaffold-the-study-the-download-primitive-and-the-sec-fetcher) |
+| Inventory held and candidate sources | Planned | [Task 2](superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory) |
+
 ## B5 and C8 blocker resolution
 
 | Milestone | Status | Plan |

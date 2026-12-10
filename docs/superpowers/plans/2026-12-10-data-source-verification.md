@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Planned.
+**Status** Phase 1 Planned.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -58,8 +58,8 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 - Produces in `sec_fetch.py`: `DEFAULT_CONTACT_PATH: Path`, `SecUserAgentMissing(RuntimeError)`, `load_contact_line(path: Path = DEFAULT_CONTACT_PATH) -> str`, `sec_headers_for(contact_line: str) -> Callable[[str], dict[str, str]]`, `download_sec_file(url: str, dest: Path, *, source_id: str, contact_path: Path = DEFAULT_CONTACT_PATH, opener: Opener | None = None) -> DownloadRecord`
 - Produces in `runmeta.py`: `RunMeta` context manager; on exit `.as_dict()` returns `started_utc`, `elapsed_s`, `peak_rss_kib` (from `resource.getrusage`) and `ggTrader.utils.binding.binding()` (`git_sha`, `git_dirty`, ...).
 
-- [ ] **Step 1: Scaffold.** Run `.venv/bin/python scripts/study.py new audits data-source-verification --kind audit --placement 3`. Expected: study folder with `code/`, `code/tests/`, `README.md`, brief template and `study.toml`. Fill the brief with the spec's question and the six phases; remove scaffold stubs that no task uses.
-- [ ] **Step 2: Write failing tests** with a fake `Opener` (a callable returning canned status, headers and body chunks):
+- [x] **Step 1: Scaffold.** (Done) Run `.venv/bin/python scripts/study.py new audits data-source-verification --kind audit --placement 3`. Expected: study folder with `code/`, `code/tests/`, `README.md`, brief template and `study.toml`. Fill the brief with the spec's question and the six phases; remove scaffold stubs that no task uses.
+- [x] **Step 2: Write failing tests** (Done) with a fake `Opener` (a callable returning canned status, headers and body chunks):
   - `test_download_records_sha256_and_complete`: 3-byte body, `Content-Length: 3` gives `complete=True` and the known SHA-256.
   - `test_download_short_body_marked_incomplete`: declared 10, sent 5 gives `complete=False`, `error == "short_read"`, and no file left at `dest`.
   - `test_html_body_rejected_for_data_dest`: body `<!doctype html>...` with `dest` ending `.csv` gives `error == "html_not_data"` and no file at `dest`.
@@ -72,10 +72,10 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
   - `test_contact_absent_from_record_manifest_and_errors`: with contact `secret-line`, the record, the manifest text and every error string for a 403 and a timeout exclude `secret-line`.
   - `test_missing_contact_file_raises_without_contents`: a missing or empty file raises `SecUserAgentMissing` whose message names only the file name.
   - `test_runmeta_records_elapsed_and_peak`: `elapsed_s >= 0` and `peak_rss_kib > 0`.
-- [ ] **Step 3: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Expected: FAIL, modules missing.
-- [ ] **Step 4: Implement** the three modules to the signatures above. Streaming writes to `dest.with_name(dest.name + ".part")`, renamed only when complete. HTML detection reuses the idea of a leading `<!doctype html`/`<html` check. Redirects are followed manually up to `max_redirects`, recomputing `headers_for(hop_url)` per hop. Timeouts and other exceptions become `error` text built from the exception class name only.
-- [ ] **Step 5: Run to confirm pass.** Same command. Expected: PASS. Then `ruff check .` and `ruff format --check .`.
-- [ ] **Step 6: Commit.** `git add research/audits/data-source-verification && git commit -m "feat(audit): scaffold data-source-verification with download and SEC fetch"`.
+- [x] **Step 3: Run to confirm failure.** (Done) `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Observed three collection errors for the missing modules.
+- [x] **Step 4: Implement** (Done) the three modules to the signatures above. Stream to `dest.with_name(dest.name + ".part")` and publish the final name only after validation. Detect leading `<!doctype html` or `<html` in data files. Follow redirects up to `max_redirects`, recomputing `headers_for(hop_url)` per hop. Record the exception class name for request failures.
+- [x] **Step 5: Run to confirm pass.** (Done) The targeted run passed 21 tests. `ruff check .` and `ruff format --check .` passed.
+- [x] **Step 6: Commit.** (Done) `feat(audit): scaffold data-source-verification with download and SEC fetch`.
 
 ### Task 2: Phase 1 (Source inventory)
 

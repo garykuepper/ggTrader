@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-10. Scaffolded the data source verification audit. Its download helper records a
+  SHA-256 fingerprint for each complete file and detects short responses and HTML landing pages
+  saved under data filenames. SEC requests identify the client only on secure SEC links. Audit
+  steps can record elapsed time, peak process memory and the Git revision for each run.
+  [Study brief](../research/audits/data-source-verification/2026-12-10-data-source-verification-brief.md)
+
 - 2026-12-10. Verified live Option A-B5 (`Massive Stocks Basic` `$0/month` + `State Street`
   SPDR workbook for `SPY` and `BIL`), merged `feat/b5-option-a-pilot` (`b56f83bd` after two
   independent vendor approvals from `codex/gpt-6.2-sol` and `claudeAgent/claude-sonnet-5-5` and

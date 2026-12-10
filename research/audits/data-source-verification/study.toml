@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "data-source-verification"
+category = "audits"
+placement_rule = 3
+question = "Which data sources ggTrader holds or is considering are usable now, usable with a fix, or dead, and which candidates can they unblock?"
+kind = "audit"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-10-data-source-verification-brief.md"
+reports = []
+results = []
+uses_lib = []
+allow_paper_imports = false
