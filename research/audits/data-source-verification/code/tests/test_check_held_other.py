@@ -546,7 +546,10 @@ def test_driver_retains_schema_failure_as_separate_json(
     with pytest.raises(RuntimeError, match="live schema"):
         check_held_other.run_other(tmp_path)
     [record] = tmp_path.glob("_held_other_failure_*.json")
-    assert json.loads(record.read_text(encoding="utf-8"))["failure"]["step"] == "live schema"
+    payload = json.loads(record.read_text(encoding="utf-8"))
+    assert payload["failure"]["step"] == "live schema"
+    assert payload["provenance"]["git_sha"]
+    assert payload["elapsed_s"] >= 0
     assert not (tmp_path / "_held_other_check.json").exists()
 
 

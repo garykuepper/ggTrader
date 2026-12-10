@@ -11,8 +11,8 @@ from typing import Any
 
 from ggTrader.data.bars import connect_readonly
 from ggTrader.utils.binding import binding
-from ggTrader.utils.io import write_json
 from ggTrader.utils.manifest import sha256_file
+from ggTrader.utils.results import write_result_json
 from ggTrader.utils.study import bootstrap
 
 ROOT = bootstrap(__file__)
@@ -38,6 +38,14 @@ from runmeta import RunMeta
 LOG = logging.getLogger(__name__)
 FORWARD_SINCE = date(2026, 11, 30)
 FORWARD_SAMPLE_DAYS = 3
+RUN_TIMING_FIELDS = ("started_utc", "elapsed_s", "peak_rss_kib")
+
+
+def write_held_result(path: Path, evidence: dict[str, Any], metadata: dict[str, Any]) -> Path:
+    """Write the capture's original code binding alongside its audit measurements."""
+    timing = {key: metadata[key] for key in RUN_TIMING_FIELDS}
+    provenance = {key: value for key, value in metadata.items() if key not in timing}
+    return write_result_json(path, {**timing, **evidence}, provenance=provenance)
 
 
 def run_other(destination: Path) -> None:
@@ -110,12 +118,13 @@ def run_other(destination: Path) -> None:
             failure["sqlstate"] = sqlstate
         if isinstance(exc, ValueError) and str(exc).startswith("Missing audit columns:"):
             failure["schema_problem"] = str(exc)
-        write_json(
+        write_held_result(
             destination / f"_held_other_failure_{failed_at}.json",
-            {**meta.as_dict(), **evidence, "failure": failure},
+            {**evidence, "failure": failure},
+            meta.as_dict(),
         )
         raise RuntimeError(f"Held-data audit failed at {step} ({type(exc).__name__})") from None
-    write_json(destination / "_held_other_check.json", {**meta.as_dict(), **evidence})
+    write_held_result(destination / "_held_other_check.json", evidence, meta.as_dict())
     if all(
         item["status"] in {"measured", "no retained file"}
         for group in evidence["not_loaded"].values()
