@@ -141,3 +141,35 @@ study. B5's BIL, bill-rate and 273-close requirements remain on the B5 track.
 4. Decide separately at the annual review whether to change the allocation.
    The production paper trader and cron stay stopped, and this research
    uses no orders or broker calls.
+
+## Pre-registration Option A pilot verification — 2026-12-09
+
+Before formal prospective registration, the authorized Option A pilot ran against live
+**Massive Stocks Basic** and **State Street / ProShares** feeds on **2026-12-09** (`ff8e2bfb`,
+summary saved without raw quotes in [pilot JSON](_sso_allocation_option_a_pilot.json)):
+
+- **Capture & reconciliation (`2024-12-09–2026-12-08`, 501 NYSE sessions):** Reconciled 3,039
+  hash-chained records in `.gitignore`d `data/c8_option_a/pilot-2024-12-09-2026-12-08`
+  (`final_record_sha256: 7b0914af4e212b0724c7dccaa0a51d2486c8b5f720c50fb5ae55ac4179e6c983`) with zero
+  missing/extra calendar sessions, zero split mismatches (`2025-11-20` `2:1` SSO split), and zero
+  dividend mismatches (`2024-12-20–2026-09-23`).
+- **Live clean window (`2026-09-24–2026-12-08`, signal `2026-09-23`, 53 sessions):** All six
+  fresh-cash arms (`spy` `-5.18%`, `70_30` `-7.22%`, `85_15` `-6.20%`, `static_125` `-6.88%`,
+  `static_150` `-8.59%`, `sso` `-11.99%`) completed durable `v25` journal replay with wealth-bridge
+  residuals `<= 2.62e-12` and zero simulated settlements. These are pre-registration dry-run
+  figures (where leveraged arms trailed `SPY`), not the prospective score.
+- **Cross-year + split + dividend lifecycle dry-run (`2025-11-17–2026-12-08`, signal
+  `2025-11-14`, 266 sessions, disposable re-clocked historical-clock + conservative-settlement
+  ledger copy built from 3,039 re-clocked records):** Verified the `2025-11-20` `2:1` SSO split,
+  cash-funded `2025->2026` year turn (`close_and_fund`, `0` shortfall sales needed on live dry-run
+  cash balances; HIFO gain-only shortfall funding sales verified separately in unit tests in
+  `test_option_a_pilot.py`), seven `ric_in_year` dividends, and the cross-year `2025-12-19` `SPY`
+  `ric` dividend (`ric_provisional`, `observe_ric`, `classify_ric`, `tax_adjustment`) with residuals
+  `<= 2.39e-12`.
+- **Upcoming December Q4 operational gate:** Because Massive populates `SPY`'s `declaration_date`
+  with State Street's January schedule date, live capture over December `SPY` Q4 ex-dates
+  (expected around `2026-12-18`) requires an explicit attested October–December issuer `declaration`
+  record so `v25` can verify IRC §852(b)(7) spillover treatment fail-closed.
+
+Final prospective registration still awaits Decision #2 (`--eval-start` and exact opening capital
+or attested opening lots).

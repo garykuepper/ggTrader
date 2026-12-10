@@ -19,7 +19,7 @@ from ggTrader.lab.research_accounting import (
     _receipt_key,
 )
 from ggTrader.lab.research_accounting_caller import _encode, _sync_directory, _write
-from ggTrader.lab.research_tax_lots_v1 import TaxParams
+from ggTrader.lab.research_tax_lots_v1 import PAYMENT_TOLERANCE, TaxParams
 
 _C8_SETTLEMENT_FIELDS = {
     "receive": "receipt_id",
@@ -305,7 +305,11 @@ def _after_tax_mark(owner: ResearchAccounting, day: str, gross: float) -> dict[s
     calendar_day = date.fromisoformat(day)
     years = owner._book._taxes({calendar_day.year: (0.0, 0.0)})
     liability = sum(result.total for result in years.values()) - owner._book._paid
-    if not math.isfinite(liability) or liability < 0 or not math.isfinite(gross - liability):
+    if not math.isfinite(liability) or liability < -PAYMENT_TOLERANCE:
+        raise ValueError("Invalid modeled tax liability")
+    if liability < 0.0:
+        liability = 0.0
+    if not math.isfinite(gross - liability):
         raise ValueError("Invalid modeled tax liability")
     provisional = any(not item["classified"] for item in owner._distributions.values())
     if owner._manifest_version >= 4:

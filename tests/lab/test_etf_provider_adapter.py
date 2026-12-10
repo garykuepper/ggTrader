@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from ggTrader.lab import etf_capture, etf_provider_adapter
 from ggTrader.lab import research_accounting_journal as journal
 from ggTrader.lab.etf_capture import (
     CaptureError,
@@ -336,6 +337,43 @@ def test_c8_coverage_does_not_require_bil(tmp_path: Path) -> None:
         require_action_coverage(tmp_path, **options, instruments=("UPRO",))
 
 
+def test_session_resolvers_verify_ledger_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Count verification across the adapter and capture helpers."""
+    sessions = [(SESSION + timedelta(days=i), AT + timedelta(days=i)) for i in (2, 0, 1)]
+    records = []
+    for day, cutoff in sessions:
+        records.extend(
+            _capture(
+                tmp_path, price={**PRICE, "session_date": day.isoformat()}, day=day, observed=cutoff
+            )
+        )
+    expected_pin = ledger_pin(records)
+    calls: list[dict[str, Any]] = []
+    verify_ledger = etf_capture.verify_ledger
+
+    def count_verify(root: Path, *, expected_pin: dict[str, Any]) -> list[dict[str, Any]]:
+        """Count calls while running the real verifier."""
+        calls.append(expected_pin)
+        return verify_ledger(root, expected_pin=expected_pin)
+
+    monkeypatch.setattr(etf_capture, "verify_ledger", count_verify)
+    monkeypatch.setattr(etf_provider_adapter, "verify_ledger", count_verify)
+
+    individual = tuple(
+        _resolve(tmp_path, records, day=day, cutoff=cutoff) for day, cutoff in sessions
+    )
+    assert calls == [expected_pin] * len(sessions)
+
+    calls.clear()
+    bundles = etf_provider_adapter.resolve_c8_session_bundles(
+        tmp_path, expected_pin=expected_pin, instruments=INSTRUMENTS, sessions=sessions
+    )
+    assert calls == [expected_pin]
+    assert bundles == individual
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -572,6 +610,116 @@ def test_receipt_and_issuer_classification_are_separate_accounting_steps(tmp_pat
     result = apply_c8_session_to_caller(caller, bundle, [receipt, classification])
     assert result["cash"] == 906
     assert DurableCaller(caller.path, journal).read() == result
+
+
+def test_non_ric_receipt_after_market_midnight_uses_decision_cutoff(tmp_path: Path) -> None:
+    """Accept next-morning evidence for a receipt dated to the pay session."""
+    item = {**ENTITLEMENT, "issuer": "non_ric_non_reit"}
+    caller = _caller(tmp_path, events=(item,))
+    caller.transact("opening-spy", _fill(day="2026-12-08", price=48))
+    initial = caller.transact("entitle", _entitle(item))
+
+    root = tmp_path / "capture"
+    pay_day = date(2026, 12, 15)
+    day = pay_day.isoformat()
+    records = _capture(
+        root,
+        price={**PRICE, "session_date": day},
+        day=pay_day,
+        observed=datetime(2026, 12, 15, 22, tzinfo=timezone.utc),
+    )
+    observed = datetime(2026, 12, 16, 5, 15, tzinfo=timezone.utc)
+    records.append(
+        _record(
+            root,
+            "SPY",
+            "receipt",
+            "ss-pay-1",
+            {"event_id": "div-1", "receipt_id": "pay-1", "actual_date": day},
+            source="state_street",
+            observed=observed,
+        )
+    )
+    records.append(
+        _record(
+            root,
+            "SPY",
+            "classification",
+            "ss-tax-1",
+            {"event_id": "div-1", "character": "unqualified", "tax_year": 2026},
+            source="state_street",
+            observed=observed,
+        )
+    )
+    command = {"kind": "receive", "inputs": {"ident": "div-1", "day": day, "source_pin": PIN}}
+    classify = {
+        "kind": "classify",
+        "inputs": {"ident": "div-1", "day": day, "character": "unqualified", "source_pin": PIN},
+    }
+    early = _resolve(root, records, day=pay_day, cutoff=observed - timedelta(minutes=1))
+    with pytest.raises(CaptureError, match="dated evidence"):
+        apply_c8_session_to_caller(caller, early, [command])
+    assert caller.read() == initial
+
+    cutoff = datetime(2026, 12, 16, 13, 30, tzinfo=timezone.utc)
+    bundle = _resolve(root, records, day=pay_day, cutoff=cutoff)
+    with pytest.raises(CaptureError, match="dated evidence"):
+        apply_c8_session_to_caller(caller, bundle, [command, classify])
+    assert caller.read() == initial
+    result = apply_c8_session_to_caller(caller, bundle, [command])
+    assert result["cash"] == initial["cash"] + 3
+
+    ric = _january_ric()
+    (tmp_path / "ric").mkdir()
+    ric_caller = _caller(tmp_path / "ric", events=(ric,))
+    _open_ric(ric_caller, ric)
+    ric_caller.transact("fund", _fund("2027-01-04"))
+    ric_root = tmp_path / "ric-capture"
+    jan_day = date(2027, 1, 11)
+    ric_records = _capture(
+        ric_root,
+        price={**PRICE, "session_date": jan_day.isoformat()},
+        day=jan_day,
+        observed=datetime(2027, 1, 11, 22, tzinfo=timezone.utc),
+    )
+    ric_obs = datetime(2027, 1, 12, 5, 15, tzinfo=timezone.utc)
+    ric_records.append(
+        _record(
+            ric_root,
+            "SPY",
+            "receipt",
+            "ss-ric-1",
+            {
+                "event_id": "div-1",
+                "actual_date": "2027-01-11",
+                "observed_amount": 3,
+                "receipt_id": "jan-receipt",
+                "revision": "receipt-rev-1",
+            },
+            source="state_street",
+            observed=ric_obs,
+        )
+    )
+    observe_cmd = {
+        "kind": "observe_ric",
+        "inputs": {
+            "ident": "div-1",
+            "actual_date": "2027-01-11",
+            "observed_date": "2027-01-11",
+            "source_pin": PIN,
+            "observed_amount": 3,
+            "receipt_id": "jan-receipt",
+            "revision": "receipt-rev-1",
+        },
+    }
+    ric_bundle = _resolve(
+        ric_root,
+        ric_records,
+        day=jan_day,
+        cutoff=datetime(2027, 1, 12, 13, 30, tzinfo=timezone.utc),
+    )
+    with pytest.raises(CaptureError, match="dated evidence"):
+        apply_c8_session_to_caller(ric_caller, ric_bundle, [observe_cmd])
 
 
 def test_uncertain_session_retry_requires_the_same_request(

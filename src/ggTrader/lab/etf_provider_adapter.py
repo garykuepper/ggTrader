@@ -1,6 +1,7 @@
 """Resolve prospective SPY/SSO capture evidence into atomic accounting sessions."""
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -10,12 +11,13 @@ from zoneinfo import ZoneInfo
 from ggTrader.lab.etf_capture import (
     ActionCoverageV1,
     CaptureError,
+    _read_action_coverage_from_records,
     _select_matching_revision,
+    _select_revision_from_records,
+    _utc,
     _verified_blob,
     decision_available_at,
-    read_action_coverage_v1,
     require_as_of,
-    select_revision,
     verify_ledger,
 )
 from ggTrader.lab.etf_provider_contract import (
@@ -205,29 +207,68 @@ def resolve_c8_session_bundle(
     decision_at: datetime,
 ) -> VerifiedSessionBundle:
     """Verify the entire capture before resolving the session at a prospective cutoff."""
+    return resolve_c8_session_bundles(
+        ledger_root,
+        expected_pin=expected_pin,
+        instruments=instruments,
+        sessions=((session_date, decision_at),),
+    )[0]
+
+
+def resolve_c8_session_bundles(
+    ledger_root: Path,
+    *,
+    expected_pin: dict[str, Any],
+    instruments: tuple[str, ...],
+    sessions: Sequence[tuple[date, datetime]],
+) -> tuple[VerifiedSessionBundle, ...]:
+    """Resolve sessions in input order from a single verified capture."""
     records = verify_ledger(ledger_root, expected_pin=expected_pin)
     if len(instruments) != len(_ISSUERS) or set(instruments) != set(_ISSUERS):
         raise CaptureError("C8 requires exactly SPY and SSO")
+    return tuple(
+        _resolve_c8_session_from_records(
+            ledger_root,
+            records,
+            expected_pin=expected_pin,
+            instruments=instruments,
+            session_date=session_date,
+            decision_at=decision_at,
+        )
+        for session_date, decision_at in sessions
+    )
+
+
+def _resolve_c8_session_from_records(
+    ledger_root: Path,
+    records: list[dict[str, Any]],
+    *,
+    expected_pin: dict[str, Any],
+    instruments: tuple[str, ...],
+    session_date: date,
+    decision_at: datetime,
+) -> VerifiedSessionBundle:
+    """Resolve one session at its own cutoff from the verified ledger records."""
     day = session_date.isoformat()
-    coverage = read_action_coverage_v1(
+    coverage = _read_action_coverage_from_records(
         ledger_root,
-        start=day,
-        end=day,
-        decision_at=decision_at,
-        expected_pin=expected_pin,
+        records,
+        requested_start=session_date,
+        requested_end=session_date,
+        cutoff=_utc(decision_at),
+        prefer_first=True,
         instruments=instruments,
         prospective=True,
     )
     prices = {}
     for instrument in instruments:
-        record = select_revision(
-            ledger_root,
+        record = _select_revision_from_records(
+            records,
             instrument=instrument,
             source="massive",
             source_id=day,
             record_kind="price",
-            decision_at=coverage.decision_at,
-            expected_pin=expected_pin,
+            cutoff=coverage.decision_at,
             prospective=True,
         )
         prices[instrument] = raw_massive_prices(
@@ -347,17 +388,32 @@ def _settlement_rows(
 ) -> list[dict[str, Any]]:
     """Bind a dated settlement command to observed evidence for the same event."""
     if kind in _CLASSIFICATIONS:
-        rows = bundle.classifications
-    elif kind in ("receive", "observe_ric"):
-        rows = tuple(item for item in bundle.distributions if item["record_kind"] == "receipt")
+        matches = [
+            row
+            for row in bundle.classifications
+            if row["event_id"] == inputs.get("ident")
+            and row["available_at"] <= bundle.decision_at
+            and row["available_at"].astimezone(_MARKET_TIME).date() <= bundle.session_date
+        ]
+    elif kind == "observe_ric":
+        matches = [
+            row
+            for row in bundle.distributions
+            if row["record_kind"] == "receipt"
+            and row["event_id"] == inputs.get("ident")
+            and row["available_at"] <= bundle.decision_at
+            and row["available_at"].astimezone(_MARKET_TIME).date() <= bundle.session_date
+        ]
+    elif kind == "receive":
+        matches = [
+            row
+            for row in bundle.distributions
+            if row["record_kind"] == "receipt"
+            and row["event_id"] == inputs.get("ident")
+            and row["available_at"] <= bundle.decision_at
+        ]
     else:
         return []
-    matches = [
-        row
-        for row in rows
-        if row["event_id"] == inputs.get("ident")
-        and row["available_at"].astimezone(_MARKET_TIME).date() <= bundle.session_date
-    ]
     if len(matches) != 1:
         raise CaptureError(f"{kind} requires unique, dated evidence for the same event")
     return matches

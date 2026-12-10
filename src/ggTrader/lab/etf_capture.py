@@ -531,6 +531,30 @@ def _read_action_coverage(
     cutoff = _utc(decision_at)
     requested_start, requested_end = _parse_coverage_dates(start, end)
     records = verify_ledger(root, expected_pin=expected_pin)
+    return _read_action_coverage_from_records(
+        root,
+        records,
+        requested_start=requested_start,
+        requested_end=requested_end,
+        cutoff=cutoff,
+        prefer_first=prefer_first,
+        instruments=instruments,
+        prospective=prospective,
+    )
+
+
+def _read_action_coverage_from_records(
+    root: Path,
+    records: list[dict[str, Any]],
+    *,
+    requested_start: date,
+    requested_end: date,
+    cutoff: datetime,
+    prefer_first: bool,
+    instruments: tuple[str, ...],
+    prospective: bool,
+) -> ActionCoverageV1:
+    """Resolve claims and actions for a validated interval from pinned records."""
     eligible = [
         record
         for record in records
@@ -651,6 +675,28 @@ def select_revision(
     """Select the latest pinned revision available by the decision cutoff."""
     cutoff = _utc(decision_at)
     records = verify_ledger(root, expected_pin=expected_pin)
+    return _select_revision_from_records(
+        records,
+        instrument=instrument,
+        source=source,
+        source_id=source_id,
+        record_kind=record_kind,
+        cutoff=cutoff,
+        prospective=prospective,
+    )
+
+
+def _select_revision_from_records(
+    records: list[dict[str, Any]],
+    *,
+    instrument: str,
+    source: str,
+    source_id: str,
+    record_kind: str,
+    cutoff: datetime,
+    prospective: bool,
+) -> dict[str, Any]:
+    """Select the latest eligible revision of one identity from verified records."""
     matching = [
         record
         for record in records

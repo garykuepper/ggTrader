@@ -147,3 +147,12 @@ All four 2:1 SSO issuer split dates matched the earlier vendor dates. The full r
 distribution match and the three other vendor split ratios remain unverified. See the dated
 decision memo for the exact bounds, evidence and approval options.
 [C8 source decision](2026-12-09-c8-spy-sso-source-decision.md)
+
+*2026-12-09 authenticated Option A addendum:* Probing Massive Stocks Basic with owner
+authorization confirmed 501 / 501 NYSE sessions for `SPY` and `SSO` (`2024-12-09–2026-12-08`),
+`5 req/min` rate-limit pacing, raw unadjusted `adjusted=false` prices across `SSO`'s `2025-11-20`
+`2:1` split, and exact ex-date/pay-date/amount agreement against State Street (`SPY`) and
+ProShares (`SSO`, adjusting ProShares' pre-split JSON by subsequent split factor `2.0`). Massive
+records SPDR's January schedule date in `declaration_date` for `SPY`, so December cross-year `SPY`
+`ric` payouts require an issuer Oct–Dec declaration supplement at capture. See the
+[source decision memo](2026-12-09-c8-spy-sso-source-decision.md#authenticated-option-a-pilot-verification--2026-12-09).

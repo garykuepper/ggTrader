@@ -93,3 +93,7 @@ data/forward_raw/
 # Large local research evidence; fingerprints and summaries remain tracked.
 research/stock-signals/forward-check/_alignment_raw.json
 research/stock-signals/forward-check/_source_pilot_checkpoints.json
+
+# Option A raw market-data capture ledgers are licensed for personal use only.
+# Never track or redistribute them.
+data/c8_option_a/

@@ -1,5 +1,18 @@
 # Changelog
 
+- 2026-12-09. Verified the authenticated C8 Option A pilot end-to-end against live Massive
+  Stocks Basic and State Street/ProShares feeds. Reduced session-bundle verification from 4x to 1x
+  full ledger scans, scoped the midnight-ET settlement cutoff fix strictly to non-RIC `receive`,
+  hardened `massive_agg_session_date` against 20:00 ET grouped bars and non-hourly stamps, fixed
+  year-turn HIFO funding sales and reserve-excluded rebalancing, clamped tolerance-bounded `-1e-10`
+  liability dust in `_after_tax_mark`, and added `massive_c8_client.py` + `option_a_pilot.py`.
+  Reconciled all 501 NYSE sessions (`2024-12-09–2026-12-08`) with zero split or dividend mismatches
+  and completed both the clean (`2026-09-24–2026-12-08`) and conservative split/dividend
+  (`2025-11-17–2026-12-08`) dry-runs (`residual <= 2.62e-12`), documenting the December `SPY`
+  annual-schedule `declaration_date` requirement for upcoming Q4 capture.
+  [Pilot plan](superpowers/plans/2026-12-09-c8-option-a-pilot.md),
+  [Pilot summary](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json).
+
 - 2026-12-09. The C8 adapter rejects multiple split events for one instrument
   in a session before the caller advances its journal. Added coverage for
   that rejection and the prospective study proposal filename. A clean rerun

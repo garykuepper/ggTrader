@@ -92,3 +92,36 @@ still requires the provider and issuer checks in the linked `C8DataSpec`. An app
 must pin the endpoints and terms, trade-session rules, exact evidence hashes and ledger head.
 The prospective start remains subject to separate approval and must follow registration.
 [C8 source schema](2026-12-03-prospective-capture-contract.md#c8-spy-and-sso-source-contract)
+
+## Authenticated Option A pilot verification — 2026-12-09
+
+Following owner authorization of the Option A pilot, authenticated live verification ran on
+**2026-12-09** (`2026-12-10T01:12Z`, before Massive Basic's 20:15 ET release for `2026-12-09`):
+
+- **Access & rate limit:** Stocks Basic (`$0/month`) enforces a 5 requests/minute cap (`HTTP 429`
+  without `>= 13 s` request spacing). Public ProShares distribution and split endpoints require a
+  standard non-default `User-Agent` header (`HTTP 403` against default `Python-urllib`).
+- **2-year OHLC & calendar alignment (`2024-12-09–2026-12-08`):** `v2/aggs/ticker/{SPY,SSO}` with
+  `adjusted=false` returned **501 / 501** NYSE trading sessions with zero missing or extra dates
+  against `pandas_market_calendars` `"NYSE"`. Custom Bars timestamps shifted from `00:00 ET`
+  (through `2026-12-04`) to `21:00 ET` prior evening starting `2026-12-07` (`UTC` date equals the
+  NYSE session across all 501 bars), whereas `v2/aggs/grouped/.../2026-12-08` returns `20:00 ET`
+  close (`01:00Z` next UTC date). `v1/open-close/{SPY,SSO}/2026-12-08?adjusted=false` returned
+  exact raw `open`/`close` matching `v2/aggs` identically to the cent for both `SPY` and `SSO`,
+  and `SSO`'s `2025-11-20` `2:1` split remained raw (unadjusted ~0.5x step across the ex-date).
+- **Distributions & splits reconciliation:** All 8 `SPY` cash dividends (`2024-12-20–2026-09-18`)
+  matched the State Street workbook (`sha256: 8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6`)
+  to 6 decimal places on ex-date, payable date, and nominal amount. All 4 `SSO` `2:1` forward splits
+  matched ProShares (`sha256: 0b5de5b7...`). Massive `v3/reference/dividends` returned nominal
+  unadjusted `SSO` amounts (`2024-12-23–2026-09-23`), while ProShares' `distributionsummary` API
+  retro-adjusts pre-`2025-11-20` amounts by cumulative future split factor `2.0`; dividing Massive's
+  nominal cash by future split factors reconciled all 8 `SSO` payouts to within `$1e-6`.
+- **Q4 `SPY` declaration-date finding:** Massive places State Street's January annual distribution
+  schedule date (`2024-01-05`, `2025-01-09`, `2026-01-02`) in `declaration_date` for `SPY`. Because
+  cross-year January-paid RIC recognition under IRC §852(b)(7) requires an October–December declaration,
+  prospective capture must attach an explicit attested issuer `declaration` record for December `SPY`
+  Q4 payouts (upcoming around `2026-12-18`), and the Option A runner fails closed without one.
+- **Pinned local pilot ledger:** Captured 3,039 records under `.gitignore`d `data/c8_option_a/`
+  (`final_record_sha256: 7b0914af4e212b0724c7dccaa0a51d2486c8b5f720c50fb5ae55ac4179e6c983`); see the
+  [pilot summary](../../allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json). Historical
+  `2006-06-21–2024-12-06` execution opens remain outside Option A's 2-year window and unverified.

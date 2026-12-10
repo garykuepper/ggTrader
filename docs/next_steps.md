@@ -1,10 +1,7 @@
 # Next Steps
 
-The C8 SPY/SSO proposal is ready for review. The open decisions are whether
-to authorize the authenticated Option A pilot and, separately, whether to
-register the study once verified capture and forward readiness are established.
-The proposal ends scoring on 2027-09-30 and allows accounting through 2028-06-30.
-[Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md).
+The C8 SPY/SSO Option A pilot is verified live against Massive Stocks Basic and State Street/ProShares feeds (501 sessions `2024-12-09–2026-12-08`, plus multi-year split, cross-year `ric` dividend, and cash-funded year-turn `close_and_fund` dry-runs; HIFO shortfall funding is covered by unit tests). The open decision is approving formal prospective registration (`--eval-start`, opening book, scoring end `2027-09-30`, terminal accounting through `2028-06-30`), and ensuring an attested October-to-December issuer `declaration` record is supplied for December Q4 `SPY` `ric` payouts.
+[Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md), [Option A pilot verification](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json).
 
 2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
 without the two-vendor review unavailable in this session. This does not clear the source,
@@ -270,7 +267,7 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 ## Decisions for the owner
 
 1. The paper account: keep the current paper-trading account or replace it. The answer decides when a clean paper-trading record can start. Replacing it changes the paper keys, and the forward collector reads market data with the same keys, so the swap needs a plan for that.
-2. Pushing to the shared repository: everything through 2026-12-01 is pushed. Later commits wait for your word.
+2. Pushing to the shared repository: everything through `982b7e80` (2026-12-09 C8 completion merge) is pushed. Later Option A pilot commits wait for your word.
 3. Restarting the paper trader: the trader and its schedule stay stopped until you say so.
 4. Deploying new code, which is separate from restarting: new code reaches the live container only through the image build, and only if you say so.
 
@@ -280,11 +277,14 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 7. Which of the remaining candidate backlog audit recommendations to pursue beyond B5 and C8 remains an open owner decision.
 8. At the 2027-09-30 allocation checkpoint, review the completed evidence; the account's funding remains unverified. The 85/15 arm and illustrative existing-lot transition are research scenarios, not a policy change. A24 needs a separate decision after the allocation baseline; B13 is not automatically promoted.
 
-9. C8 capture and registration need separate approvals. First decide whether to authorize
-   authenticated Option A capture and retention for verification. Then review the verified
-   capture start, exact first scoring session, 2027-09-30 scoring end, 2028-06-30
-   terminal accounting cutoff and modeled assumptions before approving registration.
-   A purchase, if ever proposed, requires its own approval.
+9. C8 capture and registration: the authenticated Option A pilot is verified
+   ([pilot summary](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json),
+   ledger pin `7b0914af4e212b0724c7dccaa0a51d2486c8b5f720c50fb5ae55ac4179e6c983`), confirming
+   501-session `2024-12-09–2026-12-08` capture, year-turn HIFO funding, splits, and Q4 `SPY` `ric`
+   rules (requiring an issuer Oct–Dec `declaration` record for upcoming December Q4 dividends).
+   Remaining owner sign-off is approving formal prospective registration: exact first scoring
+   session (`--eval-start`), choice of fresh cash or attested opening lots, `2027-09-30` scoring end,
+   and `2028-06-30` terminal accounting cutoff. A paid subscription still requires separate approval.
    [Decision list](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md#decisions-requiring-explicit-owner-approval).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).

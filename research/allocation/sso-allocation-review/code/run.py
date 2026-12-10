@@ -7,7 +7,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
-from math import fsum, isfinite
+from math import fsum, isclose, isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -23,6 +23,7 @@ from ggTrader.lab.etf_provider_adapter import (
     resolve_c8_session_bundle,
 )
 from ggTrader.lab.research_accounting_caller import DurableCaller
+from ggTrader.lab.research_tax_lots_v1 import REL_TOL
 from ggTrader.utils.binding import binding
 from ggTrader.utils.io import write_json
 from ggTrader.utils.study import bootstrap, study_dir
@@ -124,18 +125,23 @@ class Quote:
 Quotes = dict[date, dict[str, Quote]]
 
 
-def fixture_sessions(start: str, end: str) -> tuple[Session, ...]:
+def nyse_sessions(start: str, end: str) -> tuple[Session, ...]:
     """Include the prior NYSE session as the signal and opening-wealth base."""
     first, last = date.fromisoformat(start), date.fromisoformat(end)
     schedule = get_calendar("NYSE").schedule(first - timedelta(days=10), last)
     evaluated = schedule.loc[start:end]
     if evaluated.empty or (evaluated.index[0].date(), evaluated.index[-1].date()) != (first, last):
-        raise CaptureError("fixture bounds must both be NYSE sessions")
+        raise CaptureError("evaluation bounds must both be NYSE sessions")
     offset = schedule.index.get_loc(evaluated.index[0])
     return tuple(
         Session(day.date(), row.market_open.to_pydatetime(), row.market_close.to_pydatetime())
         for day, row in schedule.iloc[offset - 1 :].iterrows()
     )
+
+
+def fixture_sessions(start: str, end: str) -> tuple[Session, ...]:
+    """Return the exchange calendar for the frozen fixture."""
+    return nyse_sessions(start, end)
 
 
 def fixture_quotes(sessions: tuple[Session, ...], case: str) -> Quotes:
@@ -262,6 +268,7 @@ def _orders(
     cash: float,
     *,
     transition: bool,
+    reserve: float = 0.0,
 ) -> tuple[list[dict[str, Any]], float]:
     """Set share ceilings at the prior close and cap opening buys by portfolio cash."""
     equity = cash + fsum(shares[symbol] * prior_close[symbol] for symbol in SYMBOLS)
@@ -272,7 +279,7 @@ def _orders(
     if not isfinite(policy.cost_per_share) or policy.cost_per_share <= 0:
         raise ValueError("Fixture execution cost must be positive and finite")
     unit_cost = policy.cost_per_share
-    reserve = 0.0
+    transition_tax = 0.0
     fills = []
     for side in ("sell", "buy"):
         for symbol in SYMBOLS:
@@ -285,11 +292,12 @@ def _orders(
                 cash += qty * (price - unit_cost)
                 if transition and symbol == "SSO":
                     basis = OPENING_LOTS[1]["basis"]
-                    reserve = max(0.0, qty * (price - unit_cost - basis)) * policy.lt_rate
+                    transition_tax = max(0.0, qty * (price - unit_cost - basis)) * policy.lt_rate
                 shares[symbol] -= qty
             else:
                 qty = min(
-                    target_change, max(0.0, (cash - reserve - CASH_BUFFER) / (price + unit_cost))
+                    target_change,
+                    max(0.0, (cash - reserve - transition_tax - CASH_BUFFER) / (price + unit_cost)),
                 )
                 if qty <= 0:
                     continue
@@ -304,7 +312,134 @@ def _orders(
                     "cost": qty * unit_cost,
                 }
             )
-    return fills, reserve
+    return fills, transition_tax
+
+
+@dataclass(frozen=True)
+class FundingLot:
+    """Track an outstanding share slice at its costed basis."""
+
+    qty: float
+    basis: float
+
+
+Lots = dict[str, list[FundingLot]]
+
+
+def _hifo_indices(held: list[FundingLot]) -> list[int]:
+    """Order held lots highest basis first with insertion order as tie-breaker."""
+    return sorted(range(len(held)), key=lambda idx: (-held[idx].basis, idx))
+
+
+def apply_fill_to_lots(lots: Lots, fill: dict[str, Any]) -> None:
+    """Add a costed purchase or consume held share slices in HIFO order."""
+    symbol, qty = fill["symbol"], fill["qty"]
+    if fill["side"] == "buy":
+        lots.setdefault(symbol, []).append(
+            FundingLot(qty, (qty * fill["price"] + fill["cost"]) / qty)
+        )
+        return
+    remaining = qty
+    held = lots[symbol]
+    for idx in _hifo_indices(held):
+        lot = held[idx]
+        if remaining <= 0:
+            break
+        if remaining < lot.qty and not isclose(remaining, lot.qty, rel_tol=REL_TOL):
+            held[idx] = FundingLot(lot.qty - remaining, lot.basis)
+            remaining = 0.0
+            break
+        remaining -= lot.qty
+        held[idx] = FundingLot(0.0, lot.basis)
+    lots[symbol] = [lot for lot in held if lot.qty > 0]
+    if remaining > REL_TOL * qty:
+        raise CaptureError(f"HIFO lot quantity does not cover sale of {symbol}")
+
+
+def journal_funding_lots(journal_path: Path, expected_head: str) -> Lots:
+    """Read authoritative tax bases, including wash adjustments, at the caller's head."""
+    _, owner, head = journal._load(journal_path)
+    if head != expected_head:
+        raise CaptureError("funding lot read does not match the caller's journal head")
+    lots: Lots = {}
+    for lot in owner._book._lots:
+        lots.setdefault(lot.symbol, []).append(FundingLot(lot.qty, lot.per_share))
+    return lots
+
+
+def apply_split_to_lots(lots: Lots, symbol: str, ratio: float) -> None:
+    """Carry the same total basis into the split share units."""
+    lots[symbol] = [FundingLot(lot.qty * ratio, lot.basis / ratio) for lot in lots.get(symbol, ())]
+
+
+def plan_funding_sales(
+    lots: Lots,
+    assessed_tax: float,
+    cash: float,
+    open_prices: dict[str, float],
+    unit_cost: float,
+    sale_date: date,
+    *,
+    execution_lots: Lots | None = None,
+) -> list[dict[str, Any]]:
+    """Cover tax with costed gain-only sales from each symbol's HIFO lot prefix."""
+    if cash >= assessed_tax:
+        return []
+    if not isfinite(unit_cost) or unit_cost <= 0:
+        raise CaptureError("funding cost per share must be positive and finite")
+    remaining = assessed_tax - cash
+    sales = []
+    for symbol, held in lots.items():
+        if not held:
+            continue
+        price = open_prices[symbol]
+        net_price = price - unit_cost
+        if net_price <= 0:
+            continue
+        if execution_lots is not None and any(
+            lot.basis >= net_price for lot in execution_lots.get(symbol, ())
+        ):
+            # The v25 engine sells highest basis first, including wash adjustments.
+            continue
+        gain_quantities = []
+        for idx in _hifo_indices(held):
+            lot = held[idx]
+            if lot.basis >= net_price:
+                break
+            gain_quantities.append(lot.qty)
+        available = fsum(gain_quantities)
+        if execution_lots is not None:
+            available = min(available, sum(lot.qty for lot in execution_lots.get(symbol, ())))
+        if not available:
+            continue
+        # Leave room for rounding of the separately costed v25 executions.
+        qty = min(available, (remaining + CASH_BUFFER) / net_price)
+        cost = qty * unit_cost
+        sales.append(
+            {
+                "symbol": symbol,
+                "qty": qty,
+                "price": price,
+                "cost": cost,
+                "date": sale_date.isoformat(),
+            }
+        )
+        remaining -= qty * price - cost
+        if remaining <= 0:
+            return sales
+    raise CaptureError(f"gain-only HIFO funding shortfall on {sale_date}: ${remaining:.8f}")
+
+
+def apply_funding_sales(
+    lots: Lots, shares: dict[str, float], sales: list[dict[str, Any]], cash: float
+) -> float:
+    """Consume planned sales and credit their net proceeds before paying tax."""
+    for sale in sales:
+        symbol, qty = sale["symbol"], sale["qty"]
+        apply_fill_to_lots(lots, {**sale, "side": "sell"})
+        shares[symbol] = fsum(lot.qty for lot in lots[symbol])
+        cash += qty * sale["price"] - sale["cost"]
+    return cash
 
 
 def _attribution(
@@ -314,13 +449,19 @@ def _attribution(
     start, end = min(quotes).isoformat(), max(quotes).isoformat()
     flows = [(start, lot["symbol"], -lot["qty"], 1) for lot in opening.get("lots", [])]
     costs, taxes = [], []
-    for event in audit:
+    for index, event in enumerate(audit):
         payload = event["payload"]
         if event["kind"] == "execution_cost":
             buy = payload["side"] == "buy"
             day = event["date"]
             signed = -payload["qty"] if buy else payload["qty"]
             flows.append((day, payload["symbol"], signed, int(day == end)))
+            costs.append(payload["cost"])
+        if event["kind"] == "funding_cost":
+            day = event["date"]
+            symbol = audit[index - 1]["payload"]["symbol"]
+            qty = payload["gross"] / quotes[date.fromisoformat(day)][symbol].raw[0]
+            flows.append((day, symbol, qty, 0))
             costs.append(payload["cost"])
         if event["kind"] == "tax_payment":
             taxes.append(payload["amount"])
@@ -356,9 +497,13 @@ def _run_arm(root: Path, tape: Tape, arm: Arm, policy: Policy) -> dict[str, Any]
     }
     root.mkdir(parents=True)
     state_path = root / "caller.json"
-    caller = DurableCaller.create(state_path, root / "journal.json", journal, opening, manifest)
+    journal_path = root / "journal.json"
+    caller = DurableCaller.create(state_path, journal_path, journal, opening, manifest)
     shares = dict.fromkeys(SYMBOLS, 0.0)
-    shares.update({lot["symbol"]: lot["qty"] for lot in opening.get("lots", [])})
+    lots: Lots = {symbol: [] for symbol in SYMBOLS}
+    for lot in opening.get("lots", []):
+        shares[lot["symbol"]] += lot["qty"]
+        lots[lot["symbol"]].append(FundingLot(lot["qty"], lot["basis"]))
     cash = opening["cash"]
     marks = {sessions[0].day: CAPITAL}
     interim_marks = []
@@ -383,10 +528,21 @@ def _run_arm(root: Path, tape: Tape, arm: Arm, policy: Policy) -> dict[str, Any]
         year_turn = previous.day.year != session.day.year
         reserve = liability
         if year_turn:
-            commands.append(
-                command("close_and_fund", year=previous.day.year, payment_date=day, sales=[])
+            sales = plan_funding_sales(
+                lots,
+                liability,
+                cash,
+                open_prices,
+                policy.cost_per_share,
+                session.day,
+                execution_lots=(
+                    journal_funding_lots(journal_path, result["head"]) if cash < liability else None
+                ),
             )
-            cash -= reserve
+            commands.append(
+                command("close_and_fund", year=previous.day.year, payment_date=day, sales=sales)
+            )
+            cash = apply_funding_sales(lots, shares, sales, cash) - liability
             reserve = 0.0
         if session.day == end:
             held = {symbol: qty for symbol, qty in shares.items() if qty > 0}
@@ -423,7 +579,9 @@ def _run_arm(root: Path, tape: Tape, arm: Arm, policy: Policy) -> dict[str, Any]
                 transition_reserve += reserved
                 if reset:
                     resets.append(day)
-                commands.extend(command("fill", day=day, **fill) for fill in fills)
+                for fill in fills:
+                    apply_fill_to_lots(lots, fill)
+                    commands.append(command("fill", day=day, **fill))
             commands.append(
                 command(
                     "mark",
