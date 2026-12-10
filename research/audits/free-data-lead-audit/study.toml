@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "free-data-lead-audit"
+category = "audits"
+placement_rule = 3
+question = "Which free data leads return usable files or schema evidence in a bounded probe?"
+kind = "audit"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-09-free-data-lead-audit-brief.md"
+reports = []
+results = []
+uses_lib = []
+allow_paper_imports = false
