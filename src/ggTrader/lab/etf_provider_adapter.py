@@ -27,6 +27,7 @@ from ggTrader.lab.etf_capture import (
     verify_ledger,
 )
 from ggTrader.lab.etf_provider_contract import (
+    _nonnegative_number,
     _positive_number,
     _provider_date,
     normalize_massive_distribution,
@@ -44,6 +45,7 @@ from ggTrader.lab.research_accounting_journal import (
 
 _C8_ISSUERS = {"SPY": "state_street", "SSO": "proshares"}
 _B5_ISSUERS = {"SPY": "state_street", "BIL": "state_street"}
+# Keep the legacy C8 issuer map exported for massive_c8_client callers.
 _ISSUERS = _C8_ISSUERS
 _MARKET_TIME = ZoneInfo("America/New_York")
 _B5_COST_RATE = 0.0005
@@ -217,6 +219,47 @@ def _normalize_distribution(
     }
 
 
+def _b5_distribution_terms(
+    row: dict[str, Any], payable: dict[str, Any] | None, dist: dict[str, Any]
+) -> dict[str, Any]:
+    """Bind B5 distribution issuer type and cross-year RIC facts to verified evidence."""
+    cross_year = dist["pay_date"][:4] != dist["ex_date"][:4]
+    if not cross_year:
+        return {**dist, "issuer": "ric_in_year", "ric_facts": None}
+    terms: dict[str, str] = {}
+    for field, label in (
+        ("declaration_date", "declaration date"),
+        ("record_date", "record date"),
+    ):
+        raw_val = row.get(field)
+        pay_val = None if payable is None else payable.get(field)
+        if raw_val is not None and pay_val is not None and raw_val != pay_val:
+            raise CaptureError(f"provider and issuer {label}s disagree")
+        chosen = raw_val if raw_val is not None else pay_val
+        terms[field] = _provider_date(chosen, label).isoformat()
+    raw_cash = row.get("earliest_cash_date")
+    pay_cash = None if payable is None else payable.get("earliest_cash_date")
+    if raw_cash is not None and pay_cash is not None and raw_cash != pay_cash:
+        raise CaptureError("provider and issuer earliest cash dates disagree")
+    earliest_raw = raw_cash if raw_cash is not None else pay_cash
+    earliest = (
+        dist["pay_date"]
+        if earliest_raw is None
+        else _provider_date(earliest_raw, "earliest cash date").isoformat()
+    )
+    known = dist["available_at"].astimezone(_MARKET_TIME).date().isoformat()
+    return {
+        **dist,
+        "issuer": "ric",
+        "ric_facts": {
+            "declaration": terms["declaration_date"],
+            "record": terms["record_date"],
+            "known_date": known,
+            "earliest_cash_date": earliest,
+        },
+    }
+
+
 def _covered_actions(
     root: Path,
     coverage: ActionCoverageV1,
@@ -261,8 +304,9 @@ def _covered_actions(
                     and ("dividend" in payable and payable["dividend"] != row.get("cash_amount"))
                 ):
                     raise CaptureError("provider and issuer distribution amounts disagree")
+                dist = _normalize_distribution(row, evidence, payable, coverage.decision_at)
                 actions["distribution"].append(
-                    _normalize_distribution(row, evidence, payable, coverage.decision_at)
+                    _b5_distribution_terms(row, payable, dist) if b5 else dist
                 )
     return actions
 
@@ -376,8 +420,11 @@ def _resolve_prices(
     instruments: tuple[str, ...],
     session_date: date,
     cutoff: datetime,
+    *,
+    enforce_close: bool = False,
 ) -> dict[str, tuple[float, float]]:
     """Read each instrument's exact as-traded open and close at the price cutoff."""
+    close_utc = _nyse_close(session_date) if enforce_close else None
     prices = {}
     for instrument in instruments:
         record = _select_revision_from_records(
@@ -389,14 +436,26 @@ def _resolve_prices(
             cutoff=cutoff,
             prospective=True,
         )
+        if close_utc is not None and decision_available_at(record, prospective=True) < close_utc:
+            raise CaptureError(f"{instrument} price evidence precedes the close on {session_date}")
         prices[instrument] = raw_massive_prices(
             _read_row(ledger_root, record, cutoff), session_date=session_date
         )
     return prices
 
 
+@lru_cache(maxsize=256)
+def _nyse_close(session: date) -> datetime:
+    """Return the scheduled NYSE regular or early close in UTC for session."""
+    schedule = get_calendar("NYSE").schedule(start_date=session, end_date=session)
+    if schedule.empty:
+        raise CaptureError(f"{session} is not an NYSE session")
+    return _utc(schedule.iloc[0]["market_close"].to_pydatetime())
+
+
 def _b5_cutoff(session: date, supplied: datetime, expected_time: time) -> datetime:
-    """Pin a cutoff to its scheduled Eastern wall time on the session date."""
+    """Pin a cutoff to its scheduled Eastern wall time on a real NYSE session."""
+    _nyse_close(session)
     expected = datetime.combine(session, expected_time, _MARKET_TIME)
     if not isinstance(supplied, datetime) or _utc(supplied) != _utc(expected):
         raise CaptureError(f"B5 cutoff must be {expected_time:%H:%M} ET on {session}")
@@ -486,7 +545,9 @@ def resolve_b5_session_bundles(
                 morning,
                 evening,
                 dict(expected_pin),
-                _resolve_prices(ledger_root, records, instruments, session, price_at),
+                _resolve_prices(
+                    ledger_root, records, instruments, session, price_at, enforce_close=True
+                ),
                 actions,
                 _session_actions(late),
                 price_at,
@@ -572,6 +633,20 @@ def _funding_inputs(
             _require_b5_cost("sell", quantity * bundle.prices[symbol][0], cost)
 
 
+def _b5_entitlement_matches(inputs: dict[str, Any], item: dict[str, Any]) -> bool:
+    """Require B5 entitlement issuer and cross-year facts to match verified evidence."""
+    expected_issuer = item.get("issuer") or (
+        "ric" if item["pay_date"][:4] != item["ex_date"][:4] else "ric_in_year"
+    )
+    if inputs.get("issuer") != expected_issuer:
+        return False
+    if "ric_facts" in item:
+        return inputs.get("ric_facts") == item.get("ric_facts")
+    if expected_issuer == "ric":
+        return isinstance(inputs.get("ric_facts"), dict)
+    return inputs.get("ric_facts") is None
+
+
 def _action_commands(commands: list[dict[str, Any]], actions: SessionActions, *, b5: bool) -> None:
     """Require every covered ex-date action once before the session's trades."""
     splits = {}
@@ -606,6 +681,7 @@ def _action_commands(commands: list[dict[str, Any]], actions: SessionActions, *,
                     )
                 )
                 or inputs.get("economic_id", ident) != ident
+                or (b5 and not _b5_entitlement_matches(inputs, item))
             ):
                 raise CaptureError("entitlement must match a unique verified distribution")
     if splits or entitlements:
@@ -620,7 +696,7 @@ def _settlement_binding(  # noqa: PLR0913
     cutoff: datetime,
     *,
     b5: bool,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], tuple[str, float, float] | None]:
     """Match receipt and classification facts before submitting to accounting."""
     rows = actions.classifications if kind in _CLASSIFICATIONS else actions.receipts
     matches = [
@@ -635,7 +711,7 @@ def _settlement_binding(  # noqa: PLR0913
     item = matches[0]
     binding = {"instrument": item["instrument"], "event_id": item["event_id"]}
     if kind in _CLASSIFICATIONS:
-        return {**binding, "tax_year": _classification_year(kind, inputs, item)}
+        return {**binding, "tax_year": _classification_year(kind, inputs, item)}, None
     actual = _provider_date(item.get("actual_date"), "receipt date")
     receipt_id = item.get("receipt_id")
     if not isinstance(receipt_id, str) or not receipt_id.strip():
@@ -649,9 +725,16 @@ def _settlement_binding(  # noqa: PLR0913
                 raise CaptureError("receipt command does not match the verified payable date")
         elif inputs.get("day") != actual.isoformat():
             raise CaptureError("receipt command does not match the verified date")
+    per_share_spec = None
     if kind == "observe_ric":
         _observe_ric_terms(inputs, item, b5=b5)
-    return {**binding, "receipt_id": receipt_id}
+        if b5 and "observed_per_share" in item:
+            per_share_spec = (
+                item["event_id"],
+                float(item["observed_per_share"]),
+                float(inputs["observed_amount"]),
+            )
+    return {**binding, "receipt_id": receipt_id}, per_share_spec
 
 
 def _observe_ric_terms(inputs: dict[str, Any], item: dict[str, Any], *, b5: bool) -> None:
@@ -663,7 +746,7 @@ def _observe_ric_terms(inputs: dict[str, Any], item: dict[str, Any], *, b5: bool
         raise CaptureError("RIC receipt terms do not match verified evidence")
     if b5 and "observed_per_share" in item:
         _positive_number(item["observed_per_share"], "observed per-share receipt")
-        cmd_amount = _positive_number(inputs.get("observed_amount"), "command observed amount")
+        cmd_amount = _nonnegative_number(inputs.get("observed_amount"), "command observed amount")
         if "observed_amount" in item and cmd_amount != item["observed_amount"]:
             raise CaptureError("RIC receipt terms do not match verified evidence")
         return
@@ -748,11 +831,15 @@ def _command_inputs(command: dict[str, Any], day: str, *, b5: bool) -> tuple[str
 
 
 def _b5_settlement(
-    kind: str, inputs: dict[str, Any], bundle: B5SessionBundle
-) -> tuple[int, dict[str, Any]]:
+    kind: str,
+    inputs: dict[str, Any],
+    bundle: B5SessionBundle,
+    *,
+    after_afternoon_receipt: bool = False,
+) -> tuple[int, dict[str, Any], tuple[str, float, float] | None]:
     """Try the morning revision first, then bind a matching afternoon revision."""
     try:
-        return 2, _settlement_binding(
+        binding, per_share_spec = _settlement_binding(
             kind,
             inputs,
             bundle.morning_actions,
@@ -760,40 +847,20 @@ def _b5_settlement(
             bundle.open_decision_at,
             b5=True,
         )
-    except CaptureError:
-        return 5, _settlement_binding(
-            kind,
-            inputs,
-            bundle.evening_actions,
-            bundle.session_date,
-            bundle.close_decision_at,
-            b5=True,
-        )
-
-
-def _b5_per_share_receipts(
-    commands: list[dict[str, Any]], bundle: B5SessionBundle
-) -> list[tuple[str, float, float]]:
-    """Collect (ident, expected_per_share, command_observed_amount) for per-share RIC receipts."""
-    by_receipt: dict[tuple[str, str], dict[str, Any]] = {}
-    for row in (*bundle.morning_actions.receipts, *bundle.evening_actions.receipts):
-        if "observed_per_share" in row and "receipt_id" in row:
-            by_receipt[(row["event_id"], row["receipt_id"])] = row
-    result: list[tuple[str, float, float]] = []
-    for command in commands:
-        if command["kind"] != "observe_ric":
-            continue
-        inputs = command["inputs"]
-        row = by_receipt.get((inputs["ident"], inputs["receipt_id"]))
-        if row is not None:
-            result.append(
-                (
-                    inputs["ident"],
-                    float(row["observed_per_share"]),
-                    float(inputs["observed_amount"]),
-                )
+        return (5 if after_afternoon_receipt else 2), binding, per_share_spec
+    except CaptureError as morning_exc:
+        try:
+            binding, per_share_spec = _settlement_binding(
+                kind,
+                inputs,
+                bundle.evening_actions,
+                bundle.session_date,
+                bundle.close_decision_at,
+                b5=True,
             )
-    return result
+            return 5, binding, per_share_spec
+        except CaptureError as evening_exc:
+            raise evening_exc from morning_exc
 
 
 def _make_b5_preflight(
@@ -833,6 +900,58 @@ def _make_b5_preflight(
     return _preflight
 
 
+def _validate_session_commands(
+    commands: list[dict[str, Any]],
+    bundle: VerifiedSessionBundle | B5SessionBundle,
+    actions: SessionActions,
+    *,
+    b5: bool,
+) -> tuple[list[Any], bool, list[tuple[str, float, float]]]:
+    """Validate command shapes, dates, settlement bindings, and B5 ordering."""
+    day = bundle.session_date.isoformat()
+    cutoff = bundle.close_decision_at if b5 else bundle.decision_at
+    source_pins = set()
+    bindings = []
+    per_share_receipts: list[tuple[str, float, float]] = []
+    afternoon_receipts: set[str] = set()
+    order = -1
+    has_terminal = False
+    for command in commands:
+        kind, inputs = _command_inputs(command, day, b5=b5)
+        source_pins.add(inputs["source_pin"])
+        _execution_inputs(kind, inputs, bundle)
+        binding = None
+        if b5:
+            if kind in _SETTLEMENTS:
+                next_order, binding, per_share_spec = _b5_settlement(
+                    kind,
+                    inputs,
+                    bundle,
+                    after_afternoon_receipt=(
+                        kind in _CLASSIFICATIONS and inputs.get("ident") in afternoon_receipts
+                    ),
+                )
+                if next_order == 5 and kind in ("receive", "observe_ric"):
+                    afternoon_receipts.add(inputs["ident"])
+                if per_share_spec is not None:
+                    per_share_receipts.append(per_share_spec)
+            else:
+                next_order = _B5_COMMAND_ORDER[kind]
+            if next_order < order:
+                raise CaptureError("B5 morning and afternoon commands are out of order")
+            order = next_order
+            has_terminal |= kind in _TERMINAL
+        elif kind in _SETTLEMENTS:
+            binding, _ = _settlement_binding(
+                kind, inputs, actions, bundle.session_date, cutoff, b5=False
+            )
+        bindings.append(binding)
+    if len(source_pins) != 1:
+        raise CaptureError("accounting source pins differ within the session")
+    _action_commands(commands, actions, b5=b5)
+    return bindings, has_terminal, per_share_receipts
+
+
 def _apply_session(
     caller: DurableCaller,
     bundle: VerifiedSessionBundle | B5SessionBundle,
@@ -846,35 +965,10 @@ def _apply_session(
         raise CaptureError(f"a {label} session requires a nonempty command list")
     day = bundle.session_date.isoformat()
     cutoff = bundle.close_decision_at if b5 else bundle.decision_at
-    source_pins = set()
-    bindings = []
-    order = -1
-    has_terminal = False
     try:
-        for command in commands:
-            kind, inputs = _command_inputs(command, day, b5=b5)
-            source_pins.add(inputs["source_pin"])
-            _execution_inputs(kind, inputs, bundle)
-            binding = None
-            if b5:
-                if kind in _SETTLEMENTS:
-                    next_order, binding = _b5_settlement(kind, inputs, bundle)
-                else:
-                    next_order = _B5_COMMAND_ORDER[kind]
-                if next_order < order:
-                    raise CaptureError("B5 morning and afternoon commands are out of order")
-                order = next_order
-                if kind in _TERMINAL:
-                    has_terminal = True
-            elif kind in _SETTLEMENTS:
-                binding = _settlement_binding(
-                    kind, inputs, actions, bundle.session_date, cutoff, b5=False
-                )
-            bindings.append(binding)
-        if len(source_pins) != 1:
-            raise CaptureError("accounting source pins differ within the session")
-        _action_commands(commands, actions, b5=b5)
-        per_share_receipts = _b5_per_share_receipts(commands, bundle) if b5 else []
+        bindings, has_terminal, per_share_receipts = _validate_session_commands(
+            commands, bundle, actions, b5=b5
+        )
         preflight = (
             _make_b5_preflight(
                 check_terminal=has_terminal,

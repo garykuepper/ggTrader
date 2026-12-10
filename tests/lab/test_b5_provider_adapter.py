@@ -83,6 +83,11 @@ def _capture(
                 "cash_amount": amount,
                 "tax_character": "unknown",
                 "pay_date": pay,
+                **(
+                    {"declaration_date": "2026-12-10", "record_date": day}
+                    if pay[:4] != day[:4]
+                    else {}
+                ),
             }
         if split and symbol == "BIL":
             actions["split"]["bil-split"] = split
@@ -120,6 +125,11 @@ def _resolve(root: Path, day: str, **overrides: Any) -> adapter.B5SessionBundle:
 
 
 def _caller(root: Path, *, bil_qty: int = 2) -> DurableCaller:
+    lots = [{"id": "spy", "symbol": "SPY", "qty": 3, "basis": 80, "date": "2026-11-01"}]
+    if bil_qty > 0:
+        lots.append(
+            {"id": "bil", "symbol": "BIL", "qty": bil_qty, "basis": 80, "date": "2026-11-01"}
+        )
     return DurableCaller.create(
         root / "caller.json",
         root / "journal.json",
@@ -133,10 +143,7 @@ def _caller(root: Path, *, bil_qty: int = 2) -> DurableCaller:
             "no_prior_tax_or_pending_wash": True,
             "no_prior_wash_adjustments": True,
             "tax_rates": {"st_rate": 0.37, "lt_rate": 0.20},
-            "lots": [
-                {"id": "spy", "symbol": "SPY", "qty": 3, "basis": 80, "date": "2026-11-01"},
-                {"id": "bil", "symbol": "BIL", "qty": bil_qty, "basis": 80, "date": "2026-11-01"},
-            ],
+            "lots": lots,
         },
         {"version": 26, "events": [], "cost_required": True, "dynamic_actions": True},
     )
@@ -680,3 +687,177 @@ def test_ssga_bil_parser_handles_monthly_distributions_and_rejects_unmodeled_cap
         bad[index] = "0.01"
         with pytest.raises(CaptureError, match="unmodeled"):
             contract.parse_ssga_distributions_xlsx(_xlsx(tuple(bad)), symbol="BIL")
+
+
+def test_b5_adapter_binds_entitlement_issuer_and_cross_year_ric_facts(tmp_path: Path) -> None:
+    (tmp_path / "same").mkdir()
+    caller_same = _caller(tmp_path / "same")
+    root_same = tmp_path / "cap_same"
+    _capture(root_same, _DAY, distributions={"SPY": ("same-div", 1.0, "2027-01-08")})
+    bundle_same = _resolve(root_same, _DAY)
+    same_initial = caller_same.read()
+    for bad_entitle in (
+        {
+            "kind": "entitle",
+            "inputs": {
+                "ident": "same-div",
+                "economic_id": "same-div",
+                "symbol": "SPY",
+                "per_share": 1.0,
+                "ex_date": _DAY,
+                "pay_date": "2027-01-08",
+                "source_pin": _PIN,
+            },
+        },
+        _command(
+            "entitle",
+            ident="same-div",
+            economic_id="same-div",
+            symbol="SPY",
+            per_share=1.0,
+            ex_date=_DAY,
+            pay_date="2027-01-08",
+            issuer="non_ric_non_reit",
+        ),
+    ):
+        with pytest.raises(CaptureError, match="entitlement"):
+            _apply(caller_same, bundle_same, bad_entitle)
+        assert caller_same.read() == same_initial
+
+    (tmp_path / "cross").mkdir()
+    caller_cross = _caller(tmp_path / "cross")
+    root_cross = tmp_path / "cap_cross"
+    _capture(root_cross, _EX, distributions={"SPY": ("ric-dec", 2.0, "2027-01-11")})
+    bundle_cross = _resolve(root_cross, _EX)
+    cross_initial = caller_cross.read()
+    good_facts = {
+        "declaration": "2026-12-10",
+        "record": _EX,
+        "known_date": _EX,
+        "earliest_cash_date": "2027-01-11",
+    }
+    for overrides in (
+        {"issuer": "ric_in_year", "ric_facts": None},
+        {"ric_facts": {**good_facts, "declaration": "2026-12-01"}},
+        {"ric_facts": {**good_facts, "record": "2026-12-29"}},
+        {"ric_facts": {**good_facts, "known_date": "2026-12-29"}},
+        {"ric_facts": {**good_facts, "earliest_cash_date": "2027-01-12"}},
+    ):
+        params = {"issuer": "ric", "ric_facts": good_facts, **overrides}
+        with pytest.raises(CaptureError, match="entitlement"):
+            _apply(
+                caller_cross,
+                bundle_cross,
+                _command(
+                    "entitle",
+                    ident="ric-dec",
+                    economic_id="ric-dec",
+                    symbol="SPY",
+                    per_share=2.0,
+                    ex_date=_EX,
+                    pay_date="2027-01-11",
+                    **params,
+                ),
+            )
+        assert caller_cross.read() == cross_initial
+
+
+def test_b5_adapter_separates_morning_evening_receipt_revisions_and_allows_zero_share_arm(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "zero_bil").mkdir()
+    caller = _caller(tmp_path / "zero_bil", bil_qty=0)
+    root = tmp_path / "capture"
+    _capture(root, _EX, distributions={"BIL": ("bil-dec", 2.0, "2027-01-11")})
+    _apply(
+        caller,
+        _resolve(root, _EX),
+        _command(
+            "entitle",
+            ident="bil-dec",
+            economic_id="bil-dec",
+            symbol="BIL",
+            per_share=2.0,
+            ex_date=_EX,
+            pay_date="2027-01-11",
+            issuer="ric",
+            ric_facts={
+                "declaration": "2026-12-10",
+                "record": _EX,
+                "known_date": _EX,
+                "earliest_cash_date": "2027-01-11",
+            },
+        ),
+    )
+    _capture(root, _YEAR_END)
+    _apply(
+        caller,
+        _resolve(root, _YEAR_END),
+        _command("assess_year", day=_YEAR_END, year=2026),
+        _command("mark", day=_YEAR_END, prices={"SPY": 110}),
+    )
+    jan = "2027-01-11"
+    _capture(root, jan)
+    _record(
+        root,
+        "BIL",
+        "receipt",
+        "bil-dec-receipt",
+        {
+            "event_id": "bil-dec",
+            "actual_date": jan,
+            "receipt_id": "bil-dec-deposit",
+            "revision": "rec-v1",
+            "observed_per_share": 2.0,
+        },
+        _at(jan, 8, 50),
+        source="state_street",
+    )
+    _record(
+        root,
+        "BIL",
+        "receipt",
+        "bil-dec-receipt",
+        {
+            "event_id": "bil-dec",
+            "actual_date": jan,
+            "receipt_id": "bil-dec-deposit",
+            "revision": "rec-v2",
+            "observed_per_share": 2.5,
+        },
+        _at(jan, 16, 30),
+        source="state_street",
+    )
+    received = _apply(
+        caller,
+        _resolve(root, jan),
+        _command(
+            "observe_ric",
+            ident="bil-dec",
+            actual_date=jan,
+            observed_date=jan,
+            observed_amount=0.0,
+            receipt_id="bil-dec-deposit",
+            revision="rec-v1",
+        ),
+        _command("mark", day=jan, prices={"SPY": 110}),
+    )
+    assert received["cash"] == pytest.approx(1000.0)
+
+
+def test_b5_resolver_enforces_nyse_session_and_post_close_price_availability(
+    tmp_path: Path,
+) -> None:
+    weekend = "2027-11-27"
+    _capture(tmp_path / "wknd", weekend, action_at=_at(weekend, 8), price_at=_at(weekend, 20, 15))
+    with pytest.raises(CaptureError, match="NYSE session"):
+        _resolve(tmp_path / "wknd", weekend)
+
+    early = "2027-11-26"
+    _capture(tmp_path / "preclose", early, price_at=_at(early, 12, 59))
+    with pytest.raises(CaptureError, match="precedes the close"):
+        _resolve(tmp_path / "preclose", early)
+
+    _capture(tmp_path / "onclose", early, price_at=_at(early, 13))
+    bundle = _resolve(tmp_path / "onclose", early)
+    assert bundle.prices["SPY"] == (100, 110)

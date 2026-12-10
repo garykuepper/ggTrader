@@ -9,13 +9,17 @@
   the three-arm `b5-volatility-overlay` runner with pre-`09:30` causal freeze and
   no-same-ticker netting, and `b5_overlay_metrics.py`. Issued Task 5 v2 acceptance
   ([acceptance v2](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md))
-  and reconciled synthetic Case (h) (`--eval-start 2027-07-29 --eval-end 2027-09-30`,
-  settled `2028-01-10`): overlay finished `$147.18` below `SPY` pre-sale (`$1,139.92` vs
-  `$1,287.10`) and `$84.64` below settled (`$1,097.02` vs `$1,181.67`), with
-  `descriptive_only = true` (`-49.83 pp` SPY exposure gap). Authenticated capture,
-  `$100,000` vs `$1,000` opening-cash resolution, Massive 273-close prefix verification,
-  and `2027-09-30` registration remain awaiting explicit owner approval; production paper
-  trader remains frozen.
+  and reconciled synthetic Case (h) on invented prices — not a scored market verdict
+  (`--eval-start 2027-07-29 --eval-end 2027-09-30`, settled `2028-01-10`): overlay finished
+  `$147.18` below `SPY` pre-sale (`$1,139.92` vs `$1,287.10`) and `$84.64` below settled
+  (`$1,097.02` vs `$1,181.67`), with `descriptive_only = true` (`-49.83 pp` SPY exposure gap).
+  Hardened bridge/journal/runner boundaries during two-vendor review (entitlement `issuer`/
+  `ric_facts` binding, weekend-boundary & multi-year `v26` classification replay, afternoon
+  receipt + morning classification reconsideration, zero-share `observe_ric`, unhashable
+  command-kind caller recovery, NYSE close lower-bound check, and `--fixture`/`--opening-wealth`/
+  capture `--out` isolation). Authenticated capture, `$100,000` vs `$1,000` opening-cash
+  selection, Massive 273-close prefix verification, and `2027-09-30` registration remain awaiting
+  explicit owner approval; production paper trader remains frozen.
   [Fixture report](../research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md),
   [Prospective proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
 

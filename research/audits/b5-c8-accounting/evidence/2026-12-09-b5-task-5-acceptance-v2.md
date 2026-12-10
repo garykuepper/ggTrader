@@ -36,8 +36,8 @@ records the replay-verified heads, transaction checkpoints and audit events for
 cases (a)–(g), the capped Case (h) summary, and direct rejection records
 under `boundary_checks.rejections`: six journal/bridge rejections (fractional
 splits, split cash-in-lieu, bare actions without coverage, duplicate economic
-identities, Case (d) washed SPY classification, and Case (e) `$49.95`
-unpaid-tax shortfall `"Frozen opening sales cannot cover unpaid tax"`) each
+identities, Case (d) washed SPY classification, and Case (e) `$0.099875025` tax
+shortfall at a `$49.95` BIL open (`"Frozen opening sales cannot cover unpaid tax"`)) each
 recording `head_unchanged: true`, plus pre-journal `BIL` State Street parser
 rejections for unmodeled capital gains and nondividend payouts.
 [Accounting fixture JSON](_b5_v26_fixture_results.json).

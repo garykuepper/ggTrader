@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from fractions import Fraction
-from math import ceil, fsum
+from math import ceil, fsum, isfinite
 from pathlib import Path
 from typing import Any
 
@@ -553,6 +553,29 @@ def _prices_held(owner: ResearchAccounting, bundle: B5SessionBundle) -> dict[str
     return {symbol: bundle.prices[symbol][1] for symbol, qty in _holdings(owner).items() if qty}
 
 
+def _evening_settlement_actions(bundle: B5SessionBundle) -> SessionActions:
+    """Keep morning classifications eligible if their receipts first arrive in the evening."""
+    return replace(
+        bundle.evening_actions,
+        classifications=(
+            *bundle.morning_actions.classifications,
+            *bundle.evening_actions.classifications,
+        ),
+    )
+
+
+def _validate_opening_wealth(opening_wealth: float) -> float:
+    """Require positive finite starting cash per arm."""
+    if (
+        isinstance(opening_wealth, bool)
+        or not isinstance(opening_wealth, (int, float))
+        or not isfinite(opening_wealth)
+        or opening_wealth <= 0
+    ):
+        raise ValueError("Opening wealth must be a positive finite number")
+    return float(opening_wealth)
+
+
 def execute_session(
     caller: DurableCaller,
     bundle: B5SessionBundle,
@@ -568,7 +591,9 @@ def execute_session(
     commands = _stage_actions(owner, bundle, ric_terms or {})
     order = _freeze(owner, bundle, decision, spy_weight)
     opening = _execute_open(owner, commands, bundle, order)
-    _settlements(owner, commands, bundle.evening_actions, bundle.close_decision_at, day)
+    _settlements(
+        owner, commands, _evening_settlement_actions(bundle), bundle.close_decision_at, day
+    )
     if (day.month, day.day) == (12, 31):
         _stage(owner, commands, _command(owner, "assess_year", year=day.year, day=day.isoformat()))
     held = _holdings(owner)
@@ -639,7 +664,9 @@ def settle_terminal(caller: DurableCaller, bundles: Iterable[B5SessionBundle]) -
         _settlements(owner, commands, bundle.morning_actions, bundle.open_decision_at, day)
         if _unpaid(owner):
             _stage(owner, commands, _command(owner, "settle_tax", day=day.isoformat(), sales=[]))
-        _settlements(owner, commands, bundle.evening_actions, bundle.close_decision_at, day)
+        _settlements(
+            owner, commands, _evening_settlement_actions(bundle), bundle.close_decision_at, day
+        )
         if (day.month, day.day) == (12, 31) and day.year not in owner._book._assessments:
             _stage(
                 owner, commands, _command(owner, "assess_year", year=day.year, day=day.isoformat())
@@ -671,6 +698,7 @@ class StudyTape:
     settlement_cutoff: datetime
     input_provenance: Row
     ric_terms: Mapping[str, Row]
+    opening_wealth: float = OPENING_WEALTH
 
 
 def _window(
@@ -704,11 +732,12 @@ def _weight(arm: str, session: date, prior: date, first: bool, tape: StudyTape) 
 
 def _run_arm(root: Path, tape: StudyTape, arm: str) -> Row:
     source_pin = journal._hash(tape.input_provenance)
+    opening_wealth = _validate_opening_wealth(tape.opening_wealth)
     caller = DurableCaller.create(
         root / f"{arm}-caller.json",
         root / f"{arm}-journal.json",
         journal,
-        {"kind": "cash", "cash": OPENING_WEALTH, "source_pin": source_pin, "tax_rates": TAX_RATES},
+        {"kind": "cash", "cash": opening_wealth, "source_pin": source_pin, "tax_rates": TAX_RATES},
         MANIFEST,
     )
     marks, exposures = [], []
@@ -743,7 +772,7 @@ def _run_arm(root: Path, tape: StudyTape, arm: str) -> Row:
         "unpaid_tax": final["unpaid_tax"],
         "head": final["head"],
         "metrics": {
-            "turnover": fsum(row["gross"] for row in trade_rows) / OPENING_WEALTH,
+            "turnover": fsum(row["gross"] for row in trade_rows) / opening_wealth,
             "costs": fsum(row["cost"] for row in trade_rows),
             "taxes": taxes,
         },
@@ -751,6 +780,7 @@ def _run_arm(root: Path, tape: StudyTape, arm: str) -> Row:
 
 
 def _run_arms(root: Path, tape: StudyTape) -> Row:
+    opening_wealth = _validate_opening_wealth(tape.opening_wealth)
     root.mkdir(parents=True, exist_ok=True)
     arms = {arm: _run_arm(root, tape, arm) for arm in ARMS}
     metrics = load_driver(Path(__file__).with_name("b5_overlay_metrics.py"))
@@ -760,7 +790,7 @@ def _run_arms(root: Path, tape: StudyTape) -> Row:
         arm["metrics"] = metrics.summarize_arm(
             [mark["value"] for mark in arm["daily_marks"]],
             arm["spy_exposures"],
-            opening_wealth=OPENING_WEALTH,
+            opening_wealth=opening_wealth,
             comparator_exposure=comparator if name == "overlay" else None,
             **arm["metrics"],
         )
@@ -770,7 +800,7 @@ def _run_arms(root: Path, tape: StudyTape) -> Row:
         "pair": list(PAIR),
         "manifest_version": MANIFEST["version"],
         "tax_rates": TAX_RATES,
-        "opening_wealth": OPENING_WEALTH,
+        "opening_wealth": opening_wealth,
         "sale_proceeds_eligible": SALE_PROCEEDS_ELIGIBLE,
         "eval_start": tape.scored[0].session_date.isoformat(),
         "eval_end": scored_end.isoformat(),
@@ -847,8 +877,16 @@ def _fixture_prices(day: date) -> dict[str, tuple[float, float]]:
     return {"SPY": (spy_open, spy_close), "BIL": (50, 50 if day < eval_end else 52)}
 
 
-def run_fixture_study(root: Path, eval_start: str, eval_end: str, settlement_cutoff: str) -> Row:
+def run_fixture_study(
+    root: Path,
+    eval_start: str,
+    eval_end: str,
+    settlement_cutoff: str,
+    *,
+    opening_wealth: float = OPENING_WEALTH,
+) -> Row:
     """Replay precommitted hand case (h), with its pinned scoring dates."""
+    wealth = _validate_opening_wealth(opening_wealth)
     days, cutoff = _window(eval_start, eval_end, settlement_cutoff)
     if days[0] != date(2027, 7, 29) or days[-1] != date(2027, 9, 30):
         raise ValueError("The B5 hand fixture requires 2027-07-29 through 2027-09-30")
@@ -875,7 +913,14 @@ def run_fixture_study(root: Path, eval_start: str, eval_end: str, settlement_cut
     return _run_arms(
         root,
         StudyTape(
-            decisions, scored, settle, weights, cutoff, {"fixture": "b5-v26-hand-case-h"}, {}
+            decisions,
+            scored,
+            settle,
+            weights,
+            cutoff,
+            {"fixture": "b5-v26-hand-case-h"},
+            {},
+            opening_wealth=wealth,
         ),
     )
 
@@ -921,14 +966,22 @@ def run_study(
     eval_end: str,
     settlement_cutoff: str,
     *,
+    fixture: bool = False,
     ledger_root: Path | None = None,
     pin: Row | None = None,
     frozen_prefix: FrozenCalibrationPrefix | None = None,
+    opening_wealth: float = OPENING_WEALTH,
 ) -> Row:
-    """Replay pinned capture evidence offline, or run the built-in synthetic case."""
-    if ledger_root is None and pin is None and frozen_prefix is None:
-        return run_fixture_study(root, eval_start, eval_end, settlement_cutoff)
-    if ledger_root is None or pin is None or frozen_prefix is None:
+    """Replay pinned capture evidence offline, or replay the fixture when explicitly requested."""
+    wealth = _validate_opening_wealth(opening_wealth)
+    has_capture = (ledger_root is not None, pin is not None, frozen_prefix is not None)
+    if fixture:
+        if any(has_capture):
+            raise ValueError("Fixture replay cannot be combined with capture arguments")
+        return run_fixture_study(
+            root, eval_start, eval_end, settlement_cutoff, opening_wealth=wealth
+        )
+    if not all(has_capture):
         raise ValueError("A capture replay requires a ledger, ledger pin and frozen SPY prefix")
     scored_days, cutoff = _window(eval_start, eval_end, settlement_cutoff)
     first_prior = _prior_day(scored_days[0])
@@ -970,5 +1023,6 @@ def run_study(
             cutoff,
             {"ledger_pin": pin, "frozen_prefix_sha256": frozen_prefix.sha256},
             capture.ric_terms(scored),
+            opening_wealth=wealth,
         ),
     )

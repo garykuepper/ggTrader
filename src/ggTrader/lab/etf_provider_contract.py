@@ -105,6 +105,16 @@ def _positive_number(value: Any, field: str) -> float:
     raise CaptureError(f"{field} must be a positive finite number")
 
 
+def _nonnegative_number(value: Any, field: str) -> float:
+    """Return an original numeric field only if finite and nonnegative."""
+    try:
+        if type(value) in (float, int) and math.isfinite(value) and value >= 0:
+            return float(value)
+    except OverflowError as exc:
+        raise CaptureError(f"{field} must be a nonnegative finite number") from exc
+    raise CaptureError(f"{field} must be a nonnegative finite number")
+
+
 def _provider_date(value: Any, field: str) -> date:
     """Parse an explicit canonical date without inferring it from a timestamp."""
     try:

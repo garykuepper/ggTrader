@@ -56,10 +56,11 @@ orders and the scoring mark intact.
 ## Arms, costs and tax rules
 
 Use identical fresh cash, with no inherited lots, for three unlevered arms.
-The brief proposes $100,000 of illustrative cash per arm. The current replay
-driver uses a fixed $1,000, including during pinned capture replay. The final
-registration must specify the opening amount and verify that the replay
-driver uses it in each arm and its reported metrics. Cap exposure at 1.0x
+The brief proposes $100,000 of illustrative cash per arm. The replay driver
+defaults `--opening-wealth` to $1,000 and allows configuring any positive amount
+per run, recording the chosen amount in provenance and summary metrics. The final
+registration must specify the opening amount (`$100,000` vs `$1,000`) and pass
+it explicitly to `--opening-wealth`. Cap exposure at 1.0x
 with no borrowing or short selling.
 
 | Arm | Sizing |

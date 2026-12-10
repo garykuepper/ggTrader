@@ -1,8 +1,8 @@
 # B5 Volatility Overlay Completion Design
 
-**Status:** Approved by owner. Date: 2026-12-09.  
-**Date:** 2026-12-09.  
-**Horizon:** Proposed scoring end `2027-09-30`; terminal accounting cutoff `2028-06-30 23:59:59 America/New_York` (`--eval-start` strictly after owner approval and verified ledger initialization).  
+**Status:** Approved by owner. Date: 2026-12-09.
+**Date:** 2026-12-09.
+**Horizon:** Proposed scoring end `2027-09-30`; terminal accounting cutoff `2028-06-30 23:59:59 America/New_York` (`--eval-start` strictly after owner approval and verified ledger initialization).
 **Reference pattern:** [C8 completion plan](../plans/2026-12-09-c8-completion.md).
 
 ---

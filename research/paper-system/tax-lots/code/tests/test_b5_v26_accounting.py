@@ -777,3 +777,69 @@ def test_v26_ulp_residual_clears_settle_tax_and_terminal_liquidate(tmp_path: Pat
     settled = _session(settle_caller, "2028-01-03", _settle("2028-01-03"))
     assert settled["unpaid_tax"] == 0.0
     _assert_amounts(settled, cash=145.36 - 8.1511 - 1.2321)
+
+
+def test_v26_friday_cutoff_classification_and_assessed_2026_revision_in_2028(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "fri").mkdir()
+    caller = _caller(
+        tmp_path / "fri",
+        500,
+        "2026-12-01",
+        _lot("spy", "SPY", 1, 100, "2026-06-01"),
+        _lot("bil", "BIL", 1, 100, "2026-06-01"),
+    )
+    _session(
+        caller,
+        "2026-12-03",
+        _entitle("bil-26", "BIL", "2026-12-03", "2026-12-07", 2.0),
+    )
+    _session(caller, "2026-12-07", _receive("bil-26", "BIL", "2026-12-07"))
+    _session(caller, "2026-12-31", _annual("2026-12-31"), _mark("2026-12-31", SPY=100, BIL=100))
+    _session(caller, "2027-02-26", _mark("2027-02-26", SPY=105, BIL=100))
+    # Revision published Friday 2027-02-26 after cutoff first enters replay on Monday 2027-03-01,
+    # even after a Monday fill advances the account date before evening classification.
+    classified = _session(
+        caller,
+        "2027-03-01",
+        _trade("buy", "SPY", 1, 100, "2027-03-01", 0.100025),
+        _classify("bil-26", "BIL", "2027-03-01", available="2027-02-26", year=2026),
+        _mark("2027-03-01", SPY=105, BIL=100),
+    )
+    _assert_amounts(classified, unpaid_tax=0.74)
+
+    # Also verify a 2026 in-year dividend can still be revised in 2028 after 2027 is assessed.
+    (tmp_path / "multi").mkdir()
+    multi = _caller(tmp_path / "multi", 500, "2026-12-01", _lot("bil", "BIL", 1, 100, "2026-06-01"))
+    _session(multi, "2026-12-03", _entitle("d26", "BIL", "2026-12-03", "2026-12-07", 2.0))
+    _session(multi, "2026-12-07", _receive("d26", "BIL", "2026-12-07"))
+    _session(multi, "2026-12-31", _annual("2026-12-31"), _mark("2026-12-31", BIL=100))
+    _session(multi, "2027-12-31", _annual("2027-12-31"), _mark("2027-12-31", BIL=100))
+    revised = _session(
+        multi,
+        "2028-01-10",
+        _classify("d26", "BIL", "2028-01-10", available="2028-01-10", year=2026),
+        _audit("2028-01-10"),
+    )
+    _assert_amounts(revised, unpaid_tax=0.74)
+
+
+def test_v25_caller_clears_pending_when_command_kind_is_unhashable(tmp_path: Path) -> None:
+    opening = {
+        "kind": "cash",
+        "cash": 500,
+        "source_pin": PIN,
+        "tax_rates": {"st_rate": 0.37, "lt_rate": 0.2},
+    }
+    caller = DurableCaller.create(
+        tmp_path / "caller.json",
+        tmp_path / "journal.json",
+        journal,
+        opening,
+        {"version": 25, "events": [], "cost_required": True, "wash_scope": "same_symbol"},
+    )
+    with pytest.raises(ValueError):
+        caller.transact("bad-kind", {"kind": ["c8_session"], "inputs": {}})
+    ok = caller.transact("mark-1", _command("mark", day="2026-12-01", prices={}))
+    assert ok["mark"]["day"] == "2026-12-01"

@@ -384,6 +384,8 @@ def _mark_boundary_date(owner: ResearchAccounting, kind: str, inputs: dict[str, 
             raise ValueError("Late receipt evidence requires manifest version 26")
         return _posting_date(kind, inputs)
     if kind == "classify_ric":
+        if owner._v26:
+            return inputs.get("payment_date")
         action_date = inputs.get("available_date")
         if owner._manifest_version >= 24:
             item = owner._distributions.get(inputs.get("ident"))
@@ -398,6 +400,8 @@ def _mark_boundary_date(owner: ResearchAccounting, kind: str, inputs: dict[str, 
             )
             action_date = revision.isoformat()
     if kind == "classify_in_year_ric":
+        if owner._v26:
+            return inputs.get("payment_date")
         item = owner._distributions.get(inputs.get("ident"))
         facts = inputs.get("classification")
         if item is None or not isinstance(facts, dict):
@@ -728,6 +732,7 @@ def _apply(  # noqa: PLR0912
     if (
         isinstance(command, dict)
         and set(command) == {"kind", "inputs"}
+        and isinstance(command["kind"], str)
         and command["kind"] in _SESSION_KINDS
     ):
         if command["kind"] == "etf_session" and not owner._v26:

@@ -967,7 +967,7 @@ class ResearchAccounting:
                 allow_splits=self._c8_accounting,
                 ordinary_shortcut=self._v26,
             )
-        if revision_date < self._date:
+        if not self._v26 and revision_date < self._date:
             raise ValueError("Classification predates the last account action")
         if sales is not None and not isinstance(sales, list):
             raise ValueError("Funding sales must be a list")
@@ -1190,7 +1190,9 @@ class ResearchAccounting:
         ):
             raise ValueError("Missing or already classified in-year RIC")
         year = item["pay_date"].year
-        if payment.year != year + 1 or not isinstance(sales, list):
+        if (payment.year <= year if self._v26 else payment.year != year + 1) or not isinstance(
+            sales, list
+        ):
             raise ValueError("Invalid classification payment year or funding sales")
         if self._v26 and sales:
             raise ValueError("v26 classification requires sales=[]; use settle_tax")
@@ -1218,7 +1220,7 @@ class ResearchAccounting:
             allow_splits=self._c8_accounting,
             ordinary_shortcut=self._v26,
         )
-        if self._date is None or revision < self._date:
+        if self._date is None or (not self._v26 and revision < self._date):
             raise ValueError("Classification predates the last account action")
         book._income.extend(
             [

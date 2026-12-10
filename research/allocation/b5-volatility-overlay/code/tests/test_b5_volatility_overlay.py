@@ -474,12 +474,33 @@ def test_b5_cli_help() -> None:
         "--eval-start",
         "--eval-end",
         "--settlement-cutoff",
+        "--fixture",
         "--ledger-root",
         "--pin-file",
         "--frozen-prefix-file",
+        "--opening-wealth",
         "--out",
     ):
         assert flag in result.stdout
+
+    # CLI must require either --fixture or capture inputs and reject missing --out.
+    bad_no_mode = subprocess.run(
+        [
+            sys.executable,
+            str(path),
+            "--eval-start",
+            "2027-07-29",
+            "--eval-end",
+            "2027-09-30",
+            "--settlement-cutoff",
+            "2028-06-30",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_no_mode.returncode != 0
+    assert "--fixture" in bad_no_mode.stderr
 
 
 def test_b5_cli_replays_pinned_prices_and_writes_provenance(tmp_path: Path) -> None:
@@ -791,3 +812,234 @@ def test_b5_run_study_capture_cross_year_ric_weekend_yearend_and_settlement(tmp_
         MODULE._non_session_year_end_preflight(
             journal_path, "b5-assess:2023-12-31", assess_cmd, assessed_head
         )
+
+
+def test_b5_morning_classification_runs_when_receipt_arrives_same_afternoon(tmp_path: Path) -> None:
+    prefix_end = date(2027, 7, 27)
+    eval_start, eval_end = "2027-07-28", "2027-07-29"
+    capture = tmp_path / "capture"
+    sessions = nyse_sessions_between(date(2026, 6, 25), prefix_end)
+    assert len(sessions) == 273
+    prefix = build_frozen_prefix(
+        sessions, [0.01 if index % 10 == 0 else 0.0 for index in range(1, 273)]
+    )
+    for day in (prefix_end.isoformat(), eval_start):
+        _no_actions(capture, day)
+        _record_prices(capture, day, _at(day, 20, 15), 100)
+    next_day = "2027-07-30"
+    _no_actions(capture, next_day)
+    _record_prices(capture, next_day, _at(next_day, 20, 15), 100)
+
+    # eval_end holds an afternoon receipt and a morning classification needing cash first.
+    _record_prices(capture, eval_end, _at(eval_end, 20, 15), 100)
+    ident = "spy-2027-jul"
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="distribution",
+        source="massive",
+        source_id=ident,
+        observed_at=_at(eval_end, 8),
+        raw=json.dumps(
+            {
+                "effective_date": eval_end,
+                "ex_dividend_date": eval_end,
+                "amount": 2.0,
+                "cash_amount": 2.0,
+                "tax_character": "unknown",
+                "pay_date": eval_end,
+            }
+        ).encode(),
+    )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="action_coverage",
+        source="massive",
+        source_id=f"distribution:{eval_end}",
+        observed_at=_at(eval_end, 8),
+        raw=json.dumps(
+            {
+                "stream": "distribution",
+                "start_date": eval_end,
+                "end_date": eval_end,
+                "complete": True,
+                "events": [ident],
+            }
+        ).encode(),
+    )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="action_coverage",
+        source="massive",
+        source_id=f"split:{eval_end}",
+        observed_at=_at(eval_end, 8),
+        raw=json.dumps(
+            {
+                "stream": "split",
+                "start_date": eval_end,
+                "end_date": eval_end,
+                "complete": True,
+                "events": [],
+            }
+        ).encode(),
+    )
+    for stream in ("split", "distribution"):
+        capture_raw(
+            capture,
+            instrument="BIL",
+            record_kind="action_coverage",
+            source="massive",
+            source_id=f"{stream}:{eval_end}",
+            observed_at=_at(eval_end, 8),
+            raw=json.dumps(
+                {
+                    "stream": stream,
+                    "start_date": eval_end,
+                    "end_date": eval_end,
+                    "complete": True,
+                    "events": [],
+                }
+            ).encode(),
+        )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="receipt",
+        source="state_street",
+        source_id=f"{ident}-receipt",
+        observed_at=_at(eval_end, 16, 30),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "actual_date": eval_end,
+                "receipt_id": f"{ident}-dep",
+                "revision": "rec-v1",
+                "observed_amount": 2.0,
+            }
+        ).encode(),
+    )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="classification",
+        source="state_street",
+        source_id=f"{ident}-ici",
+        observed_at=_at(eval_end, 8, 30),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "character": "unqualified",
+                "revision": "ici-v1",
+                "tax_year": 2027,
+                "classification": {
+                    "source": "state_street",
+                    "revision": "ici-v1",
+                    "available": eval_end,
+                    "eligible_fraction": 0,
+                    "ordinary": True,
+                },
+            }
+        ).encode(),
+    )
+    pin = ledger_pin(_verify_ledger(capture))
+    result = MODULE.run_study(
+        tmp_path / "run",
+        eval_start,
+        eval_end,
+        eval_end,
+        ledger_root=capture,
+        pin=pin,
+        frozen_prefix=prefix,
+        opening_wealth=2000.0,
+    )
+    assert result["opening_wealth"] == 2000.0
+    for arm_name, arm in result["arms"].items():
+        assert arm["metrics"]["taxes"] > 0, arm_name
+        journal_data = json.loads((tmp_path / "run" / f"{arm_name}-journal.json").read_text())
+        cmds = [
+            cmd["kind"]
+            for tx in journal_data["transactions"]
+            for cmd in tx["command"]["inputs"]["commands"]
+        ]
+        assert cmds.index("receive") < cmds.index("classify"), (arm_name, cmds)
+
+
+def test_b5_cli_fixture_flag_opening_wealth_and_output_protection(tmp_path: Path) -> None:
+    path = study_dir(__file__) / "code" / "run.py"
+    out_file = tmp_path / "custom_fixture.json"
+    ok = subprocess.run(
+        [
+            sys.executable,
+            str(path),
+            "--eval-start",
+            "2027-07-29",
+            "--eval-end",
+            "2027-09-30",
+            "--settlement-cutoff",
+            "2028-06-30",
+            "--fixture",
+            "--opening-wealth",
+            "2000",
+            "--out",
+            str(out_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ok.returncode == 0, ok.stderr
+    payload = json.loads(out_file.read_text())
+    assert payload["result"]["opening_wealth"] == 2000.0
+
+    # Capture mode without --out or targeting a fixture JSON must fail cleanly.
+    cap_missing_out = subprocess.run(
+        [
+            sys.executable,
+            str(path),
+            "--eval-start",
+            "2027-07-29",
+            "--eval-end",
+            "2027-09-30",
+            "--settlement-cutoff",
+            "2028-06-30",
+            "--ledger-root",
+            str(tmp_path),
+            "--pin-file",
+            str(out_file),
+            "--frozen-prefix-file",
+            str(out_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert cap_missing_out.returncode != 0
+    assert "--out is required" in cap_missing_out.stderr
+
+    cap_overwrite_fixture = subprocess.run(
+        [
+            sys.executable,
+            str(path),
+            "--eval-start",
+            "2027-07-29",
+            "--eval-end",
+            "2027-09-30",
+            "--settlement-cutoff",
+            "2028-06-30",
+            "--ledger-root",
+            str(tmp_path),
+            "--pin-file",
+            str(out_file),
+            "--frozen-prefix-file",
+            str(out_file),
+            "--out",
+            str(out_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert cap_overwrite_fixture.returncode != 0
+    assert "synthetic fixture" in cap_overwrite_fixture.stderr
