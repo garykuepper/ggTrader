@@ -534,9 +534,11 @@ def test_facts_detects_repeats_across_batches(
     assert files._facts(path, "end").duplicate_keys == 1
 
 
+@pytest.mark.parametrize("attempts", [1, 2])
 def test_driver_retains_schema_failure_as_separate_json(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    attempts: int,
 ) -> None:
     import json
     from contextlib import nullcontext
@@ -548,16 +550,25 @@ def test_driver_retains_schema_failure_as_separate_json(
     def invalid_schema(connection: Any, required: Any) -> dict[str, Any]:
         raise ValueError("Missing audit columns: {'forward.loads': ['day']}")
 
+    class FixedDatetime:
+        @staticmethod
+        def now(tz: Any) -> datetime:
+            return datetime(2026, 12, 10, tzinfo=tz)
+
+    monkeypatch.setattr(check_held_other, "datetime", FixedDatetime)
     monkeypatch.setattr(check_held_other, "connect_readonly", lambda: object())
     monkeypatch.setattr(check_held_other, "closing", nullcontext)
     monkeypatch.setattr(check_held_other, "validate_live_schema", invalid_schema)
-    with pytest.raises(RuntimeError, match="live schema"):
-        check_held_other.run_other(tmp_path)
-    [record] = tmp_path.glob("_held_other_failure_*.json")
-    payload = json.loads(record.read_text(encoding="utf-8"))
-    assert payload["failure"]["step"] == "live schema"
-    assert payload["provenance"]["git_sha"]
-    assert payload["elapsed_s"] >= 0
+    for _ in range(attempts):
+        with pytest.raises(RuntimeError, match="live schema"):
+            check_held_other.run_other(tmp_path)
+    records = list(tmp_path.glob("_held_other_failure_*.json"))
+    assert len(records) == attempts
+    for record in records:
+        payload = json.loads(record.read_text(encoding="utf-8"))
+        assert payload["failure"]["step"] == "live schema"
+        assert payload["provenance"]["git_sha"]
+        assert payload["elapsed_s"] >= 0
     assert not (tmp_path / "_held_other_check.json").exists()
 
 

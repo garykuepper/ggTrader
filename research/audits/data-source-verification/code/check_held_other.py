@@ -8,6 +8,7 @@ from dataclasses import asdict
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from ggTrader.data.bars import connect_readonly
 from ggTrader.utils.binding import binding
@@ -133,7 +134,7 @@ def run_other(destination: Path, *, replace_existing: bool = False) -> None:
         if isinstance(exc, ValueError) and str(exc).startswith("Missing audit columns:"):
             failure["schema_problem"] = str(exc)
         write_held_result(
-            destination / f"_held_other_failure_{failed_at}.json",
+            destination / f"_held_other_failure_{failed_at}_{uuid4().hex}.json",
             {**evidence, "failure": failure},
             meta.as_dict(),
         )

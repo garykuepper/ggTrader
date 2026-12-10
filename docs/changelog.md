@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-10. The held-data audit saves a separate failure record for each
+  attempt, including attempts with the same timestamp.
+  [Held-data evidence](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#run-evidence)
+
 - 2026-12-10. Retained both original held-data captures and published their
   SHA-256 fingerprints alongside the repackaged results. The report now shows the
   opening-price and volume gaps in the Yahoo comparison and ties each provisional
