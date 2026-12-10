@@ -10,7 +10,7 @@
 
 **Spec:** [Approved blocker-resolution design](../specs/2026-12-03-b5-c8-blocker-resolution-design.md); preserve the [approved B5/C8 design](../specs/2026-12-03-b5-c8-full-triage-testing-design.md).
 
-Phase status: Running. B5 offline completion (Tasks 1–6) and pinned-fixture acceptance are Done under Option A-B5 (`DTB3` deferred); Task 7 repo-wide gates and two-vendor independent review are Running, while authenticated Option A-B5 capture and prospective registration are Waiting on owner approval. The [C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
+Phase status: Running. B5 offline completion (Tasks 1–7) and two-vendor independent review (`codex/gpt-6.2-sol`, `claudeAgent/claude-sonnet-5-5`) are Done under Option A-B5 (`DTB3` deferred), while authenticated Option A-B5 capture and prospective registration remain Waiting on owner approval. The [C8 completion plan](2026-12-09-c8-completion.md) tracks the parallel SPY/SSO work.
 
 ## Global constraints
 
@@ -149,7 +149,7 @@ one-time exception does not establish real accounting acceptance or complete the
 
 - [x] **Done:** Reconcile B5 figures to raw JSON artifacts, run study checks, `scripts/verify_pins.py --summary`, `candidate_contents.py --check`, and targeted/full tests, preserving `2027-09-30` scoring and `2028-06-30` terminal-settlement bounds.
 - [ ] **Planned:** After Task 6, decide whether a separate A24 brief is justified without changing its historical NO-GO or automatically promoting B13. Record the decision and reasons.
-- [ ] **Running:** Obtain two independent vendor reviews on `feat/b5-completion` and run `scripts/run_tests.sh --full` before any merge; reconcile roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied by this plan.
+- [x] **Done:** Obtained two independent vendor reviews (`codex/gpt-6.2-sol` and `claudeAgent/claude-sonnet-5-5`, including Fix Rounds 1–2) on `feat/b5-completion` and passed `scripts/run_tests.sh --full` (`6,298` core + `2,875` study tests at `a8bb2f6a`) before merge; reconciled roadmap, next steps, historical failures and owner decisions. No purchase, collection deployment, registration, push or merge is implied without explicit owner authorization.
 
 Synthetic journal version 9 now supports explicit ordinary-fill and terminal-fill costs in the precommitted hand case, producing $136.20 terminal cash. Cost inputs are optional and caller-asserted; post-terminal receivables and independent review remain open.
 

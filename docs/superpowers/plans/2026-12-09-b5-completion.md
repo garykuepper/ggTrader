@@ -316,7 +316,7 @@ git commit -m "docs(b5): issue Task 5 v2 acceptance, fixture report, and 2027-09
 - [x] **Done — Step 1: Reconcile all tracking docs, B5 candidate card, and blocker-resolution plan**
   Mark B5 offline tasks Done, record `DTB3` deferral + Option A-B5 `$0/mo` selection, and keep live Option A-B5 capture and prospective registration marked `Waiting` on owner approval.
 
-- [ ] **Step 2: Run full repository lint, format, pin, candidate, and test gates**
+- [x] **Done — Step 2: Run full repository lint, format, pin, candidate, and test gates**
   Run:
   - `/home/flynn/ggTrader/.venv/bin/ruff check .`
   - `/home/flynn/ggTrader/.venv/bin/ruff format --check .`
@@ -325,10 +325,10 @@ git commit -m "docs(b5): issue Task 5 v2 acceptance, fixture report, and 2027-09
   - `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python GGT_TEST_MEM_MAX=4G scripts/run_tests.sh --full`
   Expected: Ruff clean, `candidate_contents` clean, `verify_pins` clean, and `--full` suite PASS.
 
-- [ ] **Step 3: Obtain two independent vendor reviews (distinct vendors from builder)**
+- [x] **Done — Step 3: Obtain two independent vendor reviews (distinct vendors from builder)**
   Dispatch whole-branch reviews from two distinct vendors (avoiding Astra/Argon small-quota lanes unless owner approves; e.g., `codex/gpt-6.2-sol` and `claudeAgent/claude-sonnet-5-5` if builder is `antigravity/gemini-4-hydrogen`), fix any findings, rerun Step 2 gates, and record the completed reviews in `docs/roadmap.md` / `docs/next_steps.md`.
 
-- [ ] **Step 4: Final commit (no push or merge without owner authorization)**
+- [x] **Done — Step 4: Final commit (no push or merge without owner authorization)**
 ```bash
 git add docs/ research/
 git commit -m "docs(b5): complete two-vendor review and reconcile roadmap, next steps, and changelog"

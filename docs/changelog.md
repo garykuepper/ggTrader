@@ -17,9 +17,11 @@
   `ric_facts` binding, weekend-boundary & multi-year `v26` classification replay, afternoon
   receipt + morning classification reconsideration, zero-share `observe_ric`, unhashable
   command-kind caller recovery, NYSE close lower-bound check, and `--fixture`/`--opening-wealth`/
-  capture `--out` isolation). Authenticated capture, `$100,000` vs `$1,000` opening-cash
-  selection, Massive 273-close prefix verification, and `2027-09-30` registration remain awaiting
-  explicit owner approval; production paper trader remains frozen.
+  capture `--out` isolation). Passed two independent vendor reviews (`codex/gpt-6.2-sol`,
+  `claudeAgent/claude-sonnet-5-5`) and the full test tier (`6,298` core + `2,875` study tests
+  at `a8bb2f6a`). Authenticated capture, `$100,000` vs `$1,000` opening-cash selection, Massive
+  273-close prefix verification, and `2027-09-30` registration remain awaiting explicit owner
+  approval; production paper trader remains frozen.
   [Fixture report](../research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md),
   [Prospective proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
 

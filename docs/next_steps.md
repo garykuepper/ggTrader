@@ -226,14 +226,15 @@ None. No numbered phase has a milestone under way. The separate
 
 The [B5 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md)
 is Running for the remaining programme checks. The
-[B5 completion plan](superpowers/plans/2026-12-09-b5-completion.md) offline build is
-complete (Tasks 1–6 Done: Option A-B5 `$0/month` Massive + State Street source policy,
-`20:30`/`09:00` + `price_decision_at` fallback bridge, `v26` journal & pinned-fixture
-acceptance, three-arm Case (h) fixture report, and `2027-09-30` registration proposal;
-`DTB3` / ALFRED proxy explicitly deferred). Task 7 repo-wide gates and two-vendor
-independent review are Running. Authenticated Option A-B5 capture, opening-cash
-reconciliation (`$100,000` vs `$1,000`), verified Massive 273-close `SPY` warm-up, and
-prospective registration remain Waiting on explicit owner approval.
+[B5 completion plan](superpowers/plans/2026-12-09-b5-completion.md) offline build and
+both independent vendor reviews (`codex/gpt-6.2-sol`, `claudeAgent/claude-sonnet-5-5`) are
+Done (Option A-B5 `$0/month` Massive + State Street source policy, `20:30`/`09:00` +
+`price_decision_at` fallback bridge, `v26` journal & pinned-fixture acceptance, three-arm
+Case (h) fixture report, and `2027-09-30` registration proposal; `DTB3` / ALFRED proxy
+explicitly deferred; `--full` tier passed `6,298` core + `2,875` study tests at `a8bb2f6a`).
+Authenticated Option A-B5 capture, opening-cash choice (`$100,000` vs `$1,000` via
+`--opening-wealth`), verified Massive 273-close `SPY` warm-up, and prospective registration
+remain Waiting on explicit owner approval.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
 both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
