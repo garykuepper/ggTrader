@@ -965,6 +965,181 @@ def test_b5_morning_classification_runs_when_receipt_arrives_same_afternoon(tmp_
         ]
         assert cmds.index("receive") < cmds.index("classify"), (arm_name, cmds)
 
+    # Also verify an afternoon classification revision (17:00) supersedes morning (08:30) when the
+    # receipt arrives in the afternoon, and that the adapter rejects the superseded morning one.
+    cap2 = tmp_path / "cap_rev"
+    for day in (prefix_end.isoformat(), eval_start):
+        _no_actions(cap2, day)
+        _record_prices(cap2, day, _at(day, 20, 15), 100)
+    _no_actions(cap2, next_day)
+    _record_prices(cap2, next_day, _at(next_day, 20, 15), 100)
+    _record_prices(cap2, eval_end, _at(eval_end, 20, 15), 100)
+    capture_raw(
+        cap2,
+        instrument="SPY",
+        record_kind="distribution",
+        source="massive",
+        source_id=ident,
+        observed_at=_at(eval_end, 8),
+        raw=json.dumps(
+            {
+                "effective_date": eval_end,
+                "ex_dividend_date": eval_end,
+                "amount": 2.0,
+                "cash_amount": 2.0,
+                "tax_character": "unknown",
+                "pay_date": eval_end,
+            }
+        ).encode(),
+    )
+    for instr, stream, evs in (
+        ("SPY", "distribution", [ident]),
+        ("SPY", "split", []),
+        ("BIL", "distribution", []),
+        ("BIL", "split", []),
+    ):
+        capture_raw(
+            cap2,
+            instrument=instr,
+            record_kind="action_coverage",
+            source="massive",
+            source_id=f"{stream}:{eval_end}",
+            observed_at=_at(eval_end, 8),
+            raw=json.dumps(
+                {
+                    "stream": stream,
+                    "start_date": eval_end,
+                    "end_date": eval_end,
+                    "complete": True,
+                    "events": evs,
+                }
+            ).encode(),
+        )
+    capture_raw(
+        cap2,
+        instrument="SPY",
+        record_kind="receipt",
+        source="state_street",
+        source_id=f"{ident}-receipt",
+        observed_at=_at(eval_end, 16, 30),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "actual_date": eval_end,
+                "receipt_id": f"{ident}-dep",
+                "revision": "rec-v1",
+                "observed_amount": 2.0,
+            }
+        ).encode(),
+    )
+    capture_raw(
+        cap2,
+        instrument="SPY",
+        record_kind="classification",
+        source="state_street",
+        source_id=f"{ident}-ici",
+        observed_at=_at(eval_end, 8, 30),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "character": "unqualified",
+                "revision": "ici-v1",
+                "tax_year": 2027,
+                "classification": {
+                    "source": "state_street",
+                    "revision": "ici-v1",
+                    "available": eval_end,
+                    "eligible_fraction": 0,
+                    "ordinary": True,
+                },
+            }
+        ).encode(),
+    )
+    capture_raw(
+        cap2,
+        instrument="SPY",
+        record_kind="classification",
+        source="state_street",
+        source_id=f"{ident}-ici",
+        observed_at=_at(eval_end, 17, 0),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "character": "unqualified",
+                "revision": "ici-v2",
+                "tax_year": 2027,
+                "classification": {
+                    "source": "state_street",
+                    "revision": "ici-v2",
+                    "available": eval_end,
+                    "eligible_fraction": 0,
+                    "ordinary": True,
+                },
+            }
+        ).encode(),
+    )
+    pin2 = ledger_pin(_verify_ledger(cap2))
+    res2 = MODULE.run_study(
+        tmp_path / "run2",
+        eval_start,
+        eval_end,
+        eval_end,
+        ledger_root=cap2,
+        pin=pin2,
+        frozen_prefix=prefix,
+    )
+    for arm_name in res2["arms"]:
+        jdata = json.loads((tmp_path / "run2" / f"{arm_name}-journal.json").read_text())
+        revisions = [
+            cmd["inputs"]["classification"]["revision"]
+            for tx in jdata["transactions"]
+            for cmd in tx["command"]["inputs"]["commands"]
+            if cmd["kind"] == "classify"
+        ]
+        assert revisions == ["ici-v2"], (arm_name, revisions)
+
+    # Confirm the adapter rejects submitting stale morning ici-v1 when evening ici-v2 exists.
+    (tmp_path / "stale").mkdir()
+    stale_caller = _caller(tmp_path / "stale", eval_start, 2000.0)
+    pin_s = ledger_pin(_verify_ledger(cap2))
+    bundle_end = MODULE.CapturePrices(cap2, pin_s).bundles(
+        [MODULE.CapturePrices(cap2, pin_s).decision(date.fromisoformat(eval_end))]
+    )[0]
+    source_pin = stale_caller.read()["cash"] and stale_caller.read().get("head")
+    del source_pin
+    with pytest.raises(MODULE.CaptureError):
+        MODULE.apply_b5_session_to_caller(
+            stale_caller,
+            bundle_end,
+            [
+                _command(
+                    "entitle",
+                    ident=ident,
+                    economic_id=ident,
+                    symbol="SPY",
+                    per_share=2.0,
+                    ex_date=eval_end,
+                    pay_date=eval_end,
+                    issuer="ric_in_year",
+                ),
+                _command("receive", ident=ident, day=eval_end, observed_date=eval_end),
+                _command(
+                    "classify",
+                    ident=ident,
+                    classification={
+                        "source": "state_street",
+                        "revision": "ici-v1",
+                        "available": eval_end,
+                        "eligible_fraction": 0,
+                        "ordinary": True,
+                    },
+                    day=eval_end,
+                    character="unqualified",
+                ),
+                _command("mark", day=eval_end, prices={}),
+            ],
+        )
+
 
 def test_b5_cli_fixture_flag_opening_wealth_and_output_protection(tmp_path: Path) -> None:
     path = study_dir(__file__) / "code" / "run.py"
@@ -1043,3 +1218,47 @@ def test_b5_cli_fixture_flag_opening_wealth_and_output_protection(tmp_path: Path
     )
     assert cap_overwrite_fixture.returncode != 0
     assert "synthetic fixture" in cap_overwrite_fixture.stderr
+
+    bad_custom_fixture = subprocess.run(
+        [
+            sys.executable,
+            str(path),
+            "--eval-start",
+            "2027-07-29",
+            "--eval-end",
+            "2027-09-30",
+            "--settlement-cutoff",
+            "2028-06-30",
+            "--fixture",
+            "--opening-wealth",
+            "2000",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_custom_fixture.returncode != 0
+    assert "distinct --out" in bad_custom_fixture.stderr
+
+    bad_nan_wealth = subprocess.run(
+        [
+            sys.executable,
+            str(path),
+            "--eval-start",
+            "2027-07-29",
+            "--eval-end",
+            "2027-09-30",
+            "--settlement-cutoff",
+            "2028-06-30",
+            "--fixture",
+            "--opening-wealth",
+            "nan",
+            "--out",
+            str(out_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_nan_wealth.returncode != 0
+    assert "positive finite" in bad_nan_wealth.stderr

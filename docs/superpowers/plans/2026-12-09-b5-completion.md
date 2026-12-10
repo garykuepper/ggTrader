@@ -282,7 +282,7 @@ git commit -m "feat(b5): implement three-arm SPY/BIL runner, causal netting, and
 
 - [x] **Done — Step 1: Execute deterministic B5 fixture runner via `scripts/run_capped.sh` and capture raw JSONs**
   Run:
-  `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_capped.sh /home/flynn/ggTrader/.venv/bin/python research/allocation/b5-volatility-overlay/code/run.py --eval-start <fixture-start> --eval-end <fixture-end> --settlement-cutoff <fixture-settle>`
+  `GGT_TEST_PYTHON=/home/flynn/ggTrader/.venv/bin/python scripts/run_capped.sh /home/flynn/ggTrader/.venv/bin/python research/allocation/b5-volatility-overlay/code/run.py --fixture --eval-start <fixture-start> --eval-end <fixture-end> --settlement-cutoff <fixture-settle>`
   Expected: Writes `_b5_volatility_overlay_results.json` with SHA-256 provenance and zero failed reconciliation checks.
 
 - [x] **Done — Step 2: Author `2026-12-09-b5-task-5-acceptance-v2.md`, `2026-12-09-b5-volatility-overlay.md`, and `2026-12-09-prospective-registration-proposal.md`**

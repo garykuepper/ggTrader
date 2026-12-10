@@ -226,6 +226,9 @@ def _b5_distribution_terms(
     cross_year = dist["pay_date"][:4] != dist["ex_date"][:4]
     if not cross_year:
         return {**dist, "issuer": "ric_in_year", "ric_facts": None}
+    availability = [dist["available_at"]]
+    if row.get("pay_date") is None and payable is not None:
+        availability.append(payable["available_at"])
     terms: dict[str, str] = {}
     for field, label in (
         ("declaration_date", "declaration date"),
@@ -235,19 +238,23 @@ def _b5_distribution_terms(
         pay_val = None if payable is None else payable.get(field)
         if raw_val is not None and pay_val is not None and raw_val != pay_val:
             raise CaptureError(f"provider and issuer {label}s disagree")
+        if raw_val is None and pay_val is not None and payable is not None:
+            availability.append(payable["available_at"])
         chosen = raw_val if raw_val is not None else pay_val
         terms[field] = _provider_date(chosen, label).isoformat()
     raw_cash = row.get("earliest_cash_date")
     pay_cash = None if payable is None else payable.get("earliest_cash_date")
     if raw_cash is not None and pay_cash is not None and raw_cash != pay_cash:
         raise CaptureError("provider and issuer earliest cash dates disagree")
+    if raw_cash is None and pay_cash is not None and payable is not None:
+        availability.append(payable["available_at"])
     earliest_raw = raw_cash if raw_cash is not None else pay_cash
     earliest = (
         dist["pay_date"]
         if earliest_raw is None
         else _provider_date(earliest_raw, "earliest cash date").isoformat()
     )
-    known = dist["available_at"].astimezone(_MARKET_TIME).date().isoformat()
+    known = max(availability).astimezone(_MARKET_TIME).date().isoformat()
     return {
         **dist,
         "issuer": "ric",
@@ -836,8 +843,19 @@ def _b5_settlement(
     bundle: B5SessionBundle,
     *,
     after_afternoon_receipt: bool = False,
+    prefer_evening_classification: bool = False,
 ) -> tuple[int, dict[str, Any], tuple[str, float, float] | None]:
-    """Try the morning revision first, then bind a matching afternoon revision."""
+    """Try the eligible revision while letting afternoon classifications supersede morning."""
+    if prefer_evening_classification:
+        binding, per_share_spec = _settlement_binding(
+            kind,
+            inputs,
+            bundle.evening_actions,
+            bundle.session_date,
+            bundle.close_decision_at,
+            b5=True,
+        )
+        return 5, binding, per_share_spec
     try:
         binding, per_share_spec = _settlement_binding(
             kind,
@@ -914,6 +932,9 @@ def _validate_session_commands(
     bindings = []
     per_share_receipts: list[tuple[str, float, float]] = []
     afternoon_receipts: set[str] = set()
+    evening_classifications = (
+        {row["event_id"] for row in bundle.evening_actions.classifications} if b5 else set()
+    )
     order = -1
     has_terminal = False
     for command in commands:
@@ -923,16 +944,19 @@ def _validate_session_commands(
         binding = None
         if b5:
             if kind in _SETTLEMENTS:
+                ident = inputs.get("ident")
+                after_receipt = kind in _CLASSIFICATIONS and ident in afternoon_receipts
                 next_order, binding, per_share_spec = _b5_settlement(
                     kind,
                     inputs,
                     bundle,
-                    after_afternoon_receipt=(
-                        kind in _CLASSIFICATIONS and inputs.get("ident") in afternoon_receipts
+                    after_afternoon_receipt=after_receipt,
+                    prefer_evening_classification=(
+                        after_receipt and ident in evening_classifications
                     ),
                 )
                 if next_order == 5 and kind in ("receive", "observe_ric"):
-                    afternoon_receipts.add(inputs["ident"])
+                    afternoon_receipts.add(ident)
                 if per_share_spec is not None:
                     per_share_receipts.append(per_share_spec)
             else:

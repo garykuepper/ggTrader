@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -67,7 +68,16 @@ def main(argv: list[str] | None = None) -> int:
             "provide either --fixture or all three of "
             "--ledger-root, --pin-file and --frozen-prefix-file"
         )
+    if not math.isfinite(args.opening_wealth) or args.opening_wealth <= 0:
+        parser.error("--opening-wealth must be a positive finite number")
     fixture_out = study_dir(__file__) / "_b5_volatility_overlay_results.json"
+    out_path = fixture_out if (args.fixture and args.out is None) else args.out
+    if (
+        args.fixture
+        and out_path.resolve() == fixture_out.resolve()
+        and args.opening_wealth != b5_volatility_overlay.OPENING_WEALTH
+    ):
+        parser.error("custom --opening-wealth in --fixture mode requires a distinct --out path")
     if not args.fixture:
         if args.out is None:
             parser.error("--out is required when replaying capture evidence")
@@ -87,7 +97,6 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error(
                     "refusing to overwrite synthetic fixture results; pass a distinct --out"
                 )
-    out_path = fixture_out if (args.fixture and args.out is None) else args.out
     pin = json.loads(args.pin_file.read_bytes()) if args.pin_file else None
     prefix = _frozen_prefix(args.frozen_prefix_file) if args.frozen_prefix_file else None
     with TemporaryDirectory(prefix="ggt-b5-") as work:

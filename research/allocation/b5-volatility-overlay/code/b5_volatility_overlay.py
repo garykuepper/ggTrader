@@ -147,32 +147,13 @@ class CapturePrices:
         )
 
     def ric_terms(self, bundles: Iterable[B5SessionBundle]) -> dict[str, Row]:
-        """Read pinned declaration and record dates for cross-year entitlements."""
-        by_hash = {row["record_sha256"]: row for row in self.records}
-        result = {}
-        for bundle in bundles:
-            for action in bundle.morning_actions.distributions:
-                ex, pay = (
-                    date.fromisoformat(action["ex_date"]),
-                    date.fromisoformat(action["pay_date"]),
-                )
-                if pay.year == ex.year:
-                    continue
-                raw = json.loads(_verified_blob(self.root, by_hash[action["record_sha256"]]))
-                payable = json.loads(
-                    _verified_blob(self.root, by_hash[action["payable_record_sha256"]])
-                )
-                declaration = raw.get("declaration_date") or payable.get("declaration_date")
-                record = raw.get("record_date") or payable.get("record_date")
-                if not declaration or not record:
-                    raise CaptureError(f"Missing cross-year declaration or record date on {ex}")
-                result[action["event_id"]] = {
-                    "declaration": declaration,
-                    "record": record,
-                    "known_date": action["available_at"].astimezone(EASTERN).date().isoformat(),
-                    "earliest_cash_date": pay.isoformat(),
-                }
-        return result
+        """Collect adapter-verified cross-year facts from resolved bundles."""
+        return {
+            action["event_id"]: action["ric_facts"]
+            for bundle in bundles
+            for action in bundle.morning_actions.distributions
+            if action.get("ric_facts") is not None
+        }
 
 
 def resolve_close_decision(root: Path, pin: Row, session: date) -> CloseDecision:
@@ -262,7 +243,8 @@ def _stage(owner: ResearchAccounting, commands: list[Row], command: Row) -> None
 def _entitle(owner: ResearchAccounting, item: Row, ric_terms: Mapping[str, Row]) -> Row:
     ident = item["event_id"]
     cross_year = item["ex_date"][:4] != item["pay_date"][:4]
-    if cross_year and ident not in ric_terms:
+    facts = item["ric_facts"] if item.get("ric_facts") is not None else ric_terms.get(ident)
+    if cross_year and facts is None:
         raise CaptureError(f"Missing cross-year declaration evidence for {ident}")
     return _command(
         owner,
@@ -274,7 +256,7 @@ def _entitle(owner: ResearchAccounting, item: Row, ric_terms: Mapping[str, Row])
         ex_date=item["ex_date"],
         pay_date=item["pay_date"],
         issuer="ric" if cross_year else "ric_in_year",
-        **({"ric_facts": ric_terms[ident]} if cross_year else {}),
+        **({"ric_facts": facts} if cross_year else {}),
     )
 
 
@@ -554,12 +536,17 @@ def _prices_held(owner: ResearchAccounting, bundle: B5SessionBundle) -> dict[str
 
 
 def _evening_settlement_actions(bundle: B5SessionBundle) -> SessionActions:
-    """Keep morning classifications eligible if their receipts first arrive in the evening."""
+    """Use evening classifications first, keeping unrevised morning ones unblocked late."""
+    evening_ids = {row["event_id"] for row in bundle.evening_actions.classifications}
     return replace(
         bundle.evening_actions,
         classifications=(
-            *bundle.morning_actions.classifications,
             *bundle.evening_actions.classifications,
+            *(
+                row
+                for row in bundle.morning_actions.classifications
+                if row["event_id"] not in evening_ids
+            ),
         ),
     )
 

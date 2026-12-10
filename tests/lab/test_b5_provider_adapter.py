@@ -861,3 +861,184 @@ def test_b5_resolver_enforces_nyse_session_and_post_close_price_availability(
     _capture(tmp_path / "onclose", early, price_at=_at(early, 13))
     bundle = _resolve(tmp_path / "onclose", early)
     assert bundle.prices["SPY"] == (100, 110)
+
+
+def test_b5_positive_share_morning_receipt_ignores_evening_revision_and_binds_payable_known_date(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "pos").mkdir()
+    caller = _caller(tmp_path / "pos", bil_qty=2)
+    root = tmp_path / "capture"
+    # Massive distribution row lacks declaration/record/earliest_cash_date; a later issuer
+    # payable row supplies them, so known_date must advance to the payable availability date.
+    for symbol in _PAIR:
+        _record(
+            root,
+            symbol,
+            "price",
+            _YEAR_END,
+            {"session_date": _YEAR_END, "adjusted": False, "o": 100, "c": 110},
+            _at(_YEAR_END, 20, 15),
+        )
+        _record(
+            root,
+            symbol,
+            "action_coverage",
+            f"split:{_YEAR_END}",
+            {
+                "stream": "split",
+                "start_date": _YEAR_END,
+                "end_date": _YEAR_END,
+                "complete": True,
+                "events": [],
+            },
+            _at(_EX, 8),
+        )
+    _record(
+        root,
+        "SPY",
+        "action_coverage",
+        f"distribution:{_YEAR_END}",
+        {
+            "stream": "distribution",
+            "start_date": _YEAR_END,
+            "end_date": _YEAR_END,
+            "complete": True,
+            "events": [],
+        },
+        _at(_EX, 8),
+    )
+    _record(
+        root,
+        "BIL",
+        "distribution",
+        "bil-late-payable",
+        {
+            "effective_date": _YEAR_END,
+            "ex_dividend_date": _YEAR_END,
+            "amount": 2.0,
+            "cash_amount": 2.0,
+            "tax_character": "unknown",
+            "pay_date": "2027-01-11",
+        },
+        _at(_EX, 8),
+    )
+    _record(
+        root,
+        "BIL",
+        "action_coverage",
+        f"distribution:{_YEAR_END}",
+        {
+            "stream": "distribution",
+            "start_date": _YEAR_END,
+            "end_date": _YEAR_END,
+            "complete": True,
+            "events": ["bil-late-payable"],
+        },
+        _at(_EX, 8),
+    )
+    _record(
+        root,
+        "BIL",
+        "payable",
+        "bil-late-payable",
+        {
+            "event_id": "bil-late-payable",
+            "pay_date": "2027-01-11",
+            "payable_date": "2027-01-11",
+            "declaration_date": "2026-12-10",
+            "record_date": _YEAR_END,
+            "earliest_cash_date": "2027-01-08",
+        },
+        _at(_YEAR_END, 8, 30),
+        source="state_street",
+    )
+    ye_bundle = _resolve(root, _YEAR_END)
+    facts = ye_bundle.morning_actions.distributions[0]["ric_facts"]
+    assert facts == {
+        "declaration": "2026-12-10",
+        "record": _YEAR_END,
+        "known_date": _YEAR_END,
+        "earliest_cash_date": "2027-01-08",
+    }
+    _apply(
+        caller,
+        ye_bundle,
+        _command(
+            "entitle",
+            ident="bil-late-payable",
+            economic_id="bil-late-payable",
+            symbol="BIL",
+            per_share=2.0,
+            ex_date=_YEAR_END,
+            pay_date="2027-01-11",
+            issuer="ric",
+            ric_facts=facts,
+        ),
+        _command("assess_year", day=_YEAR_END, year=2026),
+        _command("mark", day=_YEAR_END, prices={"SPY": 110, "BIL": 110}),
+    )
+    jan = "2027-01-11"
+    _capture(root, jan)
+    _record(
+        root,
+        "BIL",
+        "receipt",
+        "bil-dec-receipt",
+        {
+            "event_id": "bil-late-payable",
+            "actual_date": jan,
+            "receipt_id": "bil-dec-deposit",
+            "revision": "rec-v1",
+            "observed_per_share": 2.0,
+        },
+        _at(jan, 8, 50),
+        source="state_street",
+    )
+    _record(
+        root,
+        "BIL",
+        "receipt",
+        "bil-dec-receipt",
+        {
+            "event_id": "bil-late-payable",
+            "actual_date": jan,
+            "receipt_id": "bil-dec-deposit",
+            "revision": "rec-v2",
+            "observed_per_share": 2.5,
+        },
+        _at(jan, 16, 30),
+        source="state_street",
+    )
+    bundle_jan = _resolve(root, jan)
+    head_before = caller.read()
+    with pytest.raises(CaptureError, match="conflicting entitlement or receipt evidence|disagrees"):
+        _apply(
+            caller,
+            bundle_jan,
+            _command(
+                "observe_ric",
+                ident="bil-late-payable",
+                actual_date=jan,
+                observed_date=jan,
+                observed_amount=5.0,
+                receipt_id="bil-dec-deposit",
+                revision="rec-v1",
+            ),
+        )
+    assert caller.read() == head_before
+    ok = _apply(
+        caller,
+        bundle_jan,
+        _command(
+            "observe_ric",
+            ident="bil-late-payable",
+            actual_date=jan,
+            observed_date=jan,
+            observed_amount=4.0,
+            receipt_id="bil-dec-deposit",
+            revision="rec-v1",
+        ),
+        _command("mark", day=jan, prices={"SPY": 110, "BIL": 110}),
+    )
+    assert ok["cash"] == pytest.approx(1004.0)
