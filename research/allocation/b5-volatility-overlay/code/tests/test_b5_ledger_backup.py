@@ -227,3 +227,26 @@ def test_null_ledger_record_in_previous_copy_does_not_crash(ledger: dict, tmp_pa
     (first,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
     (first / "ledger-x" / "observations.jsonl").write_text("null\n")
     assert backup._intact_latest_sums(dest) is None
+
+
+def test_symlink_inside_previous_copy_is_not_trusted(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    (first,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    (first / "extra-link").symlink_to(first / backup_module.SUMS_NAME)
+    assert backup._intact_latest_sums(dest) is None
+
+
+def test_destination_that_resolves_off_the_required_volume_is_refused(
+    ledger: dict, tmp_path: Path
+) -> None:
+    volume = tmp_path / "vol"
+    volume.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (volume / "bk").symlink_to(elsewhere)
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    with pytest.raises(OSError, match="outside the required volume"):
+        backup.run([volume / "bk"], required_mounts=[volume])
+    assert not list(elsewhere.iterdir())

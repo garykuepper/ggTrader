@@ -65,28 +65,30 @@ class LedgerBackup:
 
     def _intact_latest_sums(self, destination: Path) -> dict[str, str] | None:
         """Return the newest copy's hashes only if its files still match and verify."""
-        root = destination.resolve()
-        copies = sorted(
-            path
-            for path in destination.glob("2*T*Z")
-            if STAMP_PATTERN.fullmatch(path.name)
-            and not path.is_symlink()
-            and path.is_dir()
-            and path.resolve().parent == root
-            and (path / SUMS_NAME).is_file()
-        )
-        if not copies:
-            return None
-        newest = copies[-1]
         try:
+            root = destination.resolve()
+            copies = sorted(
+                path
+                for path in destination.glob("2*T*Z")
+                if STAMP_PATTERN.fullmatch(path.name)
+                and not path.is_symlink()
+                and path.is_dir()
+                and path.resolve().parent == root
+                and (path / SUMS_NAME).is_file()
+            )
+            if not copies:
+                return None
+            newest = copies[-1]
+            # A symlink inside a copy could point at a file that later disappears.
+            if any(path.is_symlink() for path in newest.rglob("*")):
+                return None
             recorded: dict[str, str] = {}
             for line in (newest / SUMS_NAME).read_text().splitlines():
                 match = SUMS_LINE.fullmatch(line)
                 if match is None or match["name"] in recorded:
                     return None
                 recorded[match["name"]] = match["digest"]
-            required = {self.pin_file.name}
-            if not recorded or not required <= set(recorded):
+            if not recorded or self.pin_file.name not in recorded:
                 return None
             if recorded != self._sums(newest):
                 return None
@@ -96,15 +98,27 @@ class LedgerBackup:
             return None
         return recorded
 
-    def _check_destination(self, destination: Path, required_mounts: list[Path]) -> None:
-        """Refuse a destination inside the ledger's own folder or on an unmounted volume."""
-        target = destination.resolve()
-        protected = self.ledger_root.parent.resolve()
-        if target == protected or protected in target.parents:
-            raise ValueError(f"destination is inside the live ledger folder: {destination}")
-        for mount in required_mounts:
-            if mount.resolve() in (target, *target.parents) and not os.path.ismount(mount):
+    @staticmethod
+    def _require_mounted(destination: Path, resolved: Path, mounts: list[Path]) -> None:
+        """Fail unless every required volume the destination uses is mounted and holds it."""
+        absolute = Path(os.path.abspath(destination))
+        for mount in mounts:
+            volume = mount.resolve()
+            named = Path(os.path.abspath(mount)) in (absolute, *absolute.parents)
+            inside = volume in (resolved, *resolved.parents)
+            if named and not inside:
+                raise OSError(f"destination resolves outside the required volume: {destination}")
+            if inside and not os.path.ismount(volume):
                 raise OSError(f"required volume is not mounted: {mount}")
+
+    def _check_destination(self, destination: Path, required_mounts: list[Path]) -> Path:
+        """Return the resolved destination; refuse the ledger folder or an unmounted volume."""
+        resolved = destination.resolve()
+        protected = self.ledger_root.parent.resolve()
+        if resolved == protected or protected in resolved.parents:
+            raise ValueError(f"destination is inside the live ledger folder: {destination}")
+        self._require_mounted(destination, resolved, required_mounts)
+        return resolved
 
     def run(
         self,
@@ -116,16 +130,16 @@ class LedgerBackup:
         """Back up under both collector locks; return one message per destination."""
         messages: list[str] = []
         mounts = required_mounts or []
-        for destination in destinations:
-            self._check_destination(destination, mounts)
         # Write only to the paths that were checked, never to a path re-resolved later.
-        destinations = [destination.resolve() for destination in destinations]
+        checked = [self._check_destination(d, mounts) for d in destinations]
         with capture_lock(self.ledger_root):
             # Verify the live ledger first so a damaged ledger is never copied as a good backup.
             verify_ledger(self.ledger_root, expected_pin=_read_pin_payload(self.pin_file))
             stamp = (now or datetime.now(timezone.utc)).strftime(STAMP_FORMAT)
-            for destination in destinations:
-                messages.append(self._copy_to(destination, stamp))
+            for original, resolved in zip(destinations, checked):
+                # Recheck after the lock wait: the volume may have unmounted meanwhile.
+                self._require_mounted(original, resolved, mounts)
+                messages.append(self._copy_to(resolved, stamp))
         return messages
 
     def _copy_to(self, destination: Path, stamp: str) -> str:
