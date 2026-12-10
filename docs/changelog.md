@@ -11,8 +11,12 @@
   be backdated or set in the future. Two independent reviews (Claude Sonnet, Gemini Neon) found
   that the first version would have alarmed every day on the live ledger and missed a skipped
   morning capture; both are fixed (`e5f66d28`). A second round (`d491fe7e`) fixed a price check that a late good revision could mask, lock waits too short for a 65-second capture, and receipt timing and amount handling, and added an acknowledgement file so an unrepairable gap does not alert forever. The full tier also
-  needed the verify-pins count and a roadmap dash from `feebdcc7`, cherry-picked here. No pinned
-  file, timer, ledger or registration changed. Installation remains.
+  needed the verify-pins count and a roadmap dash from `feebdcc7`, cherry-picked here. A third fix (`2d45e7df`) makes the check pick the 20:30 or 09:00 cutoff for
+  `SPY` and `BIL` together, as the replay does, and keeps problems found before a busy-lock wait
+  (a changed pinned file now exits 1 instead of a silent skip). Full tiers passed (`6330` core,
+  `2937` study), the work was merged into the owner's checkout (`e97f2e3c`, not pushed) and
+  `ggtrader-b5-ledger-check.timer` was installed and enabled, with the two capture services
+  updated in place to add `OnFailure`. No pinned file, ledger or registration changed.
 
 - 2026-12-10. Wrote the [B5 close-out plan](superpowers/plans/2026-12-10-b5-close-out.md): six
   stages from the running `SPY`/`BIL` collector (`--eval-start 2026-12-11`, `--eval-end
