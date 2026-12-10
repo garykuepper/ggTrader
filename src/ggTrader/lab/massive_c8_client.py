@@ -6,8 +6,9 @@ import math
 import os
 import time
 from collections import defaultdict
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
+from dataclasses import dataclass
 from datetime import date, datetime
 from fcntl import LOCK_EX, flock
 from pathlib import Path
@@ -28,7 +29,7 @@ from ggTrader.lab.etf_capture import (
     ledger_pin,
     verify_ledger,
 )
-from ggTrader.lab.etf_provider_adapter import _ISSUERS
+from ggTrader.lab.etf_provider_adapter import _B5_ISSUERS, _C8_ISSUERS
 from ggTrader.lab.etf_provider_contract import (
     _positive_number,
     _provider_date,
@@ -37,6 +38,7 @@ from ggTrader.lab.etf_provider_contract import (
     normalize_massive_split,
     parse_proshares_sso_distributions_json,
     parse_proshares_sso_splits_csv,
+    parse_ssga_distributions_xlsx,
     parse_ssga_spy_distributions_xlsx,
     raw_massive_prices,
 )
@@ -48,7 +50,6 @@ _SSGA_WORKBOOK = (
 )
 _PROSHARES_DISTRIBUTIONS = "https://www.proshares.com/api/distributionsummary/"
 _PROSHARES_SPLITS = "https://accounts.profunds.com/etfdata/etf_splits.csv"
-_TICKERS = tuple(_ISSUERS)
 _TIMEOUT = 30.0
 _DEFAULT_USER_AGENT = "Mozilla/5.0 ggTrader-c8-option-a/1.0"
 _MIN_BASIC_INTERVAL = 12.0
@@ -351,6 +352,67 @@ def _dividend_mismatches(
     return mismatches
 
 
+_UNSET: Any = object()
+
+
+def _resolve_issuers(issuers: Mapping[str, str]) -> tuple[str, ...]:
+    """Validate that an issuer mapping matches an approved ETF pair."""
+    if issuers not in (_C8_ISSUERS, _B5_ISSUERS):
+        raise CaptureError("Option A client requires the approved C8 or B5 issuer mapping")
+    return tuple(issuers)
+
+
+def _require_ticker_rows(mapping: Mapping[str, Any], tickers: tuple[str, ...], label: str) -> None:
+    """Require all expected ticker keys in a caller mapping before lookup."""
+    missing = [ticker for ticker in tickers if ticker not in mapping]
+    if missing:
+        raise CaptureError(f"missing {label} inputs for {', '.join(missing)}")
+
+
+def _resolve_reconcile_inputs(  # noqa: PLR0913
+    tickers: tuple[str, ...],
+    issuers: Mapping[str, str],
+    dividends_by_ticker: TickerRows,
+    splits_by_ticker: TickerRows,
+    ssga_distributions: Sequence[Row],
+    proshares_distributions: Sequence[Row],
+    proshares_splits: Sequence[Row],
+    issuer_distributions: TickerRows | None,
+    issuer_splits_by_ticker: TickerRows | None,
+) -> tuple[TickerRows, dict[str, dict[date, float]]]:
+    """Validate and normalize per-ticker issuer distributions and split maps."""
+    if issuer_distributions is None:
+        if issuers != _C8_ISSUERS or (
+            ssga_distributions is _UNSET or proshares_distributions is _UNSET
+        ):
+            raise CaptureError("Option A reconciliation requires issuer_distributions")
+        distributions_by_ticker: TickerRows = {
+            "SPY": ssga_distributions,
+            "SSO": proshares_distributions,
+        }
+    else:
+        distributions_by_ticker = issuer_distributions
+    _require_ticker_rows(dividends_by_ticker, tickers, "dividend")
+    _require_ticker_rows(splits_by_ticker, tickers, "split")
+    _require_ticker_rows(distributions_by_ticker, tickers, "issuer distribution")
+
+    if issuer_splits_by_ticker is not None:
+        splits_lookup = {
+            ticker: _issuer_split_ratios(issuer_splits_by_ticker.get(ticker, ()))
+            for ticker in tickers
+        }
+    elif issuers == _C8_ISSUERS:
+        if proshares_splits is _UNSET:
+            raise CaptureError("Option A C8 reconciliation requires proshares_splits")
+        proshares_ratios = _issuer_split_ratios(proshares_splits)
+        splits_lookup = {
+            ticker: (proshares_ratios if ticker == "SSO" else {}) for ticker in tickers
+        }
+    else:
+        splits_lookup = {ticker: {} for ticker in tickers}
+    return distributions_by_ticker, splits_lookup
+
+
 def reconcile_option_a_window(  # noqa: PLR0913
     *,
     start: date,
@@ -358,27 +420,46 @@ def reconcile_option_a_window(  # noqa: PLR0913
     bars_by_ticker: TickerRows,
     dividends_by_ticker: TickerRows,
     splits_by_ticker: TickerRows,
-    ssga_distributions: Sequence[Row],
-    proshares_distributions: Sequence[Row],
-    proshares_splits: Sequence[Row],
+    ssga_distributions: Sequence[Row] = _UNSET,
+    proshares_distributions: Sequence[Row] = _UNSET,
+    proshares_splits: Sequence[Row] = _UNSET,
+    issuer_distributions: TickerRows | None = None,
+    issuer_splits_by_ticker: TickerRows | None = None,
+    issuers: Mapping[str, str] = _C8_ISSUERS,
     strict: bool = True,
 ) -> Row:
     """Check dated raw prices and reconcile both action streams against issuer evidence."""
+    tickers = _resolve_issuers(issuers)
     sessions = _sessions(start, end)
-    issuer_splits = _issuer_split_ratios(proshares_splits)
-    issuer_distributions = {"SPY": ssga_distributions, "SSO": proshares_distributions}
+    distributions_by_ticker, splits_lookup = _resolve_reconcile_inputs(
+        tickers,
+        issuers,
+        dividends_by_ticker,
+        splits_by_ticker,
+        ssga_distributions,
+        proshares_distributions,
+        proshares_splits,
+        issuer_distributions,
+        issuer_splits_by_ticker,
+    )
+
     missing_days, extra_days, price_errors = {}, {}, {}
     split_mismatches, dividend_mismatches = {}, {}
 
-    for ticker in _TICKERS:
+    for ticker in tickers:
         prices, errors = _check_prices(bars_by_ticker.get(ticker, ()))
         missing_days[ticker] = sorted(day.isoformat() for day in sessions - prices.keys())
         extra_days[ticker] = sorted(day.isoformat() for day in prices.keys() - sessions)
         price_errors[ticker] = errors
-        ratios = issuer_splits if ticker == "SSO" else {}
+        ratios = splits_lookup[ticker]
         splits = _split_mismatches(splits_by_ticker[ticker], ratios, sessions, start, end)
         dividends = _dividend_mismatches(
-            dividends_by_ticker[ticker], issuer_distributions[ticker], ratios, sessions, start, end
+            dividends_by_ticker[ticker],
+            distributions_by_ticker[ticker],
+            ratios,
+            sessions,
+            start,
+            end,
         )
         if splits:
             split_mismatches[ticker] = splits
@@ -410,32 +491,52 @@ def verify_option_a_window(
     *,
     start: date,
     end: date,
+    issuers: Mapping[str, str] = _C8_ISSUERS,
     strict: bool = True,
     urlopen_fn: _UrlOpen = urlopen,
 ) -> Row:
     """Fetch the Option A sources once and report reconciliation for the requested window."""
+    tickers = _resolve_issuers(issuers)
+    bars = {ticker: client.fetch_daily_bars(ticker, start, end) for ticker in tickers}
+    dividends = {
+        ticker: client.fetch_dividends(ticker, ex_date_gte=start, ex_date_lte=end)
+        for ticker in tickers
+    }
+    splits = {ticker: client.fetch_splits(ticker) for ticker in tickers}
+    workbook = fetch_ssga_workbook(urlopen_fn=urlopen_fn)
+    if issuers == _C8_ISSUERS:
+        return reconcile_option_a_window(
+            start=start,
+            end=end,
+            bars_by_ticker=bars,
+            dividends_by_ticker=dividends,
+            splits_by_ticker=splits,
+            ssga_distributions=parse_ssga_spy_distributions_xlsx(workbook),
+            proshares_distributions=[
+                row
+                for year in range(start.year, end.year + 1)
+                for row in parse_proshares_sso_distributions_json(
+                    fetch_proshares_distributions(year, urlopen_fn=urlopen_fn)
+                )
+            ],
+            proshares_splits=parse_proshares_sso_splits_csv(
+                fetch_proshares_splits(urlopen_fn=urlopen_fn)
+            ),
+            issuers=issuers,
+            strict=strict,
+        )
     return reconcile_option_a_window(
         start=start,
         end=end,
-        bars_by_ticker={ticker: client.fetch_daily_bars(ticker, start, end) for ticker in _TICKERS},
-        dividends_by_ticker={
-            ticker: client.fetch_dividends(ticker, ex_date_gte=start, ex_date_lte=end)
-            for ticker in _TICKERS
+        bars_by_ticker=bars,
+        dividends_by_ticker=dividends,
+        splits_by_ticker=splits,
+        issuer_distributions={
+            ticker: parse_ssga_distributions_xlsx(workbook, symbol=ticker, start=start, end=end)
+            for ticker in tickers
         },
-        splits_by_ticker={ticker: client.fetch_splits(ticker) for ticker in _TICKERS},
-        ssga_distributions=parse_ssga_spy_distributions_xlsx(
-            fetch_ssga_workbook(urlopen_fn=urlopen_fn)
-        ),
-        proshares_distributions=[
-            row
-            for year in range(start.year, end.year + 1)
-            for row in parse_proshares_sso_distributions_json(
-                fetch_proshares_distributions(year, urlopen_fn=urlopen_fn)
-            )
-        ],
-        proshares_splits=parse_proshares_sso_splits_csv(
-            fetch_proshares_splits(urlopen_fn=urlopen_fn)
-        ),
+        issuer_splits_by_ticker={ticker: () for ticker in tickers},
+        issuers=issuers,
         strict=strict,
     )
 
@@ -477,15 +578,19 @@ def _store_row(batch: CaptureRows, identity: CaptureIdentity, row: Row) -> None:
 
 
 def _store_payable(
-    batch: CaptureRows, record: Row, distributions: dict[tuple[str, str], Row]
+    batch: CaptureRows,
+    record: Row,
+    distributions: dict[tuple[str, str], Row],
+    *,
+    issuers: Mapping[str, str] = _C8_ISSUERS,
 ) -> None:
     """Bind issuer payable dates to the exact Massive economic event."""
     ticker, source, source_id, row = (
         record.get(field) for field in ("instrument", "source", "source_id", "row")
     )
     if (
-        ticker not in _ISSUERS
-        or source != _ISSUERS[ticker]
+        ticker not in issuers
+        or source != issuers[ticker]
         or not isinstance(source_id, str)
         or not source_id.strip()
         or not isinstance(row, dict)
@@ -500,7 +605,10 @@ def _store_payable(
 
 
 def _issuer_payables(
-    issuer_distributions: TickerRows, distributions: dict[tuple[str, str], Row]
+    issuer_distributions: TickerRows,
+    distributions: dict[tuple[str, str], Row],
+    *,
+    issuers: Mapping[str, str] = _C8_ISSUERS,
 ) -> Iterator[Row]:
     """Select issuer payable rows by ex-date and attach Massive's event identities."""
     for (ticker, ident), action in distributions.items():
@@ -515,7 +623,7 @@ def _issuer_payables(
             raise CaptureError("ambiguous issuer payable dates for Massive distribution")
         yield {
             "instrument": ticker,
-            "source": _ISSUERS[ticker],
+            "source": issuers[ticker],
             "source_id": ident,
             "row": {"event_id": ident, "pay_date": matches[0].get("pay_date")},
         }
@@ -533,12 +641,21 @@ def _capture_lock(root: Path) -> Iterator[None]:
         os.close(descriptor)
 
 
+@dataclass(frozen=True)
+class _CaptureScope:
+    """Validated date bounds and NYSE sessions for price and action capture."""
+
+    start: date
+    action_end: date
+    price_sessions: set[date]
+    action_sessions: set[date]
+    issuers: Mapping[str, str]
+
+
 def _store_ticker(
     batch: CaptureRows,
     ticker: str,
-    sessions: set[date],
-    start: date,
-    end: date,
+    scope: _CaptureScope,
     *,
     bars: dict[str, Sequence[Row]],
     issuer_splits: Sequence[Row] | None,
@@ -548,26 +665,28 @@ def _store_ticker(
     prices, errors = _check_prices(bars["price"])
     if errors:
         raise CaptureError(f"invalid {ticker} prices: {', '.join(errors)}")
-    if prices.keys() != sessions:
+    if prices.keys() != scope.price_sessions:
         raise CaptureError(f"{ticker} prices do not match the NYSE sessions")
-    if issuer_splits is not None and _split_mismatches(
+    if (issuer_splits is not None or scope.issuers == _B5_ISSUERS) and _split_mismatches(
         bars["split"],
-        _issuer_split_ratios(issuer_splits) if ticker == "SSO" else {},
-        sessions,
-        start,
-        end,
+        _issuer_split_ratios(issuer_splits) if (ticker == "SSO" and issuer_splits) else {},
+        scope.action_sessions,
+        scope.start,
+        scope.action_end,
     ):
         raise CaptureError(f"Massive and issuer splits disagree for {ticker}")
-    for day in sorted(sessions):
+    for day in sorted(scope.price_sessions):
         _store_row(batch, (ticker, "price", "massive", day.isoformat()), prices[day])
     for stream in ACTION_STREAMS:
         events: dict[date, list[str]] = defaultdict(list)
-        for day, ident, row in _action_rows(bars[stream], stream, sessions, start, end):
+        for day, ident, row in _action_rows(
+            bars[stream], stream, scope.action_sessions, scope.start, scope.action_end
+        ):
             _store_row(batch, (ticker, stream, "massive", ident), row)
             events[day].append(ident)
             if stream == "distribution":
                 distributions[ticker, ident] = row
-        for day in sorted(sessions):
+        for day in sorted(scope.action_sessions):
             session = day.isoformat()
             _store_row(
                 batch,
@@ -630,6 +749,7 @@ def capture_option_a_window(  # noqa: PLR0913
     *,
     start: date,
     end: date,
+    action_end: date | None = None,
     bars_by_ticker: TickerRows,
     dividends_by_ticker: TickerRows,
     splits_by_ticker: TickerRows,
@@ -638,18 +758,42 @@ def capture_option_a_window(  # noqa: PLR0913
     extra_issuer_records: Sequence[Row] = (),
     issuer_distributions: TickerRows | None = None,
     issuer_splits: Sequence[Row] | None = None,
+    issuers: Mapping[str, str] = _C8_ISSUERS,
 ) -> Row:
     """Append raw prices, actions, and dated coverage while keeping a verified ledger pin.
 
     The caller supplies the actual observation time and both complete Massive action streams.
     Issuer distributions may supplement payable dates and issuer splits may cross-check ratios.
     """
+    tickers = _resolve_issuers(issuers)
+    effective_action_end = end if action_end is None else action_end
+    if effective_action_end < end:
+        raise CaptureError("Option A action end date must not precede price end date")
     observed_at = _utc(observed_at)
-    sessions = _sessions(start, end)
-    days = sorted(sessions)
+    price_sessions = _sessions(start, end)
+    action_sessions = _sessions(start, effective_action_end)
+    if issuers == _B5_ISSUERS:
+        if issuer_distributions is None:
+            raise CaptureError("Option A B5 capture requires issuer_distributions")
+        _require_ticker_rows(dividends_by_ticker, tickers, "dividend")
+        _require_ticker_rows(splits_by_ticker, tickers, "split")
+        _require_ticker_rows(issuer_distributions, tickers, "issuer distribution")
+        for ticker in tickers:
+            if _dividend_mismatches(
+                dividends_by_ticker[ticker],
+                issuer_distributions[ticker],
+                {},
+                action_sessions,
+                start,
+                effective_action_end,
+            ):
+                raise CaptureError(f"Massive and issuer dividends disagree for {ticker}")
+    scope = _CaptureScope(start, effective_action_end, price_sessions, action_sessions, issuers)
+    days = sorted(price_sessions)
+    action_days = sorted(action_sessions)
     batch: CaptureRows = {}
     distributions = {}
-    for ticker in _TICKERS:
+    for ticker in tickers:
         if any(
             ticker not in rows for rows in (bars_by_ticker, dividends_by_ticker, splits_by_ticker)
         ):
@@ -657,9 +801,7 @@ def capture_option_a_window(  # noqa: PLR0913
         _store_ticker(
             batch,
             ticker,
-            sessions,
-            start,
-            end,
+            scope,
             bars={
                 "price": bars_by_ticker[ticker],
                 "split": splits_by_ticker[ticker],
@@ -670,9 +812,9 @@ def capture_option_a_window(  # noqa: PLR0913
         )
 
     for record in extra_issuer_records:
-        _store_payable(batch, record, distributions)
-    for record in _issuer_payables(issuer_distributions or {}, distributions):
-        _store_payable(batch, record, distributions)
+        _store_payable(batch, record, distributions, issuers=issuers)
+    for record in _issuer_payables(issuer_distributions or {}, distributions, issuers=issuers):
+        _store_payable(batch, record, distributions, issuers=issuers)
 
     pin, added_count = _append_capture(ledger_root, batch, observed_at, expected_pin)
     return {
@@ -681,4 +823,5 @@ def capture_option_a_window(  # noqa: PLR0913
         "added_count": added_count,
         "calendar_days": len(days),
         "sessions": [day.isoformat() for day in days],
+        **({"action_sessions": [day.isoformat() for day in action_days]} if action_end else {}),
     }

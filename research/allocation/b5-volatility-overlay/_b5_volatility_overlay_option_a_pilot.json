@@ -1,0 +1,163 @@
+{
+  "study": "b5-volatility-overlay",
+  "kind": "option_a_pilot",
+  "ledger_pin": {
+    "record_count": 3070,
+    "final_record_sha256": "0d6c9bc2d3ec50975d7069872c277494b5560d38fd28e373801be46b11e48a8a"
+  },
+  "reconciliation": {
+    "ok": true,
+    "aligned": true,
+    "start": "2024-12-10",
+    "end": "2026-12-09",
+    "calendar_days": 501,
+    "missing_days": {
+      "SPY": [],
+      "BIL": []
+    },
+    "extra_days": {
+      "SPY": [],
+      "BIL": []
+    },
+    "price_errors": {
+      "SPY": [],
+      "BIL": []
+    },
+    "split_mismatches": {},
+    "dividend_mismatches": {},
+    "ssga_workbook_sha256": "8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6"
+  },
+  "calibration_prefix_probe": {
+    "required_closes": 273,
+    "as_of": "2026-12-10T07:44:46.022248+00:00",
+    "pilot_prefix": {
+      "first_session": "2024-12-10",
+      "last_session": "2026-01-13",
+      "close_count": 273,
+      "return_count": 272,
+      "sha256": "362cc3134cf9d118d234a5d781ad8227a9bef4371b876920fd5a73aefc017716"
+    },
+    "trailing_baseline_prefix": {
+      "first_session": "2025-11-07",
+      "last_session": "2026-12-09",
+      "close_count": 273,
+      "return_count": 272,
+      "sha256": "57830b2df3929acb4d8996853e42a01c8976907da172767e9ef698907e5691d4"
+    },
+    "post_prefix_scored_sessions_available": 228
+  },
+  "live_clean_window": {
+    "pair": [
+      "SPY",
+      "BIL"
+    ],
+    "manifest_version": 26,
+    "opening_wealth": 10000.0,
+    "eval_start": "2026-12-02",
+    "eval_end": "2026-12-09",
+    "settlement_cutoff": "2026-12-09T20:30:00-05:00",
+    "input_provenance": {
+      "ledger_pin": {
+        "record_count": 3070,
+        "final_record_sha256": "c04f91f30c662bd86f8af8a09a25ff457a871b9b2cb05fa36918783976017052"
+      },
+      "frozen_prefix_sha256": "362cc3134cf9d118d234a5d781ad8227a9bef4371b876920fd5a73aefc017716",
+      "clock_mode": "reclocked_historical_pilot"
+    },
+    "arms": {
+      "overlay": {
+        "scoring_mark": {
+          "day": "2026-12-09",
+          "gross_value": 9968.4729417975,
+          "tax_liability": 0.0,
+          "value": 9968.4729417975,
+          "provisional": true
+        },
+        "settled_terminal_cash": 9959.342245042499,
+        "settlement_day": "2026-12-09",
+        "unpaid_tax": 0.0,
+        "metrics": {
+          "sessions": 6,
+          "annualized_return": -0.12420463316263808,
+          "total_return": -0.003152705820250068,
+          "sharpe_252": -8.242131244036146,
+          "max_drawdown": -0.0037923425249997145,
+          "turnover": 2.082775,
+          "costs": 20.8277549575,
+          "taxes": 0.0,
+          "mean_spy_exposure": 0.15832313659001881,
+          "exposure_mismatch_pp": -57.79898873452423,
+          "descriptive_only": true
+        }
+      },
+      "monthly_75_25": {
+        "scoring_mark": {
+          "day": "2026-12-09",
+          "gross_value": 9860.3105082425,
+          "tax_liability": 0.0,
+          "value": 9860.3105082425,
+          "provisional": false
+        },
+        "settled_terminal_cash": 9850.59574754,
+        "settlement_day": "2026-12-09",
+        "unpaid_tax": 0.0,
+        "metrics": {
+          "sessions": 6,
+          "annualized_return": -0.4461338306686319,
+          "total_return": -0.013968949175749867,
+          "sharpe_252": -6.776692886571528,
+          "max_drawdown": -0.017926639023823854,
+          "turnover": 1.956422,
+          "costs": 19.56425246,
+          "taxes": 0.0,
+          "mean_spy_exposure": 0.7363130239352611,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false
+        }
+      },
+      "spy_buy_hold": {
+        "scoring_mark": {
+          "day": "2026-12-09",
+          "gross_value": 9818.8042516625,
+          "tax_liability": 0.0,
+          "value": 9818.8042516625,
+          "provisional": false
+        },
+        "settled_terminal_cash": 9809.3848571,
+        "settlement_day": "2026-12-09",
+        "unpaid_tax": 0.0,
+        "metrics": {
+          "sessions": 6,
+          "annualized_return": -0.5360605710573618,
+          "total_return": -0.01811957483375004,
+          "sharpe_252": -6.707191965405311,
+          "max_drawdown": -0.02343701378356522,
+          "turnover": 1.9015099999999998,
+          "costs": 19.0151429,
+          "taxes": 0.0,
+          "mean_spy_exposure": 0.9598055348798024,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false
+        }
+      }
+    }
+  },
+  "provenance": {
+    "git_sha": "89b8cec22cd08efc9f2cb85c50cdf7607e26dd92",
+    "git_dirty": true,
+    "diff_sha256": "324bec412d6fb83e33d26572fe040a6c5dfd08f4831a1ee7513ff5a131a2cb62",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "mode": "capture-and-dry-run",
+    "phase": "full",
+    "clock_mode": "reclocked_historical_pilot",
+    "price_pending_today": false,
+    "pin_source": "captured",
+    "observed_at": "2026-12-10T07:44:46.022248+00:00",
+    "historical_market_records_reclocked": 3070,
+    "unautomated_settlement_gates": [
+      "brokerage_cash_receipts",
+      "state_street_ici_tax_classifications"
+    ]
+  }
+}

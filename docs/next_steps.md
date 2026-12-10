@@ -3,8 +3,8 @@
 C8 SPY/SSO prospective Option A tracking is **registered and running** (`--eval-start 2026-12-10`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`, `$10,000` fresh cash across the 6 arms; baseline initialized through `2026-12-09` with pin `a175f114...`). Keep capturing daily sessions into `data/c8_option_a/prospective-c8-2026-12-10` and attach an attested October-to-December issuer `declaration` record for upcoming December Q4 `SPY` `ric` payouts (~`2026-12-18`).
 [Prospective registration](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json), [Prospective proposal](../research/allocation/sso-allocation-review/2026-12-09-prospective-registration-proposal.md), [Option A pilot verification](../research/allocation/sso-allocation-review/_sso_allocation_option_a_pilot.json).
 
-The B5 SPY/BIL offline completion build (`Option A-B5`: `$0/month` Massive Stocks Basic + State Street supplements; `DTB3` / ALFRED proxy explicitly deferred) is verified on pinned offline fixtures (`v26` journal, two-cutoff `09:00`/`20:30` + `price_decision_at` fallback bridge, three-arm Case (h) runner where the overlay trailed `SPY` by `$147.18` pre-sale / `$84.64` settled with `descriptive_only = true`, and `2027-09-30` registration proposal). Open owner gates: authenticated Option A-B5 capture/collector approval, opening-cash choice (`$100,000` brief vs `$1,000` current replay driver), verification of a historical 273-close Massive `SPY` calibration prefix before start, and explicit timestamped registration (`2027-09-30` end, `2028-06-30` settlement cutoff).
-[B5 fixture report](../research/allocation/b5-volatility-overlay/2026-12-09-b5-volatility-overlay.md), [B5 v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md), [B5 prospective proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
+B5 SPY/BIL prospective Option A-B5 tracking is **registered and running** (`2026-12-10T07:06:33+00:00` owner authorization `"10k and I approve"`; registered `2026-12-10T08:50:48Z`, `--eval-start 2026-12-11`, baseline cutoff `2026-12-10 20:30 ET`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`, `$10,000` per arm across 3 arms; `DTB3` / ALFRED proxy explicitly deferred). Initialized `data/b5_option_a/prospective-b5-2026-12-11` through `2026-12-09` (`6` records, pin `19071fa9...`), pinned the trailing `273`-close `SPY` warm-up (`2025-11-07`–`2026-12-09`, SHA-256 `57830b2d...`), and enabled Mon–Fri `08:40 ET` / `20:20 ET` read-only systemd collector timers (`ggtrader-b5-morning-capture.timer`, `ggtrader-b5-evening-capture.timer`); brokerage cash receipts and State Street ICI tax-character workbooks remain separate follow-up supplements before payout-date settlement, alongside December Q4 `SPY`/`BIL` declaration monitoring.
+[B5 registration record](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_prospective_registration.json), [B5 Option A-B5 pilot summary](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_option_a_pilot.json), [B5 source decision](../research/audits/b5-c8-programme/2026-12-09-b5-spy-bil-source-decision.md), [B5 prospective proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
 
 2026-12-05 merge preparation: the owner authorized a local merge after the full tier passes
 without the two-vendor review unavailable in this session. This does not clear the source,
@@ -235,9 +235,14 @@ Done (Option A-B5 `$0/month` Massive + State Street source policy, `20:30`/`09:0
 `price_decision_at` fallback bridge, `v26` journal & pinned-fixture acceptance, three-arm
 Case (h) fixture report, and `2027-09-30` registration proposal; `DTB3` / ALFRED proxy
 explicitly deferred; `--full` tier passed `6,298` core + `2,875` study tests at `a8bb2f6a`).
-Authenticated Option A-B5 capture, opening-cash choice (`$100,000` vs `$1,000` via
-`--opening-wealth`), verified Massive 273-close `SPY` warm-up, and prospective registration
-remain Waiting on explicit owner approval.
+On `2026-12-10T07:06:33+00:00`, the owner authorized `$10,000` opening cash per arm (`"10k and
+I approve"`), Option A-B5 live verification is Done (`501` sessions `2024-12-10`–`2026-12-09`,
+trailing `273`-close `SPY` warm-up verified, `$10,000` 6-session clean smoke dry-run complete),
+and B5 prospective registration is now **Running** (`2026-12-10T08:50:48Z`, `--eval-start
+2026-12-11`, `--eval-end 2027-09-30`, terminal cutoff `2028-06-30`, `19071fa9...`) with daily
+`08:40`/`20:20 ET` collector timers enabled (`ggtrader-b5-morning-capture.timer`,
+`ggtrader-b5-evening-capture.timer`); manual/follow-up receipt + ICI classification
+settlement gates remain open.
 
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
 both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
@@ -246,7 +251,7 @@ are Done. Option A is the chosen source at $0/month, and prospective registratio
 historical execution opens remain outside Option A. The scoped bridge, journal and allocation
 fixture records are linked from the [roadmap](roadmap.md#b5-and-c8-blocker-resolution).
 
-B5 `v26` fixture accounting is accepted on pinned offline fixtures ([v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)), superseding the B5 fixture portion of the [December 4 blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md); live Option A-B5 capture, verified 273-close `SPY` warm-up, and `DTB3` (deferred) remain open outside the offline fixtures.
+B5 `v26` fixture accounting is accepted on pinned offline fixtures ([v26 acceptance](../research/audits/b5-c8-accounting/evidence/2026-12-09-b5-task-5-acceptance-v2.md)), superseding the B5 fixture portion of the [December 4 blocked decision](../research/audits/b5-c8-accounting/evidence/2026-12-04-task-5-blocked-decision-v1.md); live Option A-B5 pilot verification and the `273`-close `SPY` warm-up are complete, B5 prospective registration is Running (`19071fa9...`, `ggtrader-b5-{morning,evening}-capture.timer` enabled), and `DTB3` (deferred) plus receipt/ICI settlement follow-ups remain open.
 
 The manifest checks intervening events through settlement's as-of date, enforces earlier registrations, and preserves an origin-bound conflict stop even when the reused ID belongs to another command. The scoped synthetic path was independently re-reviewed at `52a5ded8`.
 
@@ -266,7 +271,7 @@ The [prospective capture contract](../research/audits/b5-c8-programme/2026-12-03
 
 Standing work, such as finding ideas and collecting prices, continues and is listed in the [roadmap](roadmap.md).
 
-No standing stock-picking rule is registered in production. One separate research study (`C8 SPY/SSO` under Option A, [registration record](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json)) is registered for forward scoring (`--eval-start 2026-12-10` through `2027-09-30`); it places zero live or paper broker orders.
+Two separate research studies are registered for forward scoring and place zero live or paper broker orders: `C8 SPY/SSO` under Option A ([C8 registration](../research/allocation/sso-allocation-review/_sso_allocation_prospective_registration.json), `--eval-start 2026-12-10` through `2027-09-30`) and `B5 SPY/BIL` under Option A-B5 ([B5 registration](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_prospective_registration.json), `--eval-start 2026-12-11` through `2027-09-30`).
 
 Cross-year opening replay now assesses each December 31 after that day’s fills and before the next year. It requires an explicit attestation of no prior loss carries, unpaid tax or earlier taxable activity in the starting year, and no omitted taxable activity during replay; nonzero prior history is not supported. The same attestation is required before a later assessment of a same-year import. A cash-roundoff event records the exact target balance, avoiding a second floating-point addition. These are synthetic, self-reviewed fixes; independent review, verified complete history and accounting acceptance remain open.
 
@@ -297,14 +302,19 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
    operational gate is supplying an issuer Oct–Dec `declaration` record ahead of the December
    Q4 `SPY` ex-date (~`2026-12-18`). Paid subscriptions still require separate approval.
 10. B5 capture and registration (`Option A-B5`, `$0/month` Massive + State Street; `DTB3` proxy
-    explicitly deferred): offline build, `v26` accounting fixture acceptance, three-arm Case (h)
-    fixture report, and `2027-09-30` proposal are complete. Remaining owner decisions before any
-    scoring starts: (a) authorize authenticated Option A-B5 capture/collector deployment and verify a
-    historical 273-close `SPY` calibration prefix from Massive's two-year history (required to reach
-    an open before `2027-09-30`), (b) resolve opening cash (`$100,000` brief proposal vs `$1,000`
-    default in `run.py` via `--opening-wealth`), and (c) approve timestamped prospective
-    registration (`--eval-start`, `--eval-end 2027-09-30`, terminal accounting through `2028-06-30`).
-    [B5 proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md).
+    explicitly deferred): **Approved & registered `2026-12-10T08:50:48Z`** (`"10k and I approve"`
+    at `2026-12-10T07:06:33+00:00`,
+    [registration record](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_prospective_registration.json),
+    [B5 pilot summary](../research/allocation/b5-volatility-overlay/_b5_volatility_overlay_option_a_pilot.json),
+    [B5 proposal](../research/allocation/b5-volatility-overlay/2026-12-09-prospective-registration-proposal.md)).
+    Initialized `data/b5_option_a/prospective-b5-2026-12-11` through `2026-12-09`
+    (`record_count=6`, pin `19071fa94ec622d524155d8207d2b317747097ebd9e215a8af52f4f1a1ef00bd`),
+    pinned trailing `273`-close `SPY` warm-up (`2025-11-07`–`2026-12-09`, SHA-256 `57830b2d...`),
+    scoring `--eval-start 2026-12-11` (baseline `2026-12-10 20:30 ET`) through `--eval-end
+    2027-09-30` with `$10,000` per arm across 3 arms and terminal accounting through `2028-06-30`;
+    `ggtrader-b5-morning-capture.timer` (`08:40 ET`) and `ggtrader-b5-evening-capture.timer`
+    (`20:20 ET`) enabled Mon–Fri. Manual/follow-up brokerage cash receipts and State Street ICI
+    tax-character workbooks remain separate follow-up supplements before payout-date settlement.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
