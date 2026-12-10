@@ -1,0 +1,132 @@
+"""Exercise the B5 ledger backup against a synthetic ledger."""
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from ggTrader.lab.etf_capture import capture_raw, ledger_pin
+from ggTrader.utils.study import bootstrap
+
+bootstrap(__file__)
+
+import b5_ledger_backup as backup_module  # noqa: E402
+
+pytestmark = pytest.mark.study
+
+
+@pytest.fixture
+def ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
+    """Create an isolated one-record ledger with its sidecar pin."""
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    data = tmp_path / "data"
+    root = data / "ledger-x"
+    root.mkdir(parents=True)
+    state = {"root": root, "pin": data / "ledger-x-latest.json", "records": []}
+    append(state, "2026-12-10T20:20:00-05:00")
+    (data / "ledger-x-acknowledged.json").write_text("[]")
+    return state
+
+
+def append(state: dict, at: str) -> None:
+    """Append a price observation and refresh the sidecar pin."""
+    record = capture_raw(
+        state["root"],
+        instrument="SPY",
+        record_kind="price",
+        source="massive",
+        source_id=at[:10],
+        observed_at=datetime.fromisoformat(at),
+        raw=json.dumps({"c": 1}).encode(),
+    )
+    state["records"].append(record)
+    state["pin"].write_text(json.dumps(ledger_pin(state["records"])))
+
+
+def run(state: dict, dests: list[Path]) -> int:
+    """Run the command-line entry point."""
+    args = ["--ledger-root", str(state["root"]), "--ledger-pin", str(state["pin"])]
+    for dest in dests:
+        args += ["--destination", str(dest)]
+    return backup_module.main(args)
+
+
+def test_copy_has_ledger_sidecars_and_sums(ledger: dict, tmp_path: Path, capsys) -> None:
+    dest = tmp_path / "bk"
+    assert run(ledger, [dest]) == 0
+    (folder,) = [p for p in dest.iterdir() if not p.name.startswith(".")]
+    assert (folder / "ledger-x").is_dir()
+    assert (folder / "ledger-x-latest.json").is_file()
+    assert (folder / "ledger-x-acknowledged.json").is_file()
+    assert "ledger-x-latest.json" in (folder / backup_module.SUMS_NAME).read_text()
+    assert "copied" in capsys.readouterr().out
+
+
+def test_two_destinations_get_identical_sums(ledger: dict, tmp_path: Path) -> None:
+    first, second = tmp_path / "a", tmp_path / "b"
+    assert run(ledger, [first, second]) == 0
+    sums = [next(d.glob(f"*/{backup_module.SUMS_NAME}")).read_text() for d in (first, second)]
+    assert sums[0] == sums[1]
+
+
+def test_unchanged_ledger_is_not_copied_again(ledger: dict, tmp_path: Path, capsys) -> None:
+    dest = tmp_path / "bk"
+    stamps = iter(["20261210T200000Z", "20261210T210000Z"])
+    real = backup_module.LedgerBackup.run
+
+    def fixed(self, destinations, *, now=None):
+        stamp = next(stamps)
+        return real(
+            self,
+            destinations,
+            now=datetime.strptime(stamp, backup_module.STAMP_FORMAT).replace(tzinfo=timezone.utc),
+        )
+
+    backup_module.LedgerBackup.run = fixed
+    try:
+        assert run(ledger, [dest]) == 0
+        assert run(ledger, [dest]) == 0
+    finally:
+        backup_module.LedgerBackup.run = real
+    assert len([p for p in dest.iterdir() if not p.name.startswith(".")]) == 1
+    assert "unchanged since the last copy" in capsys.readouterr().out
+    assert not [p for p in dest.iterdir() if p.name.startswith(".tmp-")]
+
+
+def test_changed_ledger_makes_a_new_copy(ledger: dict, tmp_path: Path) -> None:
+    dest = tmp_path / "bk"
+    backup = backup_module.LedgerBackup(ledger["root"], ledger["pin"])
+    backup.run([dest], now=datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc))
+    append(ledger, "2026-12-11T20:20:00-05:00")
+    backup.run([dest], now=datetime(2026, 12, 11, 20, 0, tzinfo=timezone.utc))
+    assert len([p for p in dest.iterdir() if not p.name.startswith(".")]) == 2
+
+
+def test_damaged_ledger_is_not_copied(ledger: dict, tmp_path: Path, capsys) -> None:
+    ledger["pin"].write_text(json.dumps({"head": "wrong"}))
+    dest = tmp_path / "bk"
+    assert run(ledger, [dest]) == 1
+    assert "failed" in capsys.readouterr().out
+    assert not dest.exists() or not list(dest.iterdir())
+
+
+def test_one_bad_destination_does_not_stop_the_other(ledger: dict, tmp_path: Path) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    good = tmp_path / "good"
+    assert run(ledger, [blocker / "sub", good]) == 1
+    assert len([p for p in good.iterdir() if not p.name.startswith(".")]) == 1
+
+
+def test_busy_lock_fails_clearly(ledger: dict, tmp_path: Path, monkeypatch, capsys) -> None:
+    from contextlib import contextmanager
+
+    @contextmanager
+    def busy(root: Path):
+        raise TimeoutError("busy")
+        yield
+
+    monkeypatch.setattr(backup_module, "capture_lock", busy)
+    assert run(ledger, [tmp_path / "bk"]) == 1
+    assert "busy" in capsys.readouterr().out

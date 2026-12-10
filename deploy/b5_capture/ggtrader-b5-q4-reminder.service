@@ -1,0 +1,13 @@
+[Unit]
+Wants=network-online.target
+After=network-online.target
+Description=ggTrader B5 Dec 18 SPY Q4 declaration one-shot Telegram reminder
+
+[Service]
+Type=oneshot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/ggTrader/src
+WorkingDirectory=%h/ggTrader
+ExecStart=%h/ggTrader/.venv/bin/python -c "from ggTrader.paper.notifier import TelegramNotifier; nl = chr(10); msg = nl.join(['<b>B5 Q4 SPY Declaration Check (Dec 18)</b>', 'SPY normally goes ex-dividend for Q4 on the 3rd Friday of December.', '', '- Check that the captured SPY record in the B5 ledger has <code>declaration_date</code> and <code>record_date</code>.', '- If Massive omits them, attach an attested State Street declaration record to <code>data/b5_option_a/prospective-b5-2026-12-11</code> before year end.', '- Ask the agent to run this check.']); assert TelegramNotifier().send(msg)"
+StandardOutput=journal
+StandardError=journal
