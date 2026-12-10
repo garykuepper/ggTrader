@@ -19,7 +19,7 @@ import b5_settlement_supplements as intake  # noqa: E402
 pytestmark = pytest.mark.study
 ET = ZoneInfo("America/New_York")
 DAY = date(2027, 1, 4)
-AT = datetime(2027, 1, 4, 12, tzinfo=ET)
+AT = datetime(2027, 1, 4, 20, 20, tzinfo=ET)
 
 
 def record(root: Path, symbol: str, kind: str, ident: str, row: dict, at: datetime) -> dict:
@@ -38,8 +38,8 @@ def record(root: Path, symbol: str, kind: str, ident: str, row: dict, at: dateti
 @pytest.fixture
 def ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     """Create source evidence, a sidecar, and an isolated lock."""
-    monkeypatch.setattr(intake, "LOCK_PATH", tmp_path / "capture.lock")
-    monkeypatch.setattr(intake, "LOCK_TIMEOUT", 0.05)
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 4, 20, 30, tzinfo=ET))
     root, pin_file = tmp_path / "ledger", tmp_path / "pin.json"
     before = datetime(2027, 1, 4, 8, tzinfo=ET)
     records = []
@@ -134,10 +134,11 @@ def test_duplicate_receipt_id_rejected(ledger: tuple[Path, Path]) -> None:
 
 def test_append_holds_capture_lock(ledger: tuple[Path, Path]) -> None:
     before = (ledger[0] / "observations.jsonl").read_bytes(), ledger[1].read_bytes()
-    with intake.LOCK_PATH.open("w") as lock:
+    with (ledger[0].parent / "ggtrader-b5-capture.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with pytest.raises(TimeoutError, match="lock"):
-            append(ledger)
+            with intake.capture_lock(ledger[0], timeout=0.05):
+                pass
     assert before == ((ledger[0] / "observations.jsonl").read_bytes(), ledger[1].read_bytes())
 
 
@@ -196,8 +197,6 @@ def test_auto_appends_due_receipt_once(
         str(ledger[0]),
         "--ledger-pin",
         str(ledger[1]),
-        "--as-of",
-        "2027-01-04T15:00:00-05:00",
     ]
     assert intake.main(args) == 0
     assert "div-1" in capsys.readouterr().out
@@ -205,8 +204,170 @@ def test_auto_appends_due_receipt_once(
     assert "No due receipts" in capsys.readouterr().out
 
 
-def test_modeled_receipt_rejects_later_actual_date(ledger: tuple[Path, Path]) -> None:
+def test_modeled_receipt_rejects_later_actual_date(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 5, 13, tzinfo=ET))
     with pytest.raises(CaptureError, match="payable"):
         append(
-            ledger, actual_date=date(2027, 1, 5), observed_at=datetime(2027, 1, 5, 12, tzinfo=ET)
+            ledger,
+            actual_date=date(2027, 1, 5),
+            observed_at=datetime(2027, 1, 5, 12, tzinfo=ET),
         )
+
+
+def test_auto_rejects_manual_flags(ledger: tuple[Path, Path]) -> None:
+    with pytest.raises(SystemExit):
+        intake.main(
+            [
+                "--mode",
+                "receipt",
+                "--auto-from-payable",
+                "--dry-run",
+                "--ledger-root",
+                str(ledger[0]),
+                "--ledger-pin",
+                str(ledger[1]),
+                "--instrument",
+                "SPY",
+            ]
+        )
+
+
+def test_live_write_rejects_as_of(ledger: tuple[Path, Path]) -> None:
+    with pytest.raises(SystemExit):
+        intake.main(
+            [
+                "--mode",
+                "receipt",
+                "--auto-from-payable",
+                "--ledger-root",
+                str(ledger[0]),
+                "--ledger-pin",
+                str(ledger[1]),
+                "--as-of",
+                "2027-01-04T15:00:00-05:00",
+            ]
+        )
+
+
+def test_backdated_observation_is_rejected(ledger: tuple[Path, Path]) -> None:
+    with pytest.raises(CaptureError, match="latest|backdat"):
+        append(ledger, observed_at=datetime(2027, 1, 4, 12, tzinfo=ET))
+
+
+def test_future_observation_is_rejected(ledger: tuple[Path, Path]) -> None:
+    with pytest.raises(CaptureError, match="future|current"):
+        append(ledger, observed_at=datetime(2099, 1, 4, 12, tzinfo=ET))
+
+
+def test_corrected_payable_revision_allows_intake(
+    ledger: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(
+        record(
+            ledger[0],
+            "SPY",
+            "payable",
+            "div-1",
+            {
+                "event_id": "div-1",
+                "pay_date": "2027-01-05",
+            },
+            datetime(2027, 1, 4, 10, tzinfo=ET),
+        )
+    )
+    records.append(
+        record(
+            ledger[0],
+            "SPY",
+            "distribution",
+            "div-1",
+            {
+                "cash_amount": 1.25,
+                "pay_date": "2027-01-05",
+            },
+            datetime(2027, 1, 4, 10, tzinfo=ET),
+        )
+    )
+    ledger[1].write_text(json.dumps({"ledger_pin": ledger_pin(records)}))
+    candidates = intake._candidates(ledger[0], records, datetime(2027, 1, 5, 12, tzinfo=ET))
+    assert candidates[0]["actual_date"] == date(2027, 1, 5)
+    monkeypatch.setattr(intake, "_now", lambda: datetime(2027, 1, 5, 13, tzinfo=ET))
+    pin = append(
+        ledger, actual_date=date(2027, 1, 5), observed_at=datetime(2027, 1, 5, 12, tzinfo=ET)
+    )
+    assert verify_ledger(ledger[0], expected_pin=pin)[-1]["record_kind"] == "receipt"
+
+
+def test_malformed_pay_date_fails_closed(ledger: tuple[Path, Path]) -> None:
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(
+        record(
+            ledger[0],
+            "SPY",
+            "payable",
+            "div-1",
+            {
+                "event_id": "div-1",
+                "pay_date": "bad",
+            },
+            datetime(2027, 1, 4, 10, tzinfo=ET),
+        )
+    )
+    with pytest.raises(CaptureError, match="payable date"):
+        intake._candidates(ledger[0], records, datetime(2027, 1, 5, 12, tzinfo=ET))
+
+
+def test_directory_lock_is_obeyed(ledger: tuple[Path, Path]) -> None:
+    import os
+
+    descriptor = os.open(ledger[0], os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(TimeoutError, match="lock"):
+            with intake.capture_lock(ledger[0], timeout=0.05):
+                pass
+    finally:
+        os.close(descriptor)
+
+
+@pytest.mark.parametrize("amount", [True, "1.25", float("nan")])
+def test_receipt_rejects_invalid_amount(ledger: tuple[Path, Path], amount: object) -> None:
+    with pytest.raises(CaptureError, match="amount"):
+        append(ledger, observed_per_share=amount)
+
+
+def test_sidecar_timestamp_is_utc(ledger: tuple[Path, Path]) -> None:
+    append(ledger)
+    assert json.loads(ledger[1].read_text())["updated_at"].endswith("+00:00")
+
+
+def test_mismatched_distribution_pay_date_fails_closed(ledger: tuple[Path, Path]) -> None:
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(
+        record(
+            ledger[0],
+            "SPY",
+            "distribution",
+            "div-1",
+            {
+                "cash_amount": 1.25,
+                "pay_date": "2027-01-05",
+            },
+            datetime(2027, 1, 4, 10, tzinfo=ET),
+        )
+    )
+    ledger[1].write_text(json.dumps({"ledger_pin": ledger_pin(records)}))
+    with pytest.raises(CaptureError, match="dates disagree"):
+        append(ledger)
+    with pytest.raises(CaptureError, match="dates disagree"):
+        intake._candidates(ledger[0], records, AT)
+
+
+def test_non_object_payable_fails_closed(ledger: tuple[Path, Path]) -> None:
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    records.append(record(ledger[0], "SPY", "payable", "div-1", [], AT))
+    with pytest.raises(CaptureError, match="payable"):
+        intake._candidates(ledger[0], records, AT)
