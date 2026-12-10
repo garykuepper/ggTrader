@@ -282,37 +282,47 @@ The read-only scan took 49.15 seconds and peaked at 1,279,068 KiB of process mem
 The audit downloaded both complete Parquet files (tables stored in a compressed column format)
 from their public repositories on 2026-12-10. The recorded repository revisions, file hashes,
 file paths, listings and measurements are in [the run results](../_eps_check.json); the
-[download manifest](/media/thesix/ggTrader-data/eps-estimates-retry1-2026-12-10/MANIFEST.json)
+[download manifest](/media/thesix/ggTrader-data/eps-estimates-retry2-2026-12-10/MANIFEST.json)
 records each finished download. The first attempt could list the files but the tree response did
 not provide the required repository revision. Its [results](../_eps_first_attempt.json) and its
-empty manifest in `/media/thesix/ggTrader-data/eps-estimates-2026-12-10/` are retained. A new
-folder held the retry. Both download sizes matched the earlier audit's listed sizes.
+empty manifest in `/media/thesix/ggTrader-data/eps-estimates-2026-12-10/` are retained. The
+[first retry](../_eps_check_retry1.json) downloaded both files, but stopped its second Yahoo
+sample after one error and included negative denominators in its spread. This rerun uses a new
+folder, continues after ordinary errors, and excludes negative and near-zero denominators and
+sign flips from the spread. Both download sizes matched the earlier audit's listed sizes.
 
-| File | Rows | Distinct symbols | Date range | Extra rows with the same symbol and date | Symbol-quarter pairs with changes across dates |
+| File | Rows | Distinct symbols | Dates | Duplicate symbol-date rows | Changed pairs / pairs with multiple dates |
 |---|---:|---:|---|---:|---:|
-| jwigginton S&P 500 | 997 | 499 | 2024-02-26 to 2024-03-11 | 0 | 177 of 450 pairs observed on multiple dates |
-| chuyin stocks | 1,356 | 1,356 | 2023-09-07 only | 0 | 0 of 0 pairs observed on multiple dates |
+| jwigginton S&P 500 | 997 | 499 | 2024-02-26, 2024-03-11 | 0 | 177 / 450 |
+| chuyin stocks | 1,356 | 1,356 | 2023-09-07 | 0 | 0 / 0 |
 
 A symbol-quarter pair is one stock and the quarter named in `current_qtr`; a change means its
-average current-quarter estimate differs across observed dates. The first file's median gap
-between repeated dates for a symbol was 14 days; the second has no repeated symbol dates.
+average current-quarter estimate differs across observed dates. Jwigginton has exactly two
+dates, 14 days apart: 498 symbols appear on both and one appears on one date. Of the 498,
+48 have a different `current_qtr` label on the two dates. Each such stock contributes two
+symbol-quarter pairs that each occur on one date, while the single-date stock contributes
+one. Thus 97 of its 547 symbol-quarter pairs occur on one date, and 450 appear on both.
+The median gap between repeated dates for a symbol was 14 days. The chuyin file has one date
+and no repeated symbol dates.
+
 The repeated dates and single-day span suggest collection dates, but the audit did not verify
-the publisher's definition of `date` or when these values became public. The code's `event_dates` pattern label for the first file only says the data did
-not meet its rule for a frequent series; it does not establish that these are event dates.
-Neither file establishes a complete point-in-time history, a record of what was available on
-each past decision date: the first spans only 14 days and the second one date,
-and release timing, coverage and later changes are unverified. These limits matter for candidate
-[2, analyst estimate-revision momentum](../../../../research/candidates/analyst-estimate-revision-momentum-sue-earnings-revision-breadth.md).
+the publisher's definition of `date` or when these values became public. The code's
+`event_dates` pattern label for the first file is only a frequency-threshold label; it does not
+establish that these are event dates. Neither file establishes a complete point-in-time history,
+a record of what was available on each past decision date: one has only two dates, the other
+only one, and release timing, coverage and later changes are unverified. These limits matter for
+[candidate 2, analyst estimate-revision momentum](../../../../research/candidates/analyst-estimate-revision-momentum-sue-earnings-revision-breadth.md).
 
 As a plausibility check, the audit divided the file's latest-date estimate by the live Yahoo
-current-quarter estimate for the first 20 symbols alphabetically. These are different quarters
-years apart, so this is a comparison against a live number, not a point-in-time check or an
-accuracy test. For jwigginton all 20 comparisons returned values, with ratios from 0.274 to
-1.587. For chuyin seven comparisons returned values, with ratios from -0.939 to 2.565; Yahoo
-reported no fundamentals for the eighth symbol, ACCD, and the check stopped without retrying.
-The alphabetical selection is not representative; ratios can be misleading for negative or
-near-zero estimates. Historical Yahoo estimates and matching quarter definitions were not
-verified. [Raw comparisons](../_eps_check.json).
+current-quarter estimate for the first 20 symbols alphabetically. The estimates concern
+different quarters years apart, so this is a comparison against a live number, not a
+point-in-time check or an accuracy test. For jwigginton all 20 comparisons returned values;
+19 were included in the spread, from 0.274 to 1.587, and one was excluded. For chuyin 17
+comparisons returned values; 15 were included in the spread, from 0.476 to 2.565, and two were
+excluded. Three other symbols produced `KeyError` and were recorded individually. The spread
+excludes nonpositive or near-zero Yahoo estimates and sign flips; the raw comparisons retain
+them. The alphabetical selection is not representative. Historical Yahoo estimates and matching
+quarter definitions were not verified. [Raw comparisons](../_eps_check.json).
 
-The clean-tree retry took 5.24 seconds and peaked at 194,320 KiB of process memory. This section
-is self-reviewed; independent review remains outstanding.
+The clean-tree retry took 5.16 seconds and peaked at 195,188 KiB of process memory. This fix
+is self-reviewed; independent review of the fix remains outstanding.

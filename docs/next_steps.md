@@ -222,7 +222,7 @@ What needs a decision or a date right now. Last updated 2026-12-10. The plan is 
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
 
-The CRSP stock-price, Open Source Asset Pricing and earnings-estimate checks are Done. Predictor publication dates remain unverified. The estimate files contain a single date or a 14-day span, and their publication timing is unverified. The next check covers the other held sources. [OSAP availability](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability), [earnings-estimate check](superpowers/plans/2026-12-10-data-source-verification.md#task-5-phase-2-part-3-two-earnings-estimate-files)
+The CRSP stock-price, Open Source Asset Pricing and earnings-estimate checks are Done. Predictor publication dates remain unverified. The estimate files contain a single date or two dates, 14 days apart, and their publication timing is unverified. The next check covers the other held sources. [OSAP availability](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#2-osap-predictor-availability), [earnings-estimate check](superpowers/plans/2026-12-10-data-source-verification.md#task-5-phase-2-part-3-two-earnings-estimate-files)
 
 ## Running phases
 
@@ -349,7 +349,7 @@ Each item says what it waits for.
 
 - Before using OSAP in a historical test, verify when each predictor value was available
   and check the held-file key match against the intended CRSP release. The two retrieved
-  earnings-estimate files have a single date or a 14-day span and need publication timing verified.
+  earnings-estimate files have a single date or two dates, 14 days apart and need publication timing verified.
   [Free-data audit](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
 - Before a rule uses a tax-lot engine, check that specific engine against a hand-checked year. The 2026-12-02 chronological example matched `TaxLotBook` on one synthetic case; it does not validate that whole engine or the distinct historical A23 `Book`.
 - When a study proposes walk-forward runs, review how they fall back when a fold fails, before that study runs. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
