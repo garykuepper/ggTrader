@@ -29,14 +29,24 @@ HUGGING_FACE = "https://huggingface.co"
 ACCESS_BLOCK_STATUSES = {"HTTP 401", "HTTP 403", "HTTP 429"}
 BLOCKED = "Blocked / Missing Needed Fields"
 HTML_RESPONSE = "HTML response. No data file was retrieved."
+HTML_ACCESS_DENIED = "HTML response indicates an access block."
 UNVERIFIED = "Unverified / Missing Needed Fields"
 PARTIAL = "Downloadable / Partial"
 HAS_FIELDS = "Downloadable + Has Needed Fields"
 HTML_START = re.compile(rb"^(?:<!--.*?-->\s*)*<(?:!doctype\s+html\b|html\b|head\b|body\b)", re.S)
+# Match page-level signals without mistaking a navigation link for a login wall.
+HTML_ACCESS_BLOCK = re.compile(
+    rb"<(?:title|h[1-6]|p|body|html)\b[^>]*>\s*(?:please\s+)?"
+    rb"(?:access[\s-]+denied|captcha|verify (?:that )?you are human|"
+    rb"sign[\s-]*in|log[\s-]*in|authentication required)\b"
+    rb"""|<input\b[^>]*\btype\s*=\s*["']?password\b""",
+    re.IGNORECASE,
+)
 DATA_EXTENSIONS = (".csv", ".tsv", ".csv.gz", ".tsv.gz", ".parquet", ".zip")
 REQUIRED_SAMPLE_FIELDS = {
     "bis-cbpol": {"time_period", "obs_value"},
     "cboe-vix3m": {"date", "close"},
+    "chicagofed-nfci": {"friday_of_week", "nfci", "anfci"},
 }
 
 
@@ -210,6 +220,13 @@ DEFAULT_LEADS: tuple[LeadSpec, ...] = (
         "H.15 rate releases",
     ),
     LeadSpec(
+        "chicagofed-nfci",
+        "macro",
+        "http",
+        "https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv",
+        "Chicago Fed NFCI and ANFCI weekly series",
+    ),
+    LeadSpec(
         "bis-cbpol",
         "futures-fx",
         "http",
@@ -223,6 +240,13 @@ DEFAULT_LEADS: tuple[LeadSpec, ...] = (
         "http",
         "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm",
         "Natural gas futures",
+    ),
+    LeadSpec(
+        "eia-heating-oil",
+        "futures-fx",
+        "http",
+        "https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm",
+        "Crude oil and No. 2 heating oil futures",
     ),
     LeadSpec(
         "turtletrader-futures",
@@ -261,7 +285,9 @@ def _open_sample(request: Request, timeout: float) -> HTTPResponse:
             ):
                 raise
             exc.close()
-            request = Request(target, headers=dict(request.header_items()))
+            request = Request(
+                target, headers={k: v for k, v in request.headers.items() if k.lower() != "host"}
+            )
     raise RuntimeError("Unreachable redirect loop")
 
 
@@ -320,7 +346,7 @@ def _read_sample(url: str, max_bytes: int, timeout: float) -> _Sample:
             error = None
             media_type = resp.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
             if media_type == "text/html" or looks_like_html(raw):
-                error = HTML_RESPONSE
+                error = _html_sample_error(raw)
             elif not raw:
                 error = "Empty response"
             return _Sample(status, raw, size_info, truncated, error)
@@ -336,6 +362,11 @@ def looks_like_html(raw: bytes) -> bool:
     """Recognize HTML documents before trying to parse dataset headers."""
     prefix = raw[:4096].removeprefix(b"\xef\xbb\xbf").lstrip().lower()
     return HTML_START.match(prefix) is not None
+
+
+def _html_sample_error(raw: bytes) -> str:
+    """Describe an HTML response using any access-block indicators in the sample."""
+    return HTML_ACCESS_DENIED if HTML_ACCESS_BLOCK.search(raw) else HTML_RESPONSE
 
 
 def _delimited_rows(raw: bytes, truncated: bool) -> list[list[str]]:
@@ -377,7 +408,16 @@ def extract_csv_header(raw: bytes) -> list[str]:
 
 def _sample_dates(columns: list[str], rows: list[list[str]]) -> str:
     """Describe dates observed in sampled rows, when there is a date column."""
-    date_headers = {"date", "datetime", "timestamp", "time_period", "trade_date", "pricedate"}
+    date_headers = {
+        "date",
+        "datetime",
+        "friday_of_week",
+        "pricedate",
+        "time_period",
+        "timestamp",
+        "trade_date",
+        "yyyymm",
+    }
     index = next((i for i, col in enumerate(columns) if col.lower() in date_headers), None)
     if index is None:
         return ""
@@ -385,7 +425,9 @@ def _sample_dates(columns: list[str], rows: list[list[str]]) -> str:
     for row in rows:
         value = row[index].strip()
         try:
-            if "/" in value:
+            if len(value) == 6 and value.isascii() and value.isdecimal():
+                dates.append(date(int(value[:4]), int(value[4:]), 1))
+            elif "/" in value:
                 dates.append(datetime.strptime(value, "%m/%d/%Y").date())
             else:
                 dates.append(date.fromisoformat(value[:10]))
@@ -409,7 +451,7 @@ def _inspect_payload(
         except zlib.error as exc:
             return [], 0, "", "gzip", f"Invalid gzip sample: {exc}"
         if looks_like_html(raw):
-            return [], 0, "", "gzip text", HTML_RESPONSE
+            return [], 0, "", "gzip text", _html_sample_error(raw)
         if lead.lead_id == "wikimedia-pageviews":
             match = re.search(r"pageviews-(\d{8})-", lead.target)
             day = _sample_dates(["date"], [[match[1]]]) if match else ""
@@ -483,7 +525,9 @@ def _inspect_payload(
 
 def _unavailable(lead: LeadSpec, status: str, error: str, size_info: str = "") -> LeadProbeResult:
     """Report a failed probe without inventing schema or row evidence."""
-    verdict = BLOCKED if status in ACCESS_BLOCK_STATUSES or error == HTML_RESPONSE else UNVERIFIED
+    verdict = (
+        BLOCKED if status in ACCESS_BLOCK_STATUSES or error == HTML_ACCESS_DENIED else UNVERIFIED
+    )
     return LeadProbeResult(
         lead.lead_id, lead.family, False, status, [], 0, "", size_info, verdict, error
     )
@@ -501,7 +545,7 @@ def _inspect_sample(lead: LeadSpec, sample: _Sample) -> LeadProbeResult:
     if sample.error is not None:
         return _unavailable(lead, sample.status, sample.error, sample.size_info)
     if looks_like_html(sample.raw):
-        return _unavailable(lead, sample.status, HTML_RESPONSE, sample.size_info)
+        return _unavailable(lead, sample.status, _html_sample_error(sample.raw), sample.size_info)
     columns, row_count, dates, detail, error = _inspect_payload(sample.raw, sample.truncated, lead)
     required = REQUIRED_SAMPLE_FIELDS.get(lead.lead_id)
     verdict = (
@@ -509,7 +553,7 @@ def _inspect_sample(lead: LeadSpec, sample: _Sample) -> LeadProbeResult:
         if required and row_count and required <= {c.lower() for c in columns}
         else PARTIAL
     )
-    if error == HTML_RESPONSE or detail == "Invalid JSON response":
+    if error in {HTML_ACCESS_DENIED, HTML_RESPONSE} or detail == "Invalid JSON response":
         return _unavailable(lead, sample.status, error or detail, sample.size_info)
     return LeadProbeResult(
         lead.lead_id,
@@ -564,7 +608,8 @@ def probe_huggingface_lead(
     result = probe_http_sample(
         LeadSpec(lead.lead_id, lead.family, lead.kind, target, lead.notes), max_bytes, timeout
     )
-    result.size_info = f"{path} ({size:,} bytes listed); {result.size_info}"
+    listing = f"{path} ({size:,} bytes listed)"
+    result.size_info = f"{listing}; {result.size_info}" if result.size_info else listing
     return result
 
 
@@ -581,8 +626,9 @@ def _kaggle_failure(
         )
         if match:
             return _unavailable(lead, f"HTTP {match[1] or match[2]}", status, size_info)
-        if looks_like_html(output[:4096].encode()):
-            return _unavailable(lead, status, HTML_RESPONSE, size_info)
+        prefix = output[:4096].encode()
+        if looks_like_html(prefix):
+            return _unavailable(lead, status, _html_sample_error(prefix), size_info)
     # The CLI uses the same help text for missing local credentials and a masked HTTP 401.
     if proc.stdout.startswith("Authentication required to call the Kaggle API."):
         error = "Kaggle CLI reported an authentication problem without an HTTP status"

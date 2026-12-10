@@ -6,6 +6,7 @@ from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
+from urllib.request import Request
 from zipfile import ZipFile
 
 import pyarrow as pa
@@ -39,6 +40,31 @@ def test_probe_http_sample_bounds_read_and_rejects_html() -> None:
     resp.read.assert_called_once_with(1024)
     assert res.downloadable is False
     assert res.verdict == "Blocked / Missing Needed Fields"
+
+
+@pytest.mark.parametrize(
+    "status,html,verdict",
+    [
+        (200, b"<html><title>Data guide</title><a>Sign in</a></html>", pl.UNVERIFIED),
+        (206, b"<html><title>Data guide</title></html>", pl.UNVERIFIED),
+        (200, b"<html><title>Access denied</title></html>", pl.BLOCKED),
+        (200, b"<html><h1>CAPTCHA required</h1></html>", pl.BLOCKED),
+        (403, b"", pl.BLOCKED),
+    ],
+)
+def test_http_html_landing_pages_and_access_blocks(status: int, html: bytes, verdict: str) -> None:
+    lead = pl.LeadSpec("data", "macro", "http", "https://example.invalid/data.csv", "")
+    with patch("probe_leads.urllib.request.urlopen") as urlopen:
+        response = urlopen.return_value.__enter__.return_value
+        response.status = status
+        response.headers = {"Content-Range": f"bytes 0-{len(html) - 1}/{len(html)}"}
+        response.read.return_value = html
+        result = pl.probe_http_sample(lead)
+    assert not result.downloadable
+    assert result.status == f"HTTP {status}"
+    assert result.verdict == verdict
+    if verdict == pl.UNVERIFIED:
+        assert result.error == pl.HTML_RESPONSE
 
 
 def test_probe_http_sample_extracts_csv_columns() -> None:
@@ -141,8 +167,24 @@ def test_huggingface_requests_one_bounded_file_sample() -> None:
     assert request.full_url.endswith("/owner/earnings/resolve/main/data/first%20file.parquet")
     assert request.get_header("Range") == "bytes=0-524287"
     assert result.downloadable
-    assert "Parquet" in result.size_info
+    assert result.size_info == (
+        "data/first file.parquet (1,000 bytes listed); "
+        "6 bytes sampled; Parquet signature; footer not in sample"
+    )
     assert result.columns == []
+
+
+def test_huggingface_missing_file_preserves_listed_size() -> None:
+    lead = pl.LeadSpec("eps", "equity", "huggingface", "owner/earnings", "")
+    listing = b'[{"type":"file","path":"data/train.parquet","size":1000}]'
+    with patch("probe_leads._read_sample") as read:
+        read.side_effect = [
+            pl._Sample("HTTP 200", listing, ""),
+            pl._Sample("HTTP 404", b"", "", error="Not Found"),
+        ]
+        result = pl.probe_huggingface_lead(lead)
+    assert not result.downloadable
+    assert result.size_info == "data/train.parquet (1,000 bytes listed)"
 
 
 def test_gzip_sample_reports_wikimedia_rows_and_fields() -> None:
@@ -282,7 +324,7 @@ def test_kaggle_rejects_an_html_file_downloaded_as_csv() -> None:
         response.status = 404
         result = pl.probe_kaggle_lead(lead)
     assert not result.downloadable
-    assert result.error == "HTML response. No data file was retrieved."
+    assert result.error is not None and "HTML" in result.error
     assert result.verdict == "Blocked / Missing Needed Fields"
 
 
@@ -334,6 +376,24 @@ def test_extract_csv_header_reads_pipe_delimited_columns() -> None:
     assert header == ["date", "symbol", "close"]
 
 
+@pytest.mark.parametrize("header", ["date", "yyyymm"])
+def test_sample_dates_accepts_yyyymm_month_labels(header: str) -> None:
+    assert pl._sample_dates([header], [["202612"], ["192607"], ["202613"]]) == (
+        "1926-07-01 to 2026-12-01"
+    )
+
+
+def test_nfci_sample_verifies_case_insensitive_fields_and_week_labels() -> None:
+    leads = {lead.lead_id: lead for lead in pl.DEFAULT_LEADS}
+    assert len(pl.DEFAULT_LEADS) == len(leads) == 25
+    assert "eia-heating-oil" in leads
+    raw = b"Friday_of_Week,NFCI,ANFCI\n2026-01-02,-0.5,-0.4\n"
+    sample = pl._Sample("HTTP 200", raw, f"{len(raw)} bytes sampled")
+    result = pl._inspect_sample(leads["chicagofed-nfci"], sample)
+    assert result.verdict == pl.HAS_FIELDS
+    assert result.date_span == "2026-01-02"
+
+
 def test_http_sample_rejects_gzip_wrapped_login_page() -> None:
     lead = pl.LeadSpec("csv", "macro", "http", "https://example.invalid/data.csv.gz", "")
     with patch("probe_leads.urllib.request.urlopen") as urlopen:
@@ -346,10 +406,19 @@ def test_http_sample_rejects_gzip_wrapped_login_page() -> None:
     assert result.verdict == "Blocked / Missing Needed Fields"
 
 
-def test_http_redirect_preserves_range_and_leaves_redirect_body_unread() -> None:
-    lead = pl.LeadSpec("csv", "macro", "http", "https://example.invalid/data.csv", "")
+@pytest.mark.parametrize("status", [302, 307])
+def test_http_redirect_keeps_sample_headers_and_discards_old_host(status: int) -> None:
+    lead = pl.LeadSpec("csv", "macro", "http", "https://old.example/data.csv", "")
     redirect_body = MagicMock()
-    redirect = HTTPError(lead.target, 302, "Found", {"Location": "/file.csv"}, redirect_body)
+    target = "https://new.example/file.csv"
+    redirect = HTTPError(lead.target, status, "Redirect", {"Location": target}, redirect_body)
+
+    def redirect_first(request: Request, timeout: float) -> MagicMock:
+        if request.full_url == lead.target:
+            request.add_unredirected_header("Host", "old.example")
+            raise redirect
+        return response
+
     with patch("probe_leads.build_opener") as build:
         opener = build.return_value
         response = MagicMock()
@@ -357,13 +426,17 @@ def test_http_redirect_preserves_range_and_leaves_redirect_body_unread() -> None
         response.status = 200
         response.headers = {}
         response.read.return_value = b"date,close\n2026-01-02,10\n"
-        opener.open.side_effect = [redirect, response]
+        opener.open.side_effect = redirect_first
         result = pl.probe_http_sample(lead, max_bytes=128)
     redirect_body.read.assert_not_called()
     redirect_body.close.assert_called_once()
     request = opener.open.call_args.args[0]
-    assert request.full_url.endswith("/file.csv")
+    assert request.full_url == target
     assert request.get_header("Range") == "bytes=0-127"
+    assert request.get_header("User-agent") == "ggTrader research data availability audit"
+    assert request.get_header("Accept-encoding") == "identity"
+    assert all(key.lower() != "host" for key in request.headers)
+    assert all(key.lower() != "host" for key, _ in request.header_items())
     assert result.columns == ["date", "close"]
 
 

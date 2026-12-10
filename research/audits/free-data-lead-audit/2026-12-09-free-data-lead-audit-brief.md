@@ -1,26 +1,15 @@
-<!--
-TEMPLATE NOTES (delete before registering the brief):
-- scripts/study.py new copies this file into a new study folder and fills the placeholders.
-- The skeleton follows the October 2026 briefs (century leverage, static leverage, cross-asset
-  sleeve): a fixed question, frozen data, a fixed model, the accounting, the output plan and the
-  decision rule are all written down BEFORE anything is computed.
-- Section 0 is read by the checker. Keep its seven "key: value" lines, one per line. The values
-  filled in are the project defaults (the pinned 17-fold window, production leverage 1.0, SPY as
-  the benchmark): change one only on purpose, and say why in section 4.
-- Anything computed after registration that changes a number here needs a new dated brief or a
-  dated amendment, never a silent edit.
--->
-
 # Brief: Free Data Lead Audit
 
-**Status:** DRAFT. Not registered: nothing below is fixed until the owner approves this brief.
+**Status:** Approved 2026-12-09
+
 **Study:** audits/free-data-lead-audit (kind: audit), written 2026-12-09.
-**Decision fed:** TODO: name the one decision this study informs, and who makes it.
+
+**Decision fed:** The owner chooses which free sources warrant a closer check and whether
+the held Open Source Asset Pricing (OSAP) keys support a historical join to CRSP.
 
 ## 0. Registered parameters
 
-These lines are checked by the study tool. Every cited figure in the report must use these
-values or say which line it departs from.
+The study checker expects these standard parameters. Section 4 explains their applicability.
 
 - eval_start: 2021-01-31
 - eval_end: 2026-04-30
@@ -30,40 +19,53 @@ values or say which line it departs from.
 - family_size: 1
 - seed: none (state a fixed seed here if any step is random)
 
-## 1. Question and fixed arms
+## 1. Audit question and scope
 
-TODO: one sentence for the question. Then list every arm (variant) that will be run. The number
-of arms is the family size above; every arm counts toward the multiple-testing correction, run
-or not.
+Which of the 25 configured remote targets return usable files or evidence of the required
+fields, and how much do the held OSAP and CRSP files overlap by security and calendar month?
+Probe the equity, options, ETF, bond, attention, macro, rates, and futures leads in the
+[approved design](../../../docs/superpowers/specs/2026-12-09-free-data-lead-validation-design.md).
 
-## 2. Data and freeze before calculation
+## 2. Inputs and run record
 
-TODO: the exact data (tape file and its hash, or the free source and download date), the
-universe rule (point in time, no survivorship), and the date the inputs are frozen. Inputs that
-cannot be frozen need a stated reason.
+Use the URLs and catalog IDs fixed in [the probe](code/probe_leads.py). Remote responses
+can change, so record the run time, code revision, access status, and observed sample facts.
+For the local comparison, read the two existing Parquet files identified in
+[the driver](code/run.py) and record their paths, sizes, date ranges, and key counts.
+Check the held CRSP schema inventory when deciding which Kaggle companions to inspect.
 
-## 3. Registered model
+## 3. Probe and overlap method
 
-TODO: the signal or allocation rule with every parameter fixed. Define each term. Say which
-lookahead guard applies (signals use data through the prior close only).
+Use one bounded sample or a file listing per target, with a total sample budget of 1 MiB
+per lead. Where a catalog permits it, inspect one eligible file within the remaining
+budget. Record the format, columns, row count, observed dates, and any required fields
+visible in the sample. Compare distinct pairs of CRSP security ID (PERMNO) and calendar
+month (YYYYMM), and count OSAP rows labeled after December 2024 and December 2025.
 
 ## 4. Portfolio and accounting
 
-TODO: sizing, leverage cap, rebalance rule, costs and, for a taxable account, the tax treatment.
-Explain any departure from the defaults in section 0.
+This read-only data-availability audit runs no strategy simulation, so eval_start,
+eval_end, max_leverage, benchmark, and costs are N/A. It computes no trades, taxes, or
+portfolio metrics. Family size and seed are template entries because the audit runs no
+statistical trials and uses no random sampling.
 
-## 5. Frozen output plan
+## 5. Output plan
 
-TODO: the tables and charts the report will contain, the results JSON it will write, and the
-metrics reported for the study and for SPY on the same window (CAGR, Sharpe, maximum drawdown,
-gate pass rate).
+Save the per-lead HTTP or tool status, file evidence, and verdicts as a Markdown scoreboard.
+Include a local overlap table with source totals, matched keys, matched shares, and later
+OSAP month labels. Save the underlying observations and Git provenance in _summary.json.
 
-## 6. Pre-registered decision rule
+## 6. Decision rule
 
-TODO: the pass bar, written as numbers, that turns the result into GO or NO-GO. A NO-GO is a
-successful outcome of a well-run study. State what a failed bar means and what it does not.
+A source advances to targeted review when the bounded probe establishes the needed fields,
+or when the sample supports a specific remaining check. List other outcomes as partial,
+listed without a sample, blocked, or unverified according to the evidence. Treat a local
+key match as support for joining those files. Historical use still requires verifying when
+predictor values became available.
 
-## 7. Calls for the owner to check and execution boundary
+## 7. Owner decisions and execution boundary
 
-TODO: the judgment calls the owner should confirm before the run. State what this task may
-touch: new study code only, no engine, no paper-trading code, no database writes.
+The approved scope covers technical retrieval and inspection of two held files. Respect
+login, payment, CAPTCHA, and rate limits. Keep remote samples within 1 MiB per lead.
+Write small JSON and Markdown evidence in the study directory. Database writes, bulk
+downloads, edits to held data, and production trading changes are outside the audit scope.
