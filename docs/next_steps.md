@@ -226,7 +226,7 @@ The next step in data source verification is to check the held files and tables,
 
 ## Running phases
 
-The data source verification programme is Running. The inventory is Done. Checks on held sources are next. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
+The data source verification programme is Running. The inventory is Done and checks on held sources are Running. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
 
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.

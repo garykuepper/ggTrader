@@ -88,6 +88,15 @@ def _phase_one() -> None:
     LOG.info("Phase 1 summary %s", json.dumps(summary))
 
 
+def _phase_two_crsp() -> None:
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    bootstrap(__file__)
+    from check_crsp import run_crsp
+
+    run_crsp(study_dir(__file__))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse audit options and dispatch the enabled phase."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -96,10 +105,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.only and args.phase != 2:
         parser.error("--only is available with --phase 2")
-    if args.phase != 1:
-        parser.error(f"Phase {args.phase} is not implemented")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    _phase_one()
+    if args.phase == 1:
+        _phase_one()
+    elif args.phase == 2 and args.only == "crsp":
+        _phase_two_crsp()
+    else:
+        parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0
 
 
