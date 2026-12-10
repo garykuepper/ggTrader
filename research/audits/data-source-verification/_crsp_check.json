@@ -1,9 +1,9 @@
 {
-  "started_utc": "2026-12-10T18:31:17.874290+00:00",
-  "elapsed_s": 12.524273638002342,
-  "peak_rss_kib": 1078864,
+  "started_utc": "2026-12-10T18:36:26.024826+00:00",
+  "elapsed_s": 12.955614607002644,
+  "peak_rss_kib": 1307964,
   "provenance": {
-    "git_sha": "39a182c6295800b8b38ab3cd3ff7de14d5a1330f",
+    "git_sha": "ef392e3147ac8eb4d49d8bf5878dab3023ac7345",
     "git_dirty": false,
     "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
@@ -1121,22 +1121,164 @@
         "paired_months": 299
       }
     ],
-    "differences": {
+    "price_only": {
       "n": 36362.0,
       "median_abs_pts": 1.1613338807281437e-05,
       "p95_abs_pts": 0.802043736355142,
       "max_abs_pts": 863.3879775013387,
-      "share_within_0_05pts": 0.7918431329409823
+      "share_within_0_05pts": 0.7918431329409823,
+      "largest_difference": {
+        "crsp_last_day": "2009-08-31T00:00:00",
+        "crsp_price_only": 9.360655737704919,
+        "yahoo_last_day": "2009-08-31T00:00:00",
+        "yahoo_return": 0.726775962691532,
+        "previous_day": "2009-07-31T00:00:00",
+        "crsp_total_return": 0.7267750959581238,
+        "permno": 79108,
+        "symbol": "SANM",
+        "month": "2009-08",
+        "price_only_difference": 8.633879775013387,
+        "total_return_difference": -8.667334081557954e-07
+      }
     },
-    "largest_difference": {
-      "crsp_last_day": "2009-08-31T00:00:00",
-      "crsp_return": 9.360655737704919,
-      "yahoo_last_day": "2009-08-31T00:00:00",
-      "yahoo_return": 0.726775962691532,
-      "difference": 8.633879775013387,
-      "previous_day": "2009-07-31T00:00:00",
-      "permno": 79108,
-      "symbol": "SANM"
+    "total_return": {
+      "n": 36362.0,
+      "median_abs_pts": 0.00012079133551723409,
+      "p95_abs_pts": 0.011481041081957662,
+      "max_abs_pts": 7.8898503187575635,
+      "share_within_0_05pts": 0.9873494307243826,
+      "largest_differences": [
+        {
+          "crsp_last_day": "2004-05-28T00:00:00",
+          "crsp_price_only": -0.06383462062698775,
+          "yahoo_last_day": "2004-05-28T00:00:00",
+          "yahoo_return": 0.074881430558698,
+          "previous_day": "2004-04-30T00:00:00",
+          "crsp_total_return": -0.004017072628877627,
+          "permno": 20482,
+          "symbol": "ABT",
+          "month": "2004-05",
+          "price_only_difference": -0.13871605118568575,
+          "total_return_difference": -0.07889850318757563
+        },
+        {
+          "crsp_last_day": "2016-08-31T00:00:00",
+          "crsp_price_only": -0.2018568433662774,
+          "yahoo_last_day": "2016-08-31T00:00:00",
+          "yahoo_return": -0.20185684020131178,
+          "previous_day": "2016-07-29T00:00:00",
+          "crsp_total_return": -0.164617701797645,
+          "permno": 91571,
+          "symbol": "EBS",
+          "month": "2016-08",
+          "price_only_difference": -3.164965622914906e-09,
+          "total_return_difference": 0.03723913840366677
+        },
+        {
+          "crsp_last_day": "2000-06-30T00:00:00",
+          "crsp_price_only": -0.05555555555555558,
+          "yahoo_last_day": "2000-06-30T00:00:00",
+          "yahoo_return": -0.019235022664197854,
+          "previous_day": "2000-05-31T00:00:00",
+          "crsp_total_return": -0.055556216722296936,
+          "permno": 79686,
+          "symbol": "DECK",
+          "month": "2000-06",
+          "price_only_difference": -0.036320532891357726,
+          "total_return_difference": -0.03632119405809908
+        },
+        {
+          "crsp_last_day": "2013-12-31T00:00:00",
+          "crsp_price_only": 0.03479304139172146,
+          "yahoo_last_day": "2013-12-31T00:00:00",
+          "yahoo_return": 0.009858188005929414,
+          "previous_day": "2013-11-29T00:00:00",
+          "crsp_total_return": 0.042695199535333295,
+          "permno": 91461,
+          "symbol": "WU",
+          "month": "2013-12",
+          "price_only_difference": 0.024934853385792044,
+          "total_return_difference": 0.03283701152940388
+        },
+        {
+          "crsp_last_day": "2015-06-30T00:00:00",
+          "crsp_price_only": -0.07380410022779049,
+          "yahoo_last_day": "2015-06-30T00:00:00",
+          "yahoo_return": -0.09919129944337302,
+          "previous_day": "2015-05-29T00:00:00",
+          "crsp_total_return": -0.06711758358166142,
+          "permno": 91461,
+          "symbol": "WU",
+          "month": "2015-06",
+          "price_only_difference": 0.025387199215582523,
+          "total_return_difference": 0.032073715861711594
+        },
+        {
+          "crsp_last_day": "2000-05-31T00:00:00",
+          "crsp_price_only": -0.15625,
+          "yahoo_last_day": "2000-05-31T00:00:00",
+          "yahoo_return": -0.1874971920596341,
+          "previous_day": "2000-04-28T00:00:00",
+          "crsp_total_return": -0.15624998279303448,
+          "permno": 79686,
+          "symbol": "DECK",
+          "month": "2000-05",
+          "price_only_difference": 0.03124719205963411,
+          "total_return_difference": 0.03124720926659963
+        },
+        {
+          "crsp_last_day": "2016-11-30T00:00:00",
+          "crsp_price_only": -0.2652990264255911,
+          "yahoo_last_day": "2016-11-30T00:00:00",
+          "yahoo_return": 0.0219690747242407,
+          "previous_day": "2016-10-31T00:00:00",
+          "crsp_total_return": 0.05175196355023326,
+          "permno": 85348,
+          "symbol": "YUM",
+          "month": "2016-11",
+          "price_only_difference": -0.2872681011498318,
+          "total_return_difference": 0.02978288882599256
+        },
+        {
+          "crsp_last_day": "2009-04-30T00:00:00",
+          "crsp_price_only": 0.8360655737704921,
+          "yahoo_last_day": "2009-04-30T00:00:00",
+          "yahoo_return": 0.8064515426098542,
+          "previous_day": "2009-03-31T00:00:00",
+          "crsp_total_return": 0.8360656898722016,
+          "permno": 79108,
+          "symbol": "SANM",
+          "month": "2009-04",
+          "price_only_difference": 0.029614031160637877,
+          "total_return_difference": 0.029614147262347457
+        },
+        {
+          "crsp_last_day": "2000-09-29T00:00:00",
+          "crsp_price_only": 0.1748251748251748,
+          "yahoo_last_day": "2000-09-29T00:00:00",
+          "yahoo_return": 0.20244675351705,
+          "previous_day": "2000-08-31T00:00:00",
+          "crsp_total_return": 0.17482578109334157,
+          "permno": 19561,
+          "symbol": "BA",
+          "month": "2000-09",
+          "price_only_difference": -0.027621578691875204,
+          "total_return_difference": -0.027620972423708423
+        },
+        {
+          "crsp_last_day": "2000-02-29T00:00:00",
+          "crsp_price_only": 0.07211538461538458,
+          "yahoo_last_day": "2000-02-29T00:00:00",
+          "yahoo_return": 0.09852246262567155,
+          "previous_day": "2000-01-31T00:00:00",
+          "crsp_total_return": 0.07211500776342228,
+          "permno": 38156,
+          "symbol": "WMB",
+          "month": "2000-02",
+          "price_only_difference": -0.026407078010286966,
+          "total_return_difference": -0.02640745486224927
+        }
+      ]
     }
   }
 }

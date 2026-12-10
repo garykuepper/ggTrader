@@ -130,6 +130,7 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 - [x] **Step 5: Run live.** (Done) Ran `GGT_RUN_MEM_MAX=6G scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 2 --only crsp`. The [raw result](../../../research/audits/data-source-verification/_crsp_check.json) records elapsed time, peak memory and a clean code revision.
 - [x] **Step 6: Write the CRSP section.** (Done) The [Phase 2 report](../../../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md) records what matched, what differed and which returns are missing.
 - [x] **Step 7: Commit.** (Done) `39a182c6` contains the code and tests. The results and report are in a separate commit.
+- [x] **Step 8: Match the return measures.** (Done) `ef392e31` compares compounded CRSP daily returns with adjusted Yahoo closes and retains the price-only comparison for the same months. The [Phase 2 report](../../../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md) records the rerun and the ten largest total-return gaps.
 
 ### Task 4: Phase 2 part 2 (OSAP predictor availability, candidate 7)
 
