@@ -222,11 +222,13 @@ What needs a decision or a date right now. Last updated 2026-12-10. The plan is 
 
 The lab can now test an idea quickly on better price histories, including stocks that later died. Recent studies have not found a rule that beats SPY (the fund that tracks the S&P 500) after costs and taxes. The next decision is which idea deserves a test.
 
-The next step in data source verification is to inventory the sources ggTrader holds or is considering and record which field says when their values became public. [Data source verification plan](superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory)
+The next step in data source verification is to check the held files and tables, starting with CRSP stock prices. [Phase 2 plan](superpowers/plans/2026-12-10-data-source-verification.md#task-3-phase-2-part-1-crsp-daily-check)
 
 ## Running phases
 
-None. No numbered phase has a milestone under way. The separate
+The data source verification programme is Running. The inventory is Done. Checks on held sources are next. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
+
+No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
 The [B5 blocker-resolution plan](superpowers/plans/2026-12-03-b5-c8-blocker-resolution.md)

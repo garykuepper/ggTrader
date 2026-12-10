@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Phase 1 Planned.
+**Status** Running. Phase 1 Done. Phase 2 Planned.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- One study home: `research/audits/data-source-verification/`, scaffolded with `scripts/study.py new audits data-source-verification --kind audit --placement 3`. One dated report per phase from `research/TEMPLATE-research-report.md`; raw JSON or CSV sits beside it.
+- One study home: `research/audits/data-source-verification/`, scaffolded with `scripts/study.py new audits data-source-verification --kind audit --placement 3`. Dated intermediate phase reports use `phases/` and the research report template. Raw results and the final scoreboard stay in the study root.
 - New downloads go to a new dated folder under `/media/thesix/ggTrader-data/`, never into the repo. Every file gets a SHA-256 and a `MANIFEST.json` row. No download cap (owner, 2026-12-10); check free space first.
 - Zero database writes. Zero edits to any existing file under `/media/thesix/ggTrader-data/`. No paid data.
 - A login, payment card, CAPTCHA, HTTP 401, 403 or 429 is recorded and the lead moves on.
@@ -81,7 +81,7 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 
 **Files:**
 - Create: `code/table_profile.py`, `code/inventory.py`, `code/run.py`
-- Create results: `inventory.csv`, `_inventory_summary.json`, `<date>-phase1-inventory.md`
+- Create results: `inventory.csv`, `_inventory_summary.json`, `phases/<date>-phase1-inventory.md`
 - Test: `code/tests/test_table_profile.py`, `code/tests/test_inventory.py`, `code/tests/test_run.py`
 
 **Interfaces:**
@@ -99,24 +99,24 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
   - `build_inventory(conn: Any, candidates_summary: Path) -> list[SourceRow]`; `write_inventory_csv(rows: Sequence[SourceRow], path: Path) -> None`
 - Produces in `run.py`: `main(argv: list[str] | None = None) -> int` with `--phase {1,2,3,4,5,6}` and, for phase 2 only, `--only {crsp,osap,eps,other}` (Task 2 implements only `--phase 1`; later tasks add the rest; `--help` imports no pyarrow and touches no disk).
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_profile_parquet_counts_rows_and_dates`, `test_profile_csv_counts_duplicates_on_keys`, `test_profile_counts_impossible_dates_separately` (a `1000-01-01` and a far-future date are counted, excluded from min and max).
   - `test_profile_sql_table_issues_only_select`: a fake connection records executed statements; every statement starts with `SELECT`.
   - `test_candidate_rows_cover_25_audit_leads`: the earlier `_summary.json` yields 25 unique `source_id`s.
   - `test_every_row_has_public_date_cell`: no row has an empty `public_date_column`.
   - `test_held_specs_cover_spec_list`: ids for CRSP daily, McGill, Yahoo daily, frozen Yahoo, SPY 1993-99, SEC loads, spread, OSAP predictors, S&P 500 membership, forward collection, Gu-Kelly-Xiu, insider trades, SEC company facts, SPY holdings, S&P 500 membership features, Quandl WIKI, Stooq, Arandkei, Finzdata, Fama-French, Shiller, Alpaca SPY minute bars, Massive, State Street, ProShares all present.
   - `test_help_has_no_side_effects`: `run.py --help` exits 0 without importing `pyarrow`.
-- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Expected: FAIL.
-- [ ] **Step 3: Implement `table_profile.py`, `inventory.py` and `run.py --phase 1`.** Build `HELD_SOURCE_SPECS` from the [inventory](../../database-inventory-2026-11-26.md) and the [data README](/media/thesix/ggTrader-data/README.md). Inspect the live schema read-only before querying and use chunk-aware counts for compressed hypertables (`public.ohlcv` is filtered by venue and interval). Where no public-date column exists, write `none` and say so in `note`.
-- [ ] **Step 4: Run to confirm pass,** then `ruff check .` and `ruff format --check .`.
-- [ ] **Step 5: Run Phase 1 live.** `scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 1`. Expected: `inventory.csv` and `_inventory_summary.json` with `elapsed_s` and `peak_rss_kib`.
-- [ ] **Step 6: Write the Phase 1 report** from the template using only numbers in the CSV and JSON. State which counts differ from the 2026-11-26 inventory.
-- [ ] **Step 7: Gate 1 (Inventory complete).** Check: every spec-listed source has a row, every count was remeasured today, every `public_date_column` cell is filled or `none`. Run `scripts/study.py check research/audits/data-source-verification`. Update roadmap row, next steps, changelog and this plan's status in the same commit. Commit `feat(audit): phase 1 source inventory`.
+- [x] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Expected: FAIL.
+- [x] **Step 3: Implement `table_profile.py`, `inventory.py` and `run.py --phase 1`.** Build `HELD_SOURCE_SPECS` from the [inventory](../../database-inventory-2026-11-26.md) and the [data README](/media/thesix/ggTrader-data/README.md). Inspect the live schema read-only before querying and use chunk-aware counts for compressed hypertables (`public.ohlcv` is filtered by venue and interval). Where no public-date column exists, write `none` and say so in `note`.
+- [x] **Step 4: Run to confirm pass,** then `ruff check .` and `ruff format --check .`.
+- [x] **Step 5: Run Phase 1 live.** `scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 1`. Expected: `inventory.csv` and `_inventory_summary.json` with `elapsed_s` and `peak_rss_kib`.
+- [x] **Step 6: Write the Phase 1 report** from the template using only numbers in the CSV and JSON. State which counts differ from the 2026-11-26 inventory.
+- [x] **Step 7: Gate 1 (Inventory complete).** Check: every spec-listed source has a row, every count was remeasured today, every `public_date_column` cell is filled or `none`. Run `scripts/study.py check research/audits/data-source-verification`. Update roadmap row, next steps, changelog and this plan's status in the same commit. Commit `feat(audit): phase 1 source inventory`.
 
 ### Task 3: Phase 2 part 1 (CRSP daily check)
 
 **Files:**
-- Create: `code/check_crsp.py`; results `_crsp_check.json`; section in `<date>-phase2-held-data.md`
+- Create: `code/check_crsp.py`; results `_crsp_check.json`; section in `phases/<date>-phase2-held-data.md`
 - Test: `code/tests/test_check_crsp.py`
 
 **Interfaces:**
@@ -188,7 +188,7 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 ### Task 7: Phase 3 (Download and profile the partial leads)
 
 **Files:**
-- Create: `code/leads.py`; results `_phase3_leads.json`; `<date>-phase3-partial-leads.md`; downloads under `/media/thesix/ggTrader-data/free-leads-2026-12-10/`
+- Create: `code/leads.py`; results `_phase3_leads.json`; `phases/<date>-phase3-partial-leads.md`; downloads under `/media/thesix/ggTrader-data/free-leads-2026-12-10/`
 - Test: `code/tests/test_leads.py`
 
 **Interfaces:**
@@ -206,7 +206,7 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 ### Task 8: Phase 4 (Retry the unverified and blocked leads)
 
 **Files:**
-- Create: `code/retry.py`; results `_phase4_retries.json`; `<date>-phase4-retries.md`
+- Create: `code/retry.py`; results `_phase4_retries.json`; `phases/<date>-phase4-retries.md`
 - Test: `code/tests/test_retry.py`
 
 **Interfaces:**
@@ -223,7 +223,7 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 ### Task 9: Phase 5 (Cross-checks)
 
 **Files:**
-- Create: `code/crosscheck.py`, `pit_events.csv`; results `_phase5_crosschecks.json`; `<date>-phase5-crosschecks.md`
+- Create: `code/crosscheck.py`, `pit_events.csv`; results `_phase5_crosschecks.json`; `phases/<date>-phase5-crosschecks.md`
 - Test: `code/tests/test_crosscheck.py`
 
 **Interfaces:**

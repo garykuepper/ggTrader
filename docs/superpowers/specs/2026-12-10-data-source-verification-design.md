@@ -42,7 +42,7 @@ The owner wants every data source, held and candidate, verified. The result is o
 
 ## 3. Rules every phase follows
 
-1. **Study home.** One study at `research/audits/data-source-verification/`, scaffolded with `scripts/study.py new`. One dated report per phase, using the [report template](../../../research/TEMPLATE-research-report.md). Raw JSON sits next to each report.
+1. **Study home.** One study at `research/audits/data-source-verification/`, scaffolded with `scripts/study.py new`. Dated intermediate phase reports use `phases/` and the [report template](../../../research/TEMPLATE-research-report.md). The raw results and final scoreboard stay in the study root.
 2. **Where downloads go.** New files go to a new dated folder under `/media/thesix/ggTrader-data/`, never into the repo. Each file gets a SHA-256 and a `MANIFEST.json` row. Check free space first; `/media/thesix` had 4.0 TB free on 2026-12-10, and the owner set no download cap.
 3. **Blocks stay blocks.** A login, payment card, CAPTCHA, HTTP 403 or 429 is recorded and the lead moves on. The one exception is SEC EDGAR, which asks every client to identify itself in the request header. Use the existing SEC fetch helper that reads the owner's `~/.config/ggtrader/sec_contact` and sends it only to sec.gov. Never paste that contact into prompts, code, logs, reports or commits, and never send it to another service.
 4. **Kaggle first.** Search the `kaggle` CLI before any other route for a data task. Never print `~/.kaggle/access_token`.

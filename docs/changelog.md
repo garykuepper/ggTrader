@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-10. Finished the read-only source inventory. It records 61 source entries, including 25 earlier leads. The run measured 34 local entries and recorded which sources have a field for a filing date or time. Held-source validation is next. [Phase 1 inventory](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md)
+
 - 2026-12-10. Scaffolded the data source verification audit. Its download helper records a
   SHA-256 fingerprint for each complete file and detects short responses and HTML landing pages
   saved under data filenames. SEC requests identify the client only on secure SEC links. Audit

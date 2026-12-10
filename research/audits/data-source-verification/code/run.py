@@ -1,0 +1,107 @@
+"""Run the data source verification audit."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+from collections import Counter
+from contextlib import closing
+from dataclasses import asdict
+from datetime import UTC, datetime
+
+LOG = logging.getLogger(__name__)
+
+
+def _phase_one() -> None:
+    from ggTrader.data.bars import connect_readonly
+    from ggTrader.utils.binding import binding
+    from ggTrader.utils.io import write_json
+    from ggTrader.utils.manifest import sha256_file
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    with closing(connect_readonly()) as conn:
+        root = bootstrap(__file__)
+        from inventory import (
+            FILES,
+            SourceRow,
+            _iter_inventory,
+            historical_comparison,
+            write_inventory_csv,
+        )
+        from runmeta import RunMeta
+        from table_profile import MIN_DATE, _latest_date
+
+        candidates = root / "research/audits/free-data-lead-audit/_summary.json"
+        destination = study_dir(__file__)
+        checkpoint = root / ".superpowers/data-source-verification/phase-1-checkpoint.json"
+        identity = {
+            "day": datetime.now(UTC).date().isoformat(),
+            "code": binding(root),
+            "project_data": os.environ.get("GGT_INVENTORY_PROJECT_DATA"),
+        }
+        with RunMeta() as metadata:
+            cached: dict[str, SourceRow] = {}
+            if checkpoint.is_file():
+                saved = json.loads(checkpoint.read_text(encoding="utf-8"))
+                if saved["identity"] == identity:
+                    cached = {name: SourceRow(**row) for name, row in saved["rows"].items()}
+            resume = sorted(cached)
+            rows = []
+            for row in _iter_inventory(conn, candidates, cached=cached):
+                rows.append(row)
+                if row.status == FILES and row.rows is not None and row.source_id not in cached:
+                    cached[row.source_id] = row
+                    write_json(
+                        checkpoint,
+                        {
+                            "identity": identity,
+                            "rows": {name: asdict(value) for name, value in cached.items()},
+                        },
+                        strict=True,
+                    )
+            comparison = historical_comparison(conn, rows)
+            inventory_path = destination / "inventory.csv"
+            write_inventory_csv(rows, inventory_path)
+
+    run_meta = metadata.as_dict()
+    summary = {
+        "started_utc": run_meta.pop("started_utc"),
+        "elapsed_s": run_meta.pop("elapsed_s"),
+        "peak_rss_kib": run_meta.pop("peak_rss_kib"),
+        "provenance": run_meta,
+        "date_limits": {"first": MIN_DATE.isoformat(), "last": _latest_date().isoformat()},
+        "inventory_sha256": sha256_file(inventory_path),
+        "resumed_file_sources": resume,
+        "sources": len(rows),
+        "sources_by_status": dict(Counter(row.status for row in rows)),
+        "measured_sources": sum(row.rows is not None for row in rows),
+        "held_sources_without_count": [
+            row.source_id for row in rows if row.status != "candidate" and row.rows is None
+        ],
+        "sources_with_public_date": sum(row.public_date_column != "none" for row in rows),
+        "comparison": comparison,
+    }
+    write_json(destination / "_inventory_summary.json", summary, strict=True)
+    checkpoint.unlink(missing_ok=True)
+    LOG.info("Phase 1 summary %s", json.dumps(summary))
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Parse audit options and dispatch the enabled phase."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", choices=range(1, 7), type=int, required=True)
+    parser.add_argument("--only", choices=("crsp", "osap", "eps", "other"), help="Phase 2 only.")
+    args = parser.parse_args(argv)
+    if args.only and args.phase != 2:
+        parser.error("--only is available with --phase 2")
+    if args.phase != 1:
+        parser.error(f"Phase {args.phase} is not implemented")
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    _phase_one()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

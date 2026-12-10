@@ -89,3 +89,7 @@ evidence, two were listed without a sample, two returned access blocks, and nine
 unverified. The held Open Source Asset Pricing file matched all 3,304,462 security-month
 keys in the held CRSP file. Predictor availability on the labeled dates still needs
 verification. [Audit report](../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md).
+
+## 2026-12-10: data source verification inventory
+
+The source inventory counted local files and tables and recorded which entries give a date for public availability. The held-data checks follow. [Inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md).

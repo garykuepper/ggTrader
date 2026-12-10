@@ -254,7 +254,12 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Milestone | Status | Plan |
 |---|---|---|
 | Scaffold the study and test the download helpers | Done | [Task 1](superpowers/plans/2026-12-10-data-source-verification.md#task-1-scaffold-the-study-the-download-primitive-and-the-sec-fetcher) |
-| Inventory held and candidate sources | Planned | [Task 2](superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory) |
+| Inventory held and candidate sources | Done | [Task 2](superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory) and [inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md) |
+| Check held sources and earnings estimate files | Planned | [Phase 2](superpowers/plans/2026-12-10-data-source-verification.md#task-3-phase-2-part-1-crsp-daily-check) |
+| Download and profile partial leads | Planned | [Phase 3](superpowers/plans/2026-12-10-data-source-verification.md#task-7-phase-3-download-and-profile-the-partial-leads) |
+| Retry blocked and unverified leads | Planned | [Phase 4](superpowers/plans/2026-12-10-data-source-verification.md#task-8-phase-4-retry-the-unverified-and-blocked-leads) |
+| Cross-check values and public dates | Planned | [Phase 5](superpowers/plans/2026-12-10-data-source-verification.md#task-9-phase-5-cross-checks) |
+| Publish verdicts and evidence for remaining blockers | Planned | [Phase 6](superpowers/plans/2026-12-10-data-source-verification.md#task-10-phase-6-verdicts-and-unblock-list) |
 
 ## B5 and C8 blocker resolution
 
