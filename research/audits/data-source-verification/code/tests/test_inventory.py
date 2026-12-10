@@ -1,6 +1,9 @@
 """Check the inventory against the source list and the previous audit data."""
 
 import dataclasses
+import io
+import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -162,3 +165,43 @@ def test_inventory_aggregates_unreadable_dates_and_flags_missing_span(
     assert unreadable.date_span == ""
     assert "Blank or unparseable dates: 2." in unreadable.note
     assert "No parseable dates in date." in unreadable.note
+
+
+def test_phase_one_binds_before_writing_tracked_inventory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import inventory
+    import runmeta
+
+    from ggTrader.data import bars
+    from ggTrader.utils import study
+    from ggTrader.utils.binding import git_dirty, git_sha
+    from ggTrader.utils.manifest import sha256_file
+
+    driver = study.load_driver(study.study_dir(__file__) / "code/run.py")
+    inventory_path = tmp_path / "inventory.csv"
+    inventory_path.write_text("previous inventory\n", encoding="utf-8")
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("add", "inventory.csv")
+    git("-c", "user.name=Audit Test", "-c", "user.email=audit@example.com", "commit", "-qm", "old")
+    assert not git_dirty(tmp_path)
+
+    rows = inventory.candidate_rows(SUMMARY)
+    monkeypatch.setattr(bars, "connect_readonly", io.StringIO)
+    monkeypatch.setattr(study, "bootstrap", lambda _: tmp_path)
+    monkeypatch.setattr(study, "study_dir", lambda _: tmp_path)
+    monkeypatch.setattr(runmeta, "repo_root", lambda _: tmp_path)
+    monkeypatch.setattr(inventory, "_iter_inventory", lambda *args, **kwargs: iter(rows))
+    monkeypatch.setattr(inventory, "historical_comparison", lambda *args: {})
+
+    assert driver.main(["--phase", "1"]) == 0
+
+    summary = json.loads((tmp_path / "_inventory_summary.json").read_text(encoding="utf-8"))
+    assert git_dirty(tmp_path)
+    assert summary["provenance"]["git_dirty"] is False
+    assert summary["provenance"]["git_sha"] == git_sha(tmp_path)
+    assert summary["inventory_sha256"] == sha256_file(inventory_path)

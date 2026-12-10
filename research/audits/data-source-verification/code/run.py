@@ -62,9 +62,10 @@ def _phase_one() -> None:
                         strict=True,
                     )
             comparison = historical_comparison(conn, rows)
-            inventory_path = destination / "inventory.csv"
-            write_inventory_csv(rows, inventory_path)
 
+    # Capture code provenance before writing the tracked inventory.
+    inventory_path = destination / "inventory.csv"
+    write_inventory_csv(rows, inventory_path)
     run_meta = metadata.as_dict()
     summary = {
         "started_utc": run_meta.pop("started_utc"),

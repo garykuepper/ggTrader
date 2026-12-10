@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-10. The source inventory records its Git revision and working-tree
+  state before publishing its tracked CSV. The previous run marked its own
+  output as a working-tree change. [Preserved results](../research/audits/data-source-verification/phases/_inventory_summary_rejected_csv_write.json)
+
 - 2026-12-10. The held-data audit saves a separate failure record for each
   attempt, including attempts with the same timestamp.
   [Held-data evidence](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#run-evidence)

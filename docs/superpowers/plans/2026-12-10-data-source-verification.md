@@ -194,6 +194,19 @@ Step 6 is Running while Gate 2 (Held data known) awaits the design's required ea
 usable dates. The report distinguishes calendar-date uses from uses that require proof
 the data was available at the time.
 
+### Task 6b: Pre-merge rerun
+
+The first attempt started from a clean checkout and rewrote the inventory CSV
+before recording Git state. The [summary](../../../research/audits/data-source-verification/phases/_inventory_summary_rejected_csv_write.json)
+and [CSV](../../../research/audits/data-source-verification/phases/inventory_rejected_csv_write.csv)
+preserve that attempt. The driver now records Git state before publication.
+
+Rerun Phase 1 (Source inventory) from a clean commit. Commit the refreshed
+inventory before rerunning Phase 2 (Held data checks) with `--only other` so the
+second run can record a clean checkout and the exact inventory fingerprint.
+Reconcile both reports, then run the full suite before merge confirmation.
+The lead checks the refreshed evidence directly.
+
 ### Task 7: Phase 3 (Download and profile the partial leads)
 
 **Files:**
