@@ -32,6 +32,20 @@ def test_evaluate_blind_kaggle_hit_rejects_crispr_therapeutics() -> None:
     assert cal.evaluate_blind_kaggle_hit(hits, files_by_ref) is False
 
 
+def test_evaluate_blind_kaggle_hit_rejects_bac_single_ticker_and_unverified_dump() -> None:
+    hits = [
+        {"ref": "meliodaz/daily-crsp-df", "title": "daily_crsp_df"},
+        {"ref": "meliodaz/crsp-with-mkt-ret-68-24", "title": "crsp_with_mkt_ret_68_24"},
+    ]
+    files_by_ref = {
+        "meliodaz/daily-crsp-df": ["bac_monthly_data.parquet"],
+        "meliodaz/crsp-with-mkt-ret-68-24": ["crsp_data_dump_daily.csv"],
+    }
+    assert cal.evaluate_blind_kaggle_hit(hits, files_by_ref) is False
+    unverified = cal.find_unverified_crsp_candidates(hits, files_by_ref)
+    assert unverified == ["meliodaz/crsp-with-mkt-ret-68-24: crsp_data_dump_daily.csv"]
+
+
 def test_evaluate_blind_kaggle_hit_does_not_pool_files_across_refs() -> None:
     hits = [
         {"ref": "nitirajkulkarni/crsp-stock-performance", "title": "CRISPR Therapeutics (CRSP)"},
@@ -133,7 +147,7 @@ def test_probe_http_endpoint_handles_incomplete_read() -> None:
     assert res.error is not None
 
 
-def test_probe_http_endpoint_handles_network_error(tmp_path: Path) -> None:
+def test_probe_http_endpoint_handles_network_error() -> None:
     with patch(
         "scripts.calibrate_data_discovery.urllib.request.urlopen",
         side_effect=OSError("down"),
@@ -141,10 +155,48 @@ def test_probe_http_endpoint_handles_network_error(tmp_path: Path) -> None:
         res = cal.probe_http_endpoint("eia-wti", "https://example.invalid")
     assert res.ok is False
     assert "down" in (res.error or "")
-    assert tmp_path.exists()
 
 
 def test_openicpsr_is_configured_for_calibration() -> None:
     channels = {ch for ch, _ in cal.HTTP_ENDPOINTS}
     assert "openicpsr-aea" in channels
     assert any("10.3886" in q for q in cal.DATACITE_QUERIES)
+
+
+def test_main_writes_output_and_caps_inspected_refs(tmp_path: Path) -> None:
+    out_file = tmp_path / "cal.md"
+    fake_hits = [{"ref": f"owner/crsp-{i}", "title": f"CRSP {i}"} for i in range(8)]
+    with (
+        patch(
+            "scripts.calibrate_data_discovery.probe_kaggle_datasets",
+            return_value=cal.ProbeResult("kaggle-datasets", "CRSP", True, "8 hits", fake_hits),
+        ),
+        patch(
+            "scripts.calibrate_data_discovery.probe_kaggle_files",
+            return_value=cal.ProbeResult(
+                "kaggle-files",
+                "owner/crsp-0",
+                True,
+                "1 files listed",
+                [{"name": "crsp_data_dump_daily.csv", "size": "1000"}],
+            ),
+        ) as mock_files,
+        patch(
+            "scripts.calibrate_data_discovery.probe_datacite",
+            return_value=cal.ProbeResult("datacite", "q", True, "0 hits", []),
+        ),
+        patch(
+            "scripts.calibrate_data_discovery.probe_huggingface_datasets",
+            return_value=cal.ProbeResult("huggingface", "q", True, "0 hits", []),
+        ),
+        patch(
+            "scripts.calibrate_data_discovery.probe_http_endpoint",
+            return_value=cal.ProbeResult("http", "u", True, "HTTP 200", []),
+        ),
+    ):
+        rc = cal.main(["--output", str(out_file)])
+    assert rc == 0
+    assert mock_files.call_count <= 6
+    text = out_file.read_text(encoding="utf-8")
+    assert "Blind Kaggle exact known-release check:" in text
+    assert "Unverified CRSP-named multi-file/dump candidates:" in text

@@ -1,6 +1,7 @@
 # Stage 1 Native-Catalog Calibration Log
 
-**Blind Kaggle CRSP rediscovery check:** PASS
+**Blind Kaggle exact known-release check:** FAIL
+**Unverified CRSP-named multi-file/dump candidates:** meliodaz/crsp-with-mkt-ret-68-24: crsp_data_dump_daily.csv, meliodaz/daily-crsp-df: crsp_1968_2024_daily_cleaned.parquet, meliodaz/daily-crsp-df: crsp_daily_log_returns_features.parquet, meliodaz/daily-crsp-df: crsp_daily_log_returns_features_p2.parquet, meliodaz/daily-crsp-df: crsp_daily_log_returns_features_p2_v2.parquet, meliodaz/daily-crsp-df: crsp_daily_log_returns_features_p3.parquet, meliodaz/daily-crsp-df: crsp_daily_log_returns_features_p3_v2.parquet, meliodaz/daily-crsp-df: crsp_daily_log_returns_features_p4_v2.parquet
 
 | Channel | Query / URL | OK | Summary |
 | --- | --- | --- | --- |
@@ -85,7 +86,7 @@
 - ref=finzdata/us-stocks-2008-2009-with-delisted-companies, title=US Stocks 2008-2009 with Delisted Companies, size=955806, lastUpdated=2026-11-06 18:58:03.897000, downloadCount=915, voteCount=0, usabilityRating=0.64705884
 - ref=ardenmcarthur/sec-red-flags-at-us-stocks-2016-2026, title=SEC Red Flags at US Stocks (2016-2026), size=228425, lastUpdated=2026-12-06 19:23:02.180000, downloadCount=6, voteCount=0, usabilityRating=0.88235295
 - ref=equitai/point-in-time-us-equity-fundamental-scores, title=Point-in-Time US Equity Fundamental Scores (18-23), size=805925, lastUpdated=2026-12-06 08:36:30.287000, downloadCount=9, voteCount=0, usabilityRating=1
-- ref=ardenmcarthur/insider-buying-at-us-stocks-sec-form-4-2013-2026, title=Insider Buying at US Stocks, SEC Form 4 2013-2026, size=4137527, lastUpdated=2026-12-06 19:53:35.557000, downloadCount=31, voteCount=0, usabilityRating=0.8235294
+- ref=ardenmcarthur/insider-buying-at-us-stocks-sec-form-4-2013-2026, title=Insider Buying at US Stocks, SEC Form 4 2013-2026, size=4137527, lastUpdated=2026-12-06 19:53:35.557000, downloadCount=32, voteCount=0, usabilityRating=0.8235294
 
 ### `datacite` — `"delisting returns" CRSP`
 - doi=10.17605/osf.io/k9hua, title=Phase 3: Post-Earnings Announcement Drift in Large-Cap US Equities (2003-2024), publisher=OSF Registries, year=2026, url=https://osf.io/k9hua/

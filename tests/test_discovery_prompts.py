@@ -65,7 +65,7 @@ def test_prompts_are_single_family_and_keep_prerequisites() -> None:
     equity = (PROMPTS_DIR / "free-data-equity-micro-prompt.md").read_text(encoding="utf-8").lower()
     assert "permno" in equity
     assert "delist" in equity
-    assert "crsp" in equity and "overlap" in equity
+    assert "until i measure" in equity and "date span" in equity
     assert "second-month" not in equity
 
     macro = (PROMPTS_DIR / "free-data-macro-vintages-prompt.md").read_text(encoding="utf-8").lower()

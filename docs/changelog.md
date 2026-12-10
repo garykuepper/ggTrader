@@ -4,14 +4,15 @@
   prompts under `research/prompts/` (`free-data-equity-micro-prompt.md`,
   `free-data-macro-vintages-prompt.md`, `free-data-futures-fx-prompt.md`,
   `free-data-etf-attention-prompt.md`). The Stage 1 calibration script
-  (`scripts/calibrate_data_discovery.py`) passed the blind Kaggle CRSP rediscovery check
-  (`24/25` metadata probes succeeded; direct `openicpsr-aea` web search returned HTTP `403`,
-  while ICPSR `prefix:10.3886` deposits resolved via DataCite) and showed Kaggle dataset search
-  indexes titles/tags rather than Parquet/CSV column names (`PERMNO DLRET` returned `0` hits
-  while `CRSP` returned `10` hits including `meliodaz/crsp-with-mkt-ret-68-24` and
-  `meliodaz/daily-crsp-df`, explicitly excluding single-ticker `CRISPR Therapeutics`), alongside
-  live HTTP 200 verification for FRASER H.15, SF Fed FOMC events, SEC Form N-PORT, and EIA
-  daily NYMEX WTI futures through 2024-04-05. Kept
+  (`scripts/calibrate_data_discovery.py`) ran `25` metadata-only probes (`24` succeeded; direct
+  `openicpsr-aea` web search returned HTTP `403`, while ICPSR `prefix:10.3886` deposits resolved
+  via DataCite) and showed Kaggle dataset search indexes titles/tags rather than Parquet/CSV
+  column names (`PERMNO DLRET` and `CRSP.parquet` returned `0` hits while `CRSP` returned `10`
+  hits including multi-GB CRSP-named dumps `meliodaz/crsp-with-mkt-ret-68-24` and
+  `meliodaz/daily-crsp-df` with `crsp_1968_2024_daily_cleaned.parquet`, columns unverified,
+  excluding single-ticker `CRISPR Therapeutics`; exact `CRSP.parquet` known-release check =
+  `FAIL` on uninspected file names alone), alongside live HTTP 200 verification for FRASER H.15,
+  SF Fed FOMC events, SEC Form N-PORT, and EIA daily NYMEX WTI futures through 2024-04-05. Kept
   `research/prompts/data-gaps-free-sources-prompt.md` intact.
   [Design](superpowers/specs/2026-12-09-free-data-discovery-prompts-design.md),
   [Calibration log](../research/programme/2026-12-09-data-discovery-calibration.md).

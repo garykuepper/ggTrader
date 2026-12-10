@@ -52,7 +52,8 @@ HTTP_ENDPOINTS: tuple[tuple[str, str], ...] = (
 USER_AGENT = "ggTrader-calibration/1.0 (research@example.org)"
 _TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 _NEXT_TOKEN_RE = re.compile(r"^Next Page Token\s*=\s*(\S+)", re.IGNORECASE)
-_CRSP_FILE_MARKERS = ("crsp", "dsenames", "dlret", "permno", "bac_monthly")
+_CRSP_FILE_MARKERS = ("crsp.parquet", "dsenames", "dlret", "permno")
+# Exclude CRISPR Therapeutics (ticker CRSP) false positives across title/ref/filename checks.
 _SINGLE_TICKER_EXCLUSIONS = ("crispr", "therapeutics", "crsp_stock_data")
 
 
@@ -141,7 +142,7 @@ def probe_kaggle_files(dataset_ref: str, max_pages: int = 3) -> ProbeResult:
     summary = f"{len(all_rows)} files listed"
     if partial:
         summary += " (partial; more pages remain)"
-    return ProbeResult("kaggle-files", dataset_ref, True, summary, all_rows[:60])
+    return ProbeResult("kaggle-files", dataset_ref, True, summary, all_rows)
 
 
 def _looks_like_crsp_dataset(hit: dict[str, str]) -> bool:
@@ -268,12 +269,39 @@ def probe_http_endpoint(channel: str, url: str, timeout: float = 15.0) -> ProbeR
     return ProbeResult(channel, url, True, f"HTTP {status}: {title or 'no title'}", [hit])
 
 
-def format_calibration_markdown(results: list[ProbeResult], blind_passed: bool) -> str:
+def find_unverified_crsp_candidates(
+    hits: list[dict[str, str]],
+    files_by_ref: dict[str, list[str]],
+) -> list[str]:
+    """Return CRSP-named dataset/file pairs whose columns remain unverified."""
+    found: list[str] = []
+    seen: set[str] = set()
+    for hit in hits:
+        ref = hit.get("ref", "")
+        if not ref or ref in seen or not _looks_like_crsp_dataset(hit):
+            continue
+        seen.add(ref)
+        for name in files_by_ref.get(ref, []):
+            lower = name.lower()
+            if any(term in lower for term in _SINGLE_TICKER_EXCLUSIONS):
+                continue
+            if "crsp" in lower and not any(marker in lower for marker in _CRSP_FILE_MARKERS):
+                found.append(f"{ref}: {name}")
+    return found
+
+
+def format_calibration_markdown(
+    results: list[ProbeResult],
+    blind_passed: bool,
+    unverified_candidates: list[str] | None = None,
+) -> str:
     """Render calibration probe outcomes as a Markdown summary."""
+    unverified_line = ", ".join(unverified_candidates) if unverified_candidates else "None"
     lines = [
         "# Stage 1 Native-Catalog Calibration Log",
         "",
-        f"**Blind Kaggle CRSP rediscovery check:** {'PASS' if blind_passed else 'FAIL'}",
+        f"**Blind Kaggle exact known-release check:** {'PASS' if blind_passed else 'FAIL'}",
+        f"**Unverified CRSP-named multi-file/dump candidates:** {unverified_line}",
         "",
         "| Channel | Query / URL | OK | Summary |",
         "| --- | --- | --- | --- |",
@@ -325,10 +353,11 @@ def run_calibration(output_path: Path | None = None) -> list[ProbeResult]:
         results.append(probe_http_endpoint(channel, url))
 
     blind_passed = evaluate_blind_kaggle_hit(kaggle_hits, files_by_ref)
+    unverified_candidates = find_unverified_crsp_candidates(kaggle_hits, files_by_ref)
     if output_path is not None:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(
-            format_calibration_markdown(results, blind_passed),
+            format_calibration_markdown(results, blind_passed, unverified_candidates),
             encoding="utf-8",
         )
     return results
