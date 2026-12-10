@@ -28,6 +28,14 @@ from volatility_signal import EASTERN, next_nyse_session, nyse_sessions_between 
 SYMBOLS = ("SPY", "BIL")
 
 
+class CaptureBusy(TimeoutError):
+    """The capture lock stayed busy; carries problems found before waiting for it."""
+
+    def __init__(self, message: str, problems: list[str]) -> None:
+        super().__init__(message)
+        self.problems = problems
+
+
 def check_ledger(
     ledger_root: Path,
     pin_file: Path,
@@ -56,16 +64,20 @@ def check_ledger(
                 problems.append(f"Pinned file hash changed: {name}")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return [f"Invalid registration: {exc}"]
+    held = False
     try:
         with capture_lock(ledger_root):
+            held = True
             records = verify_ledger(ledger_root, expected_pin=_read_pin_payload(pin_file))
             blobs = {
                 record["record_sha256"]: _verified_blob(ledger_root, record)
                 for record in records
                 if record["record_kind"] in ("price", "action_coverage", "payable", "receipt")
             }
-    except TimeoutError:
-        raise
+    except TimeoutError as exc:
+        if not held:
+            raise CaptureBusy(str(exc), problems) from exc
+        return problems + [f"Ledger verification, pin or capture lock failed: {exc}"]
     except (CaptureError, OSError, ValueError, KeyError, TypeError) as exc:
         return problems + [f"Ledger verification, pin or capture lock failed: {exc}"]
 
@@ -76,8 +88,8 @@ def check_ledger(
         evening = datetime.combine(day, time(20, 30), EASTERN)
         fallback = datetime.combine(next_nyse_session(day), time(9), EASTERN)
         morning = datetime.combine(day, time(9), EASTERN)
-        for symbol in SYMBOLS:
-            rows = [
+        by_symbol = {
+            symbol: [
                 r
                 for r in records
                 if r["record_kind"] == "price"
@@ -85,6 +97,16 @@ def check_ledger(
                 and r["source"] == "massive"
                 and r["source_id"] == day.isoformat()
             ]
+            for symbol in SYMBOLS
+        }
+        # The replay reads both references at 20:30 only when each has a row by then,
+        # otherwise both at the 09:00 fallback, so the cutoff is chosen for the pair.
+        pair_by_evening = all(
+            rows and any(decision_available_at(r, prospective=True) <= evening for r in rows)
+            for rows in by_symbol.values()
+        )
+        for symbol in SYMBOLS:
+            rows = by_symbol[symbol]
             if not rows:
                 problems.append(f"Missing {symbol} price for NYSE session {day}")
             else:
@@ -92,7 +114,7 @@ def check_ledger(
                     first = min(decision_available_at(r, prospective=True) for r in rows)
                     cutoff = (
                         evening
-                        if first <= evening
+                        if pair_by_evening
                         else max(fallback.astimezone(timezone.utc), first)
                     )
                     selected = _select_matching_revision(rows, cutoff, prospective=True)
@@ -194,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         or study_dir(__file__) / "_b5_volatility_overlay_prospective_registration.json"
     )
     summary: dict[str, int] = {}
+    skipped = False
     try:
         problems = check_ledger(
             args.ledger_root,
@@ -203,12 +226,13 @@ def main(argv: list[str] | None = None) -> int:
             args.today or datetime.now(EASTERN).date(),
             summary=summary,
         )
-    except TimeoutError:
+    except CaptureBusy as busy:
+        problems = busy.problems
+        skipped = True
         print(
             f"skipped: capture in progress (lock busy after {LOCK_TIMEOUT:g} s); "
-            "the next run will check"
+            "the next run will check the ledger"
         )
-        return 0
     acknowledged: set[str] = set()
     if args.acknowledged is not None:
         try:
@@ -230,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
             print(problem)
             outstanding += 1
     print(
-        f"B5 ledger check: {'failed' if outstanding else 'healthy'}; "
+        f"B5 ledger check: {'failed' if outstanding else 'skipped' if skipped else 'healthy'}; "
         f"fallbacks: {summary.get('fallbacks', 0)}; "
         f"acknowledged: {accepted}; problems: {outstanding}"
     )
