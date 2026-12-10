@@ -12,6 +12,9 @@ reports = [
     "2026-12-09-b5-volatility-overlay.md",
     "2026-12-09-prospective-registration-proposal.md",
 ]
-results = ["_b5_volatility_overlay_results.json"]
+results = [
+    "_b5_volatility_overlay_results.json",
+    "_b5_volatility_overlay_option_a_pilot.json",
+]
 uses_lib = []
 allow_paper_imports = false

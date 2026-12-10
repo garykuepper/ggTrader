@@ -524,3 +524,222 @@ def test_capture_option_a_resolves_split_dividend_and_updates_incrementally(tmp_
     )
     assert result["cash"] == 799
     assert result["mark"]["value"] == 1009
+
+
+def _ssga_spy_bil_workbook() -> bytes:
+    """Build a synthetic SSGA workbook with pre-window BIL STCG and an in-window BIL dividend."""
+    namespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    headers = (
+        "TICKER",
+        "EX-DATE",
+        "RECORD DATE",
+        "PAYABLE DATE",
+        "DIVIDEND ($)",
+        "SHORT TERM CAPITAL GAIN ($)",
+        "LONG TERM CAPITAL GAIN ($)",
+        "FREQUENCY",
+    )
+    values_list = [
+        *headers,
+        "SPY",
+        "BIL",
+        "12/29/2009",
+        "01/07/2010",
+        "11/20/2025",
+        "12/03/2025",
+    ]
+    strings = ET.Element("sst", xmlns=namespace)
+    for value in values_list:
+        ET.SubElement(ET.SubElement(strings, "si"), "t").text = value
+    sheet = ET.Element("worksheet", xmlns=namespace)
+    rows = ET.SubElement(sheet, "sheetData")
+    spec = [
+        {column: ("s", idx) for idx, column in enumerate("ABCDEFGH")},
+        # 2009 BIL row with STCG outside modern window
+        {
+            "A": ("s", 9),
+            "B": ("s", 10),
+            "C": ("s", 10),
+            "D": ("s", 11),
+            "E": ("n", 0.0),
+            "F": ("n", 0.0038),
+            "G": ("n", 0.0),
+            "H": ("inlineStr", "Monthly"),
+        },
+        # In-window SPY row
+        {
+            "A": ("s", 8),
+            "B": ("s", 12),
+            "C": ("s", 12),
+            "D": ("s", 13),
+            "E": ("n", 0.50),
+            "H": ("inlineStr", "Quarterly"),
+        },
+        # In-window BIL ordinary dividend only
+        {
+            "A": ("s", 9),
+            "B": ("s", 12),
+            "C": ("s", 12),
+            "D": ("s", 13),
+            "E": ("n", 0.30),
+            "F": ("n", 0.0),
+            "G": ("n", 0.0),
+            "H": ("inlineStr", "Monthly"),
+        },
+    ]
+    for index, fields in enumerate(spec, start=1):
+        row = ET.SubElement(rows, "row", r=str(index))
+        for column, (kind, value) in fields.items():
+            cell = ET.SubElement(row, "c", r=f"{column}{index}", t=kind)
+            if kind == "inlineStr":
+                ET.SubElement(ET.SubElement(cell, "is"), "t").text = str(value)
+            else:
+                ET.SubElement(cell, "v").text = str(value)
+    output = io.BytesIO()
+    with ZipFile(output, "w") as archive:
+        archive.writestr("xl/worksheets/sheet1.xml", ET.tostring(sheet))
+        archive.writestr("xl/sharedStrings.xml", ET.tostring(strings))
+    return output.getvalue()
+
+
+def test_b5_ssga_start_filter_skips_prewindow_bil_stcg_and_fails_on_inwindow() -> None:
+    wb = _ssga_spy_bil_workbook()
+    with pytest.raises(CaptureError, match="unmodeled BIL"):
+        contract.parse_ssga_distributions_xlsx(wb, symbol="BIL")
+    rows = contract.parse_ssga_distributions_xlsx(wb, symbol="BIL", start=DAY, end=DAY)
+    assert rows == [
+        {
+            "ticker": "BIL",
+            "ex_date": DAY.isoformat(),
+            "record_date": DAY.isoformat(),
+            "pay_date": "2025-12-03",
+            "dividend": 0.30,
+            "stcg": 0.0,
+            "ltcg": 0.0,
+            "frequency": "Monthly",
+        }
+    ]
+    with pytest.raises(CaptureError, match="unmodeled BIL"):
+        contract.parse_ssga_distributions_xlsx(wb, symbol="BIL", start=date(2009, 1, 1), end=DAY)
+
+
+def test_b5_verify_and_capture_action_end_split_phases(tmp_path: Path) -> None:
+    from ggTrader.lab.etf_provider_adapter import _B5_ISSUERS, resolve_b5_session_bundles
+    from ggTrader.lab.massive_c8_client import (
+        MassiveBasicClient,
+        capture_option_a_window,
+        verify_option_a_window,
+    )
+
+    wb = _ssga_spy_bil_workbook()
+    next_day = DAY + timedelta(days=1)
+    spy_div = {
+        **DIVIDEND,
+        "id": "spy-d1",
+        "declaration_date": "2025-01-09",
+        "record_date": DAY.isoformat(),
+    }
+    bil_div = {
+        **DIVIDEND,
+        "id": "bil-d1",
+        "cash_amount": 0.30,
+        "declaration_date": "2025-01-09",
+        "record_date": DAY.isoformat(),
+    }
+
+    def open_massive(request: Request, *, timeout: float) -> io.BytesIO:
+        if "/range/" in request.full_url:
+            response = {"adjusted": False, "results": [_bar(DAY, 100)]}
+        elif "/dividends" in request.full_url and "ticker=SPY" in request.full_url:
+            response = {"results": [spy_div]}
+        elif "/dividends" in request.full_url and "ticker=BIL" in request.full_url:
+            response = {"results": [bil_div]}
+        else:
+            response = {"results": []}
+        return io.BytesIO(json.dumps(response).encode())
+
+    def open_issuer(request: Request, *, timeout: float) -> io.BytesIO:
+        assert request.get_header("Authorization") is None
+        assert request.full_url.endswith(".xlsx")
+        return io.BytesIO(wb)
+
+    elapsed = 0.0
+
+    def sleep(seconds: float) -> None:
+        nonlocal elapsed
+        elapsed += seconds
+
+    client = MassiveBasicClient(
+        "test-only", urlopen_fn=open_massive, sleep_fn=sleep, monotonic_fn=lambda: elapsed
+    )
+    report = verify_option_a_window(
+        client, start=DAY, end=DAY, issuers=_B5_ISSUERS, urlopen_fn=open_issuer
+    )
+    assert report["ok"] is True
+    assert set(report["missing_days"]) == {"SPY", "BIL"}
+
+    # Capture morning actions for next_day before 09:00 ET while prices only cover DAY
+    root = tmp_path / "b5-ledger"
+    morning_obs = datetime.fromisoformat("2025-11-21T08:40:00-05:00")
+    cap1 = capture_option_a_window(
+        root,
+        start=DAY,
+        end=DAY,
+        action_end=next_day,
+        bars_by_ticker={"SPY": [_bar(DAY, 500)], "BIL": [_bar(DAY, 91)]},
+        dividends_by_ticker={"SPY": [spy_div], "BIL": [bil_div]},
+        splits_by_ticker={"SPY": [], "BIL": []},
+        observed_at=morning_obs,
+        issuer_distributions={
+            "SPY": contract.parse_ssga_distributions_xlsx(
+                wb, symbol="SPY", start=DAY, end=next_day
+            ),
+            "BIL": contract.parse_ssga_distributions_xlsx(
+                wb, symbol="BIL", start=DAY, end=next_day
+            ),
+        },
+        issuer_splits=(),
+        issuers=_B5_ISSUERS,
+    )
+    assert cap1["sessions"] == [DAY.isoformat()]
+    assert cap1["action_sessions"] == [DAY.isoformat(), next_day.isoformat()]
+
+    # Capture evening bar for next_day before 20:30 ET without changing morning coverage time
+    evening_obs = datetime.fromisoformat("2025-11-21T20:20:00-05:00")
+    cap2 = capture_option_a_window(
+        root,
+        start=DAY,
+        end=next_day,
+        bars_by_ticker={
+            "SPY": [_bar(DAY, 500), _bar(next_day, 502)],
+            "BIL": [_bar(DAY, 91), _bar(next_day, 91)],
+        },
+        dividends_by_ticker={"SPY": [spy_div], "BIL": [bil_div]},
+        splits_by_ticker={"SPY": [], "BIL": []},
+        observed_at=evening_obs,
+        expected_pin=cap1["ledger_pin"],
+        issuer_distributions={
+            "SPY": contract.parse_ssga_distributions_xlsx(
+                wb, symbol="SPY", start=DAY, end=next_day
+            ),
+            "BIL": contract.parse_ssga_distributions_xlsx(
+                wb, symbol="BIL", start=DAY, end=next_day
+            ),
+        },
+        issuer_splits=(),
+        issuers=_B5_ISSUERS,
+    )
+    bundles = resolve_b5_session_bundles(
+        root,
+        expected_pin=cap2["ledger_pin"],
+        instruments=("SPY", "BIL"),
+        sessions=(
+            (
+                next_day,
+                datetime.fromisoformat("2025-11-21T09:00:00-05:00"),
+                datetime.fromisoformat("2025-11-21T20:30:00-05:00"),
+            ),
+        ),
+    )
+    assert bundles[0].prices["SPY"] == (502, 503)
+    assert bundles[0].prices["BIL"] == (91, 92)

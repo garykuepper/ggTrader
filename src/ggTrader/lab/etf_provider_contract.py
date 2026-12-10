@@ -238,10 +238,53 @@ def _xlsx_row(row: ElementTree.Element, shared: list[str]) -> dict[str, str]:
     return columns
 
 
-def parse_ssga_distributions_xlsx(data: bytes, *, symbol: str = "SPY") -> list[dict[str, Any]]:
+def _ssga_date_in_range(ex_date: str, start: date | None, end: date | None) -> bool:
+    """Return whether a parsed State Street ex-date falls inside optional bounds."""
+    ex_day = date.fromisoformat(ex_date)
+    return (start is None or ex_day >= start) and (end is None or ex_day <= end)
+
+
+def _ssga_row(
+    values: dict[str, str],
+    columns: dict[str, str],
+    symbol: str,
+    *,
+    epoch: date,
+    nondividend_columns: list[str],
+    start: date | None,
+    end: date | None,
+) -> dict[str, Any] | None:
+    """Parse one matching SPY/BIL row from State Street's worksheet."""
+    if values.get(columns["TICKER"], "").upper() != symbol:
+        return None
+    row = {field: values.get(columns[label], "") for label, field in _SSGA_COLUMNS.items()}
+    row["ticker"] = symbol
+    for field in ("ex_date", "record_date", "pay_date"):
+        row[field] = _issuer_date(row[field], field, excel_epoch=epoch)
+    if not _ssga_date_in_range(row["ex_date"], start, end):
+        return None
+    for field in ("dividend", "stcg", "ltcg"):
+        row[field] = _issuer_amount(row[field], field)
+    if symbol == "BIL" and (
+        row["stcg"]
+        or row["ltcg"]
+        or any(
+            _issuer_amount(values.get(col), "nondividend distribution")
+            for col in nondividend_columns
+        )
+    ):
+        raise CaptureError("unmodeled BIL capital gain or nondividend distribution")
+    return row
+
+
+def parse_ssga_distributions_xlsx(
+    data: bytes, *, symbol: str = "SPY", start: date | None = None, end: date | None = None
+) -> list[dict[str, Any]]:
     """Extract SPY or BIL observations from State Street's distribution worksheet."""
     if symbol not in ("SPY", "BIL"):
         raise CaptureError("State Street distribution parser requires SPY or BIL")
+    if start is not None and end is not None and start > end:
+        raise CaptureError("State Street filter start date must not follow end date")
     try:
         with ZipFile(io.BytesIO(data)) as archive:
             sheet = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
@@ -268,25 +311,17 @@ def parse_ssga_distributions_xlsx(data: bytes, *, symbol: str = "SPY") -> list[d
         ]
         result = []
         for node in rows:
-            values = _xlsx_row(node, shared)
-            if values.get(columns["TICKER"], "").upper() != symbol:
-                continue
-            row = {field: values.get(columns[label], "") for label, field in _SSGA_COLUMNS.items()}
-            row["ticker"] = symbol
-            for field in ("ex_date", "record_date", "pay_date"):
-                row[field] = _issuer_date(row[field], field, excel_epoch=epoch)
-            for field in ("dividend", "stcg", "ltcg"):
-                row[field] = _issuer_amount(row[field], field)
-            if symbol == "BIL" and (
-                row["stcg"]
-                or row["ltcg"]
-                or any(
-                    _issuer_amount(values.get(col), "nondividend distribution")
-                    for col in nondividend_columns
-                )
-            ):
-                raise CaptureError("unmodeled BIL capital gain or nondividend distribution")
-            result.append(row)
+            parsed = _ssga_row(
+                _xlsx_row(node, shared),
+                columns,
+                symbol,
+                epoch=epoch,
+                nondividend_columns=nondividend_columns,
+                start=start,
+                end=end,
+            )
+            if parsed is not None:
+                result.append(parsed)
         return result
     except CaptureError:
         raise
