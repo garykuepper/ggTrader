@@ -281,6 +281,97 @@ def test_b5_adapter_allows_next_session_0900_price_fallback_without_leaking_acti
     assert marked["mark"]["day"] == prior
 
 
+def test_b5_adapter_accepts_per_share_observe_ric_and_rejects_mismatch(tmp_path: Path) -> None:
+    caller = _caller(tmp_path)
+    root = tmp_path / "capture"
+    _capture(root, _EX, distributions={"SPY": ("ric-dec", 2.0, "2027-01-11")})
+    _record(
+        root,
+        "SPY",
+        "payable_date",
+        "ric-dec",
+        {"event_id": "ric-dec", "payable_date": "2027-01-11"},
+        _at(_EX, 8),
+    )
+    _apply(
+        caller,
+        _resolve(root, _EX),
+        _command(
+            "entitle",
+            ident="ric-dec",
+            economic_id="ric-dec",
+            symbol="SPY",
+            per_share=2.0,
+            ex_date=_EX,
+            pay_date="2027-01-11",
+            issuer="ric",
+            ric_facts={
+                "declaration": "2026-12-10",
+                "record": _EX,
+                "known_date": _EX,
+                "earliest_cash_date": "2027-01-11",
+            },
+        ),
+    )
+    _capture(root, _YEAR_END)
+    _apply(
+        caller,
+        _resolve(root, _YEAR_END),
+        _command("assess_year", day=_YEAR_END, year=2026),
+        _command("mark", day=_YEAR_END, prices={"SPY": 110, "BIL": 110}),
+    )
+    jan = "2027-01-11"
+    _capture(root, jan)
+    _record(
+        root,
+        "SPY",
+        "receipt",
+        "ric-dec-receipt",
+        {
+            "event_id": "ric-dec",
+            "actual_date": jan,
+            "receipt_id": "ric-dec-deposit",
+            "revision": "rec-v1",
+            "observed_per_share": 2.0,
+        },
+        _at(jan, 8, 45),
+        source="state_street",
+    )
+    bundle = _resolve(root, jan)
+    before = caller.read()
+    with pytest.raises(
+        CaptureError, match="conflicting entitlement or receipt evidence|mismatch|amount"
+    ):
+        _apply(
+            caller,
+            bundle,
+            _command(
+                "observe_ric",
+                ident="ric-dec",
+                actual_date=jan,
+                observed_date=jan,
+                observed_amount=5.0,
+                receipt_id="ric-dec-deposit",
+                revision="rec-v1",
+            ),
+        )
+    assert caller.read() == before
+    observed = _apply(
+        caller,
+        bundle,
+        _command(
+            "observe_ric",
+            ident="ric-dec",
+            actual_date=jan,
+            observed_date=jan,
+            observed_amount=6.0,
+            receipt_id="ric-dec-deposit",
+            revision="rec-v1",
+        ),
+    )
+    assert observed["cash"] == 1006
+
+
 def test_b5_adapter_blocks_afternoon_classification_from_triggering_morning_settle_tax(
     tmp_path: Path,
 ) -> None:

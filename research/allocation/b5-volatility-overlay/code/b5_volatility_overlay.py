@@ -281,15 +281,18 @@ def _entitle(owner: ResearchAccounting, item: Row, ric_terms: Mapping[str, Row])
 def _receipt(owner: ResearchAccounting, row: Row, item: Row, day: str) -> Row:
     ident = row["event_id"]
     if item["issuer"] == "ric":
+        if "observed_per_share" in row:
+            shares = sum(_decimal(lot["qty"]) for lot in item["lots"])
+            observed_amount = float(shares * _decimal(row["observed_per_share"]))
+        else:
+            observed_amount = row["observed_amount"]
         return _command(
             owner,
             "observe_ric",
             ident=ident,
             observed_date=day,
-            **{
-                key: row[key]
-                for key in ("actual_date", "receipt_id", "revision", "observed_amount")
-            },
+            observed_amount=observed_amount,
+            **{key: row[key] for key in ("actual_date", "receipt_id", "revision")},
         )
     return _command(
         owner, "receive", ident=ident, day=item["pay_date"].isoformat(), observed_date=day
@@ -600,10 +603,26 @@ def _audit(owner: ResearchAccounting) -> list[Row]:
 
 def _assess_non_session_year_end(caller: DurableCaller, day: date) -> None:
     """Post the prescribed calendar year boundary when NYSE has no December 31 session."""
+    if (day.month, day.day) != (12, 31) or nyse_sessions_between(day, day):
+        raise ValueError(f"{day} requires a scheduled session year-end assessment")
     owner, pinned = _preview(caller)
+
+    def _preflight(path: str, identifier: str, command: Row, expected_head: str) -> None:
+        journal_path = journal._path(path)
+        with journal._lock(journal_path):
+            data, replay, head = journal._load(journal_path)
+            if head != expected_head:
+                raise ValueError("Expected journal head mismatch")
+            if any(item["id"] == identifier for item in data["transactions"]):
+                raise ValueError("Conflicting transaction ID")
+            if command.get("kind") != "assess_year":
+                raise ValueError("Non-session boundary permits assess_year only")
+            journal._apply(replay, data["manifest"], command)
+
     pinned.transact(
         f"b5-assess:{day}",
         _command(owner, "assess_year", year=day.year, day=day.isoformat()),
+        preflight=_preflight,
     )
 
 

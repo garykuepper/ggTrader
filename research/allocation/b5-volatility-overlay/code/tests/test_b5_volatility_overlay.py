@@ -12,9 +12,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import pytest
 from volatility_signal import EASTERN, DatedReturn, build_frozen_prefix, nyse_sessions_between
 
+from ggTrader.engine import stats as engine_stats
 from ggTrader.lab import research_accounting_journal as journal
 from ggTrader.lab.etf_capture import _verify_ledger, capture_raw, ledger_pin, select_revision
 from ggTrader.lab.etf_provider_adapter import (
@@ -453,6 +455,11 @@ def test_b5_exposure_mismatch_beyond_5pp_sets_descriptive_only_flag() -> None:
     )
     assert at_boundary["descriptive_only"] is False
     assert at_boundary["max_drawdown"] == _usd(-0.01)
+    assert at_boundary["total_return"] == _usd(0.01)
+    wealth = pd.Series([100.0, 99.0, 101.0], dtype=float)
+    returns = wealth.pct_change(fill_method=None).fillna(0.0).iloc[1:]
+    assert at_boundary["sharpe_252"] == _usd(float(engine_stats.sharpe(returns)))
+    assert at_boundary["annualized_return"] == _usd(float(engine_stats.cagr(returns)))
     assert beyond["exposure_mismatch_pp"] == _usd(-6)
     assert beyond["descriptive_only"] is True
 
@@ -555,4 +562,214 @@ def test_b5_bad_primary_price_cannot_be_hidden_by_fallback(tmp_path: Path) -> No
     with pytest.raises(ValueError, match="adjusted=false"):
         MODULE.resolve_close_decision(
             tmp_path, ledger_pin(_verify_ledger(tmp_path)), date.fromisoformat(day)
+        )
+
+
+def _record_cross_year_spy_event(
+    capture: Path,
+    *,
+    ex_day: str,
+    pay_day: str,
+    classify_day: str,
+    declaration_day: str = "2023-12-20",
+    record_day: str = "2023-12-29",
+) -> None:
+    ident = "spy-2023-dec"
+    distribution_row = {
+        "effective_date": ex_day,
+        "ex_dividend_date": ex_day,
+        "declaration_date": declaration_day,
+        "record_date": record_day,
+        "amount": 2.0,
+        "cash_amount": 2.0,
+        "tax_character": "unknown",
+        "pay_date": pay_day,
+    }
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="distribution",
+        source="massive",
+        source_id=ident,
+        observed_at=_at(ex_day, 8),
+        raw=json.dumps(distribution_row).encode(),
+    )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="payable_date",
+        source="massive",
+        source_id=ident,
+        observed_at=_at(ex_day, 8),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "payable_date": pay_day,
+                "declaration_date": declaration_day,
+                "record_date": record_day,
+            }
+        ).encode(),
+    )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="action_coverage",
+        source="massive",
+        source_id=f"distribution:{ex_day}",
+        observed_at=_at(ex_day, 8),
+        raw=json.dumps(
+            {
+                "stream": "distribution",
+                "start_date": ex_day,
+                "end_date": ex_day,
+                "complete": True,
+                "events": [ident],
+            }
+        ).encode(),
+    )
+    for stream in ("split",):
+        capture_raw(
+            capture,
+            instrument="SPY",
+            record_kind="action_coverage",
+            source="massive",
+            source_id=f"{stream}:{ex_day}",
+            observed_at=_at(ex_day, 8),
+            raw=json.dumps(
+                {
+                    "stream": stream,
+                    "start_date": ex_day,
+                    "end_date": ex_day,
+                    "complete": True,
+                    "events": [],
+                }
+            ).encode(),
+        )
+    for stream in ("split", "distribution"):
+        capture_raw(
+            capture,
+            instrument="BIL",
+            record_kind="action_coverage",
+            source="massive",
+            source_id=f"{stream}:{ex_day}",
+            observed_at=_at(ex_day, 8),
+            raw=json.dumps(
+                {
+                    "stream": stream,
+                    "start_date": ex_day,
+                    "end_date": ex_day,
+                    "complete": True,
+                    "events": [],
+                }
+            ).encode(),
+        )
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="receipt",
+        source="state_street",
+        source_id=f"{ident}-receipt",
+        observed_at=_at(pay_day, 8, 45),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "actual_date": pay_day,
+                "receipt_id": f"{ident}-deposit",
+                "revision": f"{ident}-rec-v1",
+                "observed_per_share": 2.0,
+            }
+        ).encode(),
+    )
+    facts = {
+        "source": "state_street",
+        "revision": f"{ident}-ici-v1",
+        "available": classify_day,
+        "eligible_fraction": 0.80,
+        "ordinary": True,
+        "complete_holding_history": True,
+        "no_diminished_risk": True,
+    }
+    capture_raw(
+        capture,
+        instrument="SPY",
+        record_kind="classification",
+        source="state_street",
+        source_id=f"{ident}-ici",
+        observed_at=_at(classify_day, 8, 45),
+        raw=json.dumps(
+            {
+                "event_id": ident,
+                "character": "qualified",
+                "revision": f"{ident}-ici-v1",
+                "tax_year": 2023,
+                "classification": facts,
+            }
+        ).encode(),
+    )
+
+
+def test_b5_run_study_capture_cross_year_ric_weekend_yearend_and_settlement(tmp_path: Path) -> None:
+    prefix_end = date(2023, 12, 27)
+    eval_start, eval_end_2023, eval_end_2024 = "2023-12-28", "2023-12-29", "2024-01-02"
+    ex_day, pay_day, classify_day = "2023-12-29", "2024-01-05", "2024-02-27"
+    capture = tmp_path / "capture"
+    sessions = nyse_sessions_between(date(2022, 11, 25), prefix_end)
+    assert len(sessions) == 273
+    prefix = build_frozen_prefix(
+        sessions, [0.01 if index % 10 == 0 else 0.0 for index in range(1, 273)]
+    )
+    all_days = nyse_sessions_between(prefix_end, date(2024, 2, 28))
+    for index, session in enumerate(all_days):
+        day = session.isoformat()
+        _record_prices(capture, day, _at(day, 20, 15), 100 + (index % 2))
+        if day == ex_day:
+            _record_cross_year_spy_event(
+                capture, ex_day=ex_day, pay_day=pay_day, classify_day=classify_day
+            )
+        else:
+            _no_actions(capture, day)
+    pin = ledger_pin(_verify_ledger(capture))
+
+    # Case A: eval_end precedes weekend Dec 31 (2023-12-31 is Sunday); settlement crosses
+    # year boundary, runs observe_ric on 2024-01-05, waits out 60-day holding window until
+    # 2024-02-27 for classify_ric, and settles cleanly in CapturedSettlement.
+    settle_result = MODULE.run_study(
+        tmp_path / "settle_run",
+        eval_start,
+        eval_end_2023,
+        "2024-02-28",
+        ledger_root=capture,
+        pin=pin,
+        frozen_prefix=prefix,
+    )
+    for arm_name, arm in settle_result["arms"].items():
+        assert arm["unpaid_tax"] == 0, arm_name
+        assert arm["settlement_day"] == classify_day
+        assert arm["metrics"]["taxes"] > 0
+
+    # Case B: eval window crosses weekend Dec 31 (2023-12-29 -> 2024-01-02) inside _run_arm.
+    bridge_result = MODULE.run_study(
+        tmp_path / "bridge_run",
+        eval_start,
+        eval_end_2024,
+        "2024-02-28",
+        ledger_root=capture,
+        pin=pin,
+        frozen_prefix=prefix,
+    )
+    for arm_name, arm in bridge_result["arms"].items():
+        assert arm["unpaid_tax"] == 0, arm_name
+        assert arm["settlement_day"] == classify_day
+        assert [row["day"] for row in arm["daily_marks"]] == [
+            eval_start,
+            eval_end_2023,
+            eval_end_2024,
+        ]
+
+    # Non-session helper must reject real NYSE trading days (e.g. Friday 2027-12-31).
+    bad_dir = tmp_path / "bad_assess"
+    bad_dir.mkdir()
+    with pytest.raises(ValueError, match="scheduled session"):
+        MODULE._assess_non_session_year_end(
+            _caller(bad_dir, "2027-12-30", 100.0), date(2027, 12, 31)
         )

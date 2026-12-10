@@ -642,11 +642,20 @@ def _settlement_binding(  # noqa: PLR0913
                 raise CaptureError("receipt command does not match the verified payable date")
         elif inputs.get("day") != actual.isoformat():
             raise CaptureError("receipt command does not match the verified date")
-    if kind == "observe_ric" and any(
-        inputs.get(field) is None or inputs[field] != item.get(field)
-        for field in ("actual_date", "receipt_id", "revision", "observed_amount")
-    ):
-        raise CaptureError("RIC receipt terms do not match verified evidence")
+    if kind == "observe_ric":
+        if any(
+            inputs.get(field) is None or inputs[field] != item.get(field)
+            for field in ("actual_date", "receipt_id", "revision")
+        ):
+            raise CaptureError("RIC receipt terms do not match verified evidence")
+        if b5 and "observed_per_share" in item:
+            _positive_number(item["observed_per_share"], "observed per-share receipt")
+            _positive_number(inputs.get("observed_amount"), "command observed amount")
+            return {**binding, "receipt_id": receipt_id}
+        if inputs.get("observed_amount") is None or inputs["observed_amount"] != item.get(
+            "observed_amount"
+        ):
+            raise CaptureError("RIC receipt terms do not match verified evidence")
     return {**binding, "receipt_id": receipt_id}
 
 
