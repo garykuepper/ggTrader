@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -24,56 +24,112 @@ from table_profile import (
 )
 
 
-def _dated_profile(rows: Iterable[object], columns: tuple[str, ...], column: str) -> TableProfile:
+def _dated_profile(
+    rows: Iterable[object],
+    columns: tuple[str, ...],
+    column: str,
+    *,
+    count_duplicate_dates: bool = False,
+) -> TableProfile:
     """Profile observation dates from formats with one supplied date per row."""
-    count = 0
+    count = duplicates = 0
+    seen: set[str] = set()
 
     def dates() -> Iterable[object]:
-        nonlocal count
+        nonlocal count, duplicates
         for label in rows:
             count += 1
+            if count_duplicate_dates and isinstance(label, str) and label:
+                duplicates += int(label in seen)
+                seen.add(label)
             yield label
 
     first, last, invalid, unparseable = profile_dates(dates(), latest_date())
-    return TableProfile(count, columns, column, iso(first), iso(last), None, invalid, unparseable)
+    return TableProfile(
+        count,
+        columns,
+        column,
+        iso(first),
+        iso(last),
+        duplicates if count_duplicate_dates else None,
+        invalid,
+        unparseable,
+    )
 
 
-def _record_profile(records: Iterable[dict[str, Any]], date_column: str) -> TableProfile:
+def _record_profile(
+    records: Iterable[dict[str, Any]],
+    date_column: str,
+    *,
+    key_columns: Sequence[str] | None = None,
+) -> TableProfile:
     columns: dict[str, None] = {}
+    keys: set[tuple[Any, ...]] = set()
+    duplicates = 0
 
     def dates() -> Iterable[object]:
+        nonlocal duplicates
         for record in records:
             columns.update(dict.fromkeys(record))
+            if key_columns is not None:
+                if key_columns:
+                    key = tuple(record.get(name) for name in key_columns)
+                else:
+                    key = tuple(sorted(record.items()))
+                duplicates += int(key in keys)
+                keys.add(key)
             yield record.get(date_column)
 
     profile = _dated_profile(dates(), (), date_column)
-    return replace(profile, columns=tuple(columns))
+    return replace(
+        profile,
+        columns=tuple(columns),
+        duplicate_keys=duplicates if key_columns is not None else None,
+    )
 
 
-def _french(path: Path) -> TableProfile:
+def _french(path: Path, *, count_duplicates: bool = False) -> TableProfile:
     columns: dict[str, None] = {"period": None}
+    duplicates = 0
 
     def dates() -> Iterable[str]:
-        in_table = False
-        with ZipFile(path) as archive, archive.open(archive.namelist()[0]) as member:
-            for row in csv.reader(io.TextIOWrapper(member, encoding="utf-8-sig")):
-                if len(row) < 2:
+        nonlocal duplicates
+        with ZipFile(path) as archive:
+            members = [item.filename for item in archive.infolist() if not item.is_dir()]
+            if not count_duplicates:
+                members = members[:1]
+            for name in members:
+                with archive.open(name) as member:
                     in_table = False
-                    continue
-                label = row[0].strip()
-                if not label and not in_table:
-                    columns.update(
-                        dict.fromkeys(value.strip() for value in row[1:] if value.strip())
-                    )
-                    in_table = True
-                elif in_table:
-                    yield f"{label}-01-01" if len(label) == 4 and label.isdecimal() else label
+                    seen: set[str] = set()
+                    for row in csv.reader(io.TextIOWrapper(member, encoding="utf-8-sig")):
+                        if len(row) < 2:
+                            in_table = False
+                            continue
+                        label = row[0].strip()
+                        if not label and not in_table:
+                            columns.update(
+                                dict.fromkeys(value.strip() for value in row[1:] if value.strip())
+                            )
+                            in_table = True
+                            seen.clear()
+                        elif in_table:
+                            if count_duplicates:
+                                duplicates += int(label in seen)
+                                seen.add(label)
+                            yield (
+                                f"{label}-01-01" if len(label) == 4 and label.isdecimal() else label
+                            )
 
     profile = _dated_profile(dates(), (), "period")
-    return replace(profile, columns=tuple(columns))
+    return replace(
+        profile,
+        columns=tuple(columns),
+        duplicate_keys=duplicates if count_duplicates else None,
+    )
 
 
-def _shiller(path: Path) -> TableProfile:
+def _shiller(path: Path, *, count_duplicates: bool = False) -> TableProfile:
     import xlrd
 
     book = xlrd.open_workbook(path, on_demand=True)
@@ -90,12 +146,12 @@ def _shiller(path: Path) -> TableProfile:
                     # A numerical observation can survive a missing date. The footnotes are text.
                     yield label
 
-        return _dated_profile(dates(), columns, "Date")
+        return _dated_profile(dates(), columns, "Date", count_duplicate_dates=count_duplicates)
     finally:
         book.release_resources()
 
 
-def _distributions(path: Path) -> TableProfile:
+def _distributions(path: Path, *, count_duplicates: bool = False) -> TableProfile:
     namespace = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
     with ZipFile(path) as archive:
         shared = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
@@ -117,12 +173,15 @@ def _distributions(path: Path) -> TableProfile:
     rows = iter(sheet.findall("x:sheetData/x:row", namespace))
     heading = {value: key for key, value in cells(next(rows)).items()}
     ticker = heading["TICKER"]
-    day = heading["EX-DATE"]
-    return _dated_profile(
-        (record.get(day, "") for row in rows if (record := cells(row)).get(ticker)),
-        tuple(heading),
-        "EX-DATE",
+    if "EX-DATE" not in heading:
+        raise KeyError("EX-DATE")
+    records = (
+        {label: record.get(key, "") for label, key in heading.items()}
+        for row in rows
+        if (record := cells(row)).get(ticker)
     )
+    profile = _record_profile(records, "EX-DATE", key_columns=() if count_duplicates else None)
+    return replace(profile, columns=tuple(heading))
 
 
 def _holdings(path: Path) -> TableProfile:
@@ -146,7 +205,9 @@ def matching_files(pattern: Path) -> list[Path]:
     return sorted(path for path in anchor.glob(str(pattern.relative_to(anchor))) if path.is_file())
 
 
-def measure(conn: Any, source: Input, data: Path) -> TableProfile | None:
+def measure(
+    conn: Any, source: Input, data: Path, *, count_duplicates: bool = False
+) -> TableProfile | None:
     """Read and combine the files or relation that make up one inventory input."""
     if source.reader == "catalog":
         return None
@@ -161,7 +222,9 @@ def measure(conn: Any, source: Input, data: Path) -> TableProfile | None:
     if source.reader == "massive":
         records = (json.loads(path.read_bytes()) for path in paths)
         bars = (record for record in records if "price_basis" in record)
-        profile = _record_profile(bars, "session_date")
+        profile = _record_profile(
+            bars, "session_date", key_columns=() if count_duplicates else None
+        )
         if not profile.rows:
             raise ValueError(f"No saved price observations matched {pattern}")
         return profile
@@ -176,21 +239,26 @@ def measure(conn: Any, source: Input, data: Path) -> TableProfile | None:
                 case "holdings":
                     yield _holdings(path)
                 case "french":
-                    yield _french(path)
+                    yield _french(path, count_duplicates=count_duplicates)
                 case "shiller":
-                    yield _shiller(path)
+                    yield _shiller(path, count_duplicates=count_duplicates)
                 case "bars":
                     records = json.loads(path.read_bytes())["records"]
                     if records:
-                        yield _record_profile(records, "t")
+                        yield _record_profile(
+                            records, "t", key_columns=("t",) if count_duplicates else None
+                        )
                 case "distributions":
-                    yield _distributions(path)
+                    yield _distributions(path, count_duplicates=count_duplicates)
                 case _:
                     raise ValueError(f"Unknown inventory reader {source.reader!r}")
 
-    measured = combine_profiles(profiles())
+    parts = list(profiles())
+    measured = combine_profiles(parts)
     if measured is None:
         raise ValueError(f"No readable observations matched {pattern}")
+    if count_duplicates and all(part.duplicate_keys is not None for part in parts):
+        return replace(measured, duplicate_keys=sum(part.duplicate_keys or 0 for part in parts))
     return measured
 
 

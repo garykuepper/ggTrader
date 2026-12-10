@@ -119,7 +119,7 @@ def test_forward_counts_early_close_and_excludes_unsettled_day() -> None:
     friday = date(2026, 11, 27)
     empty = FakeConnection([])
     assert (
-        forward_collection_report(empty, friday, as_of=datetime(2026, 11, 27, 18, 14, tzinfo=UTC))[
+        forward_collection_report(empty, friday, as_of=datetime(2026, 11, 27, 22, 30, tzinfo=UTC))[
             "expected_days"
         ]
         == []
@@ -128,7 +128,7 @@ def test_forward_counts_early_close_and_excludes_unsettled_day() -> None:
 
     settled = FakeConnection([[], [], [], [], [], []])
     result = forward_collection_report(
-        settled, friday, as_of=datetime(2026, 11, 27, 18, 15, tzinfo=UTC)
+        settled, friday, as_of=datetime(2026, 11, 27, 22, 31, tzinfo=UTC)
     )
     assert result["missed_expected_days"] == [friday.isoformat()]
     assert all(count == 0 for count in result["per_day"][friday.isoformat()].values())
@@ -369,7 +369,7 @@ def test_file_scanner_counts_duplicates_resumes_and_detects_changed_files(
         files.HeldFileScan(checkpoint, {"code": "a"}).run(inventory)
 
 
-def test_facts_measurement_counts_exact_duplicate_rows_in_batch(tmp_path: Path) -> None:
+def test_facts_measurement_counts_identical_row_fingerprints(tmp_path: Path) -> None:
     import pyarrow as pa
     import pyarrow.parquet as pq
     from held_other_files import _profile
@@ -383,7 +383,7 @@ def test_facts_measurement_counts_exact_duplicate_rows_in_batch(tmp_path: Path) 
     profile, scope, keys = _profile(spec, source, path)
     assert profile is not None
     assert profile.duplicate_keys == 1
-    assert "lower bound" in scope
+    assert "row fingerprints" in scope
     assert keys == ("end", "value")
 
 
@@ -458,3 +458,198 @@ def test_yahoo_rejects_nonfinite_bar_without_misreporting_a_match(
     result = yahoo_comparison(conn, [day])
     assert result["summary"] == {}
     assert result["failures"] == [{"symbol": "BRK.B", "days": [day], "error": "invalid bar"}]
+
+
+def test_bar_profiles_count_repeated_minutes_and_identical_pilot_observations(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    from inventory_readers import measure
+    from inventory_specs import Input
+
+    day = "2026-01-02"
+    bars = tmp_path / "minute.json"
+    bars.write_text(
+        json.dumps({"records": [{"t": day, "o": 1}, {"t": day, "o": 2}]}),
+        encoding="utf-8",
+    )
+    intraday = measure(None, Input(bars, "t", reader="bars"), tmp_path, count_duplicates=True)
+    assert intraday is not None and intraday.duplicate_keys == 1
+
+    pilot = tmp_path / "pilot"
+    pilot.mkdir()
+    for index in range(3):
+        row = {"session_date": day, "price_basis": "raw", "c": 3 if index > 1 else 2}
+        (pilot / str(index)).write_text(json.dumps(row), encoding="utf-8")
+    massive = measure(
+        None,
+        Input(pilot / "*", "session_date", reader="massive"),
+        tmp_path,
+        count_duplicates=True,
+    )
+    assert massive is not None and massive.duplicate_keys == 1
+
+
+def test_fama_french_duplicate_scope_keeps_portfolio_tables_separate(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    from inventory_readers import measure
+    from inventory_specs import Input
+
+    archive = tmp_path / "french.zip"
+    with ZipFile(archive, "w") as handle:
+        handle.writestr(
+            "first.csv",
+            "Title\n,Small\n202401,1\n202401,2\n\n,Large\n202401,3\n",
+        )
+        handle.writestr("second.csv", "Title\n,Small\n202401,1\n")
+    profile = measure(
+        None, Input(archive, "period", reader="french"), tmp_path, count_duplicates=True
+    )
+    assert profile is not None
+    assert profile.rows == 4
+    assert profile.duplicate_keys == 1
+
+
+def test_facts_detects_repeats_across_batches(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import held_other_files as files
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    monkeypatch.setattr(files, "FACTS_BATCH_SIZE", 2)
+    path = tmp_path / "facts.parquet"
+    pq.write_table(pa.table({"end": [date(2025, 1, 1)] * 4, "value": [1, 2, 1, 3]}), path)
+    assert files._facts(path, "end").duplicate_keys == 1
+
+
+def test_driver_retains_schema_failure_as_separate_json(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json
+    from contextlib import nullcontext
+
+    import check_held_other
+
+    (tmp_path / "inventory.csv").write_text("source_id,status,location\n", encoding="utf-8")
+
+    def invalid_schema(connection: Any, required: Any) -> dict[str, Any]:
+        raise ValueError("Missing audit columns: {'forward.loads': ['day']}")
+
+    monkeypatch.setattr(check_held_other, "connect_readonly", lambda: object())
+    monkeypatch.setattr(check_held_other, "closing", nullcontext)
+    monkeypatch.setattr(check_held_other, "validate_live_schema", invalid_schema)
+    with pytest.raises(RuntimeError, match="live schema"):
+        check_held_other.run_other(tmp_path)
+    [record] = tmp_path.glob("_held_other_failure_*.json")
+    assert json.loads(record.read_text(encoding="utf-8"))["failure"]["step"] == "live schema"
+    assert not (tmp_path / "_held_other_check.json").exists()
+
+
+@pytest.mark.parametrize("event_file", [True, False])
+def test_membership_feature_files_use_the_stock_or_event_key(
+    tmp_path: Path, event_file: bool
+) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from held_other_files import _profile
+    from inventory_specs import FILES, HeldSpec, Input
+
+    day = date(2025, 1, 1)
+    path = tmp_path / "membership.parquet"
+    fields = (
+        {"Removed Ticker": ["A", "A", "B"], "Added Ticker": ["C", "C", "D"]}
+        if event_file
+        else {"Ticker": ["A", "A", "B"]}
+    )
+    pq.write_table(pa.table({"Date": [day] * 3, **fields}), path)
+    source = Input(path, "Date", reader="parquet")
+    spec = HeldSpec("sp500-membership-features", "membership", FILES, "ticker", (source,))
+    profile, _, key = _profile(spec, source, path)
+    assert profile is not None
+    assert profile.duplicate_keys == 1
+    assert set(key) == {"Date", *fields}
+
+
+def test_clean_retry_reuses_only_unchanged_file_profile_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import held_other_files as files
+    from inventory_specs import FILES, HeldSpec, Input
+
+    sources = []
+    for name in ("first", "second"):
+        data = tmp_path / f"{name}.csv"
+        data.write_text("date\n2026-01-02\n", encoding="utf-8")
+        sources.append(
+            HeldSpec(name, "equity", FILES, "none", (Input(data, "date", reader="csv"),))
+        )
+    inventory = tmp_path / "inventory.csv"
+    inventory.write_text(
+        "source_id,status,location\n"
+        + "".join(f"{spec.source_id},{FILES},{spec.inputs[0].location}\n" for spec in sources),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(files, "HELD_SOURCE_SPECS", tuple(sources))
+    checkpoint = tmp_path / "checkpoint.json"
+    old_code = {"git_sha": "first", "git_dirty": False}
+    new_code = {"git_sha": "second", "git_dirty": False}
+    shared = {"inventory_sha256": "same", "date": "2026-01-02"}
+    original = files.HeldFileScan(checkpoint, {"code": old_code, **shared}).run(inventory)
+
+    monkeypatch.setattr(files, "FILE_PROFILE_VERSION", {"second": 2})
+    retried = files.HeldFileScan(checkpoint, {"code": new_code, **shared})
+    assert retried.run(inventory) == original
+    assert retried.reused == {"first": old_code}
+
+    dirty = files.HeldFileScan(checkpoint, {"code": {**old_code, "git_dirty": True}, **shared})
+    assert dirty.run(inventory) == original
+    assert dirty.reused == {}
+
+
+def test_forward_full_deadline_respects_pacific_daylight_time() -> None:
+    from check_held_other import forward_collection_report
+
+    day = date(2026, 7, 6)
+    still_running = forward_collection_report(
+        FakeConnection([]), day, as_of=datetime(2026, 7, 6, 21, 30, tzinfo=UTC)
+    )
+    assert still_running["expected_days"] == []
+    eligible = forward_collection_report(
+        FakeConnection([[], [], [], [], [], []]),
+        day,
+        as_of=datetime(2026, 7, 6, 21, 31, tzinfo=UTC),
+    )
+    assert eligible["missed_expected_days"] == [day.isoformat()]
+
+
+def test_changed_file_during_profile_is_reported_without_checkpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import held_other_files as files
+    from inventory_specs import FILES, HeldSpec, Input
+
+    path = tmp_path / "moving.csv"
+    path.write_text("date\n2026-01-02\n", encoding="utf-8")
+    source = Input(path, "date", reader="csv")
+    spec = HeldSpec("moving", "equity", FILES, "none", (source,))
+    registry = tmp_path / "inventory.csv"
+    registry.write_text(f"source_id,status,location\nmoving,{FILES},{path}\n", encoding="utf-8")
+    monkeypatch.setattr(files, "HELD_SOURCE_SPECS", (spec,))
+    profile_csv = files.profile_csv
+
+    def change(path: Path, **kwargs: Any) -> Any:
+        profile = profile_csv(path, **kwargs)
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write("2026-01-03\n")
+        return profile
+
+    monkeypatch.setattr(files, "profile_csv", change)
+    checkpoint = tmp_path / "checkpoint.json"
+    result = files.HeldFileScan(checkpoint, {}).run(registry)
+    assert result["moving"][0]["status"] == "files changed during profile"
+    assert not checkpoint.exists()

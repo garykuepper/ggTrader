@@ -10,6 +10,8 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+import pandas as pd
 from inventory_readers import combine_profiles, matching_files, measure
 from inventory_specs import FILES, HELD_SOURCE_SPECS, HeldSpec, Input
 from table_profile import TableProfile, profile_csv, profile_parquet
@@ -19,6 +21,27 @@ from ggTrader.utils.json_safe import json_safe
 
 LOG = logging.getLogger(__name__)
 SPREAD_FILE = Path("/media/thesix/ggTrader-data/spread/data.csv")
+FACTS_BATCH_SIZE = 131_072
+MEMBERSHIP_EVENT_KEY = ("Date", "Removed Ticker", "Added Ticker", "CIK", "Event Type")
+SPECIAL_DUPLICATES = {
+    "french": ("within the same return table and archive member", ("period",)),
+    "shiller": ("within workbook", ("Date",)),
+    "distributions": ("matching exported row values within workbook", ()),
+    "bars": ("within minute-bar chunk", ("t",)),
+}
+# Bump an entry when its file-profile fields or key rules change.
+FILE_PROFILE_VERSION = dict.fromkeys(
+    (
+        "sec-company-facts",
+        "sp500-membership-features",
+        "fama-french",
+        "shiller",
+        "alpaca-spy-minute-bars",
+        "massive",
+        "state-street",
+    ),
+    2,
+)
 KEY_COLUMNS = {
     "gu-kelly-xiu": ("permno", "DATE"),
     "insider-trades": ("date", "action", "shares", "price", "company", "ticker", "name", "title"),
@@ -70,17 +93,31 @@ def not_loaded_profiles(paths: Mapping[str, Path]) -> dict[str, TableProfile]:
 
 
 def _facts(path: Path, column: str) -> TableProfile:
-    from pyarrow import Table
     from pyarrow.parquet import ParquetFile
 
     profile = profile_parquet(path, date_column=column)
-    duplicates = 0
+    fingerprints = np.empty((2, profile.rows), dtype=np.uint64)
+    offset = 0
     with ParquetFile(path) as parquet:
-        for batch in parquet.iter_batches(batch_size=131_072):
-            table = Table.from_batches([batch])
-            unique = table.group_by(list(profile.columns)).aggregate([([], "count_all")])
-            duplicates += len(batch) - len(unique)
-    return replace(profile, duplicate_keys=duplicates)
+        for batch in parquet.iter_batches(batch_size=FACTS_BATCH_SIZE):
+            frame = batch.to_pandas()
+            following = offset + len(frame)
+            for lane, key in enumerate(("held-source-key1", "held-source-key2")):
+                fingerprints[lane, offset:following] = pd.util.hash_pandas_object(
+                    frame, index=False, hash_key=key
+                ).to_numpy()
+            offset = following
+    if offset != profile.rows:
+        raise ValueError("Fact rows changed during fingerprint scan")
+    order = np.lexsort((fingerprints[1], fingerprints[0]))
+    duplicates = 0
+    for start in range(0, profile.rows - 1, FACTS_BATCH_SIZE):
+        end = min(start + FACTS_BATCH_SIZE + 1, profile.rows)
+        batch_fingerprints = fingerprints[:, order[start:end]]
+        duplicates += np.count_nonzero(
+            np.all(batch_fingerprints[:, 1:] == batch_fingerprints[:, :-1], axis=0)
+        )
+    return replace(profile, duplicate_keys=int(duplicates))
 
 
 def _profile(
@@ -90,10 +127,17 @@ def _profile(
     scope = "within file" if keys else "unmeasured"
     if spec.source_id == "sec-company-facts" and source.date_column:
         profile = _facts(path, source.date_column)
-        return profile, "within 131072-row batches; lower bound", profile.columns
+        return profile, "matching two 64-bit row fingerprints within file", profile.columns
     if source.reader == "csv":
         return profile_csv(path, date_column=source.date_column, key_columns=keys), scope, keys
     if source.reader == "parquet":
+        if spec.source_id == "sp500-membership-features":
+            from pyarrow.parquet import read_schema
+
+            columns = tuple(read_schema(path).names)
+            if "Ticker" not in columns:
+                event_keys = tuple(name for name in MEMBERSHIP_EVENT_KEY if name in columns)
+                keys = event_keys if len(event_keys) > 1 else columns
         return profile_parquet(path, date_column=source.date_column, key_columns=keys), scope, keys
     if source.reader == "holdings":
         profile = measure(None, replace(source, location=path), path.parent)
@@ -101,7 +145,11 @@ def _profile(
         if profile is not None:
             profile = replace(profile, duplicate_keys=counts.duplicate_keys)
         return profile, scope, keys
-    return measure(None, replace(source, location=path), path.parent), scope, keys
+    measured = measure(None, replace(source, location=path), path.parent, count_duplicates=True)
+    scope, keys = SPECIAL_DUPLICATES.get(source.reader, (scope, keys))
+    if measured is not None and source.reader == "distributions":
+        keys = measured.columns
+    return measured, scope, keys
 
 
 def _fingerprints(paths: list[Path]) -> list[list[str | int]]:
@@ -121,9 +169,11 @@ def _input_profile(spec: HeldSpec, source: Input, pattern: str) -> dict[str, Any
     before = _fingerprints(paths)
     parts = []
     if source.reader == "massive":
-        measured = measure(None, replace(source, location=pattern), Path("/"))
+        measured = measure(
+            None, replace(source, location=pattern), Path("/"), count_duplicates=True
+        )
         if measured is not None:
-            parts.append((measured, "unmeasured", ()))
+            parts.append((measured, "matching price rows within pilot", measured.columns))
     else:
         parts = [_profile(spec, source, path) for path in paths]
     if before != _fingerprints(paths):
@@ -171,10 +221,25 @@ class HeldFileScan:
         self.checkpoint = checkpoint
         self.identity = identity
         self.completed: dict[str, Any] = {}
+        self.reused: dict[str, Any] = {}
         if checkpoint.is_file():
             saved = json.loads(checkpoint.read_text(encoding="utf-8"))
-            if saved.get("identity") == identity:
+            origin = saved["identity"]
+            code = identity.get("code")
+            previous_code = origin.get("code")
+            same_clean_inventory = (
+                isinstance(code, dict)
+                and isinstance(previous_code, dict)
+                and code.get("git_dirty") is False
+                and previous_code.get("git_dirty") is False
+                and identity.get("inventory_sha256") is not None
+                and identity["inventory_sha256"] == origin.get("inventory_sha256")
+                and identity.get("date") == origin.get("date")
+            )
+            if origin == identity or same_clean_inventory:
                 self.completed = saved["completed"]
+                for entry in self.completed.values():
+                    entry.setdefault("code", previous_code)
 
     def run(self, inventory: Path) -> dict[str, Any]:
         """Profile every file row and retain the error type for unreadable inputs."""
@@ -187,9 +252,15 @@ class HeldFileScan:
             ]
             name = spec.source_id
             saved = self.completed.get(name)
-            if saved and saved["fingerprints"] == signatures:
+            version = FILE_PROFILE_VERSION.get(name, 1)
+            if (
+                saved
+                and saved["fingerprints"] == signatures
+                and saved.get("profile_version", 1) == version
+            ):
                 LOG.info("Resuming held file source %s", name)
                 result[name] = saved["measurement"]
+                self.reused[name] = saved["code"]
                 continue
             LOG.info("Profiling held file source %s", name)
             inputs = []
@@ -203,7 +274,12 @@ class HeldFileScan:
                     )
             result[name] = inputs
             if all(entry["status"] in ("measured", "no retained file") for entry in inputs):
-                self.completed[name] = {"fingerprints": signatures, "measurement": inputs}
+                self.completed[name] = {
+                    "fingerprints": signatures,
+                    "measurement": inputs,
+                    "profile_version": version,
+                    "code": self.identity.get("code"),
+                }
                 write_json(
                     self.checkpoint,
                     {"identity": self.identity, "completed": self.completed},

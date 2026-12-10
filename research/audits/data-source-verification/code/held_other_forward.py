@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from statistics import median
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from pandas_market_calendars import get_calendar
 
@@ -30,6 +31,10 @@ FORWARD_COLUMNS = {
 }
 DAILY_SOURCE = "nasdaq+alpaca-sip"
 COLLECTOR_WAIT = timedelta(minutes=15)
+# The checked-in timer starts at 14:00 Pacific, allows a minute of scheduling
+# drift, and gives the collector 30 minutes to finish.
+COLLECTOR_DEADLINE = time(14, 31)
+PACIFIC = ZoneInfo("America/Los_Angeles")
 YAHOO_BARS_PER_DAY = 5
 BAR_FIELDS = ("open", "high", "low", "close", "volume")
 
@@ -47,17 +52,20 @@ def _settled_sessions(since: date, as_of: datetime) -> list[date]:
     if since > as_of.date():
         return []
     schedule = get_calendar("NYSE").schedule(start_date=since, end_date=as_of.date())
-    ready = schedule.loc[schedule["market_close"] + COLLECTOR_WAIT <= as_of]
-    closed = set(expected_trading_days(since, as_of.date(), ())) - {
-        stamp.date() for stamp in ready.index
+    ready = {
+        stamp.date()
+        for stamp, close in schedule["market_close"].items()
+        if close + COLLECTOR_WAIT <= as_of
+        and datetime.combine(stamp.date(), COLLECTOR_DEADLINE, tzinfo=PACIFIC) <= as_of
     }
+    closed = set(expected_trading_days(since, as_of.date(), ())) - ready
     return expected_trading_days(since, as_of.date(), sorted(closed))
 
 
 def forward_collection_report(
     conn: Any, since: date, *, as_of: datetime | None = None
 ) -> dict[str, Any]:
-    """Count eligible runs and row types by day after the exchange's close plus 15 minutes."""
+    """Count eligible runs and row types after the daily collection deadline."""
     audit_time = as_of or datetime.now(UTC)
     expected = _settled_sessions(since, audit_time)
     relations = tuple(FORWARD_COLUMNS)
@@ -104,6 +112,8 @@ def forward_collection_report(
         "as_of": audit_time.isoformat(),
         "calendar": "pandas_market_calendars NYSE, as used by scripts/forward_collect.py",
         "minutes_after_close": int(COLLECTOR_WAIT.total_seconds() / 60),
+        "collection_deadline_pacific": COLLECTOR_DEADLINE.isoformat(timespec="minutes"),
+        "schedule_source": "scripts/systemd/ggtrader-forward-collect.{timer,service}",
         "expected_days": sessions,
         "days_collected": sorted(collected),
         "same_day_listing_days": sorted(same_day),

@@ -102,6 +102,7 @@ def run_other(destination: Path) -> None:
             step = "held files"
             scanner = HeldFileScan(checkpoint, identity)
             evidence["not_loaded"] = scanner.run(inventory)
+            evidence["reused_file_profiles"] = scanner.reused
     except Exception as exc:
         failed_at = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         failure = {"step": step, "type": type(exc).__name__}
@@ -115,4 +116,9 @@ def run_other(destination: Path) -> None:
         )
         raise RuntimeError(f"Held-data audit failed at {step} ({type(exc).__name__})") from None
     write_json(destination / "_held_other_check.json", {**meta.as_dict(), **evidence})
-    checkpoint.unlink(missing_ok=True)
+    if all(
+        item["status"] in {"measured", "no retained file"}
+        for group in evidence["not_loaded"].values()
+        for item in group
+    ):
+        checkpoint.unlink(missing_ok=True)
