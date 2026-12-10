@@ -105,6 +105,16 @@ def _positive_number(value: Any, field: str) -> float:
     raise CaptureError(f"{field} must be a positive finite number")
 
 
+def _nonnegative_number(value: Any, field: str) -> float:
+    """Return an original numeric field only if finite and nonnegative."""
+    try:
+        if type(value) in (float, int) and math.isfinite(value) and value >= 0:
+            return float(value)
+    except OverflowError as exc:
+        raise CaptureError(f"{field} must be a nonnegative finite number") from exc
+    raise CaptureError(f"{field} must be a nonnegative finite number")
+
+
 def _provider_date(value: Any, field: str) -> date:
     """Parse an explicit canonical date without inferring it from a timestamp."""
     try:
@@ -228,8 +238,10 @@ def _xlsx_row(row: ElementTree.Element, shared: list[str]) -> dict[str, str]:
     return columns
 
 
-def parse_ssga_spy_distributions_xlsx(data: bytes) -> list[dict[str, Any]]:
-    """Extract SPY issuer observations from State Street's distribution worksheet."""
+def parse_ssga_distributions_xlsx(data: bytes, *, symbol: str = "SPY") -> list[dict[str, Any]]:
+    """Extract SPY or BIL observations from State Street's distribution worksheet."""
+    if symbol not in ("SPY", "BIL"):
+        raise CaptureError("State Street distribution parser requires SPY or BIL")
     try:
         with ZipFile(io.BytesIO(data)) as archive:
             sheet = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
@@ -249,23 +261,42 @@ def parse_ssga_spy_distributions_xlsx(data: bytes) -> list[dict[str, Any]]:
         columns = {name: col for col, name in header.items()}
         if any(list(header.values()).count(label) != 1 for label in _SSGA_COLUMNS):
             raise CaptureError("State Street workbook is missing distribution columns")
+        nondividend_columns = [
+            col
+            for col, name in header.items()
+            if name.replace("-", "").replace(" ", "").startswith(("NONDIVIDEND", "RETURNOFCAPITAL"))
+        ]
         result = []
         for node in rows:
             values = _xlsx_row(node, shared)
-            if values.get(columns["TICKER"], "").upper() != "SPY":
+            if values.get(columns["TICKER"], "").upper() != symbol:
                 continue
             row = {field: values.get(columns[label], "") for label, field in _SSGA_COLUMNS.items()}
-            row["ticker"] = "SPY"
+            row["ticker"] = symbol
             for field in ("ex_date", "record_date", "pay_date"):
                 row[field] = _issuer_date(row[field], field, excel_epoch=epoch)
             for field in ("dividend", "stcg", "ltcg"):
                 row[field] = _issuer_amount(row[field], field)
+            if symbol == "BIL" and (
+                row["stcg"]
+                or row["ltcg"]
+                or any(
+                    _issuer_amount(values.get(col), "nondividend distribution")
+                    for col in nondividend_columns
+                )
+            ):
+                raise CaptureError("unmodeled BIL capital gain or nondividend distribution")
             result.append(row)
         return result
     except CaptureError:
         raise
     except (BadZipFile, ElementTree.ParseError, KeyError, StopIteration, ValueError) as exc:
         raise CaptureError("invalid State Street distribution workbook") from exc
+
+
+def parse_ssga_spy_distributions_xlsx(data: bytes) -> list[dict[str, Any]]:
+    """Extract SPY observations using the original parser entry point."""
+    return parse_ssga_distributions_xlsx(data)
 
 
 def parse_proshares_sso_splits_csv(data: bytes) -> list[dict[str, Any]]:

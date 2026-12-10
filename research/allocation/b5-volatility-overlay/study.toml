@@ -8,7 +8,10 @@ status = "open"
 verdict = ""
 aliases = []
 brief = "2026-12-03-b5-volatility-overlay-brief.md"
-reports = []
-results = []
+reports = [
+    "2026-12-09-b5-volatility-overlay.md",
+    "2026-12-09-prospective-registration-proposal.md",
+]
+results = ["_b5_volatility_overlay_results.json"]
 uses_lib = []
 allow_paper_imports = false

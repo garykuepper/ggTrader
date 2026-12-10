@@ -12,6 +12,7 @@ import pandas as pd
 
 from ggTrader.lab.research_tax_lots_c8 import PairedWashTaxLotBook
 from ggTrader.lab.research_tax_lots_v1 import (
+    PAYMENT_TOLERANCE,
     REL_TOL,
     WASH_WINDOW,
     LedgerEvent,
@@ -115,8 +116,91 @@ def _qualified_ric(
     payment: date,
     *,
     allow_splits: bool = False,
+    ordinary_shortcut: bool = False,
 ) -> tuple[float, date]:
     """Compute qualified income after complete lot-level holding evidence."""
+    ordinary_only = ordinary_shortcut and _zero_eligible(facts)
+    splits = () if ordinary_only else _qualification_splits(book, item, allow_splits=allow_splits)
+    required = {
+        "eligible_fraction",
+        "available",
+        "source",
+        "revision",
+        "ordinary",
+    }
+    allowed = required | {"complete_holding_history", "no_diminished_risk"}
+    if not ordinary_only:
+        required = allowed
+    if not isinstance(facts, dict) or not required <= facts.keys() <= allowed:
+        raise ValueError("Incomplete dividend classification")
+    fraction = facts["eligible_fraction"]
+    if (
+        isinstance(fraction, bool)
+        or not isinstance(fraction, (int, float))
+        or not math.isfinite(fraction)
+        or not 0 <= fraction <= 1
+        or facts["ordinary"] is not True
+        or (
+            not ordinary_only
+            and (
+                facts["complete_holding_history"] is not True
+                or facts["no_diminished_risk"] is not True
+            )
+        )
+    ):
+        raise ValueError("Unsupported dividend qualification facts")
+    if any(
+        not isinstance(facts[key], str)
+        or not facts[key].strip()
+        or facts[key].strip().casefold() == "unknown"
+        for key in ("source", "revision")
+    ):
+        raise ValueError("Missing dividend classification source")
+    available = _calendar(facts["available"])
+    revision = _classification_date(
+        item, observed, available, wait=not ordinary_only, verify_declaration=True
+    )
+    if payment < revision:
+        raise ValueError("Qualification evidence is not yet available")
+    if ordinary_only:
+        return 0.0, revision
+    lots = item["lots"]
+    if not lots and item["amount"] == 0:
+        return 0.0, revision
+    if not lots or len({lot["id"] for lot in lots}) != len(lots):
+        raise ValueError("Unsupported entitlement lot identity")
+    total = math.fsum(lot["qty"] for lot in lots)
+    qualified = sum(_qualified_lot(book, lot, item["ex_date"], splits) for lot in lots)
+    if not math.isfinite(total) or total <= 0 or qualified > total + max(1e-12, total * 1e-12):
+        raise ValueError("Invalid qualified share total")
+    return item["amount"] * (min(qualified, total) / total) * fraction, revision
+
+
+def _zero_eligible(facts: Any) -> bool:
+    """Identify a numeric zero without accepting a boolean as issuer evidence."""
+    fraction = facts.get("eligible_fraction") if isinstance(facts, dict) else None
+    return type(fraction) in (float, int) and fraction == 0
+
+
+def _classification_date(
+    item: dict[str, Any],
+    observed: date,
+    available: date,
+    *,
+    wait: bool,
+    verify_declaration: bool = False,
+) -> date:
+    """Apply the qualification window only when holding evidence is needed."""
+    if verify_declaration and available < item.get("declaration", item["ex_date"]):
+        raise ValueError("Classification predates declaration")
+    effective = max(observed, available)
+    return max(effective, item["ex_date"] + timedelta(days=60)) if wait else effective
+
+
+def _qualification_splits(
+    book: TaxLotBook, item: dict[str, Any], *, allow_splits: bool
+) -> tuple[LedgerEvent, ...]:
+    """Require supported holding history and collect post-entitlement splits."""
     if "snapshot_seq" in item:
         lot_ids = {lot["id"] for lot in item["lots"]}
         if any(
@@ -139,52 +223,7 @@ def _qualified_ric(
     )
     if splits and not allow_splits:
         raise ValueError("Qualification after a split is unsupported")
-    required = {
-        "eligible_fraction",
-        "available",
-        "source",
-        "revision",
-        "ordinary",
-        "complete_holding_history",
-        "no_diminished_risk",
-    }
-    if not isinstance(facts, dict) or set(facts) != required:
-        raise ValueError("Incomplete dividend classification")
-    fraction = facts["eligible_fraction"]
-    if (
-        isinstance(fraction, bool)
-        or not isinstance(fraction, (int, float))
-        or not math.isfinite(fraction)
-        or not 0 <= fraction <= 1
-        or facts["ordinary"] is not True
-        or facts["complete_holding_history"] is not True
-        or facts["no_diminished_risk"] is not True
-    ):
-        raise ValueError("Unsupported dividend qualification facts")
-    if any(
-        not isinstance(facts[key], str)
-        or not facts[key].strip()
-        or facts[key].strip().casefold() == "unknown"
-        for key in ("source", "revision")
-    ):
-        raise ValueError("Missing dividend classification source")
-    available = _calendar(facts["available"])
-    if available < item.get("declaration", item["ex_date"]):
-        raise ValueError("Classification predates declaration")
-    end = item["ex_date"] + timedelta(days=60)
-    revision = max(observed, available, end)
-    if payment < revision:
-        raise ValueError("Qualification evidence is not yet available")
-    lots = item["lots"]
-    if not lots and item["amount"] == 0:
-        return 0.0, revision
-    if not lots or len({lot["id"] for lot in lots}) != len(lots):
-        raise ValueError("Unsupported entitlement lot identity")
-    total = math.fsum(lot["qty"] for lot in lots)
-    qualified = sum(_qualified_lot(book, lot, item["ex_date"], splits) for lot in lots)
-    if not math.isfinite(total) or total <= 0 or qualified > total + max(1e-12, total * 1e-12):
-        raise ValueError("Invalid qualified share total")
-    return item["amount"] * (min(qualified, total) / total) * fraction, revision
+    return splits
 
 
 def _check_cost_precision(
@@ -217,24 +256,38 @@ def _check_cost_cash(
 def _assessment_scope(book: TaxLotBook, year: int, version: int) -> bool:
     """Accept funded earlier modeled years only for the composed version."""
     years = set(book._assessments)
+    if version >= 26:
+        return year in years
     return years == {year} if version < 24 else year in years and all(y <= year for y in years)
 
 
-def _ric_adjustments_only(book: TaxLotBook) -> bool:
-    """Recognize only adjustments immediately caused by supported classifications."""
-    return all(
-        index > 0
-        and book.events[index - 1].kind
-        in ("ric_classification_observed", "in_year_ric_classification")
-        for index, event in enumerate(book.events)
-        if event.kind == "tax_adjustment"
-    )
+def _ric_adjustments_only(book: TaxLotBook, *, allow_wash: bool = False) -> bool:
+    """Recognize revisions caused by classifications or supported washes."""
+    kinds = {"ric_classification_observed", "in_year_ric_classification"}
+    if allow_wash:
+        kinds.add("wash_adjustment")
+    previous = None
+    for event in book.events:
+        if event.kind == "tax_adjustment":
+            if previous not in kinds:
+                return False
+            if allow_wash:
+                # An amendment can change several years through capital-loss carry.
+                continue
+        previous = event.kind
+    return True
 
 
 def _fund_sale(
-    book: TaxLotBook, sale: dict[str, Any], previous: date, payment: date, *, strict_cost: bool
+    book: TaxLotBook,
+    sale: dict[str, Any],
+    previous: date,
+    payment: date,
+    *,
+    strict_cost: bool,
+    allow_loss: bool = False,
 ) -> date:
-    """Stage one dated, costed funding sale with no loss or amendment."""
+    """Stage one dated, costed funding sale subject to the manifest's loss policy."""
     if not isinstance(sale, dict) or set(sale) != {"symbol", "qty", "price", "cost", "date"}:
         raise ValueError("Invalid funding sale")
     try:
@@ -272,8 +325,12 @@ def _fund_sale(
     if strict_cost:
         _check_cost_cash(cash_before, book.cash, qty, price, cost, "sell")
     _check_tax_totals(book)
-    if any(item.gain < 0 for item in realized) or any(
-        event.kind in ("wash_adjustment", "tax_adjustment") for event in book.events[events_before:]
+    if not allow_loss and (
+        any(item.gain < 0 for item in realized)
+        or any(
+            event.kind in ("wash_adjustment", "tax_adjustment")
+            for event in book.events[events_before:]
+        )
     ):
         raise ValueError("Funding losses and amendments are unsupported")
     if not math.isfinite(book.cash):
@@ -282,8 +339,23 @@ def _fund_sale(
     return sale_day
 
 
+def _fund_classification(
+    book: TaxLotBook,
+    sales: list[dict[str, Any]],
+    revision: date,
+    payment: date,
+    *,
+    strict_cost: bool,
+) -> None:
+    """Apply the older journal's combined classification and tax payment."""
+    previous = revision
+    for sale in sales:
+        previous = _fund_sale(book, sale, previous, payment, strict_cost=strict_cost)
+    book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
+
+
 class ResearchAccounting:
-    """Run same-year cash fills and final tax settlement; other actions are unsupported."""
+    """Run synthetic fills, corporate actions and tax settlement under a pinned policy."""
 
     _book_type = TaxLotBook
 
@@ -308,8 +380,13 @@ class ResearchAccounting:
 
     @property
     def _c8_accounting(self) -> bool:
-        """Use C8 mechanics only when the journal pins manifest version 25."""
+        """Use costed C8 mechanics from manifest version 25 onward."""
         return getattr(self, "_manifest_version", 0) >= 25
+
+    @property
+    def _v26(self) -> bool:
+        """Enable prospective ETF accounting rules only for versioned replays."""
+        return getattr(self, "_manifest_version", 0) >= 26
 
     @classmethod
     def from_lots(
@@ -482,9 +559,17 @@ class ResearchAccounting:
             raise ValueError("Date must be ISO YYYY-MM-DD") from error
         if day.isoformat() != value or (self._date and day < self._date):
             raise ValueError("Invalid or backdated action")
-        if self._date and day.year != self._date.year:
+        if (
+            self._date
+            and day.year != self._date.year
+            and not (
+                self._v26
+                and day.year == self._date.year + 1
+                and self._date.year in self._book._assessments
+            )
+        ):
             raise ValueError("Multiple tax years are unsupported")
-        if any(
+        if not self._v26 and any(
             not item["received"]
             and day > item["pay_date"]
             and not (self._conservative_ric and item["issuer"] == "ric")
@@ -493,7 +578,7 @@ class ResearchAccounting:
             raise ValueError("A dividend payment is overdue")
         if any(
             item["issuer"] == "ric"
-            and not self._conservative_ric
+            and not (self._v26 or self._conservative_ric)
             and not item["received"]
             and day >= item["earliest_cash"]
             for item in self._distributions.values()
@@ -598,6 +683,7 @@ class ResearchAccounting:
                 (payable.year != day.year or payable.month == 1)
                 and not ordinary_january
                 and issuer != "ric"
+                and not (self._v26 and issuer == "ric_in_year" and payable.year == day.year)
             )
         ):
             raise ValueError("January or cross-year dividend timing is unsupported")
@@ -669,9 +755,15 @@ class ResearchAccounting:
             ),
         }
 
-    def receive(self, ident: str, day: str, source_pin: str) -> None:
-        """Credit the original receivable once on its attested payable date."""
-        parsed = self._check(day, source_pin, settlement=True)
+    def receive(
+        self, ident: str, day: str, source_pin: str, *, observed_date: str | None = None
+    ) -> None:
+        """Credit an ordinary receivable once its cash is observed."""
+        if observed_date is not None and not self._v26:
+            raise ValueError("Late receipt evidence requires manifest version 26")
+        parsed = self._check(
+            day if observed_date is None else observed_date, source_pin, settlement=True
+        )
         item = self._distributions.get(ident)
         if item is None:
             raise ValueError("Unknown distribution")
@@ -679,17 +771,27 @@ class ResearchAccounting:
             raise ValueError("RIC requires an evidenced receipt")
         if item["received"]:
             raise ValueError("Dividend already received")
-        if parsed != item["pay_date"]:
+        if (self._v26 and (_calendar(day) != item["pay_date"] or parsed < item["pay_date"])) or (
+            not self._v26 and parsed != item["pay_date"]
+        ):
             raise ValueError("Receipt must be on payable date")
         book = self._staged(parsed)
         book.cash += item["amount"]
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite dividend cash")
         book._append(
-            "distribution_receipt", pd.Timestamp(parsed), {"id": ident, "amount": item["amount"]}
+            "distribution_receipt",
+            pd.Timestamp(parsed),
+            {
+                "id": ident,
+                "amount": item["amount"],
+                **({"pay_date": day, "observed_date": parsed.isoformat()} if self._v26 else {}),
+            },
         )
         self._book, self._date = book, parsed
         item["received"] = True
+        if self._v26:
+            item["observed_date"] = parsed
 
     def observe_ric(
         self,
@@ -703,7 +805,7 @@ class ResearchAccounting:
         revision: str,
     ) -> None:
         """Move an observed synthetic RIC receivable into spendable cash."""
-        if not self._conservative_ric:
+        if not (self._v26 or self._conservative_ric):
             raise ValueError("Conservative RIC cash policy is required")
         observed = self._check(
             observed_date,
@@ -745,9 +847,8 @@ class ResearchAccounting:
             raise ValueError("Receipt identity already belongs to another distribution")
         _match_receipt(observed_amount, item["amount"])
         book = self._staged(observed)
-        if (
-            not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
-            or book.unpaid_tax != 0
+        if not _assessment_scope(book, year, getattr(self, "_manifest_version", 0)) or (
+            not self._v26 and book.unpaid_tax != 0
         ):
             raise ValueError("A fully funded prior-year assessment is required")
         book.cash += item["amount"]
@@ -777,7 +878,7 @@ class ResearchAccounting:
             "source_pin": source_pin,
         }
 
-    def classify_ric(  # noqa: PLR0912, PLR0913
+    def classify_ric(  # noqa: C901, PLR0912, PLR0913
         self,
         ident: str,
         available_date: str,
@@ -790,7 +891,7 @@ class ResearchAccounting:
         classification: dict[str, Any] | None = None,
         sales: list[dict[str, Any]] | None = None,
     ) -> None:
-        """Post and fund a later synthetic RIC classification without backdating knowledge."""
+        """Post a later synthetic RIC classification under the selected funding policy."""
         payment = self._check(
             payment_date,
             source_pin,
@@ -800,7 +901,10 @@ class ResearchAccounting:
         item = self._distributions.get(ident)
         if item is None or item["issuer"] != "ric" or not item["received"] or item["classified"]:
             raise ValueError("Missing, unobserved or classified RIC entitlement")
-        if not self._conservative_ric or character not in ("unqualified", "qualified"):
+        if not (self._v26 or self._conservative_ric) or character not in (
+            "unqualified",
+            "qualified",
+        ):
             raise ValueError("Unsupported RIC character or cash policy")
         if self._date is None or not (
             item["observed_date"] <= self._date <= payment and available <= payment
@@ -815,7 +919,7 @@ class ResearchAccounting:
         book = self._staged(available)
         if (
             not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
-            or book.unpaid_tax != 0
+            or (not self._v26 and book.unpaid_tax != 0)
             or (not self._c8_accounting and (book.cf_st or book.cf_lt))
         ):
             raise ValueError("A fully funded prior-year assessment is required")
@@ -824,7 +928,7 @@ class ResearchAccounting:
         ]
         recognized_adjustments = (
             getattr(self, "_manifest_version", 0) >= 24
-            and _ric_adjustments_only(book)
+            and _ric_adjustments_only(book, allow_wash=self._v26)
             or getattr(self, "_manifest_version", 0) >= 8
             and all(
                 index > 0 and book.events[index - 1].kind == "ric_classification_observed"
@@ -835,7 +939,14 @@ class ResearchAccounting:
             prior_adjustments and not recognized_adjustments
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
-        if (character == "qualified") != (classification is not None):
+        if self._v26:
+            if not isinstance(classification, dict) or (
+                character == "unqualified" and not _zero_eligible(classification)
+            ):
+                raise ValueError("Verified ordinary classification evidence is required")
+            if sales != []:
+                raise ValueError("v26 classification requires sales=[]; use settle_tax")
+        elif (character == "qualified") != (classification is not None):
             raise ValueError("Qualified classification evidence is required")
         qualified, revision_date = 0.0, max(item["observed_date"], available)
         if classification is not None:
@@ -854,8 +965,9 @@ class ResearchAccounting:
                 item["observed_date"],
                 payment,
                 allow_splits=self._c8_accounting,
+                ordinary_shortcut=self._v26,
             )
-        if revision_date < self._date:
+        if not self._v26 and revision_date < self._date:
             raise ValueError("Classification predates the last account action")
         if sales is not None and not isinstance(sales, list):
             raise ValueError("Funding sales must be a list")
@@ -887,16 +999,14 @@ class ResearchAccounting:
             },
         )
         book._refresh_assessments(pd.Timestamp(revision_date))
-        previous = revision_date
-        for sale in sales or []:
-            previous = _fund_sale(
+        if not self._v26:
+            _fund_classification(
                 book,
-                sale,
-                previous,
+                sales or [],
+                revision_date,
                 payment,
                 strict_cost=getattr(self, "_manifest_version", 11) >= 11,
             )
-        book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
         _check_tax_totals(book)
         self._book, self._date = book, payment
         item["classified"] = True
@@ -1010,21 +1120,33 @@ class ResearchAccounting:
             raise ValueError("An assessed year requires a tax revision")
         qualified = 0.0
         book = self._staged(parsed)
-        if character == "qualified" and getattr(self, "_manifest_version", 0) >= 20:
+        verify_ordinary = self._v26 and item["issuer"] == "ric_in_year"
+        if verify_ordinary and (
+            not isinstance(classification, dict)
+            or (
+                character != "qualified"
+                and not (character == "unqualified" and _zero_eligible(classification))
+            )
+        ):
+            raise ValueError("Verified ordinary classification evidence is required")
+        if verify_ordinary or (
+            character == "qualified" and getattr(self, "_manifest_version", 0) >= 20
+        ):
             qualified, _ = _qualified_ric(
                 book,
                 item,
                 classification,
-                item["pay_date"],
+                item.get("observed_date", item["pay_date"]),
                 parsed,
                 allow_splits=self._c8_accounting,
+                ordinary_shortcut=self._v26,
             )
         elif character != "unqualified" or classification is not None:
             raise ValueError("Unsupported dividend character or classification")
         book._income.append(
             (pd.Timestamp(item["pay_date"]), "unqualified_dividend", item["amount"] - qualified)
         )
-        if character == "qualified":
+        if character == "qualified" or verify_ordinary:
             book._income.append((pd.Timestamp(item["pay_date"]), "qualified_dividend", qualified))
         _check_tax_totals(book)
         book._append(
@@ -1045,7 +1167,7 @@ class ResearchAccounting:
         self._book, self._date = book, parsed
         item["classified"] = True
 
-    def classify_in_year_ric(
+    def classify_in_year_ric(  # noqa: C901
         self,
         ident: str,
         classification: dict[str, Any],
@@ -1068,24 +1190,37 @@ class ResearchAccounting:
         ):
             raise ValueError("Missing or already classified in-year RIC")
         year = item["pay_date"].year
-        if payment.year != year + 1 or not isinstance(sales, list):
+        if (payment.year <= year if self._v26 else payment.year != year + 1) or not isinstance(
+            sales, list
+        ):
             raise ValueError("Invalid classification payment year or funding sales")
+        if self._v26 and sales:
+            raise ValueError("v26 classification requires sales=[]; use settle_tax")
         book = self._staged(payment)
         if (
             not _assessment_scope(book, year, getattr(self, "_manifest_version", 0))
-            or book.unpaid_tax != 0
+            or (not self._v26 and book.unpaid_tax != 0)
             or (not self._c8_accounting and (book.cf_st or book.cf_lt))
         ):
             raise ValueError("A fully funded provisional prior-year assessment is required")
         if (not self._c8_accounting and any(sale.realization.gain < 0 for sale in book._sales)) or (
             any(event.kind == "tax_adjustment" for event in book.events)
-            and not (getattr(self, "_manifest_version", 0) >= 24 and _ric_adjustments_only(book))
+            and not (
+                getattr(self, "_manifest_version", 0) >= 24
+                and _ric_adjustments_only(book, allow_wash=self._v26)
+            )
         ):
             raise ValueError("Losses and earlier amendments are unsupported")
         qualified, revision = _qualified_ric(
-            book, item, classification, item["pay_date"], payment, allow_splits=self._c8_accounting
+            book,
+            item,
+            classification,
+            item.get("observed_date", item["pay_date"]),
+            payment,
+            allow_splits=self._c8_accounting,
+            ordinary_shortcut=self._v26,
         )
-        if self._date is None or revision < self._date:
+        if self._date is None or (not self._v26 and revision < self._date):
             raise ValueError("Classification predates the last account action")
         book._income.extend(
             [
@@ -1110,10 +1245,8 @@ class ResearchAccounting:
             },
         )
         book._refresh_assessments(pd.Timestamp(revision))
-        previous = revision
-        for sale in sales:
-            previous = _fund_sale(book, sale, previous, payment, strict_cost=True)
-        book.pay_tax(book.unpaid_tax, pd.Timestamp(payment))
+        if not self._v26:
+            _fund_classification(book, sales, revision, payment, strict_cost=True)
         _check_tax_totals(book)
         self._book, self._date = book, payment
         item["classified"] = True
@@ -1236,6 +1369,13 @@ class ResearchAccounting:
             for item in self._distributions.values()
         ):
             raise ValueError("Same-day split and dividend are unsupported")
+        if self._v26 and any(
+            event.kind == "split"
+            and event.date.date() == parsed
+            and event.payload["symbol"] == symbol
+            for event in self._book.events
+        ):
+            raise ValueError("Duplicate split for symbol and session")
         if (
             isinstance(ratio, bool)
             or not isinstance(ratio, (int, float))
@@ -1246,6 +1386,10 @@ class ResearchAccounting:
         book = self._staged(parsed)
         book.split(symbol, ratio, pd.Timestamp(parsed))
         _check_share_totals(book)
+        if self._v26 and any(
+            lot.symbol == symbol and not float(lot.qty).is_integer() for lot in book._lots
+        ):
+            raise ValueError("A split producing fractional shares is unsupported")
         if any(lot.qty <= 0 for lot in book._lots):
             raise ValueError("Split would underflow a holding")
         if any(
@@ -1287,6 +1431,8 @@ class ResearchAccounting:
         self, year: int, payment_date: str, source_pin: str, sales: list[dict[str, Any]]
     ) -> dict[str, float]:
         """Close a modeled year, stage costed gain-only sales and pay its tax."""
+        if self._v26:
+            raise ValueError("v26 requires assess_year and settle_tax")
         if type(year) is not int or not 1 <= year <= 9998:
             raise ValueError("Invalid close year")
         self._check(
@@ -1357,6 +1503,66 @@ class ResearchAccounting:
         self._book, self._date = book, payment
         return {"tax": tax, "cash": book.cash}
 
+    def assess_year(self, year: int, day: str, source_pin: str) -> dict[str, float]:
+        """Assess December 31 tax while leaving pending dividends and washes open."""
+        if not self._v26:
+            raise ValueError("Annual assessment requires manifest version 26")
+        parsed = self._check(day, source_pin, settlement=True)
+        if type(year) is not int or parsed != date(parsed.year, 12, 31) or parsed.year != year:
+            raise ValueError("Assessment must be on December 31 of the modeled year")
+        if year in self._book._assessments:
+            raise ValueError("The tax year is already assessed")
+        book = self._staged(parsed)
+        timestamp = pd.Timestamp(parsed)
+        tax = book.year_end(year, timestamp)
+        _check_tax_totals(book)
+        book._append(
+            "year_end_provisional",
+            timestamp,
+            {
+                "year": year,
+                "pending_distributions": sorted(
+                    ident for ident, item in self._distributions.items() if not item["classified"]
+                ),
+                "open_wash_windows": any(
+                    sale.realization.gain < 0
+                    and sale.remaining > REL_TOL * sale.realization.qty
+                    and timestamp - sale.realization.date <= WASH_WINDOW
+                    for sale in book._sales
+                ),
+            },
+        )
+        self._book, self._date = book, parsed
+        return {"tax": tax, "cash": book.cash}
+
+    def settle_tax(
+        self, day: str, source_pin: str, sales: list[dict[str, Any]]
+    ) -> dict[str, float]:
+        """Sell the frozen funding shares and pay the full assessed balance atomically."""
+        if not self._v26:
+            raise ValueError("Tax settlement requires manifest version 26")
+        parsed = self._check(day, source_pin, settlement=True)
+        if not isinstance(sales, list):
+            raise ValueError("Funding sales must be a list")
+        if self._book.unpaid_tax <= PAYMENT_TOLERANCE:
+            raise ValueError("Assessed tax must be unpaid")
+        if any(
+            event.date.date() == parsed
+            and event.kind in ("buy", "sell", "tax_assessment", "tax_payment")
+            for event in self._book.events
+        ):
+            raise ValueError("Tax settlement must precede the session's fills and close")
+        book = self._staged(parsed)
+        for sale in sales:
+            _fund_sale(book, sale, parsed, parsed, strict_cost=True, allow_loss=True)
+        tax = book.unpaid_tax
+        book.pay_tax(tax, pd.Timestamp(parsed))
+        _check_tax_totals(book)
+        if not math.isfinite(book.cash) or book.unpaid_tax > PAYMENT_TOLERANCE:
+            raise ValueError("Tax settlement must leave finite cash and no unpaid tax")
+        self._book, self._date = book, parsed
+        return {"tax": tax, "cash": book.cash}
+
     def close_year(self, year: int, day: str, source_pin: str) -> dict[str, float]:
         """Assess and pay the final year once all positions and wash windows close."""
         parsed = self._check(day, source_pin)
@@ -1378,6 +1584,8 @@ class ResearchAccounting:
         _check_tax_totals(book)
         if not self._c8_accounting and (book.cf_st or book.cf_lt):
             raise ValueError("Loss carry is unsupported")
+        if self._v26:
+            tax = book.unpaid_tax
         book.pay_tax(tax, pd.Timestamp(parsed))
         _check_tax_totals(book)
         self._book, self._date, self._closed = book, parsed, True
@@ -1388,7 +1596,7 @@ class ResearchAccounting:
     ) -> None:
         """Sell the portfolio and seal trading while ordinary receipts settle."""
         parsed = self._check(day, source_pin)
-        if (
+        if not self._v26 and (
             not self._distributions
             or any(
                 not (
@@ -1406,7 +1614,11 @@ class ResearchAccounting:
         ):
             raise ValueError("Only pending same-year ordinary distributions are supported")
         symbols = {lot.symbol for lot in self._book._lots}
-        if not symbols or not isinstance(prices, dict) or set(prices) != symbols:
+        if (
+            (not self._v26 and not symbols)
+            or not isinstance(prices, dict)
+            or set(prices) != symbols
+        ):
             raise ValueError("Complete terminal prices are required")
         if not isinstance(costs, dict) or set(costs) != symbols:
             raise ValueError("Complete terminal costs are required")
@@ -1534,6 +1746,8 @@ class ResearchAccounting:
             raise ValueError("Terminal losses and carry are unsupported")
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite terminal cash")
+        if self._v26 and book.unpaid_tax > PAYMENT_TOLERANCE:
+            raise ValueError("Terminal liquidation left unpaid tax")
         self._book, self._date, self._closed = book, parsed, True
         if self._terminal_sale_date is None:
             self._terminal_sale_date = parsed

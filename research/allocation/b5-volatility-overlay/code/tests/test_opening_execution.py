@@ -1,11 +1,11 @@
 """Check synthetic B5 next-open fills against precommitted hand cases."""
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal, localcontext
 from zoneinfo import ZoneInfo
 
 import pytest
-from opening_execution import CloseOrder, fill_next_open, size_at_close
+from opening_execution import CloseOrder, SplitEvidence, fill_next_open, size_at_close
 
 pytestmark = pytest.mark.study
 
@@ -236,3 +236,134 @@ def test_close_sizing_is_independent_of_caller_precision() -> None:
         order = _orders(bil_shares=0)
     assert order.quantities == (7, 4)
     assert order.reserve == Decimal("5")
+
+
+def test_early_close_and_0900_fallback_split_cutoff() -> None:
+    early_decision = date(2027, 11, 26)
+    next_open_day = date(2027, 11, 29)
+    effective_at = datetime(2027, 11, 29, 9, 30, tzinfo=EASTERN)
+
+    evening_split = SplitEvidence(
+        "BIL",
+        2,
+        1,
+        effective_at,
+        datetime(2027, 11, 26, 20, 30, tzinfo=EASTERN),
+        False,
+    )
+    evening_order = size_at_close(
+        decision_session=early_decision,
+        next_session=next_open_day,
+        signal_session=early_decision,
+        spy_weight=Decimal("0.25"),
+        close_equity=Decimal("1000"),
+        raw_closes=(Decimal("102"), Decimal("100")),
+        held=(0, 4),
+        split=evening_split,
+        split_basis=Decimal("400"),
+        cutoff_time=time(20, 30),
+    )
+    assert evening_order.split is not None
+    assert evening_order.split.shares == 8
+
+    morning_split = SplitEvidence(
+        "BIL",
+        2,
+        1,
+        effective_at,
+        datetime(2027, 11, 29, 9, 0, tzinfo=EASTERN),
+        False,
+    )
+    order = size_at_close(
+        decision_session=early_decision,
+        next_session=next_open_day,
+        signal_session=early_decision,
+        spy_weight=Decimal("0.25"),
+        close_equity=Decimal("1000"),
+        raw_closes=(Decimal("102"), Decimal("100")),
+        held=(0, 4),
+        split=morning_split,
+        split_basis=Decimal("400"),
+        cutoff_time=time(9, 0),
+    )
+    assert order.split is not None
+    assert order.split.shares == 8
+
+    late_morning_split = SplitEvidence(
+        "BIL",
+        2,
+        1,
+        effective_at,
+        datetime(2027, 11, 29, 9, 0, 1, tzinfo=EASTERN),
+        False,
+    )
+    with pytest.raises(ValueError, match="split timing"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            split=late_morning_split,
+            split_basis=Decimal("400"),
+            cutoff_time=time(9, 0),
+        )
+
+    with pytest.raises(ValueError, match="cutoff"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            split=morning_split,
+            split_basis=Decimal("400"),
+            decision_cutoff=effective_at,
+        )
+
+
+def test_size_at_close_rejects_arbitrary_decision_cutoff_and_cutoff_time() -> None:
+    early_decision = date(2027, 11, 26)
+    next_open_day = date(2027, 11, 29)
+
+    with pytest.raises(ValueError, match="cutoff_time"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            cutoff_time=time(19, 0),
+        )
+
+    with pytest.raises(ValueError, match="cutoff"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            cutoff_time=time(9, 0),
+            decision_cutoff=datetime(2027, 11, 29, 9, 0, 1, tzinfo=EASTERN),
+        )
+
+    with pytest.raises(ValueError, match="cutoff"):
+        size_at_close(
+            decision_session=early_decision,
+            next_session=next_open_day,
+            signal_session=early_decision,
+            spy_weight=Decimal("0.25"),
+            close_equity=Decimal("1000"),
+            raw_closes=(Decimal("102"), Decimal("100")),
+            held=(0, 4),
+            cutoff_time=time(20, 30),
+            decision_cutoff=datetime(2027, 11, 26, 20, 30, 1, tzinfo=EASTERN),
+        )

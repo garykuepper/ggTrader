@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
@@ -15,8 +15,10 @@ from ggTrader.lab.research_accounting import (
     PairedWashResearchAccounting,
     ResearchAccounting,
     _calendar,
+    _classification_date,
     _match_receipt,
     _receipt_key,
+    _zero_eligible,
 )
 from ggTrader.lab.research_accounting_caller import _encode, _sync_directory, _write
 from ggTrader.lab.research_tax_lots_v1 import PAYMENT_TOLERANCE, TaxParams
@@ -28,6 +30,7 @@ _C8_SETTLEMENT_FIELDS = {
     "classify_ric": "tax_year",
     "classify_in_year_ric": "tax_year",
 }
+_SESSION_KINDS = ("c8_session", "etf_session")
 
 
 class JournalBlocked(ValueError):
@@ -194,7 +197,7 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
             raise ValueError("Invalid v25 tax rates")
         values["tax_params"] = TaxParams(**rates)
     owner_type = ResearchAccounting
-    if manifest["version"] >= 25 and manifest["wash_scope"] == "spy_sso_paired":
+    if manifest["version"] == 25 and manifest["wash_scope"] == "spy_sso_paired":
         owner_type = PairedWashResearchAccounting
     if kind == "cash":
         owner = owner_type(**values)
@@ -218,14 +221,24 @@ def _open(opening: dict[str, Any], manifest: dict[str, Any]) -> ResearchAccounti
 
 
 def _validate_manifest_fields(manifest: dict[str, Any]) -> None:
-    """Require version 25 policy fields while preserving older manifest shapes."""
+    """Require the policy fields pinned by each manifest version."""
     fields = {"version", "events"}
     if manifest["version"] >= 25:
         if manifest.get("cost_required") is not True:
             raise ValueError("Version 25 requires cost_required=True")
+        fields.add("cost_required")
+    if manifest["version"] >= 26:
+        if manifest.get("dynamic_actions") is not True:
+            raise ValueError("Version 26 requires dynamic_actions=True")
+        if manifest.get("wash_scope", "same_symbol") != "same_symbol":
+            raise ValueError("Version 26 requires same_symbol wash scope")
+        fields.add("dynamic_actions")
+        if "wash_scope" in manifest:
+            fields.add("wash_scope")
+    elif manifest["version"] == 25:
         if manifest.get("wash_scope") not in ("same_symbol", "spy_sso_paired"):
             raise ValueError("Invalid wash_scope")
-        fields.update(("cost_required", "wash_scope"))
+        fields.add("wash_scope")
     if set(manifest) != fields:
         raise ValueError("Invalid synthetic manifest")
 
@@ -235,7 +248,7 @@ def _validate_manifest(manifest: Any, opening: Any) -> None:
     if (
         not isinstance(manifest, dict)
         or type(manifest.get("version")) is not int
-        or not 1 <= manifest["version"] <= 25
+        or not 1 <= manifest["version"] <= 26
         or not isinstance(manifest.get("events"), list)
         or not isinstance(opening, dict)
     ):
@@ -359,31 +372,36 @@ def _close_mark(
     return _after_tax_mark(owner, close_day, value)
 
 
-def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[str, Any]) -> None:
-    """Validate the operation's format version and last saved close boundary."""
-    if kind in ("enable_conservative_ric", "observe_ric", "classify_ric") and (
-        owner._manifest_version < 5
-    ):
-        raise ValueError("Conservative RIC operations require manifest version 5 or later")
-    if kind == "settle_ric" and owner._manifest_version >= 5:
-        raise ValueError("Version 5 and later require the conservative RIC receipt path")
+def _mark_boundary_date(owner: ResearchAccounting, kind: str, inputs: dict[str, Any]) -> Any:
+    """Find the economic date that must follow the last saved mark."""
     action_date = inputs.get(
         "ex_date", inputs.get("actual_date", inputs.get("day", inputs.get("payment_date")))
     )
     if kind == "observe_ric":
         action_date = inputs.get("observed_date")
+    if kind == "receive" and "observed_date" in inputs:
+        if not owner._v26:
+            raise ValueError("Late receipt evidence requires manifest version 26")
+        return _posting_date(kind, inputs)
     if kind == "classify_ric":
+        if owner._v26:
+            return inputs.get("payment_date")
         action_date = inputs.get("available_date")
         if owner._manifest_version >= 24:
             item = owner._distributions.get(inputs.get("ident"))
             if item is None or not item.get("received"):
                 raise ValueError("Missing observed RIC entitlement")
             available = _calendar(action_date)
-            revision = max(item["observed_date"], available)
-            if inputs.get("character") == "qualified":
-                revision = max(revision, item["ex_date"] + timedelta(days=60))
+            wait = inputs.get("character") == "qualified" and not (
+                owner._v26 and _zero_eligible(inputs.get("classification"))
+            )
+            revision = _classification_date(
+                item, item["observed_date"], available, wait=wait, verify_declaration=owner._v26
+            )
             action_date = revision.isoformat()
     if kind == "classify_in_year_ric":
+        if owner._v26:
+            return inputs.get("payment_date")
         item = owner._distributions.get(inputs.get("ident"))
         facts = inputs.get("classification")
         if item is None or not isinstance(facts, dict):
@@ -392,11 +410,27 @@ def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[s
             available = date.fromisoformat(facts["available"])
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError("Invalid in-year classification date") from error
-        action_date = max(
-            item["pay_date"], available, item["ex_date"] + timedelta(days=60)
+        action_date = _classification_date(
+            item,
+            item.get("observed_date", item["pay_date"]),
+            available,
+            wait=not (owner._v26 and _zero_eligible(facts)),
+            verify_declaration=owner._v26,
         ).isoformat()
     if kind == "close_and_fund" and type(inputs.get("year")) is int:
         action_date = f"{inputs['year']:04d}-12-31"
+    return action_date
+
+
+def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[str, Any]) -> None:
+    """Validate the operation's format version and last saved close boundary."""
+    if kind in ("enable_conservative_ric", "observe_ric", "classify_ric") and (
+        owner._manifest_version < 5
+    ):
+        raise ValueError("Conservative RIC operations require manifest version 5 or later")
+    if kind == "settle_ric" and owner._manifest_version >= 5:
+        raise ValueError("Version 5 and later require the conservative RIC receipt path")
+    action_date = _mark_boundary_date(owner, kind, inputs)
     if (
         owner._journal_mark_date is not None
         and isinstance(action_date, str)
@@ -406,10 +440,28 @@ def _check_version_and_mark(owner: ResearchAccounting, kind: str, inputs: dict[s
                 action_date == owner._journal_mark_date
                 and kind not in ("mark", "audit")
                 and not (owner._c8_accounting and kind == "close_and_fund")
+                and not (owner._v26 and kind in ("receive", "begin_terminal", "terminal_liquidate"))
             )
         )
     ):
         raise ValueError("Action precedes or coincides with a saved mark")
+
+
+def _presale_mark(
+    owner: ResearchAccounting, kind: str, inputs: dict[str, Any]
+) -> dict[str, Any] | None:
+    """Read the saved evaluation mark before the terminal sale changes any balances."""
+    if (
+        not owner._v26
+        or owner._journal_scoring_mark is not None
+        or kind not in ("begin_terminal", "terminal_liquidate")
+    ):
+        return None
+    day = inputs.get("day")
+    if owner._journal_mark_date == day and owner._journal_mark is not None:
+        return owner._journal_mark
+    gross = owner.mark(inputs.get("prices"), day, inputs.get("source_pin"))
+    return _after_tax_mark(owner, day, gross)
 
 
 def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0912
@@ -430,6 +482,8 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         "classify_in_year_ric",
         "classify",
         "close_and_fund",
+        "assess_year",
+        "settle_tax",
         "close_year",
         "terminal_liquidate",
         "begin_terminal",
@@ -451,6 +505,7 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
     inputs = dict(inputs)
     close_mark = inputs.pop("close_mark", None) if kind == "close_and_fund" else None
     computed_close_mark = _close_mark(owner, inputs, close_mark)
+    scoring_mark = _presale_mark(owner, kind, inputs)
     if kind == "audit":
         if set(inputs) != {"day", "source_pin"} or inputs["source_pin"] != owner._source_pin:
             raise ValueError("Invalid audit request")
@@ -486,7 +541,7 @@ def _execute(owner: ResearchAccounting, command: dict[str, Any]) -> dict[str, An
         and owner._journal_scoring_mark is None
         and kind in ("begin_terminal", "terminal_liquidate")
     ):
-        owner._journal_scoring_mark = computed_close_mark
+        owner._journal_scoring_mark = scoring_mark if owner._v26 else computed_close_mark
     owner._journal_audit = result if kind == "audit" else None
     if kind != "audit" or owner._manifest_version < 15:
         owner._journal_close_mark = computed_close_mark
@@ -515,6 +570,12 @@ def _snapshot(owner: ResearchAccounting) -> dict[str, Any]:
         snapshot["close_mark"] = owner._journal_close_mark
     if owner._journal_scoring_mark is not None:
         snapshot["scoring_mark"] = owner._journal_scoring_mark
+    if owner._v26:
+        snapshot["unpaid_tax"] = (
+            0.0 if owner._book.unpaid_tax <= PAYMENT_TOLERANCE else owner._book.unpaid_tax
+        )
+        if owner._closed and owner._terminal_sale_date is not None:
+            snapshot["settled_terminal_cash"] = owner._book.cash
     return snapshot
 
 
@@ -554,6 +615,17 @@ def _check_expected(
         for event in events
     ):
         raise ValueError("Expected entitlement must be registered first")
+
+
+def _posting_date(kind: str, inputs: dict[str, Any]) -> Any:
+    """Return the session that owns a command, including delayed receipts."""
+    if kind == "entitle":
+        return inputs.get("ex_date")
+    if kind in ("observe_ric", "receive") and inputs.get("observed_date") is not None:
+        return inputs["observed_date"]
+    if kind in ("classify_ric", "classify_in_year_ric"):
+        return inputs.get("payment_date")
+    return inputs.get("day")
 
 
 def _check_c8_settlement(
@@ -624,33 +696,47 @@ def _apply_c8_session(
         or len(settlements) != len(commands)
     ):
         raise ValueError("Invalid C8 session commands")
+    if owner._v26:
+        _calendar(inputs["day"])
     for command, binding in zip(commands, settlements, strict=True):
         if (
             not isinstance(command, dict)
             or set(command) != {"kind", "inputs"}
             or not isinstance(command["kind"], str)
-            or command["kind"] == "c8_session"
+            or command["kind"] in _SESSION_KINDS
             or not isinstance(command["inputs"], dict)
         ):
             raise ValueError("C8 sessions cannot contain nested sessions or malformed commands")
-        receipt = _check_c8_settlement(owner, command["kind"], command["inputs"], binding)
-        result = _apply(owner, manifest, command)
+        kind, values = command["kind"], command["inputs"]
+        if owner._v26 and _posting_date(kind, values) != inputs["day"]:
+            raise ValueError("Command date must match its ETF session")
+        receipt = _check_c8_settlement(owner, kind, values, binding)
+        result = _apply(owner, manifest, command, in_session=True)
         if result.get("blocked"):
             raise ValueError("C8 session has conflicting entitlement or receipt evidence")
         if receipt is not None:
             owner._c8_receipts.add(receipt)
+    if owner._v26:
+        _check_expected(owner, manifest["events"], inputs)
     return result
 
 
-def _apply(
-    owner: ResearchAccounting, manifest: dict[str, Any], command: dict[str, Any]
+def _apply(  # noqa: PLR0912
+    owner: ResearchAccounting,
+    manifest: dict[str, Any],
+    command: dict[str, Any],
+    *,
+    in_session: bool = False,
 ) -> dict[str, Any]:
     """Enforce asserted expected events before an operation may advance."""
     if (
         isinstance(command, dict)
         and set(command) == {"kind", "inputs"}
-        and (command["kind"] == "c8_session")
+        and isinstance(command["kind"], str)
+        and command["kind"] in _SESSION_KINDS
     ):
+        if command["kind"] == "etf_session" and not owner._v26:
+            raise ValueError("ETF sessions require manifest version 26")
         return _apply_c8_session(owner, manifest, command["inputs"])
     if manifest["version"] == 1:
         return _execute(owner, command)
@@ -660,25 +746,32 @@ def _apply(
         raise ValueError("Invalid command")
     kind, inputs = command.get("kind"), dict(command["inputs"])
     events = manifest["events"]
+    if owner._v26 and kind in ("entitle", "split") and not in_session:
+        raise ValueError("Dynamic actions require a verified ETF session")
     if manifest["version"] >= 5 and _receipt_conflict(owner, command):
         owner._journal_blocked = True
         return {**_snapshot(owner), "blocked": True}
     if kind == "entitle":
         expected = next((e for e in events if e["inputs"]["ident"] == inputs.get("ident")), None)
         if expected is None:
-            raise ValueError("Entitlement is not in the manifest")
-        revision = inputs.pop("manifest_revision", None)
-        if revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"]):
-            owner._journal_blocked = True
-            return {**_snapshot(owner), "blocked": True}
-        _check_earlier(owner, events, expected["inputs"]["ex_date"])
-        command = {"kind": kind, "inputs": inputs}
+            if not owner._v26:
+                raise ValueError("Entitlement is not in the manifest")
+            _check_earlier(owner, events, _calendar(inputs.get("ex_date")).isoformat())
+        else:
+            revision = inputs.pop("manifest_revision", None)
+            if revision != expected["revision"] or _encode(inputs) != _encode(expected["inputs"]):
+                owner._journal_blocked = True
+                return {**_snapshot(owner), "blocked": True}
+            _check_earlier(owner, events, expected["inputs"]["ex_date"])
+            command = {"kind": kind, "inputs": inputs}
     else:
+        if owner._v26 and kind == "receive":
+            inputs["day"] = _posting_date(kind, inputs)
         _check_expected(owner, events, inputs)
     try:
         result = _execute(owner, command)
     except ValueError:
-        if kind != "entitle" or inputs.get("ident") in owner._distributions:
+        if owner._v26 or kind != "entitle" or inputs.get("ident") in owner._distributions:
             raise
         owner._journal_blocked = True
         return {**_snapshot(owner), "blocked": True}
@@ -783,12 +876,15 @@ def read(path: str | Path, expected_head: str) -> dict[str, Any]:
         return _result(owner, head)
 
 
-def validate_c8_session(
-    path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
+def validate_command(
+    path: str | Path,
+    identifier: str,
+    command: dict[str, Any],
+    expected_head: str,
+    *,
+    check: Callable[[ResearchAccounting, int], None] | None = None,
 ) -> None:
-    """Replay a new C8 session without writing pending intent or a journal entry."""
-    if command.get("kind") != "c8_session":
-        raise ValueError("C8 preflight requires a session command")
+    """Replay a command without writing pending intent or a journal entry."""
     path = _path(path)
     with _lock(path):
         data, owner, head = _load(path)
@@ -796,7 +892,19 @@ def validate_c8_session(
             raise ValueError("Expected journal head mismatch")
         if any(item["id"] == identifier for item in data["transactions"]):
             raise ValueError("Conflicting transaction ID")
+        prior_events = len(owner.audit_events())
         _apply(owner, data["manifest"], command)
+        if check is not None:
+            check(owner, prior_events)
+
+
+def validate_c8_session(
+    path: str | Path, identifier: str, command: dict[str, Any], expected_head: str
+) -> None:
+    """Replay a new C8 session without writing pending intent or a journal entry."""
+    if command.get("kind") not in _SESSION_KINDS:
+        raise ValueError("C8 preflight requires a session command")
+    validate_command(path, identifier, command, expected_head)
 
 
 def transact(
