@@ -322,14 +322,7 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
     (`20:20 ET`) enabled Mon–Fri. Manual/follow-up brokerage cash receipts and State Street ICI
     tax-character workbooks remain separate follow-up supplements before payout-date settlement.
 
-11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). The three B5
-    arms are pretend accounts, so no bank deposit exists to watch. When SPY or BIL pays a
-    dividend, the study needs to say when the cash arrived. Recommendation: count it as arrived
-    on State Street's published payable date at the published amount, and label it in the report
-    as "modeled receipt, not a bank deposit". The other choice is to use your real brokerage
-    activity, which only works if you hold SPY or BIL and would mix a real account into a study
-    of pretend ones. The first payouts inside the window are expected in January 2027, so an
-    answer is needed before then.
+11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

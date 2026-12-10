@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-10. The owner accepted the B5 receipt rule (Gate 1 (Receipt rule)): a payout counts as arrived on
+  State Street's published payable date at the published amount, labeled "modeled receipt, not a bank deposit".
+  The receipt tool already writes that basis, so no code changed. Intake stays manual; the daily check flags a
+  missed one. Docs only.
+
 - 2026-12-10. Made the first two byte-checked copies of the B5 capture ledger (the owner allowed
   any number of copies) and pushed `main` to `origin` (`2967febc`). Data copies only; no code, pinned file or ledger
   record changed.
