@@ -38,6 +38,7 @@ EVAL_END = "2024-12-31"
 PRICE_START = "1999-12-01"
 SAMPLE_SIZE = 200
 SAMPLE_SEED = 42
+LARGEST_GAPS = 10
 DAY_MASK = (1 << 32) - 1
 EPOCH = date(1970, 1, 1)
 DELISTING_COLUMNS = {
@@ -190,26 +191,41 @@ def _published_links(conn: Any) -> list[tuple[int, int, str, date]]:
 
 
 def _sample_closes(permnos: Sequence[int]) -> pd.DataFrame:
-    """Read only the dates, identifiers and prices needed for the sampled window."""
+    """Read dates, identifiers, prices and total returns for the sampled window."""
     tape = ds.dataset(CRSP_PATH, format="parquet")
     selection = (
         ds.field("permno").isin(permnos)
         & (ds.field("date") >= pd.Timestamp(PRICE_START))
         & (ds.field("date") <= pd.Timestamp(EVAL_END))
     )
-    return tape.to_table(columns=["permno", "date", "prc"], filter=selection).to_pandas()
+    return tape.to_table(columns=["permno", "date", "prc", "ret"], filter=selection).to_pandas()
+
+
+def _compound_returns_to_month_ends(frame: pd.DataFrame, month_ends: pd.Series) -> pd.Series:
+    """Compound observed daily returns between consecutive closing dates."""
+    endpoints = month_ends.dropna()
+    daily = frame["ret"]
+    factors = daily.where(np.isfinite(daily) & daily.ge(-1)).add(1)
+    # The return on a closing date belongs to the interval ending that day.
+    groups = factors.groupby(endpoints.searchsorted(pd.to_datetime(frame["date"])))
+    compounded = (groups.prod(min_count=1) - 1).where(groups.count().eq(groups.size()))
+    return compounded.reindex(range(len(endpoints))).set_axis(endpoints.index)
 
 
 def _matched_months(crsp_prices: pd.DataFrame, yahoo_prices: pd.Series) -> pd.DataFrame:
-    """Compare consecutive month-end closes if both providers used the same two days."""
+    """Match both return measures on the same pair of month-end closing dates."""
     yahoo = yahoo_prices.rename("prc").rename_axis("date").reset_index()
     crsp_months = _monthly_return_details(crsp_prices).add_prefix("crsp_")
     yahoo_months = _monthly_return_details(yahoo).add_prefix("yahoo_")
-    paired = crsp_months.join(yahoo_months, how="left")
+    paired = crsp_months.rename(columns={"crsp_return": "crsp_price_only"}).join(yahoo_months)
     same_day = paired["crsp_last_day"].eq(paired["yahoo_last_day"])
-    paired["difference"] = paired["crsp_return"] - paired["yahoo_return"]
     paired["previous_day"] = paired["crsp_last_day"].shift()
-    return paired.loc[same_day & same_day.shift(fill_value=False)].loc[EVAL_START:EVAL_END]
+    paired["crsp_total_return"] = _compound_returns_to_month_ends(
+        crsp_prices, paired["crsp_last_day"]
+    )
+    valid_returns = np.isfinite(paired["crsp_total_return"])
+    matched = same_day & same_day.shift(fill_value=False) & valid_returns
+    return paired.loc[matched].loc[EVAL_START:EVAL_END]
 
 
 def compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]:
@@ -234,11 +250,19 @@ def compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]:
             paired = _matched_months(by_stock[permno], yahoo_prices)
             months = len(paired)
             if months:
-                matches.append(paired.assign(permno=permno, symbol=symbol))
+                month = paired.index.strftime("%Y-%m")
+                matches.append(paired.assign(permno=permno, symbol=symbol, month=month))
         stock_results.append({"permno": permno, "symbol": symbol, "paired_months": months})
     all_pairs = pd.concat(matches, ignore_index=True) if matches else pd.DataFrame()
-    differences = all_pairs.get("difference", pd.Series(dtype="float64"))
-    worst = all_pairs.loc[differences.abs().idxmax()].to_dict() if len(differences) else None
+    empty = pd.Series(dtype="float64")
+    yahoo_returns = all_pairs.get("yahoo_return", empty)
+    price_only = all_pairs.get("crsp_price_only", empty) - yahoo_returns
+    total_return = all_pairs.get("crsp_total_return", empty) - yahoo_returns
+    all_pairs = all_pairs.assign(
+        price_only_difference=price_only, total_return_difference=total_return
+    )
+    price_worst = all_pairs.loc[price_only.abs().idxmax()].to_dict() if len(price_only) else None
+    top_total = all_pairs.loc[total_return.abs().nlargest(LARGEST_GAPS).index]
     return {
         "eval_start": EVAL_START,
         "eval_end": EVAL_END,
@@ -249,8 +273,14 @@ def compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]:
         "stocks_with_paired_months": len(matches),
         "yahoo_bars_sha256": tape_sha256_of(yahoo),
         "samples": stock_results,
-        "differences": summarize_differences(differences),
-        "largest_difference": worst,
+        "price_only": {
+            **summarize_differences(price_only),
+            "largest_difference": price_worst,
+        },
+        "total_return": {
+            **summarize_differences(total_return),
+            "largest_differences": top_total.to_dict("records"),
+        },
     }
 
 

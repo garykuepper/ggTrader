@@ -82,6 +82,43 @@ def test_negative_price_uses_absolute_value() -> None:
     assert pd.isna(returns.loc["2000-04-30"])
 
 
+def test_matched_months_compounds_total_return_across_reverse_split() -> None:
+    """Compare a split month using each day's return and both shared closing dates."""
+    from check_crsp import _matched_months
+
+    dates = pd.to_datetime(["1999-12-31", "2000-01-03", "2000-01-04", "2000-01-31"])
+    crsp = pd.DataFrame(
+        {"date": dates, "prc": [10.0, 60.0, 62.4, 61.776], "ret": [0.25, 0.0, 0.04, -0.01]}
+    )
+    yahoo = pd.Series([10.0, 10.0, 10.4, 10.296], index=dates)
+
+    paired = _matched_months(crsp, yahoo)
+
+    assert paired.index.tolist() == [pd.Timestamp("2000-01-31")]
+    assert paired["crsp_price_only"].iloc[0] == pytest.approx(5.1776)
+    assert paired["crsp_total_return"].iloc[0] == pytest.approx(0.0296)
+    assert paired["yahoo_return"].iloc[0] == pytest.approx(0.0296)
+
+
+def test_matched_months_omits_invalid_return_and_different_closing_date() -> None:
+    """Use the same months for both measures when a return or endpoint is unavailable."""
+    from check_crsp import _matched_months
+
+    dates = pd.to_datetime(
+        ["1999-12-31", "2000-01-03", "2000-01-31", "2000-02-28", "2000-03-31", "2000-04-28"]
+    )
+    crsp = pd.DataFrame(
+        {"date": dates, "prc": [10, 10, 11, 11, 11, 11], "ret": [0.0, float("nan"), 0.1, 0, 0, 0]}
+    )
+    yahoo_dates = dates.where(dates != pd.Timestamp("2000-02-28"), pd.Timestamp("2000-02-29"))
+    yahoo = pd.Series([10, 10, 11, 11, 11, 11], index=yahoo_dates)
+
+    paired = _matched_months(crsp, yahoo)
+
+    assert paired.index.tolist() == [pd.Timestamp("2000-04-30")]
+    assert paired["crsp_total_return"].iloc[0] == 0
+
+
 def test_summarize_differences_values() -> None:
     """Use percentage points and measure the magnitudes of positive and negative differences."""
     from check_crsp import summarize_differences
