@@ -9,7 +9,7 @@ import os
 from collections import Counter
 from contextlib import closing
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 LOG = logging.getLogger(__name__)
 
@@ -106,13 +106,13 @@ def _phase_two_osap() -> None:
     run_osap(study_dir(__file__))
 
 
-def _phase_two_eps() -> None:
+def _phase_two_eps(audit_date: date | None, slug: str, sample_size: int) -> None:
     from ggTrader.utils.study import bootstrap, study_dir
 
     bootstrap(__file__)
     from check_eps import run_eps
 
-    run_eps(study_dir(__file__))
+    run_eps(study_dir(__file__), audit_date=audit_date, slug=slug, sample_size=sample_size)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -120,7 +120,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", choices=range(1, 7), type=int, required=True)
     parser.add_argument("--only", choices=("crsp", "osap", "eps", "other"), help="Phase 2 only.")
+    parser.add_argument("--eps-date", type=date.fromisoformat)
+    parser.add_argument("--eps-slug", default="eps-estimates-retry2")
+    parser.add_argument("--eps-sample-size", type=int, default=20)
     args = parser.parse_args(argv)
+    if args.eps_sample_size < 1:
+        parser.error("--eps-sample-size must be positive")
     if args.only and args.phase != 2:
         parser.error("--only is available with --phase 2")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -131,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.phase == 2 and args.only == "osap":
         _phase_two_osap()
     elif args.phase == 2 and args.only == "eps":
-        _phase_two_eps()
+        _phase_two_eps(args.eps_date, args.eps_slug, args.eps_sample_size)
     else:
         parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0

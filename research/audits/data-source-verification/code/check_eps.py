@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from shutil import disk_usage
 from typing import Any
@@ -94,8 +94,7 @@ def revision_counts(frame: pd.DataFrame) -> dict[str, int]:
     for _, group in groups:
         if group["date"].nunique() > 1:
             eligible += 1
-            by_date = group.groupby("date")["avg_estimate_current_qtr"].apply(set)
-            if any(left != right for left in by_date for right in by_date):
+            if group["avg_estimate_current_qtr"].nunique() > 1:
                 changed += 1
     return {
         "symbol_period_pairs": int(groups.ngroups),
@@ -106,41 +105,76 @@ def revision_counts(frame: pd.DataFrame) -> dict[str, int]:
 
 def compare_with_yfinance(frame: pd.DataFrame, symbols: Sequence[str]) -> dict[str, Any]:
     """Compare file values with today's Yahoo estimates, without historical claims."""
+    import math
+
     import yfinance as yf
 
     dates = pd.to_datetime(frame["date"], errors="coerce")
     latest = frame.loc[dates == dates.max()]
-    observations = []
-    failures = []
+    observations: list[dict[str, Any]] = []
+    failures: list[dict[str, str]] = []
+    rate_limited = False
     for symbol in symbols:
         rows = latest.loc[latest["symbol"] == symbol]
         try:
             estimates = yf.Ticker(symbol).earnings_estimate
             yahoo = float(estimates.loc["0q", "avg"])
             value = float(rows.iloc[0]["avg_estimate_current_qtr"])
-            if not pd.notna(value) or not pd.notna(yahoo) or yahoo == 0:
-                raise ValueError("missing or zero estimate")
+            if not math.isfinite(value) or not math.isfinite(yahoo):
+                raise ValueError("non-finite estimate")
+            ratio = value / yahoo if yahoo else None
+            included = yahoo >= 0.01 and value >= 0
             observations.append(
-                {"symbol": symbol, "file": value, "yahoo": yahoo, "ratio": value / yahoo}
+                {
+                    "symbol": symbol,
+                    "file": value,
+                    "yahoo": yahoo,
+                    "ratio": ratio,
+                    "included_in_spread": included,
+                }
             )
         except Exception as exc:
             failures.append({"symbol": symbol, "error": type(exc).__name__})
-            break
-    ratios = [row["ratio"] for row in observations]
+            message = str(exc).lower()
+            rate_limited = (
+                getattr(exc, "code", None) == 429
+                or getattr(getattr(exc, "response", None), "status_code", None) == 429
+                or "ratelimit" in type(exc).__name__.lower()
+                or "rate limit" in message
+                or "too many requests" in message
+            )
+            if rate_limited:
+                break
+    ratios = [row["ratio"] for row in observations if row["included_in_spread"]]
     return {
         "attempted": len(observations) + len(failures),
         "selected": len(symbols),
         "observations": observations,
         "failures": failures,
+        "rate_limited": rate_limited,
+        "excluded_from_spread": len(observations) - len(ratios),
         "ratio_min": min(ratios) if ratios else None,
         "ratio_max": max(ratios) if ratios else None,
     }
 
 
-def run_eps(destination: Path) -> None:
+def run_eps(
+    destination: Path,
+    *,
+    audit_date: date | None = None,
+    slug: str = "eps-estimates-retry2",
+    sample_size: int = 20,
+) -> None:
     """List repositories, save downloads and record provenance and measurements."""
-    result: dict[str, Any] = {"datasets": {}, "first_attempt": "_eps_first_attempt.json"}
+    result: dict[str, Any] = {
+        "datasets": {},
+        "first_attempt": "_eps_first_attempt.json",
+        "previous_retry": "_eps_check_retry1.json",
+        "sample_size": sample_size,
+    }
     records: list[DownloadRecord] = []
+    directory: Path | None = None
+    yahoo_rate_limited = False
     with RunMeta() as meta:
         if disk_usage(DATA_ROOT).free < 10_000_000:
             raise OSError("Insufficient free space for EPS files")
@@ -154,43 +188,31 @@ def run_eps(destination: Path) -> None:
                     request = Request(url, headers={"User-Agent": NEUTRAL_USER_AGENT})
                     with urlopen(request, timeout=60) as response:
                         value = json.load(response)
-                    entry[field] = value if field == "files" else {"sha": value.get("sha")}
-                    if field == "metadata" and not value.get("sha"):
-                        raise ValueError("missing repository revision")
-                except (HTTPError, URLError, ValueError, KeyError, OSError) as exc:
-                    error = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
-                    entry[field + "_error"] = error
                     if field == "metadata":
-                        records.append(
-                            DownloadRecord(
-                                source_id=source + "-revision",
-                                url=url,
-                                path="",
-                                sha256="",
-                                bytes=0,
-                                expected_bytes=None,
-                                http_status=exc.code if isinstance(exc, HTTPError) else None,
-                                content_type="",
-                                complete=False,
-                                error=error,
-                            )
-                        )
-        directory = new_download_dir(DATA_ROOT, "eps-estimates-retry1", date(2026, 12, 10))
-        yahoo_failed = False
-        for source, repo in REPOS.items():
-            entry = result["datasets"][source]
-            files = [
-                item for item in entry.get("files", []) if item.get("path", "").endswith(".parquet")
-            ]
+                        if not value.get("sha"):
+                            raise ValueError("missing repository revision")
+                        entry[field] = {"sha": value["sha"]}
+                    else:
+                        entry[field] = value
+                except (HTTPError, URLError, ValueError, KeyError, OSError) as exc:
+                    entry[field + "_error"] = (
+                        f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
+                    )
+                    break
+            if "files" not in entry or "metadata" not in entry:
+                continue
+            files = [item for item in entry["files"] if item.get("path", "").endswith(".parquet")]
             if len(files) != 1:
                 entry["error"] = f"expected one parquet file, found {len(files)}"
                 continue
-            revision = entry.get("metadata", {}).get("sha")
+            revision = entry["metadata"]["sha"]
             entry["revision"] = revision
+            if directory is None:
+                directory = new_download_dir(
+                    DATA_ROOT, slug, audit_date or datetime.now(UTC).date()
+                )
             name = files[0]["path"]
-            file_url = (
-                f"https://huggingface.co/datasets/{repo}/resolve/{revision or 'main'}/{quote(name)}"
-            )
+            file_url = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{quote(name)}"
             record = download_file(file_url, directory / f"{source}.parquet", source_id=source)
             records.append(record)
             entry["download"] = asdict(record)
@@ -198,18 +220,30 @@ def run_eps(destination: Path) -> None:
                 continue
             path = Path(record.path)
             frame = pd.read_parquet(path)
+            dates = pd.to_datetime(frame["date"], errors="coerce")
+            by_symbol = frame.groupby("symbol").agg(
+                date_count=("date", "nunique"), quarter_count=("current_qtr", "nunique")
+            )
             entry.update(
                 profile=asdict(profile_eps(path)),
                 date_pattern=classify_date_meaning(frame),
                 revisions=revision_counts(frame),
+                date_counts={str(k.date()): int(v) for k, v in dates.value_counts().items()},
+                symbols_by_date_count={
+                    str(k): int(v) for k, v in by_symbol["date_count"].value_counts().items()
+                },
+                symbols_with_quarter_roll=int(
+                    ((by_symbol["date_count"] > 1) & (by_symbol["quarter_count"] > 1)).sum()
+                ),
             )
-            dates = pd.to_datetime(frame["date"], errors="coerce")
-            symbols = sorted(frame.loc[dates == dates.max(), "symbol"].dropna().unique())[:20]
-            if yahoo_failed:
-                entry["yahoo"] = {"skipped": "previous Yahoo call failed"}
+            symbols = sorted(frame.loc[dates == dates.max(), "symbol"].dropna().unique())[
+                :sample_size
+            ]
+            if yahoo_rate_limited:
+                entry["yahoo"] = {"skipped": "previous Yahoo call was rate limited"}
             else:
                 entry["yahoo"] = compare_with_yfinance(frame, symbols)
-                yahoo_failed = bool(entry["yahoo"]["failures"])
-        result["manifest"] = str(write_manifest(directory, records))
+                yahoo_rate_limited = bool(entry["yahoo"]["rate_limited"])
+        result["manifest"] = str(write_manifest(directory, records)) if directory else None
     result["provenance"] = meta.as_dict()
     write_json(destination / "_eps_check.json", result, strict=True)

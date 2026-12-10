@@ -16,6 +16,9 @@ results = [
   "_osap_check.json",
   "_osap_source_docs.json",
   "_osap_release_source_docs.json",
+  "_eps_first_attempt.json",
+  "_eps_check_retry1.json",
+  "_eps_check.json",
 ]
 uses_lib = []
 allow_paper_imports = false

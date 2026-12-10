@@ -1,0 +1,333 @@
+{
+  "datasets": {
+    "jwigginton-sp500-eps": {
+      "tree_url": "https://huggingface.co/api/datasets/jwigginton/earnings-estimate-sp500/tree/main?recursive=true",
+      "metadata_url": "https://huggingface.co/api/datasets/jwigginton/earnings-estimate-sp500",
+      "files": [
+        {
+          "type": "directory",
+          "oid": "2f538d1eeb776b2cfe9aadb34002c54919f27bd1",
+          "size": 0,
+          "path": "data"
+        },
+        {
+          "type": "file",
+          "oid": "28df5f900b358436f0267334b3e3e9af33f917ba",
+          "size": 2307,
+          "path": ".gitattributes"
+        },
+        {
+          "type": "file",
+          "oid": "558b6bdd509ab27646ccb82e8c326f9db953b6d4",
+          "size": 1522,
+          "path": "README.md"
+        },
+        {
+          "type": "file",
+          "oid": "ef7e93cc22ef6ef1c5c0e5f370eb7552ab016f80",
+          "size": 74376,
+          "lfs": {
+            "oid": "01d88a88761a1b51576f81113848e3d93181620fb3046796a607f0cd4b3c6c69",
+            "size": 74376,
+            "pointerSize": 130
+          },
+          "xetHash": "55df733d4a1803876efdca6fe185ee69b12a39562937375f2b9803d4d8fd0f7d",
+          "path": "data/train-00000-of-00001.parquet"
+        }
+      ],
+      "metadata": {
+        "sha": "4abfd6b4f580deb1ad654b9eec010e0b5ccce9d5"
+      },
+      "revision": "4abfd6b4f580deb1ad654b9eec010e0b5ccce9d5",
+      "download": {
+        "source_id": "jwigginton-sp500-eps",
+        "url": "https://huggingface.co/datasets/jwigginton/earnings-estimate-sp500/resolve/4abfd6b4f580deb1ad654b9eec010e0b5ccce9d5/data/train-00000-of-00001.parquet",
+        "path": "/media/thesix/ggTrader-data/eps-estimates-retry1-2026-12-10/jwigginton-sp500-eps.parquet",
+        "sha256": "01d88a88761a1b51576f81113848e3d93181620fb3046796a607f0cd4b3c6c69",
+        "bytes": 74376,
+        "expected_bytes": 74376,
+        "http_status": 200,
+        "content_type": "application/octet-stream",
+        "complete": true,
+        "error": null
+      },
+      "profile": {
+        "rows": 997,
+        "symbols": 499,
+        "date_min": "2024-02-26",
+        "date_max": "2024-03-11",
+        "duplicate_symbol_dates": 0,
+        "median_gap_days": 14.0
+      },
+      "date_pattern": "event_dates",
+      "revisions": {
+        "symbol_period_pairs": 547,
+        "pairs_with_multiple_dates": 450,
+        "changed_pairs": 177
+      },
+      "yahoo": {
+        "attempted": 20,
+        "selected": 20,
+        "observations": [
+          {
+            "symbol": "A",
+            "file": 1.19,
+            "yahoo": 1.55327,
+            "ratio": 0.7661256574838888
+          },
+          {
+            "symbol": "AAL",
+            "file": -0.23,
+            "yahoo": -0.69186,
+            "ratio": 0.3324371982771081
+          },
+          {
+            "symbol": "AAPL",
+            "file": 1.51,
+            "yahoo": 2.91853,
+            "ratio": 0.5173837514090998
+          },
+          {
+            "symbol": "ABBV",
+            "file": 2.34,
+            "yahoo": 3.8828,
+            "ratio": 0.6026578757597609
+          },
+          {
+            "symbol": "ABNB",
+            "file": 0.22,
+            "yahoo": 0.80307,
+            "ratio": 0.2739487217801686
+          },
+          {
+            "symbol": "ABT",
+            "file": 0.96,
+            "yahoo": 1.63859,
+            "ratio": 0.5858695585839044
+          },
+          {
+            "symbol": "ACGL",
+            "file": 2.05,
+            "yahoo": 2.5494,
+            "ratio": 0.8041107711618419
+          },
+          {
+            "symbol": "ACN",
+            "file": 2.66,
+            "yahoo": 3.94389,
+            "ratio": 0.6744610017013659
+          },
+          {
+            "symbol": "ADBE",
+            "file": 4.38,
+            "yahoo": 7.32435,
+            "ratio": 0.5980052837453153
+          },
+          {
+            "symbol": "ADI",
+            "file": 1.26,
+            "yahoo": 3.82368,
+            "ratio": 0.3295254833040422
+          },
+          {
+            "symbol": "ADM",
+            "file": 1.43,
+            "yahoo": 1.37152,
+            "ratio": 1.0426388240783946
+          },
+          {
+            "symbol": "ADP",
+            "file": 2.79,
+            "yahoo": 2.91521,
+            "ratio": 0.9570494063892481
+          },
+          {
+            "symbol": "ADSK",
+            "file": 1.75,
+            "yahoo": 3.23792,
+            "ratio": 0.5404704254583189
+          },
+          {
+            "symbol": "AEE",
+            "file": 1.04,
+            "yahoo": 0.6554,
+            "ratio": 1.586817210863595
+          },
+          {
+            "symbol": "AEP",
+            "file": 1.38,
+            "yahoo": 1.31206,
+            "ratio": 1.0517811685441214
+          },
+          {
+            "symbol": "AES",
+            "file": 0.34,
+            "yahoo": 0.588,
+            "ratio": 0.5782312925170069
+          },
+          {
+            "symbol": "AFL",
+            "file": 1.59,
+            "yahoo": 1.77179,
+            "ratio": 0.8973975471133713
+          },
+          {
+            "symbol": "AIG",
+            "file": 1.73,
+            "yahoo": 2.07504,
+            "ratio": 0.833718868070013
+          },
+          {
+            "symbol": "AIZ",
+            "file": 3.91,
+            "yahoo": 5.80142,
+            "ratio": 0.6739729238703628
+          },
+          {
+            "symbol": "AJG",
+            "file": 3.46,
+            "yahoo": 2.76345,
+            "ratio": 1.2520581157610957
+          }
+        ],
+        "failures": [],
+        "ratio_min": 0.2739487217801686,
+        "ratio_max": 1.586817210863595
+      }
+    },
+    "chuyin-eps": {
+      "tree_url": "https://huggingface.co/api/datasets/chuyin0321/earnings-estimate-stocks/tree/main?recursive=true",
+      "metadata_url": "https://huggingface.co/api/datasets/chuyin0321/earnings-estimate-stocks",
+      "files": [
+        {
+          "type": "directory",
+          "oid": "874259bc581c1afbb811eec6a305f60103d486fd",
+          "size": 0,
+          "path": "data"
+        },
+        {
+          "type": "file",
+          "oid": "28df5f900b358436f0267334b3e3e9af33f917ba",
+          "size": 2307,
+          "path": ".gitattributes"
+        },
+        {
+          "type": "file",
+          "oid": "1983382db6f8baad26db405651c9c4f214bedde1",
+          "size": 1702,
+          "path": "README.md"
+        },
+        {
+          "type": "file",
+          "oid": "71dd60fe0d011fedf95ac95d2d6243092ee6ec6e",
+          "size": 123905,
+          "lfs": {
+            "oid": "f1bcbda32b9dc9b281cccaac2e58346fec9ce5dc58e9213f8958c006e8ae643e",
+            "size": 123905,
+            "pointerSize": 131
+          },
+          "xetHash": "b3c41d19cedbeac906fb400bdd07c287ce8cc8bb988f3357bf246ff9090d6d96",
+          "path": "data/train-00000-of-00001-105ea20aab97957b.parquet"
+        }
+      ],
+      "metadata": {
+        "sha": "cf8a646a172608e630258734e93b942cd349227d"
+      },
+      "revision": "cf8a646a172608e630258734e93b942cd349227d",
+      "download": {
+        "source_id": "chuyin-eps",
+        "url": "https://huggingface.co/datasets/chuyin0321/earnings-estimate-stocks/resolve/cf8a646a172608e630258734e93b942cd349227d/data/train-00000-of-00001-105ea20aab97957b.parquet",
+        "path": "/media/thesix/ggTrader-data/eps-estimates-retry1-2026-12-10/chuyin-eps.parquet",
+        "sha256": "f1bcbda32b9dc9b281cccaac2e58346fec9ce5dc58e9213f8958c006e8ae643e",
+        "bytes": 123905,
+        "expected_bytes": 123905,
+        "http_status": 200,
+        "content_type": "application/octet-stream",
+        "complete": true,
+        "error": null
+      },
+      "profile": {
+        "rows": 1356,
+        "symbols": 1356,
+        "date_min": "2023-09-07",
+        "date_max": "2023-09-07",
+        "duplicate_symbol_dates": 0,
+        "median_gap_days": null
+      },
+      "date_pattern": "single_snapshot",
+      "revisions": {
+        "symbol_period_pairs": 1356,
+        "pairs_with_multiple_dates": 0,
+        "changed_pairs": 0
+      },
+      "yahoo": {
+        "attempted": 8,
+        "selected": 20,
+        "observations": [
+          {
+            "symbol": "A",
+            "file": 1.35,
+            "yahoo": 1.55327,
+            "ratio": 0.8691341492464286
+          },
+          {
+            "symbol": "AAL",
+            "file": 0.65,
+            "yahoo": -0.69186,
+            "ratio": -0.9394964299135663
+          },
+          {
+            "symbol": "AAON",
+            "file": 0.55,
+            "yahoo": 0.78833,
+            "ratio": 0.6976773686146666
+          },
+          {
+            "symbol": "AAPL",
+            "file": 1.39,
+            "yahoo": 2.91853,
+            "ratio": 0.4762671618931448
+          },
+          {
+            "symbol": "ABBV",
+            "file": 2.87,
+            "yahoo": 3.8828,
+            "ratio": 0.7391573091583393
+          },
+          {
+            "symbol": "ABNB",
+            "file": 2.06,
+            "yahoo": 0.80307,
+            "ratio": 2.565156213032488
+          },
+          {
+            "symbol": "ABT",
+            "file": 1.1,
+            "yahoo": 1.63859,
+            "ratio": 0.6713088692107239
+          }
+        ],
+        "failures": [
+          {
+            "symbol": "ACCD",
+            "error": "KeyError"
+          }
+        ],
+        "ratio_min": -0.9394964299135663,
+        "ratio_max": 2.565156213032488
+      }
+    }
+  },
+  "first_attempt": "_eps_first_attempt.json",
+  "manifest": "/media/thesix/ggTrader-data/eps-estimates-retry1-2026-12-10/MANIFEST.json",
+  "provenance": {
+    "started_utc": "2026-12-10T20:33:03.345217+00:00",
+    "elapsed_s": 5.242773992998991,
+    "peak_rss_kib": 194320,
+    "git_sha": "83eaa2bc2336fca45835eccaacc7c25a544d40e6",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}
