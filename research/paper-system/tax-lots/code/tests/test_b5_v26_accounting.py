@@ -737,3 +737,43 @@ def test_v26_unmodeled_ici_component_fails_closed(tmp_path: Path, invalid: dict[
     with pytest.raises(ValueError, match="[Cc]lassification|qualification"):
         _session(caller, JAN_OPEN, classification)
     assert caller.read() == before
+
+
+def test_v26_ulp_residual_clears_settle_tax_and_terminal_liquidate(tmp_path: Path) -> None:
+    def _seed(root: Path) -> DurableCaller:
+        root.mkdir()
+        caller = _caller(
+            root,
+            100,
+            "2026-12-01",
+            _lot("y1", "SPY", 1, 10, "2026-11-01"),
+            _lot("y2", "BIL", 1, 10, "2026-11-01"),
+        )
+        _session(caller, "2026-12-03", _entitle("d", "BIL", "2026-12-03", "2026-12-07", 0.33))
+        _session(caller, "2026-12-07", _receive("d", "BIL", "2026-12-07"))
+        _session(caller, "2026-12-10", _trade("sell", "SPY", 1, 13.33, "2026-12-10", 0.0))
+        _session(caller, DEC_END, _annual(DEC_END))
+        _session(caller, JAN_OPEN, _settle(JAN_OPEN))
+        return caller
+
+    term_caller = _seed(tmp_path / "term")
+    final = _session(
+        term_caller,
+        "2027-01-11",
+        _classify("d", "BIL", "2027-01-11"),
+        _command("terminal_liquidate", day="2027-01-11", prices={"BIL": 31.70}, costs={"BIL": 0.0}),
+    )
+    assert final["unpaid_tax"] == 0.0
+    _assert_amounts(final, cash=145.36 - 8.1511 - 1.2321)
+
+    settle_caller = _seed(tmp_path / "settle")
+    _session(
+        settle_caller,
+        "2027-01-11",
+        _classify("d", "BIL", "2027-01-11"),
+        _trade("sell", "BIL", 1, 31.70, "2027-01-11", 0.0),
+    )
+    _session(settle_caller, "2027-12-31", _annual("2027-12-31"))
+    settled = _session(settle_caller, "2028-01-03", _settle("2028-01-03"))
+    assert settled["unpaid_tax"] == 0.0
+    _assert_amounts(settled, cash=145.36 - 8.1511 - 1.2321)

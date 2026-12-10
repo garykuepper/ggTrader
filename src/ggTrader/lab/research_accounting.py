@@ -12,6 +12,7 @@ import pandas as pd
 
 from ggTrader.lab.research_tax_lots_c8 import PairedWashTaxLotBook
 from ggTrader.lab.research_tax_lots_v1 import (
+    PAYMENT_TOLERANCE,
     REL_TOL,
     WASH_WINDOW,
     LedgerEvent,
@@ -1539,8 +1540,10 @@ class ResearchAccounting:
         if not self._v26:
             raise ValueError("Tax settlement requires manifest version 26")
         parsed = self._check(day, source_pin, settlement=True)
-        if not isinstance(sales, list) or self._book.unpaid_tax <= 0:
-            raise ValueError("Funding sales must be a list and assessed tax must be unpaid")
+        if not isinstance(sales, list):
+            raise ValueError("Funding sales must be a list")
+        if self._book.unpaid_tax <= PAYMENT_TOLERANCE:
+            raise ValueError("Assessed tax must be unpaid")
         if any(
             event.date.date() == parsed
             and event.kind in ("buy", "sell", "tax_assessment", "tax_payment")
@@ -1553,7 +1556,7 @@ class ResearchAccounting:
         tax = book.unpaid_tax
         book.pay_tax(tax, pd.Timestamp(parsed))
         _check_tax_totals(book)
-        if not math.isfinite(book.cash) or book.unpaid_tax != 0:
+        if not math.isfinite(book.cash) or book.unpaid_tax > PAYMENT_TOLERANCE:
             raise ValueError("Tax settlement must leave finite cash and no unpaid tax")
         self._book, self._date = book, parsed
         return {"tax": tax, "cash": book.cash}
@@ -1741,7 +1744,7 @@ class ResearchAccounting:
             raise ValueError("Terminal losses and carry are unsupported")
         if not math.isfinite(book.cash):
             raise ValueError("Nonfinite terminal cash")
-        if self._v26 and book.unpaid_tax != 0:
+        if self._v26 and book.unpaid_tax > PAYMENT_TOLERANCE:
             raise ValueError("Terminal liquidation left unpaid tax")
         self._book, self._date, self._closed = book, parsed, True
         if self._terminal_sale_date is None:

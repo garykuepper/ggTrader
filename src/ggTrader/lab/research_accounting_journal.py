@@ -567,7 +567,9 @@ def _snapshot(owner: ResearchAccounting) -> dict[str, Any]:
     if owner._journal_scoring_mark is not None:
         snapshot["scoring_mark"] = owner._journal_scoring_mark
     if owner._v26:
-        snapshot["unpaid_tax"] = owner._book.unpaid_tax
+        snapshot["unpaid_tax"] = (
+            0.0 if owner._book.unpaid_tax <= PAYMENT_TOLERANCE else owner._book.unpaid_tax
+        )
         if owner._closed and owner._terminal_sale_date is not None:
             snapshot["settled_terminal_cash"] = owner._book.cash
     return snapshot
