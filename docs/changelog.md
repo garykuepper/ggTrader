@@ -1,5 +1,16 @@
 # Changelog
 
+- 2026-12-10. Wrote the [B5 close-out plan](superpowers/plans/2026-12-10-b5-close-out.md): six
+  stages from the running `SPY`/`BIL` collector (`--eval-start 2026-12-11`, `--eval-end
+  2027-09-30`, terminal settlement cutoff `2028-06-30`) to the closed report, three gates (receipt
+  rule, first State Street tax-character file, two-vendor close review), a dated calendar and a
+  what-if table. Planned tasks: track the live capture units under `deploy/b5_capture/` and add a
+  Saturday ledger check (Task 1), receipt intake (Task 2, waits for the owner's answer), tax-character
+  intake (Task 3, waits for the first published file), and the single canonical replay, report and
+  close (Tasks 4 and 5). Added owner decision 11 to [next steps](next_steps.md), the B5 timers and
+  calendar rows, and six B5 close-out rows to the [roadmap](roadmap.md). Docs only; no code, ledger,
+  timer or registration changed.
+
 - 2026-12-10. Verified live Option A-B5 (`Massive Stocks Basic` `$0/month` + `State Street`
   SPDR workbook for `SPY` and `BIL`), merged `feat/b5-option-a-pilot` (`b56f83bd` after two
   independent vendor approvals from `codex/gpt-6.2-sol` and `claudeAgent/claude-sonnet-5-5` and
