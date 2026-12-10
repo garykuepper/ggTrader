@@ -21,16 +21,16 @@ I already know current revised FRED series and standard ALFRED downloads where c
 
 Do NOT stop at live FRED API pages. Search across:
 - **Central bank & archival repositories:** FRASER (St. Louis Fed dated H.15 issues), Federal Reserve Board FEDS Notes / working-paper data appendices, San Francisco Fed / Chicago Fed / BIS / IMF / ECB bulk archives, and CBOE historical CSVs.
-- **Dataset hubs & replication archives:** Kaggle (short subject keywords), Hugging Face Datasets & Hugging Face MCP, Harvard Dataverse, Zenodo, Figshare, OSF, DataCite (`"<paper title>"`), and AEA openICPSR.
+- **Dataset hubs & replication archives:** Kaggle (short subject keywords), Hugging Face Datasets & Hugging Face MCP, Harvard Dataverse, Zenodo, Figshare, OSF, and DataCite (`"<paper title>"` and ICPSR `prefix:10.3886` deposits).
 - **Mirrors, cloud buckets & MCPs:** GitHub historical-data repos (including Wayback-backed CSV snapshots where terms permit), BigQuery/AWS Open Data, and macro/FRED/FRASER MCP servers.
 
 Count each underlying release once across mirrors. Also report catalogs/queries you searched that returned zero usable hits.
 
 ## Mandatory "Usable" Gate (required for every reported source)
 
-For every candidate source, state:
+Any hit missing a version pin, an observed field sample, clear local-research rights, or full-history retrieval details belongs in a separate **Leads only** section, NOT in Usable sources. For every **Usable** source, state all five:
 1. **Catalog & exact query:** The site/registry searched and the exact query or URL used.
-2. **Versioned artifact & field sample:** Exact downloadable file URL or reproducible API/MCP endpoint, format, and an observed sample of real column/field names (mark uninspected schemas as `UNVERIFIED`).
+2. **Version-pinned artifact & field sample:** A version pin (release tag, DOI, commit SHA, snapshot date, or checksum — never an unpinned URL such as `latest.csv`), format, and an observed sample of real column/field names.
 3. **Rights & verification (keep separate):** Upstream license or terms for personal research and local copies (separate from primary-owner verification).
-4. **Full-history retrieval & universe checks:** Bulk download vs rate limits, date span, frequency, and whether missing dates or discontinued series are preserved.
+4. **Full-history retrieval & universe checks:** Full-history bulk download vs rate limits, date span, frequency, and whether missing dates or discontinued series are preserved.
 5. **Point-in-time & substitute honesty:** Exact vintage/release date (and whether a date lacks a clock time or needs a post-window delay like a 30-minute FOMC window), revision behavior, and plain proxy labels if a revised series is proposed as a fallback.

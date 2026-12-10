@@ -8,25 +8,27 @@
 | `kaggle-datasets` | `DSENAMES NAMEDT NAMEENDT` | True | 0 dataset hits |
 | `kaggle-datasets` | `CRSP.parquet` | True | 0 dataset hits |
 | `kaggle-datasets` | `CRSP` | True | 10 dataset hits |
-| `kaggle-files` | `nitirajkulkarni/crsp-stock-performance` | True | 1 files listed |
 | `kaggle-files` | `meliodaz/crsp-with-mkt-ret-68-24` | True | 1 files listed |
 | `kaggle-files` | `meliodaz/daily-crsp-df` | True | 15 files listed |
+| `kaggle-files` | `sinyeesim/f2-stock-market-return-crsp` | True | 1 files listed |
 | `kaggle-datasets` | `financial statements SEC` | True | 10 dataset hits |
 | `kaggle-files` | `blixture/apple-stocks` | True | 6 files listed |
-| `kaggle-files` | `pranjalverma08/sec-edgar-annual-financial-filings-2021` | True | 20 files listed |
+| `kaggle-files` | `pranjalverma08/sec-edgar-annual-financial-filings-2021` | True | 60 files listed (partial; more pages remain) |
 | `kaggle-files` | `securities-exchange-commission/financial-statement-extracts` | True | 9 files listed |
 | `kaggle-datasets` | `US stocks historical prices delisted` | True | 6 dataset hits |
 | `datacite` | `"Anomaly-Driven Demand"` | True | 0 DOI hits |
 | `datacite` | `"delisting returns" CRSP` | True | 3 DOI hits |
 | `datacite` | `"excess bond premium" Favara` | True | 0 DOI hits |
+| `datacite` | `prefix:10.3886 AND (stock OR "bond premium" OR commodity)` | True | 5 DOI hits |
 | `huggingface` | `crsp` | True | 2 dataset hits |
 | `huggingface` | `us stocks daily` | True | 3 dataset hits |
 | `huggingface` | `options chain implied volatility` | True | 0 dataset hits |
 | `huggingface` | `earnings estimates` | True | 2 dataset hits |
-| `fraser-h15` | `https://fraser.stlouisfed.org/title/h15-selected-interest-rates-86` | True | HTTP 200: H.15 Selected Interest Rates | Title | FRASER | St. Louis Fed |
+| `fraser-h15` | `https://fraser.stlouisfed.org/title/h15-selected-interest-rates-86` | True | HTTP 200: H.15 Selected Interest Rates \| Title \| FRASER \| St. Louis Fed |
 | `sffed-fomc` | `https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/` | True | HTTP 200: U.S. Monetary Policy Event-Study Database - San Francisco Fed |
-| `sec-nport` | `https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets` | True | HTTP 200: SEC.gov | Form N-PORT Data Sets |
+| `sec-nport` | `https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets` | True | HTTP 200: SEC.gov \| Form N-PORT Data Sets |
 | `eia-wti` | `https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm` | True | HTTP 200: NYMEX Futures Prices (Futures prices after April 5, 2024, are not available) |
+| `openicpsr-aea` | `https://www.openicpsr.org/openicpsr/search/aea/studies?q=commodity+carry` | False | HTTP Error 403: Forbidden |
 
 ## Sample Hits
 
@@ -35,10 +37,7 @@
 - ref=shahlaliaquat/ibm-stock-prices-19802025, title=IBM Stock Prices (1980–2025), size=326931, lastUpdated=2025-08-21 10:53:03.527000, downloadCount=767, voteCount=13, usabilityRating=1
 - ref=nikitamanaenkov/famafrench-factors-and-portfolios, title=Fama–French Factors and Portfolios, size=177539895, lastUpdated=2025-10-30 21:12:18.353000, downloadCount=447, voteCount=6, usabilityRating=0.8235294
 - ref=nitirajkulkarni/crsp-stock-performance, title=Dataset: CRISPR Therapeutics AG (CRSP) Stock Pe..., size=40935, lastUpdated=2024-06-21 09:52:22.420000, downloadCount=53, voteCount=0, usabilityRating=0.5882353
-- ref=meliodaz/crsp-with-mkt-ret-68-24, title=crsp_with_mkt_ret_68_24, size=1124381503, lastUpdated=2025-05-31 04:45:57.993000, downloadCount=883, voteCount=0, usabilityRating=0.23529412
-
-### `kaggle-files` — `nitirajkulkarni/crsp-stock-performance`
-- name=CRSP_stock_data.csv, size=212510, creationDate=2024-06-21 09:52:23.806000
+- ref=meliodaz/crsp-with-mkt-ret-68-24, title=crsp_with_mkt_ret_68_24, size=1124381503, lastUpdated=2025-05-31 04:45:57.993000, downloadCount=884, voteCount=0, usabilityRating=0.23529412
 
 ### `kaggle-files` — `meliodaz/crsp-with-mkt-ret-68-24`
 - name=crsp_data_dump_daily.csv, size=5263006843, creationDate=2025-05-31 04:48:19.286000
@@ -49,6 +48,9 @@
 - name=bac_monthly_data.parquet, size=96774971, creationDate=2025-06-01 23:52:40.411000
 - name=bac_monthly_ret.parquet, size=8778, creationDate=2025-06-01 23:52:39.271000
 - name=bac_monthly_retv2.parquet, size=15205, creationDate=2025-06-01 23:52:39.250000
+
+### `kaggle-files` — `sinyeesim/f2-stock-market-return-crsp`
+- name=Stock Market Return.csv, size=8123, creationDate=2025-02-18 05:35:05.377000
 
 ### `kaggle-datasets` — `financial statements SEC`
 - ref=blixture/apple-stocks, title=Apple Inc. (AAPL) — SEC Financial Facts and Filing, size=1097037, lastUpdated=2026-10-20 10:39:42.227000, downloadCount=2274, voteCount=31, usabilityRating=1
@@ -89,6 +91,13 @@
 - doi=10.17605/osf.io/k9hua, title=Phase 3: Post-Earnings Announcement Drift in Large-Cap US Equities (2003-2024), publisher=OSF Registries, year=2026, url=https://osf.io/k9hua/
 - doi=10.17605/osf.io/a7dvh, title=Phase 3: Post-Earnings Announcement Drift in Large-Cap US Equities (2003-2024), publisher=OSF Registries, year=2026, url=https://osf.io/a7dvh/
 - doi=10.17605/osf.io/peh9c, title=Phase 2: Cross-Sectional Momentum and Fundamentals in Survivorship-Free S&amp;P 500 Universe, publisher=OSF Registries, year=2026, url=https://osf.io/peh9c/
+
+### `datacite` — `prefix:10.3886 AND (stock OR "bond premium" OR commodity)`
+- doi=10.3886/e239798v1-226314, title=HIFLD OPEN POL Terminals, publisher=ICPSR - Interuniversity Consortium for Political and Social Research, year=2025, url=https://www.datalumos.org/datalumos/project/239798/version/V1/view?path=/datalumos/239798/fcr:versions/V1/pol-terminals-1-shapefile.zip&type=file
+- doi=10.3886/icpsr319140.v5, title=National Accounts for the Stock of Human Time Replication Data and Code, publisher=ICPSR - Interuniversity Consortium for Political and Social Research, year=2026, url=https://www.icpsr.umich.edu/sites/icpsr/view/studies/319140/versions/V5
+- doi=10.3886/icpsr319140, title=National Accounts for the Stock of Human Time Replication Data and Code, publisher=ICPSR - Interuniversity Consortium for Political and Social Research, year=2026, url=https://www.icpsr.umich.edu/sites/icpsr/view/studies/319140
+- doi=10.3886/e261083v1, title=Estimating environmental co-benefits of U.S. low-carbon pathways using the GCAM-USA integrated assessment model, publisher=ICPSR - Interuniversity Consortium for Political and Social Research, year=2026, url=https://www.datalumos.org/datalumos/project/261083/version/V1/view
+- doi=10.3886/e261083, title=Estimating environmental co-benefits of U.S. low-carbon pathways using the GCAM-USA integrated assessment model, publisher=ICPSR - Interuniversity Consortium for Political and Social Research, year=2026, url=https://www.datalumos.org/datalumos/project/261083/view
 
 ### `huggingface` — `crsp`
 - id=Azikaban/CRSP-Computate-Alternative, downloads=210, likes=0, lastModified=2026-11-09T04:35:53.000Z
