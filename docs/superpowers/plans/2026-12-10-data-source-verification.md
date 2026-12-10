@@ -80,13 +80,13 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
 ### Task 2: Phase 1 (Source inventory)
 
 **Files:**
-- Create: `code/profile.py`, `code/inventory.py`, `code/run.py`
+- Create: `code/table_profile.py`, `code/inventory.py`, `code/run.py`
 - Create results: `inventory.csv`, `_inventory_summary.json`, `<date>-phase1-inventory.md`
-- Test: `code/tests/test_profile.py`, `code/tests/test_inventory.py`, `code/tests/test_run.py`
+- Test: `code/tests/test_table_profile.py`, `code/tests/test_inventory.py`, `code/tests/test_run.py`
 
 **Interfaces:**
 - Consumes: `RunMeta` (Task 1); `ggTrader.data.bars.connect_readonly() -> Any`.
-- Produces in `profile.py`:
+- Produces in `table_profile.py`:
   - `TableProfile` frozen dataclass: `rows: int`, `columns: tuple[str, ...]`, `date_column: str | None`, `date_min: str | None`, `date_max: str | None`, `duplicate_keys: int | None`, `impossible_dates: int`
   - `profile_parquet(path: Path, *, date_column: str | None = None, key_columns: Sequence[str] = ()) -> TableProfile` (reads only the named columns)
   - `profile_csv(path: Path, *, date_column: str | None = None, key_columns: Sequence[str] = (), delimiter: str = ",") -> TableProfile`
@@ -107,7 +107,7 @@ Each phase lands as its own branch and merge, after the orchestrator's `--full` 
   - `test_held_specs_cover_spec_list`: ids for CRSP daily, McGill, Yahoo daily, frozen Yahoo, SPY 1993-99, SEC loads, spread, OSAP predictors, S&P 500 membership, forward collection, Gu-Kelly-Xiu, insider trades, SEC company facts, SPY holdings, S&P 500 membership features, Quandl WIKI, Stooq, Arandkei, Finzdata, Fama-French, Shiller, Alpaca SPY minute bars, Massive, State Street, ProShares all present.
   - `test_help_has_no_side_effects`: `run.py --help` exits 0 without importing `pyarrow`.
 - [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Expected: FAIL.
-- [ ] **Step 3: Implement `profile.py`, `inventory.py` and `run.py --phase 1`.** Build `HELD_SOURCE_SPECS` from the [inventory](../../database-inventory-2026-11-26.md) and the [data README](/media/thesix/ggTrader-data/README.md). Inspect the live schema read-only before querying and use chunk-aware counts for compressed hypertables (`public.ohlcv` is filtered by venue and interval). Where no public-date column exists, write `none` and say so in `note`.
+- [ ] **Step 3: Implement `table_profile.py`, `inventory.py` and `run.py --phase 1`.** Build `HELD_SOURCE_SPECS` from the [inventory](../../database-inventory-2026-11-26.md) and the [data README](/media/thesix/ggTrader-data/README.md). Inspect the live schema read-only before querying and use chunk-aware counts for compressed hypertables (`public.ohlcv` is filtered by venue and interval). Where no public-date column exists, write `none` and say so in `note`.
 - [ ] **Step 4: Run to confirm pass,** then `ruff check .` and `ruff format --check .`.
 - [ ] **Step 5: Run Phase 1 live.** `scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 1`. Expected: `inventory.csv` and `_inventory_summary.json` with `elapsed_s` and `peak_rss_kib`.
 - [ ] **Step 6: Write the Phase 1 report** from the template using only numbers in the CSV and JSON. State which counts differ from the 2026-11-26 inventory.
