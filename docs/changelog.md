@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-10. Added `b5_ledger_backup.py` and its timer units: after each B5 capture it checks the ledger, copies
+  it with its sidecar files to `/media/thesix/ggTrader-data/b5-ledger-backups/` and `~/b5-ledger-backups/` under both
+  capture locks, re-checks the copy and writes `SHA256SUMS.txt`, skipping a copy when nothing changed. Also a one-shot
+  Telegram reminder for 2026-12-18 (SPY Q4 declaration check). New files only; no pinned file, ledger record or
+  registration changed. Installation follows two independent reviews.
+
 - 2026-12-10. The owner accepted the B5 receipt rule (Gate 1 (Receipt rule)): a payout counts as arrived on
   State Street's published payable date at the published amount, labeled "modeled receipt, not a bank deposit".
   The receipt tool already writes that basis, so no code changed. Intake stays manual; the daily check flags a
