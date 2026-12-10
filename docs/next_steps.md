@@ -341,6 +341,7 @@ Each decision stands alone, so answering one does not answer the others. The rea
 | Forward collection of share counts (a weekly job that retries on each trading day of the week) | Weekdays, 15:30 Pacific. |
 | Forward collection health report (price coverage, gaps and newly ended stocks, written to the system journal) | Saturdays, 09:00 Pacific. |
 | Membership check (is our list of S&P 500 members still current) | Saturdays, 06:00 Pacific. Look for its heartbeat message. |
+| B5 ledger backup copies (manual, no timer yet) | Two copies made 2026-12-10 in `/media/thesix/ggTrader-data/b5-ledger-backups/` and `~/b5-ledger-backups/`. The owner allows and encourages more copies; a timed copy after each evening capture is proposed. |
 | Database dump (a full backup copy) | Sundays, 04:30 Pacific. |
 | Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Last slot 2027-11-03. Its supervision job is paused (since 2026-11-06, reason unknown), so the manual checks under calendar actions below apply. |
 | C8 Option A SPY/SSO daily capture (`ggtrader-c8-capture.timer`, read-only ledger append into `data/c8_option_a/prospective-c8-2026-12-10`, no orders) | Weekdays, 20:30 Eastern (17:30 Pacific). Enabled 2026-12-09. |
