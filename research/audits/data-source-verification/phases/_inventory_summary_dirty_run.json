@@ -1,0 +1,112 @@
+{
+  "started_utc": "2026-12-10T18:13:04.915227+00:00",
+  "elapsed_s": 296.59229995499845,
+  "peak_rss_kib": 229488,
+  "provenance": {
+    "git_sha": "0e48ab75ebc08eb9125d2f43aac270613d087287",
+    "git_dirty": true,
+    "diff_sha256": "b360200da1dccc6ca13a29d0cdfe1b59487c8596d309b989ee89839653c9476a",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "date_limits": {
+    "first": "1900-01-01",
+    "last": "2026-12-11"
+  },
+  "inventory_sha256": "2c465a56e8c923aec6ba65879d16c3636ec4c110ed099e9ea680a0b50c2827f4",
+  "resumed_file_sources": [],
+  "sources": 61,
+  "sources_by_status": {
+    "held-loaded": 19,
+    "held-not-loaded": 17,
+    "candidate": 25
+  },
+  "measured_sources": 34,
+  "held_sources_without_count": [
+    "alpaca-sip",
+    "proshares"
+  ],
+  "sources_with_public_date": 5,
+  "comparison": {
+    "reference": "docs/database-inventory-2026-11-26.md",
+    "exact_counts": {
+      "crsp-daily": {
+        "previous": 68879302,
+        "current": 68879302
+      },
+      "mcgill": {
+        "previous": 273373,
+        "current": 273373
+      },
+      "crsp-derived-bars": {
+        "previous": 68879302,
+        "current": 68879302
+      },
+      "yahoo-daily": {
+        "previous": 5777834,
+        "current": 5777834
+      },
+      "frozen-yahoo": {
+        "previous": 5777834,
+        "current": 5777834
+      },
+      "spy-1993-99": {
+        "previous": 1749,
+        "current": 1749
+      },
+      "sec-loads-4-through-9": {
+        "previous": 24381694,
+        "current": 24381694
+      },
+      "sec-saved-responses": {
+        "previous": 706,
+        "current": 706
+      },
+      "sp500-membership-vintages": {
+        "previous": 3,
+        "current": 4
+      },
+      "sp500-latest-vintage-periods": {
+        "previous": 1269,
+        "current": 1271
+      },
+      "form4-transactions": {
+        "previous": 783982,
+        "current": 783982
+      },
+      "forward-collection": {
+        "previous": 0,
+        "current": 203280
+      },
+      "gu-kelly-xiu": {
+        "previous": 4117300,
+        "current": 4117300
+      },
+      "spy-holdings-files": {
+        "previous": 26,
+        "current": 26
+      }
+    },
+    "approximate_reference_counts": {
+      "insider-trades": {
+        "previous_approx": 3470000,
+        "current": 3469846
+      },
+      "sec-company-facts": {
+        "previous_approx": 82000000,
+        "current": 82208106
+      }
+    },
+    "previous_sp500_vintage_end": "2026-11-04",
+    "latest_sp500_vintage": {
+      "load_id": 4,
+      "start": "1996-01-02",
+      "end": "2026-12-04"
+    },
+    "whole_hypertable_bytes": {
+      "kaggle_crsp.daily": 2019598336,
+      "market.daily_bars": 914341888,
+      "public.ohlcv": 13345120256
+    }
+  }
+}
