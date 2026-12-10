@@ -26,6 +26,7 @@ from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
 
+from gap_diagnostics import measure_daily_gap
 from runmeta import RunMeta
 from table_profile import MIN_DATE, TableProfile, latest_date, profile_parquet
 
@@ -39,6 +40,7 @@ PRICE_START = "1999-12-01"
 SAMPLE_SIZE = 200
 SAMPLE_SEED = 42
 LARGEST_GAPS = 10
+PERMNO_LIMIT = 1 << 31
 DAY_MASK = (1 << 32) - 1
 EPOCH = date(1970, 1, 1)
 DELISTING_COLUMNS = {
@@ -81,8 +83,8 @@ def _key_counts(parquet: ParquetFile, rows: int) -> tuple[int, int, dict[int, in
         if batch["permno"].null_count or day.null_count:
             raise ValueError("CRSP permno and date must be present to count duplicate keys")
         identifiers = np.asarray(batch["permno"], dtype=np.int64)
-        if ((identifiers < 0) | (identifiers > DAY_MASK)).any():
-            raise ValueError("CRSP permno is outside the 32-bit range used to count duplicate keys")
+        if ((identifiers < 0) | (identifiers >= PERMNO_LIMIT)).any():
+            raise ValueError("CRSP permno is outside the 31-bit range used to pack duplicate keys")
         date_numbers = np.asarray(pc.cast(day, pa.int32()), dtype=np.int64)
         # One packed integer per pair bounds memory while catching repeats across row groups.
         keys[offset : offset + len(batch)] = (identifiers << 32) | (date_numbers & DAY_MASK)
@@ -229,7 +231,7 @@ def _matched_months(crsp_prices: pd.DataFrame, yahoo_prices: pd.Series) -> pd.Da
 
 
 def compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]:
-    """Compare sampled CRSP stocks with the default stored Yahoo daily closes."""
+    """Compare sampled stocks and retain daily evidence for the largest gaps."""
     links = _published_links(conn)
     by_permno = {permno: (symbol, first_yf) for _, permno, symbol, first_yf in links}
     missing_links = set(permnos).difference(by_permno)
@@ -262,7 +264,11 @@ def compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]:
         price_only_difference=price_only, total_return_difference=total_return
     )
     price_worst = all_pairs.loc[price_only.abs().idxmax()].to_dict() if len(price_only) else None
-    top_total = all_pairs.loc[total_return.abs().nlargest(LARGEST_GAPS).index]
+    top_total = all_pairs.loc[total_return.abs().nlargest(LARGEST_GAPS).index].to_dict("records")
+
+    def daily_gap(gap: dict[str, Any]) -> dict[str, Any]:
+        return measure_daily_gap(gap, by_stock[gap["permno"]], closes[gap["symbol"]])
+
     return {
         "eval_start": EVAL_START,
         "eval_end": EVAL_END,
@@ -279,7 +285,11 @@ def compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]:
         },
         "total_return": {
             **summarize_differences(total_return),
-            "largest_differences": top_total.to_dict("records"),
+            "largest_differences": top_total,
+        },
+        "gap_diagnostics": {
+            "largest_price_only_gap": daily_gap(price_worst) if price_worst is not None else None,
+            "total_return_gaps": [daily_gap(gap) for gap in top_total],
         },
     }
 
@@ -297,13 +307,28 @@ def run_crsp(destination: Path) -> None:
             comparison = compare_with_yahoo(conn, sample)
 
     run_meta = metadata.as_dict()
-    result = {
+    measurements = {
         "started_utc": run_meta.pop("started_utc"),
         "elapsed_s": run_meta.pop("elapsed_s"),
         "peak_rss_kib": run_meta.pop("peak_rss_kib"),
         "provenance": run_meta,
+    }
+    diagnostics = comparison.pop("gap_diagnostics")
+    result = {
+        **measurements,
         "integrity": integrity,
         "yahoo_comparison": {"seed": SAMPLE_SEED, **comparison},
     }
+    gap_result = {
+        **measurements,
+        "eval_start": EVAL_START,
+        "eval_end": EVAL_END,
+        "crsp_sha256": integrity["sha256_actual"],
+        "yahoo_bars_sha256": comparison["yahoo_bars_sha256"],
+        "release_id": comparison["release_id"],
+        **diagnostics,
+    }
     path = write_json(destination / "_crsp_check.json", result)
+    LOG.info("Wrote %s", path)
+    path = write_json(destination / "_crsp_gap_diagnostics.json", gap_result)
     LOG.info("Wrote %s", path)
