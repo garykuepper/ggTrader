@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-10. Made the first two byte-checked copies of the B5 capture ledger (the owner allowed
+  any number of copies) and pushed `main` to `origin` (`2967febc`). Data copies only; no code, pinned file or ledger
+  record changed.
+
 - 2026-12-10. Built the first two B5 close-out tasks on `feat/b5-completion`. Task 1 adds
   `b5_ledger_check.py`, run at 08:00 Eastern each weekday: it reports a missing session, a price
   stamped before the close or after the 09:00 fallback, a missed morning action capture, a pin
