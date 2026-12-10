@@ -1,0 +1,256 @@
+# Data Source Verification Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Status** Planned.
+
+**Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
+
+**Architecture:** One study, `research/audits/data-source-verification/`. Small focused modules under `code/` each do one job (download with hash, profile a file, check one held source, cross-check, verdict validation). `code/run.py` is a thin entry point with one subcommand per phase. Each phase writes raw JSON or CSV beside a dated report. Phases 1 to 5 read and download only; nothing writes to the database.
+
+**Tech Stack:** Python 3, `pyarrow`, `pandas`, `psycopg2` through `ggTrader.data.bars.connect_readonly`, stdlib `urllib`/`hashlib`/`csv`, the `kaggle` CLI, `pytest` via `scripts/run_tests.sh`, `scripts/study.py`, `scripts/run_capped.sh`, Ruff.
+
+**Spec:** [2026-12-10-data-source-verification-design.md](../specs/2026-12-10-data-source-verification-design.md). Read it first. It defines each phase, each gate and the owner decisions this plan relies on.
+
+## Global Constraints
+
+- One study home: `research/audits/data-source-verification/`, scaffolded with `scripts/study.py new audits data-source-verification --kind audit --placement 3`. One dated report per phase from `research/TEMPLATE-research-report.md`; raw JSON or CSV sits beside it.
+- New downloads go to a new dated folder under `/media/thesix/ggTrader-data/`, never into the repo. Every file gets a SHA-256 and a `MANIFEST.json` row. No download cap (owner, 2026-12-10); check free space first.
+- Zero database writes. Zero edits to any existing file under `/media/thesix/ggTrader-data/`. No paid data.
+- A login, payment card, CAPTCHA, HTTP 401, 403 or 429 is recorded and the lead moves on.
+- The SEC contact line from `~/.config/ggtrader/sec_contact` goes only in the request header to hosts ending `.sec.gov`. It never appears in prompts, code, logs, reports, manifests, error text or commits, and no other service receives it.
+- Search `kaggle` first for a data task. Never print `~/.kaggle/access_token`.
+- Heavy jobs (any full read of CRSP or OSAP) run one at a time through `scripts/run_capped.sh`. Each result JSON records `elapsed_s` and `peak_rss_kib`.
+- Remeasure every count and date range from the live file or table. A copied number is labelled as copied.
+- Reports use no go or no-go labels and define each technical term in the sentence that uses it.
+- Targeted tests only through `scripts/run_tests.sh <paths>`; never bare pytest. The orchestrator runs `--full` before each merge point. If `--studies` reports more collected tests than `STUDIES_MIN_COLLECTED` in `tests/tiers.py`, raise the constant in the same commit.
+- Python: PEP 8, Google docstrings, type every argument and return, lines at most 100 characters, `argparse` and `main()` with `if __name__ == "__main__"`, `bootstrap(__file__)` before sibling imports, tests in `code/tests/` with `pytestmark = pytest.mark.study`. A study never imports another study's `code/`.
+- Docs move with the work: each task that finishes a phase updates the roadmap row, this plan's status line, [next steps](../../next_steps.md) and the [changelog](../../changelog.md) in the same commit.
+
+## Review Focus
+
+- **Short or truncated download looks complete.** A body shorter than its declared length must be marked incomplete, never hashed as a finished file. Pinned in Task 1 (`test_download_short_body_marked_incomplete`).
+- **HTML landing page saved as a data file.** A page served under a `.csv` or `.parquet` name must be rejected. Pinned in Task 1 (`test_html_body_rejected_for_data_dest`).
+- **SEC contact leaks.** The contact must be absent from manifests, records, error strings and redirects off `sec.gov`. Pinned in Task 1 (`test_contact_absent_from_record_manifest_and_errors`, `test_redirect_off_sec_drops_contact`).
+- **OSAP rows dated after the audit date count as available.** Month labels after the as-of month must be counted separately and never as usable. Pinned in Task 4 (`test_future_rows_reported_separately`).
+- **CRSP negative prices distort the Yahoo comparison.** CRSP stores a bid-ask midpoint as a negative price; returns and comparisons must use the absolute value. Pinned in Task 3 (`test_negative_price_uses_absolute_value`).
+
+---
+
+## Merge points
+
+Each phase lands as its own branch and merge, after the orchestrator's `--full` run and two independent reviews from different vendors. Merge point 1 follows Task 2 (Gate 1), point 2 follows Task 6 (Gate 2), point 3 follows Task 7 (Gate 3), point 4 follows Task 8 (Gate 4), point 5 follows Task 9 (Gate 5), point 6 follows Task 10 (Gate 6). Phases 3 and 4 touch one study folder, so run them in order, Task 7 then Task 8.
+
+### Task 1: Scaffold the study, the download primitive and the SEC fetcher
+
+**Files:**
+- Scaffold: `research/audits/data-source-verification/`
+- Create: `code/download.py`, `code/sec_fetch.py`, `code/runmeta.py`
+- Test: `code/tests/test_download.py`, `code/tests/test_sec_fetch.py`, `code/tests/test_runmeta.py`
+
+**Interfaces:**
+- Produces in `download.py`:
+  - `Opener = Callable[[urllib.request.Request, float], Any]` (never follows redirects itself)
+  - `DownloadRecord` frozen dataclass: `source_id: str`, `url: str`, `path: str`, `sha256: str`, `bytes: int`, `expected_bytes: int | None`, `http_status: int | None`, `content_type: str`, `complete: bool`, `error: str | None`
+  - `new_download_dir(root: Path, slug: str, today: date) -> Path` creates `<root>/<slug>-<YYYY-MM-DD>`, raises `FileExistsError` if present
+  - `download_file(url: str, dest: Path, *, source_id: str, headers_for: Callable[[str], Mapping[str, str]] | None = None, timeout: float = 60.0, opener: Opener | None = None, max_redirects: int = 5) -> DownloadRecord`
+  - `write_manifest(dest_dir: Path, records: Sequence[DownloadRecord]) -> Path`
+- Produces in `sec_fetch.py`: `DEFAULT_CONTACT_PATH: Path`, `SecUserAgentMissing(RuntimeError)`, `load_contact_line(path: Path = DEFAULT_CONTACT_PATH) -> str`, `sec_headers_for(contact_line: str) -> Callable[[str], dict[str, str]]`, `download_sec_file(url: str, dest: Path, *, source_id: str, contact_path: Path = DEFAULT_CONTACT_PATH, opener: Opener | None = None) -> DownloadRecord`
+- Produces in `runmeta.py`: `RunMeta` context manager; on exit `.as_dict()` returns `started_utc`, `elapsed_s`, `peak_rss_kib` (from `resource.getrusage`) and `ggTrader.utils.binding.binding()` (`git_sha`, `git_dirty`, ...).
+
+- [ ] **Step 1: Scaffold.** Run `.venv/bin/python scripts/study.py new audits data-source-verification --kind audit --placement 3`. Expected: study folder with `code/`, `code/tests/`, `README.md`, brief template and `study.toml`. Fill the brief with the spec's question and the six phases; remove scaffold stubs that no task uses.
+- [ ] **Step 2: Write failing tests** with a fake `Opener` (a callable returning canned status, headers and body chunks):
+  - `test_download_records_sha256_and_complete`: 3-byte body, `Content-Length: 3` gives `complete=True` and the known SHA-256.
+  - `test_download_short_body_marked_incomplete`: declared 10, sent 5 gives `complete=False`, `error == "short_read"`, and no file left at `dest`.
+  - `test_html_body_rejected_for_data_dest`: body `<!doctype html>...` with `dest` ending `.csv` gives `error == "html_not_data"` and no file at `dest`.
+  - `test_blocked_status_not_retried`: HTTP 403 makes exactly one opener call and `error == "blocked:HTTP 403"`; same for 401 and 429.
+  - `test_existing_dest_not_overwritten`: existing `dest` raises `FileExistsError` before any request.
+  - `test_redirect_followed_per_hop_headers`: a 302 to another host calls `headers_for` once per hop with that hop's URL.
+  - `test_manifest_has_no_headers`: manifest JSON keys are exactly the `DownloadRecord` fields.
+  - `test_contact_sent_only_to_sec_hosts`: `sec_headers_for("c")("https://www.sec.gov/x") == {"User-Agent": "c"}` and `{}` for `https://example.com/x` and for `https://sec.gov.evil.com/x`.
+  - `test_redirect_off_sec_drops_contact`: `download_sec_file` redirected from sec.gov to another host sends no `User-Agent` on the second hop.
+  - `test_contact_absent_from_record_manifest_and_errors`: with contact `secret-line`, the record, the manifest text and every error string for a 403 and a timeout exclude `secret-line`.
+  - `test_missing_contact_file_raises_without_contents`: a missing or empty file raises `SecUserAgentMissing` whose message names only the file name.
+  - `test_runmeta_records_elapsed_and_peak`: `elapsed_s >= 0` and `peak_rss_kib > 0`.
+- [ ] **Step 3: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Expected: FAIL, modules missing.
+- [ ] **Step 4: Implement** the three modules to the signatures above. Streaming writes to `dest.with_name(dest.name + ".part")`, renamed only when complete. HTML detection reuses the idea of a leading `<!doctype html`/`<html` check. Redirects are followed manually up to `max_redirects`, recomputing `headers_for(hop_url)` per hop. Timeouts and other exceptions become `error` text built from the exception class name only.
+- [ ] **Step 5: Run to confirm pass.** Same command. Expected: PASS. Then `ruff check .` and `ruff format --check .`.
+- [ ] **Step 6: Commit.** `git add research/audits/data-source-verification && git commit -m "feat(audit): scaffold data-source-verification with download and SEC fetch"`.
+
+### Task 2: Phase 1 (Source inventory)
+
+**Files:**
+- Create: `code/profile.py`, `code/inventory.py`, `code/run.py`
+- Create results: `inventory.csv`, `_inventory_summary.json`, `<date>-phase1-inventory.md`
+- Test: `code/tests/test_profile.py`, `code/tests/test_inventory.py`, `code/tests/test_run.py`
+
+**Interfaces:**
+- Consumes: `RunMeta` (Task 1); `ggTrader.data.bars.connect_readonly() -> Any`.
+- Produces in `profile.py`:
+  - `TableProfile` frozen dataclass: `rows: int`, `columns: tuple[str, ...]`, `date_column: str | None`, `date_min: str | None`, `date_max: str | None`, `duplicate_keys: int | None`, `impossible_dates: int`
+  - `profile_parquet(path: Path, *, date_column: str | None = None, key_columns: Sequence[str] = ()) -> TableProfile` (reads only the named columns)
+  - `profile_csv(path: Path, *, date_column: str | None = None, key_columns: Sequence[str] = (), delimiter: str = ",") -> TableProfile`
+  - `profile_sql_table(conn: Any, table: str, *, date_column: str | None = None, where: str = "") -> TableProfile` (only `SELECT`)
+  - Impossible dates are those before 1900-01-01 or after today plus one day, counted and excluded from `date_min`/`date_max`.
+- Produces in `inventory.py`:
+  - `SourceRow` frozen dataclass: `source_id`, `family`, `status` (`held-loaded`, `held-not-loaded`, `candidate`), `location`, `fields`, `stock_id` (`PERMNO`, `ticker`, `CUSIP`, `none`), `date_span`, `rows: int | None`, `public_date_column` (a column name or `none`), `unblocks`, `measured_utc`, `note`
+  - `HELD_SOURCE_SPECS: tuple[HeldSpec, ...]` covering every held source listed under Phase 1 of the spec
+  - `candidate_rows(summary_path: Path) -> list[SourceRow]` reads the earlier audit's `_summary.json` and returns 25 candidate rows
+  - `build_inventory(conn: Any, candidates_summary: Path) -> list[SourceRow]`; `write_inventory_csv(rows: Sequence[SourceRow], path: Path) -> None`
+- Produces in `run.py`: `main(argv: list[str] | None = None) -> int` with `--phase {1,2,3,4,5,6}` and, for phase 2 only, `--only {crsp,osap,eps,other}` (Task 2 implements only `--phase 1`; later tasks add the rest; `--help` imports no pyarrow and touches no disk).
+
+- [ ] **Step 1: Write failing tests.**
+  - `test_profile_parquet_counts_rows_and_dates`, `test_profile_csv_counts_duplicates_on_keys`, `test_profile_counts_impossible_dates_separately` (a `1000-01-01` and a far-future date are counted, excluded from min and max).
+  - `test_profile_sql_table_issues_only_select`: a fake connection records executed statements; every statement starts with `SELECT`.
+  - `test_candidate_rows_cover_25_audit_leads`: the earlier `_summary.json` yields 25 unique `source_id`s.
+  - `test_every_row_has_public_date_cell`: no row has an empty `public_date_column`.
+  - `test_held_specs_cover_spec_list`: ids for CRSP daily, McGill, Yahoo daily, frozen Yahoo, SPY 1993-99, SEC loads, spread, OSAP predictors, S&P 500 membership, forward collection, Gu-Kelly-Xiu, insider trades, SEC company facts, SPY holdings, S&P 500 membership features, Quandl WIKI, Stooq, Arandkei, Finzdata, Fama-French, Shiller, Alpaca SPY minute bars, Massive, State Street, ProShares all present.
+  - `test_help_has_no_side_effects`: `run.py --help` exits 0 without importing `pyarrow`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests -q`. Expected: FAIL.
+- [ ] **Step 3: Implement `profile.py`, `inventory.py` and `run.py --phase 1`.** Build `HELD_SOURCE_SPECS` from the [inventory](../../database-inventory-2026-11-26.md) and the [data README](/media/thesix/ggTrader-data/README.md). Inspect the live schema read-only before querying and use chunk-aware counts for compressed hypertables (`public.ohlcv` is filtered by venue and interval). Where no public-date column exists, write `none` and say so in `note`.
+- [ ] **Step 4: Run to confirm pass,** then `ruff check .` and `ruff format --check .`.
+- [ ] **Step 5: Run Phase 1 live.** `scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 1`. Expected: `inventory.csv` and `_inventory_summary.json` with `elapsed_s` and `peak_rss_kib`.
+- [ ] **Step 6: Write the Phase 1 report** from the template using only numbers in the CSV and JSON. State which counts differ from the 2026-11-26 inventory.
+- [ ] **Step 7: Gate 1 (Inventory complete).** Check: every spec-listed source has a row, every count was remeasured today, every `public_date_column` cell is filled or `none`. Run `scripts/study.py check research/audits/data-source-verification`. Update roadmap row, next steps, changelog and this plan's status in the same commit. Commit `feat(audit): phase 1 source inventory`.
+
+### Task 3: Phase 2 part 1 (CRSP daily check)
+
+**Files:**
+- Create: `code/check_crsp.py`; results `_crsp_check.json`; section in `<date>-phase2-held-data.md`
+- Test: `code/tests/test_check_crsp.py`
+
+**Interfaces:**
+- Consumes: `TableProfile`/`profile_parquet` and `RunMeta`.
+- Produces: `crsp_integrity(path: Path, sums_path: Path) -> dict[str, Any]` (SHA-256 against `SHA256SUMS.txt`; rows; distinct PERMNOs; date range; duplicate `(permno, date)` count; years with fewer than 240 distinct dates; share of negative `prc`; share-code counts; whether a delisting-return column exists; null `ret` count). `sample_permnos(permnos: Sequence[int], n: int, seed: int) -> list[int]`. `monthly_returns_from_daily(frame: pd.DataFrame) -> pd.Series` using `abs(prc)`. `summarize_differences(diff: pd.Series) -> dict[str, float]` (`n`, `median_abs_pts`, `p95_abs_pts`, `max_abs_pts`, `share_within_0_05pts`). `compare_with_yahoo(conn: Any, permnos: Sequence[int]) -> dict[str, Any]`.
+
+- [ ] **Step 1: Write failing tests.** `test_integrity_flags_duplicate_permno_date`; `test_integrity_reports_missing_delisting_column`; `test_sample_permnos_is_deterministic_for_seed`; `test_negative_price_uses_absolute_value` (a stock priced `-10, -11` gives a +10% month, not -10%); `test_summarize_differences_values` on a known series; `test_sha_mismatch_reported_not_raised`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_crsp.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement.** Read the 576 MB Parquet column by column. The PERMNO-to-ticker link comes from the stock-link table behind `market.stock_spans`; read its columns read-only and record them in the report. Yahoo bars come from `ggTrader.data.bars.load_bars` with its default source. Compare monthly returns over 2000-2024 for 200 linked PERMNOs (seed recorded in the JSON).
+- [ ] **Step 4: Run to confirm pass,** then Ruff.
+- [ ] **Step 5: Run live** under `GGT_RUN_MEM_MAX=6G scripts/run_capped.sh .venv/bin/python research/audits/data-source-verification/code/run.py --phase 2 --only crsp`. Expected: `_crsp_check.json` with `elapsed_s` and `peak_rss_kib`. Exit 75 means busy; wait, never bypass.
+- [ ] **Step 6: Write the CRSP section** of the Phase 2 report: what matched, what differed, and the missing delisting returns stated plainly.
+- [ ] **Step 7: Commit** `feat(audit): phase 2 CRSP daily check`.
+
+### Task 4: Phase 2 part 2 (OSAP predictor availability, candidate 7)
+
+**Files:**
+- Create: `code/check_osap.py`, `osap_lag_table.csv`; results `_osap_check.json`, `osap_coverage_by_predictor.csv`, `osap_coverage_by_year.csv`
+- Test: `code/tests/test_check_osap.py`
+
+**Interfaces:**
+- Consumes: `RunMeta`.
+- Produces: `predictor_coverage(path: Path, as_of_yyyymm: int) -> pd.DataFrame` (columns `predictor`, `first_yyyymm`, `last_yyyymm`, `nonnull_rows`, `nonnull_share`, `future_nonnull_rows`); `coverage_by_year(path: Path, predictors: Sequence[str]) -> pd.DataFrame`; `future_rows_summary(path: Path, as_of_yyyymm: int) -> dict[str, Any]`; `load_lag_table(path: Path) -> pd.DataFrame` (`predictor`, `documented_lag_months` nullable, `source_locator`, `lag_class`); `earliest_usable_yyyymm(yyyymm: int, lag_months: int) -> int`; `compare_with_mcgill(osap: pd.DataFrame, mcgill: pd.DataFrame, pairs: Mapping[str, str]) -> pd.DataFrame` (correlation and shared-row count per pair).
+
+- [ ] **Step 1: Write failing tests.** `test_predictor_coverage_first_last_and_share`; `test_future_rows_reported_separately` (rows with `yyyymm` after `as_of` appear in `future_nonnull_rows` and are excluded from `nonnull_share`); `test_earliest_usable_adds_lag_across_year_end` (`202411 + 3 -> 202502`); `test_lag_table_covers_every_predictor_column` against a small fixture Parquet; `test_compare_with_mcgill_reports_correlation`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_osap.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement.** Read one predictor column at a time with the two key columns so memory stays bounded. Use `as_of_yyyymm = 202612` (the audit date's month); the report explains the 2027-11 labels.
+- [ ] **Step 4: Build the lag table.** Search the `gg-library` MCP for Chen and Zimmermann's "Open Source Cross-Sectional Asset Pricing" and record page locators for the lag rules. List the files in the OSAP dataset repo on Hugging Face and download the signal documentation file, if present, into a new dated folder with `download_file`. Write one row per predictor in `osap_lag_table.csv`. A predictor with no documented lag gets `documented_lag_months` empty and `lag_class = undocumented`.
+- [ ] **Step 5: Compare with McGill.** Read the McGill column names from `kaggle_chars.mcgill_of(2)`, choose a size pair and a book-to-market pair that exist in both sources, and record the chosen pairs in the JSON.
+- [ ] **Step 6: Run tests to pass, then run live** under `scripts/run_capped.sh` with `--phase 2 --only osap`. Expected: the three result files and `elapsed_s`, `peak_rss_kib`.
+- [ ] **Step 7: Write the OSAP section.** It states, with evidence, whether candidate 7's blocker is removed, the count of undocumented-lag predictors, and the earliest usable date per predictor class.
+- [ ] **Step 8: Commit** `feat(audit): phase 2 OSAP availability check`.
+
+### Task 5: Phase 2 part 3 (two earnings-estimate files)
+
+**Files:**
+- Create: `code/check_eps.py`; results `_eps_check.json`; downloads under `/media/thesix/ggTrader-data/eps-estimates-2026-12-10/`
+- Test: `code/tests/test_check_eps.py`
+
+**Interfaces:**
+- Consumes: `download_file`, `write_manifest`, `new_download_dir` (Task 1); `profile_parquet` (Task 2).
+- Produces: `EpsProfile` frozen dataclass (`rows`, `symbols`, `date_min`, `date_max`, `duplicate_symbol_dates`, `median_gap_days`); `profile_eps(path: Path) -> EpsProfile`; `classify_date_meaning(frame: pd.DataFrame) -> str` returning `snapshot_series`, `single_snapshot` or `event_dates`; `revision_counts(frame: pd.DataFrame) -> dict[str, int]` (symbol-and-period pairs with more than one distinct `avg_estimate_current_qtr` across dates); `compare_with_yfinance(frame: pd.DataFrame, symbols: Sequence[str]) -> dict[str, Any]`.
+
+- [ ] **Step 1: Write failing tests.** `test_classify_snapshot_series` (each symbol has at least 20 dates and a median gap of at most 31 days); `test_classify_single_snapshot` (one distinct date); `test_classify_event_dates` (a few irregular dates per symbol); `test_revision_counts_finds_changed_estimates`; `test_duplicate_symbol_dates_counted`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_eps.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement** to the signatures. `compare_with_yfinance` compares the latest file date's current-quarter average estimate with the live Yahoo estimate for 20 symbols and returns the spread of ratios. The report states it is a plausibility check, not a point-in-time check.
+- [ ] **Step 4: Download both files whole.** List each dataset's files through the Hugging Face tree API (`jwigginton/earnings-estimate-sp500`, `chuyin0321/earnings-estimate-stocks`), then fetch with `download_file` into a new dated folder and write the manifest. Expected: `complete=True` and the 74,376-byte and 123,905-byte sizes the earlier audit saw, or a recorded difference.
+- [ ] **Step 5: Run tests to pass, then run `--phase 2 --only eps`** live.
+- [ ] **Step 6: Write the EPS section.** Answer plainly: row count, symbols, date span, whether `date` is a snapshot date, revision count, and whether the files are a point-in-time history.
+- [ ] **Step 7: Commit** `feat(audit): phase 2 earnings-estimate files`.
+
+### Task 6: Phase 2 part 4 (McGill, spread, SEC, not-loaded files, forward collection)
+
+**Files:**
+- Create: `code/check_held_other.py`; results `_held_other_check.json`; closes the Phase 2 report
+- Test: `code/tests/test_check_held_other.py`
+
+**Interfaces:**
+- Consumes: `profile_parquet`, `profile_csv`, `profile_sql_table`, `RunMeta`.
+- Produces: `coverage_ratio_by_year(conn: Any, table: str, universe_table: str) -> pd.DataFrame`; `spread_first_year(path: Path) -> int | None`; `not_loaded_profiles(paths: Mapping[str, Path]) -> dict[str, TableProfile]`; `expected_trading_days(start: date, end: date, holidays: Sequence[date]) -> list[date]`; `forward_collection_report(conn: Any, since: date) -> dict[str, Any]` (days collected, missed expected days, per-day row counts); `forward_vs_yahoo(conn: Any, days: Sequence[date]) -> dict[str, float]`.
+
+- [ ] **Step 1: Write failing tests.** `test_expected_trading_days_skips_weekends_and_holidays`; `test_forward_report_lists_missed_days` on a fake connection; `test_spread_first_year_reads_min_date`; `test_not_loaded_profiles_flags_impossible_dates`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_check_held_other.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement.** Read table names for the forward collector from `src/ggTrader/data/forward.py`. Profile every file in the inventory's "Downloaded but not loaded" table read-only, including Gu-Kelly-Xiu (3.8 GB; run those under `scripts/run_capped.sh`). Remeasure what the McGill `large_stocks_only` and OSAP and spread `unaudited_sample` labels cover and report the spread file's first year, which the load notes left unstated. Insider-trade dates are filtered for impossible values before any extrema are reported.
+- [ ] **Step 4: Run tests to pass, then run `--phase 2 --only other`** live.
+- [ ] **Step 5: Finish the Phase 2 report** with a verdict line and an earliest-usable date for every held source.
+- [ ] **Step 6: Gate 2 (Held data known).** Check: every held source has a verdict and an earliest-usable date, and the OSAP section answers candidate 7 with evidence. Run `scripts/study.py check`, update roadmap, next steps and changelog. Commit `feat(audit): phase 2 held-data checks complete`.
+
+### Task 7: Phase 3 (Download and profile the partial leads)
+
+**Files:**
+- Create: `code/leads.py`; results `_phase3_leads.json`; `<date>-phase3-partial-leads.md`; downloads under `/media/thesix/ggTrader-data/free-leads-2026-12-10/`
+- Test: `code/tests/test_leads.py`
+
+**Interfaces:**
+- Consumes: `download_file`, `write_manifest`, `new_download_dir`, `profile_csv`, `profile_parquet`.
+- Produces: `LeadPlan` frozen dataclass (`lead_id`, `route` in `http|kaggle|hf|zenodo`, `targets: tuple[str, ...]`, `profile_kind` in `csv|parquet|json|pdf|sample`, `questions: tuple[str, ...]`); `LEAD_PLANS: tuple[LeadPlan, ...]`; `SKIPPED: Mapping[str, str]` (`meliodaz-crsp-68-24`: held filename); `run_lead(plan: LeadPlan, dest_dir: Path, *, opener: Opener | None = None) -> dict[str, Any]`.
+
+- [ ] **Step 1: Write failing tests.** `test_lead_plans_cover_phase3_ids` (`cboe-vix3m`, `chicagofed-nfci`, `wikimedia-pageviews`, `equitai-pit-scores`, `finzdata-2008-delisted`, `meliodaz-daily-crsp`, `dolthub-options`, `options-dataset-hist`, `gdelt-v2`, `brauer-fx-etf-pdf`, `peru-gdp-zenodo`); `test_skipped_records_reason`; `test_run_lead_records_block_and_moves_on` (a 403 yields an error record, not an exception).
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_leads.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement** `LEAD_PLANS` from the spec's Phase 3 table. Kaggle routes use `kaggle datasets download` with the dataset names the earlier audit recorded in its `_summary.json`. The `questions` field holds the table's "what the profile must answer" text for each lead.
+- [ ] **Step 4: Run tests to pass,** then `--phase 3` live. Expected: each lead has a hash and a profile or a written reason.
+- [ ] **Step 5: Read the Bräuer PDF in full.** Extract text with the PDF library listed in `pyproject.toml` (else `pdftotext`), then read the abstract and conclusion and write the forecast-direction sentence with page locators in the report (candidate A6).
+- [ ] **Step 6: Write the Phase 3 report,** one row per lead with the profile fields and any unanswered question.
+- [ ] **Step 7: Gate 3 (Partial leads profiled).** Check: each lead has a downloaded file with a hash or a written reason. Update docs. Commit `feat(audit): phase 3 partial leads profiled`.
+
+### Task 8: Phase 4 (Retry the unverified and blocked leads)
+
+**Files:**
+- Create: `code/retry.py`; results `_phase4_retries.json`; `<date>-phase4-retries.md`
+- Test: `code/tests/test_retry.py`
+
+**Interfaces:**
+- Consumes: `download_file`, `download_sec_file`, `write_manifest`.
+- Produces: `AttemptRecord` frozen dataclass (`lead_id`, `url`, `outcome`, `http_status`, `bytes`, `sha256`); `extract_data_links(html: str, base_url: str) -> list[str]` (absolute links ending `.csv`, `.xls`, `.xlsx`, `.zip`, `.json`, `.parquet`, `.gz`); `run_retries(plans: Mapping[str, Sequence[str]], fetch: Callable[[str, str], AttemptRecord], *, max_attempts: int = 2) -> dict[str, list[AttemptRecord]]`.
+
+- [ ] **Step 1: Write failing tests.** `test_extract_data_links_resolves_relative_urls`; `test_run_retries_stops_after_two_attempts` (a third candidate is never fetched); `test_run_retries_stops_early_on_success`; `test_blocked_lead_not_retried` (a 403 ends that lead's attempts).
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_retry.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement.** Candidate URLs for each lead come from fetching its landing page and calling `extract_data_links`. Leads: `eia-natgas`, `eia-heating-oil`, `bis-cbpol`, `fraser-h15` (longer read limit), `marketparquet`, `finra-reg-sho`, `osbap-bond-panel`, `sffed-usmpd`, `turtletrader-futures`. `sec-edgar-logs` and `sec-nport` go through `download_sec_file` only.
+- [ ] **Step 4: Run tests to pass,** then `--phase 4` live. Each success is profiled with `profile_csv` or `profile_parquet` and hashed into a new dated folder.
+- [ ] **Step 5: Write the Phase 4 report.** Each lead shows retrieved data or one plain reason. A landing page with no download link is described, not called dead.
+- [ ] **Step 6: Gate 4 (No unexplained failures).** Update docs, run `scripts/study.py check`, commit `feat(audit): phase 4 retries`.
+
+### Task 9: Phase 5 (Cross-checks)
+
+**Files:**
+- Create: `code/crosscheck.py`, `pit_events.csv`; results `_phase5_crosschecks.json`; `<date>-phase5-crosschecks.md`
+- Test: `code/tests/test_crosscheck.py`
+
+**Interfaces:**
+- Produces: `compare_series(a: pd.Series, b: pd.Series, *, tolerance: float) -> dict[str, Any]` (`n_shared`, `max_abs_diff`, `share_within_tol`, `first_mismatch_date`); `DeadStockProbe` dataclass (`name`, `tickers`, `name_patterns`); `DEAD_STOCK_PROBES: tuple[DeadStockProbe, ...]` (the 11 names in the spec); `probe_presence(symbols: Mapping[str, tuple[str, str]], probe: DeadStockProbe) -> bool` (a ticker match counts only when its last date is before 2025-01-01, so a reused ticker such as WM does not count); `validate_pit_table(rows: Sequence[Mapping[str, str]]) -> list[str]` (problems: fewer than five dated events for a source, empty evidence URL, `matches` not `yes` or `no`).
+
+- [ ] **Step 1: Write failing tests.** `test_compare_series_finds_first_mismatch`; `test_probe_presence_ignores_reused_ticker`; `test_probe_presence_matches_ended_ticker`; `test_validate_pit_table_requires_five_events_per_source`; `test_dead_stock_probes_has_eleven_names`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_crosscheck.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement,** then run independent comparisons on the same dates: VIX3M against Yahoo `^VIX3M`; NFCI against the FRED copy (`https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI`) and, when a key-free vintage download works, ALFRED vintages for pre-2011 weeks; the Fama-French factors against Ken French's data library; OSAP size against CRSP price times shares outstanding.
+- [ ] **Step 4: Point-in-time table.** For each source that will feed a historical test, add five dated events to `pit_events.csv` with the value in our file, an evidence URL (a dated filing, press release or archived page) and `matches`. Run `validate_pit_table` on it.
+- [ ] **Step 5: Dead-stock presence.** For every source that has tickers or names, record each probe as present or absent. Absence is reported, never used to reject a source.
+- [ ] **Step 6: Run tests to pass,** then `--phase 5` live and write the report.
+- [ ] **Step 7: Gate 5 (Values trusted).** Every source feeding a test has an independent cross-check or a written statement that none exists. Update docs, commit `feat(audit): phase 5 cross-checks`.
+
+### Task 10: Phase 6 (Verdicts and unblock list)
+
+**Files:**
+- Create: `code/verdicts.py`, `verdicts.csv`; `<date>-data-source-verification.md` (the scoreboard report); update `docs/roadmap.md`, `docs/next_steps.md`, `docs/changelog.md`, `docs/history.md`, `research/WEB_RESEARCH_CANDIDATES.md` `Next` lines
+- Test: `code/tests/test_verdicts.py`
+
+**Interfaces:**
+- Consumes: `SourceRow`, `inventory.csv`.
+- Produces: `ALLOWED_VERDICTS = ("usable now", "usable with a fix", "dead")`; `validate_verdicts(rows: Sequence[Mapping[str, str]], inventory_ids: Collection[str]) -> list[str]` (problems: a source without a row, a verdict outside the allowed set, `usable with a fix` without a one-sentence fix and a size, `dead` without an evidence link, an empty `earliest_usable`); `check_plain_labels(text: str) -> list[str]` (flags the words go and no-go in either spelling).
+
+- [ ] **Step 1: Write failing tests.** `test_missing_source_row_reported`; `test_fix_requires_sentence_and_size`; `test_dead_requires_evidence_link`; `test_unknown_verdict_word_reported`; `test_check_plain_labels_flags_go_nogo_words`.
+- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_verdicts.py -q`. Expected: FAIL.
+- [ ] **Step 3: Implement,** then fill `verdicts.csv` with one row per inventory source: `source_id`, `verdict`, `fix`, `fix_size`, `earliest_usable`, `evidence`, `unblocks`, `load_order`. Every figure comes from a phase report or JSON; link each.
+- [ ] **Step 4: Write the scoreboard report** from the template. Run `validate_verdicts` and `check_plain_labels` on `verdicts.csv` and the report. Expected: empty lists.
+- [ ] **Step 5: Sync docs.** Roadmap row, next steps (including which sources now justify a load plan), changelog, history, and the candidates' `Next` lines. Run the `research-snapshot` skill so the verdict roster reflects the new blockers.
+- [ ] **Step 6: Gate 6 (Scoreboard reviewed).** Two reviewers from different vendors read the scoreboard against the raw JSON, and a stronger model rechecks every figure that reaches the report. Orchestrator runs `scripts/run_tests.sh --full -q`, `ruff check .`, `ruff format --check .` and `scripts/study.py check research/audits/data-source-verification`.
+- [ ] **Step 7: Commit** `feat(audit): data-source-verification scoreboard`.
