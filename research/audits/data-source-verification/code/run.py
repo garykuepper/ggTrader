@@ -106,6 +106,15 @@ def _phase_two_osap() -> None:
     run_osap(study_dir(__file__))
 
 
+def _phase_two_eps() -> None:
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    bootstrap(__file__)
+    from check_eps import run_eps
+
+    run_eps(study_dir(__file__))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse audit options and dispatch the enabled phase."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -121,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
         _phase_two_crsp()
     elif args.phase == 2 and args.only == "osap":
         _phase_two_osap()
+    elif args.phase == 2 and args.only == "eps":
+        _phase_two_eps()
     else:
         parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0
