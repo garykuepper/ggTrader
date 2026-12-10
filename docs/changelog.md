@@ -10,7 +10,7 @@
   payable date under both ledger locks and refreshes the pin file; its observation time cannot
   be backdated or set in the future. Two independent reviews (Claude Sonnet, Gemini Neon) found
   that the first version would have alarmed every day on the live ledger and missed a skipped
-  morning capture; both are fixed (`e5f66d28`) and a second review is pending. The full tier also
+  morning capture; both are fixed (`e5f66d28`). A second round (`d491fe7e`) fixed a price check that a late good revision could mask, lock waits too short for a 65-second capture, and receipt timing and amount handling, and added an acknowledgement file so an unrepairable gap does not alert forever. The full tier also
   needed the verify-pins count and a roadmap dash from `feebdcc7`, cherry-picked here. No pinned
   file, timer, ledger or registration changed. Installation remains.
 
