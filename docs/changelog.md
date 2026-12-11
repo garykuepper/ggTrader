@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-12-10. Refreshed the inventory and remaining held-data evidence
+  from clean commits. Forward collection reached 227,352 records through
+  December 10. The rerun had daily bars for all nine expected sessions from
+  November 30 to December 10. The historical availability dates remain unverified
+  for 35 of 38 held sources. [Inventory](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md),
+  [held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md).
+
 - 2026-12-10. The source inventory records its Git revision and working-tree
   state before publishing its tracked CSV. The previous run marked its own
   output as a working-tree change. [Preserved results](../research/audits/data-source-verification/phases/_inventory_summary_rejected_csv_write.json)

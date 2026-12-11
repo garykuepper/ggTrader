@@ -41,12 +41,12 @@ fields = (*module.RUN_TIMING_FIELDS, "git_sha", "git_dirty", "diff_sha256", "loc
 with TemporaryDirectory(dir=study) as scratch:
     for capture, result in (
         ("_held_other_first_capture_flat.json", "_held_other_first_attempt.json"),
-        ("_held_other_retry_capture_flat.json", "_held_other_check.json"),
+        ("_held_other_retry_capture_flat.json", "phases/_held_other_check_before_clean_rerun.json"),
     ):
         evidence = json.loads((study / "phases" / capture).read_text())
         metadata = {name: evidence.pop(name) for name in fields}
         assert metadata["git_dirty"] is False
-        output = Path(scratch) / result
+        output = Path(scratch) / Path(result).name
         module.write_held_result(output, evidence, metadata)
         assert output.read_bytes() == (study / result).read_bytes(), result
         print(result, "byte-identical")

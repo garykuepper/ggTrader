@@ -205,7 +205,11 @@ Rerun Phase 1 (Source inventory) from a clean commit. Commit the refreshed
 inventory before rerunning Phase 2 (Held data checks) with `--only other` so the
 second run can record a clean checkout and the exact inventory fingerprint.
 Reconcile both reports, then run the full suite before merge confirmation.
-The lead checks the refreshed evidence directly. Phase 1 has a clean recorded code revision and the CSV fingerprint matches the saved summary. Phase 2 is running.
+Both reruns recorded clean code revisions. Their saved inventory fingerprints
+match the CSV. The lead recomputed the changed results. Anthropic reviewed the
+earlier implementation. The lead's rerun check is self-verification. Gate 2
+remains open because the reruns did not establish historical availability for
+35 of 38 held sources.
 
 ### Task 7: Phase 3 (Download and profile the partial leads)
 

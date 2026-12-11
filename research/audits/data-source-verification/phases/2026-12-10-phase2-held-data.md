@@ -421,11 +421,11 @@ rows from 3,836,202,174 bytes. A file's schema, meaning its
 column names, and the duplicate-check fields are in the JSON.
 [File profiles](../_held_other_check.json), [inventory](../inventory.csv).
 
-| Source or input | Files | Rows | Observed valid span | Repeated keys or rows | Outside date rule | Blank or unreadable dates |
+| Source or input | Files | Rows | Span within date rule | Repeated keys or rows | Outside date rule | Blank or unreadable dates |
 |---|---:|---:|---|---:|---:|---:|
 | gu-kelly-xiu | 1 | 4,117,300 | 1957-01-31 to 2021-12-31 | 0 | 0 | 0 |
 | insider-trades | 1 | 3,469,846 | 1983-07-29 to 2026-05-06 | 143,658 | 20 | 0 |
-| sec-company-facts | 1 | 82,208,106 | 1932-08-04 to 2026-11-30 | 41,494 | 861 | 0 |
+| sec-company-facts | 1 | 82,208,106 | 1932-08-04 to 2026-12-12 | 41,494 | 860 | 0 |
 | sec-company-submissions | 1 | 289,381 | 2009-04-15 to 2026-11-19 | 12 | 0 | 0 |
 | spy-holdings | 26 | 13,046 | 2000 to 2025 | 1,460 | 0 | 0 |
 | sp500-membership-features | 3 | 3,633,154 | 2015-01-01 to 2025-12-31 | 0 | 0 | 0 |
@@ -462,7 +462,12 @@ The Massive file counts include every inspected pilot blob, and the row counts
 include only saved daily price observations.
 
 The common date rule excludes dates before 1900-01-01 and after one day past the
-audit date. The first run logged nine empty Stooq files. The earliest accepted
+current UTC date. The rerun crossed midnight UTC before scanning the SEC facts file.
+The upper limit moved from 2026-12-11 to 2026-12-12, so one more date label fell
+within the range. This label does not establish when the fact became public.
+[Earlier profile](_held_other_check_before_clean_rerun.json), [rerun profile](../_held_other_check.json).
+
+The first run logged nine empty Stooq files. The earliest accepted
 Stooq date, 1900-01-01, equals the lower cutoff and is probably a placeholder.
 The audit did not inspect those records further. [Empty-file log](2026-12-10-stooq-empty-file-log.txt).
 
@@ -475,14 +480,15 @@ availability checks before use in a test that imitates past decisions.
 
 ## 6. Forward collection
 
-From 2026-11-30 through 2026-12-09, the calendar shows 8 expected
-New York Stock Exchange trading sessions. The audit found 8
-days with a daily collection run and 8 days with bars.
-The missed-session list and the earlier-listing catch-up list are both empty. There were 12 total recorded runs
-(nasdaq+alpaca-sip 8, yahoo-shares 4). Share-count runs are separate from daily price and listing
-capture. A bar records prices over an interval. [Session results](../_held_other_check.json).
+From 2026-11-30 through 2026-12-10, the calendar shows 9 expected
+New York Stock Exchange trading sessions. The audit found 9
+days with a daily collection run and 9 days with bars.
+All sessions had a same-day capture. The audit counted 13 runs
+(nasdaq+alpaca-sip 9, yahoo-shares 4). Share-count runs are separate from daily price and listing
+capture. A bar records prices over an interval. The rerun adds the December 10 session
+and counts 11 more status rows with December 3 as their last-seen date. [Session results](../_held_other_check.json).
 
-The cutoff is 2026-12-10T21:43:26.874802+00:00. The audit counts sessions after
+The cutoff is 2026-12-10T23:58:05.602090+00:00. The audit counts sessions after
 14:31 Pacific and at least 15
 minutes after each exchange close. The service starts at 14:00 Pacific, with
 a one-minute scheduling precision and a 30-minute run limit. The study uses the
@@ -512,11 +518,12 @@ queries use these columns.
 | 2026-11-30 | 3 | 13,307 | 5,292 | 179 | 5,302 | 5,407 |
 | 2026-12-01 | 1 | 13,303 | 5,284 | 155 | 5,292 | 1 |
 | 2026-12-02 | 1 | 13,307 | 5,299 | 143 | 5,306 | 0 |
-| 2026-12-03 | 1 | 13,319 | 5,312 | 133 | 5,312 | 0 |
+| 2026-12-03 | 1 | 13,319 | 5,312 | 133 | 5,323 | 0 |
 | 2026-12-04 | 1 | 13,315 | 5,285 | 162 | 5,285 | 0 |
 | 2026-12-07 | 3 | 13,307 | 5,307 | 157 | 5,307 | 5,400 |
 | 2026-12-08 | 1 | 13,312 | 5,307 | 128 | 5,307 | 1 |
 | 2026-12-09 | 1 | 13,314 | 5,285 | 151 | 5,285 | 0 |
+| 2026-12-10 | 1 | 13,322 | 5,300 | 138 | 5,300 | 0 |
 
 The collector stores the full listing and requests price bars for a narrower
 set of common-stock candidates and previously tracked symbols, with gaps
@@ -525,19 +532,20 @@ recorded for missing bars. The share-count table had one row each on
 [Collector selection](../../../../scripts/forward_collect.py#L509),
 [daily counts](../_held_other_check.json).
 
-The Yahoo sample used 2026-12-07, 2026-12-08, 2026-12-09. The rule took up to
+The Yahoo sample used 2026-12-08, 2026-12-09, 2026-12-10. The rule took up to
 5 stock symbols per day ranked by forward volume times
 closing price and chose the latest saved bar for each symbol and day. Alpaca's
 SIP is a consolidated U.S. exchange feed. Yahoo daily open, high, low, close
 and volume came from yfinance with automatic dividend adjustments turned off.
-All 15 selected stock-days returned comparable bars across seven symbols. Three
-closing prices agreed within one millionth of a percent. The median absolute
-close gap was 0.000003%, and the maximum was 0.000006%. SIP volume was below
-Yahoo volume in all 15 pairs, by about 0.45% to 5.86% of Yahoo volume. SIP opening
-prices were about half a cent below Yahoo in six pairs spanning MSFT, MU and
-TSLA. The causes of the price and volume gaps are unverified. This plausibility
-comparison describes the 15 selected pairs. It leaves the accuracy of the feeds
-and the broader symbol set unvalidated.
+The sample returned comparable bars for 15 of 15 selected stock-days across seven symbols. Three
+closing prices agreed within one millionth of a percent. The median absolute close gap
+was 0.000003%, and the maximum was 0.000006%. SIP volume was below Yahoo in 14 of 15
+pairs with nonzero Yahoo volume. Across those pairs, the signed volume differences
+ranged from 5.86% below to 0.09% above Yahoo volume. The opening prices differed by at least a
+tenth of a cent in 8 pairs across AVGO, MSFT, MU, NVDA, SPCX, TSLA. The largest absolute
+opening-price gap was $1.10 for MU on December 10. The causes of the gaps are unverified. The spot check
+covers the selected stock-days. Feed accuracy and the broader symbol set need separate
+validation.
 [Raw price observations](../_held_other_check.json).
 
 ### Run evidence
@@ -564,7 +572,12 @@ fix used the same measurements and required no new live run.
 | Run | Original capture | Original SHA-256 | Repackaged result | Repackaged SHA-256 |
 |---|---|---|---|---|
 | First run | [Original](_held_other_first_capture_flat.json) | `a8d97c26cd3d549ed11ee618aa5dafe2389f12a8ecfd77acf06fa48911ee654e` | [Repackaged result](../_held_other_first_attempt.json) | `ddc3d31f7ab46f032fa558bbb46bc9bf148a1b51f705091e1ecda72a212e940c` |
-| Retry | [Original](_held_other_retry_capture_flat.json) | `50109e14cfae83493974f725dc83b62a390f3bd783e5ee667e489b3f82423098` | [Repackaged result](../_held_other_check.json) | `23b6307b4befc345ab228d08f93e412187c429d374699ddddc966c57d5bd1602` |
+| Retry | [Original](_held_other_retry_capture_flat.json) | `50109e14cfae83493974f725dc83b62a390f3bd783e5ee667e489b3f82423098` | [Repackaged result](_held_other_check_before_clean_rerun.json) | `23b6307b4befc345ab228d08f93e412187c429d374699ddddc966c57d5bd1602` |
+
+The latest run at clean commit `45f89b00` took 2,374.44 seconds and used up to
+3,921,068 KiB of process memory. It scanned the files afresh and wrote its Git
+revision directly to the result. Its inventory fingerprint matches the Phase 1
+summary. [Latest held-data run](../_held_other_check.json), [inventory summary](../_inventory_summary.json).
 
 ## Gate 2 (Held data known)
 

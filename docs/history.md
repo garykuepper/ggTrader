@@ -97,3 +97,10 @@ The source inventory counted local files and tables and recorded which entries g
 ## 2026-12-10: held-data measurements
 
 The audit profiled McGill, the spread file, loaded SEC records, retained files and forward collection. It recorded provisional verdicts with the evidence. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
+
+## 2026-12-10: data source verification reruns
+
+The inventory and remaining held-data checks reran from clean commits and
+recorded the same inventory fingerprint. Historical availability remained
+unverified for 35 of 38 held sources.
+[Task 6b](superpowers/plans/2026-12-10-data-source-verification.md#task-6b-pre-merge-rerun).

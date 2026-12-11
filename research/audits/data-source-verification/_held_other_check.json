@@ -1,8 +1,8 @@
 {
-  "started_utc": "2026-12-10T21:41:31.505652+00:00",
-  "elapsed_s": 292.9789745110029,
-  "peak_rss_kib": 2876312,
-  "inventory_sha256": "2c465a56e8c923aec6ba65879d16c3636ec4c110ed099e9ea680a0b50c2827f4",
+  "started_utc": "2026-12-10T23:56:11.102830+00:00",
+  "elapsed_s": 2374.4439529589945,
+  "peak_rss_kib": 3921068,
+  "inventory_sha256": "924ceb1b43acc6999759c5bc0b3af2a6af8c8f21da8589d7cfdc887ec8ab5e6f",
   "schema_sources": {
     "used": [
       "sql/forward_schema.sql",
@@ -2278,7 +2278,7 @@
   },
   "forward": {
     "since": "2026-11-30",
-    "as_of": "2026-12-10T21:43:26.874802+00:00",
+    "as_of": "2026-12-10T23:58:05.602090+00:00",
     "calendar": "pandas_market_calendars NYSE, as used by scripts/forward_collect.py",
     "minutes_after_close": 15,
     "collection_deadline_pacific": "14:31",
@@ -2291,7 +2291,8 @@
       "2026-12-04",
       "2026-12-07",
       "2026-12-08",
-      "2026-12-09"
+      "2026-12-09",
+      "2026-12-10"
     ],
     "days_collected": [
       "2026-11-30",
@@ -2301,7 +2302,8 @@
       "2026-12-04",
       "2026-12-07",
       "2026-12-08",
-      "2026-12-09"
+      "2026-12-09",
+      "2026-12-10"
     ],
     "same_day_listing_days": [
       "2026-11-30",
@@ -2311,7 +2313,8 @@
       "2026-12-04",
       "2026-12-07",
       "2026-12-08",
-      "2026-12-09"
+      "2026-12-09",
+      "2026-12-10"
     ],
     "catchup_days": [],
     "missed_expected_days": [],
@@ -2323,11 +2326,12 @@
       "2026-12-04",
       "2026-12-07",
       "2026-12-08",
-      "2026-12-09"
+      "2026-12-09",
+      "2026-12-10"
     ],
-    "runs": 12,
+    "runs": 13,
     "runs_by_source": {
-      "nasdaq+alpaca-sip": 8,
+      "nasdaq+alpaca-sip": 9,
       "yahoo-shares": 4
     },
     "first_daily_capture_by_day": {
@@ -2338,7 +2342,8 @@
       "2026-12-04": "2026-12-04T14:01:01.267284-08:00",
       "2026-12-07": "2026-12-07T14:00:58.926542-08:00",
       "2026-12-08": "2026-12-08T14:02:48.914777-08:00",
-      "2026-12-09": "2026-12-09T14:00:38.207738-08:00"
+      "2026-12-09": "2026-12-09T14:00:38.207738-08:00",
+      "2026-12-10": "2026-12-10T14:00:26.529287-08:00"
     },
     "per_day": {
       "2026-11-30": {
@@ -2371,7 +2376,7 @@
         "daily_bars": 5312,
         "gaps": 133,
         "shares_outstanding": 0,
-        "symbol_status": 5312
+        "symbol_status": 5323
       },
       "2026-12-04": {
         "loads": 1,
@@ -2404,21 +2409,29 @@
         "gaps": 151,
         "shares_outstanding": 0,
         "symbol_status": 5285
+      },
+      "2026-12-10": {
+        "loads": 1,
+        "listing_snapshots": 13322,
+        "daily_bars": 5300,
+        "gaps": 138,
+        "shares_outstanding": 0,
+        "symbol_status": 5300
       }
     }
   },
   "forward_yahoo": {
     "days": [
-      "2026-12-07",
       "2026-12-08",
-      "2026-12-09"
+      "2026-12-09",
+      "2026-12-10"
     ],
     "limit_per_day": 5,
     "selection": "largest SIP daily volume times close; latest load per symbol/day",
     "selected_pairs": 15,
     "selected_symbols": [
       "AAPL",
-      "ANT",
+      "AVGO",
       "MSFT",
       "MU",
       "NVDA",
@@ -2427,7 +2440,7 @@
     ],
     "attempted_symbols": [
       "AAPL",
-      "ANT",
+      "AVGO",
       "MSFT",
       "MU",
       "NVDA",
@@ -2466,31 +2479,58 @@
         "close_difference_pct": 3.447827053310552e-06
       },
       {
-        "day": "2026-12-07",
-        "symbol": "ANT",
-        "forward_load_id": 9,
+        "day": "2026-12-10",
+        "symbol": "AAPL",
+        "forward_load_id": 14,
         "sip": {
-          "open": 118.8,
-          "high": 120.15,
-          "low": 113.73,
-          "close": 115.68,
-          "volume": 110071055.0
+          "open": 348.2,
+          "high": 351.78,
+          "low": 340.87,
+          "close": 341.43,
+          "volume": 38460555.0
         },
         "yahoo": {
-          "open": 118.80000305175781,
-          "high": 120.1500015258789,
-          "low": 113.7300033569336,
-          "close": 115.68000030517578,
-          "volume": 111344600.0
+          "open": 348.20001220703125,
+          "high": 351.7799987792969,
+          "low": 340.9100036621094,
+          "close": 341.42999267578125,
+          "volume": 38426045.0
         },
         "difference": {
-          "open": -3.051757815342171e-06,
-          "high": -1.5258789005656581e-06,
-          "low": -3.3569335897709607e-06,
-          "close": -3.0517577442878974e-07,
-          "volume": -1273545.0
+          "open": -1.2207031261368684e-05,
+          "high": 1.220703097715159e-06,
+          "low": -0.04000366210937045,
+          "close": 7.32421875682121e-06,
+          "volume": 34510.0
         },
-        "close_difference_pct": -2.638103160647515e-07
+        "close_difference_pct": 2.1451597439994735e-06
+      },
+      {
+        "day": "2026-12-10",
+        "symbol": "AVGO",
+        "forward_load_id": 14,
+        "sip": {
+          "open": 323.915,
+          "high": 345.7,
+          "low": 322.03,
+          "close": 322.66,
+          "volume": 55010968.0
+        },
+        "yahoo": {
+          "open": 323.9599914550781,
+          "high": 345.70001220703125,
+          "low": 322.0299987792969,
+          "close": 322.6600036621094,
+          "volume": 55448506.0
+        },
+        "difference": {
+          "open": -0.044991455078104536,
+          "high": -1.2207031261368684e-05,
+          "low": 1.220703097715159e-06,
+          "close": -3.6621093499888957e-06,
+          "volume": -437538.0
+        },
+        "close_difference_pct": -1.1349746818399806e-06
       },
       {
         "day": "2026-12-08",
@@ -2547,33 +2587,6 @@
         "close_difference_pct": -3.1991170466753497e-06
       },
       {
-        "day": "2026-12-07",
-        "symbol": "MU",
-        "forward_load_id": 9,
-        "sip": {
-          "open": 682.125,
-          "high": 682.125,
-          "low": 653.88,
-          "close": 678.12,
-          "volume": 29803837.0
-        },
-        "yahoo": {
-          "open": 682.1300048828125,
-          "high": 682.1300048828125,
-          "low": 653.8800048828125,
-          "close": 678.1199951171875,
-          "volume": 31010300.0
-        },
-        "difference": {
-          "open": -0.0050048828125,
-          "high": -0.0050048828125,
-          "low": -4.8828125045474735e-06,
-          "close": 4.8828125045474735e-06,
-          "volume": -1206463.0
-        },
-        "close_difference_pct": 7.200513979393372e-07
-      },
-      {
         "day": "2026-12-08",
         "symbol": "MU",
         "forward_load_id": 11,
@@ -2628,31 +2641,31 @@
         "close_difference_pct": -2.3123130532421456e-06
       },
       {
-        "day": "2026-12-07",
-        "symbol": "NVDA",
-        "forward_load_id": 9,
+        "day": "2026-12-10",
+        "symbol": "MU",
+        "forward_load_id": 14,
         "sip": {
-          "open": 129.68,
-          "high": 132.46,
-          "low": 126.54,
-          "close": 130.87,
-          "volume": 324200205.0
+          "open": 725.605,
+          "high": 776.73,
+          "low": 705.0,
+          "close": 709.77,
+          "volume": 45435847.0
         },
         "yahoo": {
-          "open": 129.67999267578125,
-          "high": 132.4600067138672,
-          "low": 126.54000091552734,
-          "close": 130.8699951171875,
-          "volume": 330417400.0
+          "open": 726.7050170898438,
+          "high": 776.72998046875,
+          "low": 706.5001220703125,
+          "close": 709.77001953125,
+          "volume": 46066851.0
         },
         "difference": {
-          "open": 7.32421875682121e-06,
-          "high": -6.713867179541921e-06,
-          "low": -9.155273374972239e-07,
-          "close": 4.8828125045474735e-06,
-          "volume": -6217195.0
+          "open": -1.1000170898437318,
+          "high": 1.9531250018189894e-05,
+          "low": -1.5001220703125,
+          "close": -1.9531250018189894e-05,
+          "volume": -631004.0
         },
-        "close_difference_pct": 3.73104048806234e-06
+        "close_difference_pct": -2.7517716275320876e-06
       },
       {
         "day": "2026-12-08",
@@ -2709,31 +2722,31 @@
         "close_difference_pct": -5.514394182303055e-06
       },
       {
-        "day": "2026-12-07",
-        "symbol": "SPCX",
-        "forward_load_id": 9,
+        "day": "2026-12-10",
+        "symbol": "NVDA",
+        "forward_load_id": 14,
         "sip": {
-          "open": 131.66,
-          "high": 132.72,
-          "low": 126.88,
-          "close": 128.2,
-          "volume": 83251419.0
+          "open": 130.735,
+          "high": 132.89,
+          "low": 125.08,
+          "close": 125.57,
+          "volume": 259207379.0
         },
         "yahoo": {
-          "open": 131.66000366210938,
-          "high": 132.72000122070312,
-          "low": 126.87999725341797,
-          "close": 128.1999969482422,
-          "volume": 84786400.0
+          "open": 130.77000427246094,
+          "high": 132.8896026611328,
+          "low": 125.08000183105469,
+          "close": 125.56999969482422,
+          "volume": 263043196.0
         },
         "difference": {
-          "open": -3.662109378410605e-06,
-          "high": -1.2207031261368684e-06,
-          "low": 2.7465820267025265e-06,
-          "close": 3.0517578011313162e-06,
-          "volume": -1534981.0
+          "open": -0.03500427246092386,
+          "high": 0.0003973388671738576,
+          "low": -1.8310546892053026e-06,
+          "close": 3.0517577442878974e-07,
+          "volume": -3835817.0
         },
-        "close_difference_pct": 2.380466360200768e-06
+        "close_difference_pct": 2.430323924269059e-07
       },
       {
         "day": "2026-12-09",
@@ -2763,31 +2776,31 @@
         "close_difference_pct": 3.0964350337455877e-06
       },
       {
-        "day": "2026-12-07",
-        "symbol": "TSLA",
-        "forward_load_id": 9,
+        "day": "2026-12-10",
+        "symbol": "SPCX",
+        "forward_load_id": 14,
         "sip": {
-          "open": 370.805,
-          "high": 371.6,
-          "low": 357.695,
-          "close": 368.12,
-          "volume": 73266677.0
+          "open": 138.595,
+          "high": 143.29,
+          "low": 137.38,
+          "close": 139.22,
+          "volume": 92763576.0
         },
         "yahoo": {
-          "open": 370.80999755859375,
-          "high": 371.6000061035156,
-          "low": 357.70001220703125,
-          "close": 368.1199951171875,
-          "volume": 73601300.0
+          "open": 138.60499572753906,
+          "high": 143.2899932861328,
+          "low": 137.3800048828125,
+          "close": 139.22000122070312,
+          "volume": 93462128.0
         },
         "difference": {
-          "open": -0.004997558593743179,
-          "high": -6.1035156022626325e-06,
-          "low": -0.005012207031256821,
-          "close": 4.8828125045474735e-06,
-          "volume": -334623.0
+          "open": -0.009995727539063637,
+          "high": 6.713867179541921e-06,
+          "low": -4.8828125045474735e-06,
+          "close": -1.2207031261368684e-06,
+          "volume": -698552.0
         },
-        "close_difference_pct": 1.3264187138199534e-06
+        "close_difference_pct": -8.768159139732431e-07
       },
       {
         "day": "2026-12-08",
@@ -2846,7 +2859,7 @@
     ],
     "summary": {
       "compared": 15,
-      "median_absolute_close_difference_pct": 3.0964350337455877e-06,
+      "median_absolute_close_difference_pct": 2.7517716275320876e-06,
       "max_absolute_close_difference_pct": 5.514394182303055e-06,
       "identical_close": 3
     }
@@ -3071,9 +3084,9 @@
           ],
           "date_column": "end",
           "date_min": "1932-08-04",
-          "date_max": "2026-11-30",
+          "date_max": "2026-12-12",
           "duplicate_keys": 41494,
-          "impossible_dates": 861,
+          "impossible_dates": 860,
           "unparseable_dates": 0,
           "unreadable_date_inputs": 0
         }
@@ -3768,66 +3781,9 @@
       }
     ]
   },
-  "reused_file_profiles": {
-    "gu-kelly-xiu": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "insider-trades": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "sec-company-submissions": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "spy-holdings": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "quandl-wiki": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "stooq": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "arandkei": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    },
-    "finzdata": {
-      "git_sha": "f273a352af06959862b5355f484d4be996620ab6",
-      "git_dirty": false,
-      "diff_sha256": null,
-      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
-      "python": "3.12.13"
-    }
-  },
+  "reused_file_profiles": {},
   "provenance": {
-    "git_sha": "842dcb8f66315cded77c4d6e2c0e0944febc9bfc",
+    "git_sha": "45f89b00b9561a0e926588d99e2cae32b3d338b0",
     "git_dirty": false,
     "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
