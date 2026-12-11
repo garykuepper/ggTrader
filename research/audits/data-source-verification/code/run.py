@@ -125,6 +125,15 @@ def _phase_two_other(*, replace_existing: bool) -> None:
     run_other(study_dir(__file__), replace_existing=replace_existing)
 
 
+def _phase_three() -> None:
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    bootstrap(__file__)
+    from leads import run_phase_three
+
+    run_phase_three(study_dir(__file__))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse audit options and dispatch the enabled phase."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -156,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
         _phase_two_eps(args.eps_date, args.eps_slug, args.eps_sample_size)
     elif args.phase == 2 and args.only == "other":
         _phase_two_other(replace_existing=args.replace_held_other_result)
+    elif args.phase == 3:
+        _phase_three()
     else:
         parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0

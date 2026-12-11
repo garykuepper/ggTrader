@@ -62,6 +62,22 @@ membership fixture, SOLV and GEV first appear two sessions and one session
 after their respective announced effective dates. The comparison covers that
 fixture and those announcements. [Held timing checks](2026-12-10-phase2-publication-date-supplement.md).
 
+## Compare the three-month volatility index and weekly financial conditions
+
+Cboe and Yahoo both supply 4,334 daily VIX3M closes from September 18, 2009
+through December 10, 2026. Twelve differ by more than 0.00001 index points.
+The largest gap is 1.05 points on October 15, 2014. Both series describe the
+same underlying Cboe index. The comparison checks agreement across the two
+delivery sources, while their common index origin limits independence.
+[Phase 3 values and limits](2026-12-11-phase3-partial-leads.md#3-availability-and-revision-checks).
+
+The held Chicago Fed download has 2,886 shared weeks with the current FRED
+series through April 24, 2026. The publisher and current mirror differ on
+2,808 NFCI and 2,783 ANFCI values at the stated tolerance. The older Chicago
+file matches the April 29, 2026 ALFRED archives for both series. The early
+release comparison below checks dates and values at the start of the official
+vintage archive. [Phase 3 weekly comparisons](2026-12-11-phase3-partial-leads.md#3-availability-and-revision-checks).
+
 ## Chicago Fed financial conditions release dates
 
 ALFRED returned five archived releases of the Chicago Fed National Financial

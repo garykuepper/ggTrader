@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) and Phase 4 (Retry the unverified and blocked leads) are Running alongside Phase 2 (Held data checks), whose publication-date register is complete and whose historical availability gate is open. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Running alongside Phase 2 (Held data checks), whose publication-date register is complete and whose historical availability gate is open. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -42,7 +42,7 @@ The [free-data lead audit](../../../research/audits/free-data-lead-audit/2026-12
 | Work | Starts when | Feeds |
 |---|---|---|
 | Task 6c · Phase 2 (Held data checks) publication dates | Done. The register records the available evidence and unresolved dates. | Availability evidence for the specific uses considered in Task 9. |
-| Task 7 · Phase 3 (Download and profile the partial leads) | Now. Use the original lead audit and download helpers. | Gate 3 (Partial leads profiled). |
+| Task 7 · Phase 3 (Download and profile the partial leads) | Done. All 11 leads have measured profiles. | Gate 3 (Partial leads profiled). |
 | Task 8 · Phase 4 (Retry the unverified and blocked leads) | Now. Use the original lead audit and download helpers. | Gate 4 (No unexplained failures). |
 | Task 9 · Phase 5 (Cross-checks) | Start each comparison once its inputs are ready. Finish after the two discovery streams report. | Gate 5 (Values trusted). |
 | Task 10 · Phase 6 (Verdicts and unblock list) | Start validation and roster reconciliation independently. Finalize after the evidence and cross-checks land. | Gate 6 (Scoreboard reviewed). |
@@ -270,15 +270,17 @@ study's driver. The fixes preserve the CLI options and saved measurements.
 
 **Interfaces:**
 - Consumes: `download_file`, `write_manifest`, `new_download_dir`, `profile_csv`, `profile_parquet`.
-- Produces: `LeadPlan` frozen dataclass (`lead_id`, `route` in `http|kaggle|hf|zenodo`, `targets: tuple[str, ...]`, `profile_kind` in `csv|parquet|json|pdf|sample`, `questions: tuple[str, ...]`); `LEAD_PLANS: tuple[LeadPlan, ...]`; `SKIPPED: Mapping[str, str]` (`meliodaz-crsp-68-24`: held filename); `run_lead(plan: LeadPlan, dest_dir: Path, *, opener: Opener | None = None) -> dict[str, Any]`.
+- Produces: `LeadPlan` frozen dataclass (`lead_id`, `route` in `http|kaggle|hf|zenodo`, `targets: tuple[str, ...]`, `profile_kind` in `csv|parquet|json|pdf|sample`, `questions: tuple[str, ...]`); `lead_plans() -> tuple[LeadPlan, ...]`; `SKIPPED: Mapping[str, str]` (`meliodaz-crsp-68-24`: held filename); `run_lead(plan: LeadPlan, dest_dir: Path, *, opener: Opener | None = None) -> dict[str, Any]`.
 
-- [ ] **Step 1: Write failing tests.** `test_lead_plans_cover_phase3_ids` (`cboe-vix3m`, `chicagofed-nfci`, `wikimedia-pageviews`, `equitai-pit-scores`, `finzdata-2008-delisted`, `meliodaz-daily-crsp`, `dolthub-options`, `options-dataset-hist`, `gdelt-v2`, `brauer-fx-etf-pdf`, `peru-gdp-zenodo`); `test_skipped_records_reason`; `test_run_lead_records_block_and_moves_on` (a 403 yields an error record, not an exception).
-- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_leads.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement** `LEAD_PLANS` from the spec's lead table. Kaggle routes use `kaggle datasets download` with the dataset names the earlier audit recorded in its `_summary.json`. The `questions` field holds the table's "what the profile must answer" text for each lead.
-- [ ] **Step 4: Run tests to pass,** then `--phase 3` live. Expected: each lead has a hash and a profile or a written reason.
-- [ ] **Step 5: Read the Bräuer PDF in full.** Extract text with the PDF library listed in `pyproject.toml` (else `pdftotext`), then read the abstract and conclusion and write the forecast-direction sentence with page locators in the report (candidate A6).
-- [ ] **Step 6: Write the Phase 3 report,** one row per lead with the profile fields and any unanswered question.
-- [ ] **Step 7: Gate 3 (Partial leads profiled).** Check: each lead has a downloaded file with a hash or a written reason. Update docs. Commit `feat(audit): phase 3 partial leads profiled`.
+- [x] **Step 1 (Done): Write failing tests.** `test_lead_plans_cover_phase3_ids` (`cboe-vix3m`, `chicagofed-nfci`, `wikimedia-pageviews`, `equitai-pit-scores`, `finzdata-2008-delisted`, `meliodaz-daily-crsp`, `dolthub-options`, `options-dataset-hist`, `gdelt-v2`, `brauer-fx-etf-pdf`, `peru-gdp-zenodo`); `test_skipped_records_reason`; `test_run_lead_records_block_and_moves_on` (a 403 yields an error record, not an exception).
+- [x] **Step 2 (Done): Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_leads.py -q`. Expected: FAIL.
+- [x] **Step 3 (Done): Implement** `LEAD_PLANS` from the spec's lead table. Kaggle routes use `kaggle datasets download` with the dataset names the earlier audit recorded in its `_summary.json`. The `questions` field holds the table's "what the profile must answer" text for each lead.
+- [x] **Step 4 (Done): Run tests to pass,** then run the phase live through the audit driver. Expected: each lead has a hash and a profile or a written reason.
+- [x] **Step 5 (Done): Read the Bräuer PDF in full.** Extract text with the PDF library listed in `pyproject.toml` (else `pdftotext`), then read the abstract and conclusion and write the forecast-direction sentence with page locators in the report (candidate A6).
+- [x] **Step 6 (Done): Write the Phase 3 report,** one row per lead with the profile fields and any unanswered question.
+- [x] **Step 7 (Done): Gate 3 (Partial leads profiled).** Check: each lead has a downloaded file with a hash or a written reason. Update docs. Commit `feat(audit): phase 3 partial leads profiled`.
+
+Gate 3 (Partial leads profiled) passed. [Measured results](../../../research/audits/data-source-verification/phases/2026-12-11-phase3-partial-leads.md).
 
 ### Task 8: Phase 4 (Retry the unverified and blocked leads)
 

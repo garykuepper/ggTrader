@@ -45,3 +45,17 @@ exec(code, {'__name__': '__main__', '__file__': path})
     assert "--phase {1,2,3,4,5,6}" in result.stdout
     assert "--only {crsp,osap,eps,other}" in result.stdout
     assert list(tmp_path.iterdir()) == []
+
+
+def test_phase_three_dispatches_without_a_live_download(monkeypatch: pytest.MonkeyPatch) -> None:
+    import leads
+
+    from ggTrader.utils.study import load_driver
+
+    destination = study_dir(__file__)
+    driver = load_driver(destination / "code/run.py")
+    calls = []
+    monkeypatch.setattr(leads, "run_phase_three", calls.append)
+
+    assert driver.main(["--phase", "3"]) == 0
+    assert calls == [destination]

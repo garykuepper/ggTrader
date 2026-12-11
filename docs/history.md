@@ -98,6 +98,12 @@ The source inventory counted local files and tables and recorded which entries g
 
 The audit profiled McGill, the spread file, loaded SEC records, retained files and forward collection. It recorded provisional verdicts with the evidence. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
+## 2026-12-11 UTC: partial data-source leads
+
+Phase 3 (Download and profile the partial leads) accounted for all 11 leads,
+saved 124 files and recorded three missing endpoints. Gate 3 (Partial leads profiled)
+passed. [Phase report](../research/audits/data-source-verification/phases/2026-12-11-phase3-partial-leads.md).
+
 ## 2026-12-10: data source verification reruns
 
 The inventory and remaining held-data checks reran from clean commits and

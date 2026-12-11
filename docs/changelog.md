@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-11 UTC. Phase 3 (Download and profile the partial leads) profiled all
+  11 leads, kept 124 files and recorded three HTTP 404 responses. The VIX3M
+  comparison found 12 differences of more than 0.00001 index points across
+  4,334 common dates. [Phase report](../research/audits/data-source-verification/phases/2026-12-11-phase3-partial-leads.md).
+
 - 2026-12-10 Pacific. Recorded publication evidence for 38 held sources. Three
   have local capture dates and three have scoped filing, index or issuer examples.
   The 35 rows without a verified date for their stated historical use still
