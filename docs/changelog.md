@@ -51,6 +51,53 @@
   steps can record elapsed time, peak process memory and the Git revision for each run.
   [Study brief](../research/audits/data-source-verification/2026-12-10-data-source-verification-brief.md)
 
+- 2026-12-10. Added `b5_ledger_backup.py` and its timer units: after each B5 capture it checks the ledger, copies
+  it with its sidecar files to `/media/thesix/ggTrader-data/b5-ledger-backups/` and `~/b5-ledger-backups/` under both
+  capture locks, re-checks the copy and writes `SHA256SUMS.txt`, skipping a copy when nothing changed. Also a one-shot
+  Telegram reminder for 2026-12-18 (SPY Q4 declaration check). New files only; no pinned file, ledger record or
+  registration changed. Reviewed by Codex and DeepSeek (Gemini was out of quota) over several rounds that added a single snapshot for
+  all destinations, per-destination failure isolation, refusal of destinations inside the ledger folder, mount checks and
+  strict trust of prior copies. Full tiers passed (`6334` core, `3003` study); merged (`fdda1fd0`, not pushed) and the
+  backup and reminder timers installed and enabled. A first run through systemd wrote both copies.
+
+- 2026-12-10. The owner accepted the B5 receipt rule (Gate 1 (Receipt rule)): a payout counts as arrived on
+  State Street's published payable date at the published amount, labeled "modeled receipt, not a bank deposit".
+  The receipt tool already writes that basis, so no code changed. Intake stays manual; the daily check flags a
+  missed one. Docs only.
+
+- 2026-12-10. Made the first two byte-checked copies of the B5 capture ledger (the owner allowed
+  any number of copies) and pushed `main` to `origin` (`2967febc`). Data copies only; no code, pinned file or ledger
+  record changed.
+
+- 2026-12-10. Built the first two B5 close-out tasks on `feat/b5-completion`. Task 1 adds
+  `b5_ledger_check.py`, run at 08:00 Eastern each weekday: it reports a missing session, a price
+  stamped before the close or after the 09:00 fallback, a missed morning action capture, a pin
+  mismatch, a changed pinned code file and an overdue receipt, and exits 1 on any problem. It
+  tracks the two live capture timers under `deploy/b5_capture/` and adds the check timer and
+  `OnFailure` Telegram alert units (the capture services get `OnFailure` too). Task 2 adds
+  `b5_settlement_supplements.py`, which appends a modeled receipt on a payout's published
+  payable date under both ledger locks and refreshes the pin file; its observation time cannot
+  be backdated or set in the future. Two independent reviews (Claude Sonnet, Gemini Neon) found
+  that the first version would have alarmed every day on the live ledger and missed a skipped
+  morning capture; both are fixed (`e5f66d28`). A second round (`d491fe7e`) fixed a price check that a late good revision could mask, lock waits too short for a 65-second capture, and receipt timing and amount handling, and added an acknowledgement file so an unrepairable gap does not alert forever. The full tier also
+  needed the verify-pins count and a roadmap dash from `feebdcc7`, cherry-picked here. A third fix (`2d45e7df`) makes the check pick the 20:30 or 09:00 cutoff for
+  `SPY` and `BIL` together, as the replay does, and keeps problems found before a busy-lock wait
+  (a changed pinned file now exits 1 instead of a silent skip). Full tiers passed (`6330` core,
+  `2937` study), the work was merged into the owner's checkout (`e97f2e3c`, not pushed) and
+  `ggtrader-b5-ledger-check.timer` was installed and enabled, with the two capture services
+  updated in place to add `OnFailure`. No pinned file, ledger or registration changed.
+
+- 2026-12-10. Wrote the [B5 close-out plan](superpowers/plans/2026-12-10-b5-close-out.md): six
+  stages from the running `SPY`/`BIL` collector (`--eval-start 2026-12-11`, `--eval-end
+  2027-09-30`, terminal settlement cutoff `2028-06-30`) to the closed report, three gates (receipt
+  rule, first State Street tax-character file, two-vendor close review), a dated calendar and a
+  what-if table. Planned tasks: track the live capture units under `deploy/b5_capture/` and add a
+  daily ledger check (Task 1), receipt intake (Task 2, waits for the owner's answer), tax-character
+  intake (Task 3, waits for the first published file), and the single canonical replay, report and
+  close (Tasks 4 and 5). Added owner decision 11 to [next steps](next_steps.md), the B5 timers and
+  calendar rows, and six B5 close-out rows to the [roadmap](roadmap.md). Docs only; no code, ledger,
+  timer or registration changed.
+
 - 2026-12-10. Verified live Option A-B5 (`Massive Stocks Basic` `$0/month` + `State Street`
   SPDR workbook for `SPY` and `BIL`), merged `feat/b5-option-a-pilot` (`b56f83bd` after two
   independent vendor approvals from `codex/gpt-6.2-sol` and `claudeAgent/claude-sonnet-5-5` and

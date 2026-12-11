@@ -1,0 +1,10 @@
+[Unit]
+Description=One-shot Telegram reminder on Fri 2026-12-18 after the 08:40 ET capture for B5 Q4 SPY declaration
+
+[Timer]
+OnCalendar=2026-12-18 09:20:00 America/New_York
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

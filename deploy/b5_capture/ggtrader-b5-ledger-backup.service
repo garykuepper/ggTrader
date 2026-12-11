@@ -1,0 +1,16 @@
+[Unit]
+Wants=network-online.target
+After=network-online.target ggtrader-b5-morning-capture.service ggtrader-b5-evening-capture.service
+Description=ggTrader B5 ledger backup copy (read-only on the ledger, verified)
+OnFailure=ggtrader-b5-ledger-check-alert.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/ggTrader/src
+WorkingDirectory=%h/ggTrader
+TimeoutStartSec=900
+MemoryMax=1G
+ExecStart=%h/ggTrader/.venv/bin/python %h/ggTrader/research/allocation/b5-volatility-overlay/code/b5_ledger_backup.py --ledger-root %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11 --ledger-pin %h/ggTrader/data/b5_option_a/prospective-b5-2026-12-11-latest.json --destination %h/b5-ledger-backups --destination /media/thesix/ggTrader-data/b5-ledger-backups --require-mounted /media/thesix
+StandardOutput=journal
+StandardError=journal

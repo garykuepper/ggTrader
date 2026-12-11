@@ -248,6 +248,12 @@ and B5 prospective registration is now **Running** (`2026-12-10T08:50:48Z`, `--e
 `ggtrader-b5-evening-capture.timer`); manual/follow-up receipt + ICI classification
 settlement gates remain open.
 
+The [B5 close-out plan](superpowers/plans/2026-12-10-b5-close-out.md) (written 2026-12-10) sets six stages from daily
+capture to the closed report: collect daily to 2027-09-30, build receipt and tax-character
+intake, keep the ledger healthy, close the scoring window, settle taxes to 2028-06-30, then
+run the single final replay, write the report and take two independent vendor reviews. Until
+the close, no performance number from any replay is read.
+
 The [C8 completion plan](superpowers/plans/2026-12-09-c8-completion.md) offline build and
 both independent vendor reviews (`antigravity/gemini-4-neon`, `claudeAgent/claude-sonnet-5-5`)
 are Done. Option A is the chosen source at $0/month, and prospective registration
@@ -320,6 +326,8 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
     (`20:20 ET`) enabled Mon–Fri. Manual/follow-up brokerage cash receipts and State Street ICI
     tax-character workbooks remain separate follow-up supplements before payout-date settlement.
 
+11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
+
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
 ## Timers that run on their own
@@ -330,9 +338,14 @@ Each decision stands alone, so answering one does not answer the others. The rea
 | Forward collection of share counts (a weekly job that retries on each trading day of the week) | Weekdays, 15:30 Pacific. |
 | Forward collection health report (price coverage, gaps and newly ended stocks, written to the system journal) | Saturdays, 09:00 Pacific. |
 | Membership check (is our list of S&P 500 members still current) | Saturdays, 06:00 Pacific. Look for its heartbeat message. |
+| B5 ledger backup copies (`ggtrader-b5-ledger-backup.timer`, read-only on the ledger) | Weekdays, 09:10 and 20:50 Eastern (06:10 and 17:50 Pacific). Enabled 2026-12-10. Writes verified dated copies to `~/b5-ledger-backups/` and `/media/thesix/ggTrader-data/b5-ledger-backups/` (about 600 KB each; nothing is pruned). A failure sends the Telegram alert. |
+| B5 SPY Q4 declaration reminder (`ggtrader-b5-q4-reminder.timer`, one-shot) | Friday 2026-12-18, 09:20 Eastern (06:20 Pacific), after the 08:40 capture. |
 | Database dump (a full backup copy) | Sundays, 04:30 Pacific. |
 | Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Last slot 2027-11-03. Its supervision job is paused (since 2026-11-06, reason unknown), so the manual checks under calendar actions below apply. |
 | C8 Option A SPY/SSO daily capture (`ggtrader-c8-capture.timer`, read-only ledger append into `data/c8_option_a/prospective-c8-2026-12-10`, no orders) | Weekdays, 20:30 Eastern (17:30 Pacific). Enabled 2026-12-09. |
+| B5 Option A-B5 SPY/BIL morning capture (`ggtrader-b5-morning-capture.timer`, read-only ledger append into `data/b5_option_a/prospective-b5-2026-12-11`, no orders) | Weekdays, 08:40 Eastern (05:40 Pacific). Enabled 2026-12-10. |
+| B5 Option A-B5 SPY/BIL evening capture (`ggtrader-b5-evening-capture.timer`, same ledger, no orders) | Weekdays, 20:20 Eastern (17:20 Pacific). Enabled 2026-12-10. |
+| B5 daily ledger check (`ggtrader-b5-ledger-check.timer`, read-only, Telegram alert on failure) | Weekdays, 08:00 Eastern (05:00 Pacific). Enabled 2026-12-10, first run 2026-12-11. A capture in progress is skipped, not failed. Known unrepairable gaps go in `data/b5_option_a/prospective-b5-2026-12-11-acknowledged.json`. |
 
 ## Calendar actions (done by hand)
 
@@ -342,6 +355,9 @@ Each decision stands alone, so answering one does not answer the others. The rea
 | Intraday observer checkpoint (slot 20) | 2026-11-30. Review whether it ran reliably. This says nothing about performance. |
 | Month-end check of the 70/30 SPY and SSO allocation (SSO is a fund that aims for twice SPY's daily move) | After each month's last NYSE close, once the real position is funded. Whether it is funded is unverified. The advisory helper (see the [CLI reference](cli_reference.md#a23-advisory-rebalance-check)) proposes trades and places no orders. Rebalance only if SSO leaves 22% to 38% of the pair. |
 | Annual review of that allocation | 2027-09-30. The owner decides there whether SSO stays at 30% of the pair or drops to 15%. The [century study](../research/allocation/century-leverage/2026-10-23-century-leverage.md) records the trade-off. |
+| B5 SPY Q4 dividend check | Expected 2026-12-18. Confirm the captured record carries its declaration and record dates; if not, attach State Street's declaration before year end. See the [close-out calendar](superpowers/plans/2026-12-10-b5-close-out.md#calendar). |
+| B5 first test replay (a run that only checks the code still works; its results are not opened) | Early January 2027, after the 2026-12-31 year-end tax assessment falls in the window. |
+| B5 scoring window ends, then tax settlement | 2027-09-30 scoring ends. Settlement runs to 2028-06-30. The single final replay follows. |
 
 ## Later
 

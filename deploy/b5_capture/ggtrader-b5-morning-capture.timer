@@ -1,0 +1,10 @@
+[Unit]
+Description=Run ggTrader B5 Option A morning action capture before 09:00 ET cutoff
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 08:40:00 America/New_York
+Persistent=false
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
