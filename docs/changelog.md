@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-10 Pacific. Recorded publication evidence for 38 held sources. Three
+  have local capture dates and three have scoped filing, index or issuer examples.
+  The 35 rows without a verified date for their stated historical use still
+  keep Gate 2 (Held data known) open. [Publication-date evidence](../research/audits/data-source-verification/phases/2026-12-10-phase2-publication-date-supplement.md)
+
 - 2026-12-11 UTC. Compared the latest observation in five official historical
   NFCI releases with the same observation in the current FRED series. All five
   differed, by up to 0.033 index units. ALFRED returned the May 25, 2011 release

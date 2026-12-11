@@ -104,3 +104,8 @@ The inventory and remaining held-data checks reran from clean commits and
 recorded the same inventory fingerprint. Historical availability remained
 unverified for 35 of 38 held sources.
 [Task 6b](superpowers/plans/2026-12-10-data-source-verification.md#task-6b-pre-merge-rerun).
+
+The follow-up published a publication-date register for 38 held sources. Three
+rows have local capture dates, three have scoped examples and 32 have no
+matched example. None establishes a first public date across the whole source.
+[Timing supplement](../research/audits/data-source-verification/phases/2026-12-10-phase2-publication-date-supplement.md).

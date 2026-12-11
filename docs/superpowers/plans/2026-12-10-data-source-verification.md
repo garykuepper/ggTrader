@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) and Phase 4 (Retry the unverified and blocked leads) are Running alongside the remaining Phase 2 (Held data checks) work. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) and Phase 4 (Retry the unverified and blocked leads) are Running alongside Phase 2 (Held data checks), whose publication-date register is complete and whose historical availability gate is open. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -233,17 +233,19 @@ study's driver. The fixes preserve the CLI options and saved measurements.
 
 ### Task 6c: Phase 2 (Held data checks) publication dates
 
-- [ ] **Step 1 (Running).** Build a 38-row timing evidence register from the held-data report.
+- [x] **Step 1 (Done).** Build a 38-row timing evidence register from the held-data report.
   Record source, intended use, observation label, publication evidence, earliest supported date or
   explicit unresolved reason, and scope. Identify the three local capture dates as local.
-- [ ] **Step 2 (Planned).** Check available primary-source timing evidence for candidate 7,
+- [x] **Step 2 (Done).** Check available primary-source timing evidence for candidate 7,
   filing acceptance times, index announcements and issuer data. Give priority to sources with
   a testable publication field. For any dated examples, identify the exact records and how
   observation, release, and decision dates are related. A timing rule or one example supports only
   its measured scope. Keep candidate 7 blocked unless evidence covers its proposed inputs.
-- [ ] **Step 3 (Planned).** Save the register and a short supplement, then remeasure how many
+- [x] **Step 3 (Done).** Save the register and a short supplement, then remeasure how many
   earliest-usable dates are verified. Gate 2 (Held data known) still requires a verdict and a
-  verified earliest-usable date for every held source. Record any remaining gap.
+  verified earliest-usable date for every held source. The register records three local capture dates,
+  three scoped examples and 32 rows without a matched dated example.
+  [Publication-date evidence](../../../research/audits/data-source-verification/phases/2026-12-10-phase2-publication-date-supplement.md).
 
 ### Task 7: Phase 3 (Download and profile the partial leads)
 

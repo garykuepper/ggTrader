@@ -53,6 +53,15 @@ in September 2008, outside the last observed year for WM in all four inputs.
 [Wyeth filing](https://www.sec.gov/divisions/corpfin/cf-noaction/2009/wyeth110409-12h3-incoming.pdf#page=2),
 [Washington Mutual exchange notice](https://www.sec.gov/Archives/edgar/data/876661/000087666108000444/ruleprovisionnotice.htm).
 
+## Held filings and index changes
+
+Five SEC filing-detail clocks match the held submission times within 15
+seconds. The check measures acceptance, and public dissemination times remain
+unverified. Five index events match four dated announcements. In the frozen
+membership fixture, SOLV and GEV first appear two sessions and one session
+after their respective announced effective dates. The comparison covers that
+fixture and those announcements. [Held timing checks](2026-12-10-phase2-publication-date-supplement.md).
+
 ## Chicago Fed financial conditions release dates
 
 ALFRED returned five archived releases of the Chicago Fed National Financial

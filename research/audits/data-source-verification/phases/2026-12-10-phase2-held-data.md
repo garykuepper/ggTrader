@@ -585,7 +585,9 @@ Gate 2 (Held data known) remains open. It requires the earliest usable date for
 every held source, and many of those dates remain unverified. Candidate 7 still
 needs evidence that the Open Source Asset Pricing predictors were public on the
 historical decision dates. The table covers the original held inventory and the
-two earnings-estimate files acquired earlier in Phase 2 (Held data checks).
+two earnings-estimate files acquired earlier in Phase 2 (Held data checks). The
+[publication-date supplement](2026-12-10-phase2-publication-date-supplement.md)
+adds examples for three sources and records the scope and gaps for all 38.
 [Phase 2 (Held data checks) design](../../../../docs/superpowers/plans/2026-12-10-data-source-verification.md#task-6c-phase-2-held-data-checks-publication-dates),
 [candidate 7 evidence](#2-osap-predictor-availability).
 
