@@ -41,7 +41,7 @@ The [free-data lead audit](../../../research/audits/free-data-lead-audit/2026-12
 
 | Work | Starts when | Feeds |
 |---|---|---|
-| Task 6c · Phase 2 (Held data checks) publication dates | Now. Use the merged inventory, raw checks and source documents. | Availability evidence for the specific uses considered in Task 9. |
+| Task 6c · Phase 2 (Held data checks) publication dates | Done. The register records the available evidence and unresolved dates. | Availability evidence for the specific uses considered in Task 9. |
 | Task 7 · Phase 3 (Download and profile the partial leads) | Now. Use the original lead audit and download helpers. | Gate 3 (Partial leads profiled). |
 | Task 8 · Phase 4 (Retry the unverified and blocked leads) | Now. Use the original lead audit and download helpers. | Gate 4 (No unexplained failures). |
 | Task 9 · Phase 5 (Cross-checks) | Start each comparison once its inputs are ready. Finish after the two discovery streams report. | Gate 5 (Values trusted). |
