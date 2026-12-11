@@ -159,3 +159,46 @@ def test_csv_profile_recognizes_bis_column_label(tmp_path: Path) -> None:
     profile = _profiles(path, "bis-cbpol", tmp_path)[path.name]
 
     assert profile.date_min == profile.date_max == "1954-07-01"
+
+
+def test_turtle_profiles_named_contracts_with_mixed_date_formats(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    from retry import _profiles
+
+    archive_path = tmp_path / "heating-oil.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr("HO99Z.txt", "980601,1,2,1,2,10,15\n")
+        archive.writestr(
+            "HO00H.txt",
+            '"Date","Open","High","Low","Close","Volume","OpenInt"\n'
+            "06/01/1998,0.1,0.2,0.1,0.2,7,12\n",
+        )
+
+    profile = _profiles(archive_path, "turtletrader-futures", tmp_path)[
+        "2 heating-oil contract files"
+    ]
+
+    assert profile.rows == 2
+    assert profile.duplicate_keys == 0
+    assert profile.date_min == profile.date_max == "1998-06-01"
+
+
+def test_nport_keeps_filing_date_separate_from_report_date(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    from retry import _nport_dates
+
+    archive_path = tmp_path / "2026q3_nport.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr(
+            "SUBMISSION.tsv",
+            "FILING_DATE\tREPORT_ENDING_PERIOD\tREPORT_DATE\n"
+            "24-JUL-2026\t31-AUG-2026\t31-MAY-2026\n",
+        )
+
+    profiles = _nport_dates(archive_path, tmp_path)
+
+    assert profiles["SUBMISSION.tsv FILING_DATE"].date_min == "2026-07-24"
+    assert profiles["SUBMISSION.tsv REPORT_ENDING_PERIOD"].date_min == "2026-08-31"
+    assert profiles["SUBMISSION.tsv REPORT_DATE"].date_min == "2026-05-31"

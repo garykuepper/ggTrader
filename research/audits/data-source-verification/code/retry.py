@@ -155,6 +155,7 @@ LEADS = {
         "https://www.sec.gov/data-research/sec-markets-data/edgar-log-file-data-sets",
         r"log\d{8}\.zip",
         "www.sec.gov",
+        "https://www.sec.gov/dera/data/Public-EDGAR-log-file-data/2016/Qtr2/log20160630.zip",
         sec=True,
     ),
     "sec-nport": Lead(
@@ -393,22 +394,61 @@ def _parquet_profile(path: Path, lead_id: str) -> TableProfile:
     )
 
 
-def _format_futures(path: Path, output: Path) -> None:
-    """Add field names to TurtleTrader's headerless daily heating-oil rows."""
-    with path.open(encoding="utf-8-sig") as raw, output.open("w", newline="") as formatted:
+def _turtle_profiles(path: Path, scratch: Path) -> dict[str, TableProfile]:
+    """Combine the heating-oil contract files while preserving contract identity."""
+    output = scratch / "turtle.csv"
+    contracts = set()
+    with ZipFile(path) as archive, output.open("w", newline="", encoding="utf-8") as formatted:
         writer = csv.writer(formatted)
-        writer.writerow(("date", "open", "high", "low", "close", "volume", "open_interest"))
-        for index, line in enumerate(raw):
-            fields = re.split(r"[\s,]+", line.strip())
-            if not line.strip() or (index == 0 and fields[0].lower() == "date"):
+        writer.writerow(
+            ("contract", "date", "open", "high", "low", "close", "volume", "open_interest")
+        )
+        for member in archive.infolist():
+            name = Path(member.filename).name
+            if not re.fullmatch(r"HO\d{2}[A-Z]\.txt", name, re.IGNORECASE):
                 continue
-            if len(fields) != 7:
-                raise ValueError("unexpected TurtleTrader row")
-            label = fields[0]
-            if label.isdecimal() and len(label) in {6, 8}:
-                day = datetime.strptime(label, "%Y%m%d" if len(label) == 8 else "%y%m%d")
-                label = day.date().isoformat()
-            writer.writerow([label, *fields[1:]])
+            contract = Path(name).stem.upper()
+            contracts.add(contract)
+            with archive.open(member) as source:
+                for fields in csv.reader(io.TextIOWrapper(source, encoding="utf-8-sig")):
+                    if not fields or fields[0].casefold() == "date":
+                        continue
+                    if len(fields) != 7:
+                        raise ValueError("unexpected TurtleTrader row")
+                    label = fields[0]
+                    if label.isdecimal() and len(label) in {6, 8}:
+                        day = datetime.strptime(label, "%Y%m%d" if len(label) == 8 else "%y%m%d")
+                        label = day.date().isoformat()
+                    writer.writerow([contract, label, *fields[1:]])
+    return {
+        f"{len(contracts)} heating-oil contract files": profile_csv(
+            output, date_column="date", key_columns=("contract", "date")
+        )
+    }
+
+
+def _nport_dates(path: Path, scratch: Path) -> dict[str, TableProfile]:
+    """Measure SEC filing and report dates separately from the submitted values."""
+    fields = ("FILING_DATE", "REPORT_ENDING_PERIOD", "REPORT_DATE")
+    converted = scratch / "submission-dates.csv"
+    with ZipFile(path) as archive, archive.open("SUBMISSION.tsv") as member:
+        source = csv.DictReader(io.TextIOWrapper(member, encoding="utf-8-sig"), delimiter="\t")
+        with converted.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(fields)
+            for row in source:
+                dates = []
+                for field in fields:
+                    label = row[field]
+                    try:
+                        label = datetime.strptime(label, "%d-%b-%Y").date().isoformat()
+                    except ValueError:
+                        pass
+                    dates.append(label)
+                writer.writerow(dates)
+    return {
+        f"SUBMISSION.tsv {field}": profile_csv(converted, date_column=field) for field in fields
+    }
 
 
 def _profiles(path: Path, lead_id: str, scratch: Path) -> dict[str, TableProfile]:
@@ -427,6 +467,8 @@ def _profiles(path: Path, lead_id: str, scratch: Path) -> dict[str, TableProfile
         return {path.name: _csv_profile(path)}
     if suffix not in {".zip", ".gz"}:
         raise ValueError("unsupported data format")
+    if lead_id == "turtletrader-futures":
+        return _turtle_profiles(path, scratch)
 
     profiles = {}
     if suffix == ".gz":
@@ -445,22 +487,19 @@ def _profiles(path: Path, lead_id: str, scratch: Path) -> dict[str, TableProfile
             ):
                 continue
             member_suffix = member_path.suffix.lower()
-            futures_data = lead_id == "turtletrader-futures" and member_path.stem.lower() == "ho"
-            if member_suffix not in {".csv", ".tsv", ".parquet"} and not futures_data:
+            if member_suffix not in {".csv", ".tsv", ".parquet"}:
                 continue
             # Use a controlled name instead of extracting an archive-supplied path.
             extracted = scratch / f"member{member_suffix}"
             with archive.open(member) as source, extracted.open("wb") as target:
                 shutil.copyfileobj(source, target)
-            if futures_data:
-                converted = scratch / "futures.csv"
-                _format_futures(extracted, converted)
-                profile = _csv_profile(converted)
-            elif member_suffix == ".parquet":
+            if member_suffix == ".parquet":
                 profile = _parquet_profile(extracted, lead_id)
             else:
                 profile = _csv_profile(extracted)
             profiles[member.filename] = profile
+    if lead_id == "sec-nport":
+        profiles.update(_nport_dates(path, scratch))
     return profiles
 
 
@@ -688,6 +727,74 @@ def run_phase_four(destination: Path) -> Path:
     return _run(destination)
 
 
+def _finish_from(previous: Path, destination: Path) -> Path:
+    """Profile the saved heating-oil archive and use the remaining EDGAR attempt."""
+    result = json.loads(previous.read_text(encoding="utf-8"))
+    directory = Path(result["download_directory"])
+    manifest = Path(result["manifest_path"])
+    if sha256_file(manifest) != result["manifest_sha256"]:
+        raise ValueError("The prior download manifest has changed")
+    downloads = [
+        DownloadRecord(**record) for record in json.loads(manifest.read_text(encoding="utf-8"))
+    ]
+    turtle = next(
+        record
+        for record in downloads
+        if record.source_id == "turtletrader-futures" and record.path.endswith(".zip")
+    )
+    old_turtle = result["leads"][turtle.source_id]
+    if not turtle.complete or sha256_file(Path(turtle.path)) != turtle.sha256:
+        raise ValueError("The saved TurtleTrader archive could not be verified")
+    nport = next(
+        record
+        for record in downloads
+        if record.source_id == "sec-nport" and record.complete and record.path.endswith(".zip")
+    )
+    if sha256_file(Path(nport.path)) != nport.sha256:
+        raise ValueError("The saved Form N-PORT archive has changed")
+    lead_id = "sec-edgar-logs"
+    lead = LEADS[lead_id]
+    edgar = result["leads"][lead_id]
+    if len(edgar["attempts"]) != 1 or edgar["outcome"] != "no_public_file":
+        raise ValueError("The EDGAR lead has no remaining authorized attempt")
+
+    with RunMeta() as run, TemporaryDirectory(dir=directory) as temporary:
+        scratch = Path(temporary)
+        measured, profiles = _profile_download(turtle, scratch)
+        result["leads"][turtle.source_id] = _lead_result(
+            [AttemptRecord(**old_turtle["attempts"][0]), measured], profiles
+        )
+        result["leads"][nport.source_id]["profiles"].update(
+            {
+                key: asdict(profile)
+                for key, profile in _nport_dates(Path(nport.path), scratch).items()
+            }
+        )
+        # Reserve the attempt before opening a request so a restart cannot issue it twice.
+        snapshot = directory / "MANIFEST.before-final-checks.json"
+        with snapshot.open("xb") as output:
+            output.write(manifest.read_bytes())
+        path = directory / f"{lead_id}-{Path(urlsplit(lead.fallback).path).name}"
+        download = _fetch(lead_id, lead, lead.fallback, path)
+        downloads.append(download)
+        attempted, profiles = _profile_download(download, scratch)
+        result["leads"][lead_id] = _lead_result(
+            [AttemptRecord(**edgar["attempts"][0]), attempted], profiles
+        )
+        result["manifest_sha256"] = sha256_file(write_manifest(directory, downloads))
+
+    result["final_checks"] = {
+        **run.as_dict(),
+        "previous_results_path": str(previous),
+        "previous_results_sha256": sha256_file(previous),
+        "previous_manifest_path": str(snapshot),
+        "previous_manifest_sha256": sha256_file(snapshot),
+        "offline_profiled_leads": [turtle.source_id, nport.source_id],
+        "additional_attempt_lead": lead_id,
+    }
+    return write_json(destination / RESULT_NAME, result, strict=True)
+
+
 def main() -> int:
     """Run the phase against the public publisher pages."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -695,9 +802,15 @@ def main() -> int:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--resume", action="store_true", help="resume a checkpoint between leads")
     modes.add_argument("--recover", action="store_true", help="recover an interrupted file offline")
+    modes.add_argument("--finish-from", type=Path, help="complete the saved initial phase result")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    print(_run(args.destination, resume=args.resume, recover=args.recover))
+    result = (
+        _finish_from(args.finish_from, args.destination)
+        if args.finish_from
+        else _run(args.destination, resume=args.resume, recover=args.recover)
+    )
+    print(result)
     return 0
 
 
