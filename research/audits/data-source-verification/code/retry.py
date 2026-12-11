@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import io
 import json
 import logging
+import posixpath
 import re
 import shutil
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -18,15 +20,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 from urllib.parse import urldefrag, urljoin, urlsplit
+from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import fromstring
 from xlrd import XLRDError
 
 from ggTrader.utils.binding import binding
 from ggTrader.utils.io import write_json
 from ggTrader.utils.manifest import sha256_file
 from ggTrader.utils.study import bootstrap, study_dir
-from ggTrader.utils.xlsx_min import read_first_sheet
+from ggTrader.utils.xlsx_min import MAX_PART_BYTES, read_first_sheet
 
 bootstrap(__file__)
 
@@ -48,6 +53,12 @@ RESULT_NAME = "_phase4_retries.json"
 MAX_ATTEMPTS = 2
 ACCESS_STATUSES = BLOCKED_STATUSES | {402, 451}
 DATA_SUFFIXES = {".csv", ".xls", ".xlsx", ".zip", ".json", ".parquet", ".gz"}
+EIA_FUTURES_LABELS = {
+    "eia-natgas": "Natural Gas Futures Contract 1",
+    "eia-heating-oil": "New York Harbor No. 2 Heating Oil Future Contract 1",
+}
+USMPD_SHEETS = {"Statements", "Press Conferences", "Monetary Events", "Minutes"}
+SPREADSHEET_REL_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 ACCESS_PAGE = re.compile(
     r"<(?:title|h1)\b[^>]*>\s*(?:access denied|forbidden|sign in|log in|login|"
     r"payment required|too many requests|just a moment|attention required|"
@@ -286,44 +297,91 @@ def _csv_profile(path: Path) -> TableProfile:
         delimiter = "|" if "|" in sample else "\t" if "\t" in sample else ","
         columns = next(csv.reader([sample], delimiter=delimiter), [])
     day = next(
-        (name for name in columns if name.casefold() in {"date", "time_period", "report_date"}),
+        (
+            name
+            for name in columns
+            if name.partition(":")[0].strip().casefold() in {"date", "time_period", "report_date"}
+        ),
         None,
     )
     return profile_csv(path, date_column=day, delimiter=delimiter)
 
 
-def _workbook_rows(path: Path) -> Iterable[list[object]]:
-    """Read the provider's first data sheet into rows for CSV profiling."""
-    if path.suffix.lower() == ".xlsx":
-        rows = read_first_sheet(path.read_bytes())
-        index = next(i for i, row in enumerate(rows) if row and row[0].strip().lower() == "date")
-        header = rows[index]
-        yield header
-        for row in rows[index + 1 :]:
-            if row and re.fullmatch(r"\d{4,5}(?:\.\d+)?", row[0]):
-                day = datetime(1899, 12, 30) + timedelta(days=float(row[0]))
-                row[0] = day.date().isoformat()
-            yield row
-        return
-
+def _workbook_rows(path: Path, lead_id: str) -> Iterable[list[object]]:
+    """Read the EIA futures sheet selected by its contract column."""
     import xlrd
 
     book = xlrd.open_workbook(path, on_demand=True)
     try:
-        sheet = next(
-            book.sheet_by_name(name) for name in book.sheet_names() if name.startswith("Data")
-        )
-        heading = next(
-            i for i in range(sheet.nrows) if str(sheet.cell_value(i, 0)).strip().lower() == "date"
-        )
-        yield sheet.row_values(heading)
-        for index in range(heading + 1, sheet.nrows):
-            row = sheet.row_values(index)
-            if sheet.cell_type(index, 0) == xlrd.XL_CELL_DATE:
-                row[0] = xlrd.xldate_as_datetime(row[0], book.datemode).date().isoformat()
-            yield row
+        expected_label = EIA_FUTURES_LABELS[lead_id]
+        for name in book.sheet_names():
+            if not name.startswith("Data"):
+                continue
+            sheet = book.sheet_by_name(name)
+            heading = next(
+                (
+                    i
+                    for i in range(sheet.nrows)
+                    if str(sheet.cell_value(i, 0)).strip().lower() == "date"
+                ),
+                None,
+            )
+            if heading is None:
+                continue
+            columns = sheet.row_values(heading)
+            if not any(str(column).startswith(expected_label) for column in columns):
+                continue
+            yield columns
+            for index in range(heading + 1, sheet.nrows):
+                row = sheet.row_values(index)
+                if sheet.cell_type(index, 0) == xlrd.XL_CELL_DATE:
+                    row[0] = xlrd.xldate_as_datetime(row[0], book.datemode).date().isoformat()
+                yield row
+            return
+        raise ValueError("workbook has no matching futures worksheet")
     finally:
         book.release_resources()
+
+
+def _xlsx_profiles(path: Path, scratch: Path) -> dict[str, TableProfile]:
+    """Profile all four event sheets, using the shared single-sheet reader for each."""
+
+    def read_part(book: ZipFile, name: str) -> bytes:
+        if book.getinfo(name).file_size > MAX_PART_BYTES:
+            raise ValueError("workbook part exceeds the spreadsheet reader limit")
+        return book.read(name)
+
+    profiles = {}
+    with ZipFile(path) as book:
+        labels = fromstring(read_part(book, "xl/workbook.xml"))
+        relations = fromstring(read_part(book, "xl/_rels/workbook.xml.rels"))
+        targets = {link.attrib["Id"]: link.attrib["Target"] for link in relations}
+        for sheet in labels.findall(".//{*}sheet"):
+            name = sheet.attrib["name"]
+            if name not in USMPD_SHEETS:
+                continue
+            target = targets[sheet.attrib[f"{SPREADSHEET_REL_NS}id"]]
+            part = target.lstrip("/") if target.startswith("/") else posixpath.join("xl", target)
+            part = posixpath.normpath(part)
+            view = io.BytesIO()
+            with ZipFile(view, "w") as single:
+                single.writestr("xl/worksheets/sheet1.xml", read_part(book, part))
+                if "xl/sharedStrings.xml" in book.namelist():
+                    single.writestr("xl/sharedStrings.xml", read_part(book, "xl/sharedStrings.xml"))
+            rows = read_first_sheet(view.getvalue())
+            if not rows or not rows[0] or rows[0][0] != "Date":
+                raise ValueError("event sheet has no Date column")
+            for row in rows[1:]:
+                if row and re.fullmatch(r"\d{4,5}(?:\.\d+)?", row[0]):
+                    day = datetime(1899, 12, 30) + timedelta(days=float(row[0]))
+                    row[0] = day.date().isoformat()
+            converted = scratch / "events.csv"
+            with converted.open("w", newline="", encoding="utf-8") as stream:
+                csv.writer(stream).writerows(rows)
+            profiles[name] = _csv_profile(converted)
+    if profiles.keys() != USMPD_SHEETS:
+        raise ValueError("workbook lacks one or more USMPD event sheets")
+    return profiles
 
 
 def _parquet_profile(path: Path, lead_id: str) -> TableProfile:
@@ -358,11 +416,13 @@ def _profiles(path: Path, lead_id: str, scratch: Path) -> dict[str, TableProfile
     suffix = path.suffix.lower()
     if suffix == ".parquet":
         return {path.name: _parquet_profile(path, lead_id)}
-    if suffix in {".xls", ".xlsx"}:
+    if suffix == ".xlsx":
+        return _xlsx_profiles(path, scratch)
+    if suffix == ".xls":
         converted = scratch / "worksheet.csv"
         with converted.open("w", newline="", encoding="utf-8") as stream:
-            csv.writer(stream).writerows(_workbook_rows(path))
-        return {"first data worksheet": _csv_profile(converted)}
+            csv.writer(stream).writerows(_workbook_rows(path, lead_id))
+        return {"futures worksheet": _csv_profile(converted)}
     if suffix == ".csv":
         return {path.name: _csv_profile(path)}
     if suffix not in {".zip", ".gz"}:
@@ -404,6 +464,47 @@ def _profiles(path: Path, lead_id: str, scratch: Path) -> dict[str, TableProfile
     return profiles
 
 
+def _profile_download(
+    download: DownloadRecord, scratch: Path
+) -> tuple[AttemptRecord, dict[str, TableProfile]]:
+    """Measure a completed download and turn parse failures into recorded outcomes."""
+    attempt = _download_attempt(download)
+    if attempt.outcome != "downloaded":
+        return attempt, {}
+    try:
+        profiles = _profiles(Path(download.path), download.source_id, scratch)
+        if not any(profile.rows > 0 for profile in profiles.values()):
+            raise ValueError("no table rows")
+    except (
+        ValueError,
+        OSError,
+        BadZipFile,
+        XLRDError,
+        csv.Error,
+        KeyError,
+        DefusedXmlException,
+        ParseError,
+    ) as error:
+        return replace(
+            attempt,
+            outcome="profile_failed",
+            reason=f"Downloaded bytes did not yield a measured table ({type(error).__name__}).",
+        ), {}
+    return replace(attempt, outcome="retrieved", reason="The file contains tabular data."), profiles
+
+
+def _lead_result(
+    attempts: Sequence[AttemptRecord], profiles: Mapping[str, TableProfile]
+) -> dict[str, Any]:
+    """Serialize attempts and their measured file profiles together."""
+    return {
+        "outcome": attempts[-1].outcome,
+        "reason": attempts[-1].reason,
+        "attempts": [asdict(attempt) for attempt in attempts],
+        "profiles": {name: asdict(profile) for name, profile in profiles.items()},
+    }
+
+
 def _run_lead(
     lead_id: str, lead: Lead, directory: Path, downloads: list[DownloadRecord]
 ) -> dict[str, Any]:
@@ -431,57 +532,114 @@ def _run_lead(
             path = directory / f"{lead_id}-{name}"
             download = _fetch(lead_id, lead, url, path)
             downloads.append(download)
-            second = _download_attempt(download)
-            if second.outcome == "downloaded":
-                try:
-                    profiles = _profiles(path, lead_id, scratch)
-                    if not any(profile.rows > 0 for profile in profiles.values()):
-                        raise ValueError("no table rows")
-                except (
-                    ValueError,
-                    OSError,
-                    BadZipFile,
-                    XLRDError,
-                    csv.Error,
-                    StopIteration,
-                ) as error:
-                    second = replace(
-                        second,
-                        outcome="profile_failed",
-                        reason=(
-                            "Downloaded bytes did not yield a measured table "
-                            f"({type(error).__name__})."
-                        ),
-                    )
-                else:
-                    second = replace(
-                        second, outcome="retrieved", reason="The file contains tabular data."
-                    )
+            second, profiles = _profile_download(download, scratch)
             attempts.append(second)
         elif first.outcome == "landing_page":
             attempts[-1] = replace(first, outcome="no_public_file", reason=lead.no_file_reason)
 
-    return {
-        "outcome": attempts[-1].outcome,
-        "reason": attempts[-1].reason,
-        "attempts": [asdict(attempt) for attempt in attempts],
-        "profiles": {name: asdict(profile) for name, profile in profiles.items()},
+    return _lead_result(attempts, profiles)
+
+
+def _recover_downloads(directory: Path, lead_id: str) -> list[DownloadRecord]:
+    """Recover only files published before interruption, without reissuing HTTP."""
+    lead = LEADS[lead_id]
+    landing = directory / f"{lead_id}-landing.html"
+    if lead.sec or not landing.is_file():
+        raise ValueError("The interrupted lead has no recoverable landing file")
+    html = landing.read_text(encoding="utf-8", errors="replace")
+    url = _data_url(lead, html)
+    path = directory / f"{lead_id}-{Path(urlsplit(url).path).name}"
+    if not url or not path.is_file() or not path.stat().st_size or ACCESS_PAGE.search(html):
+        raise ValueError("The interrupted lead has no completely published data file")
+    # The download helper publishes the final filename only for complete HTTP 200 responses.
+    return [
+        DownloadRecord(
+            lead_id,
+            address,
+            str(file),
+            sha256_file(file),
+            file.stat().st_size,
+            None,
+            200,
+            "",
+            True,
+            None,
+        )
+        for address, file in ((lead.landing, landing), (url, path))
+    ]
+
+
+def _recover_checkpoint(
+    state: dict[str, Any],
+    downloads: list[DownloadRecord],
+    checkpoint: Path,
+    provenance: dict[str, Any],
+) -> None:
+    """Resume a stopped phase while preserving the original checkpoint and code binding."""
+    if state["provenance"]["git_dirty"] or provenance["git_dirty"]:
+        raise ValueError("Checkpoint recovery requires clean code provenance")
+    directory = checkpoint.parent
+    archive = directory / f"CHECKPOINT.{state['provenance']['git_sha']}.json"
+    if not archive.exists():
+        shutil.copyfile(checkpoint, archive)
+    elif sha256_file(archive) != sha256_file(checkpoint):
+        raise ValueError("A different checkpoint already exists for the original code binding")
+    lead_id = state["active"]
+    previous = state["leads"]
+    initial_leads = list(previous)
+    with TemporaryDirectory(dir=directory) as temporary:
+        scratch = Path(temporary)
+        if lead_id is not None:
+            landing, data = _recover_downloads(directory, lead_id)
+            attempted = replace(
+                _download_attempt(landing),
+                outcome="landing_page",
+                reason="Recovered the published landing page after the profiling interruption.",
+            )
+            measured, profiles = _profile_download(data, scratch)
+            previous[lead_id] = _lead_result([attempted, measured], profiles)
+            downloads.extend((landing, data))
+
+        # Verify the original bytes before replacing the first-sheet and missing-date profiles.
+        for download in downloads:
+            key = download.source_id
+            if key not in {*EIA_FUTURES_LABELS, "bis-cbpol"} or not download.complete:
+                continue
+            if download.url == LEADS[key].landing or key not in previous:
+                continue
+            if sha256_file(Path(download.path)) != download.sha256:
+                raise ValueError(f"The completed download for {key} has changed")
+            measured, profiles = _profile_download(download, scratch)
+            first = AttemptRecord(**previous[key]["attempts"][0])
+            previous[key] = _lead_result([first, measured], profiles)
+
+    state["resumed_from"] = {
+        "provenance": state["provenance"],
+        "checkpoint_path": str(archive),
+        "checkpoint_sha256": sha256_file(archive),
+        "completed_leads": initial_leads,
+        "recovered_lead": lead_id,
     }
+    state.update(
+        active=None, provenance=provenance, downloads=[asdict(record) for record in downloads]
+    )
+    write_json(checkpoint, state, strict=True)
 
 
-def _run(destination: Path, *, resume: bool = False) -> Path:
+def _run(destination: Path, *, resume: bool = False, recover: bool = False) -> Path:
     """Run the phase and checkpoint completed leads outside the checkout."""
     today = date.today()
     provenance = binding(bootstrap(__file__))
     directory = (
         DOWNLOAD_ROOT / f"{DOWNLOAD_SLUG}-{today.isoformat()}"
-        if resume
+        if resume or recover
         else new_download_dir(DOWNLOAD_ROOT, DOWNLOAD_SLUG, today)
     )
     checkpoint = directory / "CHECKPOINT.json"
     state: dict[str, Any] = {"provenance": provenance, "active": None, "leads": {}, "downloads": []}
-    if resume:
+    if resume or recover:
         state = json.loads(checkpoint.read_text(encoding="utf-8"))
+    if resume:
         if state["provenance"] != provenance:
             raise ValueError("Resume requires the original code binding")
         if state["active"] is not None:
@@ -490,6 +648,8 @@ def _run(destination: Path, *, resume: bool = False) -> Path:
     leads = state["leads"]
     downloads = [DownloadRecord(**row) for row in state["downloads"]]
     with RunMeta() as run:
+        if recover:
+            _recover_checkpoint(state, downloads, checkpoint, provenance)
         for lead_id, lead in LEADS.items():
             if lead_id in leads:
                 continue
@@ -517,6 +677,7 @@ def _run(destination: Path, *, resume: bool = False) -> Path:
             "manifest_sha256": manifest_hash,
             "max_attempts_per_lead": MAX_ATTEMPTS,
             "leads": leads,
+            "resumed_from": state.get("resumed_from"),
         },
         strict=True,
     )
@@ -531,10 +692,12 @@ def main() -> int:
     """Run the phase against the public publisher pages."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", type=Path, default=study_dir(__file__))
-    parser.add_argument("--resume", action="store_true", help="resume a checkpoint between leads")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--resume", action="store_true", help="resume a checkpoint between leads")
+    modes.add_argument("--recover", action="store_true", help="recover an interrupted file offline")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    print(_run(args.destination, resume=args.resume))
+    print(_run(args.destination, resume=args.resume, recover=args.recover))
     return 0
 
 

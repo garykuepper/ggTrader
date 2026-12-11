@@ -109,3 +109,53 @@ def test_phase_four_preserves_source_failures_and_sec_routing(
     assert sec.call_count == 2
     assert "private details" not in json.dumps(payload)
     assert payload["leads"]["sec-nport"]["outcome"] == "blocked"
+
+
+def test_profile_xlsx_uses_named_event_sheets(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    from retry import SPREADSHEET_REL_NS, USMPD_SHEETS, _profiles
+
+    path = tmp_path / "events.xlsx"
+    names = ["README", *sorted(USMPD_SHEETS)]
+    sheets = "".join(
+        f'<sheet name="{label}" r:id="r{index}"/>' for index, label in enumerate(names)
+    )
+    relations = "".join(
+        f'<Relationship Id="r{index}" Target="worksheets/{index}.xml"/>'
+        for index in range(len(names))
+    )
+    xml = (
+        '<worksheet><sheetData><row r="1">'
+        '<c t="inlineStr"><is><t>Date</t></is></c><c t="inlineStr"><is><t>MP1</t></is></c>'
+        '</row><row r="2"><c><v>34369</v></c><c><v>1.0</v></c></row></sheetData></worksheet>'
+    )
+    with ZipFile(path, "w") as book:
+        book.writestr(
+            "xl/workbook.xml",
+            f'<workbook xmlns:r="{SPREADSHEET_REL_NS[1:-1]}"><sheets>{sheets}</sheets></workbook>',
+        )
+        book.writestr("xl/_rels/workbook.xml.rels", f"<Relationships>{relations}</Relationships>")
+        book.writestr("xl/worksheets/0.xml", "<worksheet/>")
+        for index in range(1, len(names)):
+            book.writestr(f"xl/worksheets/{index}.xml", xml)
+
+    profiles = _profiles(path, "sffed-usmpd", tmp_path)
+
+    assert profiles.keys() == USMPD_SHEETS
+    assert {(item.rows, item.date_min, item.date_max) for item in profiles.values()} == {
+        (1, "1994-02-04", "1994-02-04")
+    }
+
+
+def test_csv_profile_recognizes_bis_column_label(tmp_path: Path) -> None:
+    from retry import _profiles
+
+    path = tmp_path / "rates.csv"
+    path.write_text(
+        "TIME_PERIOD:Time period or range,OBS_VALUE\n1954-07-01,1.5\n", encoding="utf-8"
+    )
+
+    profile = _profiles(path, "bis-cbpol", tmp_path)[path.name]
+
+    assert profile.date_min == profile.date_max == "1954-07-01"
