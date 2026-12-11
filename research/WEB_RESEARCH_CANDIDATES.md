@@ -167,7 +167,7 @@ unverified, pairwise-correlation missing).
 - How it works: Each month, rank stocks by the direction of revisions to forecasts of earnings per share and how widespread those revisions were over the past one to three months. Buy the highest tenth and short or avoid the lowest tenth.
 - Evidence: Our result: the checks covered data availability, archive metadata and code. No study was started, and no estimate values or returns were examined. Paper (Givoly and Lakonishok, 1979 and Stickel, 1991): none stated.
 - Data: Free sources can support a test as new estimates arrive. An extensive historical test would need paid consensus estimates.
-- Next: Retain dated snapshots before a forward study.
+- Next: Retain dated snapshots before a forward study. The two audited EPS files have only one or two observation dates and no verified release times.
 - Full entry: [research/candidates/analyst-estimate-revision-momentum-sue-earnings-revision-breadth.md](candidates/analyst-estimate-revision-momentum-sue-earnings-revision-breadth.md)
 
 ### 3. Hard-to-borrow / short-interest signal — RESOLVED, NO-GO (2026-07-17, free-data cut)
@@ -212,7 +212,7 @@ unverified, pairwise-correlation missing).
 - How it works: Each month, score stocks by the net change in their membership in buy and short groups across published signals such as value and asset growth. Buy the largest net shifts toward the buy side and short or avoid the reverse.
 - Evidence: Our result: the verified open data use CRSP security identifiers and months, with no tickers or free historical ticker mapping. A name-matching shortcut was rejected because tickers can be reused. Paper (Posselt and Kjær, 2026): a conference version was verified. The evidence on decay is newer and less extensively documented than for the index-reconstitution effect.
 - Data: The predictor files are free. Linking them to a ticker-based universe requires the historical mapping in the proprietary CRSP stock file. The signal also needs monthly company fundamentals and returns.
-- Next: Skip this candidate in the effort ordering pending a decision on WRDS access.
+- Next: Keep the timing-dependent test blocked. Require historical security identities and as-published values for the selected predictors. The recent EquitAI sample gives rebalance labels alone.
 - Full entry: [research/candidates/anomaly-driven-demand-add.md](candidates/anomaly-driven-demand-add.md)
 
 ### 8. Retail-attention-conditioned factor anomalies — BUILT, BLOCKED ON LIVE DATA (2026-07-19)
@@ -221,7 +221,7 @@ unverified, pairwise-correlation missing).
 - How it works: Compare spikes in searches or web clicks for stocks that trade at similar volumes. Apply a factor rule such as value or momentum only to stocks with unusually high retail attention.
 - Evidence: Our result: 19 tests of the search-spike signal, not the factor overlay, passed against substitutes for live data. The spot-check succeeded on 39/40 rapid queries. The roughly 750-symbol backfill hit a 429 lockout that persisted on retry and looked like an IP-level cooldown. Paper (Da, Engelberg and Gao, 2011): Google search volume proxies for retail attention. The cited Alpha Architect and ExtractAlpha attribution and 9.8% to 19.2% value-spread figures remain unverified.
 - Data: Google Trends is free. Commercial clickstream data are optional for the core idea. The Trends backfill is paused.
-- Next: Retry once the block has likely cleared, at a slower pace than one request every two seconds. Do not rotate IP addresses or otherwise circumvent the block.
+- Next: Establish a dated article-to-stock map and exact release times before using Wikimedia pageviews. The SEC archive sample covers one request day and cannot establish historical retail attention.
 - Full entry: [research/candidates/retail-attention-conditioned-factor-anomalies.md](candidates/retail-attention-conditioned-factor-anomalies.md)
 
 ### 9. Congressional (STOCK Act) trade disclosures — RESOLVED, NO-GO (2026-07-19)
@@ -390,8 +390,8 @@ ordered by how directly the cited evidence maps to the proposed trade.
 - Idea: Commodity futures whose near-term price sits above later contracts may keep earning a return for holders. This is the carry premium.
 - How it works: Compare near-term futures prices with later contract prices. Buy commodity futures or use a fund proxy when near-term prices are higher. Short the exposure or stay out when later contracts cost more.
 - Evidence: Our result: none stated. Paper (Koijen, Moskowitz, Pedersen and Vrugt, 2018): covers carry in commodities and other asset classes. Gorton, Hayashi and Rouwenhorst (2013) link backwardation to low inventories. Basu and Miffre (2013) address hedging pressure. No paper return figures are stated.
-- Data: True futures-curve carry needs second-month contract prices with no free history identified. An exchange-traded fund (ETF) can only approximate carry with trailing fund return less the front-month `=F` return.
-- Next: Test carry separately before combining it with the other signals. Use USCI as the benchmark a carry rule has to beat.
+- Data: The EIA natural-gas and heating-oil workbooks supplied four nearby contracts through 2024-04-05. Other commodity histories and the delivery-month mapping remain open.
+- Next: Map the sampled futures to delivery months and establish settlement availability. Keep the carry test separate and use USCI as a benchmark if the required series are verified.
 - Full entry: [research/candidates/commodity-carry-standalone.md](candidates/commodity-carry-standalone.md)
 
 ---
@@ -413,7 +413,7 @@ ordered by how directly the cited evidence maps to the proposed trade.
 - How it works: Each week, subtract the second-month futures price from the nearest contract's price. Trade for the previous week's change in that gap to reverse, either across markets or within each market.
 - Evidence: Our result: none stated. Paper (Rossi, Zhang and Zhu, 2025): the difference between the nearest and second-month contract prices tended to reverse from week to week in commodity, equity-index and bond futures. Reported Sharpe, return relative to volatility, was above 1 before costs. Practitioner checks corroborate the working paper.
 - Data: Requires continuous price series for the nearest and second-month futures contracts. Broad commodity exchange-traded funds (ETFs) generally cannot reproduce the signal.
-- Next: none stated
+- Next: Reconcile EIA heating-oil settlements with the corresponding TurtleTrader delivery contracts before building a continuous nearby series.
 - Full entry: [research/candidates/short-term-futures-basis-reversal.md](candidates/short-term-futures-basis-reversal.md)
 
 ---
@@ -495,7 +495,7 @@ directional trades.
 - How it works: Test two entries in a U.S.-listed country ETF. Enter immediately on a separately measured rate surprise, or enter after the ETF's first 15–30 minute reaction and hold for the local market's opening gap. Measure the second trade's return from entry to exit.
 - Evidence: Our result: none stated. Paper (Kansoy): A one-standard-deviation surprise reprices non-U.S. equities by about $150–300 billion. U.S.-listed country ETFs quickly reflect the news while local markets are closed. The effects do not fully reverse. The paper does not show that entering after the ETF has reacted earns abnormal returns.
 - Data: FOMC calendar and intraday country-ETF data are free or cheap.
-- Next: Test an immediate trade on an independently measured rate surprise and a separate trade after the ETF's own reaction. Measure the latter return from entry to exit.
+- Next: Use the five checked Fed statement clocks as a calendar sample. Verify surprise values and same-window ETF quotes before briefing the two entry rules.
 - Full entry: [research/candidates/fomc-country-etf-price-discovery.md](candidates/fomc-country-etf-price-discovery.md)
 
 ---
@@ -931,7 +931,7 @@ sleeve is opened on Alpaca. They are kept as `untriaged` and are not queued.
 - How it works: Divide VIX by VIX3M. When the ratio rises above about 0.95, trim the SPY position and keep some exposure. Restore the SPY weight quickly when the ratio returns to normal. The entry gives no trim size.
 - Evidence: Our result: none stated. Paper (Simon and Campasano, 2014): the VIX futures basis reflects a futures risk premium. The paper does not support SPY timing. Practitioner evidence (Macrosynergy, 2018): inversion has predicted positive subsequent S&P returns, which argues against reducing exposure on inversion. The thresholds come from Six Figure Investing.
 - Data: Free daily ^VIX and ^VIX3M data. VXV history starts in 2007-12.
-- Next: Use only as a sizing rule if tested. The evidence argues against exit or short signals, and B5 covers the same need with better evidence.
+- Next: Verify VIX3M availability by the intended decision cutoff and resolve the 12 Cboe–Yahoo discrepancies before evaluating a distinct sizing hypothesis.
 - Full entry: [research/candidates/vix-vix3m-term-structure-sizing-of-the-index-holding.md](candidates/vix-vix3m-term-structure-sizing-of-the-index-holding.md)
 
 ### B7. Excess Bond Premium (EBP) intermediary-risk overlay
@@ -1184,7 +1184,7 @@ sleeve is opened.
 - How it works: Each month, compare the dollar-index currencies' average short-term rate with the US rate. Hold UDN, which bets against the dollar, if the average is higher. Otherwise hold UUP, which bets on the dollar, or cash in the conservative version.
 - Evidence: Our result: in the sanity check, UUP had a Sharpe of 1.03 in 2022, when SPY lost 18%. Sharpe is return relative to volatility. The hedge still needs a test. Paper (Lustig, Roussanov and Verdelhan, 2014): dollar carry delivered large excess returns uncorrelated with known carry strategies. Average forward discount and US industrial production growth forecast up to 25% of dollar-return variation at the one-year horizon. The paper uses developed-currency forwards. USDX is euro-heavy and covers six currencies.
 - Data: The database already holds euro-area, Japan and US short rates. The other short rates and UUP and UDN prices are missing. The fund history covers only about two long rate regimes. UUP and UDN issue K-1 tax forms.
-- Next: Treat parked 18A and A21 as one candidate. Use A21 as the build specification and measure the equity hedge.
+- Next: Check central-bank release and effective dates for the selected BIS country-rate series before matching them to the fund and bill histories.
 - Full entry: [research/candidates/dollar-carry-timing-via-uup-udn.md](candidates/dollar-carry-timing-via-uup-udn.md)
 
 ### A22. Cross-sectional crypto momentum *(crypto — see scope note)*
@@ -1213,7 +1213,7 @@ sleeve is opened.
 - How it works: Each week, use the Chicago Fed's adjusted financial conditions index or compare the ICE BofA high-yield spread with its moving average. Gradually trim SPY when conditions are tight and getting tighter. Restore exposure as conditions ease.
 - Evidence: Our result: none stated. Paper (Saunders et al., 2025): corporate loan spreads from 1999 to 2023 "significantly enhance the prediction of macroeconomic outcomes", with the gains traced to frictions in the supply of credit. The research supports the mechanism only.
 - Data: Weekly versions of the Chicago Fed's ANFCI from 2011-05-25 allow a test with data available on each date. Earlier versions are unavailable. FRED has only 3 years of history for the ICE BofA high-yield spread series. ALFRED's historical versions are also truncated. The full history requires ICE directly.
-- Next: Test whether the scaler adds value to B5, the volatility-managed SPY rule.
+- Next: Check whether the specification can use NFCI vintages from 2011-05-25 onward. If it requires ANFCI or high-yield spreads, verify their own release histories before comparing with B5 on common dates.
 - Full entry: [research/candidates/credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md](candidates/credit-financial-conditions-exposure-scaler-anfci-or-hy-oas.md)
 
 # C. Portfolio-construction and research methods

@@ -1,0 +1,24 @@
+{
+  "provenance": {
+    "git_sha": "b6cdda9235dd54a2e6f3e33daa3867dadc91e43e",
+    "git_dirty": true,
+    "diff_sha256": "1351b042a64a9e9a3834a55b495895b4b9dc73862716261b31fc4cdf9b93fbbf",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "evidence_sha256": {
+    "_phase3_leads.json": "0d7aa864fa7a5c8482d8ed3e9417afbe522ad38e79d5a5d11741edc3a41f6078",
+    "_phase4_retries.json": "03dfa038505e38c4323a081776ba26eaf9fecf946f082c64229f19a6765e596d",
+    "_phase5_held_crosschecks.json": "ceba0cea2544695171ff9743344828fb30ed315bfebe28429368017d37c97d12",
+    "_phase5_lead_crosschecks.json": "47e97b971f8e1a2b3302a1848eda7b0160a16a1008f1e4372558b7f39879ff5e",
+    "_phase5_nfci_vintages.json": "ccf0d5c6ddedd0e8cb38106edd82d4379672615ccf18407f2346b1e20dee409c",
+    "_phase5_retry_crosschecks.json": "0dd71f49b013f015e662ba05fc2f2ada9f598ded17c6cb14e4acede096b05cea",
+    "pit_events.csv": "89bfa9654a398a2fbb2753adfe50836ce498c90da7cd789cc5c65817ab81d1a1",
+    "phases/held_source_availability.csv": "39d5f7f404871c8440a77ed3ae128d4231d382eb759afa86319ebce4e22f8676"
+  },
+  "dated_events": 10,
+  "dated_event_scope": {
+    "chicagofed-nfci": "same observation in five dated archived releases versus current data",
+    "sffed-usmpd": "workbook statement clocks compared with dated Fed statements"
+  }
+}

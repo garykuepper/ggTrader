@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Done. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Done. Phase 5 (Cross-checks) is Done for the audit comparisons. Phase 6 (Verdicts and unblock list) is Running pending review and the full suite.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -44,8 +44,8 @@ The [free-data lead audit](../../../research/audits/free-data-lead-audit/2026-12
 | Task 6c · Phase 2 (Held data checks) publication dates | Done. The register records the available evidence and unresolved dates. | Availability evidence for the specific uses considered in Task 9. |
 | Task 7 · Phase 3 (Download and profile the partial leads) | Done. All 11 leads have measured profiles. | Gate 3 (Partial leads profiled). |
 | Task 8 · Phase 4 (Retry the unverified and blocked leads) | Done. Nine leads yielded data and two have documented access routes. | Gate 4 (No unexplained failures) passed. |
-| Task 9 · Phase 5 (Cross-checks) | Start each comparison once its inputs are ready. Finish after the two discovery streams report. | Gate 5 (Values trusted). |
-| Task 10 · Phase 6 (Verdicts and unblock list) | Start validation and roster reconciliation independently. Finalize after the evidence and cross-checks land. | Gate 6 (Scoreboard reviewed). |
+| Task 9 · Phase 5 (Cross-checks) | Done. Recorded dated comparisons and uses that still require verification. | Gate 5 (Values trusted) for the stated checks. |
+| Task 10 · Phase 6 (Verdicts and unblock list) | Running. The 61-row scoreboard is assembled and validated. | Gate 6 (Scoreboard reviewed) pending independent review and tests. |
 
 Gate 2 (Held data known) remains open while the publication evidence is incomplete. A
 row with an unverified historical availability date stays out of any proposed use that
@@ -318,11 +318,11 @@ Gate 3 (Partial leads profiled) passed. [Measured results](../../../research/aud
 
 - [x] **Step 1 (Done): Write failing tests.** `test_compare_series_finds_first_mismatch`; `test_probe_presence_ignores_reused_ticker`; `test_probe_presence_matches_ended_ticker`; `test_validate_pit_table_requires_five_events_per_source`; `test_dead_stock_probes_has_eleven_names`.
 - [x] **Step 2 (Done): Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_crosscheck.py -q`. Expected: FAIL.
-- [ ] **Step 3 (Running): Implement,** then run independent comparisons on the same dates: VIX3M against Yahoo `^VIX3M`; NFCI against the FRED copy (`https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI`) and use ALFRED to check the boundary of the official vintage archive and sample five release dates; the Fama-French factors against Ken French's data library; OSAP size against CRSP price times shares outstanding if the actual held release contains size. The held file lacks size and the Fama–French release comparison is recorded. [Held-file results](../../../research/audits/data-source-verification/phases/2026-12-11-phase5-crosschecks.md). Check whether repeated Peru GDP keys carry conflicting values and compare GDELT event dates with the corresponding export labels.
-- [ ] **Step 4: Point-in-time table.** For each source that will feed a historical test, add five dated events to `pit_events.csv` with the value in our file, an evidence URL (a dated filing, press release or archived page) and `matches`. Run `validate_pit_table` on it.
-- [ ] **Step 5: Dead-stock presence.** For every source that has tickers or names, record each probe as present or absent. Report absence where the inspected source makes the check possible. Record missing identifier coverage separately.
-- [ ] **Step 6: Run tests to pass,** then `--phase 5` live and write the report.
-- [ ] **Step 7: Gate 5 (Values trusted).** Every source feeding a test has an independent cross-check or a written statement that none exists. Update docs, commit `feat(audit): phase 5 cross-checks`.
+- [x] **Step 3 (Done): Compare on shared dates.** Recorded VIX3M, Fama–French, NFCI, Peru GDP key and GDELT export comparisons. The held predictor file lacks the size field needed for the OSAP comparison.
+- [x] **Step 4 (Done): Record matched dates.** Five NFCI releases and five FOMC statement clocks are in `pit_events.csv`. The phase report names cases that still lack a historical release trail.
+- [x] **Step 5 (Done): Record stock-exit probes and identity gaps.** The 11 probes cover the retained archives profiled in the phase report, including the single-day MarketParquet sample. Missing dates, identifiers or exit coverage remain listed.
+- [x] **Step 6 (Done): Validate the saved results.** The driver checks the dated events and hashes of the inputs. [Evidence catalogue](../../../research/audits/data-source-verification/_phase5_crosschecks.json).
+- [x] **Step 7 (Done): Gate 5 (Values trusted).** The comparisons support only their stated uses. Read the [Phase 5 evidence and open comparisons](../../../research/audits/data-source-verification/phases/2026-12-11-phase5-crosschecks.md).
 
 ### Task 10: Phase 6 (Verdicts and unblock list)
 
@@ -341,8 +341,8 @@ Gate 6 (Scoreboard reviewed) requires source evidence for each verdict and a doc
 
 - [x] **Step 1 (Done): Write failing tests.** `test_missing_source_row_reported`; `test_fix_requires_sentence_and_size`; `test_dead_requires_evidence_link`; `test_unknown_verdict_word_reported`; `test_check_plain_labels_flags_go_nogo_words`.
 - [x] **Step 2 (Done): Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_verdicts.py -q`. Expected: FAIL.
-- [ ] **Step 3 (Running): Implement,** then fill `verdicts.csv` with one row per inventory source: `source_id`, `verdict`, `fix`, `fix_size`, `earliest_usable`, `evidence`, `unblocks`, `load_order`. Every figure comes from a phase report or JSON; link each.
-- [ ] **Step 4: Write the scoreboard report** from the template. Run `validate_verdicts` and `check_plain_labels` on `verdicts.csv` and the report. Expected: empty lists.
-- [ ] **Step 5: Sync docs.** Roadmap row, next steps (including which sources now justify a load plan), changelog, history, and the candidates' `Next` lines. Run the `research-snapshot` skill so the verdict roster reflects the new blockers.
+- [x] **Step 3 (Done): Assemble the scoreboard.** One row per source records the stated use, verdict, evidence and relevant timing limit or fix.
+- [x] **Step 4 (Done): Write and validate the scoreboard report.** The offline checker passed for all 61 inventory entries. [Scoreboard](../../../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
+- [x] **Step 5 (Done): Sync the current research docs.** Updated the roadmap, next steps, changelog, history, candidate lines and research snapshot context.
 - [ ] **Step 6: Gate 6 (Scoreboard reviewed).** One independent reviewer checks the scoreboard against the raw JSON. The lead rechecks each reported figure and discloses self-verification. Orchestrator runs `scripts/run_tests.sh --full -q`, `ruff check .`, `ruff format --check .` and `scripts/study.py check research/audits/data-source-verification`.
 - [ ] **Step 7: Commit** `feat(audit): data-source-verification scoreboard`.

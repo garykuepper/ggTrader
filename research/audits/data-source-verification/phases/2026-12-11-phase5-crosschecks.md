@@ -112,3 +112,51 @@ For 1,878 events the event date precedes the export day. These fields identify
 the export used for the sample. First-publication times and repetitions across
 other days still require evidence. [Event comparison](../_phase5_lead_crosschecks.json),
 [GDELT field documentation](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf#page=2).
+
+## FOMC statement clocks and the free equity sample
+
+Five selected San Francisco Fed statement timestamps match the Federal Reserve
+Board's release times at 14:00 Eastern daylight time. The match checks the
+Federal Open Market Committee (FOMC) announcement clock. The workbook's
+market-surprise values and investable country-ETF prices still need a direct
+comparison. [Workbook rows and clock comparison](../_phase5_retry_crosschecks.json),
+[March 16, 2022](https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm),
+[June 15, 2022](https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm),
+[September 21, 2022](https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm),
+[November 2, 2022](https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm),
+[March 22, 2023](https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm).
+
+The free MarketParquet file covers one session in 2026, after all 11 selected
+exit periods. Only the Washington Mutual probe produced a ticker sighting
+(`WM`), with no evidence that the row represents that company. All historical
+exit determinations for this file remain unavailable. [Raw probe results](../_phase5_retry_crosschecks.json).
+
+## Scope of outstanding comparisons
+
+- The EIA workbook labels nearby futures positions as Contract 1 through
+  Contract 4. TurtleTrader labels separate delivery contracts. Heating oil has
+  overlapping date ranges. A price comparison needs the date-specific mapping
+  from EIA position to delivery month. Natural gas has no second contract
+  archive in the retained sample. [Futures profiles](2026-12-10-phase4-retries.md).
+- The BIS bulk rates and bond panel still need release-date evidence for
+  selected columns and countries or issuers. An independent bond-price check
+  requires matched security identifiers and observations of trade prices.
+  FRASER and FINRA supplied access instructions. [Retry evidence](2026-12-10-phase4-retries.md).
+- The SEC request-day archive and the single N-PORT quarter establish file
+  structure. Request dates and filing-period labels do not establish what
+  investors could see at a specific time. The quarterly holdings and bond
+  panel would need dated identifier maps for a stock-exit probe. [SEC profiles](2026-12-10-phase4-retries.md).
+- No ticker-and-exit result is assigned to a PERMNO-only source, a filing
+  index, a holdings snapshot, an ETF-only tape, a forward-only capture or a
+  small options or EPS sample. A PERMNO is CRSP's security identifier. These
+  records can support their stated measurements, but a stock-exit assessment
+  would need the selected security's dated identity and an exit observation.
+  The remaining historical ticker archives and database rows are listed in
+  the inventory. Their audit scores reflect the held evidence, with historical
+  identity still unresolved where the sample does not establish it.
+  [Source inventory](../inventory.csv), [held evidence](2026-12-10-phase2-held-data.md).
+
+The comparison work records the available checks and their limits. Gate 5
+(Values trusted) covers the values and clocks checked for the named uses.
+A future historical test still needs evidence across its entire decision
+window. [Ten dated examples](../pit_events.csv), [cross-check catalogue](../_phase5_crosschecks.json).

@@ -1,0 +1,126 @@
+{
+  "provenance": {
+    "git_sha": "b6cdda9235dd54a2e6f3e33daa3867dadc91e43e",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "checked_utc": "2026-12-11T05:58:26.677577+00:00"
+  },
+  "phase4_results_sha256": "03dfa038505e38c4323a081776ba26eaf9fecf946f082c64229f19a6765e596d",
+  "statements": {
+    "source_sha256": "2b91297c42cf692dd74f65eabf7ee97f81d452676e23fa02edb222bfa60f0d0a",
+    "sheet": "Statements",
+    "compared_field": "date_time",
+    "scope": "clock comparison against the primary Board release only",
+    "events": [
+      {
+        "source_id": "sffed-usmpd",
+        "event_date": "2022-03-16",
+        "observation_date": "2022-03-16",
+        "archived_value": "2022-03-16T14:00:00-04:00",
+        "current_value": "2022-03-16T14:00:00-04:00",
+        "matches": "yes",
+        "evidence": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm"
+      },
+      {
+        "source_id": "sffed-usmpd",
+        "event_date": "2022-06-15",
+        "observation_date": "2022-06-15",
+        "archived_value": "2022-06-15T14:00:00-04:00",
+        "current_value": "2022-06-15T14:00:00-04:00",
+        "matches": "yes",
+        "evidence": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm"
+      },
+      {
+        "source_id": "sffed-usmpd",
+        "event_date": "2022-09-21",
+        "observation_date": "2022-09-21",
+        "archived_value": "2022-09-21T14:00:00-04:00",
+        "current_value": "2022-09-21T14:00:00-04:00",
+        "matches": "yes",
+        "evidence": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm"
+      },
+      {
+        "source_id": "sffed-usmpd",
+        "event_date": "2022-11-02",
+        "observation_date": "2022-11-02",
+        "archived_value": "2022-11-02T14:00:00-04:00",
+        "current_value": "2022-11-02T14:00:00-04:00",
+        "matches": "yes",
+        "evidence": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm"
+      },
+      {
+        "source_id": "sffed-usmpd",
+        "event_date": "2023-03-22",
+        "observation_date": "2023-03-22",
+        "archived_value": "2023-03-22T14:00:00-04:00",
+        "current_value": "2023-03-22T14:00:00-04:00",
+        "matches": "yes",
+        "evidence": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm"
+      }
+    ]
+  },
+  "marketparquet": {
+    "source_sha256": "bf3f861eb2fc7a35e69d9cc5c2069708c9d57103f03c87db765a3278b9a92b8d",
+    "probes": {
+      "Lehman": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "Enron": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "Bear Stearns": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "Wyeth": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "WorldCom": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "Merrill": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "Washington Mutual": {
+        "observed_tickers": [
+          "WM"
+        ],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "RadioShack": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "Bed Bath & Beyond": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "SVB": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      },
+      "First Republic": {
+        "observed_tickers": [],
+        "ticker_and_exit_year_agree": false,
+        "scope": "single 2026-12-10 session after the sampled exit years"
+      }
+    }
+  }
+}

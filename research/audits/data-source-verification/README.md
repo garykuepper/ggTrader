@@ -2,6 +2,7 @@
 
 Which data sources ggTrader holds or is considering are usable now, usable with a fix, or dead, and which candidates can they unblock?
 
+- [Scoreboard report](2026-12-11-data-source-verification.md) and [all source verdicts](verdicts.csv).
 - [Study brief](2026-12-10-data-source-verification-brief.md)
 - [Audit plan and phase gates](../../../docs/superpowers/plans/2026-12-10-data-source-verification.md)
 - [Study card](study.toml)
@@ -14,7 +15,21 @@ Which data sources ggTrader holds or is considering are usable now, usable with 
 - [Other held sources and Gate 2 (Held data known)](phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known), [run results](_held_other_check.json), and earlier evidence [_held_other_first_attempt.json](_held_other_first_attempt.json).
 
 - [Phase 3 partial leads](phases/2026-12-11-phase3-partial-leads.md) and [raw profiles](_phase3_leads.json).
+- [Phase 4 retries](phases/2026-12-10-phase4-retries.md) and [raw profiles](_phase4_retries.json).
 - [Phase 5 cross-checks](phases/2026-12-11-phase5-crosschecks.md) and [held-file evidence](_phase5_held_crosschecks.json), [NFCI release comparison](_phase5_nfci_vintages.json), and [release-date events](pit_events.csv).
+- [Cross-check evidence fingerprints](_phase5_crosschecks.json).
+
+## Validate the saved comparisons and scoreboard
+
+Run the study driver from the checkout:
+
+```bash
+python research/audits/data-source-verification/code/run.py --phase 5
+python research/audits/data-source-verification/code/run.py --phase 6
+```
+
+These checks use the committed evidence. They verify the dated event rows,
+file fingerprints, links to the evidence and the inventory coverage.
 
 ## Repackage the held-data captures
 

@@ -8,7 +8,7 @@ status = "open"
 verdict = ""
 aliases = []
 brief = "2026-12-10-data-source-verification-brief.md"
-reports = []
+reports = ["2026-12-11-data-source-verification.md"]
 results = [
   "_inventory_summary.json",
   "_crsp_check.json",
@@ -26,6 +26,8 @@ results = [
   "_phase5_held_crosschecks.json",
   "_phase5_nfci_vintages.json",
   "_phase5_lead_crosschecks.json",
+  "_phase5_retry_crosschecks.json",
+  "_phase5_crosschecks.json",
 ]
 uses_lib = []
 allow_paper_imports = false

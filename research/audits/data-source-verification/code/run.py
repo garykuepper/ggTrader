@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
 import os
@@ -10,6 +11,7 @@ from collections import Counter
 from contextlib import closing
 from dataclasses import asdict
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 LOG = logging.getLogger(__name__)
 
@@ -143,10 +145,66 @@ def _phase_four() -> None:
     run_phase_four(study_dir(__file__))
 
 
+def _read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _phase_five() -> None:
+    from ggTrader.utils.manifest import sha256_file
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    bootstrap(__file__)
+    from crosscheck import validate_pit_table
+
+    destination = study_dir(__file__)
+    catalogue = json.loads((destination / "_phase5_crosschecks.json").read_text(encoding="utf-8"))
+    problems = validate_pit_table(_read_csv(destination / "pit_events.csv"))
+    for filename, fingerprint in catalogue["evidence_sha256"].items():
+        if sha256_file(destination / filename) != fingerprint:
+            problems.append(f"{filename}: evidence differs from the cross-check catalogue")
+    if problems:
+        raise ValueError("\n".join(problems))
+    LOG.info("Verified %s dated observations and evidence fingerprints", catalogue["dated_events"])
+
+
+def _phase_six() -> None:
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    bootstrap(__file__)
+    from verdicts import check_plain_labels, validate_verdicts
+
+    destination = study_dir(__file__)
+    csv_path = destination / "verdicts.csv"
+    report = destination / "2026-12-11-data-source-verification.md"
+    rows = _read_csv(csv_path)
+    inventory = _read_csv(destination / "inventory.csv")
+    problems = validate_verdicts(rows, {row["source_id"] for row in inventory})
+    evidence = {reference.strip() for row in rows for reference in row["evidence"].split(";")}
+    for reference in sorted(evidence - {""}):
+        relative_path = reference.split("#", 1)[0]
+        evidence_path = (destination / relative_path).resolve()
+        if not evidence_path.is_relative_to(destination) or not evidence_path.is_file():
+            problems.append(f"{reference}: missing study evidence")
+    for path in (csv_path, report):
+        labels = check_plain_labels(path.read_text(encoding="utf-8"))
+        if labels:
+            problems.append(f"{path.name}: retired verdict labels {labels}")
+    if problems:
+        raise ValueError("\n".join(problems))
+    LOG.info("Verified %s source verdicts", len(rows))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse audit options and dispatch the enabled phase."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=(1, 2, 3, 4, 5, 6), type=int, required=True)
+    parser.add_argument(
+        "--phase",
+        choices=(1, 2, 3, 4, 5, 6),
+        type=int,
+        required=True,
+        help="Run phases 1–4 or verify saved evidence for phases 5–6.",
+    )
     parser.add_argument("--only", choices=("crsp", "osap", "eps", "other"), help="Phase 2 only.")
     parser.add_argument("--eps-date", type=date.fromisoformat)
     parser.add_argument("--eps-slug", default="eps-estimates-retry2")
@@ -178,6 +236,10 @@ def main(argv: list[str] | None = None) -> int:
         _phase_three()
     elif args.phase == 4:
         _phase_four()
+    elif args.phase == 5:
+        _phase_five()
+    elif args.phase == 6:
+        _phase_six()
     else:
         parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0

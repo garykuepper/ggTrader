@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-11 UTC. Assembled the 61-source data verification scoreboard. Five
+  sampled FOMC statement clocks match the official Board announcements.
+  Historical publication remains unresolved for 35 held sources.
+  [Scoreboard and evidence](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
+
 - 2026-12-10 Pacific. Phase 4 (Retry the unverified and blocked leads) profiled data
   for nine leads, including both SEC archives, and documented the two remaining
   access routes. The lead verified the hashes of all 18 retained files.
