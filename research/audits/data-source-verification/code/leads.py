@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
-from io import BytesIO, TextIOWrapper
+from io import BytesIO, StringIO, TextIOWrapper
 from math import isfinite
 from pathlib import Path
 from typing import Any, Literal
@@ -48,9 +48,14 @@ from table_profile import iso, profile_csv, profile_parquet  # noqa: E402
 
 LOG = logging.getLogger(__name__)
 DOWNLOAD_ROOT = Path("/media/thesix/ggTrader-data")
-DOWNLOAD_SLUG = "data-source-verification-phase3"
+DOWNLOAD_SLUG = "data-source-verification-phase3-daily"
 RESULT_NAME = "_phase3_leads.json"
-VIX_YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX3M?range=max&interval=1d"
+VIX_FIRST = date(2009, 9, 18)
+VIX_LAST = date(2026, 12, 10)
+VIX_YAHOO = (
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX3M"
+    "?period1=1253232000&period2=1796947200&interval=1d"
+)
 DOLT = "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?"
 GITHUB = "https://api.github.com/repos/anahatsingh-ui/options-dataset-hist/contents"
 GITHUB_REF = "37f6c456fe1a4775c875673fb8ef907d5cd2fd66"
@@ -469,10 +474,15 @@ def _json_profile(path: Path) -> dict[str, Any]:
     if path.name == "yahoo-vix3m.json":
         result = data["chart"]["result"][0]
         close = result["indicators"]["quote"][0]["close"]
+        dates = [datetime.fromtimestamp(stamp, UTC).date() for stamp in result["timestamp"]]
         return {
             "rows": len(close),
             "symbol": result["meta"]["symbol"],
             "non_null_closes": sum(value is not None for value in close),
+            "data_granularity": result["meta"].get("dataGranularity"),
+            "date_min": iso(min(dates, default=None)),
+            "date_max": iso(max(dates, default=None)),
+            "duplicate_dates": len(dates) - len(set(dates)),
         }
     if path.name == "dolt-quotes.json":
         if data["query_execution_status"] != "Success":
@@ -571,27 +581,62 @@ def _gdelt_profile(path: Path) -> dict[str, Any]:
     }
 
 
+def _peru_vintage_member(archive: Path, member: str) -> dict[str, Any]:
+    """Measure the panel's reported version labels and observation-period columns."""
+    output = subprocess.run(
+        ["unrar", "p", "-inul", str(archive), member],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=25,
+    )
+    reader = csv.DictReader(StringIO(output.stdout))
+    columns = reader.fieldnames or []
+    keys = Counter((row["industry"], row["vintage"]) for row in reader)
+    vintages = {vintage for _, vintage in keys}
+    by_frequency: dict[str, list[str]] = {}
+    for label in vintages:
+        match = re.fullmatch(r"(\d{4})(?:([mq])(\d{1,2}))?", label)
+        if match:
+            year, frequency, period = match.groups()
+            normalized = f"{year}-{frequency}{int(period):02}" if frequency else year
+            by_frequency.setdefault(frequency or "annual", []).append(normalized)
+    period_columns = [column for column in columns if column.startswith("tp_")]
+    return {
+        "rows": sum(keys.values()),
+        "columns": len(columns),
+        "observation_period_columns": len(period_columns),
+        "first_observation_period_column": next(iter(period_columns), None),
+        "last_observation_period_column": period_columns[-1] if period_columns else None,
+        "duplicate_industry_vintage_keys": sum(keys.values()) - len(keys),
+        "distinct_vintages": len(vintages),
+        "vintages_by_frequency": {
+            frequency: {"count": len(values), "first": min(values), "last": max(values)}
+            for frequency, values in by_frequency.items()
+        },
+    }
+
+
 def _rar_profile(path: Path) -> dict[str, Any]:
-    """List dataset members without creating extracted copies."""
+    """List dataset members and read the two base output panels in memory."""
     out = subprocess.run(
         ["unrar", "lb", str(path)], capture_output=True, text=True, check=True, timeout=25
     )
     members = out.stdout.splitlines()
     csv_members = [name for name in members if name.endswith(".csv")]
-    labels = sorted(
-        {
-            match.group()
-            for name in csv_members
-            for match in re.finditer(r"(?:19|20)\d{2}-\d{2}(?:-\d{2})?", name)
-        }
-    )
+    panel_profiles = {
+        member: _peru_vintage_member(path, member)
+        for member in (
+            "output/vintages/monthly_gdp_vintages.csv",
+            "output/vintages/quarterly_gdp_vintages.csv",
+        )
+        if member in csv_members
+    }
     return {
         "members": len(members),
         "csv_members": len(csv_members),
-        "date_labels_in_member_names": len(labels),
-        "earliest_label": min(labels, default=None),
-        "latest_label": max(labels, default=None),
         "member_examples": csv_members[:5],
+        "vintage_panels": panel_profiles,
     }
 
 
@@ -689,14 +734,19 @@ def _vix_checks(files: Mapping[str, Path]) -> dict[str, Any]:
         yahoo = json.loads(files["yahoo-vix3m.json"].read_text(encoding="utf-8"))["chart"][
             "result"
         ][0]
+        granularity = yahoo["meta"].get("dataGranularity")
+        if granularity != "1d":
+            out["yahoo_comparison_unavailable"] = f"Expected 1d observations, got {granularity}."
+            return out
         dates = [datetime.fromtimestamp(stamp, UTC).date() for stamp in yahoo["timestamp"]]
         values = yahoo["indicators"]["quote"][0]["close"]
+        cboe = {day: close for day, close in data.items() if VIX_FIRST <= day <= VIX_LAST}
         comparable = {
             day: value
             for day, value in zip(dates, values, strict=True)
-            if value is not None and min(data) <= day <= max(data)
+            if value is not None and VIX_FIRST <= day <= VIX_LAST
         }
-        out["close_comparison"] = _same_day_values(data, comparable)
+        out["close_comparison"] = _same_day_values(cboe, comparable)
         out["yahoo_start"] = min(dates).isoformat()
         out["yahoo_end"] = max(dates).isoformat()
     return out

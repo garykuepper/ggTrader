@@ -1,11 +1,12 @@
 """Test partial-lead coverage and the audit's download failure path."""
 
+import json
 from io import BytesIO
 from pathlib import Path
 from urllib.request import Request
 
 import pytest
-from leads import LEAD_PLANS, SKIPPED, LeadPlan, run_lead
+from leads import LEAD_PLANS, SKIPPED, LeadPlan, _vix_checks, run_lead
 
 pytestmark = pytest.mark.study
 
@@ -67,3 +68,29 @@ def test_run_lead_records_block_and_moves_on(tmp_path: Path) -> None:
     assert profile["duplicate_keys"] == 1
     assert profile["distinct_symbols"] == 1
     assert profile["date_max"] == "2020-01-03"
+
+
+def test_yahoo_monthly_bars_do_not_enter_daily_comparison(tmp_path: Path) -> None:
+    """Yahoo may silently respond with a different frequency than requested."""
+    cboe = tmp_path / "VIX3M_History.csv"
+    cboe.write_text("DATE,CLOSE\n2020-01-02,14.5\n", encoding="utf-8")
+    yahoo = tmp_path / "yahoo-vix3m.json"
+    yahoo.write_text(
+        json.dumps(
+            {
+                "chart": {
+                    "result": [
+                        {
+                            "meta": {"dataGranularity": "1mo"},
+                            "timestamp": [1577961000],
+                            "indicators": {"quote": [{"close": [15.5]}]},
+                        }
+                    ]
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    checks = _vix_checks({cboe.name: cboe, yahoo.name: yahoo})
+    assert "close_comparison" not in checks
+    assert checks["yahoo_comparison_unavailable"] == "Expected 1d observations, got 1mo."
