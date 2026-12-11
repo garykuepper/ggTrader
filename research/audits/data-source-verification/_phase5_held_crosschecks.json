@@ -1,0 +1,152 @@
+{
+  "started_utc": "2026-12-11T05:35:26.599603+00:00",
+  "elapsed_s": 7.021662040002411,
+  "peak_rss_kib": 193592,
+  "provenance": {
+    "git_sha": "4a386a076551512676731525040a1c2c891d21e6",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "free_bytes_at_start": 4372027109376,
+  "manifest": "/media/thesix/ggTrader-data/data-source-crosscheck-053526-2026-12-11/MANIFEST.json",
+  "download": {
+    "source_id": "fama-french",
+    "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+    "path": "/media/thesix/ggTrader-data/data-source-crosscheck-053526-2026-12-11/F-F_Research_Data_Factors_CSV.zip",
+    "sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+    "bytes": 13094,
+    "expected_bytes": 13094,
+    "http_status": 200,
+    "content_type": "application/x-zip-compressed",
+    "complete": true,
+    "error": null
+  },
+  "fama_french": {
+    "comparison": "retained copy against current publisher copy of the same series",
+    "held_sha256": "593f4fbef03181bc0b22ff6292f217689dd1fb79355049ca905d95b262040a66",
+    "fresh_sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+    "tolerance_percentage_points": 0,
+    "factor_results": {
+      "Mkt-RF": {
+        "n_shared": 1202,
+        "max_abs_diff": 1.0,
+        "share_within_tol": 0.9334442595673876,
+        "first_mismatch_date": "1974-04",
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      },
+      "SMB": {
+        "n_shared": 1202,
+        "max_abs_diff": 0.4800000000000004,
+        "share_within_tol": 0.8635607321131448,
+        "first_mismatch_date": "1973-07",
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      },
+      "HML": {
+        "n_shared": 1202,
+        "max_abs_diff": 0.71,
+        "share_within_tol": 0.8369384359400999,
+        "first_mismatch_date": "1973-07",
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      },
+      "RF": {
+        "n_shared": 1202,
+        "max_abs_diff": 0.0,
+        "share_within_tol": 1.0,
+        "first_mismatch_date": null,
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      }
+    },
+    "held_months": 1202,
+    "publisher_months": 1204
+  },
+  "dead_stock_probes": {
+    "finzdata-prices": {
+      "probe_status": {
+        "Lehman": "no observed probe ticker",
+        "Enron": "no observed probe ticker",
+        "Bear Stearns": "no observed probe ticker",
+        "Wyeth": "identifier and exit year agree",
+        "WorldCom": "no observed probe ticker",
+        "Merrill": "no observed probe ticker",
+        "Washington Mutual": "ticker only; identity or exit coverage unverified",
+        "RadioShack": "no observed probe ticker",
+        "Bed Bath & Beyond": "no observed probe ticker",
+        "SVB": "no observed probe ticker",
+        "First Republic": "no observed probe ticker"
+      },
+      "observed_probe_tickers": {
+        "WM": "2009-12-31",
+        "WYE": "2009-10-15"
+      }
+    },
+    "finzdata-company-list": {
+      "probe_status": {
+        "Lehman": "no observed probe ticker",
+        "Enron": "no observed probe ticker",
+        "Bear Stearns": "no observed probe ticker",
+        "Wyeth": "identifier and exit year agree",
+        "WorldCom": "no observed probe ticker",
+        "Merrill": "no observed probe ticker",
+        "Washington Mutual": "ticker only; identity or exit coverage unverified",
+        "RadioShack": "no observed probe ticker",
+        "Bed Bath & Beyond": "no observed probe ticker",
+        "SVB": "no observed probe ticker",
+        "First Republic": "no observed probe ticker"
+      },
+      "observed_probe_tickers": {
+        "WM": "2026-11-05",
+        "WYE": "2009-10-15"
+      }
+    },
+    "quandl-wiki": {
+      "probe_status": {
+        "Lehman": "no observed probe ticker",
+        "Enron": "no observed probe ticker",
+        "Bear Stearns": "no observed probe ticker",
+        "Wyeth": "no observed probe ticker",
+        "WorldCom": "no observed probe ticker",
+        "Merrill": "no observed probe ticker",
+        "Washington Mutual": "ticker only; identity or exit coverage unverified",
+        "RadioShack": "identifier and exit year agree",
+        "Bed Bath & Beyond": "ticker only; identity or exit coverage unverified",
+        "SVB": "ticker only; identity or exit coverage unverified",
+        "First Republic": "ticker only; identity or exit coverage unverified"
+      },
+      "observed_probe_tickers": {
+        "BBBY": "2018-03-07",
+        "FRC": "2018-03-27",
+        "RSH": "2015-02-02",
+        "SIVB": "2018-03-27",
+        "WM": "2018-03-27"
+      }
+    },
+    "stooq-us-file-index": {
+      "probe_status": {
+        "Lehman": "no observed probe ticker",
+        "Enron": "no observed probe ticker",
+        "Bear Stearns": "no observed probe ticker",
+        "Wyeth": "no observed probe ticker",
+        "WorldCom": "no observed probe ticker",
+        "Merrill": "no observed probe ticker",
+        "Washington Mutual": "ticker only; identity or exit coverage unverified",
+        "RadioShack": "no observed probe ticker",
+        "Bed Bath & Beyond": "no observed probe ticker",
+        "SVB": "no observed probe ticker",
+        "First Republic": "no observed probe ticker"
+      },
+      "observed_probe_tickers": {
+        "WM": "2026-11-20"
+      }
+    }
+  },
+  "osap_size": {
+    "status": "missing field in the held release",
+    "evidence": "_osap_check.json"
+  }
+}

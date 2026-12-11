@@ -12,6 +12,8 @@ Which data sources ggTrader holds or is considering are usable now, usable with 
 - [Earnings-estimate check](phases/2026-12-10-phase2-held-data.md#3-earnings-estimate-files), [results](_eps_check.json), [first attempt](_eps_first_attempt.json), and [first retry](_eps_check_retry1.json)
 - [Other held sources and Gate 2 (Held data known)](phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known), [run results](_held_other_check.json), and earlier evidence [_held_other_first_attempt.json](_held_other_first_attempt.json).
 
+- [Phase 5 cross-checks](phases/2026-12-11-phase5-crosschecks.md) and [held-file evidence](_phase5_held_crosschecks.json).
+
 ## Repackage the held-data captures
 
 The [first capture](phases/_held_other_first_capture_flat.json) and

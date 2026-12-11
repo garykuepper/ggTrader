@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-11 UTC. Compared 1,202 shared Fama–French months in the retained
+  and current publisher releases. Three of four series differ on shared months.
+  The audit now records a ticker sighting separately when the last date falls
+  outside the named company's exit year. [Cross-checks](../research/audits/data-source-verification/phases/2026-12-11-phase5-crosschecks.md)
+
 - 2026-12-10. Added the data audit's date-aligned comparison, stock identity,
   and source-verdict checks. The consolidated plan starts evidence gathering
   in parallel and keeps historical availability as a requirement for any test

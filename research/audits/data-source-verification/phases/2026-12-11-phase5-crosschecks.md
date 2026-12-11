@@ -1,0 +1,54 @@
+# Data source verification Phase 5 (Cross-checks)
+
+**Date** 2026-12-11 UTC
+
+## Held files
+
+The retained monthly U.S. Fama–French factors and the December 11 publisher
+copy share 1,202 months from July 1926 through August 2026. Three factor
+series changed on shared months. The risk-free rate agreed at the files'
+published precision. [Raw comparison](../_phase5_held_crosschecks.json),
+[Kenneth French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html).
+
+| Series | Months with different values | Largest gap in percentage points | First changed month |
+|---|---:|---:|---|
+| U.S. market excess return | 80 | 1.00 | 1974-04 |
+| Small stocks minus big stocks | 164 | 0.48 | 1973-07 |
+| High book-to-market minus low book-to-market | 196 | 0.71 | 1973-07 |
+| Risk-free rate | 0 | 0.00 | None |
+
+The two copies share the same publisher. Their differences document changes
+between releases and support keeping the file fingerprint with any result.
+Historical availability for a given month still requires a vintage showing
+what the publisher had released by the decision date. The library retains
+annual historical archives for its U.S. monthly factors. [Archive page](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html#Research).
+
+The held Open Source Asset Pricing file lacks a size column. The planned
+comparison with CRSP price times shares cannot run on that release.
+[Held predictor check](2026-12-10-phase2-held-data.md#2-osap-predictor-availability).
+
+## Named stock exits
+
+The audit looked for 11 historical companies in the retained Finzdata and
+Quandl WIKI files and the saved Stooq U.S. file index. A ticker is the short
+symbol under which a stock trades. The final date for that ticker must fall
+in the company's exit year to count as consistent with coverage through the
+exit. A ticker ending earlier may still cover dates before the exit.
+[All probe outcomes and observed dates](../_phase5_held_crosschecks.json).
+
+| Source | Ticker and exit year agree | Other observed tickers with unresolved identity or exit coverage |
+|---|---|---|
+| Finzdata prices | Wyeth, October 15, 2009 | WM |
+| Finzdata company list | Wyeth, October 15, 2009 | WM |
+| Quandl WIKI | RadioShack, February 2, 2015 | BBBY, FRC, SIVB, WM |
+| Saved Stooq U.S. file index | None | WM |
+
+The first pass counted some ticker matches whose dates differed from the
+company's exit year. The rerun records those sightings separately. The
+exchange suspended RadioShack on February 2, 2015. Wyeth's October 2009
+exit followed its merger with Pfizer. The exchange suspended Washington Mutual
+in September 2008, outside the last observed year for WM in all four inputs.
+[First pass](_phase5_held_before_exit_year_check.json),
+[RadioShack exchange release](https://ir.theice.com/press/news-details/2015/NYSE-to-Suspend-Trading-Immediately-in-RadioShack-Corporation-and-Commence-Delisting-Proceedings/default.aspx),
+[Wyeth filing](https://www.sec.gov/divisions/corpfin/cf-noaction/2009/wyeth110409-12h3-incoming.pdf#page=2),
+[Washington Mutual exchange notice](https://www.sec.gov/Archives/edgar/data/876661/000087666108000444/ruleprovisionnotice.htm).
