@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-10. Added the data audit's date-aligned comparison, stock identity,
+  and source-verdict checks. The consolidated plan starts evidence gathering
+  in parallel and keeps historical availability as a requirement for any test
+  that depends on it. [Audit plan](superpowers/plans/2026-12-10-data-source-verification.md)
+
 - 2026-12-10. Adjusted parser setup in the data audit and Open Source Asset Pricing
   documentation fetch commands to pass the CLI entry-point checks.
 
