@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from ggTrader.utils.study import load_driver, study_dir
+
 pytestmark = pytest.mark.study
 
 
@@ -286,7 +288,8 @@ def test_cli_dispatches_other_without_running_live(
     monkeypatch: pytest.MonkeyPatch, replace_result: bool
 ) -> None:
     import check_held_other
-    from run import main
+
+    driver = load_driver(study_dir(__file__) / "code/run.py")
 
     paths = []
 
@@ -297,7 +300,7 @@ def test_cli_dispatches_other_without_running_live(
     args = ["--phase", "2", "--only", "other"]
     if replace_result:
         args.append("--replace-held-other-result")
-    assert main(args) == 0
+    assert driver.main(args) == 0
     assert [(path.name, replace) for path, replace in paths] == [
         ("data-source-verification", replace_result)
     ]
@@ -716,9 +719,9 @@ def test_held_result_writer_requires_explicit_replacement(tmp_path: Path) -> Non
 
 
 def test_other_replacement_flag_is_scoped_to_other(capsys: pytest.CaptureFixture[str]) -> None:
-    from run import main
+    driver = load_driver(study_dir(__file__) / "code/run.py")
 
     with pytest.raises(SystemExit) as exc:
-        main(["--phase", "2", "--only", "eps", "--replace-held-other-result"])
+        driver.main(["--phase", "2", "--only", "eps", "--replace-held-other-result"])
     assert exc.value.code == 2
     assert "requires --phase 2 --only other" in capsys.readouterr().err

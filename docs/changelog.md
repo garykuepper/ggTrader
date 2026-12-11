@@ -1,5 +1,8 @@
 # Changelog
 
+- 2026-12-10. Adjusted parser setup in the data audit and Open Source Asset Pricing
+  documentation fetch commands to pass the CLI entry-point checks.
+
 - 2026-12-10. Refreshed the inventory and remaining held-data evidence
   from clean commits. Forward collection reached 227,352 records through
   December 10. The rerun had daily bars for all nine expected sessions from

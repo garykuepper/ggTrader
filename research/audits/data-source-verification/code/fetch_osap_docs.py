@@ -79,8 +79,8 @@ def write_lag_template(path: Path) -> None:
         writer.writerows((name, "", "", "undocumented") for name in predictor_names(OSAP_PATH))
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Write a repository listing and documentation download record."""
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Parse arguments for the two documentation actions."""
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--output", type=Path, help="Save the public listing and download record.")
@@ -89,11 +89,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ref", default="main", help="Repository branch, tag, or commit to list.")
     parser.add_argument("--retry", action="store_true", help="Use a separate dated retry folder.")
     args = parser.parse_args(argv)
+    if args.output is not None and args.audit_date is None:
+        parser.error("--output requires --audit-date")
+    return args
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Write a repository listing and documentation download record."""
+    args = _parse_args(argv)
     if args.init_lag_table:
         write_lag_template(args.init_lag_table)
         return 0
-    if args.audit_date is None:
-        parser.error("--output requires --audit-date")
     slug = "osap-signal-documentation"
     if args.ref != "main":
         slug += "-release"

@@ -128,7 +128,7 @@ def _phase_two_other(*, replace_existing: bool) -> None:
 def main(argv: list[str] | None = None) -> int:
     """Parse audit options and dispatch the enabled phase."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=range(1, 7), type=int, required=True)
+    parser.add_argument("--phase", choices=(1, 2, 3, 4, 5, 6), type=int, required=True)
     parser.add_argument("--only", choices=("crsp", "osap", "eps", "other"), help="Phase 2 only.")
     parser.add_argument("--eps-date", type=date.fromisoformat)
     parser.add_argument("--eps-slug", default="eps-estimates-retry2")
