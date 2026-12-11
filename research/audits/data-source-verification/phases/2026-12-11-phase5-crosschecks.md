@@ -52,3 +52,21 @@ in September 2008, outside the last observed year for WM in all four inputs.
 [RadioShack exchange release](https://ir.theice.com/press/news-details/2015/NYSE-to-Suspend-Trading-Immediately-in-RadioShack-Corporation-and-Commence-Delisting-Proceedings/default.aspx),
 [Wyeth filing](https://www.sec.gov/divisions/corpfin/cf-noaction/2009/wyeth110409-12h3-incoming.pdf#page=2),
 [Washington Mutual exchange notice](https://www.sec.gov/Archives/edgar/data/876661/000087666108000444/ruleprovisionnotice.htm).
+
+## Chicago Fed financial conditions release dates
+
+ALFRED returned five archived releases of the Chicago Fed National Financial
+Conditions Index (NFCI) between May 25 and June 22, 2011. The May 24 request
+returned HTTP 404. The St. Louis Fed dates the first official vintage to
+May 25, 2011. A vintage is the set of values published on a particular date.
+[Archived releases](https://alfred.stlouisfed.org/series/downloaddata?seid=NFCI),
+[St. Louis Fed working paper, section 2](https://s3.amazonaws.com/real.stlouisfed.org/wp/2022/2022-003.pdf#page=6).
+
+The latest available observation in each of the five releases differs from
+the current FRED value for that week. The largest absolute gap is 0.033 index
+units. Two releases share the same latest observation week. This establishes
+that those archived values can be dated and that the current file would
+supply different values on all five sampled release dates. The comparison
+covers NFCI. The related ANFCI series needs its own timing evidence.
+[Five event rows](../pit_events.csv), [download and comparison evidence](../_phase5_nfci_vintages.json),
+[current FRED series](https://fred.stlouisfed.org/series/NFCI).

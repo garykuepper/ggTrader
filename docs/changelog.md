@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-11 UTC. Compared the latest observation in five official historical
+  NFCI releases with the same observation in the current FRED series. All five
+  differed, by up to 0.033 index units. ALFRED returned the May 25, 2011 release
+  and returned HTTP 404 for May 24. [Release evidence](../research/audits/data-source-verification/phases/2026-12-11-phase5-crosschecks.md#chicago-fed-financial-conditions-release-dates)
+
 - 2026-12-11 UTC. Added a dated comparison of the Chicago Fed financial
   conditions index against archived values. The reader checks that the CSV
   column names the requested release and keeps the download fingerprints.

@@ -22,6 +22,7 @@ results = [
   "_held_other_check.json",
   "_held_other_first_attempt.json",
   "_phase5_held_crosschecks.json",
+  "_phase5_nfci_vintages.json",
 ]
 uses_lib = []
 allow_paper_imports = false

@@ -1,0 +1,148 @@
+{
+  "started_utc": "2026-12-11T05:39:52.335682+00:00",
+  "elapsed_s": 3.232627623001463,
+  "peak_rss_kib": 115524,
+  "provenance": {
+    "git_sha": "60888ab4740530eaafdaad3c06682211ac1f708a",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "free_bytes_at_start": 4370562138112,
+  "manifest": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/MANIFEST.json",
+  "records": [
+    {
+      "source_id": "fred-nfci",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/fred-nfci.csv",
+      "sha256": "94096d3ade63e7b999f3844566c0a2968295444765203fa5cd4ddca072176257",
+      "bytes": 256,
+      "expected_bytes": 256,
+      "http_status": 200,
+      "content_type": "application/csv",
+      "complete": true,
+      "error": null
+    },
+    {
+      "source_id": "alfred-nfci",
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-05-24",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/alfred-nfci-2011-05-24.csv",
+      "sha256": "",
+      "bytes": 0,
+      "expected_bytes": null,
+      "http_status": 404,
+      "content_type": "text/html",
+      "complete": false,
+      "error": "HTTP 404"
+    },
+    {
+      "source_id": "alfred-nfci",
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-05-25",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/alfred-nfci-2011-05-25.csv",
+      "sha256": "5c6c8902338fb5e777c548c5e9063c5b997cec4851046833ef538d5ef1e0c6ee",
+      "bytes": 167,
+      "expected_bytes": 167,
+      "http_status": 200,
+      "content_type": "application/csv",
+      "complete": true,
+      "error": null
+    },
+    {
+      "source_id": "alfred-nfci",
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-01",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/alfred-nfci-2011-06-01.csv",
+      "sha256": "68ed66ddaaf10942f575adacf14b801e625610b1809b48e987bd9febe4642e48",
+      "bytes": 167,
+      "expected_bytes": 167,
+      "http_status": 200,
+      "content_type": "application/csv",
+      "complete": true,
+      "error": null
+    },
+    {
+      "source_id": "alfred-nfci",
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-08",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/alfred-nfci-2011-06-08.csv",
+      "sha256": "db4d9b0a406bce3e97a8252998035afafabbfe6cafc2b8d4a5e2e0be46d88403",
+      "bytes": 201,
+      "expected_bytes": 201,
+      "http_status": 200,
+      "content_type": "application/csv",
+      "complete": true,
+      "error": null
+    },
+    {
+      "source_id": "alfred-nfci",
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-15",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/alfred-nfci-2011-06-15.csv",
+      "sha256": "8ead272d933cf951452c7d9bb0e53597c7b55a05e20c7482807114dbf2094047",
+      "bytes": 218,
+      "expected_bytes": 218,
+      "http_status": 200,
+      "content_type": "application/csv",
+      "complete": true,
+      "error": null
+    },
+    {
+      "source_id": "alfred-nfci",
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-22",
+      "path": "/media/thesix/ggTrader-data/data-source-nfci-053952-2026-12-11/alfred-nfci-2011-06-22.csv",
+      "sha256": "7614e25a7a9eb50980af263c575947a9de94fa6e87f7f110a73ca700425f8841",
+      "bytes": 235,
+      "expected_bytes": 235,
+      "http_status": 200,
+      "content_type": "application/csv",
+      "complete": true,
+      "error": null
+    }
+  ],
+  "parse_failures": {},
+  "events": [
+    {
+      "source_id": "chicagofed-nfci",
+      "event_date": "2011-05-25",
+      "observation_date": "2011-05-20",
+      "archived_value": -0.6,
+      "current_value": -0.567,
+      "matches": "no",
+      "evidence": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-05-25"
+    },
+    {
+      "source_id": "chicagofed-nfci",
+      "event_date": "2011-06-01",
+      "observation_date": "2011-05-20",
+      "archived_value": -0.6,
+      "current_value": -0.567,
+      "matches": "no",
+      "evidence": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-01"
+    },
+    {
+      "source_id": "chicagofed-nfci",
+      "event_date": "2011-06-08",
+      "observation_date": "2011-06-03",
+      "archived_value": -0.55,
+      "current_value": -0.54,
+      "matches": "no",
+      "evidence": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-08"
+    },
+    {
+      "source_id": "chicagofed-nfci",
+      "event_date": "2011-06-15",
+      "observation_date": "2011-06-10",
+      "archived_value": -0.55,
+      "current_value": -0.528,
+      "matches": "no",
+      "evidence": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-15"
+    },
+    {
+      "source_id": "chicagofed-nfci",
+      "event_date": "2011-06-22",
+      "observation_date": "2011-06-17",
+      "archived_value": -0.54,
+      "current_value": -0.519,
+      "matches": "no",
+      "evidence": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI&cosd=2011-04-01&coed=2011-06-30&vintage_date=2011-06-22"
+    }
+  ]
+}
