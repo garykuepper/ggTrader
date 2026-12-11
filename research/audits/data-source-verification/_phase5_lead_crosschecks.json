@@ -1,0 +1,40 @@
+{
+  "started_utc": "2026-12-11T05:51:38.341382+00:00",
+  "elapsed_s": 0.4715986899973359,
+  "peak_rss_kib": 943772,
+  "provenance": {
+    "git_sha": "6bfe7268bb45abb945ece95bda3a9d6e1f282141",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "download_manifest": {
+    "path": "/media/thesix/ggTrader-data/data-source-verification-phase3-daily-2026-12-11/MANIFEST.json",
+    "sha256": "ad3a39e5ab108d4ac34bc1b505d1f03b041bc933f58f2edc562751d0f89f39a9",
+    "bytes": 62388
+  },
+  "peru_gdp": {
+    "monthly": {
+      "rows": 6424,
+      "distinct_rows": 3293,
+      "distinct_keys": 3293,
+      "exact_repeat_rows": 3131,
+      "keys_with_conflicting_rows": 0
+    },
+    "quarterly": {
+      "rows": 5932,
+      "distinct_rows": 3047,
+      "distinct_keys": 3047,
+      "exact_repeat_rows": 2885,
+      "keys_with_conflicting_rows": 0
+    }
+  },
+  "gdelt_2026_11_02": {
+    "rows": 103574,
+    "dateadded_equals_export_label": 103574,
+    "event_date_before_export_day": 1878,
+    "exports": 96,
+    "distinct_event_ids": 103574
+  }
+}

@@ -104,3 +104,7 @@ The audit measured coverage and source behavior. Publication timestamps for Equi
 Wikimedia samples, the summary across dates and contracts in the two options collections, and
 the rule for repeated Peru GDP keys require separate evidence before use. The publisher example
 in the FinzData archive was retained as supplied and was outside the scope of the measurements.
+
+Phase 5 (Cross-checks) later found that the repeated Peru GDP rows in the two
+sampled panels are exact copies. It also checked the GDELT event and export
+dates. [Cross-check results](2026-12-11-phase5-crosschecks.md#peru-gdp-duplicate-rows-and-gdelt-export-timestamps).

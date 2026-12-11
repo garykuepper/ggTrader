@@ -95,3 +95,20 @@ supply different values on all five sampled release dates. The comparison
 covers NFCI. The related ANFCI series needs its own timing evidence.
 [Five event rows](../pit_events.csv), [download and comparison evidence](../_phase5_nfci_vintages.json),
 [current FRED series](https://fred.stlouisfed.org/series/NFCI).
+
+## Peru GDP duplicate rows and GDELT export timestamps
+
+The two retained Peru GDP panels have 3,131 exact repeat rows in the monthly
+file and 2,885 in the quarterly file. Counting one copy of each full row
+leaves 3,293 monthly and 3,047 quarterly industry-and-vintage keys. No key
+has conflicting values in these two panels. A reader can discard exact copies
+after checking the file fingerprint. The dates these vintages first became
+public remain unverified. [Row comparison](../_phase5_lead_crosschecks.json),
+[dataset deposit](https://zenodo.org/records/18099975).
+
+The 96 GDELT exports for November 2, 2026 contain 103,574 distinct event IDs.
+Every recorded `DATEADDED` value matches its file's 15-minute export label.
+For 1,878 events the event date precedes the export day. These fields identify
+the export used for the sample. First-publication times and repetitions across
+other days still require evidence. [Event comparison](../_phase5_lead_crosschecks.json),
+[GDELT field documentation](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf#page=2).

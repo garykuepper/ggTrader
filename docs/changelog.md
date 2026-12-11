@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-11 UTC. Confirmed that the repeated industry-and-vintage rows in two
+  Peru GDP panels are exact copies. In the sampled GDELT day, 1,878 events have
+  event dates before their export day. [Raw cross-checks](../research/audits/data-source-verification/_phase5_lead_crosschecks.json)
+
 - 2026-12-11 UTC. Phase 3 (Download and profile the partial leads) profiled all
   11 leads, kept 124 files and recorded three HTTP 404 responses. The VIX3M
   comparison found 12 differences of more than 0.00001 index points across
