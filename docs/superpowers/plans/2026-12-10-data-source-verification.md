@@ -1,26 +1,26 @@
-# Data Source Verification Implementation Plan
+# Data Source Verification Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. The checks are complete and Gate 2 (Held data known) remains open because some historical availability dates remain unverified.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) and Phase 4 (Retry the unverified and blocked leads) are Running alongside the remaining Phase 2 (Held data checks) work.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
-**Architecture:** One study, `research/audits/data-source-verification/`. Small focused modules under `code/` each do one job (download with hash, profile a file, check one held source, cross-check, verdict validation). `code/run.py` is a thin entry point with one subcommand per phase. Each phase writes raw JSON or CSV beside a dated report. Phases 1 to 5 read and download only; nothing writes to the database.
+**Architecture:** One study, `research/audits/data-source-verification/`. Small focused modules under `code/` each do one job (download with hash, profile a file, check one held source, cross-check, verdict validation). `code/run.py` is a thin entry point with a phase selector. Each phase writes raw JSON or CSV beside a dated report. Phases 1 to 5 read and download only; nothing writes to the database.
 
 **Tech Stack:** Python 3, `pyarrow`, `pandas`, `psycopg2` through `ggTrader.data.bars.connect_readonly`, stdlib `urllib`/`hashlib`/`csv`, the `kaggle` CLI, `pytest` via `scripts/run_tests.sh`, `scripts/study.py`, `scripts/run_capped.sh`, Ruff.
 
-**Spec:** [2026-12-10-data-source-verification-design.md](../specs/2026-12-10-data-source-verification-design.md). Read it first. It defines each phase, each gate and the owner decisions this plan relies on.
+The [free-data lead audit](../../../research/audits/free-data-lead-audit/2026-12-09-free-data-lead-audit.md) sampled up to 1 MiB from each of 25 free leads. This audit checks the actual data and records where each source can support a test. The [original sequential design](../../archive/2026-12-10-data-source-verification-design.md) is archived.
 
 ## Global Constraints
 
 - One study home: `research/audits/data-source-verification/`, scaffolded with `scripts/study.py new audits data-source-verification --kind audit --placement 3`. Dated intermediate phase reports use `phases/` and the research report template. Raw results and the final scoreboard stay in the study root.
 - New downloads go to a new dated folder under `/media/thesix/ggTrader-data/`, never into the repo. Every file gets a SHA-256 and a `MANIFEST.json` row. No download cap (owner, 2026-12-10); check free space first.
-- Zero database writes. Zero edits to any existing file under `/media/thesix/ggTrader-data/`. No paid data.
+- Research reads and new downloads only. Retain existing downloads. The audit uses free sources and records evidence for a future load plan. A load requires separate approval and the [backup gate](../../kaggle_import_runbook.md). The audit makes no strategy performance judgments.
 - A login, payment card, CAPTCHA, HTTP 401, 403 or 429 is recorded and the lead moves on.
 - The SEC contact line from `~/.config/ggtrader/sec_contact` goes only in the request header to hosts ending `.sec.gov`. It never appears in prompts, code, logs, reports, manifests, error text or commits, and no other service receives it.
 - Search `kaggle` first for a data task. Never print `~/.kaggle/access_token`.
-- Heavy jobs (any full read of CRSP or OSAP) run one at a time through `scripts/run_capped.sh`. Each result JSON records `elapsed_s` and `peak_rss_kib`.
+- Run heavy jobs through `scripts/run_capped.sh`. It shares a lock with the test wrapper across worktrees. Run planning, small probes and code edits concurrently. Record elapsed time and peak memory in each result JSON.
 - Remeasure every count and date range from the live file or table. A copied number is labelled as copied.
 - Reports use no go or no-go labels and define each technical term in the sentence that uses it.
 - Targeted tests only through `scripts/run_tests.sh <paths>`; never bare pytest. The orchestrator runs `--full` before each merge point. If `--studies` reports more collected tests than `STUDIES_MIN_COLLECTED` in `tests/tiers.py`, raise the constant in the same commit.
@@ -37,9 +37,27 @@
 
 ---
 
-## Merge points
+## Parallel execution
 
-Each phase lands after the lead runs `--full` and checks the evidence. Use at most one independent reviewer per phase. The lead verifies fixes and records that check as self-verification. The owner approved merging the Phase 1 and Phase 2 evidence together once the reruns and checks pass, with Gate 2 still open. Merge point 1 follows Task 2 (Gate 1), point 2 follows Task 6 (Gate 2), point 3 follows Task 7 (Gate 3), point 4 follows Task 8 (Gate 4), point 5 follows Task 9 (Gate 5), point 6 follows Task 10 (Gate 6). Phases 3 and 4 touch one study folder, so run them in order, Task 7 then Task 8.
+| Work | Starts when | Feeds |
+|---|---|---|
+| Task 6c · Phase 2 (Held data checks) publication dates | Now. Use the merged inventory, raw checks and source documents. | Availability evidence for the specific uses considered in Task 9. |
+| Task 7 · Phase 3 (Download and profile the partial leads) | Now. Use the original lead audit and download helpers. | Gate 3 (Partial leads profiled). |
+| Task 8 · Phase 4 (Retry the unverified and blocked leads) | Now. Use the original lead audit and download helpers. | Gate 4 (No unexplained failures). |
+| Task 9 · Phase 5 (Cross-checks) | Start each comparison once its inputs are ready. Finish after the two discovery streams report. | Gate 5 (Values trusted). |
+| Task 10 · Phase 6 (Verdicts and unblock list) | Start validation and roster reconciliation independently. Finalize after the evidence and cross-checks land. | Gate 6 (Scoreboard reviewed). |
+
+Gate 2 (Held data known) remains open while the publication evidence is incomplete. A
+row with an unverified historical availability date stays out of any proposed use that
+requires proof it was available at the decision time. Record the gap in the scoreboard.
+Discovery and comparisons of existing values by observation date can run independently.
+
+The three initial streams use separate checkouts, output files and download directories.
+The lead owns work shared across streams, including the `run.py` dispatch, study card,
+roadmap, next steps, and test count floor. Each phase gets at most one independent
+reviewer from a different vendor than its builder. The lead checks the figures and
+fixes directly and records that as self-verification. Run the full suite against
+the integrated branch before merging.
 
 ### Task 1: Scaffold the study, the download primitive and the SEC fetcher
 
@@ -213,10 +231,39 @@ remains open because the reruns did not establish historical availability for
 in the audit command-line tools and three audit tests that imported another
 study's driver. The fixes preserve the CLI options and saved measurements.
 
+### Task 6c: Phase 2 (Held data checks) publication dates
+
+- [ ] **Step 1 (Running).** Build a 38-row timing evidence register from the held-data report.
+  Record source, intended use, observation label, publication evidence, earliest supported date or
+  explicit unresolved reason, and scope. Identify the three local capture dates as local.
+- [ ] **Step 2 (Planned).** Check available primary-source timing evidence for candidate 7,
+  filing acceptance times, index announcements and issuer data. Give priority to sources with
+  a testable publication field. For any dated examples, identify the exact records and how
+  observation, release, and decision dates are related. A timing rule or one example supports only
+  its measured scope. Keep candidate 7 blocked unless evidence covers its proposed inputs.
+- [ ] **Step 3 (Planned).** Save the register and a short supplement, then remeasure how many
+  earliest-usable dates are verified. Gate 2 (Held data known) still requires a verdict and a
+  verified earliest-usable date for every held source. Record any remaining gap.
+
 ### Task 7: Phase 3 (Download and profile the partial leads)
 
+| Lead | What to fetch | What the profile must answer |
+|---|---|---|
+| `cboe-vix3m` | full CSV | Gaps, and agreement with Yahoo `^VIX3M` on shared days |
+| `chicagofed-nfci` | full CSV | Weeks after 2026-04-24, and whether history is revised (compare with a FRED copy; check ALFRED vintages for pre-2011 weeks) |
+| `wikimedia-pageviews` | three hourly files from different months | Delivery lag, redirects, whether bot traffic is split out |
+| `equitai-pit-scores` | the 2.5 MB sample CSV | Fields, period 2018-2023, whether scores are dated by release |
+| `finzdata-2008-delisted` | all three files | Last-trade dates, price coverage for the 2008-2009 dead stocks |
+| `meliodaz-daily-crsp` | companion Parquet files, if they add fields CRSP lacks | Volume, delisting returns, names. Skip the 5.3 GB CSV, which is a held filename |
+| `dolthub-options`, `options-dataset-hist` | table list, then one table sample each | Option quote fields, date span, symbols |
+| `gdelt-v2` | one daily event file | Fields, size per day, whether a historical backfill is reachable |
+| `brauer-fx-etf-pdf` | the full PDF | The paper's forecast direction (candidate A6). Read it in full; the audit read only a prefix |
+| `peru-gdp-zenodo` | the dataset files named in the search result | Release dates and vintages |
+
+**Gate 3 (Partial leads profiled):** each lead has a downloaded file with a hash or a written reason it was not downloaded, and a profile.
+
 **Files:**
-- Create: `code/leads.py`; results `_phase3_leads.json`; `phases/<date>-phase3-partial-leads.md`; downloads under `/media/thesix/ggTrader-data/free-leads-2026-12-10/`
+- Create: `code/leads.py`; results `_phase3_leads.json`; `phases/<date>-phase3-partial-leads.md`; downloads under a new dated directory for this phase
 - Test: `code/tests/test_leads.py`
 
 **Interfaces:**
@@ -225,13 +272,21 @@ study's driver. The fixes preserve the CLI options and saved measurements.
 
 - [ ] **Step 1: Write failing tests.** `test_lead_plans_cover_phase3_ids` (`cboe-vix3m`, `chicagofed-nfci`, `wikimedia-pageviews`, `equitai-pit-scores`, `finzdata-2008-delisted`, `meliodaz-daily-crsp`, `dolthub-options`, `options-dataset-hist`, `gdelt-v2`, `brauer-fx-etf-pdf`, `peru-gdp-zenodo`); `test_skipped_records_reason`; `test_run_lead_records_block_and_moves_on` (a 403 yields an error record, not an exception).
 - [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_leads.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement** `LEAD_PLANS` from the spec's Phase 3 table. Kaggle routes use `kaggle datasets download` with the dataset names the earlier audit recorded in its `_summary.json`. The `questions` field holds the table's "what the profile must answer" text for each lead.
+- [ ] **Step 3: Implement** `LEAD_PLANS` from the spec's lead table. Kaggle routes use `kaggle datasets download` with the dataset names the earlier audit recorded in its `_summary.json`. The `questions` field holds the table's "what the profile must answer" text for each lead.
 - [ ] **Step 4: Run tests to pass,** then `--phase 3` live. Expected: each lead has a hash and a profile or a written reason.
 - [ ] **Step 5: Read the Bräuer PDF in full.** Extract text with the PDF library listed in `pyproject.toml` (else `pdftotext`), then read the abstract and conclusion and write the forecast-direction sentence with page locators in the report (candidate A6).
 - [ ] **Step 6: Write the Phase 3 report,** one row per lead with the profile fields and any unanswered question.
 - [ ] **Step 7: Gate 3 (Partial leads profiled).** Check: each lead has a downloaded file with a hash or a written reason. Update docs. Commit `feat(audit): phase 3 partial leads profiled`.
 
 ### Task 8: Phase 4 (Retry the unverified and blocked leads)
+
+- `eia-natgas`, `eia-heating-oil`: the audit received HTML pages. Look for the Excel or CSV links on each page. The heating-oil page tested was `pet_pri_fut_s1_d.htm`; find the matching data file for it and for natural gas.
+- `bis-cbpol`: the tested URL returned 404. Find the current BIS data-portal download for central-bank policy rates.
+- `fraser-h15`: retry the timed-out request with a longer read limit.
+- `marketparquet`, `finra-reg-sho`, `osbap-bond-panel`, `sffed-usmpd`, `turtletrader-futures`: follow each landing page to a downloadable file or record the access restriction.
+- `sec-edgar-logs`, `sec-nport`: retry through the SEC route in rule 3 only. If still blocked, record it.
+
+**Gate 4 (No unexplained failures):** each lead now has retrieved data or a recorded reason.
 
 **Files:**
 - Create: `code/retry.py`; results `_phase4_retries.json`; `phases/<date>-phase4-retries.md`
@@ -255,17 +310,22 @@ study's driver. The fixes preserve the CLI options and saved measurements.
 - Test: `code/tests/test_crosscheck.py`
 
 **Interfaces:**
-- Produces: `compare_series(a: pd.Series, b: pd.Series, *, tolerance: float) -> dict[str, Any]` (`n_shared`, `max_abs_diff`, `share_within_tol`, `first_mismatch_date`); `DeadStockProbe` dataclass (`name`, `tickers`, `name_patterns`); `DEAD_STOCK_PROBES: tuple[DeadStockProbe, ...]` (the 11 names in the spec); `probe_presence(symbols: Mapping[str, tuple[str, str]], probe: DeadStockProbe) -> bool` (a ticker match counts only when its last date is before 2025-01-01, so a reused ticker such as WM does not count); `validate_pit_table(rows: Sequence[Mapping[str, str]]) -> list[str]` (problems: fewer than five dated events for a source, empty evidence URL, `matches` not `yes` or `no`).
+- Produces: `compare_series(a: pd.Series, b: pd.Series, *, tolerance: float) -> dict[str, Any]` (`n_shared`, `max_abs_diff`, `share_within_tol`, `first_mismatch_date`); `DeadStockProbe` dataclass (`name`, `tickers`, `name_patterns`); `DEAD_STOCK_PROBES: tuple[DeadStockProbe, ...]` (Lehman, Enron, Bear Stearns, Wyeth, WorldCom, Merrill, Washington Mutual, RadioShack, Bed Bath & Beyond, SVB, First Republic); `probe_presence(symbols: Mapping[str, tuple[str, str]], probe: DeadStockProbe) -> bool` (a ticker match counts only when its last date is before 2025-01-01, so a reused ticker such as WM does not count); `validate_pit_table(rows: Sequence[Mapping[str, str]]) -> list[str]` (problems: fewer than five dated events for a source, empty evidence URL, `matches` not `yes` or `no`).
 
 - [ ] **Step 1: Write failing tests.** `test_compare_series_finds_first_mismatch`; `test_probe_presence_ignores_reused_ticker`; `test_probe_presence_matches_ended_ticker`; `test_validate_pit_table_requires_five_events_per_source`; `test_dead_stock_probes_has_eleven_names`.
 - [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_crosscheck.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement,** then run independent comparisons on the same dates: VIX3M against Yahoo `^VIX3M`; NFCI against the FRED copy (`https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI`) and, when a key-free vintage download works, ALFRED vintages for pre-2011 weeks; the Fama-French factors against Ken French's data library; OSAP size against CRSP price times shares outstanding.
+- [ ] **Step 3: Implement,** then run independent comparisons on the same dates: VIX3M against Yahoo `^VIX3M`; NFCI against the FRED copy (`https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI`) and, when a key-free vintage download works, ALFRED vintages for pre-2011 weeks; the Fama-French factors against Ken French's data library; OSAP size against CRSP price times shares outstanding if the actual held release contains size. Record the missing field if unavailable.
 - [ ] **Step 4: Point-in-time table.** For each source that will feed a historical test, add five dated events to `pit_events.csv` with the value in our file, an evidence URL (a dated filing, press release or archived page) and `matches`. Run `validate_pit_table` on it.
-- [ ] **Step 5: Dead-stock presence.** For every source that has tickers or names, record each probe as present or absent. Absence is reported, never used to reject a source.
+- [ ] **Step 5: Dead-stock presence.** For every source that has tickers or names, record each probe as present or absent. Report absence where the inspected source makes the check possible. Record missing identifier coverage separately.
 - [ ] **Step 6: Run tests to pass,** then `--phase 5` live and write the report.
 - [ ] **Step 7: Gate 5 (Values trusted).** Every source feeding a test has an independent cross-check or a written statement that none exists. Update docs, commit `feat(audit): phase 5 cross-checks`.
 
 ### Task 10: Phase 6 (Verdicts and unblock list)
+
+The scoreboard covers the inventory and the two EPS files checked in Phase 2 (Held data checks).
+Use a source for its stated purpose only. A timing-dependent use with unverified availability
+requires a fix or a documented finding that the source cannot serve that purpose.
+Gate 6 (Scoreboard reviewed) requires source evidence for each verdict and a documented review.
 
 **Files:**
 - Create: `code/verdicts.py`, `verdicts.csv`; `<date>-data-source-verification.md` (the scoreboard report); update `docs/roadmap.md`, `docs/next_steps.md`, `docs/changelog.md`, `docs/history.md`, `research/WEB_RESEARCH_CANDIDATES.md` `Next` lines

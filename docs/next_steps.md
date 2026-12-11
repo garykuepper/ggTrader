@@ -228,6 +228,8 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
+Phase 3 (Download and profile the partial leads) and Phase 4 (Retry the unverified and blocked leads) are Running alongside the remaining publication-date checks. [Consolidated audit plan](superpowers/plans/2026-12-10-data-source-verification.md#parallel-execution).
+
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 

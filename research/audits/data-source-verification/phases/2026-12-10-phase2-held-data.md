@@ -586,7 +586,7 @@ every held source, and many of those dates remain unverified. Candidate 7 still
 needs evidence that the Open Source Asset Pricing predictors were public on the
 historical decision dates. The table covers the original held inventory and the
 two earnings-estimate files acquired earlier in Phase 2 (Held data checks).
-[Phase 2 (Held data checks) design](../../../../docs/superpowers/specs/2026-12-10-data-source-verification-design.md#phase-2-held-data-checks),
+[Phase 2 (Held data checks) design](../../../../docs/superpowers/plans/2026-12-10-data-source-verification.md#task-6c-phase-2-held-data-checks-publication-dates),
 [candidate 7 evidence](#2-osap-predictor-availability).
 
 **Usable now** means usable today, without further work, for the stated use.

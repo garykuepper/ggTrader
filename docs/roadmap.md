@@ -257,9 +257,9 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Inventory held and candidate sources | Done | [Task 2](superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory) and [inventory report](../research/audits/data-source-verification/phases/2026-12-10-phase1-inventory.md) |
 | Measure held sources and estimate files, and record use-specific provisional verdicts | Done | [Task 6](superpowers/plans/2026-12-10-data-source-verification.md#task-6-phase-2-part-4-mcgill-spread-sec-not-loaded-files-forward-collection) and [held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md) |
 | Rerun the inventory and remaining held-data checks from committed code | Done | [Task 6b](superpowers/plans/2026-12-10-data-source-verification.md#task-6b-pre-merge-rerun) |
-| Verify remaining earliest usable dates for Gate 2 (Held data known) | Running | [Phase 2 (Held data checks)](superpowers/specs/2026-12-10-data-source-verification-design.md#phase-2-held-data-checks) and [unverified dates](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known) |
-| Download and profile partial leads | Planned | [Phase 3](superpowers/plans/2026-12-10-data-source-verification.md#task-7-phase-3-download-and-profile-the-partial-leads) |
-| Retry blocked and unverified leads | Planned | [Phase 4](superpowers/plans/2026-12-10-data-source-verification.md#task-8-phase-4-retry-the-unverified-and-blocked-leads) |
+| Verify remaining earliest usable dates for Gate 2 (Held data known) | Running | [Phase 2 (Held data checks)](superpowers/plans/2026-12-10-data-source-verification.md#task-6c-phase-2-held-data-checks-publication-dates) and [unverified dates](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known) |
+| Download and profile partial leads | Running | [Phase 3](superpowers/plans/2026-12-10-data-source-verification.md#task-7-phase-3-download-and-profile-the-partial-leads) |
+| Retry blocked and unverified leads | Running | [Phase 4](superpowers/plans/2026-12-10-data-source-verification.md#task-8-phase-4-retry-the-unverified-and-blocked-leads) |
 | Cross-check values and public dates | Planned | [Phase 5](superpowers/plans/2026-12-10-data-source-verification.md#task-9-phase-5-cross-checks) |
 | Publish verdicts and evidence for remaining blockers | Planned | [Phase 6](superpowers/plans/2026-12-10-data-source-verification.md#task-10-phase-6-verdicts-and-unblock-list) |
 

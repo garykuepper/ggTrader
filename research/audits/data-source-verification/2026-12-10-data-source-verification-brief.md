@@ -27,6 +27,6 @@ Which data sources ggTrader holds or is considering are usable now, usable with 
 
 ## 2. Evidence and execution
 
-Write one dated report per phase with the underlying JSON or CSV beside it. Record measured counts, date ranges, and the evidence for each verdict. The [design](../../../docs/superpowers/specs/2026-12-10-data-source-verification-design.md) gives the gate for each phase.
+Write one dated report per phase with the underlying JSON or CSV beside it. Record measured counts, date ranges, and the evidence for each verdict. The [design](../../../docs/superpowers/plans/2026-12-10-data-source-verification.md) gives the gate for each phase.
 
 Check free space before downloading into a new dated folder under `/media/thesix/ggTrader-data/`. Record a manifest row for every download and a SHA-256 fingerprint for each completed file. Leave held files and the database untouched. Respect login, payment, CAPTCHA and HTTP access blocks.

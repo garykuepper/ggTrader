@@ -94,7 +94,7 @@ The inventory locates files and fields for the remaining publication-date checks
 Every source named in the design has an inventory row with a public-date cell. The source list
 also records the CRSP-derived prices and SEC Form 4 trades needed for the comparison to the
 dated inventory.
-[Inventory CSV](../inventory.csv), [design](../../../../docs/superpowers/specs/2026-12-10-data-source-verification-design.md#phase-1-source-inventory).
+[Inventory CSV](../inventory.csv), [design](../../../../docs/superpowers/plans/2026-12-10-data-source-verification.md#task-2-phase-1-source-inventory).
 
 ## 5. Operational roadmap
 
