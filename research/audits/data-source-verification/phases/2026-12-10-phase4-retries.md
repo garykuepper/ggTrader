@@ -39,11 +39,28 @@ Both EIA futures workbooks end on 2024-04-05. The newer dates on the natural-gas
 sheet belong to the separate spot series. The date ranges above use the futures sheets.
 [Natural gas futures](https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm), [petroleum futures](https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm).
 
-The N-PORT archive has separate filing, report and reporting-period-end fields. The first scan
-counted 14,066 submission rows and could not read their month-name date labels. The offline
-check decoded the labels and found 6,123 reporting-period ends beyond the audit's 2026-12-12
-upper bound. Those labels ranged from 2026-12-31 to 2027-04-30. The check retained all rows
-and reported the filing and report date ranges separately. [Raw results](../_phase4_retries.json).
+The N-PORT archive's data dictionary defines `FILING_DATE` as the filing date,
+`REPORT_DATE` as the date the information describes, and `REPORT_ENDING_PERIOD`
+as the fund's fiscal year-end. The first scan counted 14,066 submissions and
+left their month-name date labels unparsed. The offline check decoded all
+three fields. Its `impossible_dates` count includes the 6,123 fiscal year-end
+labels beyond the audit's 2026-12-12 upper bound. Those labels describe fiscal
+year-ends. The corrected filing and report date profiles contain no dates
+beyond the upper bound. [Raw results](../_phase4_retries.json).
+
+The lead re-read `SUBMISSION.tsv` from the retained ZIP and counted the five
+later year-end labels below. The field definitions come from the same ZIP's
+`nport_readme.htm`, table 5.1. [SEC dataset page](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets),
+[manifest fingerprint and run provenance](#4-run-provenance-and-recovery).
+
+| Fiscal year-end label | Rows |
+|---|---:|
+| 2026-12-31 | 3,645 |
+| 2027-01-31 | 207 |
+| 2027-02-28 | 435 |
+| 2027-03-31 | 1,239 |
+| 2027-04-30 | 597 |
+| Total | 6,123 |
 
 ## 3. Source checks
 

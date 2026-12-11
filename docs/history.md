@@ -98,6 +98,13 @@ The source inventory counted local files and tables and recorded which entries g
 
 The audit profiled McGill, the spread file, loaded SEC records, retained files and forward collection. It recorded provisional verdicts with the evidence. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
+## 2026-12-11 UTC: data-source scoreboard
+
+Phase 6 (Verdicts and unblock list) completed the 61-source scoreboard and
+Gate 6 (Scoreboard reviewed). One independent reviewer checked the raw
+evidence. Historical availability gaps remain under Gate 2 (Held data known).
+[Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
+
 ## 2026-12-11 UTC: data-source comparisons
 
 Phase 5 (Cross-checks) recorded value, release-clock and stock-exit samples

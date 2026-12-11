@@ -47,8 +47,8 @@ measurement remains in the strategy studies and their pinned evaluation dates.
 
 **B12, financial conditions.** The official NFCI archive starts on 2011-05-25.
 A later-window feasibility check can map each decision to the vintage already
-available then. Archived versions are essential given the five observed
-revisions. The work estimate in the scoreboard is 1–2 days, before any strategy
+available then. Archived versions are essential given the differences across four observation weeks in five archived
+releases. The work estimate in the scoreboard is 1–2 days, before any strategy
 test or window selection. [First five release comparisons](pit_events.csv).
 
 **B2, country ETF reactions to central-bank decisions.** The five checked statement
@@ -76,16 +76,24 @@ those fields. These verdicts apply to these files and their stated uses.
 
 Keep the three research directions above as file-based evidence checks. The
 scoreboard has no cleared candidate and no database load order. A proposed new
-test needs a dated source over its evaluation window, a matched comparison,
+test needs a dated source over its evaluation window, a matched comparison or an explanation of its absence,
 and time-of-decision checks for the fields used. Column `potential_candidates`
 records the possible use from the inventory. `discovery_use` records a narrower
 verified contribution. The `unblocks` and `load_order` columns are blank.
 [Scoreboard](verdicts.csv), [consolidated plan](../../../docs/superpowers/plans/2026-12-10-data-source-verification.md).
 
 The lead checked figures against the saved phase results, verified the retry
-fingerprints, and reproduced the two-sample release table validation. Review by
-one independent reviewer and the full repository test run are pending.
-[Evidence catalogue](_phase5_crosschecks.json).
+fingerprints, and checked the ten dated rows. Phase 5 combines separate run
+outputs and a manual workbook comparison. The Phase 5 command checks the
+saved dates and fingerprints. [Evidence catalogue](_phase5_crosschecks.json).
+
+An independent reviewer approved the scoreboard at `8c5ee402` and identified
+corrections to the scope, reproducibility description and sample wording. The
+lead applied and checked those corrections, and added cases for download
+access refusal and the two evidence-check commands. The full repository run
+passed 6,359 core tests and 3,157 study tests at the reviewed code revision.
+Lead verification of the follow-up passed 239 focused audit and documentation
+tests.
 
 ## 6. Parked research and unresolved evidence
 

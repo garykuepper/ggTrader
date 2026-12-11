@@ -56,8 +56,9 @@ in September 2008, outside the last observed year for WM in all four inputs.
 ## Held filings and index changes
 
 Five SEC filing-detail clocks match the held submission times within 15
-seconds. The check measures acceptance, and public dissemination times remain
-unverified. Five index events match four dated announcements. In the frozen
+seconds. The retained API UTC clock strings are ten hours later than the page
+clock strings in all five cases. The cause remains unresolved. These are
+acceptance clocks, and public dissemination times remain unverified. Five index events match four dated announcements. In the frozen
 membership fixture, SOLV and GEV first appear two sessions and one session
 after their respective announced effective dates. The comparison covers that
 fixture and those announcements. [Held timing checks](2026-12-10-phase2-publication-date-supplement.md).
@@ -116,8 +117,13 @@ other days still require evidence. [Event comparison](../_phase5_lead_crosscheck
 ## FOMC statement clocks and the free equity sample
 
 Five selected San Francisco Fed statement timestamps match the Federal Reserve
-Board's release times at 14:00 Eastern daylight time. The match checks the
-Federal Open Market Committee (FOMC) announcement clock. The workbook's
+Board's release times at 14:00 Eastern daylight time. The workbook README
+defines `date_time` in Eastern Time. The check decoded the Excel date and
+`date_time` fields in the Statements sheet and manually matched those five
+rows to the dated Board releases. The combined event CSV uses
+`archived_value` for the release reference and `current_value` for the
+workbook clock on these rows. This establishes the Federal Open Market
+Committee (FOMC) announcement clock for the sample. The workbook's
 market-surprise values and investable country-ETF prices still need a direct
 comparison. [Workbook rows and clock comparison](../_phase5_retry_crosschecks.json),
 [March 16, 2022](https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm),

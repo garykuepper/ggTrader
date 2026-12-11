@@ -261,8 +261,8 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Verify remaining earliest usable dates for Gate 2 (Held data known) | Running | [Phase 2 (Held data checks)](superpowers/plans/2026-12-10-data-source-verification.md#task-6c-phase-2-held-data-checks-publication-dates) and [unverified dates](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known) |
 | Download and profile partial leads | Done | [Phase 3](superpowers/plans/2026-12-10-data-source-verification.md#task-7-phase-3-download-and-profile-the-partial-leads) |
 | Retry blocked and unverified leads | Done | [Phase 4](superpowers/plans/2026-12-10-data-source-verification.md#task-8-phase-4-retry-the-unverified-and-blocked-leads) |
-| Cross-check values and public dates | Done | [Phase 5](superpowers/plans/2026-12-10-data-source-verification.md#task-9-phase-5-cross-checks) |
-| Publish verdicts and evidence for remaining blockers | Running | [Phase 6](superpowers/plans/2026-12-10-data-source-verification.md#task-10-phase-6-verdicts-and-unblock-list) |
+| Cross-check values and public dates for the audit comparisons | Done | [Phase 5](superpowers/plans/2026-12-10-data-source-verification.md#task-9-phase-5-cross-checks) |
+| Publish verdicts and evidence for remaining blockers | Done | [Phase 6](superpowers/plans/2026-12-10-data-source-verification.md#task-10-phase-6-verdicts-and-unblock-list) |
 
 ## B5 and C8 blocker resolution
 

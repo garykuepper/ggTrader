@@ -64,3 +64,13 @@ def test_phase_dispatches_without_a_live_download(
 
     assert driver.main(["--phase", str(phase)]) == 0
     assert calls == [destination]
+
+
+@pytest.mark.parametrize("phase", [5, 6])
+def test_saved_evidence_passes_driver_validation(phase: int) -> None:
+    """Validate the committed observations and source scoreboard."""
+    from ggTrader.utils.study import load_driver
+
+    driver = load_driver(study_dir(__file__) / "code/run.py")
+
+    assert driver.main(["--phase", str(phase)]) == 0

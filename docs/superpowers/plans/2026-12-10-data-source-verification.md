@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Done. Phase 5 (Cross-checks) is Done for the audit comparisons. Phase 6 (Verdicts and unblock list) is Running pending review and the full suite.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Done. Phase 5 (Cross-checks) is Done for the audit comparisons. Phase 6 (Verdicts and unblock list) is Done.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -45,7 +45,7 @@ The [free-data lead audit](../../../research/audits/free-data-lead-audit/2026-12
 | Task 7 · Phase 3 (Download and profile the partial leads) | Done. All 11 leads have measured profiles. | Gate 3 (Partial leads profiled). |
 | Task 8 · Phase 4 (Retry the unverified and blocked leads) | Done. Nine leads yielded data and two have documented access routes. | Gate 4 (No unexplained failures) passed. |
 | Task 9 · Phase 5 (Cross-checks) | Done. Recorded dated comparisons and uses that still require verification. | Gate 5 (Values trusted) for the stated checks. |
-| Task 10 · Phase 6 (Verdicts and unblock list) | Running. The 61-row scoreboard is assembled and validated. | Gate 6 (Scoreboard reviewed) pending independent review and tests. |
+| Task 10 · Phase 6 (Verdicts and unblock list) | Done. The 61-row scoreboard passed independent review and the repository checks. | Gate 6 (Scoreboard reviewed) passed. |
 
 Gate 2 (Held data known) remains open while the publication evidence is incomplete. A
 row with an unverified historical availability date stays out of any proposed use that
@@ -322,7 +322,7 @@ Gate 3 (Partial leads profiled) passed. [Measured results](../../../research/aud
 - [x] **Step 4 (Done): Record matched dates.** Five NFCI releases and five FOMC statement clocks are in `pit_events.csv`. The phase report names cases that still lack a historical release trail.
 - [x] **Step 5 (Done): Record stock-exit probes and identity gaps.** The 11 probes cover the retained archives profiled in the phase report, including the single-day MarketParquet sample. Missing dates, identifiers or exit coverage remain listed.
 - [x] **Step 6 (Done): Validate the saved results.** The driver checks the dated events and hashes of the inputs. [Evidence catalogue](../../../research/audits/data-source-verification/_phase5_crosschecks.json).
-- [x] **Step 7 (Done): Gate 5 (Values trusted).** The comparisons support only their stated uses. Read the [Phase 5 evidence and open comparisons](../../../research/audits/data-source-verification/phases/2026-12-11-phase5-crosschecks.md).
+- [x] **Step 7 (Done): Gate 5 (Values trusted).** The stated audit comparisons are complete. Before a source feeds a historical test, record an independent comparison for the chosen input or document why one is unavailable. Read the [Phase 5 evidence and open comparisons](../../../research/audits/data-source-verification/phases/2026-12-11-phase5-crosschecks.md).
 
 ### Task 10: Phase 6 (Verdicts and unblock list)
 
@@ -344,5 +344,5 @@ Gate 6 (Scoreboard reviewed) requires source evidence for each verdict and a doc
 - [x] **Step 3 (Done): Assemble the scoreboard.** One row per source records the stated use, verdict, evidence and relevant timing limit or fix.
 - [x] **Step 4 (Done): Write and validate the scoreboard report.** The offline checker passed for all 61 inventory entries. [Scoreboard](../../../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
 - [x] **Step 5 (Done): Sync the current research docs.** Updated the roadmap, next steps, changelog, history, candidate lines and research snapshot context.
-- [ ] **Step 6: Gate 6 (Scoreboard reviewed).** One independent reviewer checks the scoreboard against the raw JSON. The lead rechecks each reported figure and discloses self-verification. Orchestrator runs `scripts/run_tests.sh --full -q`, `ruff check .`, `ruff format --check .` and `scripts/study.py check research/audits/data-source-verification`.
-- [ ] **Step 7: Commit** `feat(audit): data-source-verification scoreboard`.
+- [x] **Step 6 (Done): Gate 6 (Scoreboard reviewed).** One independent reviewer checked the scoreboard against raw evidence. The full suite passed on the reviewed revision, and the lead verified the follow-up with targeted tests, Ruff and the study checker.
+- [x] **Step 7 (Done): Commit the scoreboard and review follow-up.** [Report and source verdicts](../../../research/audits/data-source-verification/2026-12-11-data-source-verification.md).

@@ -916,8 +916,8 @@ def run_lead(plan: LeadPlan, dest_dir: Path, *, opener: Opener | None = None) ->
         else:
             reasons[filename] = record.error
             LOG.warning("%s: %s (%s)", plan.lead_id, filename, record.error)
-            if record.http_status == 429 and plan.lead_id == "gdelt-v2":
-                reasons["remaining_exports"] = "Stopped requesting GDELT after HTTP 429."
+            if record.http_status in BLOCKED_STATUSES:
+                reasons["remaining_targets"] = f"Stopped this lead after HTTP {record.http_status}."
                 break
     try:
         checks = _lead_checks(plan.lead_id, profiles, files)

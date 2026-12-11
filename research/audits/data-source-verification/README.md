@@ -30,6 +30,13 @@ python research/audits/data-source-verification/code/run.py --phase 6
 
 These checks use the committed evidence. They verify the dated event rows,
 file fingerprints, links to the evidence and the inventory coverage.
+Phase 5 was assembled from separate runs of the held-file, macro and lead
+comparison functions and a manual check of the retained Fed workbook. The
+catalogue and combined event CSV were assembled from those outputs. The Phase 5
+command checks the saved evidence. Rebuilding the evidence uses the
+source-specific comparison functions and the workbook procedure.
+The [Phase 5 report](phases/2026-12-11-phase5-crosschecks.md) identifies the
+source files, sheet and fields for the workbook comparison.
 
 ## Repackage the held-data captures
 

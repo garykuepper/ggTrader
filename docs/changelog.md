@@ -1,6 +1,6 @@
 # Changelog
 
-- 2026-12-11 UTC. Assembled the 61-source data verification scoreboard. Five
+- 2026-12-11 UTC. Completed independent review of the 61-source data verification scoreboard. Five
   sampled FOMC statement clocks match the official Board announcements.
   Historical publication remains unresolved for 35 held sources.
   [Scoreboard and evidence](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
