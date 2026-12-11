@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-11 UTC. Added a dated comparison of the Chicago Fed financial
+  conditions index against archived values. The reader checks that the CSV
+  column names the requested release and keeps the download fingerprints.
+
 - 2026-12-11 UTC. Compared 1,202 shared Fama–French months in the retained
   and current publisher releases. Three of four series differ on shared months.
   The audit now records a ticker sighting separately when the last date falls

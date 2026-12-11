@@ -21,7 +21,7 @@ The two copies share the same publisher. Their differences document changes
 between releases and support keeping the file fingerprint with any result.
 Historical availability for a given month still requires a vintage showing
 what the publisher had released by the decision date. The library retains
-annual historical archives for its U.S. monthly factors. [Archive page](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html#Research).
+annual historical archives for its U.S. monthly factors. [Archive page](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors_archive.html).
 
 The held Open Source Asset Pricing file lacks a size column. The planned
 comparison with CRSP price times shares cannot run on that release.

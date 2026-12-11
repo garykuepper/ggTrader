@@ -75,3 +75,16 @@ def test_french_archive_compares_monthly_table_only(tmp_path: Path) -> None:
     assert frame.index.tolist() == ["2024-01", "2024-02"]
     assert frame.loc["2024-01", "RF"] == 4
     assert pd.isna(frame.loc["2024-02", "SMB"])
+
+
+def test_vintage_reader_checks_the_release_date_in_the_header(tmp_path: Path) -> None:
+    from macro_crosschecks import read_nfci
+
+    path = tmp_path / "vintage.csv"
+    path.write_text("observation_date,NFCI_20110525\n2011-05-13,-0.56\n2011-05-20,.\n")
+
+    series = read_nfci(path, "NFCI_20110525")
+
+    assert series.to_dict() == {"2011-05-13": -0.56}
+    with pytest.raises(ValueError, match="NFCI_20110524"):
+        read_nfci(path, "NFCI_20110524")
