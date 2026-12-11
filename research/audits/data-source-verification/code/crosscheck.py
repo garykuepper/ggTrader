@@ -9,7 +9,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-LAST_PROBE_DATE = date(2025, 1, 1)
 MIN_DATED_EVENTS = 5
 
 
@@ -20,20 +19,21 @@ class DeadStockProbe:
     name: str
     tickers: tuple[str, ...]
     name_patterns: tuple[str, ...]
+    exit_years: tuple[int, ...]
 
 
 DEAD_STOCK_PROBES = (
-    DeadStockProbe("Lehman", ("LEH",), ("lehman",)),
-    DeadStockProbe("Enron", ("ENE", "ENRNQ"), ("enron",)),
-    DeadStockProbe("Bear Stearns", ("BSC",), ("bear stearns",)),
-    DeadStockProbe("Wyeth", ("WYE",), ("wyeth",)),
-    DeadStockProbe("WorldCom", ("WCOM", "WCOEQ", "MCIP"), ("worldcom", "mci inc")),
-    DeadStockProbe("Merrill", ("MER",), ("merrill lynch",)),
-    DeadStockProbe("Washington Mutual", ("WM", "WAMUQ"), ("washington mut",)),
-    DeadStockProbe("RadioShack", ("RSH", "RSHCQ"), ("radioshack", "radio shack")),
-    DeadStockProbe("Bed Bath & Beyond", ("BBBY", "BBBYQ"), ("bed bath",)),
-    DeadStockProbe("SVB", ("SIVB", "SIVBQ"), ("svb financial", "silicon valley bank")),
-    DeadStockProbe("First Republic", ("FRC", "FRCB"), ("first republic bank",)),
+    DeadStockProbe("Lehman", ("LEH",), ("lehman",), (2008,)),
+    DeadStockProbe("Enron", ("ENE", "ENRNQ"), ("enron",), (2001, 2002)),
+    DeadStockProbe("Bear Stearns", ("BSC",), ("bear stearns",), (2008,)),
+    DeadStockProbe("Wyeth", ("WYE",), ("wyeth",), (2009,)),
+    DeadStockProbe("WorldCom", ("WCOM", "WCOEQ", "MCIP"), ("worldcom", "mci inc"), (2002, 2006)),
+    DeadStockProbe("Merrill", ("MER",), ("merrill lynch",), (2008, 2009)),
+    DeadStockProbe("Washington Mutual", ("WM", "WAMUQ"), ("washington mut",), (2008,)),
+    DeadStockProbe("RadioShack", ("RSH", "RSHC", "RSHCQ"), ("radioshack", "radio shack"), (2015,)),
+    DeadStockProbe("Bed Bath & Beyond", ("BBBY", "BBBYQ"), ("bed bath",), (2023,)),
+    DeadStockProbe("SVB", ("SIVB", "SIVBQ"), ("svb financial", "silicon valley bank"), (2023,)),
+    DeadStockProbe("First Republic", ("FRC", "FRCB"), ("first republic bank",), (2023,)),
 )
 
 
@@ -71,7 +71,7 @@ def probe_presence(symbols: Mapping[str, tuple[str, str]], probe: DeadStockProbe
     """Check observed ended records, using the company name when supplied."""
     for ticker, (name, last_label) in symbols.items():
         last_date = _date(last_label)
-        if last_date is None or last_date >= LAST_PROBE_DATE:
+        if last_date is None or last_date.year not in probe.exit_years:
             continue
         if name.strip():
             if any(pattern in name.casefold() for pattern in probe.name_patterns):

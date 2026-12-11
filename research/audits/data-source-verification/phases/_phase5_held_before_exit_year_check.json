@@ -1,0 +1,152 @@
+{
+  "started_utc": "2026-12-11T05:33:58.289110+00:00",
+  "elapsed_s": 16.2309568089986,
+  "peak_rss_kib": 198324,
+  "provenance": {
+    "git_sha": "5079198aa354cd3c81f3bef49bd9bd382990b74b",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "free_bytes_at_start": 4372027133952,
+  "manifest": "/media/thesix/ggTrader-data/data-source-crosscheck-053358-2026-12-11/MANIFEST.json",
+  "download": {
+    "source_id": "fama-french",
+    "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+    "path": "/media/thesix/ggTrader-data/data-source-crosscheck-053358-2026-12-11/F-F_Research_Data_Factors_CSV.zip",
+    "sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+    "bytes": 13094,
+    "expected_bytes": 13094,
+    "http_status": 200,
+    "content_type": "application/x-zip-compressed",
+    "complete": true,
+    "error": null
+  },
+  "fama_french": {
+    "comparison": "retained copy against current publisher copy of the same series",
+    "held_sha256": "593f4fbef03181bc0b22ff6292f217689dd1fb79355049ca905d95b262040a66",
+    "fresh_sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+    "tolerance_percentage_points": 0,
+    "factor_results": {
+      "Mkt-RF": {
+        "n_shared": 1202,
+        "max_abs_diff": 1.0,
+        "share_within_tol": 0.9334442595673876,
+        "first_mismatch_date": "1974-04",
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      },
+      "SMB": {
+        "n_shared": 1202,
+        "max_abs_diff": 0.4800000000000004,
+        "share_within_tol": 0.8635607321131448,
+        "first_mismatch_date": "1973-07",
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      },
+      "HML": {
+        "n_shared": 1202,
+        "max_abs_diff": 0.71,
+        "share_within_tol": 0.8369384359400999,
+        "first_mismatch_date": "1973-07",
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      },
+      "RF": {
+        "n_shared": 1202,
+        "max_abs_diff": 0.0,
+        "share_within_tol": 1.0,
+        "first_mismatch_date": null,
+        "first_shared_date": "1926-07",
+        "last_shared_date": "2026-08"
+      }
+    },
+    "held_months": 1202,
+    "publisher_months": 1204
+  },
+  "dead_stock_probes": {
+    "finzdata-prices": {
+      "probe_status": {
+        "Lehman": "absent",
+        "Enron": "absent",
+        "Bear Stearns": "absent",
+        "Wyeth": "present",
+        "WorldCom": "absent",
+        "Merrill": "absent",
+        "Washington Mutual": "present",
+        "RadioShack": "absent",
+        "Bed Bath & Beyond": "absent",
+        "SVB": "absent",
+        "First Republic": "absent"
+      },
+      "observed_probe_tickers": {
+        "WM": "2009-12-31",
+        "WYE": "2009-10-15"
+      }
+    },
+    "finzdata-company-list": {
+      "probe_status": {
+        "Lehman": "absent",
+        "Enron": "absent",
+        "Bear Stearns": "absent",
+        "Wyeth": "present",
+        "WorldCom": "absent",
+        "Merrill": "absent",
+        "Washington Mutual": "absent",
+        "RadioShack": "absent",
+        "Bed Bath & Beyond": "absent",
+        "SVB": "absent",
+        "First Republic": "absent"
+      },
+      "observed_probe_tickers": {
+        "WM": "2026-11-05",
+        "WYE": "2009-10-15"
+      }
+    },
+    "quandl-wiki": {
+      "probe_status": {
+        "Lehman": "absent",
+        "Enron": "absent",
+        "Bear Stearns": "absent",
+        "Wyeth": "absent",
+        "WorldCom": "absent",
+        "Merrill": "absent",
+        "Washington Mutual": "present",
+        "RadioShack": "present",
+        "Bed Bath & Beyond": "present",
+        "SVB": "present",
+        "First Republic": "present"
+      },
+      "observed_probe_tickers": {
+        "BBBY": "2018-03-07",
+        "FRC": "2018-03-27",
+        "RSH": "2015-02-02",
+        "SIVB": "2018-03-27",
+        "WM": "2018-03-27"
+      }
+    },
+    "stooq-us-file-index": {
+      "probe_status": {
+        "Lehman": "absent",
+        "Enron": "absent",
+        "Bear Stearns": "absent",
+        "Wyeth": "absent",
+        "WorldCom": "absent",
+        "Merrill": "absent",
+        "Washington Mutual": "absent",
+        "RadioShack": "absent",
+        "Bed Bath & Beyond": "absent",
+        "SVB": "absent",
+        "First Republic": "absent"
+      },
+      "observed_probe_tickers": {
+        "WM": "2026-11-20"
+      }
+    }
+  },
+  "osap_size": {
+    "status": "missing field in the held release",
+    "evidence": "_osap_check.json"
+  }
+}

@@ -37,6 +37,7 @@ def test_dead_stock_probe_distinguishes_reused_ticker() -> None:
     assert not probe_presence({"WM": ("Waste Management", "2024-01-02")}, probe)
     assert probe_presence({"WM": ("WASHINGTON MUT INC", "2008-09-25")}, probe)
     assert probe_presence({"WM": ("", "2008-09-25")}, probe)
+    assert not probe_presence({"WM": ("", "2018-03-27")}, probe)
     assert len(DEAD_STOCK_PROBES) == 11
 
 

@@ -20,7 +20,7 @@ from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
 
-from crosscheck import DEAD_STOCK_PROBES, compare_series, probe_presence
+from crosscheck import DEAD_STOCK_PROBES, DeadStockProbe, compare_series, probe_presence
 from download import download_file, new_download_dir, write_manifest
 from runmeta import RunMeta
 
@@ -89,13 +89,22 @@ def _stock_dates(path: Path, ticker_column: str, date_column: str) -> dict[str, 
     return {ticker: ("", label) for ticker, label in latest.items()}
 
 
+def _probe_status(symbols: dict[str, tuple[str, str]], probe: DeadStockProbe) -> str:
+    if probe_presence(symbols, probe):
+        return "identifier and exit year agree"
+    if any(symbol in symbols for symbol in probe.tickers):
+        return "ticker only; identity or exit coverage unverified"
+    return "no observed probe ticker"
+
+
 def _stock_probes(locations: dict[str, str]) -> dict[str, object]:
     summary = DATA / "market-data/stooq/2026-11-22/us_file_summary.json"
-    stooq = {
-        str(item["ticker"]): ("", pd.to_datetime(item["last"], format="%Y%m%d").date().isoformat())
-        for item in json.loads(summary.read_text(encoding="utf-8"))
-        if item.get("ticker") and item.get("last")
-    }
+    stooq = {}
+    for item in json.loads(summary.read_text(encoding="utf-8")):
+        if item.get("ticker") and item.get("last"):
+            ticker = item["ticker"]
+            observed = datetime.strptime(item["last"], "%Y%m%d").date().isoformat()
+            stooq[ticker] = ("", max(observed, stooq.get(ticker, ("", ""))[1]))
     finz_paths = locations["finzdata"].split("; ")
     series = {
         "finzdata-prices": _stock_dates(Path(finz_paths[0]), "symbol", "date"),
@@ -107,8 +116,7 @@ def _stock_probes(locations: dict[str, str]) -> dict[str, object]:
     return {
         name: {
             "probe_status": {
-                probe.name: "present" if probe_presence(symbols, probe) else "absent"
-                for probe in DEAD_STOCK_PROBES
+                probe.name: _probe_status(symbols, probe) for probe in DEAD_STOCK_PROBES
             },
             "observed_probe_tickers": {
                 ticker: label for ticker, (_, label) in sorted(symbols.items()) if ticker in wanted
