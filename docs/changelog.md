@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-10 Pacific. Phase 4 (Retry the unverified and blocked leads) profiled data
+  for nine leads, including both SEC archives, and documented the two remaining
+  access routes. The lead verified the hashes of all 18 retained files.
+  [Phase report](../research/audits/data-source-verification/phases/2026-12-10-phase4-retries.md).
+
 - 2026-12-11 UTC. Confirmed that the repeated industry-and-vintage rows in two
   Peru GDP panels are exact copies. In the sampled GDELT day, 1,878 events have
   event dates before their export day. [Raw cross-checks](../research/audits/data-source-verification/_phase5_lead_crosschecks.json)

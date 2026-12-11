@@ -1,0 +1,1483 @@
+{
+  "started_utc": "2026-12-11T05:40:04.978169+00:00",
+  "elapsed_s": 52.086011250998126,
+  "peak_rss_kib": 48524,
+  "provenance": {
+    "git_sha": "c2abf71d38167ccfad4e7b8fa084182cbb0210b8",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "download_directory": "/media/thesix/ggTrader-data/data-source-verification-phase4-2026-12-10",
+  "manifest_path": "/media/thesix/ggTrader-data/data-source-verification-phase4-2026-12-10/MANIFEST.json",
+  "manifest_sha256": "15ec47a915aaf5415cbe67e379004addec9ad4c1068fa14e6cda56771056c9d2",
+  "max_attempts_per_lead": 2,
+  "leads": {
+    "eia-natgas": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "eia-natgas",
+          "url": "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 11758,
+          "sha256": "346064b52292b21aeb0e08bf9fd97d35d0fd096a9ee8a088a2ef951411139dbc",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "eia-natgas",
+          "url": "https://www.eia.gov/dnav/ng/xls/NG_PRI_FUT_S1_D.xls",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 1056256,
+          "sha256": "30459b868d31d76fdbbab16f881a5c6f0b9418587edbeb587c541e6b44d822f2",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "futures worksheet": {
+          "rows": 7609,
+          "columns": [
+            "Date",
+            "Natural Gas Futures Contract 1 (Dollars per Million Btu)",
+            "Natural Gas Futures Contract 2 (Dollars per Million Btu)",
+            "Natural Gas Futures Contract 3 (Dollars per Million Btu)",
+            "Natural Gas Futures Contract 4 (Dollars per Million Btu)"
+          ],
+          "date_column": "Date",
+          "date_min": "1993-12-20",
+          "date_max": "2024-04-05",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "eia-heating-oil": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "eia-heating-oil",
+          "url": "https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 23697,
+          "sha256": "0b6586dbd97e79f1096252a64c643b34c18cad84083c77fdee276ffc13db81dc",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "eia-heating-oil",
+          "url": "https://www.eia.gov/dnav/pet/xls/PET_PRI_FUT_S1_D.xls",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 3019264,
+          "sha256": "81de13bd0e812ac56548b4bb701f02b190863a4e5601c69073ae55ff20dff109",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "futures worksheet": {
+          "rows": 11059,
+          "columns": [
+            "Date",
+            "New York Harbor No. 2 Heating Oil Future Contract 1 (Dollars per Gallon)",
+            "New York Harbor No. 2 Heating Oil Future Contract 2 (Dollars per Gallon)",
+            "New York Harbor No. 2 Heating Oil Future Contract 3 (Dollars per Gallon)",
+            "New York Harbor No. 2 Heating Oil Future Contract 4 (Dollars per Gallon)"
+          ],
+          "date_column": "Date",
+          "date_min": "1980-01-02",
+          "date_max": "2024-04-05",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "bis-cbpol": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "bis-cbpol",
+          "url": "https://data.bis.org/bulkdownload",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 330049,
+          "sha256": "9257cd9092951db87a1647fa0dc94959b3784cab9794edc18d449459a45932b2",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "bis-cbpol",
+          "url": "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 4152845,
+          "sha256": "dae55e35af053cb0b582a890414814464af04d212983d30a3c1f58bbe64e65c3",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "WS_CBPOL_csv_flat.csv": {
+          "rows": 735885,
+          "columns": [
+            "STRUCTURE",
+            "STRUCTURE_ID",
+            "ACTION",
+            "FREQ:Frequency",
+            "REF_AREA:Reference area",
+            "TIME_PERIOD:Time period or range",
+            "OBS_VALUE:Observation Value",
+            "UNIT_MEASURE:Unit of measure",
+            "UNIT_MULT:Unit Multiplier",
+            "TIME_FORMAT:Time Format",
+            "COMPILATION:Compilation",
+            "DECIMALS:Decimals",
+            "SOURCE_REF:Publication Source",
+            "SUPP_INFO_BREAKS:Supplemental information and breaks",
+            "TITLE:Title",
+            "OBS_STATUS:Observation Status",
+            "OBS_CONF:Observation confidentiality",
+            "OBS_PRE_BREAK:Pre-Break Observation"
+          ],
+          "date_column": "TIME_PERIOD:Time period or range",
+          "date_min": "1945-01-01",
+          "date_max": "2026-12-08",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "fraser-h15": {
+      "outcome": "no_public_file",
+      "reason": "FRASER indexes individual releases and links to FRED and the Board. The title page offers no bulk H.15 rate-observation file.",
+      "attempts": [
+        {
+          "lead_id": "fraser-h15",
+          "url": "https://fraser.stlouisfed.org/title/h15-selected-interest-rates-86",
+          "outcome": "no_public_file",
+          "http_status": 200,
+          "bytes": 1222525,
+          "sha256": "c594748e9ba5bf7ed0ef85b99578bc789363c49808371d61d9e7fe7d51ce36c0",
+          "reason": "FRASER indexes individual releases and links to FRED and the Board. The title page offers no bulk H.15 rate-observation file."
+        }
+      ],
+      "profiles": {}
+    },
+    "marketparquet": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "marketparquet",
+          "url": "https://marketparquet.com/guides/free-historical-stock-data",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 22226,
+          "sha256": "5b230d0d6561f1fe480bd508e8eaf19de2572275b4d8a64b83a087933bded246",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "marketparquet",
+          "url": "https://marketparquet.com/api/data/download/stock_daily/2026-12-10.parquet",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 230416,
+          "sha256": "bf3f861eb2fc7a35e69d9cc5c2069708c9d57103f03c87db765a3278b9a92b8d",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "marketparquet-2026-12-10.parquet": {
+          "rows": 6451,
+          "columns": [
+            "date",
+            "symbol",
+            "asset_type",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume"
+          ],
+          "date_column": "date",
+          "date_min": "2026-12-10",
+          "date_max": "2026-12-10",
+          "duplicate_keys": 0,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "finra-reg-sho": {
+      "outcome": "no_public_file",
+      "reason": "FINRA says the January 2005 through August 2007 pilot files are available by email request. The page has no public download.",
+      "attempts": [
+        {
+          "lead_id": "finra-reg-sho",
+          "url": "https://www.finra.org/filing-reporting/adf-regulation-sho-pilot-program",
+          "outcome": "no_public_file",
+          "http_status": 200,
+          "bytes": 75098,
+          "sha256": "8b2e26dd53f20608f2fb8529fcd10bbc640a9cf48a8c83a33e38febd2d39ea92",
+          "reason": "FINRA says the January 2005 through August 2007 pilot files are available by email request. The page has no public download."
+        }
+      ],
+      "profiles": {}
+    },
+    "osbap-bond-panel": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "osbap-bond-panel",
+          "url": "https://openbondassetpricing.com/data/",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 125154,
+          "sha256": "f115b3d76be747d274550f6987ce01361897701619744a6e9167b602a102c8e9",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "osbap-bond-panel",
+          "url": "https://github.com/Alexander-M-Dickerson/osbap-site/releases/download/data-2026/osbap_main_data_2026.zip",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 1273628254,
+          "sha256": "bfcd509a923d34950318732171f571dbd202b05778048ce67121e5cf53c1e96f",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "main_panel_2026.parquet": {
+          "rows": 1950002,
+          "columns": [
+            "cusip",
+            "date",
+            "issuer_cusip",
+            "permno",
+            "permco",
+            "gvkey",
+            "144a",
+            "country",
+            "call",
+            "ret_vw",
+            "ret_vw_bgn",
+            "hprd",
+            "lib",
+            "libd",
+            "ret_type",
+            "spc_rat",
+            "mdc_rat",
+            "ff17num",
+            "ff30num",
+            "fce_val",
+            "mcap_s",
+            "mcap_e",
+            "tret",
+            "tret_bns",
+            "tret_cfm",
+            "tret_gprs",
+            "tret_cls",
+            "tret_mat",
+            "rfret",
+            "dt_s",
+            "dt_e",
+            "dt_s_bgn",
+            "dt_e_bgn",
+            "hprd_bgn",
+            "igap_bgn",
+            "sig_dt",
+            "sig_gap",
+            "tmat",
+            "age",
+            "ytm",
+            "cs",
+            "md_dur",
+            "convx",
+            "bbtm",
+            "sze",
+            "val_hz",
+            "val_hz_dts",
+            "val_ipr",
+            "val_ipr_dts",
+            "dcs6",
+            "cs_mu12_1",
+            "pi",
+            "ami",
+            "ami_v",
+            "lix",
+            "ilq",
+            "roll",
+            "spd_abs",
+            "spd_rel",
+            "cs_sprd",
+            "ar_sprd",
+            "p_zro",
+            "p_fht",
+            "vov",
+            "dvol",
+            "dskew",
+            "dkurt",
+            "db_mkt",
+            "dvol_sys",
+            "dvol_idio",
+            "rvol",
+            "rsj",
+            "rsk",
+            "rkt",
+            "b_vix",
+            "b_dvixd",
+            "b_mktrf_mkt",
+            "b_mktb_mkt",
+            "ivol_mkt",
+            "ivol_bbw",
+            "b_mktbx_dcapm",
+            "b_term_dcapm",
+            "b_dvix_va",
+            "b_dvix_vp",
+            "ivol_vp",
+            "b_psb_m",
+            "b_amd_m",
+            "b_dvix",
+            "b_cpi_vol6",
+            "b_dunc",
+            "b_unc",
+            "b_dunc3",
+            "b_dunc6",
+            "b_duncr",
+            "b_duncf",
+            "b_dcredit",
+            "b_credit",
+            "b_dcpi",
+            "b_cptlt",
+            "b_rvol",
+            "b_rsj",
+            "b_psb",
+            "b_amd",
+            "b_illiq",
+            "b_dvix_dn",
+            "b_dvix_up",
+            "b_coskew",
+            "iskew",
+            "b_defb",
+            "b_termb",
+            "b_drf",
+            "b_crf",
+            "b_lrf",
+            "b_mktb",
+            "b_lvl",
+            "b_ysp",
+            "b_mktb_dn",
+            "b_mktb_up",
+            "b_epu",
+            "b_epum",
+            "b_eput",
+            "sysmom3_1",
+            "sysmom6_1",
+            "sysmom12_1",
+            "idimom3_1",
+            "idimom6_1",
+            "idimom12_1",
+            "mom3_1",
+            "mom6_1",
+            "mom9_1",
+            "mom12_1",
+            "mom12_7",
+            "ltr48_12",
+            "ltr30_6",
+            "ltr24_3",
+            "imom1",
+            "imom3_1",
+            "imom12_1",
+            "iltr48_12",
+            "iltr30_6",
+            "iltr24_3",
+            "var_90",
+            "es_90",
+            "var_95",
+            "str"
+          ],
+          "date_column": "date",
+          "date_min": "2002-08-31",
+          "date_max": "2025-11-30",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "sffed-usmpd": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "sffed-usmpd",
+          "url": "https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 119257,
+          "sha256": "a23833028231e2f514ccf95ea995932fda20134dfc9858924e427534162a7edb",
+          "reason": "Recovered the published landing page after the profiling interruption."
+        },
+        {
+          "lead_id": "sffed-usmpd",
+          "url": "https://www.frbsf.org/wp-content/uploads/USMPD.xlsx?2026-12-10",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 199373,
+          "sha256": "2b91297c42cf692dd74f65eabf7ee97f81d452676e23fa02edb222bfa60f0d0a",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "Statements": {
+          "rows": 280,
+          "columns": [
+            "Date",
+            "date_time",
+            "SEP",
+            "Unscheduled",
+            "MP1",
+            "MP2",
+            "FF1",
+            "FF2",
+            "FF3",
+            "FF4",
+            "FF5",
+            "FF6",
+            "ED1",
+            "ED2",
+            "ED3",
+            "ED4",
+            "ED5",
+            "ED6",
+            "ED7",
+            "ED8",
+            "OIS1Y",
+            "OIS2Y",
+            "UST3M",
+            "UST6M",
+            "UST2Y",
+            "UST5Y",
+            "UST10Y",
+            "UST30Y",
+            "TIPS5Y",
+            "TIPS10Y",
+            "TIPS30Y",
+            "SP500",
+            "SPFUT",
+            "DXY",
+            "EURUSD",
+            "USDJPY"
+          ],
+          "date_column": "Date",
+          "date_min": "1994-02-04",
+          "date_max": "2026-10-28",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "Press Conferences": {
+          "rows": 96,
+          "columns": [
+            "Date",
+            "date_time",
+            "MP1",
+            "MP2",
+            "FF1",
+            "FF2",
+            "FF3",
+            "FF4",
+            "FF5",
+            "FF6",
+            "ED1",
+            "ED2",
+            "ED3",
+            "ED4",
+            "ED5",
+            "ED6",
+            "ED7",
+            "ED8",
+            "OIS1Y",
+            "OIS2Y",
+            "UST3M",
+            "UST6M",
+            "UST2Y",
+            "UST5Y",
+            "UST10Y",
+            "UST30Y",
+            "TIPS5Y",
+            "TIPS10Y",
+            "TIPS30Y",
+            "SP500",
+            "SPFUT",
+            "DXY",
+            "EURUSD",
+            "USDJPY"
+          ],
+          "date_column": "Date",
+          "date_min": "2011-04-27",
+          "date_max": "2026-10-28",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "Monetary Events": {
+          "rows": 280,
+          "columns": [
+            "Date",
+            "date_time",
+            "SEP",
+            "Unscheduled",
+            "PC",
+            "MP1",
+            "MP2",
+            "FF1",
+            "FF2",
+            "FF3",
+            "FF4",
+            "FF5",
+            "FF6",
+            "ED1",
+            "ED2",
+            "ED3",
+            "ED4",
+            "ED5",
+            "ED6",
+            "ED7",
+            "ED8",
+            "OIS1Y",
+            "OIS2Y",
+            "UST3M",
+            "UST6M",
+            "UST2Y",
+            "UST5Y",
+            "UST10Y",
+            "UST30Y",
+            "TIPS5Y",
+            "TIPS10Y",
+            "TIPS30Y",
+            "SP500",
+            "SPFUT",
+            "DXY",
+            "EURUSD",
+            "USDJPY"
+          ],
+          "date_column": "Date",
+          "date_min": "1994-02-04",
+          "date_max": "2026-10-28",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "Minutes": {
+          "rows": 207,
+          "columns": [
+            "Date",
+            "date_time",
+            "MP1",
+            "MP2",
+            "FF1",
+            "FF2",
+            "FF3",
+            "FF4",
+            "FF5",
+            "FF6",
+            "ED1",
+            "ED2",
+            "ED3",
+            "ED4",
+            "ED5",
+            "ED6",
+            "ED7",
+            "ED8",
+            "OIS1Y",
+            "OIS2Y",
+            "UST3M",
+            "UST6M",
+            "UST2Y",
+            "UST5Y",
+            "UST10Y",
+            "UST30Y",
+            "TIPS5Y",
+            "TIPS10Y",
+            "TIPS30Y",
+            "SP500",
+            "SPFUT",
+            "DXY",
+            "EURUSD",
+            "USDJPY"
+          ],
+          "date_column": "Date",
+          "date_min": "2001-02-01",
+          "date_max": "2026-10-08",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "turtletrader-futures": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "turtletrader-futures",
+          "url": "https://www.turtletrader.com/hpd/",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 55023,
+          "sha256": "a130b7cd89d4471ce8fbe17482d4d9f999ad7773cf4d805c01d5799a2b339cb9",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "turtletrader-futures",
+          "url": "https://www.turtletrader.com/cddata/ho.zip",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 986918,
+          "sha256": "fa86d4a009cb2df2a557d2ce886cfe87db424b09d92dbdf2a4bb64c5793a9042",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "277 heating-oil contract files": {
+          "rows": 77820,
+          "columns": [
+            "contract",
+            "date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "open_interest"
+          ],
+          "date_column": "date",
+          "date_min": "1979-03-06",
+          "date_max": "2002-10-01",
+          "duplicate_keys": 0,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "sec-edgar-logs": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "sec-edgar-logs",
+          "url": "https://www.sec.gov/data-research/sec-markets-data/edgar-log-file-data-sets",
+          "outcome": "no_public_file",
+          "http_status": 200,
+          "bytes": 64853,
+          "sha256": "",
+          "reason": "The landing page exposes no matching public data file."
+        },
+        {
+          "lead_id": "sec-edgar-logs",
+          "url": "https://www.sec.gov/dera/data/Public-EDGAR-log-file-data/2016/Qtr2/log20160630.zip",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 277467935,
+          "sha256": "4b2ed273b8884e4a5fd076493eed0dd0a6cb173fd62c920c5ed6c715d1adf488",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "log20160630.csv": {
+          "rows": 18437685,
+          "columns": [
+            "ip",
+            "date",
+            "time",
+            "zone",
+            "cik",
+            "accession",
+            "extention",
+            "code",
+            "size",
+            "idx",
+            "norefer",
+            "noagent",
+            "find",
+            "crawler",
+            "browser"
+          ],
+          "date_column": "date",
+          "date_min": "2016-06-30",
+          "date_max": "2016-06-30",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    },
+    "sec-nport": {
+      "outcome": "retrieved",
+      "reason": "The file contains tabular data.",
+      "attempts": [
+        {
+          "lead_id": "sec-nport",
+          "url": "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets",
+          "outcome": "landing_page",
+          "http_status": 200,
+          "bytes": 87303,
+          "sha256": "",
+          "reason": "The landing page responded."
+        },
+        {
+          "lead_id": "sec-nport",
+          "url": "https://www.sec.gov/files/dera/data/form-n-port-data-sets/2026q3_nport.zip",
+          "outcome": "retrieved",
+          "http_status": 200,
+          "bytes": 462371568,
+          "sha256": "2f5ee059234d2e28f16d0451d9fcb405aab3dad5d92cded74c8ea9ffc4b66c38",
+          "reason": "The file contains tabular data."
+        }
+      ],
+      "profiles": {
+        "SUBMISSION.tsv": {
+          "rows": 14066,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "FILING_DATE",
+            "FILE_NUM",
+            "SUB_TYPE",
+            "REPORT_ENDING_PERIOD",
+            "REPORT_DATE",
+            "IS_LAST_FILING"
+          ],
+          "date_column": "REPORT_DATE",
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 14066,
+          "unreadable_date_inputs": 0
+        },
+        "REGISTRANT.tsv": {
+          "rows": 14066,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "CIK",
+            "REGISTRANT_NAME",
+            "FILE_NUM",
+            "LEI",
+            "ADDRESS1",
+            "ADDRESS2",
+            "CITY",
+            "STATE",
+            "COUNTRY",
+            "ZIP",
+            "PHONE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "FUND_REPORTED_INFO.tsv": {
+          "rows": 14066,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "SERIES_NAME",
+            "SERIES_ID",
+            "SERIES_LEI",
+            "TOTAL_ASSETS",
+            "TOTAL_LIABILITIES",
+            "NET_ASSETS",
+            "ASSETS_ATTRBT_TO_MISC_SECURITY",
+            "ASSETS_INVESTED",
+            "BORROWING_PAY_WITHIN_1YR",
+            "CTRLD_COMPANIES_PAY_WITHIN_1YR",
+            "OTHER_AFFILIA_PAY_WITHIN_1YR",
+            "OTHER_PAY_WITHIN_1YR",
+            "BORROWING_PAY_AFTER_1YR",
+            "CTRLD_COMPANIES_PAY_AFTER_1YR",
+            "OTHER_AFFILIA_PAY_AFTER_1YR",
+            "OTHER_PAY_AFTER_1YR",
+            "DELAYED_DELIVERY",
+            "STANDBY_COMMITMENT",
+            "LIQUIDATION_PREFERENCE",
+            "CASH_NOT_RPTD_IN_C_OR_D",
+            "CREDIT_SPREAD_3MON_INVEST",
+            "CREDIT_SPREAD_1YR_INVEST",
+            "CREDIT_SPREAD_5YR_INVEST",
+            "CREDIT_SPREAD_10YR_INVEST",
+            "CREDIT_SPREAD_30YR_INVEST",
+            "CREDIT_SPREAD_3MON_NONINVEST",
+            "CREDIT_SPREAD_1YR_NONINVEST",
+            "CREDIT_SPREAD_5YR_NONINVEST",
+            "CREDIT_SPREAD_10YR_NONINVEST",
+            "CREDIT_SPREAD_30YR_NONINVEST",
+            "IS_NON_CASH_COLLATERAL",
+            "NET_REALIZE_GAIN_NONDERIV_MON1",
+            "NET_UNREALIZE_AP_NONDERIV_MON1",
+            "NET_REALIZE_GAIN_NONDERIV_MON2",
+            "NET_UNREALIZE_AP_NONDERIV_MON2",
+            "NET_REALIZE_GAIN_NONDERIV_MON3",
+            "NET_UNREALIZE_AP_NONDERIV_MON3",
+            "SALES_FLOW_MON1",
+            "REINVESTMENT_FLOW_MON1",
+            "REDEMPTION_FLOW_MON1",
+            "SALES_FLOW_MON2",
+            "REINVESTMENT_FLOW_MON2",
+            "REDEMPTION_FLOW_MON2",
+            "SALES_FLOW_MON3",
+            "REINVESTMENT_FLOW_MON3",
+            "REDEMPTION_FLOW_MON3"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "INTEREST_RATE_RISK.tsv": {
+          "rows": 10638,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "INTEREST_RATE_RISK_ID",
+            "CURRENCY_CODE",
+            "INTRST_RATE_CHANGE_3MON_DV01",
+            "INTRST_RATE_CHANGE_1YR_DV01",
+            "INTRST_RATE_CHANGE_5YR_DV01",
+            "INTRST_RATE_CHANGE_10YR_DV01",
+            "INTRST_RATE_CHANGE_30YR_DV01",
+            "INTRST_RATE_CHANGE_3MON_DV100",
+            "INTRST_RATE_CHANGE_1YR_DV100",
+            "INTRST_RATE_CHANGE_5YR_DV100",
+            "INTRST_RATE_CHANGE_10YR_DV100",
+            "INTRST_RATE_CHANGE_30YR_DV100"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "BORROWER.tsv": {
+          "rows": 36269,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "BORROWER_ID",
+            "NAME",
+            "LEI",
+            "AGGREGATE_VALUE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "BORROW_AGGREGATE.tsv": {
+          "rows": 2237,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "BORROW_AGGREGATE_ID",
+            "AMOUNT",
+            "COLLATERAL",
+            "INVESTMENT_CAT",
+            "OTHER_DESC"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "MONTHLY_TOTAL_RETURN.tsv": {
+          "rows": 30846,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "MONTHLY_TOTAL_RETURN_ID",
+            "CLASS_ID",
+            "MONTHLY_TOTAL_RETURN1",
+            "MONTHLY_TOTAL_RETURN2",
+            "MONTHLY_TOTAL_RETURN3"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "MONTHLY_RETURN_CAT_INSTRUMENT.tsv": {
+          "rows": 290843,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "ASSET_CAT",
+            "INSTRUMENT_KIND",
+            "NET_REALIZED_GAIN_MON1",
+            "NET_UNREALIZED_AP_MON1",
+            "NET_REALIZED_GAIN_MON2",
+            "NET_UNREALIZED_AP_MON2",
+            "NET_REALIZED_GAIN_MON3",
+            "NET_UNREALIZED_AP_MON3"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "FUND_VAR_INFO.tsv": {
+          "rows": 6043,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "DESIGNATED_INDEX_NAME",
+            "DESIGNATED_INDEX_IDENTIFIER"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "FUND_REPORTED_HOLDING.tsv": {
+          "rows": 5627083,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "HOLDING_ID",
+            "ISSUER_NAME",
+            "ISSUER_LEI",
+            "ISSUER_TITLE",
+            "ISSUER_CUSIP",
+            "BALANCE",
+            "UNIT",
+            "OTHER_UNIT_DESC",
+            "CURRENCY_CODE",
+            "CURRENCY_VALUE",
+            "EXCHANGE_RATE",
+            "PERCENTAGE",
+            "PAYOFF_PROFILE",
+            "ASSET_CAT",
+            "OTHER_ASSET",
+            "ISSUER_TYPE",
+            "OTHER_ISSUER",
+            "INVESTMENT_COUNTRY",
+            "IS_RESTRICTED_SECURITY",
+            "FAIR_VALUE_LEVEL",
+            "DERIVATIVE_CAT"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "IDENTIFIERS.tsv": {
+          "rows": 6996305,
+          "columns": [
+            "HOLDING_ID",
+            "IDENTIFIERS_ID",
+            "IDENTIFIER_ISIN",
+            "IDENTIFIER_TICKER",
+            "OTHER_IDENTIFIER",
+            "OTHER_IDENTIFIER_DESC"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "DEBT_SECURITY.tsv": {
+          "rows": 3348735,
+          "columns": [
+            "HOLDING_ID",
+            "MATURITY_DATE",
+            "COUPON_TYPE",
+            "ANNUALIZED_RATE",
+            "IS_DEFAULT",
+            "ARE_ANY_INTEREST_PAYMENT",
+            "IS_ANY_PORTION_INTEREST_PAID",
+            "IS_CONVTIBLE_MANDATORY",
+            "IS_CONVTIBLE_CONTINGENT"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "DEBT_SECURITY_REF_INSTRUMENT.tsv": {
+          "rows": 27523,
+          "columns": [
+            "HOLDING_ID",
+            "DEBT_SECURITY_REF_ID",
+            "ISSUER_NAME",
+            "ISSUE_TITLE",
+            "CURRENCY_CODE",
+            "CUSIP",
+            "ISIN",
+            "TICKER",
+            "OTHER_IDENTIFIER",
+            "OTHER_DESC"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "CONVERTIBLE_SECURITY_CURRENCY.tsv": {
+          "rows": 15309,
+          "columns": [
+            "HOLDING_ID",
+            "CONVERTIBLE_SECURITY_ID",
+            "CONVERSION_RATIO",
+            "CURRENCY_CODE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "REPURCHASE_AGREEMENT.tsv": {
+          "rows": 10092,
+          "columns": [
+            "HOLDING_ID",
+            "TRANSACTION_TYPE",
+            "IS_CLEARED",
+            "CENTRAL_COUNTER_PARTY",
+            "IS_TRIPARTY",
+            "REPURCHASE_RATE",
+            "MATURITY_DATE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "REPURCHASE_COUNTERPARTY.tsv": {
+          "rows": 9426,
+          "columns": [
+            "HOLDING_ID",
+            "REPURCHASE_COUNTERPARTY_ID",
+            "NAME",
+            "LEI"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "REPURCHASE_COLLATERAL.tsv": {
+          "rows": 10637,
+          "columns": [
+            "HOLDING_ID",
+            "REPURCHASE_COLLATERAL_ID",
+            "PRINCIPAL_AMOUNT",
+            "PRINCIPAL_CURRENCY_CODE",
+            "COLLATERAL_AMOUNT",
+            "COLLATERAL_CURRENCY_CODE",
+            "INVESTMENT_CAT",
+            "OTHER_INTRUMENT_DESC"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "DERIVATIVE_COUNTERPARTY.tsv": {
+          "rows": 301247,
+          "columns": [
+            "HOLDING_ID",
+            "DERIVATIVE_COUNTERPARTY_ID",
+            "DERIVATIVE_COUNTERPARTY_NAME",
+            "DERIVATIVE_COUNTERPARTY_LEI"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "SWAPTION_OPTION_WARNT_DERIV.tsv": {
+          "rows": 35811,
+          "columns": [
+            "HOLDING_ID",
+            "PUT_OR_CALL",
+            "WRITTEN_OR_PURCHASED",
+            "SHARES_CNT",
+            "PRINCIPAL_AMOUNT",
+            "CURRENCY_CODE",
+            "EXERCISE_PRICE",
+            "EXPIRATION_DATE",
+            "UNREALIZED_APPRECIATION"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "DESC_REF_INDEX_BASKET.tsv": {
+          "rows": 26169,
+          "columns": [
+            "HOLDING_ID",
+            "INDEX_NAME",
+            "INDEX_IDENTIFIER",
+            "NARRATIVE_DESC"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "DESC_REF_INDEX_COMPONENT.tsv": {
+          "rows": 105690,
+          "columns": [
+            "HOLDING_ID",
+            "DESC_REF_INDEX_COMPONENT_ID",
+            "NAME",
+            "CUSIP",
+            "ISIN",
+            "TICKER",
+            "OTHER_IDENTIFIER",
+            "OTHER_DESC",
+            "NOTIONAL_AMOUNT",
+            "CURRENCY_CODE",
+            "VALUE",
+            "ISSUER_CURRENCY_CODE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "DESC_REF_OTHER.tsv": {
+          "rows": 171433,
+          "columns": [
+            "HOLDING_ID",
+            "DESC_REF_OTHER_ID",
+            "ISSUER_NAME",
+            "ISSUE_TITLE",
+            "CUSIP",
+            "ISIN",
+            "TICKER",
+            "OTHER_IDENTIFIER",
+            "OTHER_DESC"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "FUT_FWD_NONFOREIGNCUR_CONTRACT.tsv": {
+          "rows": 30394,
+          "columns": [
+            "HOLDING_ID",
+            "PAYOFF_PROFILE",
+            "EXPIRATION_DATE",
+            "NOTIONAL_AMOUNT",
+            "CURRENCY_CODE",
+            "UNREALIZED_APPRECIATION"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "FWD_FOREIGNCUR_CONTRACT_SWAP.tsv": {
+          "rows": 142210,
+          "columns": [
+            "HOLDING_ID",
+            "CURRENCY_SOLD_AMOUNT",
+            "DESC_CURRENCY_SOLD",
+            "CURRENCY_PURCHASED_AMOUNT",
+            "DESC_CURRENCY_PURCHASED",
+            "SETTLEMENT_DATE",
+            "UNREALIZED_APPRECIATION"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "NONFOREIGN_EXCHANGE_SWAP.tsv": {
+          "rows": 89030,
+          "columns": [
+            "HOLDING_ID",
+            "SWAP_FLAG",
+            "TERMINATION_DATE",
+            "UPFRONT_PAYMENT",
+            "PMNT_CURRENCY_CODE",
+            "UPFRONT_RECEIPT",
+            "RCPT_CURRENCY_CODE",
+            "NOTIONAL_AMOUNT",
+            "CURRENCY_CODE",
+            "UNREALIZED_APPRECIATION",
+            "FIXED_OR_FLOATING_RECEIPT",
+            "FIXED_RATE_RECEIPT",
+            "FLOATING_RATE_INDEX_RECEIPT",
+            "FLOATING_RATE_SPREAD_RECEIPT",
+            "CURRENCY_CODE_RECEIPT",
+            "AMOUNT_RECEIPT",
+            "FIXED_OR_FLOATING_PAYMENT",
+            "FIXED_RATE_PAYMENT",
+            "FLOATING_RATE_INDEX_PAYMENT",
+            "FLOATING_RATE_SPREAD_PAYMENT",
+            "CURRENCY_CODE_PAYMENT",
+            "AMOUNT_PAYMENT"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "FLOATING_RATE_RESET_TENOR.tsv": {
+          "rows": 79810,
+          "columns": [
+            "HOLDING_ID",
+            "RATE_RESET_TENOR_ID",
+            "RECEIPT_OR_PAYMENT",
+            "RESET_DATE",
+            "RESET_DATE_UNIT",
+            "RATE_TENOR",
+            "RATE_TENOR_UNIT"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "OTHER_DERIV.tsv": {
+          "rows": 936,
+          "columns": [
+            "HOLDING_ID",
+            "OTHER_DESC",
+            "TERMINATION_DATE",
+            "UNREALIZED_APPRECIATION"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "OTHER_DERIV_NOTIONAL_AMOUNT.tsv": {
+          "rows": 936,
+          "columns": [
+            "HOLDING_ID",
+            "OTHER_DERIV_NOTIONAL_AMOUNT_ID",
+            "NOTIONAL_AMOUNT",
+            "CURRENCY_CODE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "SECURITIES_LENDING.tsv": {
+          "rows": 5616671,
+          "columns": [
+            "HOLDING_ID",
+            "IS_CASH_COLLATERAL",
+            "CASH_COLLATERAL_AMOUNT",
+            "IS_NON_CASH_COLLATERAL",
+            "NON_CASH_COLLATERAL_VALUE",
+            "IS_LOAN_BY_FUND",
+            "LOAN_VALUE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "EXPLANATORY_NOTE.tsv": {
+          "rows": 9380,
+          "columns": [
+            "ACCESSION_NUMBER",
+            "EXPLANATORY_NOTE_ID",
+            "ITEM_NO",
+            "EXPLANATORY_NOTE"
+          ],
+          "date_column": null,
+          "date_min": null,
+          "date_max": null,
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "SUBMISSION.tsv FILING_DATE": {
+          "rows": 14066,
+          "columns": [
+            "FILING_DATE",
+            "REPORT_ENDING_PERIOD",
+            "REPORT_DATE"
+          ],
+          "date_column": "FILING_DATE",
+          "date_min": "2026-07-01",
+          "date_max": "2026-09-30",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "SUBMISSION.tsv REPORT_ENDING_PERIOD": {
+          "rows": 14066,
+          "columns": [
+            "FILING_DATE",
+            "REPORT_ENDING_PERIOD",
+            "REPORT_DATE"
+          ],
+          "date_column": "REPORT_ENDING_PERIOD",
+          "date_min": "2024-10-31",
+          "date_max": "2026-11-30",
+          "duplicate_keys": null,
+          "impossible_dates": 6123,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        },
+        "SUBMISSION.tsv REPORT_DATE": {
+          "rows": 14066,
+          "columns": [
+            "FILING_DATE",
+            "REPORT_ENDING_PERIOD",
+            "REPORT_DATE"
+          ],
+          "date_column": "REPORT_DATE",
+          "date_min": "2024-04-30",
+          "date_max": "2026-07-31",
+          "duplicate_keys": null,
+          "impossible_dates": 0,
+          "unparseable_dates": 0,
+          "unreadable_date_inputs": 0
+        }
+      }
+    }
+  },
+  "resumed_from": {
+    "provenance": {
+      "git_sha": "ce872dc2c8367dfa733aa6c40e00be27229f141a",
+      "git_dirty": false,
+      "diff_sha256": null,
+      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+      "python": "3.12.13"
+    },
+    "checkpoint_path": "/media/thesix/ggTrader-data/data-source-verification-phase4-2026-12-10/CHECKPOINT.ce872dc2c8367dfa733aa6c40e00be27229f141a.json",
+    "checkpoint_sha256": "24844abb5b25e0b8d7aef91736a199cfa08c299282778565b4a62e13cde0efdc",
+    "completed_leads": [
+      "eia-natgas",
+      "eia-heating-oil",
+      "bis-cbpol",
+      "fraser-h15",
+      "marketparquet",
+      "finra-reg-sho",
+      "osbap-bond-panel"
+    ],
+    "recovered_lead": "sffed-usmpd"
+  },
+  "final_checks": {
+    "started_utc": "2026-12-11T05:43:24.892300+00:00",
+    "elapsed_s": 39.831171117999475,
+    "peak_rss_kib": 47028,
+    "git_sha": "a169a7d7841e6a05d97a88489035c7b542a7b352",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "previous_results_path": "/media/thesix/ggTrader-data/data-source-verification-phase4-2026-12-10/PHASE4.before-final-checks.json",
+    "previous_results_sha256": "be6e741365209b15541b0723b61cffe7dd14c4547feea4c56987db81baad9323",
+    "previous_manifest_path": "/media/thesix/ggTrader-data/data-source-verification-phase4-2026-12-10/MANIFEST.before-final-checks.json",
+    "previous_manifest_sha256": "9d74b8d3fed27f4ac44333d877cf043fdaada5d2b1274a9bdfdd2c2edb0224f8",
+    "offline_profiled_leads": [
+      "turtletrader-futures",
+      "sec-nport"
+    ],
+    "additional_attempt_lead": "sec-edgar-logs"
+  }
+}

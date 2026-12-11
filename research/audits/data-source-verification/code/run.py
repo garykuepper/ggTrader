@@ -134,6 +134,15 @@ def _phase_three() -> None:
     run_phase_three(study_dir(__file__))
 
 
+def _phase_four() -> None:
+    from ggTrader.utils.study import bootstrap, study_dir
+
+    bootstrap(__file__)
+    from retry import run_phase_four
+
+    run_phase_four(study_dir(__file__))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse audit options and dispatch the enabled phase."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -167,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         _phase_two_other(replace_existing=args.replace_held_other_result)
     elif args.phase == 3:
         _phase_three()
+    elif args.phase == 4:
+        _phase_four()
     else:
         parser.error(f"Phase {args.phase} is not implemented for --only {args.only}")
     return 0

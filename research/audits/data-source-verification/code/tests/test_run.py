@@ -1,5 +1,6 @@
 """Check that asking for driver help stays independent of audit inputs."""
 
+import importlib
 import subprocess
 import sys
 from pathlib import Path
@@ -47,15 +48,19 @@ exec(code, {'__name__': '__main__', '__file__': path})
     assert list(tmp_path.iterdir()) == []
 
 
-def test_phase_three_dispatches_without_a_live_download(monkeypatch: pytest.MonkeyPatch) -> None:
-    import leads
-
+@pytest.mark.parametrize(
+    ("phase", "module", "entry_point"),
+    [(3, "leads", "run_phase_three"), (4, "retry", "run_phase_four")],
+)
+def test_phase_dispatches_without_a_live_download(
+    monkeypatch: pytest.MonkeyPatch, phase: int, module: str, entry_point: str
+) -> None:
     from ggTrader.utils.study import load_driver
 
     destination = study_dir(__file__)
     driver = load_driver(destination / "code/run.py")
     calls = []
-    monkeypatch.setattr(leads, "run_phase_three", calls.append)
+    monkeypatch.setattr(importlib.import_module(module), entry_point, calls.append)
 
-    assert driver.main(["--phase", "3"]) == 0
+    assert driver.main(["--phase", str(phase)]) == 0
     assert calls == [destination]

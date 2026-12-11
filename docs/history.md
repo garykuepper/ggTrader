@@ -98,6 +98,13 @@ The source inventory counted local files and tables and recorded which entries g
 
 The audit profiled McGill, the spread file, loaded SEC records, retained files and forward collection. It recorded provisional verdicts with the evidence. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
+## 2026-12-10 Pacific: data-source retries
+
+Phase 4 (Retry the unverified and blocked leads) retrieved data for nine of 11 leads in
+20 attempts. FRASER points to individual releases and separate Board and FRED data.
+FINRA offers its pilot files by email request. Gate 4 (No unexplained failures) passed.
+[Phase report](../research/audits/data-source-verification/phases/2026-12-10-phase4-retries.md).
+
 ## 2026-12-11 UTC: partial data-source leads
 
 Phase 3 (Download and profile the partial leads) accounted for all 11 leads,

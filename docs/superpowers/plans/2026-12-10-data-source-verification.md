@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Running alongside Phase 2 (Held data checks), whose publication-date register is complete and whose historical availability gate is open. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
+**Status** Running. Phase 1 (Source inventory) Done. Phase 2 (Held data checks) Running. Gate 2 (Held data known) is open. Phase 3 (Download and profile the partial leads) is Done. Phase 4 (Retry the unverified and blocked leads) is Done. Phase 5 (Cross-checks) is Running on held inputs. Phase 6 (Verdicts and unblock list) is Running on scoreboard validation.
 
 **Goal:** Verify every data source ggTrader holds or is considering and publish one plain-words verdict per source, with the blocked candidates each one unblocks.
 
@@ -43,7 +43,7 @@ The [free-data lead audit](../../../research/audits/free-data-lead-audit/2026-12
 |---|---|---|
 | Task 6c · Phase 2 (Held data checks) publication dates | Done. The register records the available evidence and unresolved dates. | Availability evidence for the specific uses considered in Task 9. |
 | Task 7 · Phase 3 (Download and profile the partial leads) | Done. All 11 leads have measured profiles. | Gate 3 (Partial leads profiled). |
-| Task 8 · Phase 4 (Retry the unverified and blocked leads) | Now. Use the original lead audit and download helpers. | Gate 4 (No unexplained failures). |
+| Task 8 · Phase 4 (Retry the unverified and blocked leads) | Done. Nine leads yielded data and two have documented access routes. | Gate 4 (No unexplained failures) passed. |
 | Task 9 · Phase 5 (Cross-checks) | Start each comparison once its inputs are ready. Finish after the two discovery streams report. | Gate 5 (Values trusted). |
 | Task 10 · Phase 6 (Verdicts and unblock list) | Start validation and roster reconciliation independently. Finalize after the evidence and cross-checks land. | Gate 6 (Scoreboard reviewed). |
 
@@ -300,12 +300,12 @@ Gate 3 (Partial leads profiled) passed. [Measured results](../../../research/aud
 - Consumes: `download_file`, `download_sec_file`, `write_manifest`.
 - Produces: `AttemptRecord` frozen dataclass (`lead_id`, `url`, `outcome`, `http_status`, `bytes`, `sha256`); `extract_data_links(html: str, base_url: str) -> list[str]` (absolute links ending `.csv`, `.xls`, `.xlsx`, `.zip`, `.json`, `.parquet`, `.gz`); `run_retries(plans: Mapping[str, Sequence[str]], fetch: Callable[[str, str], AttemptRecord], *, max_attempts: int = 2) -> dict[str, list[AttemptRecord]]`.
 
-- [ ] **Step 1: Write failing tests.** `test_extract_data_links_resolves_relative_urls`; `test_run_retries_stops_after_two_attempts` (a third candidate is never fetched); `test_run_retries_stops_early_on_success`; `test_blocked_lead_not_retried` (a 403 ends that lead's attempts).
-- [ ] **Step 2: Run to confirm failure.** `scripts/run_tests.sh research/audits/data-source-verification/code/tests/test_retry.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Candidate URLs for each lead come from fetching its landing page and calling `extract_data_links`. Leads: `eia-natgas`, `eia-heating-oil`, `bis-cbpol`, `fraser-h15` (longer read limit), `marketparquet`, `finra-reg-sho`, `osbap-bond-panel`, `sffed-usmpd`, `turtletrader-futures`. `sec-edgar-logs` and `sec-nport` go through `download_sec_file` only.
-- [ ] **Step 4: Run tests to pass,** then `--phase 4` live. Each success is profiled with `profile_csv` or `profile_parquet` and hashed into a new dated folder.
-- [ ] **Step 5: Write the Phase 4 report.** Each lead shows retrieved data or one plain reason. A landing page with no download link is described, not called dead.
-- [ ] **Step 6: Gate 4 (No unexplained failures).** Update docs, run `scripts/study.py check`, commit `feat(audit): phase 4 retries`.
+- [x] **Step 1 (Done): Write the retry tests.** Cover link extraction, the two-attempt limit, early success and access refusal.
+- [x] **Step 2 (Done): Check the retry contract.** The retry suite covers all four cases from Step 1.
+- [x] **Step 3 (Done): Implement.** The driver selects publisher links, caps requests and routes SEC downloads through the authorized helper.
+- [x] **Step 4 (Done): Run the tests and profile the responses.** The dated download directory retains the files and their SHA-256 fingerprints.
+- [x] **Step 5 (Done): Write the Phase 4 report.** It records nine measured leads, two explained access routes and the saved recovery evidence.
+- [x] **Step 6 (Done): Gate 4 (No unexplained failures).** All 11 leads have data or a recorded reason. [Measured results](../../../research/audits/data-source-verification/phases/2026-12-10-phase4-retries.md).
 
 ### Task 9: Phase 5 (Cross-checks)
 
