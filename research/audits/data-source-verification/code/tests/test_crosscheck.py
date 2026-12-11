@@ -88,3 +88,22 @@ def test_vintage_reader_checks_the_release_date_in_the_header(tmp_path: Path) ->
     assert series.to_dict() == {"2011-05-13": -0.56}
     with pytest.raises(ValueError, match="NFCI_20110524"):
         read_nfci(path, "NFCI_20110524")
+
+
+def test_gdp_duplicates_distinguish_exact_copies_from_conflicts() -> None:
+    from lead_crosschecks import summarize_gdp_rows
+
+    assert summarize_gdp_rows(
+        [
+            ["one", "2020m1", "3"],
+            ["one", "2020m1", "3"],
+            ["two", "2020m1", "4"],
+            ["two", "2020m1", "5"],
+        ]
+    ) == {
+        "rows": 4,
+        "distinct_rows": 3,
+        "distinct_keys": 2,
+        "exact_repeat_rows": 1,
+        "keys_with_conflicting_rows": 1,
+    }
