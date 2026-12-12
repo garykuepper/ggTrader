@@ -371,6 +371,7 @@ def test_b5_pilot_dry_run_sidecar_paths_and_redaction(
         )
 
 
+@pytest.mark.timeout_seconds(900)
 def test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_coverage(
     tmp_path: Path,
 ) -> None:

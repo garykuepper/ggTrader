@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-12 UTC. The study-tier CI job failed on `test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_coverage`, which hit the 180-second per-test limit on the slower runner (it takes about 112 seconds on Encom). Gave that one test the repository's `timeout_seconds(900)` override. The test's checks did not change.
+
 - 2026-12-12 UTC. Insider filing times. The SEC bulk submissions archive (1.59 GB, 11.5 million filing
   rows) matched every one of 783,898 eligible live Form 4 rows by filing ID, and 779,774 (99.474%)
   have one stated acceptance time; 4,124 rows have conflicting clocks and stay unmatched. Median gap
