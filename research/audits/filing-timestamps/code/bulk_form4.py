@@ -170,7 +170,7 @@ def match_accessions(trades: pd.DataFrame, submissions: pd.DataFrame) -> pd.Data
         lookup = clocks.loc[~conflicts].set_index("key")["accepted_at_utc"]
         matches["accession_found"] = keys.isin(form4["key"])
         matches["clock_conflict"] = keys.isin(clocks.loc[conflicts, "key"])
-        matches["accepted_at_utc"] = keys.map(lookup)
+        matches["accepted_at_utc"] = lookup.reindex(keys).set_axis(matches.index)
     else:
         matches["accession_found"] = False
         matches["clock_conflict"] = False
@@ -219,30 +219,20 @@ def summarize_matches(results: pd.DataFrame) -> dict[str, Any]:
         accepted.loc[raw_clock] if keys.empty else accepted.loc[raw_clock & ~keys.duplicated()]
     )
     matched = int(raw_clock.sum())
-    negative_rows = []
-    if negative.any():
-        fields = ["accession_number", "transaction_date", "accepted_at_utc"]
-        for accession, trade_date, utc in (
-            results.loc[negative, fields].drop_duplicates().itertuples(index=False, name=None)
-        ):
-            negative_rows.append(
-                {
-                    "accession_number": accession,
-                    "transaction_date": pd.Timestamp(trade_date).date().isoformat(),
-                    "stated_accepted_at_utc": utc.isoformat(),
-                }
-            )
     return {
         "eligible_rows": len(results),
         "eligible_distinct_accessions": int(keys.nunique()),
         "invalid_accession_rows": len(results) if keys.empty else int(keys.isna().sum()),
         "accession_rows": int(results["accession_found"].sum()),
         "accession_rows_with_conflicting_clocks": int(results["clock_conflict"].sum()),
+        "accessions_with_conflicting_clocks": int(keys.loc[results["clock_conflict"]].nunique())
+        if not keys.empty
+        else 0,
         "matched_rows": matched,
         "unmatched_rows": len(results) - matched,
         "match_rate": matched / len(results) if len(results) else None,
         "accepted_before_transaction_rows": int(negative.sum()),
-        "accepted_before_transaction_records": negative_rows,
+        "accepted_before_transaction_records": _timing_records(results, negative),
         "accepted_before_transaction_distinct_filings": int(keys.loc[negative].nunique())
         if not keys.empty
         else 0,
@@ -259,9 +249,28 @@ def summarize_matches(results: pd.DataFrame) -> dict[str, Any]:
             "p90": float(gaps.quantile(0.9)),
             "max": int(gaps.max()),
         },
+        "max_lag_examples": _timing_records(results, lag.eq(gaps.max()), limit=5),
         "raw_session": _session_counts(filings),
         "match_by_year": by_year.reset_index(names="year").to_dict("records"),
     }
+
+
+def _timing_records(
+    results: pd.DataFrame, mask: pd.Series, *, limit: int | None = None
+) -> list[dict[str, str]]:
+    """Record exact public filing IDs for an unusual timing observation."""
+    if not mask.any():
+        return []
+    fields = ["accession_number", "transaction_date", "accepted_at_utc"]
+    rows = results.loc[mask, fields].drop_duplicates().sort_values(fields)
+    return [
+        {
+            "accession_number": accession,
+            "transaction_date": pd.Timestamp(trade_date).date().isoformat(),
+            "stated_accepted_at_utc": utc.isoformat(),
+        }
+        for accession, trade_date, utc in rows.iloc[:limit].itertuples(index=False, name=None)
+    ]
 
 
 def _session_counts(times: pd.Series) -> dict[str, int | float | None]:
@@ -301,20 +310,28 @@ class BulkCoverage(FilingCoverage):
         )
         dates = calendar_dates(insider["transaction_date"])
         in_window = dates.between(pd.Timestamp(self.start), pd.Timestamp(self.end))
+        missing = int(dates.isna().sum())
+        outside = int((dates.notna() & ~in_window).sum())
+        if int(in_window.sum()) + missing + outside != len(insider):
+            raise ValueError("Retained insider date counts did not reconcile")
         accessions = form4["accession_number"]
         if "accession_number" in insider:
             accessions = pd.concat([accessions, insider.loc[in_window, "accession_number"]])
         clock_table, notices = self._select_filings(parquet, accessions)
         notice_stats = {}
         for form, group in notices.groupby("form"):
-            dates = calendar_dates(group["filing_date"]).dropna()
+            notice_dates = calendar_dates(group["filing_date"]).dropna()
             notice_stats[form] = {
                 "distinct_accessions": int(group["accession_number"].nunique()),
                 "distinct_accessions_with_stated_clock": int(
                     group.loc[group["accepted_at_utc"].notna(), "accession_number"].nunique()
                 ),
-                "first_filing_date": None if dates.empty else dates.min().date().isoformat(),
-                "last_filing_date": None if dates.empty else dates.max().date().isoformat(),
+                "first_filing_date": (
+                    None if notice_dates.empty else notice_dates.min().date().isoformat()
+                ),
+                "last_filing_date": (
+                    None if notice_dates.empty else notice_dates.max().date().isoformat()
+                ),
             }
         # Only these two official index pages were inspected for this measurement.
         spot_checks = self._compare_index(clock_table)
@@ -328,13 +345,14 @@ class BulkCoverage(FilingCoverage):
                 **live_result,
                 "code_p_rows": len(p_rows),
                 "code_p_rows_with_stated_clock": int(p_rows.notna().sum()),
+                "conflicting_clock_span_seconds": self._conflict_spans(clock_table, form4_result),
             },
             "insider_trades": {
                 "file": file_record(insider_path),
                 "columns": columns,
                 "rows": len(insider),
-                "missing_date_rows": int(dates.isna().sum()),
-                "outside_date_window_rows": int((dates.notna() & ~in_window).sum()),
+                "missing_date_rows": missing,
+                "outside_date_window_rows": outside,
                 **summarize_matches(match_accessions(insider.loc[in_window], clock_table)),
             },
             "form144": notice_stats,
@@ -343,6 +361,15 @@ class BulkCoverage(FilingCoverage):
                 item["bulk_minus_index_seconds"] == [0.0] for item in spot_checks
             ),
         }
+
+    @staticmethod
+    def _conflict_spans(clocks: pd.DataFrame, trades: pd.DataFrame) -> dict[float, int]:
+        """Count distinct trade filings by the spread between conflicting clocks."""
+        ids = accession_keys(trades.loc[trades["clock_conflict"], "accession_number"]).unique()
+        keys = accession_keys(clocks["accession_number"])
+        candidates = clocks.loc[keys.isin(ids), "accepted_at_utc"].groupby(keys).agg(["min", "max"])
+        differences = (candidates["max"] - candidates["min"]).dt.total_seconds()
+        return {float(span): int(count) for span, count in differences.value_counts().items()}
 
     @staticmethod
     def _select_filings(parquet: Path, accessions: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:

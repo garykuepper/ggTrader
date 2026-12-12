@@ -7,6 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pandas as pd
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
@@ -15,6 +16,7 @@ from ggTrader.utils.study import bootstrap
 bootstrap(__file__)
 
 from bulk_form4 import (  # noqa: E402
+    FILING_SCHEMA,
     FORM4_FORMS,
     BulkCoverage,
     BulkSubmissions,
@@ -198,3 +200,48 @@ def test_retained_rows_without_accession_are_unmatched() -> None:
     assert summary["raw_calendar_day_lag"] is None
     assert summary["raw_session"]["after_1600_share"] is None
     assert [row["unmatched_rows"] for row in summary["match_by_year"]] == [1, 1]
+
+
+def test_retained_date_exclusions_use_trade_dates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Count missing and out-of-window insider dates alongside a separate notice."""
+    table = tmp_path / "filings.parquet"
+    pq.write_table(
+        pa.Table.from_pylist(
+            [
+                {
+                    "cik": "0000123456",
+                    "accession_number": "0000123456-25-000001",
+                    "form": "144",
+                    "filing_date": date(2025, 2, 1),
+                    "accepted_at_utc": datetime(2025, 2, 1, 18, 0, tzinfo=UTC),
+                }
+            ],
+            schema=FILING_SCHEMA,
+        ),
+        table,
+    )
+    held = tmp_path / "insider.parquet"
+    pq.write_table(pa.table({"date": ["2023-01-01", "2025-01-08", None]}), held)
+    coverage = BulkCoverage("2025-01-01", "2025-12-31")
+
+    def empty_live() -> tuple[dict, pd.DataFrame, dict[str, int]]:
+        columns = ["accession_number", "transaction_date", "filing_date", "transaction_code"]
+        return (
+            {},
+            pd.DataFrame(columns=columns),
+            {
+                "rows": 0,
+                "missing_date_rows": 0,
+                "outside_date_window_rows": 0,
+                "transaction_after_filing": 0,
+            },
+        )
+
+    monkeypatch.setattr(coverage, "_read_form4", empty_live)
+    result = coverage.measure_bulk(table, held)
+    assert result["insider_trades"]["missing_date_rows"] == 1
+    assert result["insider_trades"]["outside_date_window_rows"] == 1
+    assert result["insider_trades"]["eligible_rows"] == 1
+    assert result["form144"]["144"]["distinct_accessions"] == 1
