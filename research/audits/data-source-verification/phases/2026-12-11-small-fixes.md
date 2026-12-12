@@ -21,11 +21,11 @@ Original scoreboard fields (unchanged):
 > earliest_usable: Unverified. The remote file was skipped.
 >
 
-The Kaggle CLI listing returned the file name `crsp_data_dump_daily.csv`, size 5,263,006,843 bytes and file creation time 2025-05-31 04:48:19.286 UTC. The held file has the same name and size. Its SHA-256, a file fingerprint, is `6e11886168d81035b095f7576cd23765d6824b02fba2de7ea9067bd214b3592d`; it has 95,844,007 physical lines including the header. Its eight columns are `PERMNO`, `date`, `SHRCD`, `EXCHCD`, `PRC`, `RET`, `SHROUT`, `vwretd`. A physical line count is not a verified count of parsed CSV records. [Raw evidence](2026-12-11-small-fixes-crsp.json).
+The December 12, 2026 Kaggle CLI download and the retained CSV have the same SHA-256, a file fingerprint: `6e11886168d81035b095f7576cd23765d6824b02fba2de7ea9067bd214b3592d`. Both contain 95,844,006 data records and 5,263,006,843 bytes, with the same eight columns: `PERMNO`, `date`, `SHRCD`, `EXCHCD`, `PRC`, `RET`, `SHROUT`, `vwretd`. Since their fingerprints match, there are no differing bytes to locate. [Raw comparison](2026-12-11-small-fixes-crsp.json) and [download manifest](/media/thesix/ggTrader-data/data-source-small-fixes-2026-12-12-0701/MANIFEST.json).
 
-The current publisher version, fingerprint, row count, columns and first differences remain unmeasured. The required Kaggle CLI download and the HTTP-only audit downloader's neutral user-agent requirement were not reconciled, so no copy was downloaded. The CLI metadata request's user-agent was not verified. A shared name and size do not establish identical contents.
+Kaggle's listing reports the dataset's last update as `2025-05-31T04:45:57.993000` and the file creation time as `2025-05-31T04:48:19.286000`; the listing did not provide a version number or timezone. Matching files establish that this retained copy matches the file served by the publisher at download time. The match does not independently verify the underlying CRSP-derived values, historical availability or redistribution rights.
 
-Suggested `fix_size`: **unestimated**. Suggested `limitation`: “Publisher file has the same listed name and size as the retained file; publisher version and file fingerprint remain unverified.”
+Suggested `fix_size`: **unestimated for independent value checks**. Suggested `limitation`: “The retained file and the publisher's December 12, 2026 copy have identical fingerprints, 95,844,006 records and eight columns. Publisher version number, independent value accuracy, historical availability and redistribution rights remain unverified.”
 
 ## stooq
 

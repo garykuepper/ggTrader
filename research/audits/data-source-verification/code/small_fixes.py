@@ -4,15 +4,66 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from datetime import date, datetime
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
 from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
+
+
+def csv_fingerprint(path: Path) -> dict[str, Any]:
+    """Hash a CSV and count parsed records, handling quoted line breaks."""
+    digest = hashlib.sha256()
+    newline_count = 0
+    has_quotes = False
+    last_byte = b""
+    byte_count = 0
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+            newline_count += chunk.count(b"\n")
+            has_quotes = has_quotes or b'"' in chunk
+            byte_count += len(chunk)
+            last_byte = chunk[-1:]
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        columns = next(reader, [])
+        if has_quotes:
+            rows = sum(1 for _ in reader)
+        else:
+            physical_lines = newline_count + int(bool(byte_count) and last_byte != b"\n")
+            rows = max(0, physical_lines - 1)
+    return {
+        "path": str(path),
+        "sha256": digest.hexdigest(),
+        "bytes": byte_count,
+        "columns": columns,
+        "rows": rows,
+        "quoted_fields": has_quotes,
+    }
+
+
+def first_csv_differences(held: Path, publisher: Path, limit: int) -> list[dict[str, Any]]:
+    """Return the first different parsed records, including either missing side."""
+    differences = []
+    with (
+        held.open(encoding="utf-8-sig", newline="") as left,
+        publisher.open(encoding="utf-8-sig", newline="") as right,
+    ):
+        for number, (a, b) in enumerate(
+            zip_longest(csv.reader(left, strict=True), csv.reader(right, strict=True)), 1
+        ):
+            if a != b:
+                differences.append({"row": number, "held": a, "publisher": b})
+                if len(differences) >= limit:
+                    break
+    return differences
 
 
 def parse_date(value: str) -> date | None:
