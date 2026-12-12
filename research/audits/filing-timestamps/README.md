@@ -16,3 +16,14 @@ scripts/run_capped.sh .venv/bin/python research/audits/filing-timestamps/code/ru
 
 The driver reads the current transaction table and the retained files. The raw
 coverage JSON records which files were read and when the database was queried.
+
+## SEC bulk submissions follow-up
+
+- [Bulk coverage report](bulk/2026-12-12-filing-timestamps-bulk.md)
+- [Raw bulk coverage and fingerprints](_bulk_form4.json)
+- [Extractor and read-only coverage driver](code/bulk_form4.py)
+
+The build record and compact Parquet table are in
+`/media/thesix/ggTrader-data/filing-timestamps-sec-bulk-2026-12-12/`.
+The extracted timestamps record the clocks stated in SEC submissions. The
+report records the index checks and unresolved availability evidence.
