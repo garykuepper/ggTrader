@@ -1,4 +1,4 @@
-"""A minimal, standard-library reader for the first worksheet of an ``.xlsx`` workbook.
+"""A minimal, standard-library reader for one worksheet of an ``.xlsx`` workbook.
 
 Only what a plain table download needs: shared strings, inline strings, text and numeric cells,
 row and column placement. No styles, dates-as-numbers, formulas or merged cells; numbers come
@@ -102,15 +102,17 @@ def _shared_strings(archive: zipfile.ZipFile) -> list[str]:
     return [_text_of(si) for si in root if _local(si.tag) == "si"]
 
 
-def _first_sheet_path(archive: zipfile.ZipFile) -> str:
-    """The part holding the first worksheet, from the workbook's relationships."""
+def _sheet_path(archive: zipfile.ZipFile, sheet_name: str | None) -> str:
+    """Resolve the requested sheet, or the first sheet if unnamed."""
     names = set(archive.namelist())
     if _WORKBOOK in names and _WORKBOOK_RELS in names:
         book = _parse_xml(_read_part(archive, _WORKBOOK), _WORKBOOK)
         rels = _parse_xml(_read_part(archive, _WORKBOOK_RELS), _WORKBOOK_RELS)
         targets = {r.get("Id"): r.get("Target") for r in rels if _local(r.tag) == "Relationship"}
         for sheet in book.iter():
-            if _local(sheet.tag) == "sheet":
+            if _local(sheet.tag) == "sheet" and (
+                sheet_name is None or sheet.get("name") == sheet_name
+            ):
                 target = targets.get(sheet.get(_REL_ID))
                 if target:
                     # Targets are relative to xl/, or absolute from the archive root.
@@ -119,6 +121,8 @@ def _first_sheet_path(archive: zipfile.ZipFile) -> str:
                     if path in names:
                         return path
                 break
+    if sheet_name is not None:
+        raise XlsxError(f"the workbook has no readable worksheet named {sheet_name!r}")
     if _FALLBACK_SHEET in names:
         return _FALLBACK_SHEET
     raise XlsxError("the workbook has no readable worksheet")
@@ -132,7 +136,12 @@ def _column_index(letters: str) -> int:
 
 
 def read_first_sheet(data: bytes) -> list[list[str]]:
-    """The first worksheet as rows of cell text (``""`` for an empty cell), top to bottom.
+    """Return the first worksheet as rows of cell text."""
+    return read_sheet(data)
+
+
+def read_sheet(data: bytes, *, sheet_name: str | None = None) -> list[list[str]]:
+    """Return rows of cell text from the named sheet, or the first if unnamed.
 
     Raises :class:`XlsxError` for anything that is not a well-formed workbook: HTML or text
     saved under an ``.xlsx`` name, a truncated archive, a missing worksheet part, malformed XML.
@@ -143,7 +152,7 @@ def read_first_sheet(data: bytes) -> list[list[str]]:
         raise XlsxError("the download is not a zip archive (not an .xlsx workbook)") from None
     with archive:
         strings = _shared_strings(archive)
-        sheet_path = _first_sheet_path(archive)
+        sheet_path = _sheet_path(archive, sheet_name)
         root = _parse_xml(_read_part(archive, sheet_path), sheet_path)
     rows: list[list[str]] = []
     total_cells = 0
