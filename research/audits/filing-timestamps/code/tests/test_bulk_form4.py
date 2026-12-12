@@ -16,10 +16,10 @@ from ggTrader.utils.study import bootstrap
 bootstrap(__file__)
 
 from bulk_form4 import (  # noqa: E402
-    FILING_SCHEMA,
     FORM4_FORMS,
     BulkCoverage,
     BulkSubmissions,
+    filing_schema,
     match_accessions,
     read_member,
     summarize_matches,
@@ -218,7 +218,7 @@ def test_retained_date_exclusions_use_trade_dates(
                     "accepted_at_utc": datetime(2025, 2, 1, 18, 0, tzinfo=UTC),
                 }
             ],
-            schema=FILING_SCHEMA,
+            schema=filing_schema(),
         ),
         table,
     )

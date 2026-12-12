@@ -36,20 +36,26 @@ MEMBER_NAME = re.compile(r"CIK([0-9]{10})(-submissions-[0-9]+)?\.json")
 ACCESSION = re.compile(r"[0-9]{10}-[0-9]{2}-[0-9]{6}")
 UTC_CLOCK = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z")
 BATCH_SIZE = 50_000
-FILING_SCHEMA = pa.schema(
-    [
-        ("cik", pa.string()),
-        ("accession_number", pa.string()),
-        ("form", pa.string()),
-        ("filing_date", pa.date32()),
-        ("accepted_at_utc", pa.timestamp("us", tz="UTC")),
-    ],
-    metadata={b"clock_semantics": b"Stated SEC submissions clock; see filing index spot checks."},
-)
 SPOT_CHECKS = {
     "0000320193-25-000016": "2025-02-04T18:31:18",
     "0001767094-25-000005": "2025-08-12T18:30:19",
 }
+
+
+def filing_schema() -> pa.Schema:
+    """Return the Parquet schema for extracted filings (built on demand, not at import)."""
+    return pa.schema(
+        [
+            ("cik", pa.string()),
+            ("accession_number", pa.string()),
+            ("form", pa.string()),
+            ("filing_date", pa.date32()),
+            ("accepted_at_utc", pa.timestamp("us", tz="UTC")),
+        ],
+        metadata={
+            b"clock_semantics": b"Stated SEC submissions clock; see filing index spot checks."
+        },
+    )
 
 
 class Filing(NamedTuple):
@@ -118,7 +124,7 @@ class BulkSubmissions:
         batch: list[Filing] = []
         output = temporary.open("xb")
         try:
-            with output, pq.ParquetWriter(output, FILING_SCHEMA, compression="zstd") as writer:
+            with output, pq.ParquetWriter(output, filing_schema(), compression="zstd") as writer:
                 with ZipFile(self.archive) as archive:
                     for member in archive.infolist():
                         match = MEMBER_NAME.fullmatch(member.filename)
@@ -151,7 +157,8 @@ class BulkSubmissions:
     def _write_batch(writer: pq.ParquetWriter, rows: list[Filing]) -> None:
         """Flush one bounded batch and release its Python objects."""
         if rows:
-            writer.write_table(pa.Table.from_pylist([row._asdict() for row in rows], FILING_SCHEMA))
+            rows_table = pa.Table.from_pylist([row._asdict() for row in rows], filing_schema())
+            writer.write_table(rows_table)
             rows.clear()
 
 
@@ -422,21 +429,27 @@ class BulkCoverage(FilingCoverage):
         return checks
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Build the extracted table or measure it with explicit eligibility dates."""
+def build_parser() -> argparse.ArgumentParser:
+    """Return the command-line parser for the build and measure commands."""
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
-    build = commands.add_parser("build", help="extract selected filings from the ZIP")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    build = subparsers.add_parser("build", help="extract selected filings from the ZIP")
     build.add_argument("archive", type=Path)
     build.add_argument("parquet", type=Path)
     build.add_argument("--build-record", type=Path, required=True)
-    measure = commands.add_parser("measure", help="join the extracted filings to held trades")
+    measure = subparsers.add_parser("measure", help="join the extracted filings to held trades")
     measure.add_argument("parquet", type=Path)
     measure.add_argument("--build-record", type=Path, required=True)
     measure.add_argument("--insider-trades", type=Path, required=True)
     measure.add_argument("--eval-start", default=EVAL_START)
     measure.add_argument("--eval-end", default=EVAL_END)
     measure.add_argument("--out", type=Path, default=study_dir(__file__) / "_bulk_form4.json")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Build the extracted table or measure it with explicit eligibility dates."""
+    parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "build":
