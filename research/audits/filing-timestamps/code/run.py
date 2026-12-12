@@ -26,8 +26,10 @@ def main(argv: list[str] | None = None) -> int:
         "--submissions", type=Path, default=SUBMISSIONS, help="held submissions CSV"
     )
     parser.add_argument("--insider-trades", type=Path, default=INSIDER, help="held trades Parquet")
-    parser.add_argument("--out", type=Path, default=study_dir(__file__) / "_filing_coverage.json")
+    parser.add_argument("--out", type=Path, help="result JSON (default: study folder)")
     args = parser.parse_args(argv)
+    if args.out is None:
+        args.out = study_dir(__file__) / "_filing_coverage.json"
     result = FilingCoverage(args.eval_start, args.eval_end).measure(
         args.submissions, args.insider_trades
     )
