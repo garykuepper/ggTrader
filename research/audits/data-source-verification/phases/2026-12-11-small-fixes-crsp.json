@@ -1,0 +1,29 @@
+{
+  "dataset_id": "meliodaz/crsp-with-mkt-ret-68-24",
+  "publisher_file": "crsp_data_dump_daily.csv",
+  "publisher_listed_bytes": 5263006843,
+  "publisher_file_creation_utc_as_listed": "2025-05-31T04:48:19.286000",
+  "publisher_version": null,
+  "publisher_fingerprint": null,
+  "publisher_rows": null,
+  "publisher_columns": null,
+  "publisher_copy_downloaded": false,
+  "metadata_command": "kaggle datasets files meliodaz/crsp-with-mkt-ret-68-24",
+  "metadata_user_agent": "not verified",
+  "held_path": "/media/thesix/ggTrader-data/market-data/crsp-kaggle/raw/crsp_data_dump_daily.csv",
+  "held_sha256": "6e11886168d81035b095f7576cd23765d6824b02fba2de7ea9067bd214b3592d",
+  "held_physical_lines_including_header": 95844007,
+  "held_columns": [
+    "PERMNO",
+    "date",
+    "SHRCD",
+    "EXCHCD",
+    "PRC",
+    "RET",
+    "SHROUT",
+    "vwretd"
+  ],
+  "comparison": "not performed; publisher file unavailable under the combined download instructions",
+  "held_bytes": 5263006843,
+  "physical_line_method": "wc -l; final byte newline; 95,844,006 lines after header; logical CSV rows not independently established"
+}
