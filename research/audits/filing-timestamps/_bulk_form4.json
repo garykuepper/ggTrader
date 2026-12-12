@@ -1,0 +1,884 @@
+{
+  "study": "filing-timestamps",
+  "eval_start": "1900-01-01",
+  "eval_end": "2026-12-11",
+  "result": {
+    "live_schema": {
+      "measured_at_utc": "2026-12-12T07:33:51.249443+00:00",
+      "relations": {
+        "public.form4_transactions": {
+          "symbol": "text",
+          "issuer_cik": "integer",
+          "insider_cik": "integer",
+          "insider_name": "text",
+          "accession_number": "text",
+          "transaction_date": "date",
+          "transaction_code": "text",
+          "shares": "double precision",
+          "price_per_share": "double precision",
+          "acquired_disposed_code": "text",
+          "is_10b5_1_plan": "boolean",
+          "filing_date": "date"
+        },
+        "sec.filing_headers": {
+          "load_id": "bigint",
+          "accession": "text",
+          "cik": "bigint",
+          "form_type": "text",
+          "filed_date": "date",
+          "items": "ARRAY"
+        },
+        "sec.index_entries": {
+          "load_id": "bigint",
+          "quarter": "text",
+          "cik": "bigint",
+          "company_name": "text",
+          "form_type": "text",
+          "date_filed": "date",
+          "filename": "text"
+        },
+        "sec.index_entries_complete": {
+          "load_id": "bigint",
+          "quarter": "text",
+          "cik": "bigint",
+          "company_name": "text",
+          "form_type": "text",
+          "date_filed": "date",
+          "filename": "text"
+        }
+      },
+      "hypertable_bytes": {}
+    },
+    "form4": {
+      "rows": 783982,
+      "missing_date_rows": 0,
+      "outside_date_window_rows": 10,
+      "transaction_after_filing": 74,
+      "eligible_rows": 783898,
+      "eligible_distinct_accessions": 362941,
+      "invalid_accession_rows": 0,
+      "accession_rows": 783898,
+      "accession_rows_with_conflicting_clocks": 4124,
+      "accessions_with_conflicting_clocks": 1826,
+      "matched_rows": 779774,
+      "unmatched_rows": 4124,
+      "match_rate": 0.9947391114660326,
+      "accepted_before_transaction_rows": 0,
+      "accepted_before_transaction_records": [],
+      "accepted_before_transaction_distinct_filings": 0,
+      "matched_rows_with_filing_date_after_acceptance_day": 0,
+      "raw_calendar_day_lag": {
+        "min": 0,
+        "median": 2.0,
+        "p90": 4.0,
+        "max": 7775
+      },
+      "max_lag_examples": [
+        {
+          "accession_number": "0001127602-15-012574",
+          "transaction_date": "1993-12-10",
+          "stated_accepted_at_utc": "2015-03-25T21:48:05+00:00"
+        }
+      ],
+      "raw_session": {
+        "distinct_filings": 361115,
+        "after_1600_filings": 285565,
+        "after_1600_share": 0.7907868684491091,
+        "weekend_filings": 0,
+        "weekend_share": 0.0,
+        "after_1600_or_weekend_filings": 285565,
+        "after_1600_or_weekend_share": 0.7907868684491091
+      },
+      "match_by_year": [
+        {
+          "year": 1993,
+          "eligible_rows": 2,
+          "accession_rows": 2,
+          "matched_rows": 2,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 1996,
+          "eligible_rows": 1,
+          "accession_rows": 1,
+          "matched_rows": 1,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 1997,
+          "eligible_rows": 1,
+          "accession_rows": 1,
+          "matched_rows": 1,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 1998,
+          "eligible_rows": 4,
+          "accession_rows": 4,
+          "matched_rows": 4,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 1999,
+          "eligible_rows": 2,
+          "accession_rows": 2,
+          "matched_rows": 2,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2000,
+          "eligible_rows": 1,
+          "accession_rows": 1,
+          "matched_rows": 1,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2001,
+          "eligible_rows": 2,
+          "accession_rows": 2,
+          "matched_rows": 2,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2002,
+          "eligible_rows": 3,
+          "accession_rows": 3,
+          "matched_rows": 3,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2005,
+          "eligible_rows": 1,
+          "accession_rows": 1,
+          "matched_rows": 1,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2006,
+          "eligible_rows": 2,
+          "accession_rows": 2,
+          "matched_rows": 2,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2007,
+          "eligible_rows": 3,
+          "accession_rows": 3,
+          "matched_rows": 3,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2008,
+          "eligible_rows": 2,
+          "accession_rows": 2,
+          "matched_rows": 2,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2009,
+          "eligible_rows": 7,
+          "accession_rows": 7,
+          "matched_rows": 7,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 0,
+          "match_rate": 1.0
+        },
+        {
+          "year": 2010,
+          "eligible_rows": 12,
+          "accession_rows": 12,
+          "matched_rows": 10,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 2,
+          "match_rate": 0.8333333333333334
+        },
+        {
+          "year": 2011,
+          "eligible_rows": 29,
+          "accession_rows": 29,
+          "matched_rows": 25,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 4,
+          "match_rate": 0.8620689655172413
+        },
+        {
+          "year": 2012,
+          "eligible_rows": 105,
+          "accession_rows": 105,
+          "matched_rows": 101,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 4,
+          "match_rate": 0.9619047619047619
+        },
+        {
+          "year": 2013,
+          "eligible_rows": 139,
+          "accession_rows": 139,
+          "matched_rows": 135,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 4,
+          "match_rate": 0.9712230215827338
+        },
+        {
+          "year": 2014,
+          "eligible_rows": 1301,
+          "accession_rows": 1301,
+          "matched_rows": 1289,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 12,
+          "match_rate": 0.9907763259031515
+        },
+        {
+          "year": 2015,
+          "eligible_rows": 59103,
+          "accession_rows": 59103,
+          "matched_rows": 58823,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 280,
+          "match_rate": 0.9952625078253219
+        },
+        {
+          "year": 2016,
+          "eligible_rows": 59320,
+          "accession_rows": 59320,
+          "matched_rows": 58857,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 463,
+          "match_rate": 0.9921948752528658
+        },
+        {
+          "year": 2017,
+          "eligible_rows": 60486,
+          "accession_rows": 60486,
+          "matched_rows": 59918,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 568,
+          "match_rate": 0.9906093972158847
+        },
+        {
+          "year": 2018,
+          "eligible_rows": 61408,
+          "accession_rows": 61408,
+          "matched_rows": 60781,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 627,
+          "match_rate": 0.9897896039603961
+        },
+        {
+          "year": 2019,
+          "eligible_rows": 64487,
+          "accession_rows": 64487,
+          "matched_rows": 64043,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 444,
+          "match_rate": 0.9931148913734551
+        },
+        {
+          "year": 2020,
+          "eligible_rows": 73160,
+          "accession_rows": 73160,
+          "matched_rows": 72649,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 511,
+          "match_rate": 0.9930153089119738
+        },
+        {
+          "year": 2021,
+          "eligible_rows": 86652,
+          "accession_rows": 86652,
+          "matched_rows": 86015,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 637,
+          "match_rate": 0.9926487559433135
+        },
+        {
+          "year": 2022,
+          "eligible_rows": 64946,
+          "accession_rows": 64946,
+          "matched_rows": 64832,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 114,
+          "match_rate": 0.9982446955932621
+        },
+        {
+          "year": 2023,
+          "eligible_rows": 61670,
+          "accession_rows": 61670,
+          "matched_rows": 61578,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 92,
+          "match_rate": 0.9985081887465542
+        },
+        {
+          "year": 2024,
+          "eligible_rows": 73931,
+          "accession_rows": 73931,
+          "matched_rows": 73790,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 141,
+          "match_rate": 0.9980928162746344
+        },
+        {
+          "year": 2025,
+          "eligible_rows": 70239,
+          "accession_rows": 70239,
+          "matched_rows": 70080,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 159,
+          "match_rate": 0.9977363003459616
+        },
+        {
+          "year": 2026,
+          "eligible_rows": 46879,
+          "accession_rows": 46879,
+          "matched_rows": 46817,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 62,
+          "match_rate": 0.9986774461912583
+        }
+      ],
+      "code_p_rows": 19615,
+      "code_p_rows_with_stated_clock": 19593,
+      "conflicting_clock_span_seconds": {
+        "18000.0": 944,
+        "14400.0": 882
+      }
+    },
+    "insider_trades": {
+      "file": {
+        "path": "/media/thesix/ggTrader-data/market-data/kaggle/explore-2026-11-22/us-sec-insider-trading-dataset-3m-transactions/insider_transactions_us.parquet",
+        "sha256": "173380a7414a019c25e252dc77a0271f12d6d020ea676a5ad5d1ab35d8c954cf",
+        "bytes": 40918339
+      },
+      "columns": [
+        "date",
+        "action",
+        "shares",
+        "price",
+        "company",
+        "ticker",
+        "name",
+        "title"
+      ],
+      "rows": 3469846,
+      "missing_date_rows": 0,
+      "outside_date_window_rows": 20,
+      "eligible_rows": 3469826,
+      "eligible_distinct_accessions": 0,
+      "invalid_accession_rows": 3469826,
+      "accession_rows": 0,
+      "accession_rows_with_conflicting_clocks": 0,
+      "accessions_with_conflicting_clocks": 0,
+      "matched_rows": 0,
+      "unmatched_rows": 3469826,
+      "match_rate": 0.0,
+      "accepted_before_transaction_rows": 0,
+      "accepted_before_transaction_records": [],
+      "accepted_before_transaction_distinct_filings": 0,
+      "matched_rows_with_filing_date_after_acceptance_day": null,
+      "raw_calendar_day_lag": null,
+      "max_lag_examples": [],
+      "raw_session": {
+        "distinct_filings": 0,
+        "after_1600_filings": 0,
+        "after_1600_share": null,
+        "weekend_filings": 0,
+        "weekend_share": null,
+        "after_1600_or_weekend_filings": 0,
+        "after_1600_or_weekend_share": null
+      },
+      "match_by_year": [
+        {
+          "year": 1983,
+          "eligible_rows": 1,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 1,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1986,
+          "eligible_rows": 3,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 3,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1987,
+          "eligible_rows": 7,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 7,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1988,
+          "eligible_rows": 2,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 2,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1989,
+          "eligible_rows": 6,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 6,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1990,
+          "eligible_rows": 4,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 4,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1991,
+          "eligible_rows": 2,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 2,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1992,
+          "eligible_rows": 14,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 14,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1993,
+          "eligible_rows": 18,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 18,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1994,
+          "eligible_rows": 46,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 46,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1995,
+          "eligible_rows": 74,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 74,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1996,
+          "eligible_rows": 24,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 24,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1997,
+          "eligible_rows": 66,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 66,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1998,
+          "eligible_rows": 83,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 83,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1999,
+          "eligible_rows": 111,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 111,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2000,
+          "eligible_rows": 247,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 247,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2001,
+          "eligible_rows": 452,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 452,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2002,
+          "eligible_rows": 421,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 421,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2003,
+          "eligible_rows": 548,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 548,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2004,
+          "eligible_rows": 1387,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 1387,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2005,
+          "eligible_rows": 8915,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 8915,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2006,
+          "eligible_rows": 396154,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 396154,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2007,
+          "eligible_rows": 517551,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 517551,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2008,
+          "eligible_rows": 370493,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 370493,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2009,
+          "eligible_rows": 158314,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 158314,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2010,
+          "eligible_rows": 158586,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 158586,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2011,
+          "eligible_rows": 140413,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 140413,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2012,
+          "eligible_rows": 142843,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 142843,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2013,
+          "eligible_rows": 131996,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 131996,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2014,
+          "eligible_rows": 129239,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 129239,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2015,
+          "eligible_rows": 121711,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 121711,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2016,
+          "eligible_rows": 106661,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 106661,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2017,
+          "eligible_rows": 107508,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 107508,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2018,
+          "eligible_rows": 122749,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 122749,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2019,
+          "eligible_rows": 113412,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 113412,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2020,
+          "eligible_rows": 125681,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 125681,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2021,
+          "eligible_rows": 161456,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 161456,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2022,
+          "eligible_rows": 107381,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 107381,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2023,
+          "eligible_rows": 98418,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 98418,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2024,
+          "eligible_rows": 114494,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 114494,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2025,
+          "eligible_rows": 105713,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 105713,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2026,
+          "eligible_rows": 26622,
+          "accession_rows": 0,
+          "matched_rows": 0,
+          "accepted_before_transaction_rows": 0,
+          "unmatched_rows": 26622,
+          "match_rate": 0.0
+        }
+      ]
+    },
+    "form144": {
+      "144": {
+        "distinct_accessions": 139407,
+        "distinct_accessions_with_stated_clock": 139407,
+        "first_filing_date": "1996-03-21",
+        "last_filing_date": "2026-12-11"
+      },
+      "144/A": {
+        "distinct_accessions": 2375,
+        "distinct_accessions_with_stated_clock": 2375,
+        "first_filing_date": "1997-02-21",
+        "last_filing_date": "2026-12-11"
+      }
+    },
+    "index_spot_checks": [
+      {
+        "accession_number": "0000320193-25-000016",
+        "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000016/0000320193-25-000016-index.htm",
+        "index_eastern": "2025-02-04T18:31:18",
+        "index_utc": "2025-02-04T23:31:18+00:00",
+        "bulk_rows": 2,
+        "bulk_utc": [
+          "2025-02-04T23:31:18+00:00"
+        ],
+        "bulk_minus_index_seconds": [
+          0.0
+        ]
+      },
+      {
+        "accession_number": "0001767094-25-000005",
+        "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000176709425000005/0001767094-25-000005-index.htm",
+        "index_eastern": "2025-08-12T18:30:19",
+        "index_utc": "2025-08-12T22:30:19+00:00",
+        "bulk_rows": 2,
+        "bulk_utc": [
+          "2025-08-12T22:30:19+00:00"
+        ],
+        "bulk_minus_index_seconds": [
+          0.0
+        ]
+      }
+    ],
+    "stated_clocks_agree_with_both_index_samples": true
+  },
+  "build": {
+    "archive": {
+      "path": "/media/thesix/ggTrader-data/filing-timestamps-sec-bulk-2026-12-12/submissions.zip",
+      "sha256": "6afb3649c235d1d68e58e407c8221dd935b0c01888b09cb743f3281409195f31",
+      "bytes": 1585130406
+    },
+    "parquet": {
+      "path": "/media/thesix/ggTrader-data/filing-timestamps-sec-bulk-2026-12-12/form-filings.parquet",
+      "sha256": "dc4eb056af830e65604dbc565c53bea668c974ae827b61e65e391f8a3185c30b",
+      "bytes": 180932890
+    },
+    "extraction": {
+      "members": {
+        "recent": 996745,
+        "historical": 5577,
+        "other": 1
+      },
+      "rows_by_form": {
+        "3": 884460,
+        "4": 9776658,
+        "3/A": 48711,
+        "4/A": 272691,
+        "5": 232436,
+        "5/A": 9428,
+        "144": 278458,
+        "144/A": 4402
+      },
+      "missing_dates_by_form": {},
+      "missing_clocks_by_form": {}
+    },
+    "provenance": {
+      "git_sha": "5b78caaf78c82e3476135b365fac7cff5d5e1164",
+      "git_dirty": false,
+      "diff_sha256": null,
+      "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+      "python": "3.12.13"
+    }
+  },
+  "provenance": {
+    "git_sha": "8d9302e90fefafd234245cf06fcc469fefde70ae",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}
