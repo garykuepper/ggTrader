@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "fomc-country-etf-reaction"
+category = "stock-signals"
+placement_rule = 9
+question = "Can verified statement clocks and country fund prices support either B2 entry rule?"
+kind = "event"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-11-fomc-country-etf-reaction-brief.md"
+reports = []
+results = []
+uses_lib = []
+allow_paper_imports = false
