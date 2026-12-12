@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-12 UTC. CI step "Evidence pins" had failed on every push since the B5 and C8 studies added
+  pins: it still expected `MATCH=6,HISTORY-MATCH=18`, but `scripts/verify_pins.py` now measures
+  `MATCH=12,MOVED-MATCH=4,HISTORY-MATCH=28,FAIL=0` (44 pins, none failing). Updated the expected
+  counts in `.github/workflows/ci.yml`. The pins themselves did not change.
+
 - 2026-12-12 UTC. Source fixes, first pass. B12: a dated NFCI input builder with tests and an unscored
   rule (cut SPY to 75% when the index is above zero and rising); only 5 archived releases were reachable,
   covering 3 of 808 weekly decisions. B2: an event table of 280 Fed announcements, 94 with verified
