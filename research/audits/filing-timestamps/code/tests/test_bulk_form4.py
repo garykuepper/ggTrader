@@ -16,6 +16,7 @@ bootstrap(__file__)
 
 from bulk_form4 import (  # noqa: E402
     FORM4_FORMS,
+    BulkCoverage,
     BulkSubmissions,
     match_accessions,
     read_member,
@@ -119,17 +120,27 @@ def test_build_preserves_member_ciks_and_missing_clocks(tmp_path: Path) -> None:
     with ZipFile(archive, "w") as zipped:
         zipped.writestr(
             "CIK0000123456.json",
-            json.dumps({"cik": "123456", "filings": {"recent": json.load(member(row))}}),
+            json.dumps(
+                {
+                    "cik": "123456",
+                    "filings": {
+                        "recent": json.load(member(row, ("0000123456-25-000002", *row[1:])))
+                    },
+                }
+            ),
         )
         zipped.writestr(
             "CIK0000654321-submissions-001.json",
             member(("0000654321-25-000001", "144/A", "2025-02-04", "")).getvalue(),
         )
     summary = BulkSubmissions(archive).build(dest)
-    assert summary["rows_by_form"] == {"4": 1, "144/A": 1}
+    assert summary["rows_by_form"] == {"4": 2, "144/A": 1}
     assert summary["missing_clocks_by_form"] == {"144/A": 1}
     data = pq.read_table(dest).to_pylist()
-    assert [row["cik"] for row in data] == ["0000123456", "0000654321"]
+    assert [row["cik"] for row in data] == ["0000123456", "0000123456", "0000654321"]
+    clocks, notices = BulkCoverage._select_filings(dest, pd.Series(["12345625000001"]))
+    assert clocks["accession_number"].tolist() == ["0000123456-25-000001"]
+    assert notices["accession_number"].tolist() == ["0000654321-25-000001"]
     with pytest.raises(FileExistsError):
         BulkSubmissions(archive).build(dest)
 

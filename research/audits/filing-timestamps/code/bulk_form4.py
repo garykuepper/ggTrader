@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 import pandas as pd
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from ggTrader.utils.binding import binding
@@ -28,7 +29,8 @@ from join_filings import EASTERN, EVAL_START, accession_keys, calendar_dates  # 
 
 EVAL_END = "2026-12-11"
 FORM4_FORMS = frozenset({"4", "4/A"})
-FORMS = FORM4_FORMS | {"3", "3/A", "5", "5/A", "144", "144/A"}
+FORM144_FORMS = frozenset({"144", "144/A"})
+FORMS = FORM4_FORMS | FORM144_FORMS | {"3", "3/A", "5", "5/A"}
 COLUMNS = ("accessionNumber", "form", "filingDate", "acceptanceDateTime")
 MEMBER_NAME = re.compile(r"CIK([0-9]{10})(-submissions-[0-9]+)?\.json")
 ACCESSION = re.compile(r"[0-9]{10}-[0-9]{2}-[0-9]{6}")
@@ -289,16 +291,20 @@ class BulkCoverage(FilingCoverage):
         excluded += counts["transaction_after_filing"]
         if len(form4) + excluded != counts["rows"]:
             raise ValueError("Live Form 4 exclusion counts did not reconcile")
-        clock_table = pd.read_parquet(
-            parquet,
-            columns=["accession_number", "form", "accepted_at_utc"],
-            filters=[("form", "in", sorted(FORM4_FORMS))],
+        insider_file = pq.ParquetFile(insider_path)
+        columns = insider_file.schema_arrow.names
+        fields = [column for column in ("date", "accession_number") if column in columns]
+        insider = (
+            insider_file.read(columns=fields)
+            .to_pandas()
+            .rename(columns={"date": "transaction_date"})
         )
-        notices = pd.read_parquet(
-            parquet,
-            columns=["accession_number", "form", "filing_date", "accepted_at_utc"],
-            filters=[("form", "in", ["144", "144/A"])],
-        )
+        dates = calendar_dates(insider["transaction_date"])
+        in_window = dates.between(pd.Timestamp(self.start), pd.Timestamp(self.end))
+        accessions = form4["accession_number"]
+        if "accession_number" in insider:
+            accessions = pd.concat([accessions, insider.loc[in_window, "accession_number"]])
+        clock_table, notices = self._select_filings(parquet, accessions)
         notice_stats = {}
         for form, group in notices.groupby("form"):
             dates = calendar_dates(group["filing_date"]).dropna()
@@ -315,16 +321,6 @@ class BulkCoverage(FilingCoverage):
         form4_result = match_accessions(form4, clock_table)
         live_result = summarize_matches(form4_result)
         p_rows = form4_result.loc[form4_result["transaction_code"].eq("P"), "accepted_at_utc"]
-        insider_file = pq.ParquetFile(insider_path)
-        columns = insider_file.schema_arrow.names
-        fields = [column for column in ("date", "accession_number") if column in columns]
-        insider = (
-            insider_file.read(columns=fields)
-            .to_pandas()
-            .rename(columns={"date": "transaction_date"})
-        )
-        dates = calendar_dates(insider["transaction_date"])
-        in_window = dates.between(pd.Timestamp(self.start), pd.Timestamp(self.end))
         return {
             "live_schema": live_schema,
             "form4": {
@@ -347,6 +343,30 @@ class BulkCoverage(FilingCoverage):
                 item["bulk_minus_index_seconds"] == [0.0] for item in spot_checks
             ),
         }
+
+    @staticmethod
+    def _select_filings(parquet: Path, accessions: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Scan bounded batches and keep only relevant Form 4s and all notices."""
+        keys = accession_keys(accessions).dropna().unique()
+        formatted = [f"{key[:10]}-{key[10:12]}-{key[12:]}" for key in keys]
+        wanted = pa.array([*formatted, *SPOT_CHECKS], type=pa.string())
+        form4 = pa.array(sorted(FORM4_FORMS))
+        form144 = pa.array(sorted(FORM144_FORMS))
+        source = pq.ParquetFile(parquet)
+        fields = ["accession_number", "form", "filing_date", "accepted_at_utc"]
+        schema = pa.schema([source.schema_arrow.field(field) for field in fields])
+        clocks, notices = [], []
+        for batch in source.iter_batches(batch_size=BATCH_SIZE, columns=fields, use_threads=False):
+            is_form4 = pc.is_in(batch["form"], value_set=form4)
+            clock_batch = batch.filter(is_form4)
+            clocks.append(
+                clock_batch.filter(pc.is_in(clock_batch["accession_number"], value_set=wanted))
+            )
+            notices.append(batch.filter(pc.is_in(batch["form"], value_set=form144)))
+        return (
+            pa.Table.from_batches(clocks, schema=schema).to_pandas(),
+            pa.Table.from_batches(notices, schema=schema).to_pandas(),
+        )
 
     @staticmethod
     def _compare_index(clocks: pd.DataFrame) -> list[dict[str, Any]]:
