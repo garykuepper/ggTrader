@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Running: the rule is written and unscored, and the archive covers 3 of 808 decisions because FRED did not answer. Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Running: the loaded tables gave zero exact matches and the SEC bulk-file fix is under way. Task 4 (small fixes) is Done.
+**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Running: the rule is written and unscored, and the archive covers 3 of 808 decisions because FRED did not answer. Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done: the loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. Task 4 (small fixes) is Done.
 
 **Goal:** Fix the data sources the [scoreboard](../../../research/audits/data-source-verification/verdicts.csv) marks "usable with a fix" in the order that unblocks a strategy test, while each test's rule is written down before any result is scored.
 
@@ -87,7 +87,7 @@ Tasks 1–4 touch different files and share only the heavy-job lock. The orchest
 - [x] **Step 2 (Done): Join** the loaded `form4-transactions` and `insider-trades` rows to `sec-company-submissions` acceptance times, read-only.
 - [x] **Step 3 (Done): Measure** match rate by year, the rows excluded for impossible dates, and the lag between transaction date and public time.
 - [x] **Step 4 (Done): Report** whether backlog entries 1 (insider cluster buying) and 6 (Form 144 versus Form 4) can be tested, and what remains unverified. Use no strategy return.
-- [ ] **Step 5 (Running): Match by SEC bulk files.** Download the SEC bulk submissions or Form 3/4/5 files, join by accession number and report the match rate and the gap between trade and public time. Use no strategy return.
+- [x] **Step 5 (Done): Match by SEC bulk files.** Download the SEC bulk submissions or Form 3/4/5 files, join by accession number and report the match rate and the gap between trade and public time. Use no strategy return.
 
 ### Task 4: Small fixes
 

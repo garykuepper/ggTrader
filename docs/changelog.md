@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-12-12 UTC. Insider filing times. The SEC bulk submissions archive (1.59 GB, 11.5 million filing
+  rows) matched every one of 783,898 eligible live Form 4 rows by filing ID, and 779,774 (99.474%)
+  have one stated acceptance time; 4,124 rows have conflicting clocks and stay unmatched. Median gap
+  from trade to acceptance is 2 calendar days (90th percentile 4); 79.1% of filings were accepted
+  after 4 p.m. Eastern; none on a weekend. The retained insider file has no filing ID, so 0 of
+  3,469,826 rows match. [Bulk report](../research/audits/filing-timestamps/bulk/2026-12-12-filing-timestamps-bulk.md).
+
 - 2026-12-12 UTC. CI step "Evidence pins" had failed on every push since the B5 and C8 studies added
   pins: it still expected `MATCH=6,HISTORY-MATCH=18`, but `scripts/verify_pins.py` now measures
   `MATCH=12,MOVED-MATCH=4,HISTORY-MATCH=28,FAIL=0` (44 pins, none failing). Updated the expected

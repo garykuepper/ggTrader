@@ -100,7 +100,7 @@ The audit profiled McGill, the spread file, loaded SEC records, retained files a
 
 ## 2026-12-12 UTC: first source fixes
 
-Four lanes ran in parallel from the scoreboard. The financial-conditions index (B12) has a written, unscored rule but too little archived data, because FRED did not answer. The country-ETF idea (B2) has no testable entry: its surprise measure uses 20 minutes of later prices, and no delayed-entry events are verified. Insider filings could not be matched to SEC acceptance times in the loaded tables, so a bulk-file fix was started. The retained CRSP file matches the publisher copy. [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
+Four lanes ran in parallel from the scoreboard. The financial-conditions index (B12) has a written, unscored rule but too little archived data, because FRED did not answer. The country-ETF idea (B2) has no testable entry: its surprise measure uses 20 minutes of later prices, and no delayed-entry events are verified. Insider filings could not be matched to SEC acceptance times in the loaded tables; the SEC bulk archive then supplied a stated acceptance time for 99.474% of live Form 4 rows. The retained CRSP file matches the publisher copy. [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
 
 ## 2026-12-11 UTC: data-source scoreboard
 
