@@ -1,0 +1,49 @@
+{
+  "dataset_id": "meliodaz/crsp-with-mkt-ret-68-24",
+  "publisher_listed_bytes": 5263006843,
+  "publisher_file_creation_utc_as_listed": "2025-05-31T04:48:19.286000",
+  "publisher_version": null,
+  "manifest": "/media/thesix/ggTrader-data/data-source-small-fixes-2026-12-12-0701/MANIFEST.json",
+  "held": {
+    "path": "/media/thesix/ggTrader-data/market-data/crsp-kaggle/raw/crsp_data_dump_daily.csv",
+    "sha256": "6e11886168d81035b095f7576cd23765d6824b02fba2de7ea9067bd214b3592d",
+    "bytes": 5263006843,
+    "columns": [
+      "PERMNO",
+      "date",
+      "SHRCD",
+      "EXCHCD",
+      "PRC",
+      "RET",
+      "SHROUT",
+      "vwretd"
+    ],
+    "rows": 95844006,
+    "quoted_fields": false
+  },
+  "publisher": {
+    "path": "/media/thesix/ggTrader-data/data-source-small-fixes-2026-12-12-0701/crsp_data_dump_daily.csv",
+    "sha256": "6e11886168d81035b095f7576cd23765d6824b02fba2de7ea9067bd214b3592d",
+    "bytes": 5263006843,
+    "columns": [
+      "PERMNO",
+      "date",
+      "SHRCD",
+      "EXCHCD",
+      "PRC",
+      "RET",
+      "SHROUT",
+      "vwretd"
+    ],
+    "rows": 95844006,
+    "quoted_fields": false
+  },
+  "sha256_matches": true,
+  "rows_match": true,
+  "columns_match": true,
+  "first_differences": [],
+  "dataset_listing_last_updated": "2025-05-31T04:45:57.993000",
+  "dataset_listing_command": "kaggle datasets list --user meliodaz --search crsp-with-mkt-ret-68-24 --format json",
+  "disk_free_bytes_before_download": 4361496711168,
+  "required_free_bytes": 15789020529
+}
