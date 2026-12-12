@@ -1,0 +1,573 @@
+{
+  "study": "filing-timestamps",
+  "eval_start": "1900-01-01",
+  "eval_end": "2026-12-11",
+  "result": {
+    "live_schema": {
+      "measured_at_utc": "2026-12-12T06:50:18.637239+00:00",
+      "relations": {
+        "public.form4_transactions": {
+          "symbol": "text",
+          "issuer_cik": "integer",
+          "insider_cik": "integer",
+          "insider_name": "text",
+          "accession_number": "text",
+          "transaction_date": "date",
+          "transaction_code": "text",
+          "shares": "double precision",
+          "price_per_share": "double precision",
+          "acquired_disposed_code": "text",
+          "is_10b5_1_plan": "boolean",
+          "filing_date": "date"
+        },
+        "sec.filing_headers": {
+          "load_id": "bigint",
+          "accession": "text",
+          "cik": "bigint",
+          "form_type": "text",
+          "filed_date": "date",
+          "items": "ARRAY"
+        },
+        "sec.index_entries": {
+          "load_id": "bigint",
+          "quarter": "text",
+          "cik": "bigint",
+          "company_name": "text",
+          "form_type": "text",
+          "date_filed": "date",
+          "filename": "text"
+        },
+        "sec.index_entries_complete": {
+          "load_id": "bigint",
+          "quarter": "text",
+          "cik": "bigint",
+          "company_name": "text",
+          "form_type": "text",
+          "date_filed": "date",
+          "filename": "text"
+        }
+      },
+      "hypertable_bytes": {}
+    },
+    "form4": {
+      "rows": 783982,
+      "missing_date_rows": 0,
+      "outside_date_window_rows": 10,
+      "transaction_after_filing": 74,
+      "eligible_rows": 783898,
+      "eligible_distinct_accessions": 362941,
+      "matched_rows": 0,
+      "unmatched_rows": 783898,
+      "matched_filings": 0,
+      "match_by_year": [
+        {
+          "year": 1993,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1996,
+          "eligible_rows": 1,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1997,
+          "eligible_rows": 1,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1998,
+          "eligible_rows": 4,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1999,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2000,
+          "eligible_rows": 1,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2001,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2002,
+          "eligible_rows": 3,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2005,
+          "eligible_rows": 1,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2006,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2007,
+          "eligible_rows": 3,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2008,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2009,
+          "eligible_rows": 7,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2010,
+          "eligible_rows": 12,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2011,
+          "eligible_rows": 29,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2012,
+          "eligible_rows": 105,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2013,
+          "eligible_rows": 139,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2014,
+          "eligible_rows": 1301,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2015,
+          "eligible_rows": 59103,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2016,
+          "eligible_rows": 59320,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2017,
+          "eligible_rows": 60486,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2018,
+          "eligible_rows": 61408,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2019,
+          "eligible_rows": 64487,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2020,
+          "eligible_rows": 73160,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2021,
+          "eligible_rows": 86652,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2022,
+          "eligible_rows": 64946,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2023,
+          "eligible_rows": 61670,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2024,
+          "eligible_rows": 73931,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2025,
+          "eligible_rows": 70239,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2026,
+          "eligible_rows": 46879,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        }
+      ],
+      "calendar_day_lag": null,
+      "after_nyse_close_filings": 0,
+      "weekend_filings": 0,
+      "weekday_market_closed_filings": 0,
+      "code_p_rows": 19615,
+      "code_p_plan_true": 347,
+      "code_p_plan_false": 19268,
+      "code_p_plan_missing": 0
+    },
+    "insider_trades": {
+      "file": {
+        "path": "/media/thesix/ggTrader-data/market-data/kaggle/explore-2026-11-22/us-sec-insider-trading-dataset-3m-transactions/insider_transactions_us.parquet",
+        "sha256": "173380a7414a019c25e252dc77a0271f12d6d020ea676a5ad5d1ab35d8c954cf",
+        "bytes": 40918339
+      },
+      "columns": [
+        "date",
+        "action",
+        "shares",
+        "price",
+        "company",
+        "ticker",
+        "name",
+        "title"
+      ],
+      "rows": 3469846,
+      "missing_date_rows": 0,
+      "outside_date_window_rows": 20,
+      "eligible_rows": 3469826,
+      "eligible_distinct_accessions": 0,
+      "matched_rows": 0,
+      "unmatched_rows": 3469826,
+      "matched_filings": 0,
+      "match_by_year": [
+        {
+          "year": 1983,
+          "eligible_rows": 1,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1986,
+          "eligible_rows": 3,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1987,
+          "eligible_rows": 7,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1988,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1989,
+          "eligible_rows": 6,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1990,
+          "eligible_rows": 4,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1991,
+          "eligible_rows": 2,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1992,
+          "eligible_rows": 14,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1993,
+          "eligible_rows": 18,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1994,
+          "eligible_rows": 46,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1995,
+          "eligible_rows": 74,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1996,
+          "eligible_rows": 24,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1997,
+          "eligible_rows": 66,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1998,
+          "eligible_rows": 83,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 1999,
+          "eligible_rows": 111,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2000,
+          "eligible_rows": 247,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2001,
+          "eligible_rows": 452,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2002,
+          "eligible_rows": 421,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2003,
+          "eligible_rows": 548,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2004,
+          "eligible_rows": 1387,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2005,
+          "eligible_rows": 8915,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2006,
+          "eligible_rows": 396154,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2007,
+          "eligible_rows": 517551,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2008,
+          "eligible_rows": 370493,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2009,
+          "eligible_rows": 158314,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2010,
+          "eligible_rows": 158586,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2011,
+          "eligible_rows": 140413,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2012,
+          "eligible_rows": 142843,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2013,
+          "eligible_rows": 131996,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2014,
+          "eligible_rows": 129239,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2015,
+          "eligible_rows": 121711,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2016,
+          "eligible_rows": 106661,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2017,
+          "eligible_rows": 107508,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2018,
+          "eligible_rows": 122749,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2019,
+          "eligible_rows": 113412,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2020,
+          "eligible_rows": 125681,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2021,
+          "eligible_rows": 161456,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2022,
+          "eligible_rows": 107381,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2023,
+          "eligible_rows": 98418,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2024,
+          "eligible_rows": 114494,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2025,
+          "eligible_rows": 105713,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        },
+        {
+          "year": 2026,
+          "eligible_rows": 26622,
+          "matched_rows": 0,
+          "match_rate": 0.0
+        }
+      ],
+      "calendar_day_lag": null,
+      "after_nyse_close_filings": 0,
+      "weekend_filings": 0,
+      "weekday_market_closed_filings": 0
+    },
+    "submissions": {
+      "file": {
+        "path": "/media/thesix/ggTrader-data/market-data/kaggle/explore-2026-11-22/company-facts-2/submissions.csv",
+        "sha256": "8f56a6592663375551f80f05bdf2ff69d4db26d1362b7ffafc8e7b63c0e357b8",
+        "bytes": 23862138
+      },
+      "columns": [
+        "adsh",
+        "cik",
+        "sic",
+        "form",
+        "period",
+        "accepted",
+        "version",
+        "amendment_adsh",
+        "is_amended",
+        "ticker"
+      ],
+      "rows": 289381,
+      "forms": {
+        "10-Q": 210123,
+        "10-K": 67086,
+        "10-Q/A": 6355,
+        "10-K/A": 5817
+      },
+      "distinct_accessions": 289369,
+      "invalid_accession_rows": 0,
+      "accession_overlap_with_eligible_form4": 0
+    }
+  },
+  "provenance": {
+    "git_sha": "d41aabbe31677268d48ce34f24a5adb5c5642ab9",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}
