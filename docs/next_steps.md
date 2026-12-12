@@ -230,6 +230,8 @@ The data source verification programme is Running. Phase 1 (Source inventory) is
 
 The audit produced no load plan. The scoreboard gives the supported uses and the dates or other evidence still needed for historical tests. [Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
 
+Source fixes and first registered tests are Running. B12 (financial conditions) has a written, unscored rule but archived data for only 3 of 808 weekly decisions, because FRED did not answer; retry the archive fetch later. B2 (country ETFs after Fed announcements) found neither entry rule testable and is Done as an input check. The insider filing-time lane found no exact matches and is now trying the SEC bulk files. [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
+
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 

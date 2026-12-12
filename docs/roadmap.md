@@ -264,6 +264,15 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Cross-check values and public dates for the audit comparisons | Done | [Phase 5](superpowers/plans/2026-12-10-data-source-verification.md#task-9-phase-5-cross-checks) |
 | Publish verdicts and evidence for remaining blockers | Done | [Phase 6](superpowers/plans/2026-12-10-data-source-verification.md#task-10-phase-6-verdicts-and-unblock-list) |
 
+## Source fixes and first registered tests
+
+| Milestone | Status | Plan |
+|---|---|---|
+| B12 financial-conditions inputs and registered rule. The rule is written and unscored. The archive covers 3 of 808 weekly decisions because FRED did not answer | Running | [Task 1](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-1-b12-financial-conditions-inputs-and-registered-rule) and [brief](../research/allocation/financial-conditions-scaler/2026-12-11-financial-conditions-scaler-brief.md) |
+| B2 central-bank event inputs. 94 of 280 statement clocks are verified. Neither entry rule is registered | Done | [Task 2](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-2-b2-central-bank-event-inputs-and-registered-rule) and [brief](../research/stock-signals/fomc-country-etf-reaction/2026-12-11-fomc-country-etf-reaction-brief.md) |
+| Insider and SEC filing timestamps. The loaded tables gave zero exact matches. The SEC bulk-file fix is running | Running | [Task 3](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-3-insider-and-sec-filing-timestamps) and [report](../research/audits/filing-timestamps/2026-12-11-filing-timestamps.md) |
+| Small scoreboard fixes. The CRSP file matches the publisher copy | Done | [Task 4](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-4-small-fixes) and [addendum](../research/audits/data-source-verification/phases/2026-12-11-small-fixes.md) |
+
 ## B5 and C8 blocker resolution
 
 | Milestone | Status | Plan |

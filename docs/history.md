@@ -98,6 +98,10 @@ The source inventory counted local files and tables and recorded which entries g
 
 The audit profiled McGill, the spread file, loaded SEC records, retained files and forward collection. It recorded provisional verdicts with the evidence. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
+## 2026-12-12 UTC: first source fixes
+
+Four lanes ran in parallel from the scoreboard. The financial-conditions index (B12) has a written, unscored rule but too little archived data, because FRED did not answer. The country-ETF idea (B2) has no testable entry: its surprise measure uses 20 minutes of later prices, and no delayed-entry events are verified. Insider filings could not be matched to SEC acceptance times in the loaded tables, so a bulk-file fix was started. The retained CRSP file matches the publisher copy. [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
+
 ## 2026-12-11 UTC: data-source scoreboard
 
 Phase 6 (Verdicts and unblock list) completed the 61-source scoreboard and

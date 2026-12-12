@@ -1,5 +1,13 @@
 # Changelog
 
+- 2026-12-12 UTC. Source fixes, first pass. B12: a dated NFCI input builder with tests and an unscored
+  rule (cut SPY to 75% when the index is above zero and rising); only 5 archived releases were reachable,
+  covering 3 of 808 weekly decisions. B2: an event table of 280 Fed announcements, 94 with verified
+  statement clocks; neither entry rule is registered. Insider filings: zero exact acceptance-time
+  matches in the loaded tables. The retained `meliodaz` CRSP file has the same SHA-256 as the
+  publisher copy. No strategy return was scored.
+  [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
+
 - 2026-12-11 UTC. Completed independent review of the 61-source data verification scoreboard. Five
   sampled FOMC statement clocks match the official Board announcements.
   Historical publication remains unresolved for 35 held sources.

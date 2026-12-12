@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Planned. Task 1 (B12 financial-conditions inputs and registered rule), Task 2 (B2 central-bank event inputs and registered rule), Task 3 (insider and SEC filing timestamps) and Task 4 (small fixes) are not started.
+**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Running: the rule is written and unscored, and the archive covers 3 of 808 decisions because FRED did not answer. Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Running: the loaded tables gave zero exact matches and the SEC bulk-file fix is under way. Task 4 (small fixes) is Done.
 
 **Goal:** Fix the data sources the [scoreboard](../../../research/audits/data-source-verification/verdicts.csv) marks "usable with a fix" in the order that unblocks a strategy test, while each test's rule is written down before any result is scored.
 
@@ -53,12 +53,12 @@ Tasks 1–4 touch different files and share only the heavy-job lock. The orchest
 **Interfaces:**
 - Produces: `weekly_vintage_table(archive_dir: Path) -> pandas.DataFrame` with columns `release_date`, `observation_week`, `nfci`, one row per archived release and week; `value_known_on(table: pandas.DataFrame, decision_date: pandas.Timestamp) -> float | None` returning the newest value released on or before the decision date and `None` before 2011-05-25.
 
-- [ ] **Step 1: Fetch every archived weekly release.** Download the Chicago Fed's archived NFCI releases from 2011-05-25 onward to a new dated folder, with hashes and a manifest. Record any release that cannot be fetched.
-- [ ] **Step 2: Write the failing tests.** `test_value_known_on_ignores_later_releases`; `test_value_known_on_returns_none_before_first_release`; `test_revised_week_uses_release_in_force_on_decision_date`; `test_table_has_one_row_per_release_and_week`.
-- [ ] **Step 3: Build the vintage table** and run the tests.
-- [ ] **Step 4: Measure** how many weeks have more than one release and how large the revisions are, as a plain-words table.
-- [ ] **Step 5: Write the registered rule** in the study brief: one weekly rule built on the vintage table, the trim size, the restore rule, cost assumptions, the SPY comparison, the pinned `--eval-start` and `--eval-end`, and what counts as a result against SPY after costs and taxes. State what is not tested (ANFCI, high-yield spreads). Commit before any scored run.
-- [ ] **Step 6: Report** to the owner in plain words: the measured revisions, the rule, and the window it would use up.
+- [ ] **Step 1 (Running): Fetch every archived weekly release.** Download the Chicago Fed's archived NFCI releases from 2011-05-25 onward to a new dated folder, with hashes and a manifest. Record any release that cannot be fetched. Blocked so far: FRED and ALFRED did not answer; five releases are held.
+- [x] **Step 2 (Done): Write the failing tests.** `test_value_known_on_ignores_later_releases`; `test_value_known_on_returns_none_before_first_release`; `test_revised_week_uses_release_in_force_on_decision_date`; `test_table_has_one_row_per_release_and_week`.
+- [ ] **Step 3 (Running): Build the vintage table** and run the tests. Built and tested on the five-release sample only.
+- [ ] **Step 4 (Running): Measure** how many weeks have more than one release and how large the revisions are, as a plain-words table. Sample-only: 11 of 12 weeks revised, mean 0.022727, max 0.04 index units.
+- [x] **Step 5 (Done): Write the registered rule** in the study brief: one weekly rule built on the vintage table, the trim size, the restore rule, cost assumptions, the SPY comparison, the pinned `--eval-start` and `--eval-end`, and what counts as a result against SPY after costs and taxes. State what is not tested (ANFCI, high-yield spreads). Commit before any scored run.
+- [x] **Step 6 (Done): Report** to the owner in plain words: the measured revisions, the rule, and the window it would use up.
 
 ### Task 2: B2 central-bank event inputs and registered rule
 
@@ -68,12 +68,12 @@ Tasks 1–4 touch different files and share only the heavy-job lock. The orchest
 **Interfaces:**
 - Produces: `event_table(workbook: Path, calendar: Path) -> pandas.DataFrame` with columns `event_date`, `statement_time_et`, `surprise`, `etf_symbol`, `quote_window_start`, `quote_window_end`, `coverage_ok`.
 
-- [ ] **Step 1: Write the failing tests.** `test_event_dates_match_statement_clock`; `test_surprise_joined_by_event_date_only`; `test_missing_quote_window_marks_coverage_not_ok`; `test_statement_time_is_eastern_with_dst`.
-- [ ] **Step 2: Build the event table** from the San Francisco Fed workbook (`sffed-usmpd`) and the five checked statement clocks, then widen to the full workbook range only where each statement time is verified against the Board's release.
-- [ ] **Step 3: Measure same-window ETF quote coverage** for the country ETFs the rule would use, using a small free Alpaca sample, and record when each sampled bar became available.
-- [ ] **Step 4: Decide plainly** whether the event count supports either entry rule. If it does not, stop and report the count.
-- [ ] **Step 5: Write the registered rule** for the two entries separately (immediate entry; entry after the first 15–30 minute reaction), with pinned dates, costs and the SPY comparison. Commit before any scored run.
-- [ ] **Step 6: Report** to the owner in plain words.
+- [x] **Step 1 (Done): Write the failing tests.** `test_event_dates_match_statement_clock`; `test_surprise_joined_by_event_date_only`; `test_missing_quote_window_marks_coverage_not_ok`; `test_statement_time_is_eastern_with_dst`.
+- [x] **Step 2 (Done): Build the event table** from the San Francisco Fed workbook (`sffed-usmpd`) and the five checked statement clocks, then widen to the full workbook range only where each statement time is verified against the Board's release.
+- [x] **Step 3 (Done): Measure same-window ETF quote coverage** for the country ETFs the rule would use, using a small free Alpaca sample, and record when each sampled bar became available.
+- [x] **Step 4 (Done): Decide plainly** whether the event count supports either entry rule. If it does not, stop and report the count.
+- [ ] **Step 5 (Planned): Write the registered rule** for the two entries separately (immediate entry; entry after the first 15–30 minute reaction), with pinned dates, costs and the SPY comparison. Commit before any scored run. Not run: neither entry is testable, so no rule was registered.
+- [x] **Step 6 (Done): Report** to the owner in plain words.
 
 ### Task 3: Insider and SEC filing timestamps
 
@@ -83,19 +83,20 @@ Tasks 1–4 touch different files and share only the heavy-job lock. The orchest
 **Interfaces:**
 - Produces: `public_time_for(form4_rows: pandas.DataFrame, submissions: pandas.DataFrame) -> pandas.DataFrame` adding `accepted_at_utc`, `match_method`, `matched: bool`, never matching on ticker alone.
 
-- [ ] **Step 1: Write the failing tests.** `test_match_uses_accession_not_ticker`; `test_unmatched_rows_stay_unmatched`; `test_acceptance_time_converted_from_eastern_to_utc`; `test_events_with_known_bad_dates_excluded`.
-- [ ] **Step 2: Join** the loaded `form4-transactions` and `insider-trades` rows to `sec-company-submissions` acceptance times, read-only.
-- [ ] **Step 3: Measure** match rate by year, the rows excluded for impossible dates, and the lag between transaction date and public time.
-- [ ] **Step 4: Report** whether backlog entries 1 (insider cluster buying) and 6 (Form 144 versus Form 4) can be tested, and what remains unverified. Use no strategy return.
+- [x] **Step 1 (Done): Write the failing tests.** `test_match_uses_accession_not_ticker`; `test_unmatched_rows_stay_unmatched`; `test_acceptance_time_converted_from_eastern_to_utc`; `test_events_with_known_bad_dates_excluded`.
+- [x] **Step 2 (Done): Join** the loaded `form4-transactions` and `insider-trades` rows to `sec-company-submissions` acceptance times, read-only.
+- [x] **Step 3 (Done): Measure** match rate by year, the rows excluded for impossible dates, and the lag between transaction date and public time.
+- [x] **Step 4 (Done): Report** whether backlog entries 1 (insider cluster buying) and 6 (Form 144 versus Form 4) can be tested, and what remains unverified. Use no strategy return.
+- [ ] **Step 5 (Running): Match by SEC bulk files.** Download the SEC bulk submissions or Form 3/4/5 files, join by accession number and report the match rate and the gap between trade and public time. Use no strategy return.
 
 ### Task 4: Small fixes
 
-- [ ] **Step 1: Fingerprint** the held `meliodaz-crsp-68-24` CSV against the publisher's copy and record the result in the scoreboard row.
-- [ ] **Step 2: Check** the Stooq instrument IDs and earliest observations named in its scoreboard row, and the `arandkei` exits against an independent history.
-- [ ] **Step 3: Update** the three scoreboard rows with the measured result, keeping the original verdict text as history.
+- [x] **Step 1 (Done): Fingerprint** the held `meliodaz-crsp-68-24` CSV against the publisher's copy and record the result in the scoreboard row. Identical SHA-256, size and records.
+- [x] **Step 2 (Done): Check** the Stooq instrument IDs and earliest observations named in its scoreboard row, and the `arandkei` exits against an independent history. Stooq and Arandkei questions stay open in the addendum.
+- [x] **Step 3 (Done): Update** the three scoreboard rows with the measured result, keeping the original verdict text as history. Recorded in an addendum; the original `verdicts.csv` text stays as history.
 
 ### Orchestrator steps
 
-- [ ] **Step 1: Owner review.** Show each lane's registered rule in plain words with a recommendation. Score a rule only after the owner approves it.
-- [ ] **Step 2: Integrate** each lane, run `scripts/run_tests.sh --full` once, and merge by SHA with the owner's OK.
-- [ ] **Step 3: Docs.** Update the roadmap, next steps, changelog and history for each finished task.
+- [x] **Step 1 (Done): Owner review.** Show each lane's registered rule in plain words with a recommendation. Score a rule only after the owner approves it. The owner approved merging the lanes on 2026-12-12; B12 and B2 have no rule to score yet.
+- [ ] **Step 2 (Running): Integrate** each lane, run `scripts/run_tests.sh --full` once, and merge by SHA with the owner's OK. Merged locally; full suite and CI pending.
+- [x] **Step 3 (Done): Docs.** Update the roadmap, next steps, changelog and history for each finished task.
