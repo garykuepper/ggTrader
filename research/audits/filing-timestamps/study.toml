@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "filing-timestamps"
+category = "audits"
+placement_rule = 3
+question = "Can the held insider trades be linked to historical SEC acceptance clocks by filing identifier?"
+kind = "audit"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-11-filing-timestamps-brief.md"
+reports = []
+results = []
+uses_lib = []
+allow_paper_imports = false
