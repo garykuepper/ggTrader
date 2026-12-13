@@ -1,0 +1,14 @@
+# Study card. Read by scripts/study.py check; edit by hand.
+id = "insider-cluster-filed-time"
+category = "stock-signals"
+placement_rule = 9
+question = "Does a three-insider purchase cluster identify stocks worth buying after its Form 4 acceptance?"
+kind = "event"
+status = "open"
+verdict = ""
+aliases = []
+brief = "2026-12-12-insider-cluster-filed-time-brief.md"
+reports = []
+results = []
+uses_lib = []
+allow_paper_imports = false
