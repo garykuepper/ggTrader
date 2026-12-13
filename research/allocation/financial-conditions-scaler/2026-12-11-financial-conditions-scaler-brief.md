@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. The owner approved one scored run subject to the checks and the amendments below. The [SPY price reconstruction check](2026-12-12-financial-conditions-scaler.md#owner-approved-reconstruction-check-2026-12-1213) failed, so the comparison remains unscored.
+**Status** Rule recorded before scoring. The owner approved one scored run subject to the checks and the amendments below. The first price reconstruction failed. The direct Yahoo shows the saved close on every reference date.
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
@@ -89,3 +89,11 @@ The owner approved the following changes to the price sources and dividend tax t
 1. Reconstruct the actual SPY opening and closing prices from the database's dividend-adjusted Yahoo bars by reversing the cash adjustments using the 62 State Street distributions and the dates on which entitlement began. Confirm that SPY had no share splits in the window. Compare the reconstructed close on 2011-06-13 with the saved A23 reference of $127.70 and check several additional saved closes. Use a tolerance of $0.02 per share. Stop and report the measured gaps if the reconstruction fails verification.
 2. Fill the 20 missing trading sessions from 2026-11-06 through 2026-12-04 with as-traded opens and closes from the repository's free market-data providers. Cross-check one or two overlapping sessions against the database. Use read-only access and retain the response data and its SHA-256 hash in a new dated folder under `/media/thesix/ggTrader-data/` with a `MANIFEST.json`.
 3. Treat every SPY cash distribution as a qualified dividend taxed at 20% in both portfolios. This is a modeling assumption without verification against the issuer's dated tax classifications. Apply the other portfolio and accounting rules in §4, including reinvestment at the next open, the highest-cost-first tax lots, wash sales, annual tax payment, zero yield on idle cash and liquidation at the same closing price.
+
+### Direct as-traded price source, 2026-12-12 Pacific / 2026-12-13 UTC
+
+The reconstruction in the preceding amendment failed its $0.02 close check. Use unadjusted Yahoo Finance opens and closes directly for the whole window, including the 20 sessions absent from the database. The as-traded Yahoo closes must match every saved reference close within $0.02 per share. Check Yahoo's cash adjustment ratios against its dividends and against the database's adjusted prices, record the largest difference, and confirm no split in the Yahoo split series. Keep the failed reconstruction as evidence.
+
+Use Yahoo's dividend amounts and ex-dates. The payout amounts from State Street disagreed with Yahoo, so use the issuer workbook for payable dates only after matching each Yahoo ex-date one-to-one. Book qualified dividend income in the ex-date year and release its cash on the payable date. The December distributions paid in January thus belong to the prior year for this model. Reinvest payable cash at the following open, or include it in a target change at that open. The 20% dividend tax remains an assumption for both portfolios.
+
+Use illustrative starting cash of $100,000 and allow fractional SPY shares so the targets can be compared on the same basis. Count each purchase or sale as one trade, including tax-funding sales and terminal liquidation. Track dividends owed in the account value, and use only available cash for purchases. Pay the prior calendar year's assessed tax before any scheduled trading at the first open of the new year. Report the cost-free and tax-free curves alongside the taxable comparison, using the same target schedule and execution dates. For the taxable daily equity curve, mark the proceeds if all SPY were sold that day, including exit costs and estimated taxes. Use the actual settled liquidation on the last close.
