@@ -6,9 +6,9 @@
 
 ## 1. Executive Summary & Core Engine Audit
 
-B12 remains unscored for June 13, 2011 through December 4, 2026. The owner approved one comparison against holding SPY, the fund that tracks the S&P 500. The rule keeps 25% in cash when the Chicago Fed's National Financial Conditions Index is above zero and rising, and otherwise uses the target specified in the brief. The dated index readings cover all 808 Thursday decisions under the owner's four-date carry-forward amendment. [Registered brief](2026-12-11-financial-conditions-scaler-brief.md) · [Raw input-check JSON](_b12_score_input_check.json)
+B12 remains unscored for June 13, 2011 through December 4, 2026. Reversing the dividend adjustments in the SPY price data missed the allowed $0.02 per share on four of five reference dates. The first close came out $0.5550 above the reference, and the largest measured gap was $1.4619. The owner approved stopping before scoring if this check failed. [Registered brief](2026-12-11-financial-conditions-scaler-brief.md) · [Raw reconstruction check](_b12_price_reconstruction_check.json)
 
-The required SPY market data is incomplete. The database lacks the last 20 regular trading sessions and its first close differs from the saved unadjusted close by $29.85 per share. State Street's historical distribution workbook supplies payout dates and amounts, while dated tax classifications for the full period and complete split coverage still need verification. A split changes the number of shares without changing the value held. [Raw input-check JSON](_b12_score_input_check.json) · [Database price conventions](../../../docs/superpowers/specs/2026-11-25-database-consolidation-design.md#54-stage-c-small-reference-series)
+The rule keeps 25% in cash when the Chicago Fed's National Financial Conditions Index is above zero and rising, and otherwise uses the target specified in the brief. The dated index readings cover all 808 Thursday decisions under the owner's four-date carry-forward amendment. The benchmark is holding SPY, the fund that tracks the S&P 500. [Registered brief](2026-12-11-financial-conditions-scaler-brief.md) · [Raw input-check JSON](_b12_score_input_check.json)
 
 ## 2. Quantitative Performance Context
 
@@ -22,6 +22,20 @@ The required SPY market data is incomplete. The database lacks the last 20 regul
 
 The exact missing sessions, payout dates and input hashes are in the [raw input-check JSON](_b12_score_input_check.json). The historical [ETF source audit](../../audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md) separately found four SPY records in the issuer's 2025 tax workbook and did not verify a complete calendar-year tax series. The issuer's fiscal 2026 report says complete information will accompany its 2026 tax reporting. [SPY fiscal 2026 annual report, U.S. federal tax information](https://www.sec.gov/Archives/edgar/data/884394/000119312526480231/d149828dn30d.htm)
 
+### Owner-approved reconstruction check, 2026-12-12/13
+
+The check used all 62 SPY payouts from the pinned State Street workbook to reverse Yahoo's published dividend adjustments for opens and closes. It began with the last database bar on 2026-11-05, after the last payout's entitlement date, and worked backwards. Two public action histories report zero SPY splits. A split changes the number of shares without changing the value held. [Yahoo adjustment method](https://help.yahoo.com/kb/SLN28256.html) · [Finabase split history](https://finabase.io/symbol/spy/dividends#stock-splits) · [QuoteLinks split history](https://www.quotelinks.com/chart/spy.html)
+
+| Session | Reconstructed close | Saved A23 close | Difference per share | Within $0.02 |
+|---|---:|---:|---:|---|
+| 2011-06-13 | $128.2550 | $127.7000 | +$0.5550 | No |
+| 2016-06-13 | $208.8898 | $208.4500 | +$0.4398 | No |
+| 2021-06-14 | $426.2474 | $425.2600 | +$0.9874 | No |
+| 2025-06-13 | $598.4619 | $597.0000 | +$1.4619 | No |
+| 2026-10-23 | $759.9700 | $759.9700 | $0.0000 | Yes |
+
+The prescribed stop came before fetching the 20 missing sessions or replaying either portfolio. Under the amendment, a future score would treat every SPY cash payout as a qualified dividend taxed at 20% in both portfolios. That assumption replaces the requirement to verify the issuer's dated dividend tax classifications for this comparison. [Accounting amendment](2026-12-11-financial-conditions-scaler-brief.md#owner-approved-accounting-amendment-2026-12-1213) · [Raw reconstruction check](_b12_price_reconstruction_check.json)
+
 No B12 or SPY portfolio was scored for this comparison. Annualized return, the equivalent compound return per year, and its difference from SPY are unavailable. The same applies to the worst fall from a prior peak, Sharpe ratio (return relative to day-to-day variability), terminal account value, portfolio trades, costs, taxes, and the share of replayed weeks at 75% SPY. Whether B12 beat SPY remains unknown.
 
 ## 3. Actionable Research Directions
@@ -30,11 +44,11 @@ The input checker selects the two newest consecutive Friday readings from the la
 
 ## 4. Completed Research Work
 
-The dated index input passed under the owner's amendment. The older input audit preserves the four fresh-release failures as originally measured. The SPY data check blocked the comparison before any portfolio trades were calculated. The registered window has zero scored runs. [Original NFCI input audit](_nfci_input_audit.json) · [B12 input check](_b12_score_input_check.json)
+The dated index input passed under the owner's amendment. The older input audit preserves the four fresh-release failures as originally measured. The amended SPY reconstruction check blocked the comparison before any portfolio trades were calculated. The registered window has zero scored runs. [Original NFCI input audit](_nfci_input_audit.json) · [B12 reconstruction check](_b12_price_reconstruction_check.json)
 
 ## 5. Operational Roadmap
 
-The registered score requires full-window as-traded SPY openings and closes, verified split coverage and a complete dated issuer dividend tax record. The payout file and the price check alone leave those requirements open. The input checker has no trade replay. The study-specific accounting integration and synthetic execution checks remain to be built once those sources can support the brief. [Registered portfolio and accounting rules](2026-12-11-financial-conditions-scaler-brief.md#4-portfolio-and-accounting)
+The registered score requires usable as-traded SPY openings and closes for the full window. The reconstruction failed the owner's price check. The study-specific accounting integration and synthetic execution checks remain to be built once the price evidence can support the brief. [Accounting amendment](2026-12-11-financial-conditions-scaler-brief.md#owner-approved-accounting-amendment-2026-12-1213)
 
 ## 6. Contrarian Evaluation & Parked Research
 

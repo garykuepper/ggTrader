@@ -2,6 +2,13 @@
 
 BLOCKED
 
+## Accounting amendment and price check
+
+- `442edd77` committed the owner's accounting amendment before the check. The amended score would treat every SPY cash payout as qualified at 20% in both portfolios. This is a model assumption without verification against dated issuer classifications.
+- `252d5a6e` added the tested price reconstruction. It reverses Yahoo's cash adjustments for opens and closes with the 62 pinned State Street payouts. Two action histories showed no SPY splits. [Yahoo adjustment method](https://help.yahoo.com/kb/SLN28256.html) · [Finabase](https://finabase.io/symbol/spy/dividends#stock-splits) · [QuoteLinks](https://www.quotelinks.com/chart/spy.html)
+- The check failed on four of five fixed reference dates at the $0.02 tolerance. The opening-date close was $128.25501649 against $127.69999695, a +$0.55501954 gap. Other gaps were +$0.43981326 on 2016-06-13, +$0.98742030 on 2021-06-14, +$1.46188749 on 2025-06-13 and $0.00 on 2026-10-23. [Raw reconstruction check](../../../research/allocation/financial-conditions-scaler/_b12_price_reconstruction_check.json)
+- The owner-approved stop came before the 20-session provider backfill, taxable replay implementation or a scored run. The approved comparison still has zero attempts. The input gate ran under `scripts/run_capped.sh` with both registered date flags and returned exit 2 after writing the failed checks. No database writes, orders or changes to production.
+
 ## What was delivered
 
 - `3ef33c98` registered the owner-approved carry-forward amendment before any implementation work.
@@ -17,15 +24,15 @@ BLOCKED
 
 ## Verification
 
-- `scripts/run_tests.sh research/allocation/financial-conditions-scaler/code/tests -q` passed all 15 study tests, seven existing and eight new.
-- `scripts/run_tests.sh tests/scripts/test_scripts_have_help.py -q -k check_score_inputs` passed both driver checks, with 361 unrelated tests deselected.
+- The targeted study path passed 17 tests, seven existing and ten new for the two B12 input checks.
+- The repository help test passed all four cases selected for the two B12 drivers.
 - `scripts/study.py check`, repository-wide `ruff check .`, Ruff formatting for the study, and `git diff --check` passed.
-- The eight new study tests imply an updated floor of 3,214 from 3,206 at the base. Only the targeted collection and tests were run here. The shared floor remains for the lead to update.
+- The ten new study tests imply an updated floor of 3,216 from 3,206 at the base. Only the targeted collection and tests were run here. The shared floor remains for the lead to update.
 - Self-review only. Full suite, independent review, full SPY coverage, and taxable portfolio replay remain unverified. No orders, database writes, production changes, push, or merge.
 
 ## Shared documentation for the lead
 
-- `docs/roadmap.md:271` and `docs/next_steps.md:233`. Keep the B12 milestone open. Owner approved the four holds and the dated NFCI input now covers all 808 decisions. One score remains pending. SPY is missing 20 sessions and still requires verified as-traded prices, split coverage, and dated dividend tax classifications.
+- `docs/roadmap.md:271` and `docs/next_steps.md:233`. Keep the B12 milestone open. The dated NFCI input covers all 808 decisions with the four approved holds. The amended SPY reconstruction failed four of five reference closes by $0.44 to $1.46 against a $0.02 tolerance. The 20-session backfill and score were unrun.
 - `docs/superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md:5`, `:56`, `:58`, `:59` and `:100`. Record the completed archive and owner decision. The score remains blocked on SPY evidence. Keep numbered step checkboxes aligned with status.
-- `docs/changelog.md:12`. Add a dated entry for the preflight, the four allowed carry dates, and the measured SPY input gaps. Retain the prior audit and timeline as history.
-- `tests/tiers.py:31`. Expected floor `STUDIES_MIN_COLLECTED = 3214` after this branch alone. Recount if combining changes.
+- `docs/changelog.md:12`. Record the amendments, the failed reconstruction, and zero scored runs. Retain the prior audit and timeline as history.
+- `tests/tiers.py:31`. Expected floor `STUDIES_MIN_COLLECTED = 3216` after this branch alone. Recount if combining changes.

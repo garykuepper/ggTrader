@@ -6,18 +6,18 @@ The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the r
 
 ## Check the scoring inputs
 
-The [input check report](2026-12-12-financial-conditions-scaler.md) records the missing SPY sessions, the price discrepancy, and the remaining split and tax evidence gaps. The registered comparison remains unscored. From a host virtual environment with the research database connection configured, reproduce the input check with the local source files listed below.
+The [input check report](2026-12-12-financial-conditions-scaler.md) records the missing SPY sessions and the four close checks that failed after reversing dividend adjustments. The registered comparison remains unscored. From a host virtual environment with the research database connection configured, reproduce the reconstruction check with the local source files listed below.
 
 ```sh
 scripts/run_capped.sh .venv/bin/python \
-  research/allocation/financial-conditions-scaler/code/check_score_inputs.py \
+  research/allocation/financial-conditions-scaler/code/check_price_reconstruction.py \
   --eval-start 2011-06-13 --eval-end 2026-12-04 \
   --issuer-distributions /media/thesix/ggTrader-data/b5-ledger-backups/20261212T015009Z/prospective-b5-2026-12-11/issuer/ssga-8a040bab43d2.xlsx \
   --reference-prices /home/flynn/ggTrader/data/external/a23_inputs/SPY.csv \
-  --out /tmp/b12-score-input-check.json
+  --out /tmp/b12-price-reconstruction-check.json
 ```
 
-The driver exits 2 after writing the input check to record the scoring block. The [saved JSON](_b12_score_input_check.json) identifies the original source files by hash.
+The driver exits 2 when any saved close misses the $0.02 tolerance. The [saved reconstruction check](_b12_price_reconstruction_check.json) identifies the source files by hash. The [initial input check](_b12_score_input_check.json) records the missing sessions and the dated NFCI coverage.
 
 ## Rebuild the input table
 
