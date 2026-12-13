@@ -4,14 +4,15 @@ Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
 The rule is registered and **unscored**. SPY passed the amended price check.
-Yahoo rate-limited the direct stock capture before returning quotes, and the
-verified stock inputs fell short of the fixed 120-entry minimum. This study
-covers individual stock selection (placement row 9). The July 2026 analysis
-remains in its original study.
+Yahoo rate-limited the single authorized fresh retry before returning stock
+quotes. The verified stock inputs fell short of the fixed 120-entry minimum.
+This study covers individual stock selection (placement row 9). The July
+2026 analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
 - [Re-score input-check report](2026-12-13-insider-cluster-filed-time.md)
+- [Fresh Yahoo retry record](_direct_yahoo_retry_input_check.json)
 - [Raw direct Yahoo check](_direct_yahoo_input_check.json)
 - [Raw amended input checks](_amended_score_preflight.json)
 - [Raw original input checks](_score_preflight.json)

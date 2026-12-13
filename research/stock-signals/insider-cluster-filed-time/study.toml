@@ -17,6 +17,7 @@ results = [
     "_score_preflight.json",
     "_amended_score_preflight.json",
     "_direct_yahoo_input_check.json",
+    "_direct_yahoo_retry_input_check.json",
 ]
 uses_lib = []
 allow_paper_imports = false
