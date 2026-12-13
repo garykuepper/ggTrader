@@ -1,5 +1,14 @@
 # Changelog
 
+- 2026-12-12 UTC. Insider cluster buying, registered with verified filing times (not scored). A new
+  study fixes the rule before any return is seen: the third distinct insider with an open-market
+  purchase (code P) within 14 days, entry at the first regular open after the SEC acceptance time,
+  126-session hold, at most ten positions, rest in SPY, 0.05% fee plus 0.05% slippage, window
+  2015-01-02 to 2024-12-31 (overlaps the July 2026 study, so a score would re-score seen dates).
+  Coverage: 343 S&P 500 clusters; 335 have a price series, 333 an entry open price; 146 possible
+  entries after position limits; 295 clusters rely on a filing whose trading-plan flag is
+  unverifiable. [Brief](../research/stock-signals/insider-cluster-filed-time/2026-12-12-insider-cluster-filed-time-brief.md).
+
 - 2026-12-12 UTC. B12 financial-conditions archive. The FRED API (free key) returned 807 release
   dates (2011-05-25 to 2026-12-02) and 333,178 as-published readings of the Chicago Fed financial
   conditions index (NFCI) for 818 weeks. 817 of 818 weeks were revised after first publication; the

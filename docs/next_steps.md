@@ -232,6 +232,8 @@ The audit produced no load plan. The scoreboard gives the supported uses and the
 
 Source fixes and first registered tests are Running (B12 is the open lane). B12 (financial conditions) has a written, unscored rule and now the full archive (FRED API, owner's free key): 808 of 808 weekly decisions have a reading and 804 meet the input checks; four weeks (2012-11-01, 2020-01-02, 2022-12-22, 2022-12-29) had no new release, so the rule needs an owner-approved fallback for them before one scored run. B2 (country ETFs after Fed announcements) found neither entry rule testable and is Done as an input check. The insider filing-time lane is Done: the SEC bulk file gives a stated acceptance time for 99.474% of live Form 4 rows (median gap 2 days from trade to acceptance, 79% accepted after 4 p.m. Eastern); the retained insider file has no filing ID and cannot be matched. Backlog entries 1 and 6 can now be briefed with a verified public time for each Form 4 event; entry 6 still needs a dated Form 144 source for its comparison. [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
 
+The insider cluster-buying rule (backlog entry 1) is registered with verified filing times and not scored: 343 S&P 500 clusters in 2015-2024, 146 possible entries after the ten-position limit. 295 clusters depend on a filing whose trading-plan flag cannot be verified, and one possible entry came 119 seconds after acceptance, so public visibility before the open is unproven. It awaits owner approval before one scored run.
+
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
