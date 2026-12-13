@@ -81,3 +81,11 @@ The rule beats SPY only if its annualized return after trading costs and taxes i
 ### Owner-approved amendment, 2026-12-12
 
 The owner approved scoring the rule once from 2011-06-13 through 2026-12-04 against SPY on the same dates after costs and taxes. For the Thursday decisions on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29, carry forward the previous week's target because there was no new release. This creates no target-change trade. Use only information available by each Thursday cutoff. The new-release check still applies on every other decision date, and the other registered checks still apply. The rule has yet to be scored.
+
+### Owner-approved accounting amendment, 2026-12-12/13
+
+The owner approved the following changes to the price sources and dividend tax treatment. The weekly rule, evaluation dates, trading costs, tax rates and single-score limit stay as registered.
+
+1. Reconstruct the actual SPY opening and closing prices from the database's dividend-adjusted Yahoo bars by reversing the cash adjustments using the 62 State Street distributions and the dates on which entitlement began. Confirm that SPY had no share splits in the window. Compare the reconstructed close on 2011-06-13 with the saved A23 reference of $127.70 and check several additional saved closes. Use a tolerance of $0.02 per share. Stop and report the measured gaps if the reconstruction fails verification.
+2. Fill the 20 missing trading sessions from 2026-11-06 through 2026-12-04 with as-traded opens and closes from the repository's free market-data providers. Cross-check one or two overlapping sessions against the database. Use read-only access and retain the response data and its SHA-256 hash in a new dated folder under `/media/thesix/ggTrader-data/` with a `MANIFEST.json`.
+3. Treat every SPY cash distribution as a qualified dividend taxed at 20% in both portfolios. This is a modeling assumption without verification against the issuer's dated tax classifications. Apply the other portfolio and accounting rules in §4, including reinvestment at the next open, the highest-cost-first tax lots, wash sales, annual tax payment, zero yield on idle cash and liquidation at the same closing price.
