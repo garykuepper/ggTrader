@@ -9,12 +9,27 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from capture_yahoo_stock_inputs import USER_AGENT, ProviderSignal, PublicSession, capture
+from capture_yahoo_stock_inputs import (
+    USER_AGENT,
+    MemoryCache,
+    ProviderSignal,
+    PublicSession,
+    capture,
+)
 from requests import PreparedRequest, Response, Session
 
 from ggTrader.utils.manifest import sha256_file
 
 pytestmark = pytest.mark.study
+
+
+def test_memory_cache_reuses_only_the_current_anonymous_cookie() -> None:
+    """Preserve the anonymous cookie between setup calls without using a token file."""
+    cache = MemoryCache(cookies=True)
+    assert cache.lookup("curlCffi") is None
+    cache.store("curlCffi", {"synthetic": "anonymous"})
+    assert cache.lookup("curlCffi") == {"cookie": {"synthetic": "anonymous"}}
+    assert MemoryCache(cookies=True).lookup("curlCffi") is None
 
 
 @pytest.mark.parametrize("status", [401, 403, 429])

@@ -88,15 +88,22 @@ class PublicSession(Session):
         return response
 
 
-class NoDiskCache:
-    """Keep this public capture independent of any previously cached account state."""
+class MemoryCache:
+    """Keep the library's anonymous session state in memory and out of existing caches."""
 
-    def lookup(self, _: str) -> None:
-        """Report a cache miss without opening a file."""
-        return None
+    def __init__(self, *, cookies: bool = False) -> None:
+        """Select yfinance's cookie or timezone lookup convention."""
+        self.cookies = cookies
+        self.values: dict[str, Any] = {}
 
-    def store(self, _key: str, _value: Any) -> None:
-        """Discard data offered to the persistent cookie and timezone caches."""
+    def lookup(self, key: str) -> Any:
+        """Read only values obtained by this public session."""
+        value = self.values.get(key)
+        return {"cookie": value} if self.cookies and value is not None else value
+
+    def store(self, key: str, value: Any) -> None:
+        """Retain an anonymous cookie or timezone without opening a file."""
+        self.values[key] = value
 
 
 def select_symbols(path: Path) -> tuple[list[str], dict[str, Any], int]:
@@ -192,11 +199,10 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
     yf.config.debug.hide_exceptions = False
     yf.config.network.retries = 0
-    disk = NoDiskCache()
     with (
         PublicSession() as session,
-        patch.object(yf.cache, "get_cookie_cache", return_value=disk),
-        patch.object(yf.cache, "get_tz_cache", return_value=disk),
+        patch.object(yf.cache, "get_cookie_cache", return_value=MemoryCache(cookies=True)),
+        patch.object(yf.cache, "get_tz_cache", return_value=MemoryCache()),
     ):
 
         def fetch(symbol: str) -> pd.DataFrame:
