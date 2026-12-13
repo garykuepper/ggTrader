@@ -9,9 +9,44 @@ from ggTrader.utils.study import bootstrap
 
 bootstrap(__file__)
 
-from vintages import value_known_on, weekly_vintage_table  # noqa: E402
+from audit import measure  # noqa: E402
+from vintages import api_vintage_table, value_known_on, weekly_vintage_table  # noqa: E402
 
 pytestmark = pytest.mark.study
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def test_fred_recording_uses_vintages_and_excludes_cutoff_snapshot() -> None:
+    """Recorded releases preserve revisions and omit an artificial end date."""
+    table = api_vintage_table(FIXTURES / "observations.json", FIXTURES / "vintage_dates.json")
+    assert table["release_date"].max() == pd.Timestamp("2011-06-08")
+    assert value_known_on(table, pd.Timestamp("2011-05-25")) == -0.60
+    assert value_known_on(table, pd.Timestamp("2011-06-08")) == -0.55
+    assert not table.duplicated(["release_date", "observation_week"]).any()
+
+
+def test_fred_recording_rejects_incomplete_pages(tmp_path: Path) -> None:
+    """A truncated response must never be treated as the full archive."""
+    import json
+
+    raw = json.loads((FIXTURES / "observations.json").read_text())
+    raw["count"] += 1
+    path = tmp_path / "truncated.json"
+    path.write_text(json.dumps(raw))
+    with pytest.raises(ValueError, match="complete"):
+        api_vintage_table(path, FIXTURES / "vintage_dates.json")
+
+
+def test_coverage_does_not_treat_old_release_as_fresh() -> None:
+    """Recorded readings stay available but fail when the next release is missing."""
+    table = api_vintage_table(FIXTURES / "observations.json", FIXTURES / "vintage_dates.json")
+    result = measure(table)
+    assert result["decisions_with_latest_reading"] == 808
+    assert result["decisions_meeting_registered_input_checks"] == 1
+    assert result["failed_decisions"][0] == [
+        "2011-06-16",
+        "no new release since prior Thursday",
+    ]
 
 
 @pytest.fixture

@@ -1,0 +1,14 @@
+{
+  "realtime_start": "2011-05-25",
+  "realtime_end": "2026-12-04",
+  "order_by": "vintage_date",
+  "sort_order": "asc",
+  "count": 3,
+  "offset": 0,
+  "limit": 10000,
+  "vintage_dates": [
+    "2011-05-25",
+    "2011-06-02",
+    "2011-06-08"
+  ]
+}

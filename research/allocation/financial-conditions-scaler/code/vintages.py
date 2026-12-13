@@ -1,5 +1,6 @@
 """Read dated NFCI releases without using later revisions."""
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -9,6 +10,40 @@ import pandas as pd
 FIRST_RELEASE = date(2011, 5, 25)
 RELEASE_FILE_PREFIX = "alfred-nfci-"
 COLUMNS = ["release_date", "observation_week", "nfci"]
+
+
+def api_vintage_table(observations_path: Path, dates_path: Path) -> pd.DataFrame:
+    """Convert complete FRED snapshots into dated rows, excluding synthetic cutoffs."""
+    raw = json.loads(observations_path.read_text(encoding="utf-8"))
+    dates = json.loads(dates_path.read_text(encoding="utf-8"))
+    observations = raw["observations"]
+    if raw["output_type"] != 2 or raw["offset"] != 0 or raw["count"] != len(observations):
+        raise ValueError("expected a complete output_type=2 observations response")
+    vintages = dates["vintage_dates"]
+    if (
+        dates["offset"] != 0
+        or dates["count"] != len(vintages)
+        or len(set(vintages)) != len(vintages)
+    ):
+        raise ValueError("expected a complete, unique vintage-date response")
+    wide = pd.DataFrame(observations).set_index("date")
+    expected = {"NFCI_" + item.replace("-", ""): item for item in vintages}
+    if not set(expected).issubset(wide.columns) or not wide.index.is_unique:
+        raise ValueError("observations do not contain each vintage and a unique week")
+    wide = wide[list(expected)].rename(columns=expected).rename_axis("observation_week")
+    table = wide.stack().rename("nfci").reset_index()
+    table.columns = ["observation_week", "release_date", "nfci"]
+    table = table.loc[table["nfci"].notna() & table["nfci"].ne(".")].copy()
+    table["nfci"] = pd.to_numeric(table["nfci"], errors="raise")
+    for column in COLUMNS[:2]:
+        table[column] = pd.to_datetime(table[column], format="%Y-%m-%d")
+    if (
+        table["observation_week"].dt.day_of_week.ne(4).any()
+        or table["observation_week"].gt(table["release_date"]).any()
+        or not np.isfinite(table["nfci"]).all()
+    ):
+        raise ValueError("invalid observation date or value")
+    return table[COLUMNS].sort_values(COLUMNS[:2], ignore_index=True)
 
 
 def _read_release(path: Path) -> pd.DataFrame:
