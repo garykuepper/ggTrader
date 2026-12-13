@@ -1,5 +1,15 @@
 # Changelog
 
+- 2026-12-12 UTC. B12 financial-conditions archive. The FRED API (free key) returned 807 release
+  dates (2011-05-25 to 2026-12-02) and 333,178 as-published readings of the Chicago Fed financial
+  conditions index (NFCI) for 818 weeks. 817 of 818 weeks were revised after first publication; the
+  mean absolute change is 0.154 index units and the largest is 0.537 (week ending 2020-03-06), far
+  more than the 0.023 seen in the earlier five-release sample. 808 of 808 weekly decisions have a
+  latest reading; 804 meet the rule's input checks, and four have no new release since the previous
+  Thursday. FRED omits releases with no data change, and same-day release times are unverified.
+  The registered rule is unchanged and nothing was scored.
+  [Brief](../research/allocation/financial-conditions-scaler/2026-12-11-financial-conditions-scaler-brief.md).
+
 - 2026-12-12 UTC. The study-tier CI job failed on `test_b5_frozen_prefix_matches_total_return_with_split_dividend_revision_and_coverage`, which hit the 180-second per-test limit on the slower runner (it takes about 112 seconds on Encom). Gave that one test the repository's `timeout_seconds(900)` override. The test's checks did not change.
 
 - 2026-12-12 UTC. Insider filing times. The SEC bulk submissions archive (1.59 GB, 11.5 million filing

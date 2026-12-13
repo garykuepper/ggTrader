@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Running: the rule is written and unscored, and the archive covers 3 of 808 decisions because FRED did not answer. Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done: the loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. Task 4 (small fixes) is Done.
+**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Running: the rule is written and unscored. The FRED API (free key from the owner) now supplies the full archive: all 808 weekly decisions have a latest reading, and 804 of 808 meet the rule's two input checks. The four that fail (2012-11-01, 2020-01-02, 2022-12-22, 2022-12-29) have no new release since the previous Thursday, so the owner must approve what the rule does in those weeks before scoring. Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done: the loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. Task 4 (small fixes) is Done.
 
 **Goal:** Fix the data sources the [scoreboard](../../../research/audits/data-source-verification/verdicts.csv) marks "usable with a fix" in the order that unblocks a strategy test, while each test's rule is written down before any result is scored.
 
