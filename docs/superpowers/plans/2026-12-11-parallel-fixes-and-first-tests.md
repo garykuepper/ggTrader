@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Running: the rule is written and unscored. The FRED API (free key from the owner) now supplies the full archive: all 808 weekly decisions have a latest reading, and 804 of 808 meet the rule's two input checks. The four that fail (2012-11-01, 2020-01-02, 2022-12-22, 2022-12-29) have no new release since the previous Thursday, so the owner must approve what the rule does in those weeks before scoring. Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done: the loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. Task 4 (small fixes) is Done.
+**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Done: the FRED API archive covers all 808 weekly decisions, the owner approved the rule and a carry-forward for the four weeks with no new release, and the one registered score ran on 2011-06-13 to 2026-12-04. B12 did not beat SPY after costs and taxes (12.030% a year versus 12.227%). Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done: the loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. Task 4 (small fixes) is Done.
 
 **Goal:** Fix the data sources the [scoreboard](../../../research/audits/data-source-verification/verdicts.csv) marks "usable with a fix" in the order that unblocks a strategy test, while each test's rule is written down before any result is scored.
 
@@ -53,12 +53,13 @@ Tasks 1–4 touch different files and share only the heavy-job lock. The orchest
 **Interfaces:**
 - Produces: `weekly_vintage_table(archive_dir: Path) -> pandas.DataFrame` with columns `release_date`, `observation_week`, `nfci`, one row per archived release and week; `value_known_on(table: pandas.DataFrame, decision_date: pandas.Timestamp) -> float | None` returning the newest value released on or before the decision date and `None` before 2011-05-25.
 
-- [ ] **Step 1 (Running): Fetch every archived weekly release.** Download the Chicago Fed's archived NFCI releases from 2011-05-25 onward to a new dated folder, with hashes and a manifest. Record any release that cannot be fetched. Blocked so far: FRED and ALFRED did not answer; five releases are held.
+- [x] **Step 1 (Done): Fetch every archived weekly release.** Download the Chicago Fed's archived NFCI releases from 2011-05-25 onward to a new dated folder, with hashes and a manifest. Record any release that cannot be fetched. The FRED API (owner's free key) returned 807 release dates and 333,178 readings.
 - [x] **Step 2 (Done): Write the failing tests.** `test_value_known_on_ignores_later_releases`; `test_value_known_on_returns_none_before_first_release`; `test_revised_week_uses_release_in_force_on_decision_date`; `test_table_has_one_row_per_release_and_week`.
-- [ ] **Step 3 (Running): Build the vintage table** and run the tests. Built and tested on the five-release sample only.
-- [ ] **Step 4 (Running): Measure** how many weeks have more than one release and how large the revisions are, as a plain-words table. Sample-only: 11 of 12 weeks revised, mean 0.022727, max 0.04 index units.
+- [x] **Step 3 (Done): Build the vintage table** and run the tests. Built from the full archive; 21 targeted study tests pass.
+- [x] **Step 4 (Done): Measure** how many weeks have more than one release and how large the revisions are, as a plain-words table. 817 of 818 weeks were revised; mean 0.154, max 0.537 index units (week ending 2020-03-06).
 - [x] **Step 5 (Done): Write the registered rule** in the study brief: one weekly rule built on the vintage table, the trim size, the restore rule, cost assumptions, the SPY comparison, the pinned `--eval-start` and `--eval-end`, and what counts as a result against SPY after costs and taxes. State what is not tested (ANFCI, high-yield spreads). Commit before any scored run.
 - [x] **Step 6 (Done): Report** to the owner in plain words: the measured revisions, the rule, and the window it would use up.
+- [x] **Step 7 (Done): Owner approval and one scored run.** The owner approved the rule, the four-week carry-forward and an accounting amendment (as-traded prices, every SPY dividend taxed at 20% in both portfolios) on 2026-12-12. The one scored run is in the [result report](../../../research/allocation/financial-conditions-scaler/2026-12-13-financial-conditions-scaler.md).
 
 ### Task 2: B2 central-bank event inputs and registered rule
 

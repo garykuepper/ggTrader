@@ -1,5 +1,16 @@
 # Changelog
 
+- 2026-12-13 UTC. B12 financial-conditions rule scored once (2011-06-13 to 2026-12-04, owner
+  approved). It did not beat SPY after costs and taxes: 12.030% a year versus 12.227%, ending at
+  $578,525 versus $594,501 from $100,000 (before costs and taxes 13.696% versus 13.855%). Both had a
+  maximum drawdown of 30.524%. The rule cut to 75% SPY in only 2 of 808 weeks (April 2020), so it
+  behaved almost like SPY and the small gap comes from 2 extra trades and tax timing. Accounting:
+  as-traded SPY from Yahoo (matched all five saved reference closes exactly), every SPY dividend
+  taxed at 20% in both portfolios (assumption, issuer classifications unverified). The database's
+  adjusted SPY ratio differs from Yahoo's by up to 0.407 percentage points (largest dollar gap
+  $1.93) and the database lacked 20 sessions; neither was used for the score.
+  [Result](../research/allocation/financial-conditions-scaler/2026-12-13-financial-conditions-scaler.md).
+
 - 2026-12-12 UTC. Insider cluster buying, registered with verified filing times (not scored). A new
   study fixes the rule before any return is seen: the third distinct insider with an open-market
   purchase (code P) within 14 days, entry at the first regular open after the SEC acceptance time,
