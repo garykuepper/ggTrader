@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-13 UTC. Insider cluster buying: the owner-approved single Yahoo retry was blocked again (HTTP 429
+  on the first ticker, AAP, at 21:02 UTC; 0 of 146 possible entries with verified prices, against the
+  pre-registered minimum of 120). Nothing was scored and the dates are not used up. Alpaca prices (history
+  from 2016) would change the registered window and wait for the owner's decision.
+  [Report](../research/stock-signals/insider-cluster-filed-time/2026-12-13-insider-cluster-filed-time.md).
 - 2026-12-13 UTC. Insider cluster-buying rule: owner approved one score and an accounting change
   (as-traded prices, every dividend taxed at 20% in both arms), but it is not scored. The SPY arm
   passed its price check (every close within one cent of the saved series, 2015-2024). For the
