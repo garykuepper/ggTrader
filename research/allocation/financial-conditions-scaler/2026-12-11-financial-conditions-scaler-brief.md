@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. The owner approved one scored run subject to the checks and the amendments below. The first price reconstruction failed. The direct Yahoo shows the saved close on every reference date.
+**Status** Rule recorded before scoring. The owner approved one scored run subject to the checks and the amendments below. The first price reconstruction failed. The direct Yahoo capture shows the saved close on every reference date.
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
@@ -92,7 +92,7 @@ The owner approved the following changes to the price sources and dividend tax t
 
 ### Direct as-traded price source, 2026-12-12 Pacific / 2026-12-13 UTC
 
-The reconstruction in the preceding amendment failed its $0.02 close check. Use unadjusted Yahoo Finance opens and closes directly for the whole window, including the 20 sessions absent from the database. The as-traded Yahoo closes must match every saved reference close within $0.02 per share. Check Yahoo's cash adjustment ratios against its dividends and against the database's adjusted prices, record the largest difference, and confirm no split in the Yahoo split series. Keep the failed reconstruction as evidence.
+The reconstruction in the preceding amendment failed its $0.02 close check. Use unadjusted Yahoo Finance opens and closes directly for the whole window, including the 20 sessions absent from the database. The as-traded Yahoo closes must match every saved reference close within $0.02 per share. Check Yahoo's cash adjustment ratios against its dividends and against the database's adjusted prices, record the largest difference, and confirm no split in the Yahoo split series. Keep the failed reconstruction as evidence. The capture manifest SHA-256 is `76d431d817f77e5d6d20821ed314a8fa18dd867822b835f053b31dbfb777bc80`.
 
 Use Yahoo's dividend amounts and ex-dates. The payout amounts from State Street disagreed with Yahoo, so use the issuer workbook for payable dates only after matching each Yahoo ex-date one-to-one. Book qualified dividend income in the ex-date year and release its cash on the payable date. The December distributions paid in January thus belong to the prior year for this model. Reinvest payable cash at the following open, or include it in a target change at that open. The 20% dividend tax remains an assumption for both portfolios.
 
