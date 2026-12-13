@@ -1,0 +1,45 @@
+{
+  "eval_start": "2011-06-13",
+  "eval_end": "2026-12-04",
+  "first_decision": "2011-06-09",
+  "last_decision": "2026-11-26",
+  "decision_count": 808,
+  "decisions_with_latest_reading": 808,
+  "decisions_meeting_registered_input_checks": 804,
+  "failed_decisions": [
+    [
+      "2012-11-01",
+      "no new release since prior Thursday"
+    ],
+    [
+      "2020-01-02",
+      "no new release since prior Thursday"
+    ],
+    [
+      "2022-12-22",
+      "no new release since prior Thursday"
+    ],
+    [
+      "2022-12-29",
+      "no new release since prior Thursday"
+    ]
+  ],
+  "release_dates": 807,
+  "rows": 333178,
+  "observation_weeks": 818,
+  "weeks_seen_multiple_releases": 817,
+  "weeks_changed_first_to_last": 817,
+  "mean_absolute_change_changed": 0.15416250917992655,
+  "max_absolute_change_changed": 0.537,
+  "max_change_week": "2020-03-06",
+  "provenance": {
+    "git_sha": "e6b61a7d6e18199330b660ab5ed97a83a3661cd4",
+    "git_dirty": true,
+    "diff_sha256": "8f6677ee9fdf5e3f30891a5dd3f74841fca134ccdc53e0c60e74a53d5e8b3cbe",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "table_sha256": "fcfae7c9bf321411a458c2ae60460abbbc0e2d9e45f161bb83dae199474114ac",
+  "observations_sha256": "9a6a4f6e4a3c19cfc3924dd3fe4c247fb792d03cee9989714f22c754c84caf4f",
+  "vintages_sha256": "f5f92e344e9823dd12ec7b3d830dd58a42bcf1c5de5633b63a77c27fd3189576"
+}
