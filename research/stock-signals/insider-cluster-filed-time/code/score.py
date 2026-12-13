@@ -22,6 +22,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
+from insider_amended_inputs import SpyInputs, stock_coverage, verify_spy  # noqa: E402
 from insider_cluster_filed_time import scheduled_opens  # noqa: E402
 from insider_price_coverage import ended_spans, spy_coverage  # noqa: E402
 
@@ -31,6 +32,7 @@ MEMBERSHIP = "db:4"
 MEMBERSHIP_SHA = "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5"
 COVERAGE_SHA = "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af"
 RELEASE = 1
+A23_ANCHOR = ROOT / "data/external/a23_inputs/SPY.csv"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,6 +46,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--release-id", type=int, choices=(RELEASE,), default=RELEASE)
     parser.add_argument("--dead-stock-loss", type=float, choices=(1.0,), default=1.0)
+    parser.add_argument(
+        "--spy-distributions", type=Path, required=True, help="pinned State Street workbook"
+    )
     parser.add_argument(
         "--cash-distribution-evidence",
         type=Path,
@@ -110,21 +115,23 @@ def _cash_basis(
         "eval_start": EVAL_START,
         "eval_end": EVAL_END,
         "combined_bars_sha256": bars.provenance["bars_sha256"],
-        "price_basis": "split_adjusted_excluding_cash_distributions",
+        "price_basis": "as_traded_excluding_cash_distributions",
         "distribution_coverage": "complete",
     }
     if any(evidence.get(key) != value for key, value in expected.items()):
         raise ValueError("Cash distribution evidence does not bind the registered tape and basis")
     if not evidence.get("sources") or not evidence.get("verification"):
         raise ValueError("Cash distribution evidence needs source locators and verification")
-    if sorted(evidence.get("symbols", [])) != sorted(bars.symbols):
-        raise ValueError("Cash distribution evidence does not cover the exact loaded symbols")
+    symbols = sorted(set(bars.symbols) - {"SPY"})
+    if sorted(evidence.get("symbols", [])) != symbols:
+        raise ValueError("Cash distribution evidence does not cover the loaded stocks")
     factors = pd.DataFrame(evidence["price_factors"], dtype=float)
     factors.index = pd.to_datetime(factors.index, utc=True)
     if factors.index.has_duplicates or factors.columns.has_duplicates:
         raise ValueError("Duplicate price factor key")
-    factors = factors.reindex(index=sessions, columns=bars.symbols)
-    opens, closes = bars.open.reindex(sessions), bars.close.reindex(sessions)
+    factors = factors.reindex(index=sessions, columns=symbols)
+    opens = bars.open.reindex(index=sessions, columns=symbols)
+    closes = bars.close.reindex(index=sessions, columns=symbols)
     observed = opens.notna() | closes.notna()
     invalid = (factors.isna() | factors.le(0) | factors.abs().eq(float("inf"))) & observed
     if invalid.to_numpy().any():
@@ -180,6 +187,7 @@ def run_score(args: argparse.Namespace, folder: Path) -> dict[str, Any]:
     if combined.flags is None:
         raise ValueError("Combined prices are missing per-observation source flags")
     possible = [event for event in events if event["disposition"] == "admitted"]
+    stock = stock_coverage(combined, possible, args.release_id, schema["yahoo_observations"])
     near = [
         {
             "symbol": event["symbol"],
@@ -195,6 +203,8 @@ def run_score(args: argparse.Namespace, folder: Path) -> dict[str, Any]:
         "eval_start": args.eval_start,
         "eval_end": args.eval_end,
         "dead_stock_loss": args.dead_stock_loss,
+        "owner_approved_amendment": "2026-12-13",
+        "all_cash_distribution_tax_rate": 0.20,
         "provenance": {
             **binding(ROOT),
             **proof,
@@ -208,6 +218,7 @@ def run_score(args: argparse.Namespace, folder: Path) -> dict[str, Any]:
                 Counter(combined.flags.xs("SPY", level="symbol")["source"])
             ),
             "benchmark_calendar": benchmark,
+            "individual_stock_as_traded_coverage": stock,
             "price_symbols_requested": len(symbols),
             "price_symbols_loaded": len(combined.symbols),
             "clusters": len(events),
@@ -221,22 +232,40 @@ def run_score(args: argparse.Namespace, folder: Path) -> dict[str, Any]:
             "coverage_near_open_possible_share": len(near) / len(possible),
         },
     }
+    failures = []
+    if not stock["verified_exact_as_traded_opens"]:
+        failures.append("No possible insider entry has a verified as-traded open.")
+    if not stock["verified_cash_distribution_coverage"]:
+        failures.append("No possible insider holding has verified cash distribution coverage.")
+    try:
+        spy = verify_spy(combined, sessions.tz_localize("UTC"), args.spy_distributions, A23_ANCHOR)
+    except (OSError, ValueError) as exc:
+        result["input_checks"]["spy_reconstruction"] = {"passed": False, "error": str(exc)}
+        failures.append(f"SPY source verification failed: {exc}")
+    else:
+        result["input_checks"]["spy_reconstruction"] = spy.evidence
+        if not spy.evidence["passed"]:
+            failures.append("Rebuilt SPY closes exceed the one-cent A23 reconciliation tolerance.")
+    if failures:
+        return {
+            **result,
+            "status": "blocked_before_scoring",
+            "failed_checks": failures,
+            "performance": None,
+        }
     if args.cash_distribution_evidence is None:
         return {
             **result,
             "status": "blocked_before_scoring",
             "failed_checks": [
-                "Combined Yahoo OHLC is distribution-adjusted, so the stored prices cannot "
-                "be used directly for cost basis with separate distribution cash.",
-                "A verified price-basis conversion and complete dated cash distributions "
-                "for both books were not available.",
+                "Verified as-traded stock price and distribution evidence is missing."
             ],
             "performance": None,
         }
     evidence_path = args.cash_distribution_evidence
     evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
     result["provenance"]["cash_distribution_evidence"] = file_record(evidence_path)
-    return _score_verified(result, evidence, combined, sessions, events, clocks)
+    return _score_verified(result, evidence, combined, sessions, events, clocks, spy)
 
 
 def _score_verified(
@@ -246,6 +275,7 @@ def _score_verified(
     sessions: pd.DatetimeIndex,
     events: list[dict[str, Any]],
     clocks: list[pd.Timestamp],
+    spy: SpyInputs,
 ) -> dict[str, Any]:
     """Use only verified price-basis and distribution inputs for the tax ledger."""
     from insider_score_book import Distribution, Entry, Market, score  # noqa: PLC0415
@@ -253,7 +283,9 @@ def _score_verified(
     sessions = sessions.tz_localize("UTC")
     try:
         opens, closes = _cash_basis(combined, sessions, evidence)
-        actions = _cash_actions(evidence, sessions, combined.symbols)
+        actions = _cash_actions(
+            evidence, sessions, [name for name in combined.symbols if name != "SPY"]
+        )
     except (ValueError, KeyError, TypeError) as exc:
         return {
             **result,
@@ -261,11 +293,23 @@ def _score_verified(
             "failed_checks": [str(exc)],
             "performance": None,
         }
+    opens["SPY"] = spy.prices["open"]
+    closes["SPY"] = spy.prices["close"]
+    spy_actions = [
+        (
+            "SPY",
+            pd.Timestamp(row["ex_date"], tz="UTC"),
+            pd.Timestamp(row["pay_date"], tz="UTC"),
+            float(row["dividend"]),
+            True,
+        )
+        for row in spy.payouts
+    ]
     market = Market(
         opens,
         closes,
         {symbol: pd.Timestamp(day, tz="UTC") for symbol, day in ended_spans(combined).items()},
-        tuple(Distribution(*action) for action in actions),
+        tuple(Distribution(*action) for action in [*actions, *spy_actions]),
     )
     entries = [
         Entry(
@@ -294,7 +338,6 @@ def _cash_actions(
         ex_day = pd.Timestamp(item["ex_day"], tz="UTC")
         pay_day = pd.Timestamp(item["pay_day"], tz="UTC")
         amount = float(item["per_share"])
-        qualified = item["qualified"]
         identity = symbol, item["source_id"]
         if (
             symbol not in symbols
@@ -303,13 +346,12 @@ def _cash_actions(
             or pay_day < ex_day
             or not isfinite(amount)
             or amount <= 0
-            or type(qualified) is not bool
             or not item["source_id"]
             or identity in identities
         ):
             raise ValueError(f"Invalid or repeated cash distribution: {identity}")
         identities.add(identity)
-        actions.append((symbol, ex_day, pay_day, amount, qualified))
+        actions.append((symbol, ex_day, pay_day, amount, True))
     return actions
 
 

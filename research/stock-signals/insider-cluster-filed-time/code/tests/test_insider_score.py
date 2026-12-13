@@ -12,6 +12,7 @@ from typing import Any
 import pandas as pd
 import pytest
 import score as driver
+from insider_amended_inputs import SpyInputs
 from insider_score_book import (
     FEE,
     SLIPPAGE,
@@ -238,26 +239,26 @@ def test_verified_price_factors_must_cover_every_stored_quote() -> None:
     sessions = market.opens.index
     bars = SimpleNamespace(
         provenance={"bars_sha256": "quote-sha"},
-        symbols=["SPY"],
-        open=market.opens,
-        close=market.closes,
+        symbols=["ABC"],
+        open=market.opens.rename(columns={"SPY": "ABC"}),
+        close=market.closes.rename(columns={"SPY": "ABC"}),
     )
     evidence: dict[str, Any] = {
         "eval_start": driver.EVAL_START,
         "eval_end": driver.EVAL_END,
         "combined_bars_sha256": "quote-sha",
-        "price_basis": "split_adjusted_excluding_cash_distributions",
+        "price_basis": "as_traded_excluding_cash_distributions",
         "distribution_coverage": "complete",
         "sources": ["synthetic source"],
         "verification": "hand checked",
-        "symbols": ["SPY"],
-        "price_factors": {"SPY": {sessions[0].isoformat(): 2.0}},
+        "symbols": ["ABC"],
+        "price_factors": {"ABC": {sessions[0].isoformat(): 2.0}},
     }
     with pytest.raises(ValueError, match="1 price rows"):
         driver._cash_basis(bars, sessions, evidence)
-    evidence["price_factors"]["SPY"][sessions[1].isoformat()] = 1.5
+    evidence["price_factors"]["ABC"][sessions[1].isoformat()] = 1.5
     opens, closes = driver._cash_basis(bars, sessions, evidence)
-    assert opens["SPY"].tolist() == closes["SPY"].tolist() == [200.0, 150.0]
+    assert opens["ABC"].tolist() == closes["ABC"].tolist() == [200.0, 150.0]
 
 
 def test_real_input_gate_does_not_call_a_book_without_distribution_evidence(
@@ -267,7 +268,15 @@ def test_real_input_gate_does_not_call_a_book_without_distribution_evidence(
     folder = study_dir(__file__)
     symbols = _symbols(folder)
     calendar = _coverage(folder)["spy_coverage"]["combined"]
-    monkeypatch.setattr(driver, "_historical_price_schema", lambda _: {"synthetic": True})
+    monkeypatch.setattr(driver, "_historical_price_schema", lambda _: {"yahoo_observations": {}})
+    monkeypatch.setattr(
+        driver,
+        "stock_coverage",
+        lambda *_: {"verified_exact_as_traded_opens": 0, "verified_cash_distribution_coverage": 0},
+    )
+    monkeypatch.setattr(
+        driver, "verify_spy", lambda *_: SpyInputs(pd.DataFrame(), [], {"passed": False})
+    )
     monkeypatch.setattr(
         driver,
         "membership_source",
@@ -285,11 +294,19 @@ def test_real_input_gate_does_not_call_a_book_without_distribution_evidence(
 
     monkeypatch.setattr(driver, "_score_verified", stop)
     args: Namespace = driver.build_parser().parse_args(
-        ["--eval-start", driver.EVAL_START, "--eval-end", driver.EVAL_END]
+        [
+            "--eval-start",
+            driver.EVAL_START,
+            "--eval-end",
+            driver.EVAL_END,
+            "--spy-distributions",
+            "synthetic.xlsx",
+        ]
     )
     record = driver.run_score(args, folder)
     assert record["status"] == "blocked_before_scoring"
     assert record["performance"] is None
+    assert len(record["failed_checks"]) == 3
     assert len(record["input_checks"]["coverage_near_open_possible_entries"]) == 4
 
 
