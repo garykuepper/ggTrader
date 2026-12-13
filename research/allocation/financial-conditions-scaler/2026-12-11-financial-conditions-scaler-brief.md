@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. Scoring is blocked by missing dated releases and requires owner approval.
+**Status** Rule recorded before scoring. The registered input check fails on four decision dates; scoring remains blocked and requires owner approval.
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
@@ -35,7 +35,22 @@ The [sample input table](_nfci_vintage_table.csv) was rebuilt from the five earl
 | Average absolute change between the first and last sample release for those 11 weeks | 0.022727 index units |
 | Largest absolute change, for the week ending 2011-05-27 | 0.04 index units |
 
-The sample covers 3 of the 808 weekly decisions in the pinned comparison. Coverage ends at the 2011-06-23 decision. Finish and hash the full download before running. Verify its release dates against the archive's published list and check that every decision has the required dated inputs. Stop with the missing dates if coverage fails. Freeze the hash of the NFCI input and of the dated SPY data used for both portfolios, including regular-session prices, splits and cash distributions. The market data and distribution coverage remain unverified.
+The sample covered 3 of the 808 weekly decisions in the pinned comparison, ending on the 2011-06-23 decision. That sample result is retained as history.
+
+On 2026-12-12, the FRED API returned 807 published vintage dates and 333,178 readings from 2011-05-25 through 2026-12-02, for observation weeks 2011-04-01 through 2026-11-27. The [full table](_nfci_vintage_table.csv) includes only dates in FRED's published vintage list, excluding an additional end-date snapshot that is not a listed release. The [audit JSON](_nfci_input_audit.json) records the source and table hashes, dates and complete failures. Raw, key-free responses and their manifests are held in `/media/thesix/ggTrader-data/fred-nfci-api-2026-12-12/` and `/media/thesix/ggTrader-data/fred-nfci-observations-2026-12-12/`. [FRED observations API](https://fred.stlouisfed.org/docs/api/fred/series_observations.html) · [FRED vintage dates API](https://fred.stlouisfed.org/docs/api/fred/series_vintagedates.html)
+
+| Check over the pinned window | Result |
+|---|---:|
+| Thursday decisions with a latest dated reading | 808 of 808 |
+| Decisions also meeting the registered new-release and two-consecutive-readings checks | 804 of 808 |
+| Observation weeks appearing in more than one release | 817 of 818 |
+| Weeks whose first and last available readings differ | 817 of 818 |
+| Mean absolute first-to-last change for those 817 weeks | 0.154163 index units |
+| Largest absolute first-to-last change, week ending 2020-03-06 | 0.537 index units |
+
+The new-release check failed on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29: FRED's list has no release after the preceding Thursday and on or before each decision. A dated reading existed on all four dates, but carrying it forward would change the registered rule. The FRED list excludes releases that did not change data, and same-day release times have not been independently verified; these are limitations of this check. First-to-last changes compare the first version in the retrieved interval with the last version through 2026-12-04, not every individual intermediate revision. Older weeks may have been published before the first archived vintage. The input table is restricted to observations from 2011-04-01 onward, enough for the pinned decision inputs but not the full historical NFCI series.
+
+Scoring remains blocked by the four failed checks. Freeze the hash of the dated SPY data used for both portfolios, including regular-session prices, splits and cash distributions. The market data and distribution coverage remain unverified.
 
 ## 3. Registered rule
 
@@ -63,4 +78,4 @@ The rule beats SPY only if its annualized return after trading costs and taxes i
 
 ## 7. Owner and execution boundary
 
-The owner must approve the rule before the first scored run. This task built and measured the available input sample and wrote the rule. Five releases cannot support a defensible historical test over the pinned dates.
+The owner must approve the rule before the first scored run. The rule is unchanged and has not been scored. The full FRED input fails the registered new-release check on four dates; the owner decides the next step.
