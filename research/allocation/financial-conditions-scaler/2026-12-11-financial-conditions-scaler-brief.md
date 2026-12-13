@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. The registered input check fails on four decision dates; scoring remains blocked and requires owner approval.
+**Status** Rule recorded before scoring. The owner approved one scored run on 2026-12-12, subject to the data and accounting checks and the four-date amendment below.
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
@@ -50,7 +50,7 @@ On 2026-12-12, the FRED API returned 807 published vintage dates and 333,178 rea
 
 The new-release check failed on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29: FRED's list has no release after the preceding Thursday and on or before each decision. A dated reading existed on all four dates, but carrying it forward would change the registered rule. The FRED list excludes releases that did not change data, and same-day release times have not been independently verified; these are limitations of this check. First-to-last changes compare the first version in the retrieved interval with the last version through 2026-12-04, not every individual intermediate revision. Older weeks may have been published before the first archived vintage. The input table is restricted to observations from 2011-04-01 onward, enough for the pinned decision inputs but not the full historical NFCI series.
 
-Scoring remains blocked by the four failed checks. Freeze the hash of the dated SPY data used for both portfolios, including regular-session prices, splits and cash distributions. The market data and distribution coverage remain unverified.
+The amendment below resolves how to handle the four failed new-release checks. Freeze the hash of the dated SPY data used for both portfolios, including regular-session prices, splits and cash distributions. The market data and distribution coverage remain unverified.
 
 ## 3. Registered rule
 
@@ -78,4 +78,6 @@ The rule beats SPY only if its annualized return after trading costs and taxes i
 
 ## 7. Owner and execution boundary
 
-The owner must approve the rule before the first scored run. The rule is unchanged and has not been scored. The full FRED input fails the registered new-release check on four dates; the owner decides the next step.
+### Owner-approved amendment, 2026-12-12
+
+The owner approved scoring the rule once from 2011-06-13 through 2026-12-04 against SPY on the same dates after costs and taxes. For the Thursday decisions on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29, carry forward the previous week's target because there was no new release. This creates no target-change trade. Use only information available by each Thursday cutoff. The new-release check still applies on every other decision date, and the other registered checks still apply. The rule has yet to be scored.

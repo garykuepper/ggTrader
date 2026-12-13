@@ -2,7 +2,7 @@
 
 Does one weekly rule for reducing SPY exposure as financial conditions tighten improve return after trading costs and taxes?
 
-The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the rule, dates and conditions for scoring. The [input table](_nfci_vintage_table.csv) contains the FRED vintage snapshots through 2026-12-02. Four of 808 decisions fail the registered new-release check, so the planned test remains blocked.
+The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the rule, dates and conditions for scoring. The [input table](_nfci_vintage_table.csv) contains the FRED vintage snapshots through 2026-12-02. The owner approved carrying forward the prior target on the four Thursdays without a new release and authorized one score once the remaining checks pass.
 
 ## Rebuild the input table
 
