@@ -1,38 +1,28 @@
 # B12 score implementation handoff
 
-BLOCKED
+DONE_WITH_CONCERNS
 
-## Accounting amendment and price check
+## Registered result
 
-- `442edd77` committed the owner's accounting amendment before the check. The amended score would treat every SPY cash payout as qualified at 20% in both portfolios. This is a model assumption without verification against dated issuer classifications.
-- `252d5a6e` added the tested price reconstruction. It reverses Yahoo's cash adjustments for opens and closes with the 62 pinned State Street payouts. Two action histories showed no SPY splits. [Yahoo adjustment method](https://help.yahoo.com/kb/SLN28256.html) · [Finabase](https://finabase.io/symbol/spy/dividends#stock-splits) · [QuoteLinks](https://www.quotelinks.com/chart/spy.html)
-- The check failed on four of five fixed reference dates at the $0.02 tolerance. The opening-date close was $128.25501649 against $127.69999695, a +$0.55501954 gap. Other gaps were +$0.43981326 on 2016-06-13, +$0.98742030 on 2021-06-14, +$1.46188749 on 2025-06-13 and $0.00 on 2026-10-23. [Raw reconstruction check](../../../research/allocation/financial-conditions-scaler/_b12_price_reconstruction_check.json)
-- The owner-approved stop came before the 20-session provider backfill, taxable replay implementation or a scored run. The approved comparison still has zero attempts. The input gate ran under `scripts/run_capped.sh` with both registered date flags and returned exit 2 after writing the failed checks. No database writes, orders or changes to production.
+B12 was scored once from 2011-06-13 through 2026-12-04, on 3,894 identical SPY sessions. After costs and taxes it earned 12.030% annualized versus 12.227% for SPY and finished $15,976.20 behind from $100,000. Both drew down 30.524%. B12 targeted 75% SPY for two of 808 weeks (0.248%), between the 2020-04-06 and 2020-04-20 opens. No scoring halt occurred. [Study report](../../../research/allocation/financial-conditions-scaler/2026-12-13-financial-conditions-scaler.md) · [Raw score with exact metrics and fills](../../../research/allocation/financial-conditions-scaler/_b12_score_20110613_20261204.json)
 
-## What was delivered
+## Source checks and limits
 
-- `3ef33c98` registered the owner-approved carry-forward amendment before any implementation work.
-- `d57a0213` added the [weekly decision builder and input-check driver](../../../research/allocation/financial-conditions-scaler/code/check_score_inputs.py) and eight targeted synthetic tests. The driver reads the frozen NFCI file and market data, then writes the source checks. It has no portfolio replay or tax-lot integration.
-- [Study report](../../../research/allocation/financial-conditions-scaler/2026-12-12-financial-conditions-scaler.md) · [Raw input-check JSON](../../../research/allocation/financial-conditions-scaler/_b12_score_input_check.json)
-
-## Findings
-
-- The pinned period is 2011-06-13 through 2026-12-04. Under the amendment, the archived input covers 808 out of 808 weekly decisions. There were 804 with new releases and four approved carries on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29. [Registered input audit](../../../research/allocation/financial-conditions-scaler/_nfci_input_audit.json) · [Current input-check JSON](../../../research/allocation/financial-conditions-scaler/_b12_score_input_check.json)
-- A read-only schema check found OHLC and venue/interval fields in `public.ohlcv`, with no price-basis field. `load_bars` returned 3,874 SPY days on the `yfinance`/ `1d` filter out of 3,894 expected NYSE sessions. November 6 through December 4, 2026 account for all 20 missing sessions. There were zero extra dates and zero invalid opens or closes in the observed bars. On June 13, 2011 the database close was $97.84727478 against the saved reference of $127.69999695, a gap of $29.85272217 per share. The database convention is dividend-adjusted. [Exact dates and hashes](../../../research/allocation/financial-conditions-scaler/_b12_score_input_check.json) · [Price convention](../../../docs/superpowers/specs/2026-11-25-database-consolidation-design.md)
-- The held issuer workbook has 62 SPY payout rows in the window, 15 crossing into the next calendar year between entitlement and payment. The historical payout workbook does not specify the share eligible for qualified-dividend treatment. The earlier audit found four SPY rows in the separate 2025 issuer workbook. Complete dated classifications and split coverage are still unverified. The fund's fiscal 2026 report points to its 2026 Form 1099-DIV for complete information. [Payout evidence and hash](../../../research/allocation/financial-conditions-scaler/_b12_score_input_check.json) · [Prior tax source audit](../../../research/audits/b5-c8-programme/2026-12-03-etf-data-feasibility.md) · [Issuer filing](https://www.sec.gov/Archives/edgar/data/884394/000119312526480231/d149828dn30d.htm)
-- No portfolio score was attempted. There is no return, drawdown, Sharpe, terminal value, trade, cost or tax result for either arm. The first capped input-check invocation stopped before the driver because this environment's dotenv installation lacks the CLI extra. The next invocation used the existing Python dotenv interface and wrote the raw input-check JSON. Its exit 2 marks the blocked input check. Neither command scored any prices.
+- The four owner-approved carry-forward dates resolved the four absent new NFCI releases. All 808 weekly decisions were usable from the frozen vintage table.
+- The first reconstruction failed four of five $0.02 cross-checks. The earliest reconstructed close was $128.25501649 against $127.69999695, a +$0.55501954 gap. The other gaps were +$0.43981326 on 2016-06-13, +$0.98742030 on 2021-06-14, +$1.46188749 on 2025-06-13 and $0.00 on 2026-10-23. No score used those prices. [Failed input check](../../../research/allocation/financial-conditions-scaler/_b12_price_reconstruction_check.json)
+- The direct Yahoo capture matched all five saved closes exactly and supplied the 20 sessions the database lacked. It contained 62 distributions and zero splits. Yahoo's cash amounts reproduced its own adjustment ratios within 0.000058 percentage points. Compared with the database, the maximum discrepancy was 0.407228 percentage points against the dividend-implied ratio and 0.407263 against Yahoo's reported ratio. The latter occurred on 2013-10-31. The maximum adjusted-close dollar gap was $1.9268. The adjusted database data was used only for this diagnostic. [Raw price checks](../../../research/allocation/financial-conditions-scaler/_b12_score_20110613_20261204.json)
+- State Street amounts differed from Yahoo on 60 of 62 rows at a difference greater than one millionth of a dollar per share, up to $0.003431. The rule used Yahoo amounts and ex-dates. The issuer workbook supplied the 62 payable dates. All dividends were assumed qualified at 20% for both arms. No issuer tax classification verification was claimed. [Accounting amendment](../../../research/allocation/financial-conditions-scaler/2026-12-11-financial-conditions-scaler-brief.md) · [Raw payout checks](../../../research/allocation/financial-conditions-scaler/_b12_score_20110613_20261204.json)
+- The read-only capture is in `/media/thesix/ggTrader-data/b12-spy-as-traded-2026-12-13/` with a manifest and separate hashes for prices, dividends, and splits. The manifest hash is `76d431d817f77e5d6d20821ed314a8fa18dd867822b835f053b31dbfb777bc80`. The client reported HTTP 429 for its cookie-token fetch, then downloaded the requested data without that token. The complete requested price and action series passed coverage checks. No database writes or broker calls were made.
 
 ## Verification
 
-- The targeted study path passed 17 tests, seven existing and ten new for the two B12 input checks.
-- The repository help test passed all four cases selected for the two B12 drivers.
-- `scripts/study.py check`, repository-wide `ruff check .`, Ruff formatting for the study, and `git diff --check` passed.
-- The ten new study tests imply an updated floor of 3,216 from 3,206 at the base. Only the targeted collection and tests were run here. The shared floor remains for the lead to update.
-- Self-review only. Full suite, independent review, full SPY coverage, and taxable portfolio replay remain unverified. No orders, database writes, production changes, push, or merge.
+- The targeted study path passed 21 tests. Seven existed at the base and 14 were added on this branch. The selected repository help checks passed 10 tests.
+- `scripts/study.py check`, repository-wide Ruff lint, and study Ruff formatting passed. The author separately recomputed all four terminal values, trading costs, dollars traded and annualized returns from source result fields and fills. No full suite or independent review ran here.
+- The actual score completed once through `scripts/run_capped.sh` from clean commit `aa24450e`. There was no score retry. All result fields and exact inputs are in the raw JSON. No push or merge.
 
 ## Shared documentation for the lead
 
-- `docs/roadmap.md:271` and `docs/next_steps.md:233`. Keep the B12 milestone open. The dated NFCI input covers all 808 decisions with the four approved holds. The amended SPY reconstruction failed four of five reference closes by $0.44 to $1.46 against a $0.02 tolerance. The 20-session backfill and score were unrun.
-- `docs/superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md:5`, `:56`, `:58`, `:59` and `:100`. Record the completed archive and owner decision. The score remains blocked on SPY evidence. Keep numbered step checkboxes aligned with status.
-- `docs/changelog.md:12`. Record the amendments, the failed reconstruction, and zero scored runs. Retain the prior audit and timeline as history.
-- `tests/tiers.py:31`. Expected floor `STUDIES_MIN_COLLECTED = 3216` after this branch alone. Recount if combining changes.
+- `docs/roadmap.md:271` and `docs/next_steps.md:233`. Record the completed historical score, the 12.030% versus 12.227% taxable CAGR, the identical 30.524% drawdown, and the two trimmed weeks. Retain the visible milestone row with Done status. The score supplies no authority to start paper trading.
+- `docs/superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md:5`, `:56`, `:58`, `:59` and `:100`. Record complete NFCI coverage under the fallback, the failed reconstruction and direct Yahoo source amendment, and the one score. Keep status words and step checkboxes aligned.
+- `docs/changelog.md:12`. Record the scoring outcome, direct price source and the tax assumption. Keep the first input audit and failed reconstruction as history. When moving the completed milestone's dated note, append it at `docs/history.md:103`.
+- `tests/tiers.py:31`. The expected new floor is `STUDIES_MIN_COLLECTED = 3220` from the base 3,206 plus 14 tests on this branch. Only the targeted count was measured here.

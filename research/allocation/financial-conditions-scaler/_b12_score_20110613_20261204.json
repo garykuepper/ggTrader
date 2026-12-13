@@ -1,0 +1,2541 @@
+{
+  "eval_start": "2011-06-13",
+  "eval_end": "2026-12-04",
+  "provenance": {
+    "git_sha": "aa24450e75d9a7745121dc2acb94b6d829174c4b",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  },
+  "capture": {
+    "manifest_sha256": "76d431d817f77e5d6d20821ed314a8fa18dd867822b835f053b31dbfb777bc80",
+    "details": {
+      "provider": "Yahoo Finance via yfinance",
+      "yfinance_version": "1.8.0",
+      "symbol": "SPY",
+      "start_inclusive": "2011-06-01",
+      "end_exclusive": "2026-12-05",
+      "auto_adjust": false,
+      "retrieved_utc": "2026-12-13T03:50:58.351592+00:00",
+      "files": {
+        "SPY.csv": {
+          "sha256": "6401d3c17e3e905ebacf26d5bcb18b074070f072599b6c32519c5e63c9519a69",
+          "rows": 3902
+        },
+        "SPY.dividends.csv": {
+          "sha256": "3f54abf0cb4d1776968cadda44098ae031dd771e14ea429101a8fe72b2b3ce6b",
+          "rows": 62
+        },
+        "SPY.splits.csv": {
+          "sha256": "f36e588d3d824b2fc286dcefc1d44557ceba458dce2e16e7b36c8762d3d70cdc",
+          "rows": 0
+        }
+      }
+    }
+  },
+  "price_checks": {
+    "reference_closes": [
+      {
+        "session": "2011-06-13",
+        "raw_close": 127.69999694824219,
+        "reference_close": 127.69999694824219,
+        "delta_dollars": 0.0,
+        "passed": true
+      },
+      {
+        "session": "2016-06-13",
+        "raw_close": 208.4499969482422,
+        "reference_close": 208.4499969482422,
+        "delta_dollars": 0.0,
+        "passed": true
+      },
+      {
+        "session": "2021-06-14",
+        "raw_close": 425.260009765625,
+        "reference_close": 425.260009765625,
+        "delta_dollars": 0.0,
+        "passed": true
+      },
+      {
+        "session": "2025-06-13",
+        "raw_close": 597.0,
+        "reference_close": 597.0,
+        "delta_dollars": 0.0,
+        "passed": true
+      },
+      {
+        "session": "2026-10-23",
+        "raw_close": 759.969970703125,
+        "reference_close": 759.969970703125,
+        "delta_dollars": 0.0,
+        "passed": true
+      }
+    ],
+    "reference_close_tolerance_dollars": 0.02,
+    "yahoo_dividend_implied_ratio_max_gap": 5.782694022515855e-07,
+    "yahoo_dividend_implied_ratio_tolerance": 1e-06,
+    "database_adjusted_ratio_max_gap_vs_yahoo_implied": 0.004072282197201682,
+    "database_adjusted_ratio_max_gap_vs_yahoo_reported": 0.004072627290326647,
+    "database_adjusted_ratio_max_gap_date_vs_yahoo_reported": "2013-10-31",
+    "database_adjusted_close_max_dollar_gap_vs_yahoo": 1.92681884765625,
+    "database_overlap_sessions": 3874,
+    "additional_sessions_in_yahoo": [
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04"
+    ]
+  },
+  "sources": {
+    "reference_closes_sha256": "83c63d73d2d2e5b17bd4a2d484248175ff71a282c501a6eef6ead72b9bd6264d",
+    "pay_date_workbook_sha256": "8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6",
+    "database_diagnostic_bars_sha256": "71284372b61ad2a480f4726be441dc3a2a17e2428c84a965eb502f587ac9626b",
+    "nfci_vintage_sha256": "fcfae7c9bf321411a458c2ae60460abbbc0e2d9e45f161bb83dae199474114ac"
+  },
+  "action_checks": {
+    "events": 62,
+    "split_events": 0,
+    "matched_issuer_pay_dates": 62,
+    "yahoo_vs_ssga_amount_max_dollars_per_share": 0.003430999999999962,
+    "yahoo_vs_ssga_amount_differ_over_one_millionth": 60,
+    "payable_in_next_year": 15,
+    "amounts_and_ex_dates": "Yahoo Finance",
+    "pay_dates": "State Street"
+  },
+  "sessions": 3894,
+  "decisions": {
+    "weeks": 808,
+    "fresh_releases": 804,
+    "carry_dates": [
+      "2012-11-01",
+      "2020-01-02",
+      "2022-12-22",
+      "2022-12-29"
+    ],
+    "b12_weeks_at_75_percent": 2,
+    "b12_share_of_weeks_at_75_percent": 0.0024752475247524753,
+    "spy_weeks_at_75_percent": 0
+  },
+  "settings": {
+    "opening_cash": 100000.0,
+    "short_term_tax": 0.37,
+    "long_term_and_qualified_dividend_tax": 0.2,
+    "all_cash_dividends_assumed_qualified": true,
+    "fee": 0.0005,
+    "slippage": 0.0005,
+    "idle_cash_yield": 0,
+    "max_leverage": 1.0
+  },
+  "status": "completed",
+  "scoring_runs": 1,
+  "failed_checks": [],
+  "portfolios": {
+    "before_costs_and_taxes": {
+      "b12": {
+        "terminal_value": 726730.0597116267,
+        "cagr": 0.13695615024981533,
+        "max_drawdown": -0.33689188574624174,
+        "sharpe": 0.8362938014009001,
+        "trades": 66,
+        "dollars_traded": 1018693.2495649024,
+        "trading_costs": 0.0,
+        "taxes_paid": 0.0,
+        "cash_distributions": 74022.50738981573,
+        "tax_funding_sales": 0,
+        "wash_adjustments": 10,
+        "ledger_sha256": "395c7862f55c48747a59b5e5860d69233e5f19afbefda0fd724f60131bdce5b7",
+        "fills": [
+          {
+            "session": "2011-06-13",
+            "reason": "target",
+            "side": "buy",
+            "shares": 781.9219679196755,
+            "reference_price": 127.88999938964844,
+            "effective_price": 127.88999938964844
+          },
+          {
+            "session": "2011-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.753034313647037,
+            "reference_price": 130.83999633789062,
+            "effective_price": 130.83999633789062
+          },
+          {
+            "session": "2011-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.023984932458556,
+            "reference_price": 122.02999877929688,
+            "effective_price": 122.02999877929688
+          },
+          {
+            "session": "2012-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.59647933311515,
+            "reference_price": 132.2899932861328,
+            "effective_price": 132.2899932861328
+          },
+          {
+            "session": "2012-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4887863212931562,
+            "reference_price": 139.7899932861328,
+            "effective_price": 139.7899932861328
+          },
+          {
+            "session": "2012-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.957286070778435,
+            "reference_price": 138.6999969482422,
+            "effective_price": 138.6999969482422
+          },
+          {
+            "session": "2012-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.409154152540807,
+            "reference_price": 141.64999389648438,
+            "effective_price": 141.64999389648438
+          },
+          {
+            "session": "2013-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.468875152139599,
+            "reference_price": 150.64999389648438,
+            "effective_price": 150.64999389648438
+          },
+          {
+            "session": "2013-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.535203501252927,
+            "reference_price": 159.3300018310547,
+            "effective_price": 159.3300018310547
+          },
+          {
+            "session": "2013-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.023265082376874,
+            "reference_price": 169.99000549316406,
+            "effective_price": 169.99000549316406
+          },
+          {
+            "session": "2013-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.899961243941614,
+            "reference_price": 176.02000427246094,
+            "effective_price": 176.02000427246094
+          },
+          {
+            "session": "2014-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.532316865371365,
+            "reference_price": 177.97000122070312,
+            "effective_price": 177.97000122070312
+          },
+          {
+            "session": "2014-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6275555485863307,
+            "reference_price": 188.22000122070312,
+            "effective_price": 188.22000122070312
+          },
+          {
+            "session": "2014-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.044816651821125,
+            "reference_price": 192.55999755859375,
+            "effective_price": 192.55999755859375
+          },
+          {
+            "session": "2014-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8843623726676375,
+            "reference_price": 201.9199981689453,
+            "effective_price": 201.9199981689453
+          },
+          {
+            "session": "2015-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.761082662381004,
+            "reference_price": 200.0500030517578,
+            "effective_price": 200.0500030517578
+          },
+          {
+            "session": "2015-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7521352144637237,
+            "reference_price": 209.39999389648438,
+            "effective_price": 209.39999389648438
+          },
+          {
+            "session": "2015-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.1485823791011835,
+            "reference_price": 210.4600067138672,
+            "effective_price": 210.4600067138672
+          },
+          {
+            "session": "2015-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.22397835455526,
+            "reference_price": 208.32000732421875,
+            "effective_price": 208.32000732421875
+          },
+          {
+            "session": "2016-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.388957742698718,
+            "reference_price": 192.52999877929688,
+            "effective_price": 192.52999877929688
+          },
+          {
+            "session": "2016-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.371321685239408,
+            "reference_price": 206.9199981689453,
+            "effective_price": 206.9199981689453
+          },
+          {
+            "session": "2016-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.297373356938531,
+            "reference_price": 217.19000244140625,
+            "effective_price": 217.19000244140625
+          },
+          {
+            "session": "2016-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.42145105279198,
+            "reference_price": 212.92999267578125,
+            "effective_price": 212.92999267578125
+          },
+          {
+            "session": "2017-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.1081305486910855,
+            "reference_price": 227.52999877929688,
+            "effective_price": 227.52999877929688
+          },
+          {
+            "session": "2017-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8070563616699005,
+            "reference_price": 238.67999267578125,
+            "effective_price": 238.67999267578125
+          },
+          {
+            "session": "2017-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.2233812058881135,
+            "reference_price": 247.4600067138672,
+            "effective_price": 247.4600067138672
+          },
+          {
+            "session": "2017-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.2484615998660775,
+            "reference_price": 258.0400085449219,
+            "effective_price": 258.0400085449219
+          },
+          {
+            "session": "2018-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.287125932176368,
+            "reference_price": 281.07000732421875,
+            "effective_price": 281.07000732421875
+          },
+          {
+            "session": "2018-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7258426355548444,
+            "reference_price": 263.8699951171875,
+            "effective_price": 263.8699951171875
+          },
+          {
+            "session": "2018-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9825088604356096,
+            "reference_price": 281.55999755859375,
+            "effective_price": 281.55999755859375
+          },
+          {
+            "session": "2018-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.403088276856701,
+            "reference_price": 271.6000061035156,
+            "effective_price": 271.6000061035156
+          },
+          {
+            "session": "2019-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.824859082615403,
+            "reference_price": 270.1499938964844,
+            "effective_price": 270.1499938964844
+          },
+          {
+            "session": "2019-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.820251621147406,
+            "reference_price": 294.7200012207031,
+            "effective_price": 294.7200012207031
+          },
+          {
+            "session": "2019-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.4122663667184385,
+            "reference_price": 297.6000061035156,
+            "effective_price": 297.6000061035156
+          },
+          {
+            "session": "2019-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.182024175313213,
+            "reference_price": 304.9200134277344,
+            "effective_price": 304.9200134277344
+          },
+          {
+            "session": "2020-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.493967374165849,
+            "reference_price": 323.3500061035156,
+            "effective_price": 323.3500061035156
+          },
+          {
+            "session": "2020-04-06",
+            "reason": "target",
+            "side": "sell",
+            "shares": 228.70905239407205,
+            "reference_price": 257.8399963378906,
+            "effective_price": 257.8399963378906
+          },
+          {
+            "session": "2020-04-20",
+            "reason": "target",
+            "side": "buy",
+            "shares": 208.66333211252874,
+            "reference_price": 282.6099853515625,
+            "effective_price": 282.6099853515625
+          },
+          {
+            "session": "2020-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.583265819272469,
+            "reference_price": 285.30999755859375,
+            "effective_price": 285.30999755859375
+          },
+          {
+            "session": "2020-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8052137646299253,
+            "reference_price": 328.32000732421875,
+            "effective_price": 328.32000732421875
+          },
+          {
+            "session": "2020-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7241946060654167,
+            "reference_price": 330.20001220703125,
+            "effective_price": 330.20001220703125
+          },
+          {
+            "session": "2021-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.898496730222843,
+            "reference_price": 373.7200012207031,
+            "effective_price": 373.7200012207031
+          },
+          {
+            "session": "2021-05-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.8215647703007503,
+            "reference_price": 419.42999267578125,
+            "effective_price": 419.42999267578125
+          },
+          {
+            "session": "2021-08-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.902486661807745,
+            "reference_price": 440.3399963378906,
+            "effective_price": 440.3399963378906
+          },
+          {
+            "session": "2021-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.890561207169553,
+            "reference_price": 460.29998779296875,
+            "effective_price": 460.29998779296875
+          },
+          {
+            "session": "2022-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.386554498146345,
+            "reference_price": 450.67999267578125,
+            "effective_price": 450.67999267578125
+          },
+          {
+            "session": "2022-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.1095005726610254,
+            "reference_price": 412.07000732421875,
+            "effective_price": 412.07000732421875
+          },
+          {
+            "session": "2022-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6274161644642966,
+            "reference_price": 409.1499938964844,
+            "effective_price": 409.1499938964844
+          },
+          {
+            "session": "2022-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8648383001151183,
+            "reference_price": 390.1400146484375,
+            "effective_price": 390.1400146484375
+          },
+          {
+            "session": "2023-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.16942067889859,
+            "reference_price": 405.2099914550781,
+            "effective_price": 405.2099914550781
+          },
+          {
+            "session": "2023-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4536783933508106,
+            "reference_price": 415.4700012207031,
+            "effective_price": 415.4700012207031
+          },
+          {
+            "session": "2023-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.432890692421252,
+            "reference_price": 456.2699890136719,
+            "effective_price": 456.2699890136719
+          },
+          {
+            "session": "2023-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6239644322839446,
+            "reference_price": 419.20001220703125,
+            "effective_price": 419.20001220703125
+          },
+          {
+            "session": "2024-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.788556838134737,
+            "reference_price": 484.6300048828125,
+            "effective_price": 484.6300048828125
+          },
+          {
+            "session": "2024-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.076518795639788,
+            "reference_price": 501.3800048828125,
+            "effective_price": 501.3800048828125
+          },
+          {
+            "session": "2024-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.088330851492032,
+            "reference_price": 552.5700073242188,
+            "effective_price": 552.5700073242188
+          },
+          {
+            "session": "2024-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.9743384954645866,
+            "reference_price": 571.3200073242188,
+            "effective_price": 571.3200073242188
+          },
+          {
+            "session": "2025-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.238332080780922,
+            "reference_price": 592.6699829101562,
+            "effective_price": 592.6699829101562
+          },
+          {
+            "session": "2025-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.964422012800898,
+            "reference_price": 560.3699951171875,
+            "effective_price": 560.3699951171875
+          },
+          {
+            "session": "2025-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.762348354182682,
+            "reference_price": 626.2999877929688,
+            "effective_price": 626.2999877929688
+          },
+          {
+            "session": "2025-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.630838050146786,
+            "reference_price": 685.6699829101562,
+            "effective_price": 685.6699829101562
+          },
+          {
+            "session": "2026-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.8549711530636013,
+            "reference_price": 689.5800170898438,
+            "effective_price": 689.5800170898438
+          },
+          {
+            "session": "2026-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.4682816632630225,
+            "reference_price": 721.25,
+            "effective_price": 721.25
+          },
+          {
+            "session": "2026-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.523150999241717,
+            "reference_price": 749.4400024414062,
+            "effective_price": 749.4400024414062
+          },
+          {
+            "session": "2026-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.476554481031136,
+            "reference_price": 759.4500122070312,
+            "effective_price": 759.4500122070312
+          },
+          {
+            "session": "2026-12-04",
+            "reason": "terminal",
+            "side": "sell",
+            "shares": 998.1458667364435,
+            "reference_price": 728.0800170898438,
+            "effective_price": 728.0800170898438
+          }
+        ]
+      },
+      "spy_buy_and_hold": {
+        "terminal_value": 742658.3470552287,
+        "cagr": 0.13855251636486554,
+        "max_drawdown": -0.33689188574624174,
+        "sharpe": 0.8427097762440919,
+        "trades": 64,
+        "dollars_traded": 917582.9234895357,
+        "trading_costs": 0.0,
+        "taxes_paid": 0.0,
+        "cash_distributions": 74924.57643430696,
+        "tax_funding_sales": 0,
+        "wash_adjustments": 0,
+        "ledger_sha256": "06824e2bef0eaafdc3e164ef483ef649ff8083b91482b674c48f32aeec5d8b46",
+        "fills": [
+          {
+            "session": "2011-06-13",
+            "reason": "target",
+            "side": "buy",
+            "shares": 781.9219679196755,
+            "reference_price": 127.88999938964844,
+            "effective_price": 127.88999938964844
+          },
+          {
+            "session": "2011-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.753034313647037,
+            "reference_price": 130.83999633789062,
+            "effective_price": 130.83999633789062
+          },
+          {
+            "session": "2011-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.023984932458556,
+            "reference_price": 122.02999877929688,
+            "effective_price": 122.02999877929688
+          },
+          {
+            "session": "2012-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.59647933311515,
+            "reference_price": 132.2899932861328,
+            "effective_price": 132.2899932861328
+          },
+          {
+            "session": "2012-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4887863212931562,
+            "reference_price": 139.7899932861328,
+            "effective_price": 139.7899932861328
+          },
+          {
+            "session": "2012-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.957286070778435,
+            "reference_price": 138.6999969482422,
+            "effective_price": 138.6999969482422
+          },
+          {
+            "session": "2012-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.409154152540807,
+            "reference_price": 141.64999389648438,
+            "effective_price": 141.64999389648438
+          },
+          {
+            "session": "2013-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.468875152139599,
+            "reference_price": 150.64999389648438,
+            "effective_price": 150.64999389648438
+          },
+          {
+            "session": "2013-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.535203501252927,
+            "reference_price": 159.3300018310547,
+            "effective_price": 159.3300018310547
+          },
+          {
+            "session": "2013-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.023265082376874,
+            "reference_price": 169.99000549316406,
+            "effective_price": 169.99000549316406
+          },
+          {
+            "session": "2013-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.899961243941614,
+            "reference_price": 176.02000427246094,
+            "effective_price": 176.02000427246094
+          },
+          {
+            "session": "2014-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.532316865371365,
+            "reference_price": 177.97000122070312,
+            "effective_price": 177.97000122070312
+          },
+          {
+            "session": "2014-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6275555485863307,
+            "reference_price": 188.22000122070312,
+            "effective_price": 188.22000122070312
+          },
+          {
+            "session": "2014-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.044816651821125,
+            "reference_price": 192.55999755859375,
+            "effective_price": 192.55999755859375
+          },
+          {
+            "session": "2014-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8843623726676375,
+            "reference_price": 201.9199981689453,
+            "effective_price": 201.9199981689453
+          },
+          {
+            "session": "2015-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.761082662381004,
+            "reference_price": 200.0500030517578,
+            "effective_price": 200.0500030517578
+          },
+          {
+            "session": "2015-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7521352144637237,
+            "reference_price": 209.39999389648438,
+            "effective_price": 209.39999389648438
+          },
+          {
+            "session": "2015-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.1485823791011835,
+            "reference_price": 210.4600067138672,
+            "effective_price": 210.4600067138672
+          },
+          {
+            "session": "2015-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.22397835455526,
+            "reference_price": 208.32000732421875,
+            "effective_price": 208.32000732421875
+          },
+          {
+            "session": "2016-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.388957742698718,
+            "reference_price": 192.52999877929688,
+            "effective_price": 192.52999877929688
+          },
+          {
+            "session": "2016-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.371321685239408,
+            "reference_price": 206.9199981689453,
+            "effective_price": 206.9199981689453
+          },
+          {
+            "session": "2016-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.297373356938531,
+            "reference_price": 217.19000244140625,
+            "effective_price": 217.19000244140625
+          },
+          {
+            "session": "2016-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.42145105279198,
+            "reference_price": 212.92999267578125,
+            "effective_price": 212.92999267578125
+          },
+          {
+            "session": "2017-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.1081305486910855,
+            "reference_price": 227.52999877929688,
+            "effective_price": 227.52999877929688
+          },
+          {
+            "session": "2017-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8070563616699005,
+            "reference_price": 238.67999267578125,
+            "effective_price": 238.67999267578125
+          },
+          {
+            "session": "2017-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.2233812058881135,
+            "reference_price": 247.4600067138672,
+            "effective_price": 247.4600067138672
+          },
+          {
+            "session": "2017-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.2484615998660775,
+            "reference_price": 258.0400085449219,
+            "effective_price": 258.0400085449219
+          },
+          {
+            "session": "2018-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.287125932176368,
+            "reference_price": 281.07000732421875,
+            "effective_price": 281.07000732421875
+          },
+          {
+            "session": "2018-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7258426355548444,
+            "reference_price": 263.8699951171875,
+            "effective_price": 263.8699951171875
+          },
+          {
+            "session": "2018-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9825088604356096,
+            "reference_price": 281.55999755859375,
+            "effective_price": 281.55999755859375
+          },
+          {
+            "session": "2018-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.403088276856701,
+            "reference_price": 271.6000061035156,
+            "effective_price": 271.6000061035156
+          },
+          {
+            "session": "2019-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.824859082615403,
+            "reference_price": 270.1499938964844,
+            "effective_price": 270.1499938964844
+          },
+          {
+            "session": "2019-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.820251621147406,
+            "reference_price": 294.7200012207031,
+            "effective_price": 294.7200012207031
+          },
+          {
+            "session": "2019-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.4122663667184385,
+            "reference_price": 297.6000061035156,
+            "effective_price": 297.6000061035156
+          },
+          {
+            "session": "2019-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.182024175313213,
+            "reference_price": 304.9200134277344,
+            "effective_price": 304.9200134277344
+          },
+          {
+            "session": "2020-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.493967374165849,
+            "reference_price": 323.3500061035156,
+            "effective_price": 323.3500061035156
+          },
+          {
+            "session": "2020-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.583265819272469,
+            "reference_price": 285.30999755859375,
+            "effective_price": 285.30999755859375
+          },
+          {
+            "session": "2020-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.888615486406655,
+            "reference_price": 328.32000732421875,
+            "effective_price": 328.32000732421875
+          },
+          {
+            "session": "2020-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8058205702266372,
+            "reference_price": 330.20001220703125,
+            "effective_price": 330.20001220703125
+          },
+          {
+            "session": "2021-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9839430046644457,
+            "reference_price": 373.7200012207031,
+            "effective_price": 373.7200012207031
+          },
+          {
+            "session": "2021-05-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.883407119904079,
+            "reference_price": 419.42999267578125,
+            "effective_price": 419.42999267578125
+          },
+          {
+            "session": "2021-08-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.96610263715159,
+            "reference_price": 440.3399963378906,
+            "effective_price": 440.3399963378906
+          },
+          {
+            "session": "2021-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.9539158033869373,
+            "reference_price": 460.29998779296875,
+            "effective_price": 460.29998779296875
+          },
+          {
+            "session": "2022-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4607801510285823,
+            "reference_price": 450.67999267578125,
+            "effective_price": 450.67999267578125
+          },
+          {
+            "session": "2022-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.1776538270290824,
+            "reference_price": 412.07000732421875,
+            "effective_price": 412.07000732421875
+          },
+          {
+            "session": "2022-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.706920962993397,
+            "reference_price": 409.1499938964844,
+            "effective_price": 409.1499938964844
+          },
+          {
+            "session": "2022-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9495468575198025,
+            "reference_price": 390.1400146484375,
+            "effective_price": 390.1400146484375
+          },
+          {
+            "session": "2023-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.260804996558721,
+            "reference_price": 405.2099914550781,
+            "effective_price": 405.2099914550781
+          },
+          {
+            "session": "2023-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.529375250948129,
+            "reference_price": 415.4700012207031,
+            "effective_price": 415.4700012207031
+          },
+          {
+            "session": "2023-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.5081319303986103,
+            "reference_price": 456.2699890136719,
+            "effective_price": 456.2699890136719
+          },
+          {
+            "session": "2023-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7033935766120565,
+            "reference_price": 419.20001220703125,
+            "effective_price": 419.20001220703125
+          },
+          {
+            "session": "2024-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8715934775704635,
+            "reference_price": 484.6300048828125,
+            "effective_price": 484.6300048828125
+          },
+          {
+            "session": "2024-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.143949163683719,
+            "reference_price": 501.3800048828125,
+            "effective_price": 501.3800048828125
+          },
+          {
+            "session": "2024-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.156020113216249,
+            "reference_price": 552.5700073242188,
+            "effective_price": 552.5700073242188
+          },
+          {
+            "session": "2024-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.0395293012937774,
+            "reference_price": 571.3200073242188,
+            "effective_price": 571.3200073242188
+          },
+          {
+            "session": "2025-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.3093090318611496,
+            "reference_price": 592.6699829101562,
+            "effective_price": 592.6699829101562
+          },
+          {
+            "session": "2025-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.0293954716479536,
+            "reference_price": 560.3699951171875,
+            "effective_price": 560.3699951171875
+          },
+          {
+            "session": "2025-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.822892813216078,
+            "reference_price": 626.2999877929688,
+            "effective_price": 626.2999877929688
+          },
+          {
+            "session": "2025-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.688500099290381,
+            "reference_price": 685.6699829101562,
+            "effective_price": 685.6699829101562
+          },
+          {
+            "session": "2026-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.917545695393303,
+            "reference_price": 689.5800170898438,
+            "effective_price": 689.5800170898438
+          },
+          {
+            "session": "2026-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.522380842252533,
+            "reference_price": 721.25,
+            "effective_price": 721.25
+          },
+          {
+            "session": "2026-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.578452790587965,
+            "reference_price": 749.4400024414062,
+            "effective_price": 749.4400024414062
+          },
+          {
+            "session": "2026-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.530834981567473,
+            "reference_price": 759.4500122070312,
+            "effective_price": 759.4500122070312
+          },
+          {
+            "session": "2026-12-04",
+            "reason": "terminal",
+            "side": "sell",
+            "shares": 1020.0229777266172,
+            "reference_price": 728.0800170898438,
+            "effective_price": 728.0800170898438
+          }
+        ]
+      },
+      "b12_minus_spy_cagr": -0.0015963661150502073
+    },
+    "after_costs_and_taxes": {
+      "b12": {
+        "terminal_value": 578525.0479075223,
+        "cagr": 0.12029819932674446,
+        "max_drawdown": -0.3052407008962552,
+        "sharpe": 0.8170629344685189,
+        "trades": 81,
+        "dollars_traded": 983753.6469377786,
+        "trading_costs": 983.621623096063,
+        "taxes_paid": 119732.5721415375,
+        "cash_distributions": 71145.87513356358,
+        "tax_funding_sales": 15,
+        "wash_adjustments": 18,
+        "ledger_sha256": "b82d854fed0edafa86d1dea5c2e15263207a526b884f6e378d44a313ea93905d",
+        "fills": [
+          {
+            "session": "2011-06-13",
+            "reason": "target",
+            "side": "buy",
+            "shares": 781.140632002515,
+            "reference_price": 127.88999938964844,
+            "effective_price": 128.01792136153793
+          },
+          {
+            "session": "2011-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.745537618231145,
+            "reference_price": 130.83999633789062,
+            "effective_price": 130.97086904422758
+          },
+          {
+            "session": "2011-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.0159278433948815,
+            "reference_price": 122.02999877929688,
+            "effective_price": 122.15205928557586
+          },
+          {
+            "session": "2012-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.4892838421663153,
+            "reference_price": 127.76000213623047,
+            "effective_price": 127.6322740740948
+          },
+          {
+            "session": "2012-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.587252600483556,
+            "reference_price": 132.2899932861328,
+            "effective_price": 132.42231635191726
+          },
+          {
+            "session": "2012-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4708402170078987,
+            "reference_price": 139.7899932861328,
+            "effective_price": 139.92981822691726
+          },
+          {
+            "session": "2012-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.936912828659605,
+            "reference_price": 138.6999969482422,
+            "effective_price": 138.83873162018966
+          },
+          {
+            "session": "2012-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.386432929405612,
+            "reference_price": 141.64999389648438,
+            "effective_price": 141.79167930287932
+          },
+          {
+            "session": "2013-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.414185064462639,
+            "reference_price": 145.11000061035156,
+            "effective_price": 144.96492688724138
+          },
+          {
+            "session": "2013-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.440663246990555,
+            "reference_price": 150.64999389648438,
+            "effective_price": 150.80068155287933
+          },
+          {
+            "session": "2013-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.5020865719855467,
+            "reference_price": 159.3300018310547,
+            "effective_price": 159.4893716653862
+          },
+          {
+            "session": "2013-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9855588386626697,
+            "reference_price": 169.99000549316406,
+            "effective_price": 170.1600379961586
+          },
+          {
+            "session": "2013-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8633916497169634,
+            "reference_price": 176.02000427246094,
+            "effective_price": 176.19606828173445
+          },
+          {
+            "session": "2014-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.9786646747849708,
+            "reference_price": 183.97999572753906,
+            "effective_price": 183.79606172681048
+          },
+          {
+            "session": "2014-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.489796469997136,
+            "reference_price": 177.97000122070312,
+            "effective_price": 178.14801571442413
+          },
+          {
+            "session": "2014-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.5804606562058314,
+            "reference_price": 188.22000122070312,
+            "effective_price": 188.40826827692413
+          },
+          {
+            "session": "2014-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9922872401097704,
+            "reference_price": 192.55999755859375,
+            "effective_price": 192.75260569615173
+          },
+          {
+            "session": "2014-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8338982043551777,
+            "reference_price": 201.9199981689453,
+            "effective_price": 202.1219686471138
+          },
+          {
+            "session": "2015-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.106045243684085,
+            "reference_price": 206.3800048828125,
+            "effective_price": 206.17367647293094
+          },
+          {
+            "session": "2015-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.699206739685941,
+            "reference_price": 200.0500030517578,
+            "effective_price": 200.2501030673103
+          },
+          {
+            "session": "2015-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6895550936859363,
+            "reference_price": 209.39999389648438,
+            "effective_price": 209.60944624037933
+          },
+          {
+            "session": "2015-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.079372056869563,
+            "reference_price": 210.4600067138672,
+            "effective_price": 210.67051933558272
+          },
+          {
+            "session": "2015-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.153489996653895,
+            "reference_price": 208.32000732421875,
+            "effective_price": 208.5283794115448
+          },
+          {
+            "session": "2016-01-04",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.5382860057502135,
+            "reference_price": 200.49000549316406,
+            "effective_price": 200.2895656101723
+          },
+          {
+            "session": "2016-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.299002465793281,
+            "reference_price": 192.52999877929688,
+            "effective_price": 192.72257691057584
+          },
+          {
+            "session": "2016-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.280389622374782,
+            "reference_price": 206.9199981689453,
+            "effective_price": 207.12696989711378
+          },
+          {
+            "session": "2016-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.207958334963707,
+            "reference_price": 217.19000244140625,
+            "effective_price": 217.40724674134825
+          },
+          {
+            "session": "2016-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.329432991844189,
+            "reference_price": 212.92999267578125,
+            "effective_price": 213.14297590095518
+          },
+          {
+            "session": "2017-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.436968057269557,
+            "reference_price": 225.0399932861328,
+            "effective_price": 224.81500955284503
+          },
+          {
+            "session": "2017-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.001796227869098,
+            "reference_price": 227.52999877929688,
+            "effective_price": 227.75758566057584
+          },
+          {
+            "session": "2017-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7129242220243484,
+            "reference_price": 238.67999267578125,
+            "effective_price": 238.9187323384552
+          },
+          {
+            "session": "2017-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.118937405775492,
+            "reference_price": 247.4600067138672,
+            "effective_price": 247.7075285855827
+          },
+          {
+            "session": "2017-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.143377865300731,
+            "reference_price": 258.0400085449219,
+            "effective_price": 258.2981130634689
+          },
+          {
+            "session": "2018-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.140127731990795,
+            "reference_price": 267.8399963378906,
+            "effective_price": 267.57222330155184
+          },
+          {
+            "session": "2018-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.181065952452672,
+            "reference_price": 281.07000732421875,
+            "effective_price": 281.3511475990448
+          },
+          {
+            "session": "2018-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6206094090555943,
+            "reference_price": 263.8699951171875,
+            "effective_price": 264.13393107980346
+          },
+          {
+            "session": "2018-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8700103063345845,
+            "reference_price": 281.55999755859375,
+            "effective_price": 281.84162794615173
+          },
+          {
+            "session": "2018-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.278690290200489,
+            "reference_price": 271.6000061035156,
+            "effective_price": 271.8716740096206
+          },
+          {
+            "session": "2019-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.688586655798071,
+            "reference_price": 245.97999572753906,
+            "effective_price": 245.73407722681048
+          },
+          {
+            "session": "2019-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.688522330856851,
+            "reference_price": 270.1499938964844,
+            "effective_price": 270.42021142787934
+          },
+          {
+            "session": "2019-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6968663409382834,
+            "reference_price": 294.7200012207031,
+            "effective_price": 295.0147949019241
+          },
+          {
+            "session": "2019-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.26974260589665,
+            "reference_price": 297.6000061035156,
+            "effective_price": 297.89768050962067
+          },
+          {
+            "session": "2019-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.046918266235481,
+            "reference_price": 304.9200134277344,
+            "effective_price": 305.2250096711654
+          },
+          {
+            "session": "2020-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.0972280213954377,
+            "reference_price": 323.5400085449219,
+            "effective_price": 323.2165494213791
+          },
+          {
+            "session": "2020-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.348764086227944,
+            "reference_price": 323.3500061035156,
+            "effective_price": 323.67343694712065
+          },
+          {
+            "session": "2020-04-06",
+            "reason": "target",
+            "side": "sell",
+            "shares": 220.9436310721153,
+            "reference_price": 257.8399963378906,
+            "effective_price": 257.58222080155184
+          },
+          {
+            "session": "2020-04-20",
+            "reason": "target",
+            "side": "buy",
+            "shares": 201.17577443893362,
+            "reference_price": 282.6099853515625,
+            "effective_price": 282.8926659894104
+          },
+          {
+            "session": "2020-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.419908015583402,
+            "reference_price": 285.30999755859375,
+            "effective_price": 285.59537888365173
+          },
+          {
+            "session": "2020-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6678347272055563,
+            "reference_price": 328.32000732421875,
+            "effective_price": 328.6484094115448
+          },
+          {
+            "session": "2020-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.58972572829685,
+            "reference_price": 330.20001220703125,
+            "effective_price": 330.5302947692413
+          },
+          {
+            "session": "2021-01-04",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 13.221693051490217,
+            "reference_price": 375.30999755859375,
+            "effective_price": 374.9347813885346
+          },
+          {
+            "session": "2021-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7577191893898725,
+            "reference_price": 373.7200012207031,
+            "effective_price": 374.0938146519241
+          },
+          {
+            "session": "2021-05-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.6794184394249125,
+            "reference_price": 419.42999267578125,
+            "effective_price": 419.8495275259552
+          },
+          {
+            "session": "2021-08-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.7562552371625477,
+            "reference_price": 440.3399963378906,
+            "effective_price": 440.7804464192276
+          },
+          {
+            "session": "2021-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.7449220595765236,
+            "reference_price": 460.29998779296875,
+            "effective_price": 460.7604028557586
+          },
+          {
+            "session": "2022-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.4460595993010825,
+            "reference_price": 476.29998779296875,
+            "effective_price": 475.8238068801728
+          },
+          {
+            "session": "2022-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.21591509528478,
+            "reference_price": 450.67999267578125,
+            "effective_price": 451.13078533845515
+          },
+          {
+            "session": "2022-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.944710008375147,
+            "reference_price": 412.07000732421875,
+            "effective_price": 412.48218034904477
+          },
+          {
+            "session": "2022-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.435166892044997,
+            "reference_price": 409.1499938964844,
+            "effective_price": 409.5592461778793
+          },
+          {
+            "session": "2022-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.659991860014377,
+            "reference_price": 390.1400146484375,
+            "effective_price": 390.53025219808956
+          },
+          {
+            "session": "2023-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.9795820066347587,
+            "reference_price": 384.3699951171875,
+            "effective_price": 383.98572121456914
+          },
+          {
+            "session": "2023-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.948414509303789,
+            "reference_price": 405.2099914550781,
+            "effective_price": 405.61530274903106
+          },
+          {
+            "session": "2023-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.2598072489589964,
+            "reference_price": 415.4700012207031,
+            "effective_price": 415.8855750894241
+          },
+          {
+            "session": "2023-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.240174765176321,
+            "reference_price": 456.2699890136719,
+            "effective_price": 456.7263730701828
+          },
+          {
+            "session": "2023-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4205097636928863,
+            "reference_price": 419.20001220703125,
+            "effective_price": 419.6193170192413
+          },
+          {
+            "session": "2024-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.546424458544007,
+            "reference_price": 472.1600036621094,
+            "effective_price": 471.68796169844825
+          },
+          {
+            "session": "2024-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.575848268490757,
+            "reference_price": 484.6300048828125,
+            "effective_price": 485.1147560451965
+          },
+          {
+            "session": "2024-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.895683602249454,
+            "reference_price": 501.3800048828125,
+            "effective_price": 501.8815102326965
+          },
+          {
+            "session": "2024-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.9067921444286102,
+            "reference_price": 552.5700073242188,
+            "effective_price": 553.1227154740448
+          },
+          {
+            "session": "2024-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.799491626689765,
+            "reference_price": 571.3200073242188,
+            "effective_price": 571.8914701615447
+          },
+          {
+            "session": "2025-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.1978054521283314,
+            "reference_price": 589.3900146484375,
+            "effective_price": 588.8007719812928
+          },
+          {
+            "session": "2025-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.047957035846847,
+            "reference_price": 592.6699829101562,
+            "effective_price": 593.2628010605621
+          },
+          {
+            "session": "2025-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.7834952041081786,
+            "reference_price": 560.3699951171875,
+            "effective_price": 560.9305052048035
+          },
+          {
+            "session": "2025-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.59374683465787,
+            "reference_price": 626.2999877929688,
+            "effective_price": 626.9264443557586
+          },
+          {
+            "session": "2025-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.470256416516918,
+            "reference_price": 685.6699829101562,
+            "effective_price": 686.3558243105621
+          },
+          {
+            "session": "2026-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 1.985934941142308,
+            "reference_price": 685.7100219726562,
+            "effective_price": 685.0244833781892
+          },
+          {
+            "session": "2026-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.6807017029335554,
+            "reference_price": 689.5800170898438,
+            "effective_price": 690.2697695019378
+          },
+          {
+            "session": "2026-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.3126663098481712,
+            "reference_price": 721.25,
+            "effective_price": 721.9714303124999
+          },
+          {
+            "session": "2026-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.3640704810941986,
+            "reference_price": 749.4400024414062,
+            "effective_price": 750.1896298038482
+          },
+          {
+            "session": "2026-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.3204059208653165,
+            "reference_price": 759.4500122070312,
+            "effective_price": 760.2096520817413
+          },
+          {
+            "session": "2026-12-04",
+            "reason": "terminal",
+            "side": "sell",
+            "shares": 936.1451691762568,
+            "reference_price": 728.0800170898438,
+            "effective_price": 727.3521190927582
+          }
+        ]
+      },
+      "spy_buy_and_hold": {
+        "terminal_value": 594501.2444592222,
+        "cagr": 0.12227491222185294,
+        "max_drawdown": -0.3052407008962552,
+        "sharpe": 0.8226462764331887,
+        "trades": 79,
+        "dollars_traded": 891190.666727501,
+        "trading_costs": 891.0540102224226,
+        "taxes_paid": 123688.37029966876,
+        "cash_distributions": 72454.64874625368,
+        "tax_funding_sales": 15,
+        "wash_adjustments": 7,
+        "ledger_sha256": "0f059f56cc95c64824e5a44f049be3ffdc73e91bac16c8780b6e1f20065c46ce",
+        "fills": [
+          {
+            "session": "2011-06-13",
+            "reason": "target",
+            "side": "buy",
+            "shares": 781.140632002515,
+            "reference_price": 127.88999938964844,
+            "effective_price": 128.01792136153793
+          },
+          {
+            "session": "2011-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.745537618231145,
+            "reference_price": 130.83999633789062,
+            "effective_price": 130.97086904422758
+          },
+          {
+            "session": "2011-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.0159278433948815,
+            "reference_price": 122.02999877929688,
+            "effective_price": 122.15205928557586
+          },
+          {
+            "session": "2012-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.4892838421663153,
+            "reference_price": 127.76000213623047,
+            "effective_price": 127.6322740740948
+          },
+          {
+            "session": "2012-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.587252600483556,
+            "reference_price": 132.2899932861328,
+            "effective_price": 132.42231635191726
+          },
+          {
+            "session": "2012-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.4708402170078987,
+            "reference_price": 139.7899932861328,
+            "effective_price": 139.92981822691726
+          },
+          {
+            "session": "2012-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.936912828659605,
+            "reference_price": 138.6999969482422,
+            "effective_price": 138.83873162018966
+          },
+          {
+            "session": "2012-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.386432929405612,
+            "reference_price": 141.64999389648438,
+            "effective_price": 141.79167930287932
+          },
+          {
+            "session": "2013-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.414185064462639,
+            "reference_price": 145.11000061035156,
+            "effective_price": 144.96492688724138
+          },
+          {
+            "session": "2013-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.440663246990555,
+            "reference_price": 150.64999389648438,
+            "effective_price": 150.80068155287933
+          },
+          {
+            "session": "2013-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.5020865719855467,
+            "reference_price": 159.3300018310547,
+            "effective_price": 159.4893716653862
+          },
+          {
+            "session": "2013-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9855588386626697,
+            "reference_price": 169.99000549316406,
+            "effective_price": 170.1600379961586
+          },
+          {
+            "session": "2013-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8633916497169634,
+            "reference_price": 176.02000427246094,
+            "effective_price": 176.19606828173445
+          },
+          {
+            "session": "2014-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.9786646747849708,
+            "reference_price": 183.97999572753906,
+            "effective_price": 183.79606172681048
+          },
+          {
+            "session": "2014-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.489796469997136,
+            "reference_price": 177.97000122070312,
+            "effective_price": 178.14801571442413
+          },
+          {
+            "session": "2014-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.5804606562058314,
+            "reference_price": 188.22000122070312,
+            "effective_price": 188.40826827692413
+          },
+          {
+            "session": "2014-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.9922872401097704,
+            "reference_price": 192.55999755859375,
+            "effective_price": 192.75260569615173
+          },
+          {
+            "session": "2014-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8338982043551777,
+            "reference_price": 201.9199981689453,
+            "effective_price": 202.1219686471138
+          },
+          {
+            "session": "2015-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.106045243684085,
+            "reference_price": 206.3800048828125,
+            "effective_price": 206.17367647293094
+          },
+          {
+            "session": "2015-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.699206739685941,
+            "reference_price": 200.0500030517578,
+            "effective_price": 200.2501030673103
+          },
+          {
+            "session": "2015-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6895550936859363,
+            "reference_price": 209.39999389648438,
+            "effective_price": 209.60944624037933
+          },
+          {
+            "session": "2015-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.079372056869563,
+            "reference_price": 210.4600067138672,
+            "effective_price": 210.67051933558272
+          },
+          {
+            "session": "2015-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.153489996653895,
+            "reference_price": 208.32000732421875,
+            "effective_price": 208.5283794115448
+          },
+          {
+            "session": "2016-01-04",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.5382860057502135,
+            "reference_price": 200.49000549316406,
+            "effective_price": 200.2895656101723
+          },
+          {
+            "session": "2016-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.299002465793281,
+            "reference_price": 192.52999877929688,
+            "effective_price": 192.72257691057584
+          },
+          {
+            "session": "2016-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.280389622374782,
+            "reference_price": 206.9199981689453,
+            "effective_price": 207.12696989711378
+          },
+          {
+            "session": "2016-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.207958334963707,
+            "reference_price": 217.19000244140625,
+            "effective_price": 217.40724674134825
+          },
+          {
+            "session": "2016-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.329432991844189,
+            "reference_price": 212.92999267578125,
+            "effective_price": 213.14297590095518
+          },
+          {
+            "session": "2017-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.436968057269557,
+            "reference_price": 225.0399932861328,
+            "effective_price": 224.81500955284503
+          },
+          {
+            "session": "2017-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 5.001796227869098,
+            "reference_price": 227.52999877929688,
+            "effective_price": 227.75758566057584
+          },
+          {
+            "session": "2017-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7129242220243484,
+            "reference_price": 238.67999267578125,
+            "effective_price": 238.9187323384552
+          },
+          {
+            "session": "2017-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.118937405775492,
+            "reference_price": 247.4600067138672,
+            "effective_price": 247.7075285855827
+          },
+          {
+            "session": "2017-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.143377865300731,
+            "reference_price": 258.0400085449219,
+            "effective_price": 258.2981130634689
+          },
+          {
+            "session": "2018-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.140127731990795,
+            "reference_price": 267.8399963378906,
+            "effective_price": 267.57222330155184
+          },
+          {
+            "session": "2018-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.181065952452672,
+            "reference_price": 281.07000732421875,
+            "effective_price": 281.3511475990448
+          },
+          {
+            "session": "2018-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6206094090555943,
+            "reference_price": 263.8699951171875,
+            "effective_price": 264.13393107980346
+          },
+          {
+            "session": "2018-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8700103063345845,
+            "reference_price": 281.55999755859375,
+            "effective_price": 281.84162794615173
+          },
+          {
+            "session": "2018-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.278690290200489,
+            "reference_price": 271.6000061035156,
+            "effective_price": 271.8716740096206
+          },
+          {
+            "session": "2019-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.688586655798071,
+            "reference_price": 245.97999572753906,
+            "effective_price": 245.73407722681048
+          },
+          {
+            "session": "2019-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.688522330856851,
+            "reference_price": 270.1499938964844,
+            "effective_price": 270.42021142787934
+          },
+          {
+            "session": "2019-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6968663409382834,
+            "reference_price": 294.7200012207031,
+            "effective_price": 295.0147949019241
+          },
+          {
+            "session": "2019-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.26974260589665,
+            "reference_price": 297.6000061035156,
+            "effective_price": 297.89768050962067
+          },
+          {
+            "session": "2019-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.046918266235481,
+            "reference_price": 304.9200134277344,
+            "effective_price": 305.2250096711654
+          },
+          {
+            "session": "2020-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.0972280213954377,
+            "reference_price": 323.5400085449219,
+            "effective_price": 323.2165494213791
+          },
+          {
+            "session": "2020-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.348764086227944,
+            "reference_price": 323.3500061035156,
+            "effective_price": 323.67343694712065
+          },
+          {
+            "session": "2020-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.419908015583402,
+            "reference_price": 285.30999755859375,
+            "effective_price": 285.59537888365173
+          },
+          {
+            "session": "2020-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7499981924396524,
+            "reference_price": 328.32000732421875,
+            "effective_price": 328.6484094115448
+          },
+          {
+            "session": "2020-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.6701394674681262,
+            "reference_price": 330.20001220703125,
+            "effective_price": 330.5302947692413
+          },
+          {
+            "session": "2021-01-04",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.7720805615127633,
+            "reference_price": 375.30999755859375,
+            "effective_price": 374.9347813885346
+          },
+          {
+            "session": "2021-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.8418961638011906,
+            "reference_price": 373.7200012207031,
+            "effective_price": 374.0938146519241
+          },
+          {
+            "session": "2021-05-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.772149941611772,
+            "reference_price": 419.42999267578125,
+            "effective_price": 419.8495275259552
+          },
+          {
+            "session": "2021-08-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.851645970014017,
+            "reference_price": 440.3399963378906,
+            "effective_price": 440.7804464192276
+          },
+          {
+            "session": "2021-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.8399205645599452,
+            "reference_price": 460.29998779296875,
+            "effective_price": 460.7604028557586
+          },
+          {
+            "session": "2022-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.2941638955443358,
+            "reference_price": 476.29998779296875,
+            "effective_price": 475.8238068801728
+          },
+          {
+            "session": "2022-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.3272141120054237,
+            "reference_price": 450.67999267578125,
+            "effective_price": 451.13078533845515
+          },
+          {
+            "session": "2022-05-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.047406313737224,
+            "reference_price": 412.07000732421875,
+            "effective_price": 412.48218034904477
+          },
+          {
+            "session": "2022-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.554967805245889,
+            "reference_price": 409.1499938964844,
+            "effective_price": 409.5592461778793
+          },
+          {
+            "session": "2022-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.7876335091444218,
+            "reference_price": 390.1400146484375,
+            "effective_price": 390.53025219808956
+          },
+          {
+            "session": "2023-01-03",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 3.080051543142118,
+            "reference_price": 384.3699951171875,
+            "effective_price": 383.98572121456914
+          },
+          {
+            "session": "2023-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 4.086114853646783,
+            "reference_price": 405.2099914550781,
+            "effective_price": 405.61530274903106
+          },
+          {
+            "session": "2023-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.373504989250821,
+            "reference_price": 415.4700012207031,
+            "effective_price": 415.8855750894241
+          },
+          {
+            "session": "2023-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.3531877505510814,
+            "reference_price": 456.2699890136719,
+            "effective_price": 456.7263730701828
+          },
+          {
+            "session": "2023-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.539812593914581,
+            "reference_price": 419.20001220703125,
+            "effective_price": 419.6193170192413
+          },
+          {
+            "session": "2024-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.6352403561259115,
+            "reference_price": 472.1600036621094,
+            "effective_price": 471.68796169844825
+          },
+          {
+            "session": "2024-02-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.700569099111545,
+            "reference_price": 484.6300048828125,
+            "effective_price": 485.1147560451965
+          },
+          {
+            "session": "2024-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.996681194141119,
+            "reference_price": 501.3800048828125,
+            "effective_price": 501.8815102326965
+          },
+          {
+            "session": "2024-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.008177187493688,
+            "reference_price": 552.5700073242188,
+            "effective_price": 553.1227154740448
+          },
+          {
+            "session": "2024-11-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.8971341704389872,
+            "reference_price": 571.3200073242188,
+            "effective_price": 571.8914701615447
+          },
+          {
+            "session": "2025-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.274461982537558,
+            "reference_price": 589.3900146484375,
+            "effective_price": 588.8007719812928
+          },
+          {
+            "session": "2025-02-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 3.1542657225316266,
+            "reference_price": 592.6699829101562,
+            "effective_price": 593.2628010605621
+          },
+          {
+            "session": "2025-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.880579813917944,
+            "reference_price": 560.3699951171875,
+            "effective_price": 560.9305052048035
+          },
+          {
+            "session": "2025-08-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.6842132737652276,
+            "reference_price": 626.2999877929688,
+            "effective_price": 626.9264443557586
+          },
+          {
+            "session": "2025-11-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.5564156741199695,
+            "reference_price": 685.6699829101562,
+            "effective_price": 686.3558243105621
+          },
+          {
+            "session": "2026-01-02",
+            "reason": "tax_funding",
+            "side": "sell",
+            "shares": 2.0552017099816493,
+            "reference_price": 685.7100219726562,
+            "effective_price": 685.0244833781892
+          },
+          {
+            "session": "2026-02-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.7742010121695,
+            "reference_price": 689.5800170898438,
+            "effective_price": 690.2697695019378
+          },
+          {
+            "session": "2026-05-01",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.3933290341742,
+            "reference_price": 721.25,
+            "effective_price": 721.9714303124999
+          },
+          {
+            "session": "2026-08-03",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.446526114529842,
+            "reference_price": 749.4400024414062,
+            "effective_price": 750.1896298038482
+          },
+          {
+            "session": "2026-11-02",
+            "reason": "reinvestment",
+            "side": "buy",
+            "shares": 2.401338592527547,
+            "reference_price": 759.4500122070312,
+            "effective_price": 760.2096520817413
+          },
+          {
+            "session": "2026-12-04",
+            "reason": "terminal",
+            "side": "sell",
+            "shares": 968.7966673145099,
+            "reference_price": 728.0800170898438,
+            "effective_price": 727.3521190927582
+          }
+        ]
+      },
+      "b12_minus_spy_cagr": -0.001976712895108479
+    }
+  }
+}

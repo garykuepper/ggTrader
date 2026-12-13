@@ -4,9 +4,15 @@ Does one weekly rule for reducing SPY exposure as financial conditions tighten i
 
 The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the rule, dates and conditions for scoring. The [input table](_nfci_vintage_table.csv) contains the FRED vintage snapshots through 2026-12-02. The owner approved carrying forward the prior target on the four Thursdays without a new release and authorized one score once the remaining checks pass.
 
-## Check the scoring inputs
+## Scored result
 
-The [input check report](2026-12-12-financial-conditions-scaler.md) records the missing SPY sessions and the four close checks that failed after reversing dividend adjustments. The registered comparison remains unscored. From a host virtual environment with the research database connection configured, reproduce the reconstruction check with the local source files listed below.
+The [result report](2026-12-13-financial-conditions-scaler.md) records the only score, from 2011-06-13 through 2026-12-04. B12 did not beat SPY after costs and taxes. The [raw score JSON](_b12_score_20110613_20261204.json) includes the dated inputs, price comparisons, and fills from [the scoring driver](code/score.py).
+
+The pinned Yahoo capture is held under `/media/thesix/ggTrader-data/b12-spy-as-traded-2026-12-13/`. The capture was requested via `Ticker.history` with `auto_adjust=False`, regular daily bars from 2011-06-01 through 2026-12-04, and the `Ticker.dividends` and `Ticker.splits` series. The `MANIFEST.json` stores each input hash. The score joined the pinned State Street workbook for payable dates only.
+
+## Earlier reconstruction check
+
+The [input check report](2026-12-12-financial-conditions-scaler.md) records the missing database sessions and the four close checks that failed after reversing dividend adjustments. From a host virtual environment with the research database connection configured, reproduce only that input check with the local source files listed below.
 
 ```sh
 scripts/run_capped.sh .venv/bin/python \

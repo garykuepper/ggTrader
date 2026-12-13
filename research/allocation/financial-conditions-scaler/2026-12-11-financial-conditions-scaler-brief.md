@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. The owner approved one scored run subject to the checks and the amendments below. The first price reconstruction failed. The direct Yahoo capture shows the saved close on every reference date.
+**Status** The approved comparison was scored once. The first price reconstruction failed, and the direct Yahoo capture matched the saved close on every reference date. [Scored result](2026-12-13-financial-conditions-scaler.md) · [Failed reconstruction](_b12_price_reconstruction_check.json)
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
@@ -80,7 +80,7 @@ The rule beats SPY only if its annualized return after trading costs and taxes i
 
 ### Owner-approved amendment, 2026-12-12
 
-The owner approved scoring the rule once from 2011-06-13 through 2026-12-04 against SPY on the same dates after costs and taxes. For the Thursday decisions on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29, carry forward the previous week's target because there was no new release. This creates no target-change trade. Use only information available by each Thursday cutoff. The new-release check still applies on every other decision date, and the other registered checks still apply. The rule has yet to be scored.
+The owner approved scoring the rule once from 2011-06-13 through 2026-12-04 against SPY on the same dates after costs and taxes. For the Thursday decisions on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29, carry forward the previous week's target because there was no new release. This creates no target-change trade. Use only information available by each Thursday cutoff. The new-release check still applies on every other decision date, and the other registered checks still apply.
 
 ### Owner-approved accounting amendment, 2026-12-12/13
 

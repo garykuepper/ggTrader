@@ -4,6 +4,8 @@
 - **Date** 2026-12-12
 - **Audience** ggTrader owner and research collaborators
 
+This records the first input checks and the failed price reconstruction. The [subsequent score using direct as-traded prices](2026-12-13-financial-conditions-scaler.md) is recorded separately.
+
 ## 1. Executive Summary & Core Engine Audit
 
 B12 remains unscored for June 13, 2011 through December 4, 2026. Reversing the dividend adjustments in the SPY price data missed the allowed $0.02 per share on four of five reference dates. The first close came out $0.5550 above the reference, and the largest measured gap was $1.4619. The owner approved stopping before scoring if this check failed. [Registered brief](2026-12-11-financial-conditions-scaler-brief.md) · [Raw reconstruction check](_b12_price_reconstruction_check.json)
