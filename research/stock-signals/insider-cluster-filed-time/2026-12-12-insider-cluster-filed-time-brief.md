@@ -145,3 +145,30 @@ original registration above.
    distribution in both arms, treating it as qualified dividend income. This
    is an illustrative assumption. The issuers' actual tax classifications
    have not been verified.
+
+### Direct Yahoo stock input check, 2026-12-13
+
+The research lead specified a direct Yahoo check under the approved price
+and accounting amendment before viewing any direct Yahoo result. For the
+tickers in the 146 possible entries, retain the daily OHLC, adjusted close
+and action observations from yfinance with `auto_adjust=False`, from
+2014-12-01 through 2025-06-30 inclusive. Preserve a dated source manifest
+and checksums. Stop provider requests on HTTP 401, 403 or 429 or another
+access block. Use the existing combined release for the linked raw CRSP
+closing checks and ended-stock evidence.
+
+Check the linked raw closing prices on both the entry and exit dates to
+within 1%. Reconcile the provider's adjusted-to-unadjusted price ratio with
+its dated cash distributions and split records. Verify the as-traded
+price units, including undoing any split restatement before execution, and
+apply splitting of shares to holdings on the effective date. Verify the
+exact entry open and the applicable exit close. Cancel an entry with a
+missing exact open, and use the registered last-valid-bar and zero-recovery
+assumption for an ended stock without a successor where its final bar can
+be verified.
+
+**Stop before scoring if fewer than 120 of the 146 possible entries have
+both a verified as-traded open and a verified exit close.** The source
+check, threshold and comparison window are fixed. The registered filing
+signal, order rules and approved 20% cash-distribution tax assumption
+continue to govern both arms.
