@@ -8,13 +8,14 @@
 
 ## 1. Executive summary
 
-The re-score stopped before calculating returns. Yahoo returned HTTP 429
-during anonymous setup, before providing stock quotes or distributions. The
-direct check verified both required prices for **0 of 146** possible entries.
-The threshold fixed before capture was **120**. SPY's rebuilt closes passed
-the earlier input check. The pinned window, 2015-01-02 through 2024-12-31,
-reuses dates seen by the July 2026 study. [Registered threshold](2026-12-12-insider-cluster-filed-time-brief.md#direct-yahoo-stock-input-check-2026-12-13),
-[direct Yahoo evidence](_direct_yahoo_input_check.json) and
+The re-score stopped before calculating returns. The single fresh retry on
+December 13 returned HTTP 429 during Yahoo setup for AAP, before any stock
+quotes or distributions arrived. Both prices were verified for **0 of 146**
+possible entries, below the fixed minimum of **120**. SPY's rebuilt closes
+passed the earlier input check. The pinned window, 2015-01-02 through
+2024-12-31, reuses dates seen by the July 2026 study.
+[Registered threshold](2026-12-12-insider-cluster-filed-time-brief.md#direct-yahoo-stock-input-check-2026-12-13),
+[fresh retry evidence](_direct_yahoo_retry_input_check.json) and
 [SPY price checks](_amended_score_preflight.json).
 
 ## 2. Quantitative performance context
@@ -32,14 +33,17 @@ and [raw amended input checks](_amended_score_preflight.json).
 
 ### Direct Yahoo stock check
 
-The requested capture covered 92 symbols and 2014-12-01 through 2025-06-30.
-Both attempts stopped during setup of the first ticker, AAP, which accounts
-for two possible entries. The first attempt hit HTTP 404 after discarding an
-anonymous cookie needed by yfinance. With the cookie retained in memory,
-Yahoo's next setup endpoint returned HTTP 429 and the capture stopped.
-Neither attempt reached a quote request. The other 91 symbols, covering 144
-possible entries, were unattempted. The two dated manifests and their
-fingerprints are preserved in the raw evidence. [Direct Yahoo evidence](_direct_yahoo_input_check.json).
+The fresh capture was scoped to 92 symbols from 2014-12-01 through 2025-06-30.
+Yahoo returned HTTP 429 at **21:02:40 UTC on 2026-12-13** during anonymous
+setup for the first ticker, AAP. This left its two possible entries unverified.
+The other 91 tickers, covering 144 possible entries, were unattempted. There
+were zero stock rows and no partial capture to resume. The dated manifest
+records the stopping time and its fingerprint is preserved. [Fresh retry evidence](_direct_yahoo_retry_input_check.json).
+
+The earlier attempts had stopped during anonymous setup. The first met
+HTTP 404 after a local cookie handling error. After correcting that error,
+the next attempt met HTTP 429. Their manifests are preserved alongside the
+new evidence. [Earlier direct Yahoo evidence](_direct_yahoo_input_check.json).
 
 No Yahoo closes were available to compare with the 105 linked CRSP close
 pairs. The numbers of pairs that match within 1% and pairs that disagree are
@@ -122,10 +126,11 @@ check is available for reuse with the pinned inputs. [Scoring driver](code/insid
 
 ## 4. Completed research
 
-The July 2026 report remains the historical record. The original, amended and
-direct Yahoo checks are each preserved. None reached scoring.
+The July 2026 report remains the historical record. The original, amended
+and direct Yahoo checks are preserved. None reached scoring.
 [July 2026 report](../insider-cluster/2026-07-19-insider-cluster-buy-nogo.md),
-[original input checks](_score_preflight.json) and
+[original input checks](_score_preflight.json),
+[fresh retry evidence](_direct_yahoo_retry_input_check.json) and
 [amended input checks](_amended_score_preflight.json).
 
 ## 5. Operational status

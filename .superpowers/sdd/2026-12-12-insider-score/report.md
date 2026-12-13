@@ -2,6 +2,32 @@
 
 BLOCKED
 
+## Single owner-approved retry on 2026-12-13
+
+The branch was fast-forwarded to `cb8146d0` before the retry. The existing
+capture driver paced requests at two seconds and archived any dated chart
+responses separately from anonymous setup responses. Yahoo returned HTTP
+429 from `query1.finance.yahoo.com` while preparing AAP at 21:02:40.568613
+UTC. This stopped the only fresh attempt. Zero chart responses or stock
+action rows were saved, so there was no partial capture to resume.
+[Retry record](../../../research/stock-signals/insider-cluster-filed-time/_direct_yahoo_retry_input_check.json)
+and [capture code](../../../research/stock-signals/insider-cluster-filed-time/code/capture_yahoo_stock_inputs.py).
+
+The failure affected two AAP possible entries. The other 91 tickers and
+144 possible entries were unattempted. Verified paired entry and exit
+prices were **0 of 146**, short of the required **120**. None of the 105
+previously linked CRSP pairs could be compared against Yahoo. The prior
+SPY check passed. The 2015-01-02 through 2024-12-31 re-score of dates used
+in July 2026 did not run, so performance after costs and taxes is
+unmeasured in both arms. [Retry record](../../../research/stock-signals/insider-cluster-filed-time/_direct_yahoo_retry_input_check.json).
+
+All 43 targeted checks passed. The capture assertions were extended within
+the existing cases. The inherited study test floor is 3,243.
+[Capture tests](../../../research/stock-signals/insider-cluster-filed-time/code/tests/test_capture_yahoo_stock_inputs.py)
+and [test floor](../../../tests/tiers.py#L31).
+
+## Original direct Yahoo attempts
+
 The 120-of-146 threshold for the direct Yahoo check was committed as
 `fa5fda4c` before contacting Yahoo. The corrected capture stopped on HTTP
 429 from `query1.finance.yahoo.com` during anonymous setup for AAP. The
@@ -72,13 +98,12 @@ and [raw amended input checks](../../../research/stock-signals/insider-cluster-f
   other close. The portfolio prototype retains the shared `TaxLotBook`,
   $100,000 illustrative balance and same-fill cost and tax add-backs. It
   models pending cash entitlements in terminal settlement. Actual tax books
-  and their performance remain unverified. [Driver](../../../research/stock-signals/insider-cluster-filed-time/code/score.py),
+  and their performance remain unverified. [Driver](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score.py),
   [price inputs](../../../research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py)
   and [portfolio code](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score_book.py).
 - The targeted wrapper passed 43 amended input and capture checks, including
-  the five new capture cases. The 23 added study cases across all turns
-  increase the base floor of 3,206 to a proposed collected-test floor of
-  3,229. Ruff lint and formatting and the study layout check passed.
+  the five capture cases introduced before the owner retry. Ruff lint and
+  formatting and the study layout check passed.
   This was self-review. There were no orders, database writes, paper-state
   changes, deployments, pushes or merges. [Input tests](../../../research/stock-signals/insider-cluster-filed-time/code/tests/test_amended_insider_inputs.py)
   and [collection floor](../../../tests/tiers.py#L31).
@@ -93,6 +118,5 @@ and [raw amended input checks](../../../research/stock-signals/insider-cluster-f
   against the 120 minimum after Yahoo returned HTTP 429.
 - [Changelog](../../../docs/changelog.md). Record the amended input check.
   Add the stop on direct capture. Code P includes open-market and private purchases.
-- [Test tier](../../../tests/tiers.py#L31). The proposed floor is 3,229
-  from 3,206 plus 23 verified additions. There is no completion event for
-  the history page.
+- [Test tier](../../../tests/tiers.py#L31). The retry adds no collected
+  tests. There is no completion event for the history page.
