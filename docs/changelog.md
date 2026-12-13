@@ -1,5 +1,14 @@
 # Changelog
 
+- 2026-12-13 UTC. Insider cluster-buying rule: owner approved one score and an accounting change
+  (as-traded prices, every dividend taxed at 20% in both arms), but it is not scored. The SPY arm
+  passed its price check (every close within one cent of the saved series, 2015-2024). For the
+  stocks, 0 of 146 possible entries had a verified as-traded open, and a direct Yahoo capture was
+  refused with HTTP 429 on the first ticker, so it stopped (pre-registered minimum: 120 of 146).
+  Four of 146 possible entries were within 30 minutes of filing acceptance; 295 of 343 clusters
+  rely on an unverifiable trading-plan flag.
+  [Report](../research/stock-signals/insider-cluster-filed-time/2026-12-13-insider-cluster-filed-time.md).
+
 - 2026-12-13 UTC. B12 financial-conditions rule scored once (2011-06-13 to 2026-12-04, owner
   approved). It did not beat SPY after costs and taxes: 12.030% a year versus 12.227%, ending at
   $578,525 versus $594,501 from $100,000 (before costs and taxes 13.696% versus 13.855%). Both had a
