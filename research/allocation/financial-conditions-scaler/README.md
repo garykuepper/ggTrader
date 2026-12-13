@@ -6,7 +6,7 @@ The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the r
 
 ## Scored result
 
-The [result report](2026-12-13-financial-conditions-scaler.md) records the only score, from 2011-06-13 through 2026-12-04. B12 did not beat SPY after costs and taxes. The [raw score JSON](_b12_score_20110613_20261204.json) includes the dated inputs, price comparisons, and fills from [the scoring driver](code/score.py).
+The [result report](2026-12-13-financial-conditions-scaler.md) records the only score, from 2011-06-13 through 2026-12-04. B12 did not beat SPY after costs and taxes. The [raw score JSON](_b12_score_20110613_20261204.json) includes the dated inputs, price comparisons, and fills from [the scoring driver](code/b12_score.py).
 
 The pinned Yahoo capture is held under `/media/thesix/ggTrader-data/b12-spy-as-traded-2026-12-13/`. The capture was requested via `Ticker.history` with `auto_adjust=False`, regular daily bars from 2011-06-01 through 2026-12-04, and the `Ticker.dividends` and `Ticker.splits` series. The `MANIFEST.json` stores each input hash. The score joined the pinned State Street workbook for payable dates only.
 

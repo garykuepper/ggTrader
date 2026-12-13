@@ -5,9 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import insider_amended_inputs as inputs
+import insider_score as driver
 import pandas as pd
 import pytest
-import score as driver
 
 pytestmark = pytest.mark.study
 

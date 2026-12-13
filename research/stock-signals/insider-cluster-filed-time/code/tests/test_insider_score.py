@@ -9,9 +9,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import insider_score as driver
 import pandas as pd
 import pytest
-import score as driver
 from insider_amended_inputs import SpyInputs
 from insider_score_book import (
     FEE,

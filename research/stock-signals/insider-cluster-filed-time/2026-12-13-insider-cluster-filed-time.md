@@ -116,7 +116,7 @@ and [purchase coverage](2026-12-12-insider-cluster-filed-time.md#3-purchase-flag
 
 The registered comparison still requires verified as-traded stock opens and
 closes and complete stock cash-distribution records. The SPY reconstruction
-check is available for reuse with the pinned inputs. [Scoring driver](code/score.py),
+check is available for reuse with the pinned inputs. [Scoring driver](code/insider_score.py),
 [price input checks](code/insider_amended_inputs.py) and
 [direct capture](code/capture_yahoo_stock_inputs.py).
 
