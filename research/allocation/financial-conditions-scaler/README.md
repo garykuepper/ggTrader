@@ -4,6 +4,21 @@ Does one weekly rule for reducing SPY exposure as financial conditions tighten i
 
 The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the rule, dates and conditions for scoring. The [input table](_nfci_vintage_table.csv) contains the FRED vintage snapshots through 2026-12-02. The owner approved carrying forward the prior target on the four Thursdays without a new release and authorized one score once the remaining checks pass.
 
+## Check the scoring inputs
+
+The [input check report](2026-12-12-financial-conditions-scaler.md) records the missing SPY sessions, the price discrepancy, and the remaining split and tax evidence gaps. The registered comparison remains unscored. From a host virtual environment with the research database connection configured, reproduce the input check with the local source files listed below.
+
+```sh
+scripts/run_capped.sh .venv/bin/python \
+  research/allocation/financial-conditions-scaler/code/check_score_inputs.py \
+  --eval-start 2011-06-13 --eval-end 2026-12-04 \
+  --issuer-distributions /media/thesix/ggTrader-data/b5-ledger-backups/20261212T015009Z/prospective-b5-2026-12-11/issuer/ssga-8a040bab43d2.xlsx \
+  --reference-prices /home/flynn/ggTrader/data/external/a23_inputs/SPY.csv \
+  --out /tmp/b12-score-input-check.json
+```
+
+The driver exits 2 after writing the input check to record the scoring block. The [saved JSON](_b12_score_input_check.json) identifies the original source files by hash.
+
 ## Rebuild the input table
 
 From the saved FRED API responses:

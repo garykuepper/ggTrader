@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. The owner approved one scored run on 2026-12-12, subject to the data and accounting checks and the four-date amendment below.
+**Status** Rule recorded before scoring. The owner approved one scored run on 2026-12-12, subject to the data and accounting checks and the four-date amendment below. The [SPY input check](2026-12-12-financial-conditions-scaler.md) found incomplete price and action evidence, so the comparison remains unscored.
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
