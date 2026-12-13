@@ -1,0 +1,137 @@
+{
+  "study": "insider-cluster-filed-time",
+  "comparison": "re-score on dates seen by the July 2026 study",
+  "eval_start": "2015-01-02",
+  "eval_end": "2024-12-31",
+  "dead_stock_loss": 1.0,
+  "provenance": {
+    "git_sha": "2a8e96122870b3d0409bd6c16e62825ff07c3943",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "membership_sha256": "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5",
+    "membership": {
+      "kind": "db",
+      "load_id": 4,
+      "fixture": null,
+      "raw_sha256": "7ba183521366cfb88a432060dcc454bc6f1d2a51e5d5fa435249f4a286c0bb57",
+      "coverage_start": "1996-01-02",
+      "coverage_end": "2026-12-04",
+      "retrieved_at": "2026-12-06T16:14:01.958551+00:00",
+      "verified_at": "2026-12-12T14:00:11.029833+00:00",
+      "age_since_verified_days": null
+    },
+    "coverage_record_sha256": "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af",
+    "combined": {
+      "source": "combined",
+      "read_only": true,
+      "data_release": {
+        "release_id": 1,
+        "created_at": "2026-11-23T15:45:21.991220-08:00",
+        "yahoo_fingerprint": {
+          "sha256": "247370be2477f3f76433d97a0a05831b7ee636d0f3add676b21e3277b15a3890",
+          "n_links": 916,
+          "n_yahoo_rows": 5772115,
+          "newest_yahoo_timestamp": "2026-11-05T00:00:00"
+        }
+      },
+      "drift": false,
+      "drift_symbols": [],
+      "n_spans_ended": 3,
+      "crsp_end": "2024-12-31",
+      "start": "2015-01-02 00:00:00",
+      "end": "2024-12-31 00:00:00",
+      "bars_sha256": "7642c6248ef244dadff4a29f646709e16f48657dbff98f62c1914a23efaf6e8d"
+    }
+  },
+  "input_checks": {
+    "price_schema": {
+      "schemas": {
+        "kaggle_crsp.daily": "load_id, permno, date, shrcd, exchcd, prc, ret, shrout, vwretd, year, month",
+        "market.prices_daily_sources": "source, load_id, coverage, permno, symbol, spell, date, raw_open, raw_high, raw_low, raw_close, volume, is_midpoint, adj_open, adj_high, adj_low, adj_close, adj_type, adj_as_of, total_return",
+        "public.ohlcv": "timestamp, symbol, interval, open, high, low, close, volume, trades, venue"
+      },
+      "yahoo_observations": {
+        "rows": 302151,
+        "raw_open": 0,
+        "raw_close": 0,
+        "adj_open": 302151,
+        "adj_close": 302151,
+        "symbols": 122
+      },
+      "action_table_names": [
+        "public.paper_dividend_accruals",
+        "public.paper_split_state",
+        "public.wfo_splits"
+      ]
+    },
+    "combined_rows_by_source": {
+      "yfinance": 302151,
+      "crsp": 630
+    },
+    "benchmark_rows_by_source": {
+      "yfinance": 2516
+    },
+    "benchmark_calendar": {
+      "sessions": 2516,
+      "dates_sha256": "b475218825932123cf889f5a10d15c4c2757b874f602bc4fc817a5ba631b652a",
+      "missing_open": 0,
+      "missing_close": 0
+    },
+    "price_symbols_requested": 124,
+    "price_symbols_loaded": 122,
+    "clusters": 343,
+    "clusters_with_unverifiable_trading_plan_flag": 295,
+    "coverage_possible_entries_before_funding": 146,
+    "coverage_possible_symbols_before_funding": 92,
+    "coverage_dispositions": {
+      "events": 343,
+      "db_has_close_series": 335,
+      "combined_has_close_series": 335,
+      "db_entry_open": 333,
+      "combined_entry_open": 333,
+      "combined_entry_close": 333,
+      "ended_names_events": 5,
+      "ended_names_combined_series": 5,
+      "ended_names_db_series": 5,
+      "admitted": 146,
+      "admitted_missing_exit_close": 0,
+      "admitted_early_ended_exit": 0,
+      "issuer_already_held": 126,
+      "position_cap": 54,
+      "no_combined_series": 8,
+      "no_combined_entry_open": 2,
+      "hold_beyond_window": 7
+    },
+    "coverage_near_open_possible_entries": [
+      {
+        "symbol": "AES",
+        "day": "2017-11-14",
+        "lag_seconds": 1292
+      },
+      {
+        "symbol": "SYF",
+        "day": "2018-07-31",
+        "lag_seconds": 119
+      },
+      {
+        "symbol": "GE",
+        "day": "2018-11-15",
+        "lag_seconds": 1549
+      },
+      {
+        "symbol": "RTX",
+        "day": "2020-10-30",
+        "lag_seconds": 843
+      }
+    ],
+    "coverage_near_open_possible_share": 0.0273972602739726
+  },
+  "status": "blocked_before_scoring",
+  "failed_checks": [
+    "Combined Yahoo OHLC is distribution-adjusted, so the stored prices cannot be used directly for cost basis with separate distribution cash.",
+    "A verified price-basis conversion and complete dated cash distributions for both books were not available."
+  ],
+  "performance": null
+}
