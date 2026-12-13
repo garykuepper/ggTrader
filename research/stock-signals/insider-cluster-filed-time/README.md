@@ -8,6 +8,8 @@ individual stock selection (placement row 9). The July 2026 analysis remains
 in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
+- [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [Raw coverage and event records](_event_coverage.json)
 - [Study card](study.toml)
 - [Read-only measurement driver](code/run.py)
 
