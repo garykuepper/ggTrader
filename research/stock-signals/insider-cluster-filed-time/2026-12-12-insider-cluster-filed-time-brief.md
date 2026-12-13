@@ -115,3 +115,60 @@ the record. [Backlog entry](../../candidates/insider-cluster-buying-signal-sec-f
    meaningful hurdle.
    [Tax-lot accounting](../../../src/ggTrader/lab/research_tax_lots_v1.py),
    [illustrative tax settings](../../allocation/b5-volatility-overlay/_b5_volatility_overlay_results.json).
+
+## Owner-approved price and accounting amendment, 2026-12-13
+
+The owner approved this amendment on December 13, 2026 before any score. The
+single authorized comparison remains a re-score on dates the July 2026 study
+saw. The filing signal, membership pin, order timing, position size and limit,
+hold length, use of SPY, dates, trading costs and capital-gain rates follow the
+original registration above.
+
+1. Use combined release 1 and its documented source fields to verify as-traded
+   opens and closes, meaning prices on the share basis investors traded at the
+   time, and explicit cash distributions for insider stocks. Include stocks
+   that later stopped trading. On Yahoo-only dates after the CRSP end guard,
+   reconstruct as-traded prices from adjusted bars only where the explicit
+   distribution record supports it. The original evaluation window still ends
+   at the CRSP cutoff. Cancel any entry without a verified price at its exact
+   scheduled open. Measure exact open, close and distribution coverage for the
+   146 possible entries from the frozen coverage check. If the verified inputs
+   are too sparse to test the registered rule faithfully, stop before scoring
+   and preserve the measured coverage. The last valid bar and zero-recovery
+   assumption for an ended stock without a successor remain in force.
+2. Rebuild SPY's as-traded prices from the dividend-adjusted Yahoo bars and the
+   retained State Street distribution workbook. Verify the absence of splits
+   during the window and reconcile rebuilt closes to independent as-traded
+   closes from the saved A23 prices or raw SPY closes in the combined source.
+   If the reconciliation fails, stop before scoring and report the difference.
+3. Credit each explicit cash distribution once and use a 20% rate for every
+   distribution in both arms, treating it as qualified dividend income. This
+   is an illustrative assumption. The issuers' actual tax classifications
+   have not been verified.
+
+### Direct Yahoo stock input check, 2026-12-13
+
+The research lead specified a direct Yahoo check under the approved price
+and accounting amendment before viewing any direct Yahoo result. For the
+tickers in the 146 possible entries, retain the daily OHLC, adjusted close
+and action observations from yfinance with `auto_adjust=False`, from
+2014-12-01 through 2025-06-30 inclusive. Preserve a dated source manifest
+and checksums. Stop provider requests on HTTP 401, 403 or 429 or another
+access block. Use the existing combined release for the linked raw CRSP
+closing checks and ended-stock evidence.
+
+Check the linked raw closing prices on both the entry and exit dates to
+within 1%. Reconcile the provider's adjusted-to-unadjusted price ratio with
+its dated cash distributions and split records. Verify the as-traded
+price units, including undoing any split restatement before execution, and
+apply splitting of shares to holdings on the effective date. Verify the
+exact entry open and the applicable exit close. Cancel an entry with a
+missing exact open, and use the registered last-valid-bar and zero-recovery
+assumption for an ended stock without a successor where its final bar can
+be verified.
+
+**Stop before scoring if fewer than 120 of the 146 possible entries have
+both a verified as-traded open and a verified exit close.** The source
+check, threshold and comparison window are fixed. The registered filing
+signal, order rules and approved 20% cash-distribution tax assumption
+continue to govern both arms.

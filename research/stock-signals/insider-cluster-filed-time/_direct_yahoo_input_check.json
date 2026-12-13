@@ -1,0 +1,1391 @@
+{
+  "study": "insider-cluster-filed-time",
+  "status": "blocked_before_scoring",
+  "comparison": "re-score on dates seen by the July 2026 study",
+  "eval_start": "2015-01-02",
+  "eval_end": "2024-12-31",
+  "capture_start": "2014-12-01",
+  "capture_end_inclusive": "2025-06-30",
+  "provenance": {
+    "git_sha": "da59ab3171dca5906867104c7280c97fb8062154",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "registered_threshold_commit": "fa5fda4c",
+    "coverage_record": {
+      "path": "/home/flynn/.t3/worktrees/ggTrader/t3-43f14e84-3153499891d15b79/research/stock-signals/insider-cluster-filed-time/_event_coverage.json",
+      "sha256": "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af",
+      "bytes": 511437
+    },
+    "amended_price_check": {
+      "path": "/home/flynn/.t3/worktrees/ggTrader/t3-43f14e84-3153499891d15b79/research/stock-signals/insider-cluster-filed-time/_amended_score_preflight.json",
+      "sha256": "79576148f8d04a7ca326a04749e738333f3247c845c94d3093f7de26b56f21d0",
+      "bytes": 752032
+    },
+    "manifests": [
+      {
+        "file": {
+          "path": "/media/thesix/ggTrader-data/insider-stock-yahoo-2026-12-13/MANIFEST.json",
+          "sha256": "50bdd1b27d61c84b809136ae3c4e7b762a7e271a40b2773f28c0190526475367",
+          "bytes": 2241
+        },
+        "capture": {
+          "status": "provider_stopped",
+          "created_utc": "2026-12-13T03:58:04.237554+00:00",
+          "capture_start": "2014-12-01",
+          "capture_end_inclusive": "2025-06-30",
+          "protocol_dates": {
+            "eval_start": "2015-01-02",
+            "eval_end": "2024-12-31"
+          },
+          "coverage_record": {
+            "path": "/home/flynn/.t3/worktrees/ggTrader/t3-43f14e84-3153499891d15b79/research/stock-signals/insider-cluster-filed-time/_event_coverage.json",
+            "sha256": "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af",
+            "bytes": 511437
+          },
+          "possible_entries": 146,
+          "source": "Yahoo Finance via yfinance Ticker.history(auto_adjust=False, actions=True)",
+          "yfinance_version": "1.8.0",
+          "source_commit": {
+            "git_sha": "733721a3741a904ed1b836a20b7629a77455688f",
+            "git_dirty": false,
+            "diff_sha256": null,
+            "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+            "python": "3.12.13"
+          },
+          "symbols": [
+            "AAP",
+            "ADM",
+            "AES",
+            "ALGN",
+            "ALLE",
+            "APD",
+            "BKR",
+            "C",
+            "CAG",
+            "CCI",
+            "CF",
+            "CFG",
+            "CHD",
+            "CINF",
+            "CMG",
+            "CNC",
+            "CNP",
+            "CNX",
+            "COP",
+            "COTY",
+            "CSX",
+            "CTVA",
+            "CVS",
+            "D",
+            "DLTR",
+            "ED",
+            "EG",
+            "EMR",
+            "EQT",
+            "EVRG",
+            "EXPE",
+            "FAST",
+            "FCPT",
+            "FIS",
+            "FISV",
+            "FMC",
+            "GE",
+            "GL",
+            "GM",
+            "GPN",
+            "HBAN",
+            "HII",
+            "IBM",
+            "INTC",
+            "JCI",
+            "KDP",
+            "KEY",
+            "KMI",
+            "LDOS",
+            "LIN",
+            "LUMN",
+            "LUV",
+            "LYB",
+            "M",
+            "MAC",
+            "MAT",
+            "MCD",
+            "MLM",
+            "MOS",
+            "NEE",
+            "NRG",
+            "NSC",
+            "NTRS",
+            "NWL",
+            "OXY",
+            "PM",
+            "PRU",
+            "PVH",
+            "PWR",
+            "PYPL",
+            "QCOM",
+            "RTX",
+            "SCHW",
+            "SIG",
+            "SLB",
+            "SPG",
+            "SRE",
+            "SYF",
+            "T",
+            "TDG",
+            "TDY",
+            "TGT",
+            "TSN",
+            "URI",
+            "VFC",
+            "WAB",
+            "WBD",
+            "WMB",
+            "XRAY",
+            "ZBH",
+            "ZBRA",
+            "ZION"
+          ],
+          "records": {
+            "AAP": {
+              "status": "http_error",
+              "host": "fc.yahoo.com",
+              "http_status": 404
+            }
+          },
+          "http_statuses": {
+            "404": 2
+          },
+          "stop": {
+            "symbol": "AAP",
+            "status": "http_error",
+            "host": "fc.yahoo.com",
+            "http_status": 404
+          }
+        }
+      },
+      {
+        "file": {
+          "path": "/media/thesix/ggTrader-data/insider-stock-yahoo-2026-12-13-session/MANIFEST.json",
+          "sha256": "43665997986377fe15e084aa61e548260357274ab94a599d7a68fbcc31ec2cf8",
+          "bytes": 2283
+        },
+        "capture": {
+          "status": "provider_stopped",
+          "created_utc": "2026-12-13T03:59:18.843909+00:00",
+          "capture_start": "2014-12-01",
+          "capture_end_inclusive": "2025-06-30",
+          "protocol_dates": {
+            "eval_start": "2015-01-02",
+            "eval_end": "2024-12-31"
+          },
+          "coverage_record": {
+            "path": "/home/flynn/.t3/worktrees/ggTrader/t3-43f14e84-3153499891d15b79/research/stock-signals/insider-cluster-filed-time/_event_coverage.json",
+            "sha256": "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af",
+            "bytes": 511437
+          },
+          "possible_entries": 146,
+          "source": "Yahoo Finance via yfinance Ticker.history(auto_adjust=False, actions=True)",
+          "yfinance_version": "1.8.0",
+          "source_commit": {
+            "git_sha": "da59ab3171dca5906867104c7280c97fb8062154",
+            "git_dirty": false,
+            "diff_sha256": null,
+            "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+            "python": "3.12.13"
+          },
+          "symbols": [
+            "AAP",
+            "ADM",
+            "AES",
+            "ALGN",
+            "ALLE",
+            "APD",
+            "BKR",
+            "C",
+            "CAG",
+            "CCI",
+            "CF",
+            "CFG",
+            "CHD",
+            "CINF",
+            "CMG",
+            "CNC",
+            "CNP",
+            "CNX",
+            "COP",
+            "COTY",
+            "CSX",
+            "CTVA",
+            "CVS",
+            "D",
+            "DLTR",
+            "ED",
+            "EG",
+            "EMR",
+            "EQT",
+            "EVRG",
+            "EXPE",
+            "FAST",
+            "FCPT",
+            "FIS",
+            "FISV",
+            "FMC",
+            "GE",
+            "GL",
+            "GM",
+            "GPN",
+            "HBAN",
+            "HII",
+            "IBM",
+            "INTC",
+            "JCI",
+            "KDP",
+            "KEY",
+            "KMI",
+            "LDOS",
+            "LIN",
+            "LUMN",
+            "LUV",
+            "LYB",
+            "M",
+            "MAC",
+            "MAT",
+            "MCD",
+            "MLM",
+            "MOS",
+            "NEE",
+            "NRG",
+            "NSC",
+            "NTRS",
+            "NWL",
+            "OXY",
+            "PM",
+            "PRU",
+            "PVH",
+            "PWR",
+            "PYPL",
+            "QCOM",
+            "RTX",
+            "SCHW",
+            "SIG",
+            "SLB",
+            "SPG",
+            "SRE",
+            "SYF",
+            "T",
+            "TDG",
+            "TDY",
+            "TGT",
+            "TSN",
+            "URI",
+            "VFC",
+            "WAB",
+            "WBD",
+            "WMB",
+            "XRAY",
+            "ZBH",
+            "ZBRA",
+            "ZION"
+          ],
+          "records": {
+            "AAP": {
+              "status": "access_block",
+              "host": "query1.finance.yahoo.com",
+              "http_status": 429
+            }
+          },
+          "http_statuses": {
+            "404": 1,
+            "429": 1
+          },
+          "stop": {
+            "symbol": "AAP",
+            "status": "access_block",
+            "host": "query1.finance.yahoo.com",
+            "http_status": 429
+          }
+        }
+      }
+    ]
+  },
+  "threshold": {
+    "required": 120,
+    "possible": 146,
+    "verified_paired_entries": 0,
+    "shortfall": 120
+  },
+  "stock_input_checks": {
+    "symbols_requested": 92,
+    "symbols_reached": 1,
+    "symbols_unattempted": 91,
+    "symbols_captured": 0,
+    "quote_rows_captured": 0,
+    "verified_opens": 0,
+    "verified_exits_from_direct_capture": 0,
+    "verified_distribution_coverages": 0,
+    "linked_crsp_close_pairs_available": 105,
+    "linked_close_pairs_compared": 0,
+    "linked_close_pairs_unchecked": 105,
+    "close_pair_mismatches_observed": [],
+    "absolute_adjustment_ratios_checked": 0,
+    "actual_dead_stock_cancellations": null
+  },
+  "events": [
+    {
+      "symbol": "ED",
+      "entry_day": "2015-01-08",
+      "exit_day": "2015-07-09",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "D",
+      "entry_day": "2015-02-25",
+      "exit_day": "2015-08-24",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "HBAN",
+      "entry_day": "2015-04-30",
+      "exit_day": "2015-10-27",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GE",
+      "entry_day": "2015-05-04",
+      "exit_day": "2015-10-29",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CNP",
+      "entry_day": "2015-05-19",
+      "exit_day": "2015-11-13",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GM",
+      "entry_day": "2015-05-20",
+      "exit_day": "2015-11-16",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "QCOM",
+      "entry_day": "2015-07-30",
+      "exit_day": "2016-01-28",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CNX",
+      "entry_day": "2015-08-04",
+      "exit_day": "2016-02-02",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ALLE",
+      "entry_day": "2015-08-05",
+      "exit_day": "2016-02-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2015-08-06",
+      "exit_day": "2016-02-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NRG",
+      "entry_day": "2015-08-07",
+      "exit_day": "2016-02-05",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "APD",
+      "entry_day": "2015-08-26",
+      "exit_day": "2016-02-25",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "KMI",
+      "entry_day": "2015-11-02",
+      "exit_day": "2016-05-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FCPT",
+      "entry_day": "2015-11-11",
+      "exit_day": "2016-05-12",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ADM",
+      "entry_day": "2015-12-01",
+      "exit_day": "2016-06-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "KEY",
+      "entry_day": "2016-01-28",
+      "exit_day": "2016-07-27",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "HBAN",
+      "entry_day": "2016-02-02",
+      "exit_day": "2016-08-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "URI",
+      "entry_day": "2016-02-05",
+      "exit_day": "2016-08-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ZION",
+      "entry_day": "2016-02-09",
+      "exit_day": "2016-08-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "C",
+      "entry_day": "2016-02-16",
+      "exit_day": "2016-08-12",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MOS",
+      "entry_day": "2016-02-18",
+      "exit_day": "2016-08-16",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CF",
+      "entry_day": "2016-03-03",
+      "exit_day": "2016-08-30",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2016-05-06",
+      "exit_day": "2016-11-02",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SIG",
+      "entry_day": "2016-06-15",
+      "exit_day": "2016-12-12",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "LUV",
+      "entry_day": "2016-08-05",
+      "exit_day": "2017-02-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "COP",
+      "entry_day": "2016-08-16",
+      "exit_day": "2017-02-14",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "AAP",
+      "entry_day": "2016-08-24",
+      "exit_day": "2017-02-23",
+      "ended_day_no_successor": null,
+      "status": "provider_setup_stopped"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2016-11-04",
+      "exit_day": "2017-05-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CCI",
+      "entry_day": "2016-11-16",
+      "exit_day": "2017-05-18",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CHD",
+      "entry_day": "2016-11-22",
+      "exit_day": "2017-05-24",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "COTY",
+      "entry_day": "2017-02-21",
+      "exit_day": "2017-08-18",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "PRU",
+      "entry_day": "2017-03-08",
+      "exit_day": "2017-09-05",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "TGT",
+      "entry_day": "2017-03-10",
+      "exit_day": "2017-09-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FAST",
+      "entry_day": "2017-05-02",
+      "exit_day": "2017-10-27",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MOS",
+      "entry_day": "2017-05-09",
+      "exit_day": "2017-11-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "AAP",
+      "entry_day": "2017-06-01",
+      "exit_day": "2017-11-28",
+      "ended_day_no_successor": null,
+      "status": "provider_setup_stopped"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2017-06-07",
+      "exit_day": "2017-12-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NWL",
+      "entry_day": "2017-06-09",
+      "exit_day": "2017-12-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "EQT",
+      "entry_day": "2017-06-26",
+      "exit_day": "2017-12-21",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GE",
+      "entry_day": "2017-07-27",
+      "exit_day": "2018-01-25",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "COTY",
+      "entry_day": "2017-08-29",
+      "exit_day": "2018-02-28",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "AES",
+      "entry_day": "2017-11-14",
+      "exit_day": "2018-05-16",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2017-12-06",
+      "exit_day": "2018-06-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "JCI",
+      "entry_day": "2018-01-12",
+      "exit_day": "2018-07-13",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CMG",
+      "entry_day": "2018-03-05",
+      "exit_day": "2018-08-30",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SLB",
+      "entry_day": "2018-03-29",
+      "exit_day": "2018-09-26",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FAST",
+      "entry_day": "2018-05-02",
+      "exit_day": "2018-10-29",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "PM",
+      "entry_day": "2018-05-16",
+      "exit_day": "2018-11-12",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "HII",
+      "entry_day": "2018-05-16",
+      "exit_day": "2018-11-12",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2018-06-08",
+      "exit_day": "2018-12-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "DLTR",
+      "entry_day": "2018-06-20",
+      "exit_day": "2018-12-18",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "T",
+      "entry_day": "2018-07-30",
+      "exit_day": "2019-01-29",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SYF",
+      "entry_day": "2018-07-31",
+      "exit_day": "2019-01-30",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NWL",
+      "entry_day": "2018-08-09",
+      "exit_day": "2019-02-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CAG",
+      "entry_day": "2018-10-15",
+      "exit_day": "2019-04-16",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "URI",
+      "entry_day": "2018-10-29",
+      "exit_day": "2019-05-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "WMB",
+      "entry_day": "2018-11-05",
+      "exit_day": "2019-05-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GE",
+      "entry_day": "2018-11-15",
+      "exit_day": "2019-05-20",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "COTY",
+      "entry_day": "2018-11-19",
+      "exit_day": "2019-05-22",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2018-12-07",
+      "exit_day": "2019-06-10",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "PWR",
+      "entry_day": "2019-01-03",
+      "exit_day": "2019-07-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ZBH",
+      "entry_day": "2019-02-07",
+      "exit_day": "2019-08-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MAT",
+      "entry_day": "2019-02-26",
+      "exit_day": "2019-08-23",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CVS",
+      "entry_day": "2019-03-12",
+      "exit_day": "2019-09-09",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MOS",
+      "entry_day": "2019-05-13",
+      "exit_day": "2019-11-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "LIN",
+      "entry_day": "2019-05-20",
+      "exit_day": "2019-11-14",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "WAB",
+      "entry_day": "2019-05-28",
+      "exit_day": "2019-11-21",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "M",
+      "entry_day": "2019-05-29",
+      "exit_day": "2019-11-22",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MAC",
+      "entry_day": "2019-06-03",
+      "exit_day": "2019-11-27",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "OXY",
+      "entry_day": "2019-06-12",
+      "exit_day": "2019-12-09",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2019-07-08",
+      "exit_day": "2020-01-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "WMB",
+      "entry_day": "2019-08-09",
+      "exit_day": "2020-02-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "COTY",
+      "entry_day": "2019-09-05",
+      "exit_day": "2020-03-05",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "PRU",
+      "entry_day": "2019-09-11",
+      "exit_day": "2020-03-11",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MCD",
+      "entry_day": "2019-11-13",
+      "exit_day": "2020-05-14",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "EXPE",
+      "entry_day": "2019-12-10",
+      "exit_day": "2020-06-10",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "OXY",
+      "entry_day": "2019-12-10",
+      "exit_day": "2020-06-10",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2020-01-08",
+      "exit_day": "2020-07-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "BKR",
+      "entry_day": "2020-02-27",
+      "exit_day": "2020-08-25",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NWL",
+      "entry_day": "2020-03-09",
+      "exit_day": "2020-09-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MOS",
+      "entry_day": "2020-03-11",
+      "exit_day": "2020-09-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "WMB",
+      "entry_day": "2020-03-11",
+      "exit_day": "2020-09-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "LYB",
+      "entry_day": "2020-03-12",
+      "exit_day": "2020-09-09",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CFG",
+      "entry_day": "2020-03-13",
+      "exit_day": "2020-09-10",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CTVA",
+      "entry_day": "2020-05-20",
+      "exit_day": "2020-11-16",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "MLM",
+      "entry_day": "2020-07-13",
+      "exit_day": "2021-01-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2020-08-06",
+      "exit_day": "2021-02-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SRE",
+      "entry_day": "2020-08-13",
+      "exit_day": "2021-02-11",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "IBM",
+      "entry_day": "2020-10-30",
+      "exit_day": "2021-05-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "RTX",
+      "entry_day": "2020-10-30",
+      "exit_day": "2021-05-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CSX",
+      "entry_day": "2020-11-09",
+      "exit_day": "2021-05-11",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FAST",
+      "entry_day": "2021-02-04",
+      "exit_day": "2021-08-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2021-02-08",
+      "exit_day": "2021-08-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "TDY",
+      "entry_day": "2021-03-05",
+      "exit_day": "2021-09-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SPG",
+      "entry_day": "2021-03-23",
+      "exit_day": "2021-09-20",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "T",
+      "entry_day": "2021-05-25",
+      "exit_day": "2021-11-19",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "DLTR",
+      "entry_day": "2021-06-11",
+      "exit_day": "2021-12-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GPN",
+      "entry_day": "2021-08-11",
+      "exit_day": "2022-02-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2021-09-07",
+      "exit_day": "2022-03-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FMC",
+      "entry_day": "2021-09-08",
+      "exit_day": "2022-03-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "EVRG",
+      "entry_day": "2021-09-27",
+      "exit_day": "2022-03-25",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SPG",
+      "entry_day": "2021-10-05",
+      "exit_day": "2022-04-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "INTC",
+      "entry_day": "2021-10-27",
+      "exit_day": "2022-04-27",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "D",
+      "entry_day": "2021-11-30",
+      "exit_day": "2022-05-31",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FISV",
+      "entry_day": "2021-12-01",
+      "exit_day": "2022-06-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "KMI",
+      "entry_day": "2021-12-13",
+      "exit_day": "2022-06-13",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NEE",
+      "entry_day": "2022-02-01",
+      "exit_day": "2022-08-02",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "PYPL",
+      "entry_day": "2022-02-10",
+      "exit_day": "2022-08-11",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SPG",
+      "entry_day": "2022-04-05",
+      "exit_day": "2022-10-04",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2022-04-07",
+      "exit_day": "2022-10-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "WBD",
+      "entry_day": "2022-04-29",
+      "exit_day": "2022-10-27",
+      "ended_day_no_successor": "2026-10-05",
+      "status": "unattempted"
+    },
+    {
+      "symbol": "HBAN",
+      "entry_day": "2022-04-29",
+      "exit_day": "2022-10-27",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GE",
+      "entry_day": "2022-05-04",
+      "exit_day": "2022-11-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FAST",
+      "entry_day": "2022-06-21",
+      "exit_day": "2022-12-16",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CINF",
+      "entry_day": "2022-08-08",
+      "exit_day": "2023-02-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "PVH",
+      "entry_day": "2022-09-08",
+      "exit_day": "2023-03-09",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SPG",
+      "entry_day": "2022-10-05",
+      "exit_day": "2023-04-05",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2022-10-07",
+      "exit_day": "2023-04-10",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ALGN",
+      "entry_day": "2022-11-04",
+      "exit_day": "2023-05-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "LUMN",
+      "entry_day": "2022-11-09",
+      "exit_day": "2023-05-11",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "VFC",
+      "entry_day": "2022-12-16",
+      "exit_day": "2023-06-20",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NRG",
+      "entry_day": "2022-12-19",
+      "exit_day": "2023-06-21",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NEE",
+      "entry_day": "2023-02-07",
+      "exit_day": "2023-08-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CNC",
+      "entry_day": "2023-02-13",
+      "exit_day": "2023-08-14",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "FIS",
+      "entry_day": "2023-02-21",
+      "exit_day": "2023-08-21",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SCHW",
+      "entry_day": "2023-03-15",
+      "exit_day": "2023-09-13",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ZION",
+      "entry_day": "2023-05-04",
+      "exit_day": "2023-11-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2023-05-05",
+      "exit_day": "2023-11-02",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "LDOS",
+      "entry_day": "2023-05-09",
+      "exit_day": "2023-11-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "TSN",
+      "entry_day": "2023-05-15",
+      "exit_day": "2023-11-10",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SPG",
+      "entry_day": "2023-07-06",
+      "exit_day": "2024-01-03",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ZBRA",
+      "entry_day": "2023-08-08",
+      "exit_day": "2024-02-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "INTC",
+      "entry_day": "2023-08-11",
+      "exit_day": "2024-02-09",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "AES",
+      "entry_day": "2023-08-17",
+      "exit_day": "2024-02-15",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ZBH",
+      "entry_day": "2023-08-30",
+      "exit_day": "2024-02-29",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NTRS",
+      "entry_day": "2023-10-26",
+      "exit_day": "2024-04-26",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "ED",
+      "entry_day": "2023-11-07",
+      "exit_day": "2024-05-08",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "EMR",
+      "entry_day": "2023-11-14",
+      "exit_day": "2024-05-15",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "CTVA",
+      "entry_day": "2023-11-16",
+      "exit_day": "2024-05-17",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "XRAY",
+      "entry_day": "2023-11-28",
+      "exit_day": "2024-05-29",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "EG",
+      "entry_day": "2024-02-13",
+      "exit_day": "2024-08-13",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "KDP",
+      "entry_day": "2024-03-08",
+      "exit_day": "2024-09-06",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "SPG",
+      "entry_day": "2024-04-03",
+      "exit_day": "2024-10-01",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "GL",
+      "entry_day": "2024-04-29",
+      "exit_day": "2024-10-25",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "TDG",
+      "entry_day": "2024-05-10",
+      "exit_day": "2024-11-07",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    },
+    {
+      "symbol": "NSC",
+      "entry_day": "2024-06-03",
+      "exit_day": "2024-11-29",
+      "ended_day_no_successor": null,
+      "status": "unattempted"
+    }
+  ],
+  "failed_checks": [
+    "Yahoo rate limited anonymous setup before the first quote request.",
+    "Zero of 146 possible entries met the 120-entry verified open and exit threshold."
+  ],
+  "coverage_only_near_open_events": [
+    {
+      "symbol": "AES",
+      "day": "2017-11-14",
+      "lag_seconds": 1292
+    },
+    {
+      "symbol": "SYF",
+      "day": "2018-07-31",
+      "lag_seconds": 119
+    },
+    {
+      "symbol": "GE",
+      "day": "2018-11-15",
+      "lag_seconds": 1549
+    },
+    {
+      "symbol": "RTX",
+      "day": "2020-10-30",
+      "lag_seconds": 843
+    }
+  ],
+  "coverage_only_near_open_share": 0.0273972602739726,
+  "clusters_with_unverifiable_trading_plan_flag": 295,
+  "actual_near_open_entry_share": null,
+  "scoring_runs": 0,
+  "performance": null
+}
