@@ -3,15 +3,17 @@
 Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
-The rule is registered and **unscored**. The approved re-score on dates used
-in July 2026 stopped at the required price-basis and cash-distribution check.
-The study is open and covers individual stock selection (placement row 9).
-The July 2026 analysis remains in its original study.
+The rule is registered and **unscored**. The amended price check passed for
+SPY. The re-score on dates used in July 2026 remains blocked by missing
+as-traded stock opens and cash distributions. The study is open and covers
+individual stock selection (placement row 9). The July 2026 analysis remains
+in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
 - [Re-score input-check report](2026-12-13-insider-cluster-filed-time.md)
-- [Raw preflight record](_score_preflight.json)
+- [Raw amended input checks](_amended_score_preflight.json)
+- [Raw original input checks](_score_preflight.json)
 - [Raw coverage and event records](_event_coverage.json)
 - [Study card](study.toml)
 - [Read-only measurement driver](code/run.py)
