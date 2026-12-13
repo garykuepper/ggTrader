@@ -1,6 +1,6 @@
 # Brief for the B12 financial conditions scaler
 
-**Status** Rule recorded before scoring. The registered input check fails on four decision dates; scoring remains blocked and requires owner approval.
+**Status** The approved comparison was scored once. The first price reconstruction failed, and the direct Yahoo capture matched the saved close on every reference date. [Scored result](2026-12-13-financial-conditions-scaler.md) · [Failed reconstruction](_b12_price_reconstruction_check.json)
 
 **Study** Allocation, one fixed comparison, written 2026-12-11.
 
@@ -50,7 +50,7 @@ On 2026-12-12, the FRED API returned 807 published vintage dates and 333,178 rea
 
 The new-release check failed on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29: FRED's list has no release after the preceding Thursday and on or before each decision. A dated reading existed on all four dates, but carrying it forward would change the registered rule. The FRED list excludes releases that did not change data, and same-day release times have not been independently verified; these are limitations of this check. First-to-last changes compare the first version in the retrieved interval with the last version through 2026-12-04, not every individual intermediate revision. Older weeks may have been published before the first archived vintage. The input table is restricted to observations from 2011-04-01 onward, enough for the pinned decision inputs but not the full historical NFCI series.
 
-Scoring remains blocked by the four failed checks. Freeze the hash of the dated SPY data used for both portfolios, including regular-session prices, splits and cash distributions. The market data and distribution coverage remain unverified.
+The amendment below resolves how to handle the four failed new-release checks. Freeze the hash of the dated SPY data used for both portfolios, including regular-session prices, splits and cash distributions. The market data and distribution coverage remain unverified.
 
 ## 3. Registered rule
 
@@ -78,4 +78,22 @@ The rule beats SPY only if its annualized return after trading costs and taxes i
 
 ## 7. Owner and execution boundary
 
-The owner must approve the rule before the first scored run. The rule is unchanged and has not been scored. The full FRED input fails the registered new-release check on four dates; the owner decides the next step.
+### Owner-approved amendment, 2026-12-12
+
+The owner approved scoring the rule once from 2011-06-13 through 2026-12-04 against SPY on the same dates after costs and taxes. For the Thursday decisions on 2012-11-01, 2020-01-02, 2022-12-22 and 2022-12-29, carry forward the previous week's target because there was no new release. This creates no target-change trade. Use only information available by each Thursday cutoff. The new-release check still applies on every other decision date, and the other registered checks still apply.
+
+### Owner-approved accounting amendment, 2026-12-12/13
+
+The owner approved the following changes to the price sources and dividend tax treatment. The weekly rule, evaluation dates, trading costs, tax rates and single-score limit stay as registered.
+
+1. Reconstruct the actual SPY opening and closing prices from the database's dividend-adjusted Yahoo bars by reversing the cash adjustments using the 62 State Street distributions and the dates on which entitlement began. Confirm that SPY had no share splits in the window. Compare the reconstructed close on 2011-06-13 with the saved A23 reference of $127.70 and check several additional saved closes. Use a tolerance of $0.02 per share. Stop and report the measured gaps if the reconstruction fails verification.
+2. Fill the 20 missing trading sessions from 2026-11-06 through 2026-12-04 with as-traded opens and closes from the repository's free market-data providers. Cross-check one or two overlapping sessions against the database. Use read-only access and retain the response data and its SHA-256 hash in a new dated folder under `/media/thesix/ggTrader-data/` with a `MANIFEST.json`.
+3. Treat every SPY cash distribution as a qualified dividend taxed at 20% in both portfolios. This is a modeling assumption without verification against the issuer's dated tax classifications. Apply the other portfolio and accounting rules in §4, including reinvestment at the next open, the highest-cost-first tax lots, wash sales, annual tax payment, zero yield on idle cash and liquidation at the same closing price.
+
+### Direct as-traded price source, 2026-12-12 Pacific / 2026-12-13 UTC
+
+The reconstruction in the preceding amendment failed its $0.02 close check. Use unadjusted Yahoo Finance opens and closes directly for the whole window, including the 20 sessions absent from the database. The as-traded Yahoo closes must match every saved reference close within $0.02 per share. Check Yahoo's cash adjustment ratios against its dividends and against the database's adjusted prices, record the largest difference, and confirm no split in the Yahoo split series. Keep the failed reconstruction as evidence. The capture manifest SHA-256 is `76d431d817f77e5d6d20821ed314a8fa18dd867822b835f053b31dbfb777bc80`.
+
+Use Yahoo's dividend amounts and ex-dates. The payout amounts from State Street disagreed with Yahoo, so use the issuer workbook for payable dates only after matching each Yahoo ex-date one-to-one. Book qualified dividend income in the ex-date year and release its cash on the payable date. The December distributions paid in January thus belong to the prior year for this model. Reinvest payable cash at the following open, or include it in a target change at that open. The 20% dividend tax remains an assumption for both portfolios.
+
+Use illustrative starting cash of $100,000 and allow fractional SPY shares so the targets can be compared on the same basis. Count each purchase or sale as one trade, including tax-funding sales and terminal liquidation. Track dividends owed in the account value, and use only available cash for purchases. Pay the prior calendar year's assessed tax before any scheduled trading at the first open of the new year. Report the cost-free and tax-free curves alongside the taxable comparison, using the same target schedule and execution dates. For the taxable daily equity curve, mark the proceeds if all SPY were sold that day, including exit costs and estimated taxes. Use the actual settled liquidation on the last close.

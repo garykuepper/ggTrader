@@ -1,0 +1,63 @@
+{
+  "status": "blocked_unscored",
+  "scoring_runs": 0,
+  "eval_start": "2011-06-13",
+  "eval_end": "2026-12-04",
+  "source": "public.ohlcv via load_bars(source='db'), yfinance, 1d",
+  "database_bars_sha256": "71284372b61ad2a480f4726be441dc3a2a17e2428c84a965eb502f587ac9626b",
+  "issuer_workbook_sha256": "8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6",
+  "a23_reference_csv_sha256": "83c63d73d2d2e5b17bd4a2d484248175ff71a282c501a6eef6ead72b9bd6264d",
+  "source_bars": 3874,
+  "latest_source_bar": "2026-11-05",
+  "cash_distributions": 62,
+  "tolerance_dollars": 0.02,
+  "checks": [
+    {
+      "session": "2011-06-13",
+      "database_close": 97.84727478027344,
+      "reconstructed_close": 128.25501648605677,
+      "reference_close": 127.69999694824219,
+      "delta_dollars": 0.5550195378145872,
+      "passed": false
+    },
+    {
+      "session": "2016-06-13",
+      "database_close": 176.6418914794922,
+      "reconstructed_close": 208.88981021110828,
+      "reference_close": 208.4499969482422,
+      "delta_dollars": 0.439813262866096,
+      "passed": false
+    },
+    {
+      "session": "2021-06-14",
+      "database_close": 396.16510009765625,
+      "reconstructed_close": 426.2474300642721,
+      "reference_close": 425.260009765625,
+      "delta_dollars": 0.9874202986471232,
+      "passed": false
+    },
+    {
+      "session": "2025-06-13",
+      "database_close": 588.7171020507812,
+      "reconstructed_close": 598.4618874880015,
+      "reference_close": 597.0,
+      "delta_dollars": 1.46188748800148,
+      "passed": false
+    },
+    {
+      "session": "2026-10-23",
+      "database_close": 759.969970703125,
+      "reconstructed_close": 759.969970703125,
+      "reference_close": 759.969970703125,
+      "delta_dollars": 0.0,
+      "passed": true
+    }
+  ],
+  "provenance": {
+    "git_sha": "252d5a6e9e83bf5ef435ed92d1b9c5d0cdfa082e",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}

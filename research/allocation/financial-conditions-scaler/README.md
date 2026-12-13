@@ -2,7 +2,28 @@
 
 Does one weekly rule for reducing SPY exposure as financial conditions tighten improve return after trading costs and taxes?
 
-The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the rule, dates and conditions for scoring. The [input table](_nfci_vintage_table.csv) contains the FRED vintage snapshots through 2026-12-02. Four of 808 decisions fail the registered new-release check, so the planned test remains blocked.
+The [study brief](2026-12-11-financial-conditions-scaler-brief.md) records the rule, dates and conditions for scoring. The [input table](_nfci_vintage_table.csv) contains the FRED vintage snapshots through 2026-12-02. The owner approved carrying forward the prior target on the four Thursdays without a new release and authorized one score once the remaining checks pass.
+
+## Scored result
+
+The [result report](2026-12-13-financial-conditions-scaler.md) records the only score, from 2011-06-13 through 2026-12-04. B12 did not beat SPY after costs and taxes. The [raw score JSON](_b12_score_20110613_20261204.json) includes the dated inputs, price comparisons, and fills from [the scoring driver](code/score.py).
+
+The pinned Yahoo capture is held under `/media/thesix/ggTrader-data/b12-spy-as-traded-2026-12-13/`. The capture was requested via `Ticker.history` with `auto_adjust=False`, regular daily bars from 2011-06-01 through 2026-12-04, and the `Ticker.dividends` and `Ticker.splits` series. The `MANIFEST.json` stores each input hash. The score joined the pinned State Street workbook for payable dates only.
+
+## Earlier reconstruction check
+
+The [input check report](2026-12-12-financial-conditions-scaler.md) records the missing database sessions and the four close checks that failed after reversing dividend adjustments. From a host virtual environment with the research database connection configured, reproduce only that input check with the local source files listed below.
+
+```sh
+scripts/run_capped.sh .venv/bin/python \
+  research/allocation/financial-conditions-scaler/code/check_price_reconstruction.py \
+  --eval-start 2011-06-13 --eval-end 2026-12-04 \
+  --issuer-distributions /media/thesix/ggTrader-data/b5-ledger-backups/20261212T015009Z/prospective-b5-2026-12-11/issuer/ssga-8a040bab43d2.xlsx \
+  --reference-prices /home/flynn/ggTrader/data/external/a23_inputs/SPY.csv \
+  --out /tmp/b12-price-reconstruction-check.json
+```
+
+The driver exits 2 when any saved close misses the $0.02 tolerance. The [saved reconstruction check](_b12_price_reconstruction_check.json) identifies the source files by hash. The [initial input check](_b12_score_input_check.json) records the missing sessions and the dated NFCI coverage.
 
 ## Rebuild the input table
 
