@@ -1,0 +1,32 @@
+# Insider cluster buying after Form 4 acceptance
+
+Does a cluster of three insider purchases identify stocks worth buying after the
+third insider's filing becomes public?
+
+The rule is registered and **not scored**. This study is open and covers
+individual stock selection (placement row 9). The July 2026 analysis remains
+in its original study.
+
+- [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
+- [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [Raw coverage and event records](_event_coverage.json)
+- [Study card](study.toml)
+- [Read-only measurement driver](code/run.py)
+
+Run the driver from the repository root with the configured read-only data
+connection and the retained SEC downloads:
+
+```sh
+PYTHONPATH=src scripts/run_capped.sh .venv/bin/python \
+  research/stock-signals/insider-cluster-filed-time/code/run.py \
+  --eval-start 2015-01-02 --eval-end 2024-12-31 \
+  --bulk-parquet /media/thesix/ggTrader-data/filing-timestamps-sec-bulk-2026-12-12/form-filings.parquet \
+  --header-manifest /media/thesix/ggTrader-data/insider-cluster-filing-spot-check-2026-12-12/MANIFEST.json \
+  --membership db:4 \
+  --expect-membership-sha 0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5 \
+  --release-id 1
+```
+
+Use `--out` to keep a rerun beside the saved evidence. The driver checks dates,
+filings, membership and price presence and emits JSON with the input
+fingerprints. It does not value positions or calculate returns.
