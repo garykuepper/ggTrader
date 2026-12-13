@@ -2,6 +2,27 @@
 
 BLOCKED
 
+The 120-of-146 threshold for the direct Yahoo check was committed as
+`fa5fda4c` before contacting Yahoo. The corrected capture stopped on HTTP
+429 from `query1.finance.yahoo.com` during anonymous setup for AAP. The
+first attempt had stopped on HTTP 404 during cookie setup. The local cache
+had discarded the fresh anonymous cookie, so yfinance repeated that step.
+The correction retained the cookie in memory. Both dated manifests are
+preserved and no further provider call followed the 429.
+[Direct Yahoo evidence](../../../research/stock-signals/insider-cluster-filed-time/_direct_yahoo_input_check.json)
+and [capture implementation](../../../research/stock-signals/insider-cluster-filed-time/code/capture_yahoo_stock_inputs.py).
+
+The batch requested 92 tickers. No stock quote or action rows were returned.
+A setup attempt for AAP affected two possible entries and the other 91 tickers
+were unattempted. Verified stock opens and direct exit closes were both **0 of
+146**, leaving the combined entry-and-exit check **120 below the threshold**.
+None of 105 linked CRSP close pairs could be compared. Price-ratio checks,
+split applications, actual dead-stock cancellations and actual entry timing
+remain unmeasured. There were zero score runs.
+[Direct Yahoo evidence](../../../research/stock-signals/insider-cluster-filed-time/_direct_yahoo_input_check.json).
+
+## Earlier amended input check
+
 The December 13 owner-approved accounting amendment was committed as
 `edc86955` before any scoring. The single capped invocation of the amended
 driver used `--eval-start 2015-01-02 --eval-end 2024-12-31`, combined release
@@ -54,10 +75,10 @@ and [raw amended input checks](../../../research/stock-signals/insider-cluster-f
   and their performance remain unverified. [Driver](../../../research/stock-signals/insider-cluster-filed-time/code/score.py),
   [price inputs](../../../research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py)
   and [portfolio code](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score_book.py).
-- The targeted wrapper run passed 36 checks, including the 18 new study
-  cases across both implementation turns and four script-help checks. The
-  18 cases add to the base floor of 3,206 for a proposed collected-test floor
-  of 3,224. Ruff lint and formatting and the study layout check passed.
+- The targeted wrapper passed 43 amended input and capture checks, including
+  the five new capture cases. The 23 added study cases across all turns
+  increase the base floor of 3,206 to a proposed collected-test floor of
+  3,229. Ruff lint and formatting and the study layout check passed.
   This was self-review. There were no orders, database writes, paper-state
   changes, deployments, pushes or merges. [Input tests](../../../research/stock-signals/insider-cluster-filed-time/code/tests/test_amended_insider_inputs.py)
   and [collection floor](../../../tests/tiers.py#L31).
@@ -65,12 +86,13 @@ and [raw amended input checks](../../../research/stock-signals/insider-cluster-f
 ## Handoff for the project docs
 
 - [Roadmap row](../../../docs/roadmap.md#source-fixes-and-first-registered-tests).
-  Record the amendment and the blocked stock inputs. The stock comparison
-  stays open.
+  Record the amendment, verified SPY prices and the direct Yahoo block.
+  The stock comparison stays open.
 - [Next steps](../../../docs/next_steps.md#running-phases). Record the owner's
-  approval, successful SPY input check and missing stock execution inputs.
+  approval, successful SPY input check and the 0-of-146 verification
+  against the 120 minimum after Yahoo returned HTTP 429.
 - [Changelog](../../../docs/changelog.md). Record the amended input check.
-  Code P includes open-market and private purchases.
-- [Test tier](../../../tests/tiers.py#L31). The proposed floor is 3,224
-  from 3,206 plus 18 verified additions. There is no completion event for
+  Add the stop on direct capture. Code P includes open-market and private purchases.
+- [Test tier](../../../tests/tiers.py#L31). The proposed floor is 3,229
+  from 3,206 plus 23 verified additions. There is no completion event for
   the history page.

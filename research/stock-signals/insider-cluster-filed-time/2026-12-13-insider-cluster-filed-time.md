@@ -8,13 +8,14 @@
 
 ## 1. Executive summary
 
-The owner-approved re-score stopped before calculating returns. In the pinned
-window, 2015-01-02 through 2024-12-31, SPY's rebuilt closes passed the amended
-price check. None of the 146 possible stock entries had a verified price at
-its exact scheduled open or verified cash-distribution coverage. Running the
-test with those inputs would leave the insider rule without a verified stock
-entry. The window reuses dates seen by the July 2026 study. [Amended brief](2026-12-12-insider-cluster-filed-time-brief.md#owner-approved-price-and-accounting-amendment-2026-12-13)
-and [raw amended input checks](_amended_score_preflight.json).
+The re-score stopped before calculating returns. Yahoo returned HTTP 429
+during anonymous setup, before providing stock quotes or distributions. The
+direct check verified both required prices for **0 of 146** possible entries.
+The threshold fixed before capture was **120**. SPY's rebuilt closes passed
+the earlier input check. The pinned window, 2015-01-02 through 2024-12-31,
+reuses dates seen by the July 2026 study. [Registered threshold](2026-12-12-insider-cluster-filed-time-brief.md#direct-yahoo-stock-input-check-2026-12-13),
+[direct Yahoo evidence](_direct_yahoo_input_check.json) and
+[SPY price checks](_amended_score_preflight.json).
 
 ## 2. Quantitative performance context
 
@@ -29,7 +30,29 @@ after costs and taxes. The evidence leaves that comparison open.
 [Registered brief](2026-12-12-insider-cluster-filed-time-brief.md)
 and [raw amended input checks](_amended_score_preflight.json).
 
-### Insider stock price and distribution checks
+### Direct Yahoo stock check
+
+The requested capture covered 92 symbols and 2014-12-01 through 2025-06-30.
+Both attempts stopped during setup of the first ticker, AAP, which accounts
+for two possible entries. The first attempt hit HTTP 404 after discarding an
+anonymous cookie needed by yfinance. With the cookie retained in memory,
+Yahoo's next setup endpoint returned HTTP 429 and the capture stopped.
+Neither attempt reached a quote request. The other 91 symbols, covering 144
+possible entries, were unattempted. The two dated manifests and their
+fingerprints are preserved in the raw evidence. [Direct Yahoo evidence](_direct_yahoo_input_check.json).
+
+No Yahoo closes were available to compare with the 105 linked CRSP close
+pairs. The numbers of pairs that match within 1% and pairs that disagree are
+unmeasured. Dividend and split-adjustment checks had no Yahoo observations.
+No entry reached a trading decision, so no cancellation can be classified as
+a dead stock. The coverage record has one possible entry with an ended-series
+marker, WBD, whose marker date follows its scheduled exit. Omitting firms
+that later stopped trading could overstate returns if those firms performed
+worse than the firms still covered. The capture supplies no measurement of
+that bias. [Direct Yahoo evidence](_direct_yahoo_input_check.json) and
+[frozen coverage](_event_coverage.json).
+
+### Earlier combined stock price and distribution checks
 
 | What could be verified | Possible entries |
 |---|---:|
@@ -93,23 +116,25 @@ and [purchase coverage](2026-12-12-insider-cluster-filed-time.md#3-purchase-flag
 
 The registered comparison still requires verified as-traded stock opens and
 closes and complete stock cash-distribution records. The SPY reconstruction
-check is available for reuse with the pinned inputs. [Scoring driver](code/score.py)
-and [price input checks](code/insider_amended_inputs.py).
+check is available for reuse with the pinned inputs. [Scoring driver](code/score.py),
+[price input checks](code/insider_amended_inputs.py) and
+[direct capture](code/capture_yahoo_stock_inputs.py).
 
 ## 4. Completed research
 
-The July 2026 report remains the historical record. The first price-basis
-check and the amended check are each preserved. Neither reached scoring.
+The July 2026 report remains the historical record. The original, amended and
+direct Yahoo checks are each preserved. None reached scoring.
 [July 2026 report](../insider-cluster/2026-07-19-insider-cluster-buy-nogo.md),
 [original input checks](_score_preflight.json) and
 [amended input checks](_amended_score_preflight.json).
 
 ## 5. Operational status
 
-The capped, read-only invocation matched the frozen combined release 1 bars
-and membership vintage `db:4`. It wrote the required data checks and stopped
-before creating either historical tax book. The single approved scoring run
-remains unused. [Raw amended input checks](_amended_score_preflight.json).
+The capped amended check matched combined release 1 and membership vintage
+`db:4`. The later capped capture stopped on the Yahoo access response before
+creating either historical tax book. The single approved scoring run remains
+unused. [Raw amended input checks](_amended_score_preflight.json) and
+[direct Yahoo evidence](_direct_yahoo_input_check.json).
 
 ## 6. Evidence limits
 

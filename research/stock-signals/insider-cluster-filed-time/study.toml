@@ -12,6 +12,11 @@ reports = [
     "2026-12-12-insider-cluster-filed-time.md",
     "2026-12-13-insider-cluster-filed-time.md",
 ]
-results = ["_event_coverage.json", "_score_preflight.json", "_amended_score_preflight.json"]
+results = [
+    "_event_coverage.json",
+    "_score_preflight.json",
+    "_amended_score_preflight.json",
+    "_direct_yahoo_input_check.json",
+]
 uses_lib = []
 allow_paper_imports = false

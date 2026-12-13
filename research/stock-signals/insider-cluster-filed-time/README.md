@@ -3,21 +3,23 @@
 Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
-The rule is registered and **unscored**. The amended price check passed for
-SPY. The re-score on dates used in July 2026 remains blocked by missing
-as-traded stock opens and cash distributions. The study is open and covers
-individual stock selection (placement row 9). The July 2026 analysis remains
-in its original study.
+The rule is registered and **unscored**. SPY passed the amended price check.
+Yahoo rate-limited the direct stock capture before returning quotes, and the
+verified stock inputs fell short of the fixed 120-entry minimum. This study
+covers individual stock selection (placement row 9). The July 2026 analysis
+remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
 - [Re-score input-check report](2026-12-13-insider-cluster-filed-time.md)
+- [Raw direct Yahoo check](_direct_yahoo_input_check.json)
 - [Raw amended input checks](_amended_score_preflight.json)
 - [Raw original input checks](_score_preflight.json)
 - [Raw coverage and event records](_event_coverage.json)
 - [Study card](study.toml)
 - [Read-only measurement driver](code/run.py)
 - [Scoring driver](code/score.py)
+- [Direct Yahoo capture driver](code/capture_yahoo_stock_inputs.py)
 
 Run the driver from the repository root with the configured read-only data
 connection and the retained SEC downloads:
