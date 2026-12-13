@@ -216,7 +216,7 @@ class Account:
             if quantity:
                 self.receivables.append((action, quantity * action.per_share))
         remaining = []
-        for action, amount in self.receivables:
+        for action, amount in sorted(self.receivables, key=lambda item: item[0].pay_day):
             if action.pay_day <= day:
                 self.book.receive(action, amount, action.pay_day)
             else:
@@ -391,9 +391,11 @@ class Account:
         for name in ("after_costs_and_taxes", "before_taxes", "before_costs_and_taxes"):
             values = daily[name]
             returns = values.div(values.shift(fill_value=START_CASH)).sub(1)
+            # Include starting cash as a peak before any trading charges were incurred.
+            base = pd.Series(0.0, index=[returns.index[0] - pd.Timedelta(days=1)])
             metrics[name] = {
                 "cagr": stats.cagr(returns),
-                "max_drawdown": stats.max_drawdown(returns),
+                "max_drawdown": stats.max_drawdown(pd.concat([base, returns])),
                 "sharpe": stats.sharpe(returns),
                 "terminal_value": float(values.iloc[-1]),
             }

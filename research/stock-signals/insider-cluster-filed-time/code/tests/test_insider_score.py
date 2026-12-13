@@ -69,6 +69,9 @@ def test_spy_has_one_round_trip_and_hand_checked_long_term_tax() -> None:
     assert result["metrics"]["after_costs_and_taxes"]["terminal_value"] == pytest.approx(
         proceeds - tax
     )
+    assert result["metrics"]["after_costs_and_taxes"]["max_drawdown"] == pytest.approx(
+        bought * 100 / START_CASH - 1
+    )
     assert result["metrics"]["before_taxes"]["terminal_value"] == pytest.approx(proceeds)
     assert result["metrics"]["before_costs_and_taxes"]["terminal_value"] == pytest.approx(
         START_CASH + bought * 50
