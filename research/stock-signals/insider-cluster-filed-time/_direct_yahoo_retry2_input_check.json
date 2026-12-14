@@ -1,0 +1,233 @@
+{
+  "study": "insider-cluster-filed-time",
+  "status": "blocked_before_scoring",
+  "comparison": "re-score on dates seen by the July 2026 study",
+  "eval_start": "2015-01-02",
+  "eval_end": "2024-12-31",
+  "capture_start": "2014-12-01",
+  "capture_end_inclusive": "2025-06-30",
+  "provenance": {
+    "git_sha": "18c32abe7d9b37a17d6b4f2de1d4596e308fc2ae",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "synced_main": "18c32abe7d9b37a17d6b4f2de1d4596e308fc2ae",
+    "registered_threshold_commit": "fa5fda4c",
+    "yfinance_version": "1.8.0",
+    "coverage_record": {
+      "path": "research/stock-signals/insider-cluster-filed-time/_event_coverage.json",
+      "sha256": "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af",
+      "bytes": 511437
+    },
+    "prior_yahoo_check": {
+      "path": "research/stock-signals/insider-cluster-filed-time/_direct_yahoo_input_check.json",
+      "sha256": "fe5a0e187b536a1d6af0146acb35ffc573d0f9eb4dff921f883c0eb5d936c0e1",
+      "bytes": 34567
+    },
+    "prior_yahoo_retry_check": {
+      "path": "research/stock-signals/insider-cluster-filed-time/_direct_yahoo_retry_input_check.json",
+      "sha256": "2712188dce0861d599b235cc66bb5bb5e0393412de39a053b0ca8cd89ca17b6e",
+      "bytes": 5285
+    },
+    "prior_amended_check": {
+      "path": "research/stock-signals/insider-cluster-filed-time/_amended_score_preflight.json",
+      "sha256": "79576148f8d04a7ca326a04749e738333f3247c845c94d3093f7de26b56f21d0",
+      "bytes": 752032
+    },
+    "capture_manifest": {
+      "path": "/media/thesix/ggTrader-data/insider-stock-yahoo-2026-12-14-owner-retry/MANIFEST.json",
+      "sha256": "6422ca0309b128853f7531ca400513384c42da58531573a4c800cf65e920d862",
+      "bytes": 2397
+    }
+  },
+  "capture": {
+    "created_utc": "2026-12-14T17:01:36.726807+00:00",
+    "fresh_attempts": 1,
+    "status": "provider_stopped",
+    "http_statuses": {
+      "404": 1,
+      "429": 1
+    },
+    "stop": {
+      "symbol": "AAP",
+      "status": "access_block",
+      "host": "query1.finance.yahoo.com",
+      "http_status": 429,
+      "observed_utc": "2026-12-14T17:01:38.819773+00:00"
+    },
+    "records": {
+      "AAP": {
+        "status": "access_block",
+        "host": "query1.finance.yahoo.com",
+        "http_status": 429,
+        "observed_utc": "2026-12-14T17:01:38.819773+00:00"
+      }
+    },
+    "symbols_requested": 92,
+    "symbols_reached": 1,
+    "symbols_captured": 0,
+    "symbols_unattempted": [
+      "ADM",
+      "AES",
+      "ALGN",
+      "ALLE",
+      "APD",
+      "BKR",
+      "C",
+      "CAG",
+      "CCI",
+      "CF",
+      "CFG",
+      "CHD",
+      "CINF",
+      "CMG",
+      "CNC",
+      "CNP",
+      "CNX",
+      "COP",
+      "COTY",
+      "CSX",
+      "CTVA",
+      "CVS",
+      "D",
+      "DLTR",
+      "ED",
+      "EG",
+      "EMR",
+      "EQT",
+      "EVRG",
+      "EXPE",
+      "FAST",
+      "FCPT",
+      "FIS",
+      "FISV",
+      "FMC",
+      "GE",
+      "GL",
+      "GM",
+      "GPN",
+      "HBAN",
+      "HII",
+      "IBM",
+      "INTC",
+      "JCI",
+      "KDP",
+      "KEY",
+      "KMI",
+      "LDOS",
+      "LIN",
+      "LUMN",
+      "LUV",
+      "LYB",
+      "M",
+      "MAC",
+      "MAT",
+      "MCD",
+      "MLM",
+      "MOS",
+      "NEE",
+      "NRG",
+      "NSC",
+      "NTRS",
+      "NWL",
+      "OXY",
+      "PM",
+      "PRU",
+      "PVH",
+      "PWR",
+      "PYPL",
+      "QCOM",
+      "RTX",
+      "SCHW",
+      "SIG",
+      "SLB",
+      "SPG",
+      "SRE",
+      "SYF",
+      "T",
+      "TDG",
+      "TDY",
+      "TGT",
+      "TSN",
+      "URI",
+      "VFC",
+      "WAB",
+      "WBD",
+      "WMB",
+      "XRAY",
+      "ZBH",
+      "ZBRA",
+      "ZION"
+    ],
+    "raw_chart_payloads": 0,
+    "partial_capture_available": false
+  },
+  "threshold": {
+    "required": 120,
+    "possible": 146,
+    "verified_paired_entries": 0,
+    "shortfall": 120
+  },
+  "affected_possible_entries": [
+    {
+      "symbol": "AAP",
+      "entry_day": "2016-08-24",
+      "exit_day": "2017-02-23",
+      "ended_day_no_successor": null,
+      "status": "provider_setup_stopped"
+    },
+    {
+      "symbol": "AAP",
+      "entry_day": "2017-06-01",
+      "exit_day": "2017-11-28",
+      "ended_day_no_successor": null,
+      "status": "provider_setup_stopped"
+    }
+  ],
+  "unattempted_possible_entries": 144,
+  "verified_as_traded_opens": 0,
+  "verified_yahoo_exit_closes": 0,
+  "verified_yahoo_stock_distribution_coverages": 0,
+  "linked_crsp_close_pairs_available_from_prior_check": 105,
+  "linked_close_pairs_compared_against_yahoo": 0,
+  "linked_close_pairs_matching_within_1_percent": null,
+  "linked_close_pair_mismatches": null,
+  "yahoo_stock_dividend_and_split_checks": "unmeasured_no_yahoo_rows",
+  "failed_checks": [
+    "Yahoo returned HTTP 429 during anonymous setup before the first quote request.",
+    "Zero of 146 possible entries met the pre-registered minimum of 120 paired verified prices."
+  ],
+  "prior_spy_price_check": {
+    "passed": true,
+    "independent_sessions": 2515,
+    "absolute_difference_max_dollars": 0.004353046708274633
+  },
+  "clusters_with_unverifiable_trading_plan_flag": 295,
+  "coverage_only_near_open_events": [
+    {
+      "symbol": "AES",
+      "day": "2017-11-14",
+      "lag_seconds": 1292
+    },
+    {
+      "symbol": "SYF",
+      "day": "2018-07-31",
+      "lag_seconds": 119
+    },
+    {
+      "symbol": "GE",
+      "day": "2018-11-15",
+      "lag_seconds": 1549
+    },
+    {
+      "symbol": "RTX",
+      "day": "2020-10-30",
+      "lag_seconds": 843
+    }
+  ],
+  "coverage_only_near_open_share": 0.0273972602739726,
+  "actual_near_open_entry_share": null,
+  "scoring_runs": 0,
+  "performance": null
+}

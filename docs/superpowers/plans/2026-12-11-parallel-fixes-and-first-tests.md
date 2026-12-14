@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status** Running. Task 1 (B12 financial-conditions inputs and registered rule) is Done: the FRED API archive covers all 808 weekly decisions, the owner approved the rule and a carry-forward for the four weeks with no new release, and the one registered score ran on 2011-06-13 to 2026-12-04. B12 did not beat SPY after costs and taxes (12.030% a year versus 12.227%). Task 2 (B2 central-bank event inputs and registered rule) is Done as an input check; neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done: the loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. Task 4 (small fixes) is Done.
+**Status** Done for the research milestones. Task 1 (B12 financial-conditions inputs and registered rule) is Done. The FRED API archive covers all 808 weekly decisions, and the owner approved the rule and a carry-forward for the four weeks with no new release. B12 did not beat SPY after costs and taxes on 2011-06-13 to 2026-12-04 (12.030% a year versus 12.227%). Task 2 (B2 central-bank event inputs) is Done as an input check. Neither entry rule is registered. Task 3 (insider and SEC filing timestamps) is Done. The loaded tables gave zero exact matches, and the SEC bulk file then matched 99.474% of live Form 4 rows. The separate stock input check ended on 2026-12-14 with 0 of 146 entries verified, below the minimum of 120. The insider rule remains unscored. Task 4 (small fixes) is Done.
 
 **Goal:** Fix the data sources the [scoreboard](../../../research/audits/data-source-verification/verdicts.csv) marks "usable with a fix" in the order that unblocks a strategy test, while each test's rule is written down before any result is scored.
 
@@ -89,6 +89,7 @@ Tasks 1–4 touch different files and share only the heavy-job lock. The orchest
 - [x] **Step 3 (Done): Measure** match rate by year, the rows excluded for impossible dates, and the lag between transaction date and public time.
 - [x] **Step 4 (Done): Report** whether backlog entries 1 (insider cluster buying) and 6 (Form 144 versus Form 4) can be tested, and what remains unverified. Use no strategy return.
 - [x] **Step 5 (Done): Match by SEC bulk files.** Download the SEC bulk submissions or Form 3/4/5 files, join by accession number and report the match rate and the gap between trade and public time. Use no strategy return.
+- [x] **Step 6 (Done): Check stock prices for the registered insider rule.** On 2026-12-14 the single authorized Yahoo attempt stopped at 17:01:38 UTC when Yahoo returned HTTP 429 (rate limit) during setup for AAP. Both the entry open and exit close were verified for 0 of 146 possible entries, below the required 120. There was no scoring on the registered 2015-01-02 through 2024-12-31 window. [Report](../../../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time.md).
 
 ### Task 4: Small fixes
 

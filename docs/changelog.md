@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-14 UTC. The single authorized Yahoo capture for insider cluster buying stopped at
+  17:01:38 UTC on HTTP 429 (rate limit) during setup for AAP, the first ticker. Zero stock rows
+  arrived. Both prices were verified for 0 of 146 possible entries, below the registered minimum
+  of 120. The input check is complete and the rule remains unscored for 2015-01-02 through
+  2024-12-31. [Report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time.md).
+
 - 2026-12-13 UTC. Insider cluster buying: the owner-approved single Yahoo retry was blocked again (HTTP 429
   on the first ticker, AAP, at 21:02 UTC; 0 of 146 possible entries with verified prices, against the
   pre-registered minimum of 120). Nothing was scored and the dates are not used up. Alpaca prices (history

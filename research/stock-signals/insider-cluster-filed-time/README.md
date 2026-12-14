@@ -3,14 +3,20 @@
 Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
-The rule is registered and **unscored**. SPY passed the amended price check.
-Yahoo rate-limited the single authorized fresh retry before returning stock
-quotes. The verified stock inputs fell short of the fixed 120-entry minimum.
-This study covers individual stock selection (placement row 9). The July
-2026 analysis remains in its original study.
+The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
+On 2026-12-14, Yahoo returned HTTP 429 (rate limit) during setup for AAP, the
+first ticker. The one authorized attempt returned zero stock rows. **0 of 146**
+possible entries had both an opening price and an exit closing price verified
+in the units actually traded, below the registered minimum of 120. SPY passed
+its earlier price check. The input-check milestone is complete.
+
+This study covers individual stock selection (placement row 9). The July 2026
+analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [2026-12-14 Yahoo retry report](2026-12-14-insider-cluster-filed-time.md)
+- [2026-12-14 raw retry evidence](_direct_yahoo_retry2_input_check.json)
 - [Re-score input-check report](2026-12-13-insider-cluster-filed-time.md)
 - [Fresh Yahoo retry record](_direct_yahoo_retry_input_check.json)
 - [Raw direct Yahoo check](_direct_yahoo_input_check.json)

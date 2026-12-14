@@ -230,10 +230,6 @@ The data source verification programme is Running. Phase 1 (Source inventory) is
 
 The audit produced no load plan. The scoreboard gives the supported uses and the dates or other evidence still needed for historical tests. [Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
 
-Source fixes and first registered tests are Running (the insider cluster-buying score is the open lane). B12 (financial conditions) is Done: the full archive (FRED API) covered all 808 weekly decisions, and the one registered score did not beat SPY after costs and taxes (12.030% a year versus 12.227% on 2011-06-13 to 2026-12-04, because the rule cut to 75% SPY in only 2 of 808 weeks, both in April 2020). B2 (country ETFs after Fed announcements) found neither entry rule testable and is Done as an input check. The insider filing-time lane is Done: the SEC bulk file gives a stated acceptance time for 99.474% of live Form 4 rows (median gap 2 days from trade to acceptance, 79% accepted after 4 p.m. Eastern); the retained insider file has no filing ID and cannot be matched. Backlog entries 1 and 6 can now be briefed with a verified public time for each Form 4 event; entry 6 still needs a dated Form 144 source for its comparison. [Plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md).
-
-The insider cluster-buying rule (backlog entry 1) is registered with verified filing times and not scored: 343 S&P 500 clusters in 2015-2024, 146 possible entries after the ten-position limit. 295 clusters depend on a filing whose trading-plan flag cannot be verified, and one possible entry came 119 seconds after acceptance, so public visibility before the open is unproven. The owner approved one scored run (2026-12-13) and an accounting change (as-traded prices, all dividends taxed at 20% in both arms), but scoring is blocked: the combined tape has no verified as-traded opens or distributions for the 146 possible entries, and Yahoo returned HTTP 429 on the first ticker, so the builder stopped as the project rules require. The owner then approved one fresh retry; on 2026-12-13 (21:02 UTC) Yahoo again answered HTTP 429 on the first ticker (AAP) and the builder stopped, so 0 of 146 entries have verified prices. The pre-registered stop is 120 of 146 entries with a verified open and exit close. The SPY arm's as-traded prices already pass their check. The remaining route, Alpaca prices, starts in 2016 and would change the registered window, so it needs the owner's decision. The dates are not used up.
-
 No numbered strategy phase has a milestone under way. The separate
 [B5 and C8 programme](../research/audits/b5-c8-programme/README.md) is Running.
 
@@ -334,6 +330,14 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
+12. Insider cluster buying. The single authorized Yahoo attempt on 2026-12-14 is complete.
+    Yahoo returned HTTP 429 (rate limit) during setup for AAP at 17:01:38 UTC.
+    Both required stock prices were verified for 0 of 146 possible entries, below the
+    minimum of 120. The approved score for 2015-01-02 through 2024-12-31 remains unused.
+    SPY's earlier price check passed. Alpaca history begins in 2016, so a test using it
+    would change the registered dates and needs a separate owner decision. No further
+    capture is scheduled. [Report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time.md).
+
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
 ## Timers that run on their own
@@ -378,6 +382,8 @@ Each item says what it waits for.
 - Design the two-symbol paper sweep (parking idle cash in two funds) only after paper trading has restarted and its orders have been compared with the backtest. Building it is a separate owner decision. Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
 - The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.
+- Backlog entry 6 still needs a dated Form 144 source for its comparison with Form 4.
+  [Filing-time plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-3-insider-and-sec-filing-timestamps).
 - After the next finished study closes, whatever its result, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).
 
 Shared accounting Task 3 verification at `c97a1926`: 97 targeted accounting and 12 import-boundary/surface tests passed; 28 evidence pins and the accounting study layout passed. The [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md) retains the exclusions. Accounting acceptance and verified sources remain open.

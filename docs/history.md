@@ -139,3 +139,12 @@ The follow-up published a publication-date register for 38 held sources. Three
 rows have local capture dates, three have scoped examples and 32 have no
 matched example. None establishes a first public date across the whole source.
 [Timing supplement](../research/audits/data-source-verification/phases/2026-12-10-phase2-publication-date-supplement.md).
+
+## 2026-12-14 UTC: insider stock input check
+
+The last authorized Yahoo capture stopped at 17:01:38 UTC with HTTP 429
+(rate limit) during setup for AAP. Both required prices were verified for
+0 of 146 possible entries, below the minimum of 120. This ended the stock
+input check and completed the source fixes and first registered tests
+milestones. The insider rule remains unscored for 2015-01-02 through
+2024-12-31. [Report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time.md).
