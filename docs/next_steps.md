@@ -335,7 +335,7 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
     required dates for 134 of 146 possible entries. Of those, 82 matched both
     linked CRSP closes and had an opening price. The study remains unscored for
     2015-01-02 through 2024-12-31, with 120 verified entries required.
-    [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md).
+    [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md) and [price verification plan](superpowers/plans/2026-12-14-insider-price-verification.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

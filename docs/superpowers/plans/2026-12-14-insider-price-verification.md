@@ -1,0 +1,57 @@
+# Insider Price Verification Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes and a status word.
+
+**Status** Planned.
+
+**Goal** Publish the reviewed Yahoo capture and establish whether the registered insider rule has enough verified data for its one approved historical score.
+
+**Approach** The Git publish step can run alongside the read-only price checks. Price coverage decides whether to proceed to accounting and scoring. The study remains open until the checks establish a score or document why it is blocked.
+
+**Tools** Python, pandas, `load_bars(source="combined", release_id=1)`, the retained Yahoo captures, `scripts/run_capped.sh`, and `scripts/run_tests.sh`.
+
+**Specification** The [registered rule and owner-approved amendments](../../../research/stock-signals/insider-cluster-filed-time/2026-12-12-insider-cluster-filed-time-brief.md), the [standard Yahoo capture report](../../../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md), and its [entry-level evidence](../../../research/stock-signals/insider-cluster-filed-time/_standard_yahoo_input_check.json).
+
+## Starting point
+
+Local `main` at `e31898dc` includes the two reviewed commits for the standard Yahoo client and capture report. The full suite passed on that revision before merge. At plan creation, `origin/main` is at `777e9447`.
+
+The capture report records 146 possible entries. Yahoo supplied the required opening and exit prices for 134. Of those, 96 have both linked CRSP closing prices, and 38 lack at least one linked closing price. Of the 96 comparable entries, 82 matched within 1% using Yahoo's closes as supplied. A preliminary check of the retained files multiplied each dated Yahoo close by its later recorded share-adjustment ratios. All 96 then matched at both dates. Reproduce that calculation and corroborate the events before accepting their effect on share units and holdings.
+
+If all 96 remain acceptable, at least 24 more entries must pass the closing-price checks. Only 105 of the 146 possible entries have both closes in the existing CRSP links, so downloading the five unattempted tickers alone cannot reach 120 under those links. The 120-entry gate requires verified execution prices, with a separate accounting check for stock splits and distributions.
+
+## Fixed scope
+
+- Keep `--eval-start 2015-01-02`, `--eval-end 2024-12-31`, membership `db:4` with the registered fingerprint, combined release 1, and `--dead-stock-loss 1.0`. Use the pinned 146-entry population. Keep the filing rule, exact market open, holding period, costs and position limits in the brief.
+- Use read-only sources. Inspect the live schema before a new database query. Keep retained inputs intact and put any authorized new free-source capture in a dated directory on `/media/thesix` with file fingerprints. Record an access refusal and stop that capture. Any source substitution that changes the registered input policy, paid data, or shorter window requires an owner decision before scoring.
+- Retain the existing SPY verification and the approved assumption of 20% tax on each verified cash distribution in both portfolios. Record the actual ex-date and payable date where a distribution is used.
+- Keep the production paper trader and its cron stopped. The work uses research files and read-only data.
+- Use one capped heavy job at a time. Run the full suite and obtain the independent reviews required by [AGENTS.md](../../../AGENTS.md) before merging new code. When a step closes, update this plan, the [roadmap](../../roadmap.md), [next steps](../../next_steps.md) and the [changelog](../../changelog.md) where the entry applies.
+
+### Task 1 — Publish the reviewed capture
+
+- [ ] **Step 1 (Planned) — Check the push range.** Fetch `origin/main` and inspect the commits it lacks through `e31898dc`. Confirm the range contains the two reviewed commits and that the remote can fast-forward to them.
+- [ ] **Step 2 (Planned) — Publish and check CI.** Once executing the publish step is authorized, run `git push origin e31898dc:refs/heads/main` and verify the checks on that revision. Record the remote SHA and outcome. If the remote has diverged, reconcile and run the applicable merge checks before pushing.
+
+### Task 2 — Verify the stock price coverage
+
+Extend [`insider_amended_inputs.py`](../../../research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py) for the price checks. Keep `_standard_yahoo_input_check.json` as the record of the original capture. Save the follow-up as `_stock_price_verification.json` alongside it.
+
+- [ ] **Step 1 (Planned) — Pin the inputs and reproduce the counts.** Verify the saved coverage and capture fingerprints. Emit one row per possible entry keyed by issuer, filing accession and entry session. Include the exact opening and exit dates, each endpoint value and source, the share-adjustment factor, and the reason for any exclusion. Reproduce 82 unadjusted matches and test whether the 96 comparable entries match both closes within 1% after correcting share units. A later share adjustment may change a stored price's units, while the signal and order dates come from the registered evidence.
+- [ ] **Step 2 (Planned) — Check the missing links.** Start with the 38 entries that already have Yahoo opens and exit closes. Look for the missing exact-date close using the retained CRSP data and dated security identifiers. Accept a match only when the issuer, share class and historical identifier agree. Reused tickers, midpoint prices and different trading dates remain unresolved. If these checks still leave insufficient coverage, inventory held independent sources such as Quandl WIKI, Finzdata and Stooq for exact dates, security identity, permitted use and price basis. Document the matches each source could supply and any registered source change needed before counting them.
+- [ ] **Step 3 (Planned) — Report the ceiling and stop if it falls short.** Report the number with both linked closing prices, the number within the 1% tolerance and the number with a verified opening and exit price. Preserve one specific reason per unresolved entry and its provider evidence. If fewer than 120 can pass the execution-price check or the source-policy decision remains open, record the counts and leave the study unscored. Verify the missing-ticker dates only when they can affect that conclusion.
+
+### Task 3 — Verify actions and the scoring gate
+
+Use [`insider_amended_inputs.py`](../../../research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py) for the verified input bundle and [`insider_score.py`](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score.py) for the scorer entry point. Extend the study-local [score book](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score_book.py) only where the verified data require an action it cannot yet apply.
+
+- [ ] **Step 1 (Planned) — Verify stock splits and cash distributions.** For the issuers and sessions used by the rule, confirm effective dates, share ratios and cash distributions against issuer or exchange records or another documented independent source. Separate actual share splits from spin-offs and other actions. Reconcile the adjusted-to-unadjusted price ratios. Verify the as-traded opening and closing units, and apply share splits to holdings on their effective dates. Use the existing tax-lot split method where it fits. Record unsupported actions and stop if they prevent faithful accounting. Retain the earlier SPY reconciliation and confirm its pinned inputs before reuse.
+- [ ] **Step 2 (Planned) — Enforce verification before scoring.** Add an evidence-only invocation, `--preflight-only`, to the scoring driver. Validate the bundle's input fingerprints, identity/date joins, execution prices and cash actions before calling the score book. The existing coverage routine records zero verified opens for the original combined tape. Keep that diagnostic and check the new verified inputs separately. Require at least 120 verified entries out of the original 146 and a passing SPY and action check. Apply the brief's missing-open cancellation and ended-stock rules. An absent planned close with no valid ended-stock evidence blocks a clean score.
+- [ ] **Step 3 (Planned) — Test the failure boundaries.** In the study tests, cover reused tickers, a split that changes share count while preserving total cost basis, duplicate or unverified distributions, a missing exact open, and an unresolved exit. Use synthetic data to prove that 119 verified entries and a failed action check each leave the score function uncalled. Verify that a passing 120-entry fixture can reach scoring only outside the evidence-only invocation. Run the targeted study checks, Ruff and `scripts/study.py check` before the real input preflight.
+- [ ] **Step 4 (Planned) — Run the real input preflight.** Run the scorer entry point through `scripts/run_capped.sh` with `--preflight-only --eval-start 2015-01-02 --eval-end 2024-12-31`, the registered membership and release, the pinned State Street workbook at `--spy-distributions`, the verified stock bundle at `--cash-distribution-evidence` and a fresh `--out`. Verify the output's coverage, checks and file fingerprints. If any check fails, publish the failed checks and measured coverage. Advance only when the preflight passes.
+
+### Task 4 — Run the registered comparison once
+
+- [ ] **Step 1 (Planned) — Bind the run to the passing evidence.** Use the exact verified files and code revision from the preflight, a new output path, and the approved assumptions. Confirm that the registered run is still unused.
+- [ ] **Step 2 (Planned) — Score the rule and SPY on the same dates.** Run the capped scoring driver with `--eval-start 2015-01-02 --eval-end 2024-12-31`. Write the raw result beside the dated report. A failed gate goes in the report with its measured result.
+- [ ] **Step 3 (Planned) — Report and update the roster.** Label any score as a re-score on dates the July 2026 study already saw. Give the annualized after-cost, after-tax difference versus SPY over the exact dates, the result against the registered 0.50-percentage-point hurdle, and the coverage and filing-timing limits. Preserve the earlier verdict. Update the study card and run the research-snapshot workflow if the arc closes with a scored verdict.
