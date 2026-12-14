@@ -330,13 +330,12 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
-12. Insider cluster buying. A fresh check using the default yfinance client is Running.
-    The earlier Yahoo attempt on 2026-12-14 is complete.
-    Yahoo returned HTTP 429 (rate limit) during setup for AAP at 17:01:38 UTC.
-    Both required stock prices were verified for 0 of 146 possible entries, below the
-    minimum of 120. The approved score for 2015-01-02 through 2024-12-31 remains unused.
-    SPY's earlier price check passed. Alpaca history begins in 2016, so a test using it
-    would change the registered dates and needs a separate owner decision. [Report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time.md).
+12. Insider cluster buying. The standard yfinance capture returned prices for 85 of
+    92 planned tickers before HTTP 400 on WBD. Yahoo prices were present on both
+    required dates for 134 of 146 possible entries. Of those, 82 matched both
+    linked CRSP closes and had an opening price. The study remains unscored for
+    2015-01-02 through 2024-12-31, with 120 verified entries required.
+    [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

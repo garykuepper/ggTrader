@@ -12,6 +12,7 @@ reports = [
     "2026-12-12-insider-cluster-filed-time.md",
     "2026-12-13-insider-cluster-filed-time.md",
     "2026-12-14-insider-cluster-filed-time.md",
+    "2026-12-14-insider-cluster-filed-time-amendment.md",
 ]
 results = [
     "_event_coverage.json",
@@ -20,6 +21,7 @@ results = [
     "_direct_yahoo_input_check.json",
     "_direct_yahoo_retry_input_check.json",
     "_direct_yahoo_retry2_input_check.json",
+    "_standard_yahoo_input_check.json",
 ]
 uses_lib = []
 allow_paper_imports = false

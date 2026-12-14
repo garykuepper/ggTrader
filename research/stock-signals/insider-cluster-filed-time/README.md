@@ -4,17 +4,18 @@ Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
 The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
-On 2026-12-14, Yahoo returned HTTP 429 (rate limit) during setup for AAP, the
-first ticker. The one authorized attempt returned zero stock rows. **0 of 146**
-possible entries had both an opening price and an exit closing price verified
-in the units actually traded, below the registered minimum of 120. SPY passed
-its earlier price check. The owner requested a fresh capture using the default yfinance HTTP client.
+The standard yfinance capture returned price files for 85 of 92 planned
+tickers before an HTTP 400 on WBD. It received no HTTP 429 responses.
+Of 146 possible entries, 134 had both Yahoo prices present and 82 also
+passed both closing-price checks against CRSP. The threshold is 120
+verified entries. SPY passed its earlier price check.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [Standard yfinance capture](2026-12-14-insider-cluster-filed-time-amendment.md) and [its raw evidence](_standard_yahoo_input_check.json)
 - [2026-12-14 Yahoo retry report](2026-12-14-insider-cluster-filed-time.md)
 - [2026-12-14 raw retry evidence](_direct_yahoo_retry2_input_check.json)
 - [Re-score input-check report](2026-12-13-insider-cluster-filed-time.md)
