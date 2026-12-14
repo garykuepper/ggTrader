@@ -333,7 +333,8 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 12. Insider cluster buying. The retained sources verified opening and exit prices
     for 101 of 146 entries from 2015-01-02 through 2024-12-31, 19 below the
     registered minimum. Ten missing Yahoo pairs have linked CRSP closes.
-    Restoring all ten would reach 111 with current share-unit evidence.
+    The arithmetic ceiling is 111 if all ten missing pairs can be verified in
+    traded share units and the other restatements remain unresolved.
     Accounting and scoring remain blocked on the price check. The reviewed
     Yahoo capture is published at `e31898dc` with green [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903).
     [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [price verification plan](superpowers/plans/2026-12-14-insider-price-verification.md).

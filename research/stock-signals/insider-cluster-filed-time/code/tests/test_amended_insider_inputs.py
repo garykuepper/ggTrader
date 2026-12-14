@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import json
+from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, TextIO
 
 import insider_amended_inputs as inputs
 import insider_score as driver
@@ -157,6 +161,8 @@ def test_share_change_requires_independent_closes_and_share_counts() -> None:
         "total_return": 100.0 / 101.0 - 1.0,
     }
     assert inputs.corroborate_ratio(2.0, quote)
+    assert not inputs.corroborate_ratio(0.0, quote)
+    assert not inputs.corroborate_ratio(float("inf"), quote)
     assert not inputs.corroborate_ratio(2.0, {**quote, "shares": 100_000})
     assert not inputs.corroborate_ratio(2.0, {**quote, "prior_close": -101.0})
 
@@ -185,3 +191,198 @@ def test_dated_identity_requires_an_unchanged_common_share_identifier() -> None:
         {**candidate, "issuer_index": [{"company_name": "UNRELATED ISSUER"}]}, event
     )
     assert not sources.has_dated_identity({**candidate, "exact": [{"shrcd": 12}]}, event)
+
+
+def _price_fixture() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Provide dated prices from the chart and an unlinked saved capture row."""
+    event = {
+        "index": 0,
+        "symbol": "NRG",
+        "entry_day": "2015-08-07",
+        "exit_day": "2016-02-05",
+        "entry_open_utc": "2015-08-07T13:30:00+00:00",
+    }
+    saved = {
+        "yahoo_open": 97.0,
+        "yahoo_entry_close": 101.0,
+        "yahoo_exit_close": 100.0,
+        "crsp_entry_close": None,
+        "crsp_exit_close": None,
+        "linked_crsp_permno": None,
+    }
+    chart = {
+        event["entry_day"]: {
+            "open": 97.0,
+            "close": 101.0,
+            "chart_timestamp": event["entry_open_utc"],
+        },
+        event["exit_day"]: {"close": 100.0},
+    }
+    return event, saved, chart
+
+
+def _recovery_candidate(permno: int, entry_close: float) -> dict[str, Any]:
+    """Provide a complete dated issuer/security bracket with exact raw endpoints."""
+    security = {"stock_ticker": "NRG", "comp_name": "NRG ENERGY", "cusip": "62937750", "shrcd": 11}
+    return {
+        "permno": permno,
+        "issuer_index": [{"company_name": "NRG ENERGY, INC."}],
+        "mcgill": [{"date": "2015-07-31", **security}, {"date": "2016-02-29", **security}],
+        "exact": [
+            {"date": "2015-08-07", "prc": entry_close, "shrcd": 11},
+            {"date": "2016-02-05", "prc": 100.0, "shrcd": 11},
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    ("closes", "refusal", "reason"),
+    [
+        ([100.0], False, None),
+        ([99.99], False, "linked_closes_outside_one_percent_after_share_adjustment"),
+        ([100.0, 100.0], False, "ambiguous_dated_crsp_candidates"),
+        ([100.0, 100.0], True, "yahoo_exact_open_missing"),
+    ],
+)
+def test_assemble_real_candidates_and_apply_price_disposition(
+    closes: list[float], refusal: bool, reason: str | None
+) -> None:
+    """A boundary match passes, genuine rivals stay ambiguous, and a refusal cancels."""
+    event, saved, chart = _price_fixture()
+    provider = {"status": "captured"}
+    if refusal:
+        provider = {"status": "http_error", "http_status": 400}
+        chart, _ = inputs._endpoint_prices(provider)
+        saved.update(yahoo_open=None, yahoo_entry_close=None, yahoo_exit_close=None)
+    candidates = [_recovery_candidate(permno, close) for permno, close in enumerate(closes, 1)]
+    row = inputs._assemble_row(event, saved, provider, chart, [], candidates)
+    assert inputs._disposition(row) == reason
+    assert row["crsp_permno"] == (1 if len(candidates) == 1 else None)
+    assert row["yahoo_capture"] == provider
+
+
+def test_verify_rejects_wrong_bound_capture_fingerprint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A changed pinned capture summary fails before opening the CRSP connection."""
+    (tmp_path / "_standard_yahoo_input_check.json").write_text("{}")
+
+    def unexpected_query(*args: Any) -> None:
+        pytest.fail("CRSP must stay unopened when the capture fingerprint differs")
+
+    monkeypatch.setattr(inputs, "crsp_candidates", unexpected_query)
+    with pytest.raises(ValueError, match="registered evaluation window"):
+        inputs.verify_stock_prices(tmp_path, eval_end="2024-12-30", study=tmp_path)
+    with pytest.raises(ValueError, match="Retained source fingerprint differs"):
+        inputs.verify_stock_prices(tmp_path, study=tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("passing", "status"),
+    [(119, "price_gate_failed"), (120, "price_gate_passed_actions_still_required")],
+)
+def test_verification_gate_counts_only_accepted_execution_pairs(
+    passing: int, status: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Drive the verifier across 120 without invoking data or a scorer."""
+    event, capture, chart = _price_fixture()
+    events = [
+        {
+            **event,
+            "index": index,
+            "entry_open_utc": event["entry_open_utc"]
+            if index < passing
+            else "2015-08-07T13:31:00+00:00",
+        }
+        for index in range(inputs.POSSIBLE_ENTRIES)
+    ]
+    saved = {
+        "events": [
+            {
+                **capture,
+                "crsp_entry_close": 101.0,
+                "crsp_exit_close": 100.0,
+                "linked_crsp_permno": 90071,
+            }
+        ]
+        * len(events),
+        "checks": dict.fromkeys(
+            [
+                "yahoo_open_and_exit_close",
+                "linked_crsp_at_both_endpoints",
+                "both_closes_compared",
+                "both_closes_within_one_percent",
+            ],
+            len(events),
+        ),
+    }
+    monkeypatch.setattr(
+        inputs,
+        "_capture_inputs",
+        lambda _: (saved, events, {"manifest_data": {"records": {"NRG": {"status": "captured"}}}}),
+    )
+    monkeypatch.setattr(inputs, "_endpoint_prices", lambda _: (chart, []))
+    monkeypatch.setattr(inputs, "crsp_candidates", lambda _: ({}, []))
+    monkeypatch.setattr(inputs, "crsp_action_evidence", lambda _: [])
+    monkeypatch.setattr(
+        inputs,
+        "archive_inventory",
+        lambda _, excluded: ({}, {row["index"]: {} for row in excluded}),
+    )
+    result = inputs.verify_stock_prices(tmp_path)
+    assert result["status"] == status
+    assert result["checks"]["execution_price_pairs_verified"] == passing
+    assert (
+        result["coverage_scenarios"]["ceiling_if_only_share_restatements_are_confirmed"] == passing
+    )
+    assert result["provenance"]["git_sha"]
+    assert all(
+        not Path(record["path"]).is_absolute()
+        for record in result["provenance"]["verification_code"]
+    )
+    assert result["scoring_runs"] == 0
+
+
+def test_verification_output_is_atomic_and_never_clobbers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A partial serialization cannot publish data or replace a previous result."""
+    output = tmp_path / "evidence.json"
+
+    def broken_dump(payload: dict[str, Any], target: TextIO, **kwargs: Any) -> None:
+        target.write('{"partial": ')
+        raise OSError("test write failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(inputs.json, "dump", broken_dump)
+        with pytest.raises(OSError, match="test write failure"):
+            inputs._publish_verification(output, {"checks": {}})
+        assert list(tmp_path.iterdir()) == []
+    inputs._publish_verification(output, {"first": True})
+    with pytest.raises(FileExistsError):
+        inputs._publish_verification(output, {"second": True})
+    assert list(tmp_path.iterdir()) == [output]
+    assert json.loads(output.read_text()) == {"first": True}
+
+
+def test_retained_chart_must_match_processed_csv_quote(tmp_path: Path) -> None:
+    """Reject a processed quote mismatch before accepting its close or share actions."""
+    csv_path = tmp_path / "sample.csv"
+    csv_path.write_text(
+        "session,Open,Close,Adj Close,Dividends,Stock Splits\n2015-08-07,98.0,101.0,101.0,0.0,0.0\n"
+    )
+    chart_path = tmp_path / "sample-chart.json"
+    raw = {
+        "meta": {"exchangeTimezoneName": "America/New_York"},
+        "timestamp": [int(datetime.fromisoformat("2015-08-07T13:30:00+00:00").timestamp())],
+        "indicators": {"quote": [{"open": [97.0], "close": [101.0]}]},
+    }
+    chart_path.write_text(json.dumps({"chart": {"result": [raw]}}))
+    record = {
+        "status": "captured",
+        "rows": 1,
+        "file": {"path": str(csv_path)},
+        "raw_response": {"path": str(chart_path)},
+    }
+    with pytest.raises(ValueError, match="Yahoo chart and CSV disagree on the open"):
+        inputs._endpoint_prices(record)

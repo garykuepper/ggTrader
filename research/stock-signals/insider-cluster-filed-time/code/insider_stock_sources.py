@@ -6,6 +6,7 @@ import csv
 import json
 from collections import defaultdict
 from datetime import date, timedelta
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -126,34 +127,34 @@ def crsp_candidates(events: list[dict[str, Any]]) -> tuple[dict[str, Any], list[
                 raise ValueError("Release 1 retained loads differ from the registered sources")
             cur.execute(
                 """
-              WITH q AS (SELECT * FROM jsonb_to_recordset(%s::jsonb)
+              WITH q AS (SELECT * FROM jsonb_to_recordset(%(requests)s::jsonb)
                          AS q(idx int, cik bigint, public_day date, accession text,
                               symbol text, entry_day date, exit_day date, alias text)),
               candidates AS (
                 SELECT q.idx, m.permno,
                        jsonb_agg(DISTINCT to_jsonb(m) - 'release_id'
                                  ORDER BY to_jsonb(m) - 'release_id') AS maps
-                FROM q JOIN ref.symbol_map m ON m.release_id=1 AND m.symbol=q.symbol
+                FROM q JOIN ref.symbol_map m ON m.release_id=%(release)s AND m.symbol=q.symbol
                 GROUP BY q.idx,m.permno
               ), spans AS (
                 SELECT q.idx,s.permno,to_jsonb(s) - 'release_id' AS span
-                FROM q JOIN market.stock_spans s ON s.release_id=1 AND s.symbol=q.symbol
+                FROM q JOIN market.stock_spans s ON s.release_id=%(release)s AND s.symbol=q.symbol
               ), links AS (
                 SELECT q.idx,l.permno,to_jsonb(l) - 'release_id' - 'join_returns' AS splice
-                FROM q JOIN ref.splice_links l ON l.release_id=1 AND l.symbol=q.symbol
+                FROM q JOIN ref.splice_links l ON l.release_id=%(release)s AND l.symbol=q.symbol
               ), ids AS (
                 SELECT idx,permno FROM candidates WHERE permno IS NOT NULL UNION
                 SELECT idx,permno FROM spans WHERE permno IS NOT NULL UNION
                 SELECT idx,permno FROM links WHERE permno IS NOT NULL UNION
                 SELECT DISTINCT q.idx,m.permno FROM q JOIN kaggle_chars.mcgill m
-                  ON m.load_id=2 AND q.alias IS NOT NULL AND upper(m.comp_name) ~ q.alias
+                  ON m.load_id=%(mcgill)s AND q.alias IS NOT NULL AND upper(m.comp_name) ~ q.alias
                   AND m.date BETWEEN q.entry_day - 400 AND q.exit_day + 90
               )
               SELECT q.*, ids.permno, maps, span, splice,
                 (SELECT jsonb_agg(to_jsonb(k)) FROM (
                    SELECT date,stock_ticker,comp_name,cusip,shrcd,exchcd
                    FROM kaggle_chars.mcgill m
-                   WHERE m.load_id=2 AND m.permno=ids.permno
+                   WHERE m.load_id=%(mcgill)s AND m.permno=ids.permno
                      AND m.date BETWEEN q.entry_day - 400 AND q.exit_day + 90
                    ORDER BY date) k) AS mcgill,
                 (SELECT jsonb_agg(to_jsonb(k)) FROM (
@@ -166,13 +167,19 @@ def crsp_candidates(events: list[dict[str, Any]]) -> tuple[dict[str, Any], list[
                 (SELECT jsonb_agg(to_jsonb(k)) FROM (
                    SELECT date,prc,shrcd,exchcd,shrout
                    FROM kaggle_crsp.daily d
-                   WHERE d.load_id=1 AND d.permno=ids.permno AND d.date IN (q.entry_day,q.exit_day)
+                   WHERE d.load_id=%(crsp)s AND d.permno=ids.permno
+                     AND d.date IN (q.entry_day,q.exit_day)
                    ORDER BY date) k) AS exact
               FROM q LEFT JOIN ids USING(idx) LEFT JOIN candidates USING(idx,permno)
               LEFT JOIN spans USING(idx,permno) LEFT JOIN links USING(idx,permno)
               ORDER BY q.idx,ids.permno
             """,
-                (json.dumps(requests),),
+                {
+                    "requests": json.dumps(requests),
+                    "release": RELEASE_ID,
+                    "mcgill": MCGILL_LOAD,
+                    "crsp": RAW_CRSP_LOAD,
+                },
             )
             entries = json_safe([dict(row) for row in cur])
             index_loads = sorted(
@@ -205,11 +212,14 @@ def has_dated_identity(candidate: dict[str, Any], event: dict[str, Any]) -> bool
         return False
     before = date.fromisoformat(event["entry_day"]) - timedelta(days=45)
     after = date.fromisoformat(event["exit_day"]) + timedelta(days=45)
-    observations = [
-        row
-        for row in candidate["mcgill"] or []
-        if before.isoformat() <= row["date"] <= after.isoformat()
-    ]
+    observations = sorted(
+        (
+            row
+            for row in candidate["mcgill"] or []
+            if before.isoformat() <= row["date"] <= after.isoformat()
+        ),
+        key=lambda row: row["date"],
+    )
     left = [row for row in observations if row["date"] <= event["entry_day"]]
     right = [row for row in observations if row["date"] >= event["exit_day"]]
     if not left or not right:
@@ -262,14 +272,25 @@ def crsp_action_evidence(requests: list[dict[str, Any]]) -> list[dict[str, Any]]
         conn.close()
 
 
+def _has_archive_price(value: str | float | None) -> bool:
+    """Recognize only a finite, positive archive price field."""
+    if value is None or value == "":
+        return False
+    try:
+        price = float(value)
+    except ValueError:
+        return False
+    return isfinite(price) and price > 0
+
+
 def _archive_rows(
     path: Path,
     requested: set[tuple[str, str]],
     *,
     symbol_first: bool,
-) -> dict[tuple[str, str], list[dict[str, str]]]:
+) -> dict[tuple[str, str], list[dict[str, Any]]]:
     """Scan an archive once and retain only requested exact ticker/session rows."""
-    results: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
+    results: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     with path.open(encoding="utf-8", newline="") as source:
         header = next(csv.reader(source))
         for line in source:
@@ -281,8 +302,8 @@ def _archive_rows(
                     {
                         "symbol": key[0],
                         "date": key[1],
-                        "has_open": bool(raw["open"]),
-                        "has_close": bool(raw["close"]),
+                        "has_open": _has_archive_price(raw["open"]),
+                        "has_close": _has_archive_price(raw["close"]),
                     }
                 )
     return results
@@ -308,7 +329,7 @@ def archive_inventory(
         symbol = path.name.removesuffix(".us.txt")
         if symbol in requested_symbols:
             stooq_files[symbol].append(path)
-    stooq: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
+    stooq: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     stooq_proofs = []
     for symbol, paths in sorted(stooq_files.items()):
         days = {
@@ -328,8 +349,8 @@ def archive_inventory(
                                 "file": str(path),
                                 "date": iso,
                                 "symbol": row["<TICKER>"],
-                                "has_open": bool(row["<OPEN>"]),
-                                "has_close": bool(row["<CLOSE>"]),
+                                "has_open": _has_archive_price(row["<OPEN>"]),
+                                "has_close": _has_archive_price(row["<CLOSE>"]),
                             }
                         )
     yahoo_path = (
@@ -337,7 +358,7 @@ def archive_inventory(
         / "kaggle/explore-2026-11-22/s-and-p-500-quantitative-daily-features-and-pit-dataset"
         / "s_and_p_500_prices.parquet"
     )
-    yahoo: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
+    yahoo: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     missing = {
         (row["symbol"], row[side])
         for row in events
@@ -351,8 +372,15 @@ def archive_inventory(
     ).to_pylist():
         day = row["Date"].date().isoformat()
         key = row["Ticker"], day
-        if key in missing and row["Open"] is not None and row["Close"] is not None:
-            yahoo[key].append({"symbol": row["Ticker"], "date": day})
+        if key in missing:
+            yahoo[key].append(
+                {
+                    "symbol": row["Ticker"],
+                    "date": day,
+                    "has_open": _has_archive_price(row["Open"]),
+                    "has_close": _has_archive_price(row["Close"]),
+                }
+            )
     details = {}
     for row in events:
         ticker = row["symbol"]
@@ -399,14 +427,15 @@ def archive_inventory(
     for provider, record in provenance.items():
         if provider == "source_description":
             continue
-        record["both_exact_dates_by_ticker"] = sum(
-            bool(item[provider]["entry"] and item[provider]["exit"]) for item in details.values()
-        )
-        record["entry_exact_dates_by_ticker"] = sum(
-            bool(item[provider]["entry"]) for item in details.values()
-        )
-        record["exit_exact_dates_by_ticker"] = sum(
-            bool(item[provider]["exit"]) for item in details.values()
-        )
+        entry_count = exit_count = pair_count = 0
+        for item in details.values():
+            entry = any(row["has_open"] and row["has_close"] for row in item[provider]["entry"])
+            exit_day = any(row["has_open"] and row["has_close"] for row in item[provider]["exit"])
+            entry_count += entry
+            exit_count += exit_day
+            pair_count += entry and exit_day
+        record["both_exact_dates_by_ticker"] = pair_count
+        record["entry_exact_dates_by_ticker"] = entry_count
+        record["exit_exact_dates_by_ticker"] = exit_count
         record["accepted_as_registered_input"] = 0
     return provenance, details

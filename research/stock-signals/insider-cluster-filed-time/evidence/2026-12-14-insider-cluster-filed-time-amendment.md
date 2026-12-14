@@ -55,10 +55,12 @@ share restatement. For example, CRSP records support Fastenal's two-for-one
 change on 2019-05-23 and GE's one-for-eight change on 2021-08-02. Fastenal's
 2025-05-22 Yahoo adjustment falls after the CRSP cutoff. Some other Yahoo
 records labeled splits show a different change in shares on the CRSP tape and
-need evidence distinguishing share splits from spin-offs. The held
-company-facts mirror includes period-level spin-off amounts for Air
-Products, CNX and IBM. Its Fastenal filing facts lack a matching effective
-date and ratio for the 2025 change. The mirror's facts parquet has SHA-256
+need evidence distinguishing share splits from spin-offs. A separate manual
+spot-check of the held company-facts mirror found period-level spin-off
+amounts for Air Products, CNX and IBM. Its Fastenal filing facts lacked a
+matching effective date and ratio for the 2025 change. This spot-check sits
+outside the automated JSON and contributed zero verified pairs. The mirror's
+facts parquet has SHA-256
 `578d3c9b2f0b22946d4d7841bfcf2dd3a3d4c8863d340a106c211141d06bcbf8`
 and its submissions CSV has SHA-256
 `8f56a6592663375551f80f05bdf2ff69d4db26d1362b7ffafc8e7b63c0e357b8`.
@@ -84,11 +86,12 @@ and verification of permitted use, dated security identity and as-traded
 price basis. The held captures under the registered Yahoo procedure supply
 none of the 12 missing pairs. [Archive fingerprints and date evidence](../_stock_price_verification.json).
 
-Ten of the 12 missing Yahoo entries now have both CRSP closes. Restoring all
-ten while keeping current share-unit evidence would bring coverage to 111.
-Confirming all 14 remaining share restatements while keeping the current
-Yahoo capture would bring coverage to 115. Resolving both gaps would yield
-an optimistic 125 before account and action checks. Even with all ten missing
+Ten of the 12 missing Yahoo entries now have both CRSP closes. If all ten
+could be recovered with verified prices in traded share units, the arithmetic
+ceiling would be 111 with the remaining share restatements unresolved.
+Confirming all 14 remaining share restatements with the current Yahoo capture
+would give an arithmetic ceiling of 115. Resolving both gaps raises that
+ceiling to 125 before account and action checks. Even with all ten missing
 pairs restored, at least nine of the 14 remaining share-unit checks would
 need to pass to reach 120. These scenarios are arithmetic limits. The
 measured result remains 101, and no strategy returns were calculated.

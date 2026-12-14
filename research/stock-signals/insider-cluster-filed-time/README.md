@@ -28,6 +28,7 @@ analysis remains in its original study.
 - [Raw coverage and event records](_event_coverage.json)
 - [Study card](study.toml)
 - [Read-only measurement driver](code/run.py)
+- [Retained stock price verification driver](code/insider_amended_inputs.py)
 - [Scoring driver](code/insider_score.py)
 - [Direct Yahoo capture driver](code/capture_yahoo_stock_inputs.py)
 

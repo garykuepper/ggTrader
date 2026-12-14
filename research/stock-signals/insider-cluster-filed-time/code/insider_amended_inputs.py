@@ -8,8 +8,9 @@ import json
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
-from math import isfinite, prod
+from math import isclose, isfinite, prod
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -18,7 +19,7 @@ import pandas as pd
 
 from ggTrader.utils.study import bootstrap, study_dir
 
-bootstrap(__file__)
+ROOT = bootstrap(__file__)
 
 from insider_stock_sources import (
     RELEASE_ID,
@@ -30,6 +31,7 @@ from insider_stock_sources import (
 
 from ggTrader.data.bars import Bars, connect_readonly
 from ggTrader.lab.etf_provider_contract import parse_ssga_distributions_xlsx
+from ggTrader.utils.binding import binding
 from ggTrader.utils.json_safe import canonical_hash
 from ggTrader.utils.manifest import file_record
 
@@ -294,7 +296,7 @@ def stock_coverage(
 
 def share_factor(actions: list[dict[str, Any]], day: str) -> float:
     """Undo the capture's share restatements effective strictly after an endpoint."""
-    return prod(action["ratio"] for action in actions if action["date"] > day)
+    return prod((action["ratio"] for action in actions if action["date"] > day), start=1.0)
 
 
 def exact_crsp_close(rows: list[dict[str, Any]], day: str) -> float | None:
@@ -334,11 +336,23 @@ MEMBERSHIP_SHA256 = "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a806
 CAPTURE_CHECK_SHA256 = "7ecaecd68bfcd3fbbfe90be070b292b334b2b5d3743d7d75a88b353f3cdde316"
 CLOSE_RELATIVE_TOLERANCE = 0.01
 STUDY = study_dir(__file__)
+UNCONFIRMED_SHARE_RESTATEMENT = (
+    "later_share_restatement_lacks_independent_share_change_confirmation"
+)
+
+
+def _source_record(path: Path) -> dict[str, Any]:
+    """Record repository paths relative to the checkout and archive paths absolutely."""
+    absolute = path.resolve()
+    record = file_record(absolute)
+    if absolute.is_relative_to(ROOT):
+        record["path"] = absolute.relative_to(ROOT).as_posix()
+    return record
 
 
 def _pinned_file(path: Path, proof: dict[str, Any]) -> dict[str, Any]:
     """Measure and validate a retained file independently of its stored location."""
-    measured = file_record(path)
+    measured = _source_record(path)
     if any(measured[field] != proof[field] for field in ("sha256", "bytes") if field in proof):
         raise ValueError(f"Retained source fingerprint differs: {path}")
     return measured
@@ -438,12 +452,26 @@ def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[
     }
     actions = []
     for index, day in enumerate(dates):
-        ratio = float(csv_rows[day]["Stock Splits"])
-        if ratio:
-            action = ratios.pop(day)
+        row = csv_rows[day]
+        quotes = observations.get(day)
+        if quotes is None:
+            raise ValueError(f"Yahoo CSV has no chart observation on {day}")
+        for field in ("open", "close"):
+            stored = float(row[field.title()]) if row[field.title()] else None
+            charted = quotes[field]
+            if stored != charted and (
+                stored is None or charted is None or not isclose(stored, charted, rel_tol=1e-12)
+            ):
+                raise ValueError(f"Yahoo chart and CSV disagree on the {field} for {day}")
+        quotes["adjusted_close"] = float(row["Adj Close"]) if row["Adj Close"] else None
+        quotes["cash_dividend"] = float(row["Dividends"])
+        ratio = float(row["Stock Splits"])
+        if ratio != 0:
+            action = ratios.pop(day, {})
+            numerator, denominator = action.get("numerator"), action.get("denominator")
             if (
-                not _positive(ratio)
-                or abs(action["numerator"] / action["denominator"] - ratio) > 1e-9
+                not all(_positive(value) for value in (ratio, numerator, denominator))
+                or abs(numerator / denominator - ratio) > 1e-9
             ):
                 raise ValueError("Yahoo chart and CSV disagree on a split ratio")
             actions.append(
@@ -457,16 +485,12 @@ def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[
             )
     if ratios:
         raise ValueError("Retained Yahoo CSV omits a chart share-adjustment date")
-    for day, row in csv_rows.items():
-        quotes = observations.get(day, {})
-        quotes["adjusted_close"] = float(row["Adj Close"]) if row["Adj Close"] else None
-        quotes["cash_dividend"] = float(row["Dividends"])
     return observations, actions
 
 
 def _compare_close(yahoo: float | None, crsp: float | None, factor: float = 1.0) -> float | None:
     """Measure relative difference only for two observed positive closing prices."""
-    return abs(yahoo * factor / crsp - 1) if _positive(yahoo) and _positive(crsp) else None
+    return abs(yahoo * factor - crsp) / crsp if _positive(yahoo) and _positive(crsp) else None
 
 
 def _pair_agrees(sides: list[dict[str, Any]], field: str) -> bool:
@@ -482,8 +506,10 @@ def corroborate_ratio(ratio: float, observation: dict[str, Any]) -> bool:
         observation.get(field) for field in ("prior_close", "close", "prior_shares", "shares")
     ]
     total_return = observation.get("total_return")
-    if not all(_positive(value) for value in values) or (
-        total_return is None or not isfinite(total_return)
+    if (
+        not _positive(ratio)
+        or not all(_positive(value) for value in values)
+        or (total_return is None or not isfinite(total_return))
     ):
         return False
     prior, close, prior_shares, shares = values
@@ -537,12 +563,14 @@ def _assemble_row(
             {
                 "day": day,
                 "yahoo_close": chart.get("close"),
-                "yahoo_close_source": "yfinance_retained_chart" if chart.get("close") else None,
+                "yahoo_close_source": "yfinance_retained_chart"
+                if _positive(chart.get("close"))
+                else None,
                 "yahoo_adjusted_close": chart.get("adjusted_close"),
                 "yahoo_chart_timestamp": chart.get("chart_timestamp"),
                 "share_adjustment_factor": factor,
                 "yahoo_close_in_candidate_traded_units": chart["close"] * factor
-                if chart.get("close") and factor is not None
+                if _positive(chart.get("close")) and factor is not None
                 else None,
                 "crsp_close": close,
                 "crsp_source": candidate_source if close is not None else None,
@@ -563,9 +591,9 @@ def _assemble_row(
     prices[0].update(
         {
             "yahoo_open": opening,
-            "yahoo_open_source": "yfinance_retained_chart" if opening else None,
+            "yahoo_open_source": "yfinance_retained_chart" if _positive(opening) else None,
             "candidate_as_traded_open": opening * prices[0]["share_adjustment_factor"]
-            if opening
+            if _positive(opening)
             else None,
         }
     )
@@ -576,6 +604,7 @@ def _assemble_row(
         "yahoo_capture": provider,
         "yahoo_later_share_adjustments": [a for a in actions if a["date"] > event["entry_day"]],
         "crsp_permno": permno,
+        "exact_dated_crsp_pair_candidates": [candidate["permno"] for candidate in new],
         "crsp_dated_candidates": [{**c, "dated_identity_matches": c in linked} for c in candidates],
         "both_linked_closes": all(close is not None for close in closes),
         "baseline_closes_match": _pair_agrees(prices, "baseline_relative_difference"),
@@ -590,6 +619,8 @@ def _disposition(row: dict[str, Any]) -> str | None:
     if not _positive(row["exit"]["yahoo_close"]):
         return "yahoo_exact_exit_close_missing"
     if not row["both_linked_closes"]:
+        if len(row["exact_dated_crsp_pair_candidates"]) > 1:
+            return "ambiguous_dated_crsp_candidates"
         for candidate in row["crsp_dated_candidates"]:
             if candidate["dated_identity_matches"]:
                 if any((bar["prc"] or 0) < 0 for bar in candidate["exact"] or []):
@@ -606,13 +637,23 @@ def _disposition(row: dict[str, Any]) -> str | None:
         not action["crsp_share_change_corroborated"]
         for action in row["yahoo_later_share_adjustments"]
     ):
-        return "later_share_restatement_lacks_independent_share_change_confirmation"
+        return UNCONFIRMED_SHARE_RESTATEMENT
     return None
 
 
-def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
+def verify_stock_prices(
+    archive_root: Path,
+    *,
+    eval_start: str = EVAL_START,
+    eval_end: str = EVAL_END,
+    study: Path = STUDY,
+) -> dict[str, Any]:
     """Reproduce the exact capture, audit alternate CRSP identities and measure the ceiling."""
-    saved, events, evidence = _capture_inputs(STUDY)
+    if (eval_start, eval_end) != (EVAL_START, EVAL_END):
+        raise ValueError("Stock price verification requires the registered evaluation window")
+    code_binding = binding(ROOT)
+    checked_utc = datetime.now(timezone.utc).isoformat()
+    saved, events, evidence = _capture_inputs(study)
     manifest = evidence.pop("manifest_data")
     incomplete = [
         event
@@ -640,7 +681,7 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
         for row in rows
         if row["basis_adjusted_closes_match"]
         for action in row["yahoo_later_share_adjustments"]
-        if action["prior_date"] and action["date"] <= EVAL_END
+        if action["prior_date"] and action["date"] <= eval_end
     }
     observations = crsp_action_evidence(
         [
@@ -665,13 +706,14 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
         row["execution_price_pair_verified"] = row["exclusion_reason"] is None
 
     exclusions = [row for row in rows if row["exclusion_reason"] is not None]
-    archives, archive_rows = archive_inventory(archive_root, exclusions)
+    archives, archive_rows = archive_inventory(archive_root.resolve(), exclusions)
     for row in exclusions:
         row["independent_archive_leads"] = archive_rows[row["index"]]
     total = Counter(row["exclusion_reason"] or "execution_price_pair_verified" for row in rows)
     checks = {
         "yahoo_open_and_exit_close": sum(
-            bool(r["entry"]["yahoo_open"] and r["exit"]["yahoo_close"]) for r in rows
+            _positive(r["entry"]["yahoo_open"]) and _positive(r["exit"]["yahoo_close"])
+            for r in rows
         ),
         "baseline_crsp_pairs": sum(
             r["entry"]["baseline_crsp_close"] is not None
@@ -713,11 +755,11 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
     uncaptured = [row for row in rows if row["exclusion_reason"] == "yahoo_exact_open_missing"]
     uncaptured_linked = sum(row["both_linked_closes"] for row in uncaptured)
     verified = checks["execution_price_pairs_verified"]
-    comparable = checks["share_adjusted_pairs_within_1_percent"]
+    restatements_confirmed_ceiling = verified + total[UNCONFIRMED_SHARE_RESTATEMENT]
     return {
         "study": "insider-cluster-filed-time",
-        "eval_start": EVAL_START,
-        "eval_end": EVAL_END,
+        "eval_start": eval_start,
+        "eval_end": eval_end,
         "membership": "db:4",
         "membership_sha256": MEMBERSHIP_SHA256,
         "combined_release_id": RELEASE_ID,
@@ -728,7 +770,8 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
         "checks": checks,
         "coverage_scenarios": {
             "original_targeted_unlinked_yahoo_pairs": sum(
-                bool(old["yahoo_open"] and old["yahoo_exit_close"])
+                _positive(old["yahoo_open"])
+                and _positive(old["yahoo_exit_close"])
                 and (old["crsp_entry_close"] is None or old["crsp_exit_close"] is None)
                 for old in saved["events"]
             ),
@@ -738,8 +781,9 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
             "verified_shortfall": max(0, MINIMUM_VERIFIED - verified),
             "ceiling_if_only_yahoo_missing_pairs_with_linked_crsp_are_restored": verified
             + uncaptured_linked,
-            "ceiling_if_only_share_restatements_are_confirmed": comparable,
-            "ceiling_if_both_gaps_are_fully_resolved": comparable + uncaptured_linked,
+            "ceiling_if_only_share_restatements_are_confirmed": restatements_confirmed_ceiling,
+            "ceiling_if_both_gaps_are_fully_resolved": restatements_confirmed_ceiling
+            + uncaptured_linked,
         },
         "execution_dispositions": dict(total),
         "scoring_runs": 0,
@@ -747,11 +791,13 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
         if checks["execution_price_pairs_verified"] >= MINIMUM_VERIFIED
         else "price_gate_failed",
         "provenance": {
+            **code_binding,
+            "checked_utc": checked_utc,
             **evidence,
             "crsp_identity": crsp,
             "crsp_share_observations_sha256": canonical_hash(observations),
             "verification_code": [
-                file_record(STUDY / "code" / name)
+                _source_record(STUDY / "code" / name)
                 for name in ("insider_amended_inputs.py", "insider_stock_sources.py")
             ],
         },
@@ -760,18 +806,56 @@ def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
     }
 
 
+def _publish_verification(output: Path, result: dict[str, Any]) -> None:
+    """Publish a complete result atomically, preserving any existing destination."""
+    with NamedTemporaryFile(mode="w", dir=output.parent, encoding="utf-8") as temporary:
+        json.dump(result, temporary, allow_nan=False, indent=2)
+        temporary.write("\n")
+        temporary.flush()
+        # A same-directory hard link is atomic and fails if the output already exists.
+        output.hardlink_to(temporary.name)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Describe the pinned, read-only stock price feasibility command."""
+    parser = argparse.ArgumentParser(
+        description="Verify retained Yahoo and CRSP stock execution prices without scoring."
+    )
+    parser.add_argument(
+        "--eval-start",
+        required=True,
+        choices=[EVAL_START],
+        help="First session of the registered evaluation window.",
+    )
+    parser.add_argument(
+        "--eval-end",
+        required=True,
+        choices=[EVAL_END],
+        help="Last session of the registered evaluation window and the CRSP cutoff.",
+    )
+    parser.add_argument(
+        "--archive-root",
+        type=Path,
+        required=True,
+        help="Read-only root of the held Quandl WIKI, Finzdata, Stooq and Yahoo archives.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="Path for a new JSON result. An existing file is preserved.",
+    )
+    return parser
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the read-only price feasibility check and save a standalone evidence record."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--eval-start", required=True, choices=[EVAL_START])
-    parser.add_argument("--eval-end", required=True, choices=[EVAL_END])
-    parser.add_argument("--archive-root", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser = build_parser()
     args = parser.parse_args(argv)
-    result = verify_stock_prices(args.archive_root)
-    with args.out.open("x", encoding="utf-8") as target:
-        json.dump(result, target, allow_nan=False, indent=2)
-        target.write("\n")
+    result = verify_stock_prices(
+        args.archive_root, eval_start=args.eval_start, eval_end=args.eval_end
+    )
+    _publish_verification(args.out, result)
     print(json.dumps(result["checks"], indent=2))
     return 0
 
