@@ -46,7 +46,8 @@ below the minimum. The exact CRSP pairs rose from 105 to 125 after the dated
 identity check. Of the entries with retained Yahoo prices, 115 matched both
 closes within 1% after correcting share units. The registered comparison
 remains unscored for 2015-01-02 through 2024-12-31. Tasks 3 and 4 remain
-conditional on resolving the price shortfall.
+conditional on resolving the price shortfall. The clean rerun at `50d73360` reproduced the
+price counts and recorded its code and input fingerprints.
 [Feasibility note](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md).
 
 ### Task 3 — Verify actions and the scoring gate

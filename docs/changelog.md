@@ -5,6 +5,7 @@
   evidence. Across 2015-01-02 through 2024-12-31, 115 pairs matched both closes
   within 1% after restoring share units and 101 verified the exact opening and
   exit prices. The study fell 19 short of the price gate and remains unscored.
+  A clean rerun bound the evidence to the verifier revision and reproduced the counts.
   [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md).
 
 - 2026-12-14. The insider input capture now uses the locked yfinance release

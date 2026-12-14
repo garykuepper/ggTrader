@@ -24,6 +24,8 @@ without moving either execution session. The verification also read the exact
 Yahoo chart timestamps and checked later share changes against CRSP's raw
 closing prices, recorded shares and total returns. It rehashed the coverage,
 prior price preflight, capture summary, manifest and all 171 capture files.
+A clean rerun at `50d73360` reproduced the results. The raw record includes
+the code revision, package lock hash and UTC check time.
 [Original capture](../_standard_yahoo_input_check.json),
 [verification evidence](../_stock_price_verification.json).
 
