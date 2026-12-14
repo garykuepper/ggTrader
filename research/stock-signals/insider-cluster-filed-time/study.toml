@@ -22,6 +22,7 @@ results = [
     "_direct_yahoo_retry_input_check.json",
     "_direct_yahoo_retry2_input_check.json",
     "_standard_yahoo_input_check.json",
+    "_stock_price_verification.json",
 ]
 uses_lib = []
 allow_paper_imports = false

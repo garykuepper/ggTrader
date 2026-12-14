@@ -6,15 +6,17 @@ third insider's filing becomes public?
 The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
 The standard yfinance capture returned price files for 85 of 92 planned
 tickers before an HTTP 400 on WBD. It received no HTTP 429 responses.
-Of 146 possible entries, 134 had both Yahoo prices present and 82 also
-passed both closing-price checks against CRSP. The threshold is 120
-verified entries. SPY passed its earlier price check.
+Of 146 possible entries, 134 had both Yahoo prices present. The follow-up
+recovered additional CRSP links and verified execution prices for 101
+entries, 19 short of the 120-entry threshold. SPY passed its earlier price
+check.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [Latest stock price verification](evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [entry-level evidence](_stock_price_verification.json)
 - [Standard yfinance capture](2026-12-14-insider-cluster-filed-time-amendment.md) and [its raw evidence](_standard_yahoo_input_check.json)
 - [2026-12-14 Yahoo retry report](2026-12-14-insider-cluster-filed-time.md)
 - [2026-12-14 raw retry evidence](_direct_yahoo_retry2_input_check.json)

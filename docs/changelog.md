@@ -11,6 +11,7 @@
   with its default HTTP client. The capture returned prices for 85 tickers.
   The linked closing-price comparison matched at both dates for 82 possible entries
   with an opening price. Scoring remains blocked. [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md).
+  Published at `e31898dc` with green [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903).
 
 - 2026-12-14 UTC. The single authorized Yahoo capture for insider cluster buying stopped at
   17:01:38 UTC on HTTP 429 (rate limit) during setup for AAP, the first ticker. Zero stock rows

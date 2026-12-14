@@ -30,8 +30,8 @@ If all 96 remain acceptable, at least 24 more entries must pass the closing-pric
 
 ### Task 1 — Publish the reviewed capture
 
-- [ ] **Step 1 (Planned) — Check the push range.** Fetch `origin/main` and inspect the commits it lacks through `e31898dc`. Confirm the range contains the two reviewed commits and that the remote can fast-forward to them.
-- [ ] **Step 2 (Planned) — Publish and check CI.** Once executing the publish step is authorized, run `git push origin e31898dc:refs/heads/main` and verify the checks on that revision. Record the remote SHA and outcome. If the remote has diverged, reconcile and run the applicable merge checks before pushing.
+- [x] **Step 1 (Done) — Check the push range.** Confirmed that `origin/main` at `777e9447` could fast-forward through the two reviewed commits.
+- [x] **Step 2 (Done) — Publish and check CI.** With owner authorization, pushed `e31898dc` to `origin/main` and verified the remote SHA. [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903) and the [image build](https://github.com/garykuepper/ggTrader/actions/runs/49391241830) passed.
 
 ### Task 2 — Verify the stock price coverage
 

@@ -334,7 +334,8 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
     for 101 of 146 entries from 2015-01-02 through 2024-12-31, 19 below the
     registered minimum. Ten missing Yahoo pairs have linked CRSP closes.
     Restoring all ten would reach 111 with current share-unit evidence.
-    Accounting and scoring remain blocked on the price check.
+    Accounting and scoring remain blocked on the price check. The reviewed
+    Yahoo capture is published at `e31898dc` with green [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903).
     [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [price verification plan](superpowers/plans/2026-12-14-insider-price-verification.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
