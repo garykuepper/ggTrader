@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes and a status word.
 
-**Status** Planned.
+**Status** Blocked on the registered price gate after Task 2.
 
 **Goal** Publish the reviewed Yahoo capture and establish whether the registered insider rule has enough verified data for its one approved historical score.
 
@@ -37,9 +37,17 @@ If all 96 remain acceptable, at least 24 more entries must pass the closing-pric
 
 Extend [`insider_amended_inputs.py`](../../../research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py) for the price checks. Keep `_standard_yahoo_input_check.json` as the record of the original capture. Save the follow-up as `_stock_price_verification.json` alongside it.
 
-- [ ] **Step 1 (Planned) — Pin the inputs and reproduce the counts.** Verify the saved coverage and capture fingerprints. Emit one row per possible entry keyed by issuer, filing accession and entry session. Include the exact opening and exit dates, each endpoint value and source, the share-adjustment factor, and the reason for any exclusion. Reproduce 82 unadjusted matches and test whether the 96 comparable entries match both closes within 1% after correcting share units. A later share adjustment may change a stored price's units, while the signal and order dates come from the registered evidence.
-- [ ] **Step 2 (Planned) — Check the missing links.** Start with the 38 entries that already have Yahoo opens and exit closes. Look for the missing exact-date close using the retained CRSP data and dated security identifiers. Accept a match only when the issuer, share class and historical identifier agree. Reused tickers, midpoint prices and different trading dates remain unresolved. If these checks still leave insufficient coverage, inventory held independent sources such as Quandl WIKI, Finzdata and Stooq for exact dates, security identity, permitted use and price basis. Document the matches each source could supply and any registered source change needed before counting them.
-- [ ] **Step 3 (Planned) — Report the ceiling and stop if it falls short.** Report the number with both linked closing prices, the number within the 1% tolerance and the number with a verified opening and exit price. Preserve one specific reason per unresolved entry and its provider evidence. If fewer than 120 can pass the execution-price check or the source-policy decision remains open, record the counts and leave the study unscored. Verify the missing-ticker dates only when they can affect that conclusion.
+- [x] **Step 1 (Done) — Pin the inputs and reproduce the counts.** Verify the saved coverage and capture fingerprints. Emit one row per possible entry keyed by issuer, filing accession and entry session. Include the exact opening and exit dates, each endpoint value and source, the share-adjustment factor, and the reason for any exclusion. Reproduce 82 unadjusted matches and test whether the 96 comparable entries match both closes within 1% after correcting share units. A later share adjustment may change a stored price's units, while the signal and order dates come from the registered evidence.
+- [x] **Step 2 (Done) — Check the missing links.** Start with the 38 entries that already have Yahoo opens and exit closes. Look for the missing exact-date close using the retained CRSP data and dated security identifiers. Accept a match only when the issuer, share class and historical identifier agree. Reused tickers, midpoint prices and different trading dates remain unresolved. If these checks still leave insufficient coverage, inventory held independent sources such as Quandl WIKI, Finzdata and Stooq for exact dates, security identity, permitted use and price basis. Document the matches each source could supply and any registered source change needed before counting them.
+- [x] **Step 3 (Done) — Report the ceiling and stop if it falls short.** Report the number with both linked closing prices, the number within the 1% tolerance and the number with a verified opening and exit price. Preserve one specific reason per unresolved entry and its provider evidence. If fewer than 120 can pass the execution-price check or the source-policy decision remains open, record the counts and leave the study unscored. Verify the missing-ticker dates only when they can affect that conclusion.
+
+**Result (2026-12-14)** 101 of 146 entries passed the execution price check, 19
+below the minimum. The exact CRSP pairs rose from 105 to 125 after the dated
+identity check. Of the entries with retained Yahoo prices, 115 matched both
+closes within 1% after correcting share units. The registered comparison
+remains unscored for 2015-01-02 through 2024-12-31. Tasks 3 and 4 remain
+conditional on resolving the price shortfall.
+[Feasibility note](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md).
 
 ### Task 3 — Verify actions and the scoring gate
 

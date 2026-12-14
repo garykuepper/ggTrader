@@ -280,8 +280,9 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Milestone | Status | Plan |
 |---|---|---|
 | Publish the reviewed Yahoo capture | Planned | [Task 1](superpowers/plans/2026-12-14-insider-price-verification.md#task-1--publish-the-reviewed-capture) |
-| Verify insider stock prices and corporate actions | Planned | [Tasks 2 and 3](superpowers/plans/2026-12-14-insider-price-verification.md#task-2--verify-the-stock-price-coverage) |
-| Run the registered comparison if the input checks pass | Planned | [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
+| Verify insider stock price coverage | Done | 101 of 146 entries verified for 2015-01-02 through 2024-12-31. The minimum is 120. [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) |
+| Verify insider stock corporate actions | Blocked | Price coverage is below the registered minimum. [Task 3](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) |
+| Run the registered comparison if the input checks pass | Blocked | [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
 
 ## B5 and C8 blocker resolution
 

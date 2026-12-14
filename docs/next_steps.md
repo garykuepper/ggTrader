@@ -330,12 +330,12 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
-12. Insider cluster buying. The standard yfinance capture returned prices for 85 of
-    92 planned tickers before HTTP 400 on WBD. Yahoo prices were present on both
-    required dates for 134 of 146 possible entries. Of those, 82 matched both
-    linked CRSP closes and had an opening price. The study remains unscored for
-    2015-01-02 through 2024-12-31, with 120 verified entries required.
-    [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md) and [price verification plan](superpowers/plans/2026-12-14-insider-price-verification.md).
+12. Insider cluster buying. The retained sources verified opening and exit prices
+    for 101 of 146 entries from 2015-01-02 through 2024-12-31, 19 below the
+    registered minimum. Ten missing Yahoo pairs have linked CRSP closes.
+    Restoring all ten would reach 111 with current share-unit evidence.
+    Accounting and scoring remain blocked on the price check.
+    [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [price verification plan](superpowers/plans/2026-12-14-insider-price-verification.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

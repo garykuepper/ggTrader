@@ -2,19 +2,35 @@
 
 from __future__ import annotations
 
+import argparse
+import csv
 import json
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date
-from math import isfinite
+from datetime import date, datetime, timezone
+from math import isfinite, prod
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
+from ggTrader.utils.study import bootstrap, study_dir
+
+bootstrap(__file__)
+
+from insider_stock_sources import (
+    RELEASE_ID,
+    archive_inventory,
+    crsp_action_evidence,
+    crsp_candidates,
+    has_dated_identity,
+)
+
 from ggTrader.data.bars import Bars, connect_readonly
 from ggTrader.lab.etf_provider_contract import parse_ssga_distributions_xlsx
+from ggTrader.utils.json_safe import canonical_hash
 from ggTrader.utils.manifest import file_record
 
 WORKBOOK_SHA = "8a040bab43d28f3207ef5d9d9af67483909800e17766201f548e9f9aa8e571c6"
@@ -274,3 +290,491 @@ def stock_coverage(
         "crsp_schema": schema,
         "events": evidence,
     }
+
+
+def share_factor(actions: list[dict[str, Any]], day: str) -> float:
+    """Undo the capture's share restatements effective strictly after an endpoint."""
+    return prod(action["ratio"] for action in actions if action["date"] > day)
+
+
+def exact_crsp_close(rows: list[dict[str, Any]], day: str) -> float | None:
+    """Take only the positive traded close on the supplied session."""
+    prices = [row["prc"] for row in rows if row["date"] == day]
+    if len(prices) > 1:
+        raise ValueError(f"Duplicate CRSP observation on {day}")
+    return prices[0] if prices and _positive(prices[0]) else None
+
+
+def entry_identity(event: dict[str, Any], saved: dict[str, Any]) -> dict[str, Any]:
+    """Attach the filing identity only after confirming all registered dates."""
+    if (
+        event["symbol"],
+        event["entry_day"],
+        event.get("exit_day", event["scheduled_exit_day"]),
+    ) != (saved["symbol"], saved["entry_day"], saved["exit_day"]):
+        raise ValueError("Yahoo input does not match its pinned event")
+    return {
+        "issuer_cik": event["issuer_cik"],
+        "filing_accession": event["purchases"][-1]["accession"],
+        "filing_day": event["public_day"],
+        "symbol": event["symbol"],
+        "entry_day": event["entry_day"],
+        "entry_open_utc": event["entry_open_utc"],
+        "scheduled_exit_day": event["scheduled_exit_day"],
+        "exit_day": saved["exit_day"],
+        "ended_day_no_successor": event["ended_day_no_successor"],
+    }
+
+
+EVAL_START = "2015-01-02"
+EVAL_END = "2024-12-31"
+MINIMUM_VERIFIED = 120
+POSSIBLE_ENTRIES = 146
+MEMBERSHIP_SHA256 = "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5"
+CAPTURE_CHECK_SHA256 = "7ecaecd68bfcd3fbbfe90be070b292b334b2b5d3743d7d75a88b353f3cdde316"
+CLOSE_RELATIVE_TOLERANCE = 0.01
+STUDY = study_dir(__file__)
+
+
+def _pinned_file(path: Path, proof: dict[str, Any]) -> dict[str, Any]:
+    """Measure and validate a retained file independently of its stored location."""
+    measured = file_record(path)
+    if any(measured[field] != proof[field] for field in ("sha256", "bytes") if field in proof):
+        raise ValueError(f"Retained source fingerprint differs: {path}")
+    return measured
+
+
+def _capture_inputs(study: Path) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    """Read the registered population and verify every member of the retained capture."""
+    capture_path = study / "_standard_yahoo_input_check.json"
+    capture_proof = _pinned_file(capture_path, {"sha256": CAPTURE_CHECK_SHA256})
+    saved = json.loads(capture_path.read_text())
+    prior = saved["provenance"]
+    coverage_path = study / "_event_coverage.json"
+    coverage_proof = _pinned_file(coverage_path, prior["coverage"])
+    preflight_proof = _pinned_file(
+        study / "_amended_score_preflight.json", prior["prior_input_checks"]
+    )
+    capture_manifest_path = Path(prior["capture_manifest"]["path"])
+    manifest_proof = _pinned_file(capture_manifest_path, prior["capture_manifest"])
+    manifest = json.loads(capture_manifest_path.read_text())
+    _pinned_file(coverage_path, manifest["coverage_record"])
+    coverage = json.loads(coverage_path.read_text())
+    membership = coverage["provenance"]
+    if (
+        membership["membership_sha256"] != MEMBERSHIP_SHA256
+        or membership["membership"]["load_id"] != 4
+        or prior["combined_release_id"] != RELEASE_ID
+        or any(
+            (doc["eval_start"], doc["eval_end"]) != (EVAL_START, EVAL_END)
+            for doc in (saved, coverage)
+        )
+    ):
+        raise ValueError("Saved dates, membership or release differ from the registration")
+    events = []
+    by_session = {
+        (row["symbol"], row["entry_day"], row["exit_day"]): row
+        for row in coverage["events"]
+        if row["disposition"] == "admitted"
+    }
+    for index, check in enumerate(saved["events"]):
+        key = (check["symbol"], check["entry_day"], check["exit_day"])
+        events.append({"index": index, **entry_identity(by_session.pop(key), check)})
+    keys = {(row["issuer_cik"], row["filing_accession"], row["entry_day"]) for row in events}
+    if len(keys) != len(events) or by_session or len(events) != POSSIBLE_ENTRIES:
+        raise ValueError("Verification needs one row per pinned possible entry")
+
+    measured = 0
+    for record in manifest["records"].values():
+        for field in ("file", "raw_response"):
+            if field in record:
+                _pinned_file(Path(record[field]["path"]), record[field])
+                measured += 1
+    if measured != saved["capture"]["files_rehashed"]:
+        raise ValueError("Retained capture does not include the original file count")
+    return (
+        saved,
+        events,
+        {
+            "capture_summary": capture_proof,
+            "coverage": coverage_proof,
+            "prior_input_checks": preflight_proof,
+            "manifest": manifest_proof,
+            "capture_files_verified": measured,
+            "manifest_data": manifest,
+        },
+    )
+
+
+def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Read exact Yahoo chart observations and check the processed CSV share actions."""
+    if record["status"] != "captured":
+        return {}, []
+    with Path(record["file"]["path"]).open(newline="", encoding="utf-8") as handle:
+        csv_rows = {row["session"][:10]: row for row in csv.DictReader(handle)}
+    if len(csv_rows) != record["rows"]:
+        raise ValueError("Yahoo CSV has missing or duplicate sessions")
+    raw = json.loads(Path(record["raw_response"]["path"]).read_text())["chart"]["result"][0]
+    zone = ZoneInfo(raw["meta"]["exchangeTimezoneName"])
+    candles = raw["indicators"]["quote"][0]
+    stamps = raw["timestamp"]
+    sessions = [datetime.fromtimestamp(stamp, zone).date().isoformat() for stamp in stamps]
+    observations = {
+        day: {
+            "chart_timestamp": datetime.fromtimestamp(stamp, timezone.utc).isoformat(),
+            "open": open_price,
+            "close": close,
+        }
+        for day, stamp, open_price, close in zip(
+            sessions, stamps, candles["open"], candles["close"], strict=True
+        )
+    }
+    if len(observations) != len(sessions):
+        raise ValueError("Yahoo chart repeats a daily session")
+    dates = sorted(csv_rows)
+    ratios = {
+        datetime.fromtimestamp(action["date"], zone).date().isoformat(): action
+        for action in (raw.get("events") or {}).get("splits", {}).values()
+    }
+    actions = []
+    for index, day in enumerate(dates):
+        ratio = float(csv_rows[day]["Stock Splits"])
+        if ratio:
+            action = ratios.pop(day)
+            if (
+                not _positive(ratio)
+                or abs(action["numerator"] / action["denominator"] - ratio) > 1e-9
+            ):
+                raise ValueError("Yahoo chart and CSV disagree on a split ratio")
+            actions.append(
+                {
+                    "date": day,
+                    "ratio": ratio,
+                    "prior_date": dates[index - 1] if index else None,
+                    "provider_label": "Stock Splits",
+                    "chart_record": action,
+                }
+            )
+    if ratios:
+        raise ValueError("Retained Yahoo CSV omits a chart share-adjustment date")
+    for day, row in csv_rows.items():
+        quotes = observations.get(day, {})
+        quotes["adjusted_close"] = float(row["Adj Close"]) if row["Adj Close"] else None
+        quotes["cash_dividend"] = float(row["Dividends"])
+    return observations, actions
+
+
+def _compare_close(yahoo: float | None, crsp: float | None, factor: float = 1.0) -> float | None:
+    """Measure relative difference only for two observed positive closing prices."""
+    return abs(yahoo * factor / crsp - 1) if _positive(yahoo) and _positive(crsp) else None
+
+
+def _pair_agrees(sides: list[dict[str, Any]], field: str) -> bool:
+    """Require a passing independent comparison at each endpoint."""
+    return all(
+        side[field] is not None and side[field] <= CLOSE_RELATIVE_TOLERANCE for side in sides
+    )
+
+
+def corroborate_ratio(ratio: float, observation: dict[str, Any]) -> bool:
+    """Check that traded closes, total return and shares support Yahoo's scale change."""
+    values = [
+        observation.get(field) for field in ("prior_close", "close", "prior_shares", "shares")
+    ]
+    total_return = observation.get("total_return")
+    if not all(_positive(value) for value in values) or (
+        total_return is None or not isfinite(total_return)
+    ):
+        return False
+    prior, close, prior_shares, shares = values
+    return (
+        abs(prior * (1 + total_return) / close / ratio - 1) <= CLOSE_RELATIVE_TOLERANCE
+        and abs(shares / prior_shares / ratio - 1) <= CLOSE_RELATIVE_TOLERANCE
+    )
+
+
+def _assemble_row(
+    event: dict[str, Any],
+    saved: dict[str, Any],
+    provider: dict[str, Any],
+    bars: dict[str, Any],
+    actions: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Reproduce each baseline quote and adopt a new match only after the dated join."""
+    linked = [
+        row for row in candidates if row["permno"] is not None and has_dated_identity(row, event)
+    ]
+    original = [saved[f"crsp_{side}_close"] for side in ("entry", "exit")]
+    permno = saved["linked_crsp_permno"]
+    candidate_source = "release_1_approved_splice" if permno is not None else None
+    new = [
+        side
+        for side in linked
+        if all(
+            exact_crsp_close(side["exact"] or [], event[day]) is not None
+            for day in ("entry_day", "exit_day")
+        )
+    ]
+    closes = original
+    if any(close is None for close in original) and len(new) == 1:
+        permno = new[0]["permno"]
+        closes = [
+            exact_crsp_close(new[0]["exact"], event[day]) for day in ("entry_day", "exit_day")
+        ]
+        candidate_source = "release_1_crsp_daily_with_dated_mcgill_and_sec_identity"
+
+    prices = []
+    for side, close, baseline in zip(("entry", "exit"), closes, original, strict=True):
+        day = event[f"{side}_day"]
+        chart = bars.get(day, {})
+        factor = share_factor(actions, day) if chart else None
+        if chart.get("close") != saved[f"yahoo_{side}_close"]:
+            raise ValueError(
+                f"Yahoo chart and saved {side} close disagree for {event['symbol']} {day}"
+            )
+        prices.append(
+            {
+                "day": day,
+                "yahoo_close": chart.get("close"),
+                "yahoo_close_source": "yfinance_retained_chart" if chart.get("close") else None,
+                "yahoo_adjusted_close": chart.get("adjusted_close"),
+                "yahoo_chart_timestamp": chart.get("chart_timestamp"),
+                "share_adjustment_factor": factor,
+                "yahoo_close_in_candidate_traded_units": chart["close"] * factor
+                if chart.get("close") and factor is not None
+                else None,
+                "crsp_close": close,
+                "crsp_source": candidate_source if close is not None else None,
+                "baseline_crsp_close": baseline,
+                "baseline_relative_difference": _compare_close(chart.get("close"), baseline),
+                "basis_adjusted_relative_difference": _compare_close(
+                    chart.get("close"), close, factor
+                )
+                if factor is not None
+                else None,
+            }
+        )
+    opening = bars.get(event["entry_day"], {}).get("open")
+    if opening != saved["yahoo_open"]:
+        raise ValueError(
+            f"Yahoo chart and saved open disagree for {event['symbol']} {event['entry_day']}"
+        )
+    prices[0].update(
+        {
+            "yahoo_open": opening,
+            "yahoo_open_source": "yfinance_retained_chart" if opening else None,
+            "candidate_as_traded_open": opening * prices[0]["share_adjustment_factor"]
+            if opening
+            else None,
+        }
+    )
+    return {
+        **event,
+        "entry": prices[0],
+        "exit": prices[1],
+        "yahoo_capture": provider,
+        "yahoo_later_share_adjustments": [a for a in actions if a["date"] > event["entry_day"]],
+        "crsp_permno": permno,
+        "crsp_dated_candidates": [{**c, "dated_identity_matches": c in linked} for c in candidates],
+        "both_linked_closes": all(close is not None for close in closes),
+        "baseline_closes_match": _pair_agrees(prices, "baseline_relative_difference"),
+        "basis_adjusted_closes_match": _pair_agrees(prices, "basis_adjusted_relative_difference"),
+    }
+
+
+def _disposition(row: dict[str, Any]) -> str | None:
+    """Return the first blocking fact for a registration-priced entry."""
+    if not _positive(row["entry"]["yahoo_open"]):
+        return "yahoo_exact_open_missing"
+    if not _positive(row["exit"]["yahoo_close"]):
+        return "yahoo_exact_exit_close_missing"
+    if not row["both_linked_closes"]:
+        for candidate in row["crsp_dated_candidates"]:
+            if candidate["dated_identity_matches"]:
+                if any((bar["prc"] or 0) < 0 for bar in candidate["exact"] or []):
+                    return "identified_crsp_endpoint_is_midpoint"
+                return "identified_crsp_exact_traded_close_missing"
+        if any(candidate["exact"] for candidate in row["crsp_dated_candidates"]):
+            return "crsp_quote_has_no_matching_dated_issuer_and_share_class"
+        return "no_crsp_exact_traded_close_on_candidate_identifiers"
+    if not row["basis_adjusted_closes_match"]:
+        return "linked_closes_outside_one_percent_after_share_adjustment"
+    if row["entry"]["yahoo_chart_timestamp"] != row["entry_open_utc"]:
+        return "yahoo_daily_bar_timestamp_does_not_match_registered_open"
+    if any(
+        not action["crsp_share_change_corroborated"]
+        for action in row["yahoo_later_share_adjustments"]
+    ):
+        return "later_share_restatement_lacks_independent_share_change_confirmation"
+    return None
+
+
+def verify_stock_prices(archive_root: Path) -> dict[str, Any]:
+    """Reproduce the exact capture, audit alternate CRSP identities and measure the ceiling."""
+    saved, events, evidence = _capture_inputs(STUDY)
+    manifest = evidence.pop("manifest_data")
+    incomplete = [
+        event
+        for event, old in zip(events, saved["events"], strict=True)
+        if old["crsp_entry_close"] is None or old["crsp_exit_close"] is None
+    ]
+    crsp, candidates = crsp_candidates(incomplete)
+    by_index: dict[int, list[dict[str, Any]]] = {}
+    for candidate in candidates:
+        by_index.setdefault(candidate["idx"], []).append(candidate)
+    retained = {}
+    rows = []
+    for event, old in zip(events, saved["events"], strict=True):
+        symbol = event["symbol"]
+        record = manifest["records"].get(symbol, {"status": "unattempted_after_provider_stop"})
+        if symbol not in retained:
+            retained[symbol] = _endpoint_prices(record)
+        bars, actions = retained[symbol]
+        rows.append(
+            _assemble_row(event, old, record, bars, actions, by_index.get(event["index"], []))
+        )
+
+    requests = {
+        (row["crsp_permno"], action["date"], action["prior_date"])
+        for row in rows
+        if row["basis_adjusted_closes_match"]
+        for action in row["yahoo_later_share_adjustments"]
+        if action["prior_date"] and action["date"] <= EVAL_END
+    }
+    observations = crsp_action_evidence(
+        [
+            {"permno": permno, "date": day, "prior_date": prior}
+            for permno, day, prior in sorted(requests)
+        ]
+    )
+    by_action = {(row["permno"], row["date"]): row for row in observations}
+    for row in rows:
+        row["yahoo_later_share_adjustments"] = [
+            {
+                **action,
+                "crsp_daily_share_and_return_evidence": independent,
+                "crsp_share_change_corroborated": corroborate_ratio(
+                    action["ratio"], independent or {}
+                ),
+            }
+            for action in row["yahoo_later_share_adjustments"]
+            for independent in [by_action.get((row["crsp_permno"], action["date"]))]
+        ]
+        row["exclusion_reason"] = _disposition(row)
+        row["execution_price_pair_verified"] = row["exclusion_reason"] is None
+
+    exclusions = [row for row in rows if row["exclusion_reason"] is not None]
+    archives, archive_rows = archive_inventory(archive_root, exclusions)
+    for row in exclusions:
+        row["independent_archive_leads"] = archive_rows[row["index"]]
+    total = Counter(row["exclusion_reason"] or "execution_price_pair_verified" for row in rows)
+    checks = {
+        "yahoo_open_and_exit_close": sum(
+            bool(r["entry"]["yahoo_open"] and r["exit"]["yahoo_close"]) for r in rows
+        ),
+        "baseline_crsp_pairs": sum(
+            r["entry"]["baseline_crsp_close"] is not None
+            and r["exit"]["baseline_crsp_close"] is not None
+            for r in rows
+        ),
+        "baseline_pairs_comparable_with_yahoo": sum(
+            r["entry"]["baseline_relative_difference"] is not None
+            and r["exit"]["baseline_relative_difference"] is not None
+            for r in rows
+        ),
+        "baseline_unadjusted_pairs_within_1_percent": sum(r["baseline_closes_match"] for r in rows),
+        "baseline_share_adjusted_pairs_within_1_percent": sum(
+            r["basis_adjusted_closes_match"]
+            and r["entry"]["baseline_crsp_close"] is not None
+            and r["exit"]["baseline_crsp_close"] is not None
+            for r in rows
+        ),
+        "crsp_pairs_with_dated_recoveries": sum(r["both_linked_closes"] for r in rows),
+        "recovered_crsp_pairs": sum(
+            r["entry"]["crsp_source"] == "release_1_crsp_daily_with_dated_mcgill_and_sec_identity"
+            and r["both_linked_closes"]
+            for r in rows
+        ),
+        "share_adjusted_pairs_within_1_percent": sum(
+            r["basis_adjusted_closes_match"] for r in rows
+        ),
+        "execution_price_pairs_verified": total["execution_price_pair_verified"],
+    }
+    reference = saved["checks"]
+    for computed, pinned in (
+        ("yahoo_open_and_exit_close", "yahoo_open_and_exit_close"),
+        ("baseline_crsp_pairs", "linked_crsp_at_both_endpoints"),
+        ("baseline_pairs_comparable_with_yahoo", "both_closes_compared"),
+        ("baseline_unadjusted_pairs_within_1_percent", "both_closes_within_one_percent"),
+    ):
+        if checks[computed] != reference[pinned]:
+            raise ValueError(f"Saved coverage does not reproduce: {pinned}")
+    uncaptured = [row for row in rows if row["exclusion_reason"] == "yahoo_exact_open_missing"]
+    uncaptured_linked = sum(row["both_linked_closes"] for row in uncaptured)
+    verified = checks["execution_price_pairs_verified"]
+    comparable = checks["share_adjusted_pairs_within_1_percent"]
+    return {
+        "study": "insider-cluster-filed-time",
+        "eval_start": EVAL_START,
+        "eval_end": EVAL_END,
+        "membership": "db:4",
+        "membership_sha256": MEMBERSHIP_SHA256,
+        "combined_release_id": RELEASE_ID,
+        "dead_stock_loss": 1.0,
+        "possible_entries": POSSIBLE_ENTRIES,
+        "minimum_verified": MINIMUM_VERIFIED,
+        "close_relative_tolerance": CLOSE_RELATIVE_TOLERANCE,
+        "checks": checks,
+        "coverage_scenarios": {
+            "original_targeted_unlinked_yahoo_pairs": sum(
+                bool(old["yahoo_open"] and old["yahoo_exit_close"])
+                and (old["crsp_entry_close"] is None or old["crsp_exit_close"] is None)
+                for old in saved["events"]
+            ),
+            "missing_registered_yahoo_pairs": len(uncaptured),
+            "missing_registered_yahoo_with_linked_crsp_pair": uncaptured_linked,
+            "missing_registered_yahoo_pairs_recovered_from_held_registered_inputs": 0,
+            "verified_shortfall": max(0, MINIMUM_VERIFIED - verified),
+            "ceiling_if_only_yahoo_missing_pairs_with_linked_crsp_are_restored": verified
+            + uncaptured_linked,
+            "ceiling_if_only_share_restatements_are_confirmed": comparable,
+            "ceiling_if_both_gaps_are_fully_resolved": comparable + uncaptured_linked,
+        },
+        "execution_dispositions": dict(total),
+        "scoring_runs": 0,
+        "status": "price_gate_passed_actions_still_required"
+        if checks["execution_price_pairs_verified"] >= MINIMUM_VERIFIED
+        else "price_gate_failed",
+        "provenance": {
+            **evidence,
+            "crsp_identity": crsp,
+            "crsp_share_observations_sha256": canonical_hash(observations),
+            "verification_code": [
+                file_record(STUDY / "code" / name)
+                for name in ("insider_amended_inputs.py", "insider_stock_sources.py")
+            ],
+        },
+        "independent_archive_inventory": archives,
+        "events": rows,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the read-only price feasibility check and save a standalone evidence record."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--eval-start", required=True, choices=[EVAL_START])
+    parser.add_argument("--eval-end", required=True, choices=[EVAL_END])
+    parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(argv)
+    result = verify_stock_prices(args.archive_root)
+    with args.out.open("x", encoding="utf-8") as target:
+        json.dump(result, target, allow_nan=False, indent=2)
+        target.write("\n")
+    print(json.dumps(result["checks"], indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

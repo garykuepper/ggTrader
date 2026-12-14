@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import insider_amended_inputs as inputs
 import insider_score as driver
+import insider_stock_sources as sources
 import pandas as pd
 import pytest
 
@@ -102,3 +103,85 @@ def test_amendment_treats_distributions_as_qualified_without_issuer_claim() -> N
     assert driver._cash_actions(events, pd.DatetimeIndex([day]), ["ABC"]) == [
         ("ABC", day, pd.Timestamp("2020-03-25", tz="UTC"), 2.0, True)
     ]
+
+
+def test_yahoo_share_factor_uses_only_ratios_after_the_execution_date() -> None:
+    """A later provider adjustment changes price units without moving a session."""
+    actions = [
+        {"date": "2020-03-19", "ratio": 2.0},
+        {"date": "2020-03-20", "ratio": 3.0},
+        {"date": "2020-03-23", "ratio": 0.25},
+    ]
+    assert inputs.share_factor(actions, "2020-03-18") == pytest.approx(1.5)
+    assert inputs.share_factor(actions, "2020-03-19") == pytest.approx(0.75)
+    assert inputs.share_factor(actions, "2020-03-20") == pytest.approx(0.25)
+    assert inputs.share_factor(actions, "2020-03-23") == 1.0
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        ({"date": "2020-03-19", "prc": 24.50}, 24.50),
+        ({"date": "2020-03-19", "prc": -24.50}, None),
+        ({"date": "2020-03-18", "prc": 24.50}, None),
+    ],
+)
+def test_crsp_close_requires_a_trade_on_the_exact_session(
+    entry: dict[str, str | float], expected: float | None
+) -> None:
+    """A midpoint or an adjacent session cannot corroborate a close."""
+    assert inputs.exact_crsp_close([entry], "2020-03-19") == expected
+
+
+def test_capture_join_refuses_a_different_execution_session() -> None:
+    """A symbol's similar price on another day cannot reproduce the pinned event."""
+    event = {
+        "symbol": "ABC",
+        "issuer_cik": 123,
+        "entry_day": "2020-03-19",
+        "scheduled_exit_day": "2020-09-01",
+        "purchases": [{"accession": "accession"}],
+    }
+    saved = {"symbol": "ABC", "entry_day": "2020-03-20", "exit_day": "2020-09-01"}
+    with pytest.raises(ValueError, match="pinned event"):
+        inputs.entry_identity(event, saved)
+
+
+def test_share_change_requires_independent_closes_and_share_counts() -> None:
+    """A spin-off-like price change leaves the share ratio unconfirmed."""
+    quote = {
+        "prior_close": 101.0,
+        "close": 50.0,
+        "prior_shares": 100_000,
+        "shares": 200_000,
+        "total_return": 100.0 / 101.0 - 1.0,
+    }
+    assert inputs.corroborate_ratio(2.0, quote)
+    assert not inputs.corroborate_ratio(2.0, {**quote, "shares": 100_000})
+    assert not inputs.corroborate_ratio(2.0, {**quote, "prior_close": -101.0})
+
+
+def test_dated_identity_requires_an_unchanged_common_share_identifier() -> None:
+    """Keep a ticker reuse or shared issuer name from authorizing the wrong security."""
+    event = {"symbol": "NRG", "entry_day": "2015-08-07", "exit_day": "2016-02-05"}
+    observation = {
+        "stock_ticker": "NRG",
+        "comp_name": "NRG ENERGY",
+        "cusip": "62937750",
+        "shrcd": 11,
+    }
+    before = {"date": "2015-07-31", **observation}
+    after = {"date": "2016-02-29", **observation}
+    candidate = {
+        "issuer_index": [{"company_name": "NRG ENERGY, INC."}],
+        "mcgill": [before, after],
+        "exact": [{"shrcd": 11}, {"shrcd": 11}],
+    }
+    assert sources.has_dated_identity(candidate, event)
+    assert not sources.has_dated_identity(
+        {**candidate, "mcgill": [before, {**after, "cusip": "62937799"}]}, event
+    )
+    assert not sources.has_dated_identity(
+        {**candidate, "issuer_index": [{"company_name": "UNRELATED ISSUER"}]}, event
+    )
+    assert not sources.has_dated_identity({**candidate, "exact": [{"shrcd": 12}]}, event)

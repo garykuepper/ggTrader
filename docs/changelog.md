@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-12-14. The insider price check rehashed the retained capture and linked
+  20 additional pairs of CRSP closing prices using dated issuer and security
+  evidence. Across 2015-01-02 through 2024-12-31, 115 pairs matched both closes
+  within 1% after restoring share units and 101 verified the exact opening and
+  exit prices. The study fell 19 short of the price gate and remains unscored.
+  [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md).
+
 - 2026-12-14. The insider input capture now uses the locked yfinance release
   with its default HTTP client. The capture returned prices for 85 tickers.
   The linked closing-price comparison matched at both dates for 82 possible entries
