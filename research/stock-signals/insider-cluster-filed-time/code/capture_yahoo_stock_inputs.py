@@ -13,11 +13,9 @@ from pathlib import Path
 from time import monotonic, sleep
 from typing import Any
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import pandas as pd
-from requests import Response, Session
-from requests.exceptions import RequestException
 
 from ggTrader.utils.binding import binding
 from ggTrader.utils.io import atomic_write_bytes, atomic_write_text, write_json
@@ -31,14 +29,17 @@ END_EXCLUSIVE = "2025-07-01"
 COVERAGE_SHA = "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af"
 ACCESS_STATUS = frozenset({401, 403, 407, 429, 451, 999})
 REQUEST_INTERVAL = 2.0
-USER_AGENT = "Market Data Research/1.0"
+REDIRECT_STATUS = frozenset({301, 302, 303, 307, 308})
+MAX_REDIRECTS = 5
 ACTION_COLUMNS = ("Dividends", "Stock Splits")
 
 
 class ProviderSignal(BaseException):
     """Carry a sanitized provider outcome past yfinance's exception retry paths."""
 
-    def __init__(self, status: str, host: str, http_status: int | None = None) -> None:
+    def __init__(
+        self, status: str, host: str, http_status: int | None = None, *, stage: str = ""
+    ) -> None:
         """Identify the issuing host without retaining URLs, headers or credentials."""
         super().__init__(status)
         self.details = {
@@ -47,48 +48,62 @@ class ProviderSignal(BaseException):
             "http_status": http_status,
             "observed_utc": datetime.now(UTC).isoformat(),
         }
+        if stage:
+            self.details["stage"] = stage
 
 
-class PublicSession(Session):
-    """Make serial, credential-free provider requests and surface the first error."""
+class CaptureTransport:
+    """Observe yfinance's native session and enforce the research capture limits."""
 
-    def __init__(self, folder: Path | None = None) -> None:
-        """Use a neutral header and disable ambient account and cookie settings."""
-        super().__init__()
-        self.headers["User-Agent"] = USER_AGENT
-        self.trust_env = False
+    def __init__(self, request: Callable[..., Any], folder: Path | None = None) -> None:
+        self._request = request
         self.next_request = 0.0
         self.http_statuses: Counter[int] = Counter()
         self.folder = folder
         self.raw_files: dict[str, dict[str, Any]] = {}
 
-    def send(self, request: Any, **kwargs: Any) -> Response:
-        """Inspect each response before yfinance attempts any error recovery."""
-        endpoint = urlsplit(request.url)
+    def request(self, method: str, url: str, **kwargs: Any) -> Any:
+        """Check every response before yfinance can run its recovery logic."""
+        follow = kwargs.pop("allow_redirects", True)
+        for _ in range(MAX_REDIRECTS + 1):
+            endpoint = urlsplit(url)
+            host = endpoint.hostname or ""
+            if method.upper() != "GET" or (
+                endpoint.scheme != "https"
+                or not host.endswith(".yahoo.com")
+                or host.startswith(("consent.", "login.", "guce.", "captcha."))
+            ):
+                raise ProviderSignal("access_block", host)
+            delay = self.next_request - monotonic()
+            if delay > 0:
+                sleep(delay)
+            self.next_request = monotonic() + REQUEST_INTERVAL
+            try:
+                response = self._request(method, url, allow_redirects=False, **kwargs)
+            except OSError as exc:
+                raise ProviderSignal(type(exc).__name__, host) from None
+            status = response.status_code
+            self.http_statuses[status] += 1
+            if status not in REDIRECT_STATUS or not follow or "Location" not in response.headers:
+                return self._inspect(url, response)
+            url = urljoin(response.url or url, response.headers["Location"])
+            kwargs.pop("params", None)
+        raise ProviderSignal("redirect_limit", host, status)
+
+    def _inspect(self, url: str, response: Any) -> Any:
+        endpoint = urlsplit(url)
         host = endpoint.hostname or ""
-        if request.method != "GET" or (
-            not host.endswith(".yahoo.com")
-            or host.startswith(("consent.", "login.", "guce.", "captcha."))
-        ):
-            raise ProviderSignal("access_block", host)
-        delay = self.next_request - monotonic()
-        if delay > 0:
-            sleep(delay)
-        self.next_request = monotonic() + REQUEST_INTERVAL
-        try:
-            response = super().send(request, **kwargs)
-        except RequestException as exc:
-            raise ProviderSignal(type(exc).__name__, host) from None
         status = response.status_code
-        self.http_statuses[status] += 1
+        chart = endpoint.path.startswith("/v8/finance/chart/")
+        stage = "session_token" if endpoint.path.endswith("/getcrumb") else ""
         if status in ACCESS_STATUS:
-            raise ProviderSignal("access_block", host, status)
+            raise ProviderSignal("access_block", host, status, stage=stage)
         # The bootstrap host can return an empty 404 response with an anonymous cookie.
         if status == 404 and host == "fc.yahoo.com" and response.cookies:
             return response
         if status >= 400:
-            outcome = "not_found" if status == 404 and "/chart/" in request.url else "http_error"
-            raise ProviderSignal(outcome, host, status)
+            outcome = "not_found" if status == 404 and chart else "http_error"
+            raise ProviderSignal(outcome, host, status, stage=stage)
         if "finance.yahoo.com" in host:
             content_type = response.headers.get("Content-Type", "").lower()
             body_start = response.content[:512].lower()
@@ -98,11 +113,11 @@ class PublicSession(Session):
                 or body_start.startswith(b"too many requests")
                 or b"verify you are human" in body_start
             ):
-                raise ProviderSignal("access_block", host, status)
-        if self.folder is not None and endpoint.path.startswith("/v8/finance/chart/"):
-            params = parse_qs(endpoint.query)
+                raise ProviderSignal("access_block", host, status, stage=stage)
+        if self.folder is not None and chart:
+            params = parse_qs(urlsplit(response.url or url).query)
             if {"period1", "period2"} <= params.keys():
-                # Save only dated chart payloads. Setup responses can contain session credentials.
+                # Store only dated chart payloads. Setup responses may carry session credentials.
                 symbol = endpoint.path.rsplit("/", 1)[-1]
                 raw_path = self.folder / f"{symbol}-chart.json"
                 if not raw_path.exists():
@@ -194,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     """Fetch daily quotes and their embedded dividend and split actions once per ticker."""
     args = build_parser().parse_args(argv)
     import yfinance as yf  # noqa: PLC0415 - avoid provider initialization on --help
+    from yfinance._http import new_session  # noqa: PLC0415
 
     symbols, coverage, entries = select_symbols(study_dir(__file__) / "_event_coverage.json")
     folder = args.out
@@ -225,8 +241,26 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
     yf.config.debug.hide_exceptions = False
     yf.config.network.retries = 0
+    with new_session() as session:
+        session.trust_env = False
+        transport = CaptureTransport(session.request, folder)
+        manifest["transport"] = type(session).__module__
+        write_json(path, manifest)
+        _run_capture(yf, session, transport, folder, manifest)
+    print(f"Yahoo stock input capture {manifest['status']}. Manifest at {path}.")
+    return 0 if manifest["status"] == "completed" else 1
+
+
+def _run_capture(
+    yf: Any,
+    session: Any,
+    transport: CaptureTransport,
+    folder: Path,
+    manifest: dict[str, Any],
+) -> None:
+    """Capture through the native session with fresh anonymous caches."""
     with (
-        PublicSession(folder) as session,
+        patch.object(session, "request", transport.request),
         patch.object(yf.cache, "get_cookie_cache", return_value=MemoryCache(cookies=True)),
         patch.object(yf.cache, "get_tz_cache", return_value=MemoryCache()),
     ):
@@ -254,11 +288,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("Yahoo omitted a required quote or action field")
             return bars
 
-        statuses = session.http_statuses
+        statuses = transport.http_statuses
         statuses.update({int(key): value for key, value in manifest["http_statuses"].items()})
-        capture(folder, manifest, fetch, statuses, session.raw_files)
-    print(f"Yahoo stock input capture {manifest['status']}. Manifest at {path}.")
-    return 0 if manifest["status"] == "completed" else 1
+        capture(folder, manifest, fetch, statuses, transport.raw_files)
 
 
 if __name__ == "__main__":

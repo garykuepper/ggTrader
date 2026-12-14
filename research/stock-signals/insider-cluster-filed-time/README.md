@@ -8,7 +8,7 @@ On 2026-12-14, Yahoo returned HTTP 429 (rate limit) during setup for AAP, the
 first ticker. The one authorized attempt returned zero stock rows. **0 of 146**
 possible entries had both an opening price and an exit closing price verified
 in the units actually traded, below the registered minimum of 120. SPY passed
-its earlier price check. The input-check milestone is complete.
+its earlier price check. The owner requested a fresh capture using the default yfinance HTTP client.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.

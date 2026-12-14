@@ -172,3 +172,11 @@ both a verified as-traded open and a verified exit close.** The source
 check, threshold and comparison window are fixed. The registered filing
 signal, order rules and approved 20% cash-distribution tax assumption
 continue to govern both arms.
+
+### Standard yfinance client check, 2026-12-14
+
+The owner requested the standard yfinance client after the custom HTTP
+session hit a rate limit during setup. Use the session selected by the
+locked yfinance release, with fresh in-memory setup data. The capture
+observes provider responses and stops on the first access refusal. The
+dates, price verification and 120-entry scoring threshold above still apply.

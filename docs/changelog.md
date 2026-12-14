@@ -1,5 +1,8 @@
 # Changelog
 
+- 2026-12-14. The insider input capture now uses the locked yfinance release
+  with its default HTTP client. The capture still stops on a provider refusal.
+
 - 2026-12-14 UTC. The single authorized Yahoo capture for insider cluster buying stopped at
   17:01:38 UTC on HTTP 429 (rate limit) during setup for AAP, the first ticker. Zero stock rows
   arrived. Both prices were verified for 0 of 146 possible entries, below the registered minimum
