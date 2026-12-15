@@ -23,7 +23,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
-from capture_yahoo_stock_inputs import GAP_BASELINE_SHA, select_price_gaps
+from capture_yahoo_stock_inputs import GAP_BASELINE_SHA, LAST, START, select_price_gaps
 from insider_cluster_filed_time import HOLD_SESSIONS
 from insider_stock_sources import (
     RELEASE_ID,
@@ -338,7 +338,7 @@ MINIMUM_VERIFIED = 120
 POSSIBLE_ENTRIES = 146
 PRICE_RECOVERY_SHA256 = "96b92c886dc361224257f1eec69d0c2c780bb5c83b32c1088798e3b74ce7cc77"
 CASH_RATIO_TOLERANCE = 2e-5
-PROVIDER_MILL = Decimal("0.001")
+PROVIDER_MILL = "0.001"
 MEMBERSHIP_SHA256 = "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5"
 CAPTURE_CHECK_SHA256 = "7ecaecd68bfcd3fbbfe90be070b292b334b2b5d3743d7d75a88b353f3cdde316"
 CLOSE_RELATIVE_TOLERANCE = 0.01
@@ -585,6 +585,9 @@ def _endpoint_prices(
         chart_cash = {}
         for action in (raw.get("events") or {}).get("dividends", {}).values():
             day = datetime.fromtimestamp(action["date"], zone).date().isoformat()
+            # Yahoo can include an action on the exclusive end date of the capture.
+            if not START <= day <= LAST:
+                continue
             if day in chart_cash or not _positive(action["amount"]):
                 raise ValueError(f"Invalid or repeated chart cash distribution on {day}")
             chart_cash[day] = action["amount"]
@@ -592,7 +595,8 @@ def _endpoint_prices(
         for kind in other_actions:
             for action in raw["events"][kind].values():
                 day = datetime.fromtimestamp(action["date"], zone).date().isoformat()
-                observations[day].setdefault("other_actions", []).append(kind)
+                if START <= day <= LAST:
+                    observations[day].setdefault("other_actions", []).append(kind)
     dates = sorted(csv_rows)
     ratios = {
         datetime.fromtimestamp(action["date"], zone).date().isoformat(): action
@@ -1212,7 +1216,7 @@ def _provider_cash_basis(amount: float, verified: float, factor: float) -> str |
         if isclose(amount, expected, rel_tol=1e-4, abs_tol=1e-5):
             return basis
         if shown.as_tuple().exponent == -3 and shown == Decimal(str(expected)).quantize(
-            PROVIDER_MILL, rounding=ROUND_HALF_UP
+            Decimal(PROVIDER_MILL), rounding=ROUND_HALF_UP
         ):
             return f"{basis}_rounded"
     return None

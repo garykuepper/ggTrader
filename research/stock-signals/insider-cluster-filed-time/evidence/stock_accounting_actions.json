@@ -82,6 +82,14 @@
       "retained_as": "issuer-hosted history page"
     },
     {
+      "id": "PWR-2019",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/PWR-2019-10q-dividends-web-extract.json",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050915/000105091519000074/pwr6-30x201910xq.htm",
+      "bytes": 661,
+      "sha256": "640bec25d0f1de9dd422d5c748b86b8a06c6dd5229e63a750188c0a0b16d16d2",
+      "retained_as": "public filing and ex-date fact extract"
+    },
+    {
       "id": "T-ex-date",
       "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/T-ex-date-web-extract.json",
       "url": "https://finabase.io/symbol/t/dividends",
@@ -814,12 +822,11 @@
       "entry_index": 60,
       "entry_day": "2019-01-03",
       "exit_day": "2019-07-03",
-      "source_ids": [],
-      "blockers": [
-        "Independent ex-date, payment date and amount remain unverified for PWR on 2019-04-04.",
-        "Independent ex-date, payment date and amount remain unverified for PWR on 2019-06-28."
+      "source_ids": [
+        "PWR-2019"
       ],
-      "coverage": "unresolved"
+      "blockers": [],
+      "coverage": "complete"
     },
     {
       "issuer_cik": 1136869,
@@ -2312,6 +2319,28 @@
       "source_id": "NSC",
       "locator": "Dividend history, ex-date 2024-11-01.",
       "kind": "cash"
+    },
+    {
+      "issuer_cik": 1050915,
+      "crsp_permno": 85792,
+      "symbol": "PWR",
+      "ex_day": "2019-04-04",
+      "pay_day": "2019-04-19",
+      "per_share": 0.04,
+      "kind": "cash",
+      "source_id": "PWR-2019",
+      "locator": "Quanta 2019 Q2 Form 10-Q, cash dividends and dividend equivalents table and corroborating dates in the archived extract."
+    },
+    {
+      "issuer_cik": 1050915,
+      "crsp_permno": 85792,
+      "symbol": "PWR",
+      "ex_day": "2019-06-28",
+      "pay_day": "2019-07-15",
+      "per_share": 0.04,
+      "kind": "cash",
+      "source_id": "PWR-2019",
+      "locator": "Quanta 2019 Q2 Form 10-Q, cash dividends and dividend equivalents table and corroborating dates in the archived extract."
     },
     {
       "issuer_cik": 732717,

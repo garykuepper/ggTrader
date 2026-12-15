@@ -486,3 +486,33 @@ def test_retained_chart_must_match_processed_csv_quote(tmp_path: Path) -> None:
     }
     with pytest.raises(ValueError, match="Yahoo chart and CSV disagree on the open"):
         inputs._endpoint_prices(record)
+
+
+def test_chart_cash_check_uses_the_registered_capture_window(tmp_path: Path) -> None:
+    """An action beyond capture cannot invalidate the held quote and cash history."""
+    csv_path = tmp_path / "sample.csv"
+    csv_path.write_text(
+        "session,Open,Close,Adj Close,Dividends,Stock Splits\n2025-06-27,98.0,101.0,101.0,0.0,0.0\n"
+    )
+    chart_path = tmp_path / "sample-chart.json"
+    raw = {
+        "meta": {"exchangeTimezoneName": "America/New_York"},
+        "timestamp": [int(datetime.fromisoformat("2025-06-27T13:30:00+00:00").timestamp())],
+        "indicators": {"quote": [{"open": [98.0], "close": [101.0]}]},
+        "events": {"dividends": {"pay": {"date": 1751376600, "amount": 0.04}}},
+    }
+    chart_path.write_text(json.dumps({"chart": {"result": [raw]}}))
+    record = {
+        "status": "captured",
+        "rows": 1,
+        "file": {"path": str(csv_path)},
+        "raw_response": {"path": str(chart_path)},
+    }
+    quotes, _ = inputs._endpoint_prices(record, cash=True)
+    assert quotes["2025-06-27"]["chart_cash_dividend"] == 0.0
+    raw["events"]["dividends"]["pay"]["date"] = int(
+        datetime.fromisoformat("2025-06-30T13:30:00+00:00").timestamp()
+    )
+    chart_path.write_text(json.dumps({"chart": {"result": [raw]}}))
+    with pytest.raises(ValueError, match="omits chart distribution sessions"):
+        inputs._endpoint_prices(record, cash=True)
