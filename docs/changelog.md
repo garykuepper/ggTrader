@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-15 UTC. The standard yfinance capture can select the six tickers with
+  missing quotes and linked CRSP closes from the pinned insider verification.
+  [Recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md).
+
 - 2026-12-14. The insider price check rehashed the retained capture and linked
   20 additional pairs of CRSP closing prices using dated issuer and security
   evidence. Across 2015-01-02 through 2024-12-31, 115 pairs matched both closes

@@ -226,6 +226,8 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 ## Running phases
 
+The [insider price recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md) is Running. The six-ticker capture selector passed its offline tests. The study still requires 120 verified entries before the accounting checks.
+
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
 The audit produced no load plan. The scoreboard gives the supported uses and the dates or other evidence still needed for historical tests. [Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
@@ -332,12 +334,13 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 12. Insider cluster buying. The retained sources verified opening and exit prices
     for 101 of 146 entries from 2015-01-02 through 2024-12-31, 19 below the
-    registered minimum. Ten missing Yahoo pairs have linked CRSP closes.
-    The arithmetic ceiling is 111 if all ten missing pairs can be verified in
-    traded share units and the other restatements remain unresolved.
+    registered minimum. The price gap recovery plan covers four Fastenal
+    entries, ten missing Yahoo pairs with linked CRSP closes, and the
+    remaining independently verifiable price adjustments. If all fourteen
+    Fastenal and Yahoo entries pass, five more entries will still need to pass.
     Accounting and scoring remain blocked on the price check. The reviewed
     Yahoo capture is published at `e31898dc` with green [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903).
-    [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [price verification plan](superpowers/plans/2026-12-14-insider-price-verification.md).
+    [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md), [price gap recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md) and [accounting and scoring plan](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

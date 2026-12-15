@@ -15,12 +15,26 @@ from capture_yahoo_stock_inputs import (
     MemoryCache,
     ProviderSignal,
     capture,
+    select_price_gaps,
 )
 from requests import Response
 
 from ggTrader.utils.manifest import sha256_file
 
 pytestmark = pytest.mark.study
+
+
+def test_targeted_capture_uses_only_pinned_price_gaps(tmp_path: Path) -> None:
+    """Limit the six-ticker capture to missing quotes that already have linked closes."""
+    baseline = Path(__file__).resolve().parents[2] / "_stock_price_verification.json"
+    gaps, proof = select_price_gaps(baseline)
+    assert len(gaps) == 10
+    assert {row["symbol"] for row in gaps} == {"AES", "WMB", "XRAY", "ZBH", "ZBRA", "ZION"}
+    changed = tmp_path / baseline.name
+    changed.write_bytes(baseline.read_bytes() + b"\n")
+    assert proof["sha256"] != sha256_file(changed)
+    with pytest.raises(ValueError, match="baseline fingerprint"):
+        select_price_gaps(changed)
 
 
 def test_memory_cache_reuses_only_the_current_anonymous_cookie() -> None:

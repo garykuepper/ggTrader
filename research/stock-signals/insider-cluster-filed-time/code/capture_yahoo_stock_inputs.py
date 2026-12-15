@@ -27,6 +27,7 @@ START = "2014-12-01"
 LAST = "2025-06-30"
 END_EXCLUSIVE = "2025-07-01"
 COVERAGE_SHA = "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af"
+GAP_BASELINE_SHA = "8f61db5205936d06dabfae89053094053588604c8efe573c7b4b3fef6f2edfa8"
 ACCESS_STATUS = frozenset({401, 403, 407, 429, 451, 999})
 REQUEST_INTERVAL = 2.0
 REDIRECT_STATUS = frozenset({301, 302, 303, 307, 308})
@@ -156,6 +157,19 @@ def select_symbols(path: Path) -> tuple[list[str], dict[str, Any], int]:
     return sorted({row["symbol"] for row in admitted}), proof, len(admitted)
 
 
+def select_price_gaps(path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Select only missing Yahoo quotes with both independent CRSP closes."""
+    proof = file_record(path)
+    if proof["sha256"] != GAP_BASELINE_SHA:
+        raise ValueError("Stock price gap baseline fingerprint differs")
+    baseline = json.loads(path.read_text(encoding="utf-8"))
+    return [
+        row
+        for row in baseline["events"]
+        if row["exclusion_reason"] == "yahoo_exact_open_missing" and row["both_linked_closes"]
+    ], proof
+
+
 def capture(
     folder: Path,
     manifest: dict[str, Any],
@@ -202,6 +216,9 @@ def build_parser() -> argparse.ArgumentParser:
     """Require an explicit dated directory for the source capture."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="new dated source directory")
+    parser.add_argument(
+        "--gap-baseline", type=Path, help="pinned price verification JSON for a targeted capture"
+    )
     return parser
 
 
@@ -212,6 +229,10 @@ def main(argv: list[str] | None = None) -> int:
     from yfinance._http import new_session  # noqa: PLC0415
 
     symbols, coverage, entries = select_symbols(study_dir(__file__) / "_event_coverage.json")
+    gap_baseline = None
+    if args.gap_baseline is not None:
+        gaps, gap_baseline = select_price_gaps(args.gap_baseline)
+        symbols = sorted({row["symbol"] for row in gaps})
     folder = args.out
     folder.mkdir(exist_ok=True)
     path = folder / "MANIFEST.json"
@@ -219,6 +240,8 @@ def main(argv: list[str] | None = None) -> int:
         manifest = json.loads(path.read_text(encoding="utf-8"))
         if manifest["status"] != "capturing" or manifest["source_commit"] != binding(ROOT):
             raise ValueError("Capture already ended or its implementation changed")
+        if manifest["symbols"] != symbols or manifest.get("gap_baseline") != gap_baseline:
+            raise ValueError("Capture selection differs from the saved checkpoint")
     else:
         if any(folder.iterdir()):
             raise ValueError("A new capture needs an empty source directory")
@@ -237,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
             "records": {},
             "http_statuses": {},
         }
+        if gap_baseline is not None:
+            manifest["gap_baseline"] = gap_baseline
         write_json(path, manifest)
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
     yf.config.debug.hide_exceptions = False
