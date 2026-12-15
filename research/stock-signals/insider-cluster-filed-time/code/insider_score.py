@@ -15,6 +15,7 @@ from ggTrader.data.bars import connect_readonly, load_bars
 from ggTrader.data.core.index_constituents import normalize_yf_ticker
 from ggTrader.data.membership import membership_source
 from ggTrader.utils.binding import binding
+from ggTrader.utils.json_safe import json_safe
 from ggTrader.utils.manifest import file_record
 from ggTrader.utils.study import bootstrap, study_dir
 
@@ -333,7 +334,7 @@ def main(argv: list[str] | None = None) -> int:
     if target.exists():
         raise FileExistsError(f"Output already exists: {target}")
     record = run_score(args, folder)
-    _publish_verification(target, record)
+    _publish_verification(target, json_safe(record))
     if record["status"] == "blocked_before_scoring":
         print(f"Input checks blocked scoring. Evidence saved at {target}.")
         return 1

@@ -36,6 +36,42 @@ from ggTrader.utils.study import study_dir
 pytestmark = pytest.mark.study
 
 
+def test_preflight_cli_preserves_dates_and_refuses_to_replace_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Publish dated blocker evidence through the actual CLI output path."""
+    target = tmp_path / "preflight.json"
+    timestamp = pd.Timestamp("2024-12-31", tz="UTC")
+    monkeypatch.setattr(
+        driver,
+        "run_score",
+        lambda args, _: {
+            "status": "blocked_before_scoring",
+            "preflight_only": args.preflight_only,
+            "session": timestamp,
+            "scoring_runs": 0,
+        },
+    )
+    args = [
+        "--eval-start",
+        inputs.EVAL_START,
+        "--eval-end",
+        inputs.EVAL_END,
+        "--spy-distributions",
+        str(tmp_path / "workbook.xlsx"),
+        "--preflight-only",
+        "--out",
+        str(target),
+    ]
+    assert driver.main(args) == 1
+    record = json.loads(target.read_text())
+    assert record["session"] == timestamp.isoformat()
+    assert record["preflight_only"] and record["scoring_runs"] == 0
+    with pytest.raises(FileExistsError, match="Output already exists"):
+        driver.main(args)
+    assert json.loads(target.read_text()) == record
+
+
 def _market(*symbols: str, size: int = 260, start: str = "2020-01-02") -> Market:
     """Build a flat tape with a known first open and enough sessions for full holds."""
     dates = pd.bdate_range(start, periods=size, tz="UTC")
