@@ -12,6 +12,7 @@ from math import isclose, isfinite, prod
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -21,6 +22,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
+from capture_yahoo_stock_inputs import select_price_gaps
 from insider_stock_sources import (
     RELEASE_ID,
     archive_inventory,
@@ -420,6 +422,108 @@ def _capture_inputs(study: Path) -> tuple[dict[str, Any], list[dict[str, Any]], 
     )
 
 
+def _supplemental_records(
+    path: Path, study: Path, original: dict[str, Any]
+) -> tuple[dict[int, dict[str, Any]], dict[str, Any]]:
+    """Bind a completed or provider-stopped supplement to the registered gap rows."""
+    gaps, baseline = select_price_gaps(study / "_stock_price_verification.json")
+    symbols = sorted({row["symbol"] for row in gaps})
+    manifest = json.loads(path.read_text())
+    if (
+        manifest["status"] not in {"completed", "provider_stopped"}
+        or manifest.get("gap_baseline", {}).get("sha256") != baseline["sha256"]
+        or manifest["symbols"] != symbols
+        or not set(manifest["records"]).issubset(symbols)
+        or any(
+            manifest[field] != original[field]
+            for field in (
+                "capture_start",
+                "capture_end_inclusive",
+                "protocol_dates",
+                "possible_entries",
+                "source",
+                "yfinance_version",
+                "transport",
+            )
+        )
+    ):
+        raise ValueError("Supplemental Yahoo capture differs from the registered gap selection")
+    _pinned_file(study / "_event_coverage.json", manifest["coverage_record"])
+    for record in manifest["records"].values():
+        for field in ("file", "raw_response"):
+            if record["status"] == "captured" or field in record:
+                proof = record[field]
+                retained = Path(proof["path"]).resolve()
+                if retained.parent != path.resolve().parent:
+                    raise ValueError("Supplemental Yahoo capture file is outside its archive")
+                _pinned_file(retained, {"sha256": proof["sha256"], "bytes": proof["bytes"]})
+    return {
+        row["index"]: manifest["records"][row["symbol"]]
+        for row in gaps
+        if row["symbol"] in manifest["records"]
+    }, _source_record(path)
+
+
+def _adjustment_records(path: Path) -> dict[tuple[int, int, str], dict[str, Any]]:
+    """Load archived independent evidence keyed by issuer, security and effective session."""
+    result = {}
+    for record in json.loads(path.read_text()):
+        key = (record["issuer_cik"], record["permno"], record["date"])
+        factor = record["factor"]
+        if (
+            key in result
+            or any(type(value) is not int or value <= 0 for value in key[:2])
+            or date.fromisoformat(key[2]).isoformat() != key[2]
+            or type(factor) not in (int, float)
+            or not _positive(factor)
+            or record["event_type"] not in {"split", "spin_off"}
+            or record["security_class"] != "common stock"
+            or not record["method"].strip()
+            or not record["sources"]
+        ):
+            raise ValueError(f"Invalid independent price adjustment: {key}")
+        if record["event_type"] == "spin_off":
+            prior = record["parent_prior_close"]
+            child_value = record["child_price"] * record["child_shares_per_parent"]
+            if not 0 < child_value < prior or not isclose(
+                factor, prior / (prior - child_value), rel_tol=1e-12
+            ):
+                raise ValueError(f"Independent spin-off calculation differs: {key}")
+        for source in record["sources"]:
+            url = urlsplit(source["url"])
+            if url.scheme != "https" or not url.hostname or not source["locator"].strip():
+                raise ValueError(f"Missing independent source citation: {key}")
+            if url.hostname == "yahoo.com" or url.hostname.endswith(".yahoo.com"):
+                raise ValueError(f"Yahoo cannot independently verify its own adjustment: {key}")
+            _pinned_file(
+                Path(source["path"]), {"sha256": source["sha256"], "bytes": source["bytes"]}
+            )
+        result[key] = record
+    return result
+
+
+def _independent_adjustment(
+    row: dict[str, Any], action: dict[str, Any], records: dict[tuple[int, int, str], dict[str, Any]]
+) -> dict[str, Any] | None:
+    """Corroborate the provider factor without treating a spin-off as a share split."""
+    if not records:
+        return None
+    record = records.get((row["issuer_cik"], row["crsp_permno"], action["date"]))
+    if record is None:
+        return None
+    factor = record["factor"]
+    error = abs(action["ratio"] - factor) / factor
+    if record["event_type"] == "split":
+        corroborated = error <= 1e-9
+    else:
+        observed = action.get("crsp_daily_share_and_return_evidence") or {}
+        corroborated = (
+            observed.get("prior_close") == record["parent_prior_close"]
+            and error <= CLOSE_RELATIVE_TOLERANCE
+        )
+    return {**record, "relative_difference": error, "corroborated": corroborated}
+
+
 def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Read exact Yahoo chart observations and check the processed CSV share actions."""
     if record["status"] != "captured":
@@ -526,6 +630,8 @@ def _assemble_row(
     bars: dict[str, Any],
     actions: list[dict[str, Any]],
     candidates: list[dict[str, Any]],
+    *,
+    verify_saved_quotes: bool = True,
 ) -> dict[str, Any]:
     """Reproduce each baseline quote and adopt a new match only after the dated join."""
     linked = [
@@ -555,7 +661,7 @@ def _assemble_row(
         day = event[f"{side}_day"]
         chart = bars.get(day, {})
         factor = share_factor(actions, day) if chart else None
-        if chart.get("close") != saved[f"yahoo_{side}_close"]:
+        if verify_saved_quotes and chart.get("close") != saved[f"yahoo_{side}_close"]:
             raise ValueError(
                 f"Yahoo chart and saved {side} close disagree for {event['symbol']} {day}"
             )
@@ -584,7 +690,7 @@ def _assemble_row(
             }
         )
     opening = bars.get(event["entry_day"], {}).get("open")
-    if opening != saved["yahoo_open"]:
+    if verify_saved_quotes and opening != saved["yahoo_open"]:
         raise ValueError(
             f"Yahoo chart and saved open disagree for {event['symbol']} {event['entry_day']}"
         )
@@ -635,6 +741,7 @@ def _disposition(row: dict[str, Any]) -> str | None:
         return "yahoo_daily_bar_timestamp_does_not_match_registered_open"
     if any(
         not action["crsp_share_change_corroborated"]
+        and not (action.get("independent_price_adjustment") or {}).get("corroborated", False)
         for action in row["yahoo_later_share_adjustments"]
     ):
         return UNCONFIRMED_SHARE_RESTATEMENT
@@ -647,6 +754,8 @@ def verify_stock_prices(
     eval_start: str = EVAL_START,
     eval_end: str = EVAL_END,
     study: Path = STUDY,
+    price_adjustments: Path | None = None,
+    supplemental_capture: Path | None = None,
 ) -> dict[str, Any]:
     """Reproduce the exact capture, audit alternate CRSP identities and measure the ceiling."""
     if (eval_start, eval_end) != (EVAL_START, EVAL_END):
@@ -655,6 +764,18 @@ def verify_stock_prices(
     checked_utc = datetime.now(timezone.utc).isoformat()
     saved, events, evidence = _capture_inputs(study)
     manifest = evidence.pop("manifest_data")
+    supplement = {}
+    if supplemental_capture is not None:
+        supplement, evidence["supplemental_capture"] = _supplemental_records(
+            supplemental_capture, study, manifest
+        )
+        evidence["supplemental_selection_code"] = _source_record(
+            STUDY / "code/capture_yahoo_stock_inputs.py"
+        )
+    adjustments = {}
+    if price_adjustments is not None:
+        adjustments = _adjustment_records(price_adjustments)
+        evidence["independent_price_adjustments"] = _source_record(price_adjustments)
     incomplete = [
         event
         for event, old in zip(events, saved["events"], strict=True)
@@ -675,6 +796,30 @@ def verify_stock_prices(
         rows.append(
             _assemble_row(event, old, record, bars, actions, by_index.get(event["index"], []))
         )
+
+    original_rows = rows.copy()
+    supplemental_prices = {}
+    for index, record in supplement.items():
+        row = original_rows[index]
+        if not row["both_linked_closes"] or _positive(row["entry"]["yahoo_open"]):
+            raise ValueError("Supplemental Yahoo row no longer qualifies as a pinned price gap")
+        if record["status"] != "captured":
+            rows[index] = {**row, "supplemental_yahoo_capture": record}
+            continue
+        symbol = row["symbol"]
+        if symbol not in supplemental_prices:
+            supplemental_prices[symbol] = _endpoint_prices(record)
+        bars, actions = supplemental_prices[symbol]
+        rows[index] = _assemble_row(
+            events[index],
+            saved["events"][index],
+            record,
+            bars,
+            actions,
+            by_index.get(index, []),
+            verify_saved_quotes=False,
+        )
+        rows[index]["supplemental_yahoo_capture"] = record
 
     requests = {
         (row["crsp_permno"], action["date"], action["prior_date"])
@@ -702,6 +847,12 @@ def verify_stock_prices(
             for action in row["yahoo_later_share_adjustments"]
             for independent in [by_action.get((row["crsp_permno"], action["date"]))]
         ]
+        if price_adjustments is not None:
+            for action in row["yahoo_later_share_adjustments"]:
+                action["independent_price_adjustment"] = _independent_adjustment(
+                    row, action, adjustments
+                )
+                action["during_holding_period"] = action["date"] <= row["exit_day"]
         row["exclusion_reason"] = _disposition(row)
         row["execution_price_pair_verified"] = row["exclusion_reason"] is None
 
@@ -723,14 +874,16 @@ def verify_stock_prices(
         "baseline_pairs_comparable_with_yahoo": sum(
             r["entry"]["baseline_relative_difference"] is not None
             and r["exit"]["baseline_relative_difference"] is not None
-            for r in rows
+            for r in original_rows
         ),
-        "baseline_unadjusted_pairs_within_1_percent": sum(r["baseline_closes_match"] for r in rows),
+        "baseline_unadjusted_pairs_within_1_percent": sum(
+            r["baseline_closes_match"] for r in original_rows
+        ),
         "baseline_share_adjusted_pairs_within_1_percent": sum(
             r["basis_adjusted_closes_match"]
             and r["entry"]["baseline_crsp_close"] is not None
             and r["exit"]["baseline_crsp_close"] is not None
-            for r in rows
+            for r in original_rows
         ),
         "crsp_pairs_with_dated_recoveries": sum(r["both_linked_closes"] for r in rows),
         "recovered_crsp_pairs": sum(
@@ -744,8 +897,15 @@ def verify_stock_prices(
         "execution_price_pairs_verified": total["execution_price_pair_verified"],
     }
     reference = saved["checks"]
+    if (
+        sum(
+            _positive(r["entry"]["yahoo_open"]) and _positive(r["exit"]["yahoo_close"])
+            for r in original_rows
+        )
+        != reference["yahoo_open_and_exit_close"]
+    ):
+        raise ValueError("Saved coverage does not reproduce: yahoo_open_and_exit_close")
     for computed, pinned in (
-        ("yahoo_open_and_exit_close", "yahoo_open_and_exit_close"),
         ("baseline_crsp_pairs", "linked_crsp_at_both_endpoints"),
         ("baseline_pairs_comparable_with_yahoo", "both_closes_compared"),
         ("baseline_unadjusted_pairs_within_1_percent", "both_closes_within_one_percent"),
@@ -777,7 +937,9 @@ def verify_stock_prices(
             ),
             "missing_registered_yahoo_pairs": len(uncaptured),
             "missing_registered_yahoo_with_linked_crsp_pair": uncaptured_linked,
-            "missing_registered_yahoo_pairs_recovered_from_held_registered_inputs": 0,
+            "missing_registered_yahoo_pairs_recovered_from_held_registered_inputs": sum(
+                rows[index]["execution_price_pair_verified"] for index in supplement
+            ),
             "verified_shortfall": max(0, MINIMUM_VERIFIED - verified),
             "ceiling_if_only_yahoo_missing_pairs_with_linked_crsp_are_restored": verified
             + uncaptured_linked,
@@ -845,6 +1007,12 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Path for a new JSON result. An existing file is preserved.",
     )
+    parser.add_argument(
+        "--price-adjustments", type=Path, help="archived independent price-adjustment records"
+    )
+    parser.add_argument(
+        "--supplemental-capture", type=Path, help="manifest from the targeted Yahoo capture"
+    )
     return parser
 
 
@@ -853,7 +1021,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     result = verify_stock_prices(
-        args.archive_root, eval_start=args.eval_start, eval_end=args.eval_end
+        args.archive_root,
+        eval_start=args.eval_start,
+        eval_end=args.eval_end,
+        price_adjustments=args.price_adjustments,
+        supplemental_capture=args.supplemental_capture,
     )
     _publish_verification(args.out, result)
     print(json.dumps(result["checks"], indent=2))

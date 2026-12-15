@@ -277,12 +277,91 @@ def test_verify_rejects_wrong_bound_capture_fingerprint(
         inputs.verify_stock_prices(tmp_path, study=tmp_path)
 
 
+def test_price_adjustment_proof_is_specific_to_security_session_and_factor(tmp_path: Path) -> None:
+    """Accept the pinned common-share split and keep competing factors unverified."""
+    source = tmp_path / "filing.html"
+    source.write_text("Synthetic two-for-one common-stock split on 2025-05-22.")
+    proof = {
+        "issuer_cik": 815556,
+        "permno": 11618,
+        "date": "2025-05-22",
+        "event_type": "split",
+        "security_class": "common stock",
+        "factor": 2.0,
+        "method": "Two-for-one common-stock split",
+        "sources": [
+            {
+                **inputs.file_record(source),
+                "url": "https://issuer.example/filing.html",
+                "locator": "Item 5.03",
+            }
+        ],
+    }
+    path = tmp_path / "adjustments.json"
+    path.write_text(json.dumps([proof]))
+    records = inputs._adjustment_records(path)
+    row = {"issuer_cik": 815556, "crsp_permno": 11618}
+    action = {"date": "2025-05-22", "ratio": 2.0}
+    accepted = inputs._independent_adjustment(row, action, records)
+    assert accepted["corroborated"]
+    assert inputs._independent_adjustment({**row, "issuer_cik": 1}, action, records) is None
+    assert inputs._independent_adjustment({**row, "crsp_permno": 2}, action, records) is None
+    assert inputs._independent_adjustment(row, {**action, "date": "2025-05-21"}, records) is None
+    wrong_factor = inputs._independent_adjustment(row, {**action, "ratio": 1.99}, records)
+    assert not wrong_factor["corroborated"]
+    assert inputs.share_factor([action], "2024-12-31") == 2.0
+    assert inputs.share_factor([action], "2025-05-22") == 1.0
+    source.write_text("Modified source")
+    with pytest.raises(ValueError, match="Retained source fingerprint differs"):
+        inputs._adjustment_records(path)
+
+
+def test_entry_requires_proof_for_every_applicable_action() -> None:
+    """An intervening action affects only the open and remains separate from holdings."""
+    event, saved, chart = _price_fixture()
+    in_holding = {"date": "2015-11-02", "ratio": 2.0}
+    later = {"date": "2025-05-22", "ratio": 3.0}
+    actions = [in_holding, later]
+    candidate = _recovery_candidate(90071, 606.0)
+    candidate["exact"][1]["prc"] = 300.0
+    row = inputs._assemble_row(event, saved, {"status": "captured"}, chart, actions, [candidate])
+    assert row["entry"]["share_adjustment_factor"] == 6.0
+    assert row["exit"]["share_adjustment_factor"] == 3.0
+    assert row["entry_open_utc"] == event["entry_open_utc"]
+    for action in actions:
+        action["crsp_share_change_corroborated"] = False
+    later["independent_price_adjustment"] = {"corroborated": True}
+    assert inputs._disposition(row) == inputs.UNCONFIRMED_SHARE_RESTATEMENT
+    in_holding["independent_price_adjustment"] = {"corroborated": True}
+    assert inputs._disposition(row) is None
+
+
+def test_spin_off_corroboration_requires_the_pinned_parent_close() -> None:
+    """A close-derived estimate corroborates the price factor only on its dated anchor."""
+    row = {"issuer_cik": 1, "crsp_permno": 2}
+    day = "2022-04-11"
+    records = {
+        (1, 2, day): {"event_type": "spin_off", "factor": 1.3242, "parent_prior_close": 24.14}
+    }
+    action = {"date": day, "ratio": 1.324}
+    assert not inputs._independent_adjustment(row, action, records)["corroborated"]
+    action["crsp_daily_share_and_return_evidence"] = {"prior_close": 24.14}
+    assert inputs._independent_adjustment(row, action, records)["corroborated"]
+    assert not inputs._independent_adjustment(row, {**action, "ratio": 1.34}, records)[
+        "corroborated"
+    ]
+
+
 @pytest.mark.parametrize(
-    ("passing", "status"),
-    [(119, "price_gate_failed"), (120, "price_gate_passed_actions_still_required")],
+    ("passing", "recover_gap", "status"),
+    [
+        (119, False, "price_gate_failed"),
+        (120, False, "price_gate_passed_actions_still_required"),
+        (120, True, "price_gate_passed_actions_still_required"),
+    ],
 )
 def test_verification_gate_counts_only_accepted_execution_pairs(
-    passing: int, status: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    passing: int, recover_gap: bool, status: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Drive the verifier across 120 without invoking data or a scorer."""
     event, capture, chart = _price_fixture()
@@ -329,7 +408,29 @@ def test_verification_gate_counts_only_accepted_execution_pairs(
         "archive_inventory",
         lambda _, excluded: ({}, {row["index"]: {} for row in excluded}),
     )
-    result = inputs.verify_stock_prices(tmp_path)
+    options = {}
+    if recover_gap:
+        gap = passing - 1
+        events[gap]["symbol"] = "REC"
+        saved["events"][gap] = {
+            **saved["events"][gap],
+            "yahoo_open": None,
+            "yahoo_entry_close": None,
+            "yahoo_exit_close": None,
+        }
+        for check in (
+            "yahoo_open_and_exit_close",
+            "both_closes_compared",
+            "both_closes_within_one_percent",
+        ):
+            saved["checks"][check] -= 1
+        retained = {"status": "captured"}
+        monkeypatch.setattr(
+            inputs, "_endpoint_prices", lambda rec: (chart if rec == retained else {}, [])
+        )
+        monkeypatch.setattr(inputs, "_supplemental_records", lambda *_: ({gap: retained}, {}))
+        options["supplemental_capture"] = tmp_path / "MANIFEST.json"
+    result = inputs.verify_stock_prices(tmp_path, **options)
     assert result["status"] == status
     assert result["checks"]["execution_price_pairs_verified"] == passing
     assert (
@@ -341,6 +442,10 @@ def test_verification_gate_counts_only_accepted_execution_pairs(
         for record in result["provenance"]["verification_code"]
     )
     assert result["scoring_runs"] == 0
+    if recover_gap:
+        assert result["events"][0]["yahoo_capture"] == {"status": "captured"}
+        assert "supplemental_yahoo_capture" not in result["events"][0]
+        assert result["events"][passing - 1]["execution_price_pair_verified"]
 
 
 def test_verification_output_is_atomic_and_never_clobbers(

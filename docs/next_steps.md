@@ -226,7 +226,7 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 ## Running phases
 
-The [insider price recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md) is Running. The six-ticker capture selector passed its offline tests. The study still requires 120 verified entries before the accounting checks.
+The [insider price recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md) is Running. The standard yfinance capture returned five tickers. The capped price check is pending. The study still requires 120 verified entries before the accounting checks.
 
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
