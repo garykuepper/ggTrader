@@ -352,6 +352,17 @@ def test_spin_off_corroboration_requires_the_pinned_parent_close() -> None:
     ]
 
 
+def test_recovery_carries_only_dated_archive_diagnostics_from_the_pinned_baseline() -> None:
+    """Keep historical archive leads separate from the new registered quote check."""
+    baseline = json.loads((inputs.STUDY / "_stock_price_verification.json").read_text())
+    excluded = next(row for row in baseline["events"] if row["exclusion_reason"])
+    inventory, details = inputs._retained_archive_diagnostics(inputs.STUDY, [excluded])
+    assert inventory["count_scope"] == "baseline exclusions"
+    assert details == {excluded["index"]: excluded["independent_archive_leads"]}
+    with pytest.raises(ValueError, match="Archived diagnostic dates differ"):
+        inputs._retained_archive_diagnostics(inputs.STUDY, [{**excluded, "exit_day": "2025-01-01"}])
+
+
 @pytest.mark.parametrize(
     ("passing", "recover_gap", "status"),
     [
@@ -406,6 +417,11 @@ def test_verification_gate_counts_only_accepted_execution_pairs(
     monkeypatch.setattr(
         inputs,
         "archive_inventory",
+        lambda _, excluded: ({}, {row["index"]: {} for row in excluded}),
+    )
+    monkeypatch.setattr(
+        inputs,
+        "_retained_archive_diagnostics",
         lambda _, excluded: ({}, {row["index"]: {} for row in excluded}),
     )
     options = {}

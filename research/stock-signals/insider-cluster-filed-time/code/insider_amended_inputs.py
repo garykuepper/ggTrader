@@ -22,7 +22,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
-from capture_yahoo_stock_inputs import select_price_gaps
+from capture_yahoo_stock_inputs import GAP_BASELINE_SHA, select_price_gaps
 from insider_stock_sources import (
     RELEASE_ID,
     archive_inventory,
@@ -502,6 +502,31 @@ def _adjustment_records(path: Path) -> dict[tuple[int, int, str], dict[str, Any]
     return result
 
 
+def _retained_archive_diagnostics(
+    study: Path, exclusions: list[dict[str, Any]]
+) -> tuple[dict[str, Any], dict[int, dict[str, Any]]]:
+    """Carry forward the pinned inventory of archives outside the registered price check."""
+    path = study / "_stock_price_verification.json"
+    proof = _pinned_file(path, {"sha256": GAP_BASELINE_SHA})
+    baseline = json.loads(path.read_text())
+    by_key = {
+        (row["issuer_cik"], row["filing_accession"], row["entry_day"]): row
+        for row in baseline["events"]
+    }
+    excluded_details = {}
+    for row in exclusions:
+        key = (row["issuer_cik"], row["filing_accession"], row["entry_day"])
+        prior = by_key[key]
+        if prior["exit_day"] != row["exit_day"]:
+            raise ValueError("Archived diagnostic dates differ from the registered entry")
+        excluded_details[row["index"]] = prior.get("independent_archive_leads", {})
+    return {
+        "carried_from_price_baseline": proof,
+        "count_scope": "baseline exclusions",
+        **baseline["independent_archive_inventory"],
+    }, excluded_details
+
+
 def _independent_adjustment(
     row: dict[str, Any], action: dict[str, Any], records: dict[tuple[int, int, str], dict[str, Any]]
 ) -> dict[str, Any] | None:
@@ -857,7 +882,10 @@ def verify_stock_prices(
         row["execution_price_pair_verified"] = row["exclusion_reason"] is None
 
     exclusions = [row for row in rows if row["exclusion_reason"] is not None]
-    archives, archive_rows = archive_inventory(archive_root.resolve(), exclusions)
+    if supplemental_capture is not None or price_adjustments is not None:
+        archives, archive_rows = _retained_archive_diagnostics(study, exclusions)
+    else:
+        archives, archive_rows = archive_inventory(archive_root.resolve(), exclusions)
     for row in exclusions:
         row["independent_archive_leads"] = archive_rows[row["index"]]
     total = Counter(row["exclusion_reason"] or "execution_price_pair_verified" for row in rows)

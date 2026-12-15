@@ -20,13 +20,14 @@ from capture_yahoo_stock_inputs import (
 from requests import Response
 
 from ggTrader.utils.manifest import sha256_file
+from ggTrader.utils.study import study_dir
 
 pytestmark = pytest.mark.study
 
 
 def test_targeted_capture_uses_only_pinned_price_gaps(tmp_path: Path) -> None:
     """Limit the six-ticker capture to missing quotes that already have linked closes."""
-    baseline = Path(__file__).resolve().parents[2] / "_stock_price_verification.json"
+    baseline = study_dir(__file__) / "_stock_price_verification.json"
     gaps, proof = select_price_gaps(baseline)
     assert len(gaps) == 10
     assert {row["symbol"] for row in gaps} == {"AES", "WMB", "XRAY", "ZBH", "ZBRA", "ZION"}
