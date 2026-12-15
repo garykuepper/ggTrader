@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes and a status word.
 
-**Status** Price gate passed in the [recovery plan](2026-12-14-insider-price-gap-recovery.md). Accounting blocked scoring after Task 3.
+**Status** Price gate passed in the [recovery plan](2026-12-14-insider-price-gap-recovery.md). Accounting is Blocked on GE–Wabtec after the cash follow-up.
 
 **Goal** Publish the reviewed Yahoo capture and establish whether the registered insider rule has enough verified data for its one approved historical score.
 
@@ -61,15 +61,22 @@ Use [`insider_amended_inputs.py`](../../../research/stock-signals/insider-cluste
 - [x] **Step 3 (Done) — Test the failure boundaries.** In the study tests, cover reused tickers, a split that changes share count while preserving total cost basis, duplicate or unverified distributions, a missing exact open, and an unresolved exit. Use synthetic data to prove that 119 verified entries and a failed action check each leave the score function uncalled. Verify that a passing 120-entry fixture can reach scoring only outside the evidence-only invocation. Run the targeted study checks, Ruff and `scripts/study.py check` before the real input preflight.
 - [x] **Step 4 (Done) — Run the real input preflight.** Run the scorer entry point through `scripts/run_capped.sh` with `--preflight-only --eval-start 2015-01-02 --eval-end 2024-12-31`, the registered membership and release, the pinned State Street workbook at `--spy-distributions`, the verified stock bundle at `--cash-distribution-evidence` and a fresh `--out`. Verify the output's coverage, checks and file fingerprints. If any check fails, publish the failed checks and measured coverage. Advance only when the preflight passes.
 
-**Result (2026-12-15)** The evidence-only run cleared 30 of the 120 price-verified
+**Initial result (2026-12-15)** The evidence-only run cleared 30 of the 120 price-verified
 holdings and blocked scoring on the other 90. SPY passed its reconstruction.
 The cash evidence is incomplete, and the GE holding requires Wabtec share and
 fractional cash accounting. [Accounting preflight](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md).
 
 #### Task 3 follow-up — Close the remaining accounting checks
 
-- [ ] **Step 1 (Running) — Corroborate remaining cash distributions and absence of payouts.** Preserve the prior preflight and action bundle. Use independent records for the exact security, ex-date, amount and payable date. Leave conflicts unresolved and rerun the evidence-only gate on the new bundle.
-- [ ] **Step 2 (Running) — Establish GE–Wabtec holding treatment.** Verify distribution value, parent and child basis, child holdings and fractional settlement. Apply the registered treatment when the evidence determines it. Record any owner decision needed to handle the new shares faithfully.
+- [x] **Step 1 (Done) — Corroborate remaining cash distributions and absence of payouts.** Preserve the prior preflight and action bundle. Use independent records for the exact security, ex-date, amount and payable date. Leave conflicts unresolved and rerun the evidence-only gate on the new bundle.
+- [ ] **Step 2 (Blocked) — Establish GE–Wabtec holding treatment.** Verify distribution value, parent and child basis, child holdings and fractional settlement. Apply the registered treatment when the evidence determines it. Record any owner decision needed to handle the new shares faithfully.
+
+**Follow-up result (2026-12-15)** The rerun corroborated all 213 stock cash
+observations and the 13 holdings with no payouts. It cleared 119 of 120
+price-verified holdings. The GE spin-off still blocks scoring. The sources
+establish the Wabtec entitlement, basis and prices. The holding rule, tax
+treatment for the shares and fractional cash settlement require resolution.
+[Follow-up evidence](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-followup.md).
 
 ### Task 4 — Run the registered comparison once
 

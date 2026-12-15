@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-15 UTC. The insider accounting follow-up for 2015-01-02 through
+  2024-12-31 verified all 213 cash payments and cleared 119 of 120 holdings.
+  The GE–Wabtec spin-off still blocks scoring.
+  [Follow-up](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-followup.md).
+
 - 2026-12-15 UTC. The insider accounting preflight cleared 30 of 120
   price-verified holdings for 2015-01-02 through 2024-12-31. Stock cash
   evidence and the GE spin-off blocked scoring. The SPY checks passed.
