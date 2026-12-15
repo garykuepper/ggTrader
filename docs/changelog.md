@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-15 UTC. The GE–Wabtec fractional-payment search found reports of
+  a March 1, 2019, brokerage credit and different implied cash rates.
+  Exchange-agent settlement terms remain unverified. The 2015-01-02 through
+  2024-12-31 insider comparison remains unscored.
+  [Search evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-ge-wabtec-followup.md#follow-up-search-for-fractional-proceeds).
+
 - 2026-12-15 UTC. The insider accounting follow-up for 2015-01-02 through
   2024-12-31 verified all 213 cash payments and cleared 119 of 120 holdings.
   The GE–Wabtec spin-off still blocks scoring.

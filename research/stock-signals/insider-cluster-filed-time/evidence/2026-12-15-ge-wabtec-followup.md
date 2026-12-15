@@ -51,6 +51,59 @@ This was a source check. There was no portfolio replay.
   [Wabtec final 424B3, p. 21 and pp. 91–92](https://www.sec.gov/Archives/edgar/data/943452/000114036119003057/s002443x16_424b3.htm),
   [OCC memo 44621, “Delayed Settlement”](https://infomemo.theocc.com/infomemos?number=44621#page=2).
 
+## Follow-up search for fractional proceeds
+
+Two brokerage-account reports point to **March 1, 2019**. One Vanguard
+customer reports a March statement line for **$44.46** in cash in lieu
+with a February 25 transaction date and March 1 settlement. A different
+shareholder reported seeing a fractional-share cash credit by March 1.
+These are dates reported for individual accounts. The agent's
+sale date and disbursement date are still unverified.
+[Vanguard statement account, February 22, 2020](https://www.bogleheads.org/forum/viewtopic.php?t=273859),
+[March 1 credit report](https://www.bogleheads.org/forum/viewtopic.php?p=4402417).
+
+The cash and share quantities in public posts give these estimates.
+Each quotient scales that account's rounded cash amount to one
+whole WAB share. The quoted share counts are self-reported or inferred.
+
+| Source and inputs | Implied net per WAB share |
+|---|---:|
+| Quicken user, $51.37 credited and 0.70599 of a share calculated in the software | $72.76 |
+| Vanguard customer, $44.46 credited and a fraction inferred as `125.75 / 78.06 - 1` from a corrected tax statement | $72.77 |
+| Another Quicken user, $8.20 credited and a fraction inferred from 1,696.5214 GE shares times the published 0.005371 ratio | $73.20 |
+
+The difference leaves no verified rate to apply to the study's
+fractional shares. GE confirms that $78.06 is the distribution's
+reporting value and identifies Form 1099-B as the document for cash
+paid for a fraction. A dated disbursement statement from Equiniti,
+the original exchange agent, or a broker entry giving the fractional
+quantity, net proceeds and credit date would provide stronger evidence.
+A broker record would establish settlement for that broker.
+[Quicken reports](https://community.quicken.com/discussion/7850048/ge-wab-spinoff-with-cash-for-partial-share/p1),
+[Vanguard corrected tax statement account](https://www.bogleheads.org/forum/viewtopic.php?p=4411351),
+[GE shareholder guidance](https://www.geaerospace.com/investor-relations/shareholder-services),
+[Wabtec prospectus, pp. 21 and 91–92](https://www.sec.gov/Archives/edgar/data/943452/000114036119003057/s002443x16_424b3.htm).
+
+Alpaca's read-only market-data lookup for GE and WAB from February 14
+through March 15 returned the 0.005371 exchange ratio and one separate
+ordinary GE dividend. The spin-off record uses February 25 as its
+process and ex-date and has no payable date, fractional payout rate or
+cash leg. OCC's February 26 notice gives the NYSE ex-date and delays
+the options cash settlement until a rate is determined. Searches of
+the published exchange notices and issuer filings surfaced no final
+fractional cash terms. The OCC search endpoint returned HTTP 403 on
+the direct request. Indexed notices were read separately. DTCC's
+corporate-action event records are a client service.
+[Alpaca corporate-actions reference](https://docs.alpaca.markets/us/reference/corporateactions-1),
+[OCC memo 44621](https://infomemo.theocc.com/infomemos?number=44621#page=2),
+[DTCC CA Web Service](https://www.dtcc.com/data-services/corporate-actions-and-reference-data/ca-web-service).
+
+The Alpaca response is retained at
+`/media/thesix/ggTrader-data/insider-ge-wabtec-accounting-evidence-2026-12-15/alpaca-ge-wab-fractional-2019-02-14-to-2019-03-15.json`
+(SHA-256 `1a4d9703da8981777dc8dab6e931d353c301725b05a3e13b9f09d60d4d9839a0`).
+The research gate holds pending primary settlement evidence or an
+owner-approved modeled settlement. The search produced no scoring run.
+
 ## Retained WAB prices and cash action
 
 The December 14 standard-client WAB chart and CSV cover all **59 NYSE

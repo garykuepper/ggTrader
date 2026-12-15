@@ -76,6 +76,9 @@ observations and the 13 holdings with no payouts. It cleared 119 of 120
 price-verified holdings. The GE spin-off still blocks scoring. The sources
 establish the Wabtec entitlement, basis and prices. The holding rule, tax
 treatment for the shares and fractional cash settlement require resolution.
+Shareholder reports give a March 1, 2019, credit for some accounts with
+different implied cash rates. The exchange agent's actual terms remain
+unverified.
 [Follow-up evidence](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-followup.md).
 
 ### Task 4 — Run the registered comparison once

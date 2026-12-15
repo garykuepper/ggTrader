@@ -335,8 +335,10 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
     verified every stock cash payment and cleared 119 of 120 holdings. SPY
     passed. **Blocked on the GE–Wabtec holding.** Define when to sell the Wabtec
     shares, how they count toward position limits and how to tax the shares
-    received. Obtain the fractional cash settlement terms or approve an explicit
-    model for them before scoring.
+    received. A Vanguard statement account points to March 1, 2019, and public
+    reports imply different cash rates. Obtain the exchange agent's actual
+    terms or approve an explicit model before scoring.
+    [Fractional-payment search](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-ge-wabtec-followup.md#follow-up-search-for-fractional-proceeds).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
