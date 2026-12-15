@@ -281,11 +281,11 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 |---|---|---|
 | Publish the reviewed Yahoo capture | Done | `origin/main` advanced to `e31898dc`. [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903) and the [image build](https://github.com/garykuepper/ggTrader/actions/runs/49391241830) passed. |
 | Verify insider stock price coverage | Done | 101 of 146 entries verified for 2015-01-02 through 2024-12-31. The minimum is 120. [Task 2](superpowers/plans/2026-12-14-insider-price-verification.md#task-2--verify-the-stock-price-coverage) and [feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) |
-| Verify the Fastenal split against the four held price pairs | Running | [Price gap recovery Task 1](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-1--verify-the-fastenal-split) |
-| Recover ten missing Yahoo price pairs across six tickers | Running | [Price gap recovery Task 2](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-2--recover-ten-missing-yahoo-price-pairs) |
-| Verify the remaining price adjustments and recheck the 120-entry gate | Running | [Price gap recovery Task 3](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-3--verify-the-remaining-price-adjustments) |
-| Verify insider stock corporate actions | Blocked | Price coverage is below the registered minimum. [Task 3](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) |
-| Run the registered comparison if the input checks pass | Blocked | [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
+| Verify the Fastenal split against the four held price pairs | Done | Four verified. [Price gap recovery Task 1](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-1--verify-the-fastenal-split) |
+| Recover ten missing Yahoo price pairs across six tickers | Done | Eight pairs verified from five tickers. [Price gap recovery Task 2](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-2--recover-ten-missing-yahoo-price-pairs) |
+| Verify the remaining price adjustments and recheck the 120-entry gate | Done | Seven more held pairs verified. The price gate passed at 120 of 146. [Price gap recovery Task 3](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-3--verify-the-remaining-price-adjustments) |
+| Verify insider stock corporate actions | Planned | The price gate passed. Verify how splits and distributions affect holdings and taxes. [Task 3](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) |
+| Run the registered comparison if the input checks pass | Blocked | The accounting checks are pending. [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
 
 ## B5 and C8 blocker resolution
 

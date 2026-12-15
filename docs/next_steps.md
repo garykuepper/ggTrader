@@ -226,8 +226,6 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 ## Running phases
 
-The [insider price recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md) is Running. The standard yfinance capture returned five tickers. The capped price check is pending. The study still requires 120 verified entries before the accounting checks.
-
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
 The audit produced no load plan. The scoreboard gives the supported uses and the dates or other evidence still needed for historical tests. [Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
@@ -332,15 +330,10 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
-12. Insider cluster buying. The retained sources verified opening and exit prices
-    for 101 of 146 entries from 2015-01-02 through 2024-12-31, 19 below the
-    registered minimum. The price gap recovery plan covers four Fastenal
-    entries, ten missing Yahoo pairs with linked CRSP closes, and the
-    remaining independently verifiable price adjustments. If all fourteen
-    Fastenal and Yahoo entries pass, five more entries will still need to pass.
-    Accounting and scoring remain blocked on the price check. The reviewed
-    Yahoo capture is published at `e31898dc` with green [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903).
-    [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md), [price gap recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md) and [accounting and scoring plan](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate).
+12. Insider cluster buying. The [price recovery check](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-price-gap-recovery.md)
+    verified the minimum 120 of 146 entries for 2015-01-02 through 2024-12-31.
+    The [corporate-action and accounting checks](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) are planned.
+    The historical comparison with SPY remains unscored.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

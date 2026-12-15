@@ -4,10 +4,16 @@ This page tells, in short paragraphs, what happened from 2026-11-06 on, after on
 
 SPY is the fund that tracks the S&P 500. A dead stock is a stock that later stopped trading, for example after a takeover or a bankruptcy. A holdout is a stretch of dates set aside until one final scoring.
 
+## 2026-12-15: Insider stock price gate passed
+
+The insider study reached 120 verified price pairs after recovering 19. The
+comparison remains unscored while the accounting checks are pending.
+[Price evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-price-gap-recovery.md).
+
 ## 2026-12-14: Insider stock input check with standard yfinance
 
 The standard client returned prices for 85 tickers before HTTP 400 on WBD.
-The stock input check remains below the 120-entry threshold. No strategy
+That stock input check fell below the 120-entry threshold. No strategy
 return was scored. [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md).
 
 ## 2026-11-04 to 2026-11-05: where did we go wrong (just before the freeze)

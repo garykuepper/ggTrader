@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes and a status word.
 
-**Status** Blocked on the registered price gate after Task 2.
+**Status** Price gate passed in the [recovery plan](2026-12-14-insider-price-gap-recovery.md). Accounting is planned and scoring is pending.
 
 **Goal** Publish the reviewed Yahoo capture and establish whether the registered insider rule has enough verified data for its one approved historical score.
 
@@ -45,12 +45,14 @@ Extend [`insider_amended_inputs.py`](../../../research/stock-signals/insider-clu
 below the minimum. The exact CRSP pairs rose from 105 to 125 after the dated
 identity check. Of the entries with retained Yahoo prices, 115 matched both
 closes within 1% after correcting share units. The registered comparison
-remains unscored for 2015-01-02 through 2024-12-31. Tasks 3 and 4 remain
-conditional on resolving the price shortfall. The clean rerun at `50d73360` reproduced the
+remains unscored for 2015-01-02 through 2024-12-31. The clean rerun at `50d73360` reproduced the
 price counts and recorded its code and input fingerprints.
 [Feasibility note](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md).
 
 ### Task 3 — Verify actions and the scoring gate
+
+The [price recovery check](2026-12-14-insider-price-gap-recovery.md) reached 120 of
+146 entries. Use its newly pinned prices as the input to this phase.
 
 Use [`insider_amended_inputs.py`](../../../research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py) for the verified input bundle and [`insider_score.py`](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score.py) for the scorer entry point. Extend the study-local [score book](../../../research/stock-signals/insider-cluster-filed-time/code/insider_score_book.py) only where the verified data require an action it cannot yet apply.
 

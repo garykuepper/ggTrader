@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-15 UTC. The insider stock price check verified 120 of 146 entries
+  from 2015-01-02 through 2024-12-31. Independent corporate-action records and
+  one targeted standard yfinance capture recovered 19 price pairs. Accounting
+  is pending and the study remains unscored. [Price evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-price-gap-recovery.md).
+
 - 2026-12-15 UTC. The standard yfinance capture can select the six tickers with
   missing quotes and linked CRSP closes from the pinned insider verification.
   [Recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md).

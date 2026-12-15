@@ -14,6 +14,7 @@ reports = [
     "2026-12-14-insider-cluster-filed-time.md",
     "2026-12-14-insider-cluster-filed-time-amendment.md",
     "evidence/2026-12-14-insider-cluster-filed-time-amendment.md",
+    "evidence/2026-12-15-insider-price-gap-recovery.md",
 ]
 results = [
     "_event_coverage.json",
@@ -24,6 +25,7 @@ results = [
     "_direct_yahoo_retry2_input_check.json",
     "_standard_yahoo_input_check.json",
     "_stock_price_verification.json",
+    "_stock_price_gap_recovery.json",
 ]
 uses_lib = []
 allow_paper_imports = false
