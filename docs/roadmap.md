@@ -284,8 +284,8 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Verify the Fastenal split against the four held price pairs | Done | Four verified. [Price gap recovery Task 1](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-1--verify-the-fastenal-split) |
 | Recover ten missing Yahoo price pairs across six tickers | Done | Eight pairs verified from five tickers. [Price gap recovery Task 2](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-2--recover-ten-missing-yahoo-price-pairs) |
 | Verify the remaining price adjustments and recheck the 120-entry gate | Done | Seven more held pairs verified. The price gate passed at 120 of 146. [Price gap recovery Task 3](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-3--verify-the-remaining-price-adjustments) |
-| Verify insider stock corporate actions | Running | The price gate passed. Verify how splits and distributions affect holdings and taxes. [Task 3](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) |
-| Run the registered comparison if the input checks pass | Blocked | The accounting checks are pending. [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
+| Verify insider stock corporate actions | Blocked | 30 of 120 price-verified holdings passed. Missing cash verification and the GE spin-off block the accounting gate. [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md). [Task 3](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) |
+| Run the registered comparison if the input checks pass | Blocked | The accounting gate failed. [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
 
 ## B5 and C8 blocker resolution
 

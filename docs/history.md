@@ -4,6 +4,11 @@ This page tells, in short paragraphs, what happened from 2026-11-06 on, after on
 
 SPY is the fund that tracks the S&P 500. A dead stock is a stock that later stopped trading, for example after a takeover or a bankruptcy. A holdout is a stretch of dates set aside until one final scoring.
 
+## 2026-12-15: Insider stock accounting preflight
+
+The accounting preflight cleared 30 of 120 price-verified holdings. Stock
+corporate-action evidence blocked the registered comparison. [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md).
+
 ## 2026-12-15: Insider stock price gate passed
 
 The insider study reached 120 verified price pairs after recovering 19. The

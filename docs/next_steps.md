@@ -226,8 +226,6 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 ## Running phases
 
-The insider study is checking cash distributions and other corporate actions for the 120 entries with verified prices. [Accounting checks](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate).
-
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
 The audit produced no load plan. The scoreboard gives the supported uses and the dates or other evidence still needed for historical tests. [Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
@@ -332,10 +330,10 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
-12. Insider cluster buying. The [price recovery check](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-price-gap-recovery.md)
-    verified the minimum 120 of 146 entries for 2015-01-02 through 2024-12-31.
-    The [corporate-action and accounting checks](superpowers/plans/2026-12-14-insider-price-verification.md#task-3--verify-actions-and-the-scoring-gate) are running.
-    The historical comparison with SPY remains unscored.
+12. Insider cluster buying. The price check passed with 120 of 146 entries
+    for 2015-01-02 through 2024-12-31. The [accounting preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md)
+    cleared 30 holdings. Cash payment evidence and accounting for the GE spin-off
+    remain open. SPY passed its checks. The comparison remains unscored.
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

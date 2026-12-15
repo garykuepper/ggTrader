@@ -7,14 +7,16 @@ The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
 The targeted standard yfinance capture and independent corporate-action
 checks brought the study to **120 of 146 verified opening and exit price
 pairs**, exactly the registered minimum. SPY passed its earlier price
-check. The stock holdings and distributions still require accounting
-verification.
+check. The accounting preflight cleared 30 holdings and blocked scoring on the
+remaining 90. Missing dated cash evidence and the GE spin-off prevent
+a faithful replay.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [Accounting preflight](evidence/2026-12-15-insider-accounting-preflight.md) and [raw evidence](_stock_accounting_preflight.json)
 - [Price recovery and gate decision](evidence/2026-12-15-insider-price-gap-recovery.md) and [entry-level evidence](_stock_price_gap_recovery.json)
 - [Prior stock price verification](evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [baseline entry-level evidence](_stock_price_verification.json)
 - [Standard yfinance capture](2026-12-14-insider-cluster-filed-time-amendment.md) and [its raw evidence](_standard_yahoo_input_check.json)

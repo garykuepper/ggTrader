@@ -1,5 +1,10 @@
 # Changelog
 
+- 2026-12-15 UTC. The insider accounting preflight cleared 30 of 120
+  price-verified holdings for 2015-01-02 through 2024-12-31. Stock cash
+  evidence and the GE spin-off blocked scoring. The SPY checks passed.
+  [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md).
+
 - 2026-12-15 UTC. The insider stock price check verified 120 of 146 entries
   from 2015-01-02 through 2024-12-31. Independent corporate-action records and
   one targeted standard yfinance capture recovered 19 price pairs. Accounting
