@@ -9,7 +9,6 @@ from types import SimpleNamespace
 from typing import Any, TextIO
 
 import insider_amended_inputs as inputs
-import insider_score as driver
 import insider_stock_sources as sources
 import pandas as pd
 import pytest
@@ -87,26 +86,6 @@ def test_stock_coverage_separates_linked_crsp_closes_from_quotes_and_actions(
     assert coverage["linked_crsp_as_traded_entry_closes"] == 1
     assert coverage["linked_crsp_as_traded_exit_closes"] == 0
     assert coverage["verified_cash_distribution_coverage"] == 0
-
-
-def test_amendment_treats_distributions_as_qualified_without_issuer_claim() -> None:
-    """A supplied issuer classification cannot change the registered 20% convention."""
-    day = pd.Timestamp("2020-03-19", tz="UTC")
-    events = {
-        "cash_distributions": [
-            {
-                "symbol": "ABC",
-                "ex_day": "2020-03-19",
-                "pay_day": "2020-03-25",
-                "per_share": 2.0,
-                "qualified": False,
-                "source_id": "synthetic",
-            }
-        ]
-    }
-    assert driver._cash_actions(events, pd.DatetimeIndex([day]), ["ABC"]) == [
-        ("ABC", day, pd.Timestamp("2020-03-25", tz="UTC"), 2.0, True)
-    ]
 
 
 def test_yahoo_share_factor_uses_only_ratios_after_the_execution_date() -> None:

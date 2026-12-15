@@ -8,6 +8,7 @@ import json
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from math import isclose, isfinite, prod
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -23,6 +24,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 ROOT = bootstrap(__file__)
 
 from capture_yahoo_stock_inputs import GAP_BASELINE_SHA, select_price_gaps
+from insider_cluster_filed_time import HOLD_SESSIONS
 from insider_stock_sources import (
     RELEASE_ID,
     archive_inventory,
@@ -334,6 +336,9 @@ EVAL_START = "2015-01-02"
 EVAL_END = "2024-12-31"
 MINIMUM_VERIFIED = 120
 POSSIBLE_ENTRIES = 146
+PRICE_RECOVERY_SHA256 = "96b92c886dc361224257f1eec69d0c2c780bb5c83b32c1088798e3b74ce7cc77"
+CASH_RATIO_TOLERANCE = 2e-5
+PROVIDER_MILL = Decimal("0.001")
 MEMBERSHIP_SHA256 = "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5"
 CAPTURE_CHECK_SHA256 = "7ecaecd68bfcd3fbbfe90be070b292b334b2b5d3743d7d75a88b353f3cdde316"
 CLOSE_RELATIVE_TOLERANCE = 0.01
@@ -549,7 +554,9 @@ def _independent_adjustment(
     return {**record, "relative_difference": error, "corroborated": corroborated}
 
 
-def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def _endpoint_prices(
+    record: dict[str, Any], *, cash: bool = False
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Read exact Yahoo chart observations and check the processed CSV share actions."""
     if record["status"] != "captured":
         return {}, []
@@ -574,6 +581,18 @@ def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[
     }
     if len(observations) != len(sessions):
         raise ValueError("Yahoo chart repeats a daily session")
+    if cash:
+        chart_cash = {}
+        for action in (raw.get("events") or {}).get("dividends", {}).values():
+            day = datetime.fromtimestamp(action["date"], zone).date().isoformat()
+            if day in chart_cash or not _positive(action["amount"]):
+                raise ValueError(f"Invalid or repeated chart cash distribution on {day}")
+            chart_cash[day] = action["amount"]
+        other_actions = (raw.get("events") or {}).keys() - {"dividends", "splits"}
+        for kind in other_actions:
+            for action in raw["events"][kind].values():
+                day = datetime.fromtimestamp(action["date"], zone).date().isoformat()
+                observations[day].setdefault("other_actions", []).append(kind)
     dates = sorted(csv_rows)
     ratios = {
         datetime.fromtimestamp(action["date"], zone).date().isoformat(): action
@@ -594,6 +613,8 @@ def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[
                 raise ValueError(f"Yahoo chart and CSV disagree on the {field} for {day}")
         quotes["adjusted_close"] = float(row["Adj Close"]) if row["Adj Close"] else None
         quotes["cash_dividend"] = float(row["Dividends"])
+        if cash:
+            quotes["chart_cash_dividend"] = chart_cash.pop(day, 0.0)
         ratio = float(row["Stock Splits"])
         if ratio != 0:
             action = ratios.pop(day, {})
@@ -614,6 +635,10 @@ def _endpoint_prices(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[
             )
     if ratios:
         raise ValueError("Retained Yahoo CSV omits a chart share-adjustment date")
+    if cash and chart_cash:
+        raise ValueError(
+            f"Retained Yahoo CSV omits chart distribution sessions: {sorted(chart_cash)}"
+        )
     return observations, actions
 
 
@@ -994,6 +1019,438 @@ def verify_stock_prices(
         "independent_archive_inventory": archives,
         "events": rows,
     }
+
+
+@dataclass(frozen=True)
+class VerifiedStockInputs:
+    """Stock quotes, approved cash payments and their preflight checks."""
+
+    opens: pd.DataFrame
+    closes: pd.DataFrame
+    rows: list[dict[str, Any]]
+    distributions: list[dict[str, Any]]
+    evidence: dict[str, Any]
+
+
+def _price_rows(
+    document: dict[str, Any],
+    events: list[dict[str, Any]],
+    sessions: pd.DatetimeIndex,
+    ended: dict[str, date],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Join the registered population and determine which exact opens can be used."""
+    by_key = {
+        (event["issuer_cik"], event["purchases"][-1]["accession"], event["entry_day"]): event
+        for event in events
+    }
+    rows = document["events"]
+    if len(rows) != len(by_key) or len(by_key) != len(events) or len(rows) != POSSIBLE_ENTRIES:
+        raise ValueError("Price evidence must contain the entire registered entry population")
+    verified, exclusions = [], []
+    for index, row in enumerate(rows):
+        event = by_key.pop((row["issuer_cik"], row["filing_accession"], row["entry_day"]), None)
+        if event is None or row["index"] != index:
+            raise ValueError(f"Duplicate or unmatched filing identity at price row {index}")
+        entry = _day(row["entry_day"])
+        planned = sessions[sessions.get_loc(entry) + HOLD_SESSIONS - 1].date()
+        last = ended.get(event["symbol"])
+        exit_day = min(planned, last) if last and entry.date() <= last else planned
+        identity = entry_identity(event, row)
+        if (
+            any(row[field] != value for field, value in identity.items())
+            or row["scheduled_exit_day"] != planned.isoformat()
+            or row["ended_day_no_successor"] != (last.isoformat() if last else None)
+            or row["exit_day"] != exit_day.isoformat()
+        ):
+            raise ValueError(f"Registered holding identity or exact session differs at row {index}")
+        reason = _disposition(row)
+        if (
+            reason != row["exclusion_reason"]
+            or (reason is None) != row["execution_price_pair_verified"]
+        ):
+            raise ValueError(f"Price coverage does not reproduce for entry {index}")
+        open_price = row["entry"]
+        # An independently verified open still requires its actual exit, even below the gate.
+        open_verified = (
+            _positive(open_price["candidate_as_traded_open"])
+            and open_price["yahoo_chart_timestamp"] == row["entry_open_utc"]
+            and open_price["basis_adjusted_relative_difference"] is not None
+            and open_price["basis_adjusted_relative_difference"] <= CLOSE_RELATIVE_TOLERANCE
+            and not any(
+                not action["crsp_share_change_corroborated"]
+                and not (action.get("independent_price_adjustment") or {}).get("corroborated")
+                for action in row["yahoo_later_share_adjustments"]
+            )
+        )
+        if reason is None:
+            if not open_verified or type(row["crsp_permno"]) is not int or row["crsp_permno"] <= 0:
+                raise ValueError(f"Entry {index} lacks a dated security identity or exact open")
+            if last and last < entry.date():
+                raise ValueError(f"Entry {index} occurs after the last tradable bar on {last}")
+            verified.append(row)
+        else:
+            exclusions.append(
+                {
+                    "entry_index": index,
+                    "symbol": row["symbol"],
+                    "issuer_cik": row["issuer_cik"],
+                    "entry_day": row["entry_day"],
+                    "exit_day": row["exit_day"],
+                    "reason": reason,
+                    "disposition": "unresolved_exit" if open_verified else "cancelled_open",
+                }
+            )
+    if len(verified) != document["checks"]["execution_price_pairs_verified"]:
+        raise ValueError("Price coverage total differs from the entry-level count")
+    return verified, exclusions
+
+
+def _day(value: str) -> pd.Timestamp:
+    """Require a date without an intraday time or timezone."""
+    day = date.fromisoformat(value)
+    if value != day.isoformat():
+        raise ValueError(f"Expected YYYY-MM-DD date, received {value!r}")
+    return pd.Timestamp(day, tz="UTC")
+
+
+def _security(item: dict[str, Any]) -> tuple[int, int, str]:
+    """Use both issuer and permanent security ID to distinguish reused tickers."""
+    issuer, permno, symbol = item["issuer_cik"], item["crsp_permno"], item["symbol"]
+    if any(type(value) is not int or value <= 0 for value in (issuer, permno)) or not symbol:
+        raise ValueError("Accounting evidence requires issuer, permanent security ID and ticker")
+    return issuer, permno, symbol
+
+
+def _accounting_bundle(
+    evidence: dict[str, Any], rows: list[dict[str, Any]], price_sha: str
+) -> tuple[
+    dict[int, dict[str, Any]],
+    dict[tuple[int, int, str], list[dict[str, Any]]],
+    list[dict[str, Any]],
+]:
+    """Validate independent source files and dated security and holding joins."""
+    if evidence["price_recovery_sha256"] != price_sha:
+        raise ValueError("Accounting bundle fingerprint differs from the pinned price evidence")
+    sources = {}
+    for source in evidence["sources"]:
+        source_id, url = source["id"], source["url"]
+        host = urlsplit(url).hostname or ""
+        if (
+            not source_id
+            or source_id in sources
+            or not url.strip()
+            or host == "yahoo.com"
+            or host.endswith(".yahoo.com")
+        ):
+            raise ValueError(f"Invalid or non-independent accounting source {source_id!r}")
+        measured = _pinned_file(ROOT / source["path"], {"sha256": source["sha256"]})
+        sources[source_id] = {**measured, "id": source_id, "url": url}
+    by_index = {row["index"]: row for row in rows}
+    holdings = {}
+    for record in evidence["holdings"]:
+        index = record["entry_index"]
+        row = by_index.get(index)
+        if (
+            type(index) is not int
+            or row is None
+            or index in holdings
+            or _security(record) != _security(row)
+            or any(record[field] != row[field] for field in ("entry_day", "exit_day"))
+            or record["coverage"] not in {"complete", "unresolved"}
+            or not set(record["source_ids"]).issubset(sources)
+            or (
+                record["coverage"] == "complete"
+                and (not record["source_ids"] or record["blockers"])
+            )
+            or (record["coverage"] == "unresolved" and not record["blockers"])
+            or not isinstance(record["blockers"], list)
+            or any(
+                not isinstance(reason, str) or not reason.strip() for reason in record["blockers"]
+            )
+        ):
+            raise ValueError(f"Invalid or unmatched accounting coverage for entry {index}")
+        holdings[index] = record
+    actions: dict[tuple[int, int, str], list[dict[str, Any]]] = {}
+    seen = set()
+    for item in evidence["actions"]:
+        security = _security(item)
+        ex_day, kind = item["ex_day"], item["kind"]
+        key = security, ex_day, kind
+        _day(ex_day)
+        if (
+            key in seen
+            or item["source_id"] not in sources
+            or not item["locator"].strip()
+            or kind not in {"cash", "split", "unsupported"}
+            or not any(
+                _security(row) == security and row["entry_day"] < ex_day <= row["exit_day"]
+                for row in rows
+            )
+        ):
+            raise ValueError(f"Duplicate, unverified or unmatched in-holding action: {key}")
+        if kind == "cash" and (
+            type(item.get("per_share")) not in (int, float)
+            or not _positive(item["per_share"])
+            or not item.get("pay_day")
+            or _day(item["pay_day"]) < _day(ex_day)
+        ):
+            raise ValueError(f"Invalid amount or payment date for cash distribution: {key}")
+        if kind == "split" and not _positive(item["ratio"]):
+            raise ValueError(f"Invalid share split ratio for {key}")
+        if kind == "unsupported" and not item["description"].strip():
+            raise ValueError(f"Unsupported action needs a description: {key}")
+        seen.add(key)
+        actions.setdefault(security, []).append(item)
+    return holdings, actions, list(sources.values())
+
+
+def _provider_cash_basis(amount: float, verified: float, factor: float) -> str | None:
+    """Reconcile the independent nominal amount against observed provider precision."""
+    shown = Decimal(str(amount))
+    for basis, divisor in (("as_traded", 1.0), ("share_restated", factor)):
+        expected = verified / divisor
+        if isclose(amount, expected, rel_tol=1e-4, abs_tol=1e-5):
+            return basis
+        if shown.as_tuple().exponent == -3 and shown == Decimal(str(expected)).quantize(
+            PROVIDER_MILL, rounding=ROUND_HALF_UP
+        ):
+            return f"{basis}_rounded"
+    return None
+
+
+def _verify_holding(
+    row: dict[str, Any],
+    sessions: pd.DatetimeIndex,
+    bars: dict[str, Any],
+    adjustments: list[dict[str, Any]],
+    actions: list[dict[str, Any]],
+) -> tuple[dict[str, tuple[float, float]], list[str], list[dict[str, Any]]]:
+    """Reconcile marks and every provider cash and share observation during a holding."""
+    first, last = row["entry_day"], row["exit_day"]
+    reported = [action for action in adjustments if action["date"] > first]
+    pinned = row["yahoo_later_share_adjustments"]
+    if [(a["date"], a["ratio"]) for a in reported] != [(a["date"], a["ratio"]) for a in pinned]:
+        raise ValueError("Retained Yahoo share adjustments differ from the pinned price record")
+    for side, day in (("entry", first), ("exit", last)):
+        quote, saved = bars.get(day, {}), row[side]
+        factor = share_factor(reported, day)
+        if (
+            quote.get("chart_timestamp") != saved["yahoo_chart_timestamp"]
+            or quote.get("close") != saved["yahoo_close"]
+            or factor != saved["share_adjustment_factor"]
+            or not isclose(
+                quote["close"] * factor,
+                saved["yahoo_close_in_candidate_traded_units"],
+                rel_tol=1e-12,
+            )
+            or abs(quote["close"] * factor / saved["crsp_close"] - 1) > CLOSE_RELATIVE_TOLERANCE
+            or (
+                side == "entry"
+                and (
+                    quote["open"] != saved["yahoo_open"]
+                    or quote["open"] * factor != saved["candidate_as_traded_open"]
+                )
+            )
+        ):
+            raise ValueError(f"Retained exact {side} quote does not reproduce for {day}")
+    issues, marks, cash_observations = [], {}, []
+    cash = {action["ex_day"]: action for action in actions if action["kind"] == "cash"}
+    for action in pinned:
+        if action["date"] <= last:
+            kind = (action.get("independent_price_adjustment") or {}).get("event_type")
+            detail = kind or "unclassified provider share adjustment"
+            issues.append(f"{action['date']}: {detail} (provider price factor {action['ratio']})")
+    for action in actions:
+        if action["kind"] != "cash":
+            detail = action.get("description") or f"share split {action.get('ratio')}"
+            issues.append(f"{action['ex_day']}: unsupported holding action: {detail}")
+    session_days = sessions.strftime("%Y-%m-%d")
+    for day in sorted(set(bars).difference(session_days)):
+        bar = bars[day]
+        if first < day <= last and (
+            bar["cash_dividend"] or bar["chart_cash_dividend"] or bar.get("other_actions")
+        ):
+            issues.append(f"{day}: provider action outside the verified trading calendar")
+    prior = None
+    for day in session_days:
+        bar = bars.get(day, {})
+        if not all(_positive(bar.get(field)) for field in ("open", "close", "adjusted_close")):
+            issues.append(f"{day}: missing exact daily valuation quote")
+            prior = None
+            continue
+        factor = share_factor(reported, day)
+        marks[day] = bar["open"] * factor, bar["close"] * factor
+        if day != first:
+            amount = bar["cash_dividend"]
+            if not isclose(amount, bar["chart_cash_dividend"], rel_tol=1e-9, abs_tol=1e-9):
+                issues.append(f"{day}: chart and CSV cash distribution amounts differ")
+            if bar.get("other_actions"):
+                issues.append(f"{day}: unsupported chart action types: {bar['other_actions']}")
+            if prior is not None:
+                observed = (prior["adjusted_close"] / prior["close"]) / (
+                    bar["adjusted_close"] / bar["close"]
+                )
+                expected = 1 - amount / prior["close"]
+                if not isclose(observed, expected, rel_tol=0, abs_tol=CASH_RATIO_TOLERANCE):
+                    issues.append(
+                        f"{day}: cash price adjustment mismatch ({observed} vs {expected})"
+                    )
+            if amount > 0:
+                payment = cash.pop(day, None)
+                as_traded = amount * factor
+                basis = None
+                if payment is None:
+                    issues.append(f"{day}: independent cash amount and payable date unverified")
+                else:
+                    basis = _provider_cash_basis(amount, payment["per_share"], factor)
+                    if basis is None:
+                        issues.append(
+                            f"{day}: independent cash {payment['per_share']} disagrees with "
+                            f"provider observations {amount:.6f} and {as_traded:.6f} per share"
+                        )
+                cash_observations.append(
+                    {
+                        "ex_day": day,
+                        "provider_cash_per_share": amount,
+                        "price_share_factor": factor,
+                        "provider_cash_basis": basis,
+                    }
+                )
+        prior = bar
+    issues.extend(f"{day}: independent cash action missing from provider" for day in cash)
+    return marks, issues, cash_observations
+
+
+def verified_stock_inputs(
+    study: Path,
+    events: list[dict[str, Any]],
+    sessions: pd.DatetimeIndex,
+    ended: dict[str, date],
+    bundle: Path | None,
+) -> VerifiedStockInputs:
+    """Check the registered quotes and cash action evidence without running any score."""
+    price_path = study / "_stock_price_gap_recovery.json"
+    price_proof = _pinned_file(price_path, {"sha256": PRICE_RECOVERY_SHA256})
+    prices = json.loads(price_path.read_text(encoding="utf-8"))
+    expected = {
+        "eval_start": EVAL_START,
+        "eval_end": EVAL_END,
+        "membership": "db:4",
+        "membership_sha256": MEMBERSHIP_SHA256,
+        "combined_release_id": RELEASE_ID,
+        "dead_stock_loss": 1.0,
+        "possible_entries": POSSIBLE_ENTRIES,
+        "minimum_verified": MINIMUM_VERIFIED,
+        "close_relative_tolerance": CLOSE_RELATIVE_TOLERANCE,
+        "status": "price_gate_passed_actions_still_required",
+        "scoring_runs": 0,
+    }
+    if any(prices.get(key) != value for key, value in expected.items()):
+        raise ValueError("Pinned price evidence differs from the registered protocol")
+    _pinned_file(study / "_event_coverage.json", prices["provenance"]["coverage"])
+
+    rows, exclusions = _price_rows(prices, events, sessions, ended)
+    holdings, actions, sources = {}, {}, []
+    bundle_proof = None
+    bundle_error = None
+    try:
+        if bundle is None:
+            raise ValueError("Independent stock action and cash evidence bundle is missing")
+        bundle_proof = _source_record(bundle)
+        document = json.loads(bundle.read_text(encoding="utf-8"))
+        holdings, actions, sources = _accounting_bundle(document, rows, price_proof["sha256"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        bundle_error = str(exc)
+
+    captures = {}
+    all_marks = {}
+    securities = {}
+    checks = []
+    for row in rows:
+        index, symbol = row["index"], row["symbol"]
+        security = _security(row)
+        coverage = holdings.get(index)
+        issues = []
+        if coverage is None:
+            issues.append("No independent coverage for this holding")
+        elif coverage["coverage"] == "unresolved":
+            issues.extend(coverage["blockers"])
+        if securities.setdefault(symbol, security) != security:
+            issues.append(
+                "The score book cannot distinguish reused tickers for different securities"
+            )
+        capture = row["yahoo_capture"]
+        key = capture["file"]["path"], capture["raw_response"]["path"]
+        start, finish = row["entry_day"], row["exit_day"]
+        holding_actions = [
+            action for action in actions.get(security, []) if start < action["ex_day"] <= finish
+        ]
+        cash_observations = []
+        try:
+            if key not in captures:
+                for proof in (capture["file"], capture["raw_response"]):
+                    _pinned_file(Path(proof["path"]), proof)
+                captures[key] = _endpoint_prices(capture, cash=True)
+            bars, adjustments = captures[key]
+            marks, observations, cash_observations = _verify_holding(
+                row,
+                sessions[(sessions >= _day(start)) & (sessions <= _day(finish))],
+                bars,
+                adjustments,
+                holding_actions,
+            )
+            ticker_marks = all_marks.setdefault(symbol, {})
+            for day, mark in marks.items():
+                if ticker_marks.setdefault(day, mark) != mark:
+                    issues.append(f"{day}: retained quotes disagree across overlapping holdings")
+            issues.extend(observations)
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            issues.append(f"Retained stock quotes could not be verified: {exc}")
+        checks.append(
+            {
+                "entry_index": index,
+                "issuer_cik": row["issuer_cik"],
+                "crsp_permno": row["crsp_permno"],
+                "symbol": symbol,
+                "entry_day": start,
+                "exit_day": finish,
+                "provider_cash_observations": cash_observations,
+                "documented_actions": holding_actions,
+                "failed_checks": issues,
+            }
+        )
+    opens, closes = {}, {}
+    for symbol, marks in all_marks.items():
+        indexed = pd.to_datetime(list(marks), utc=True)
+        opens[symbol] = pd.Series([mark[0] for mark in marks.values()], index=indexed)
+        closes[symbol] = pd.Series([mark[1] for mark in marks.values()], index=indexed)
+    unresolved = sum(row["disposition"] == "unresolved_exit" for row in exclusions)
+    passed = sum(not row["failed_checks"] for row in checks)
+    return VerifiedStockInputs(
+        pd.DataFrame(opens).reindex(sessions),
+        pd.DataFrame(closes).reindex(sessions),
+        rows,
+        [action for group in actions.values() for action in group if action["kind"] == "cash"],
+        {
+            "price_evidence": price_proof,
+            "action_bundle": bundle_proof,
+            "action_bundle_error": bundle_error,
+            "independent_sources": sources,
+            "possible_entries": len(events),
+            "verified_execution_price_pairs": len(rows),
+            "minimum_verified_execution_price_pairs": MINIMUM_VERIFIED,
+            "unresolved_exits": unresolved,
+            "cancelled_opens": len(exclusions) - unresolved,
+            "exclusions": exclusions,
+            "verified_holding_action_coverage": passed,
+            "unverified_holding_action_coverage": len(rows) - passed,
+            "holding_checks": checks,
+            "passed": len(rows) >= MINIMUM_VERIFIED
+            and not unresolved
+            and not bundle_error
+            and passed == len(rows),
+        },
+    )
 
 
 def _publish_verification(output: Path, result: dict[str, Any]) -> None:
