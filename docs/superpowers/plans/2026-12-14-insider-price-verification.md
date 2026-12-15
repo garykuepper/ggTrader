@@ -66,6 +66,11 @@ holdings and blocked scoring on the other 90. SPY passed its reconstruction.
 The cash evidence is incomplete, and the GE holding requires Wabtec share and
 fractional cash accounting. [Accounting preflight](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md).
 
+#### Task 3 follow-up — Close the remaining accounting checks
+
+- [ ] **Step 1 (Running) — Corroborate remaining cash distributions and absence of payouts.** Preserve the prior preflight and action bundle. Use independent records for the exact security, ex-date, amount and payable date. Leave conflicts unresolved and rerun the evidence-only gate on the new bundle.
+- [ ] **Step 2 (Running) — Establish GE–Wabtec holding treatment.** Verify distribution value, parent and child basis, child holdings and fractional settlement. Apply the registered treatment when the evidence determines it. Record any owner decision needed to handle the new shares faithfully.
+
 ### Task 4 — Run the registered comparison once
 
 - [ ] **Step 1 (Planned) — Bind the run to the passing evidence.** Use the exact verified files and code revision from the preflight, a new output path, and the approved assumptions. Confirm that the registered run is still unused.
