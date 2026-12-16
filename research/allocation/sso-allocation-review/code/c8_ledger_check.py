@@ -36,6 +36,8 @@ SYMBOLS = ("SPY", "SSO")
 SESSION_CUTOFF_HMS = (23, 59, 59)
 DEPLOY_SUBDIR = Path("deploy") / "c8_capture"
 UNIT_SUFFIXES = (".service", ".timer")
+# The one-shot reminder is removed after use, so its absence is not drift.
+ONE_SHOT_UNIT_MARKER = "q4-reminder"
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -99,7 +101,9 @@ def _check_unit_drift(repo_root: Path, systemd_user_dir: Path) -> list[str]:
     if not deploy_dir.is_dir():
         return [f"Missing deploy unit directory: {DEPLOY_SUBDIR}"]
     unit_files = sorted(
-        path for path in deploy_dir.iterdir() if path.is_file() and path.suffix in UNIT_SUFFIXES
+        path
+        for path in deploy_dir.iterdir()
+        if path.is_file() and path.suffix in UNIT_SUFFIXES and ONE_SHOT_UNIT_MARKER not in path.name
     )
     if not unit_files:
         return [f"No deploy unit files found in {DEPLOY_SUBDIR}"]

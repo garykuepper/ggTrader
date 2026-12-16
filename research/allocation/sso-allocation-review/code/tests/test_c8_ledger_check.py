@@ -323,9 +323,9 @@ def test_pin_mismatch_is_reported(ledger: dict[str, Any]) -> None:
 
 def test_late_price_after_cutoff_is_reported(ledger: dict[str, Any]) -> None:
     """A price captured after the 23:59:59 ET session cutoff is reported as late."""
-    _reset(ledger, "2026-12-10", "2026-12-11", "2026-12-11T00:05:00-05:00")
+    _reset(ledger, "2026-12-10", "2026-12-11", "2026-12-11T00:05:00-05:00", include_coverage=False)
     issues = _check(ledger)
-    assert any("late" in issue.lower() and "2026-12-10" in issue for issue in issues)
+    assert any("Late SPY price for 2026-12-10" in issue for issue in issues)
 
 
 def test_overdue_receipt_is_reported(ledger: dict[str, Any]) -> None:
