@@ -531,15 +531,23 @@ def test_only_passing_inputs_outside_preflight_reach_score(
         ),
     )
     monkeypatch.setattr(driver, "load_bars", lambda *_, **__: _bars(folder))
-    monkeypatch.setattr(
-        driver, "verified_stock_inputs", lambda *_: _verification(prices, unverified_actions)
-    )
     calls = []
+    spin_off = _spin_off_market().spin_offs[0]
+    spin_off_path = Path("synthetic-spin-offs.json")
+
+    def verified_inputs(*args: Any) -> VerifiedStockInputs:
+        """Check the parsed bundle path reaches input verification."""
+        assert args[-1] == (spin_off_path if expected == "scored" else None)
+        result = _verification(prices, unverified_actions)
+        return replace(result, spin_offs=(spin_off,)) if args[-1] is not None else result
+
+    monkeypatch.setattr(driver, "verified_stock_inputs", verified_inputs)
 
     def score_spy(market: Market, entries: list[Entry]) -> dict[str, Any]:
         """Record dispatch without executing the strategy."""
         calls.append((market, entries))
         assert len(entries) == 120
+        assert market.spin_offs == (spin_off,)
         return {}
 
     monkeypatch.setattr(score_book, "score", score_spy)
@@ -552,6 +560,7 @@ def test_only_passing_inputs_outside_preflight_reach_score(
             "--spy-distributions",
             "synthetic.xlsx",
             *(["--preflight-only"] if preflight_only else []),
+            *(["--spin-offs", str(spin_off_path)] if expected == "scored" else []),
         ]
     )
     record = driver.run_score(args, folder)

@@ -25,6 +25,7 @@ ROOT = bootstrap(__file__)
 
 from capture_yahoo_stock_inputs import GAP_BASELINE_SHA, LAST, START, select_price_gaps
 from insider_cluster_filed_time import HOLD_SESSIONS
+from insider_score_book import SpinOff
 from insider_stock_sources import (
     RELEASE_ID,
     archive_inventory,
@@ -469,6 +470,15 @@ def _supplemental_records(
     }, _source_record(path)
 
 
+def _spin_off_factor_matches(record: dict[str, Any]) -> bool:
+    """Reproduce the parent price adjustment from the distributed child value."""
+    prior = record["parent_prior_close"]
+    child_value = record["child_price"] * record["child_shares_per_parent"]
+    return 0 < child_value < prior and isclose(
+        record["factor"], prior / (prior - child_value), rel_tol=1e-12
+    )
+
+
 def _adjustment_records(path: Path) -> dict[tuple[int, int, str], dict[str, Any]]:
     """Load archived independent evidence keyed by issuer, security and effective session."""
     result = {}
@@ -487,13 +497,8 @@ def _adjustment_records(path: Path) -> dict[tuple[int, int, str], dict[str, Any]
             or not record["sources"]
         ):
             raise ValueError(f"Invalid independent price adjustment: {key}")
-        if record["event_type"] == "spin_off":
-            prior = record["parent_prior_close"]
-            child_value = record["child_price"] * record["child_shares_per_parent"]
-            if not 0 < child_value < prior or not isclose(
-                factor, prior / (prior - child_value), rel_tol=1e-12
-            ):
-                raise ValueError(f"Independent spin-off calculation differs: {key}")
+        if record["event_type"] == "spin_off" and not _spin_off_factor_matches(record):
+            raise ValueError(f"Independent spin-off calculation differs: {key}")
         for source in record["sources"]:
             url = urlsplit(source["url"])
             if url.scheme != "https" or not url.hostname or not source["locator"].strip():
@@ -1034,6 +1039,7 @@ class VerifiedStockInputs:
     rows: list[dict[str, Any]]
     distributions: list[dict[str, Any]]
     evidence: dict[str, Any]
+    spin_offs: tuple[SpinOff, ...] = ()
 
 
 def _price_rows(
@@ -1123,6 +1129,137 @@ def _security(item: dict[str, Any]) -> tuple[int, int, str]:
     if any(type(value) is not int or value <= 0 for value in (issuer, permno)) or not symbol:
         raise ValueError("Accounting evidence requires issuer, permanent security ID and ticker")
     return issuer, permno, symbol
+
+
+def _spin_off_source(source: dict[str, Any]) -> None:
+    """Verify the saved bytes and require a citation for each spin-off input."""
+    url = urlsplit(source["url"])
+    if url.scheme != "https" or not url.hostname or not source["locator"].strip():
+        raise ValueError("Spin-off evidence requires a source citation")
+    path = ROOT / source["path"]
+    _pinned_file(path, {"sha256": source["sha256"]})
+
+
+def _read_spin_offs(path: Path) -> list[tuple[SpinOff, dict[str, Any]]]:
+    """Read taxable spin-offs and check the declared terms and source fingerprints."""
+    records = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(records, list) or not records:
+        raise ValueError("Spin-off bundle must contain sourced records")
+    result, seen = [], set()
+    for record in records:
+        parent = _security(record)
+        child = _security(
+            {
+                "issuer_cik": record["child_issuer_cik"],
+                "crsp_permno": record["child_permno"],
+                "symbol": record["child"],
+            }
+        )
+        ex_day, pay_day = _day(record["ex_day"]), _day(record["cash_pay_day"])
+        key = parent, ex_day
+        terms = (record["ratio"], record["value_per_child"], record["cash_per_child"])
+        if (
+            key in seen
+            or parent[2] == child[2]
+            or pay_day < ex_day
+            or any(type(value) not in (int, float) or not _positive(value) for value in terms)
+            or not record["resolved_blocker"].strip()
+            or record["evidence_level"]
+            not in {"agent_notice", "broker_statement", "modeled_assumption"}
+            or not record["sources"]
+        ):
+            raise ValueError(f"Invalid or duplicate sourced spin-off: {key}")
+        if record["evidence_level"] == "modeled_assumption":
+            url = urlsplit(record["cash_assumption_url"])
+            if url.scheme != "https" or not url.hostname:
+                raise ValueError("Modeled fractional cash requires a source citation")
+        for source in [*record["sources"], record["child_marks"]]:
+            _spin_off_source(source)
+        for payment in record["child_distributions"]:
+            _spin_off_source(payment["source"])
+            if (
+                not ex_day < _day(payment["ex_day"]) <= _day(payment["pay_day"])
+                or type(payment["per_share"]) not in (int, float)
+                or not _positive(payment["per_share"])
+            ):
+                raise ValueError(f"Invalid child cash distribution: {payment['ex_day']}")
+        result.append((SpinOff(parent[2], child[2], ex_day, *terms, pay_day), record))
+        seen.add(key)
+    return result
+
+
+def load_spin_offs(path: Path) -> tuple[SpinOff, ...]:
+    """Load modeled spin-off actions only after validating their source fingerprints."""
+    return tuple(action for action, _ in _read_spin_offs(path))
+
+
+def _spin_off_child_marks(
+    record: dict[str, Any], sessions: pd.DatetimeIndex
+) -> dict[str, tuple[float, float]]:
+    """Require exact child session marks and reconcile the issuer's cash events."""
+    path = ROOT / record["child_marks"]["path"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if document["symbol"] != record["child"] or document["permno"] != record["child_permno"]:
+        raise ValueError("Retained spin-off child marks have a different security identity")
+    days = sessions.strftime("%Y-%m-%d").tolist()
+    marks = [mark for mark in document["marks"] if record["ex_day"] <= mark["date"]]
+    if [mark["date"] for mark in marks] != days or any(
+        not _positive(mark["yahoo_open"]) or not _positive(mark["yahoo_close"]) for mark in marks
+    ):
+        raise ValueError("Spin-off child marks must cover each session through the parent exit")
+    declared = record["child_distributions"]
+    payouts = {item["ex_day"]: item["per_share"] for item in declared}
+    actions = document["yahoo_actions"]
+    if (
+        len(payouts) != len(declared)
+        or set(payouts).difference(days)
+        or set(actions).difference({"dividends"})
+        or payouts != {day: item["amount"] for day, item in actions.get("dividends", {}).items()}
+    ):
+        raise ValueError("Spin-off child cash distributions differ from the retained tape")
+    return {mark["date"]: (mark["yahoo_open"], mark["yahoo_close"]) for mark in marks}
+
+
+def _matched_spin_off(
+    row: dict[str, Any],
+    coverage: dict[str, Any] | None,
+    actions: list[dict[str, Any]],
+    spin_offs: list[tuple[SpinOff, dict[str, Any]]],
+) -> tuple[SpinOff, dict[str, Any]] | None:
+    """Join the sourced action to the corroborated price change and its accounting blocker."""
+    if coverage is None:
+        return None
+    for spin_off, record in spin_offs:
+        if (
+            _security(record) != _security(row)
+            or record["resolved_blocker"] not in coverage["blockers"]
+        ):
+            continue
+        ex_day = record["ex_day"]
+        if not any(
+            item["ex_day"] == ex_day
+            and item["kind"] == "unsupported"
+            and item["description"] == record["resolved_blocker"]
+            for item in actions
+        ):
+            continue
+        for adjustment in row["yahoo_later_share_adjustments"]:
+            proof = adjustment.get("independent_price_adjustment") or {}
+            if (
+                adjustment["date"] == ex_day
+                and proof.get("event_type") == "spin_off"
+                and proof.get("child_shares_per_parent") == spin_off.ratio
+                and proof.get("child_price") == spin_off.value_per_child
+                and _spin_off_factor_matches(proof)
+                and (
+                    _independent_adjustment(
+                        row, adjustment, {(row["issuer_cik"], row["crsp_permno"], ex_day): proof}
+                    )
+                    or {}
+                ).get("corroborated")
+            ):
+                return spin_off, record
+    return None
 
 
 def _accounting_bundle(
@@ -1228,6 +1365,7 @@ def _verify_holding(
     bars: dict[str, Any],
     adjustments: list[dict[str, Any]],
     actions: list[dict[str, Any]],
+    resolved_spin_off_day: str | None = None,
 ) -> tuple[dict[str, tuple[float, float]], list[str], list[dict[str, Any]]]:
     """Reconcile marks and every provider cash and share observation during a holding."""
     first, last = row["entry_day"], row["exit_day"]
@@ -1260,12 +1398,14 @@ def _verify_holding(
     issues, marks, cash_observations = [], {}, []
     cash = {action["ex_day"]: action for action in actions if action["kind"] == "cash"}
     for action in pinned:
-        if action["date"] <= last:
+        if action["date"] <= last and action["date"] != resolved_spin_off_day:
             kind = (action.get("independent_price_adjustment") or {}).get("event_type")
             detail = kind or "unclassified provider share adjustment"
             issues.append(f"{action['date']}: {detail} (provider price factor {action['ratio']})")
     for action in actions:
-        if action["kind"] != "cash":
+        if action["kind"] != "cash" and not (
+            action["kind"] == "unsupported" and action["ex_day"] == resolved_spin_off_day
+        ):
             detail = action.get("description") or f"share split {action.get('ratio')}"
             issues.append(f"{action['ex_day']}: unsupported holding action: {detail}")
     session_days = sessions.strftime("%Y-%m-%d")
@@ -1331,6 +1471,7 @@ def verified_stock_inputs(
     sessions: pd.DatetimeIndex,
     ended: dict[str, date],
     bundle: Path | None,
+    spin_off_bundle: Path | None = None,
 ) -> VerifiedStockInputs:
     """Check the registered quotes and cash action evidence without running any score."""
     price_path = study / "_stock_price_gap_recovery.json"
@@ -1366,6 +1507,15 @@ def verified_stock_inputs(
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         bundle_error = str(exc)
 
+    spin_offs, accepted_spin_offs, accepted_records, child_cash = [], [], [], []
+    spin_off_proof = spin_off_error = None
+    if spin_off_bundle is not None:
+        try:
+            spin_off_proof = _source_record(spin_off_bundle)
+            spin_offs = _read_spin_offs(spin_off_bundle)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            spin_off_error = str(exc)
+
     captures = {}
     all_marks = {}
     securities = {}
@@ -1390,7 +1540,33 @@ def verified_stock_inputs(
             action for action in actions.get(security, []) if start < action["ex_day"] <= finish
         ]
         cash_observations = []
+        holding_sessions = sessions[(sessions >= _day(start)) & (sessions <= _day(finish))]
+        resolved_day = None
         try:
+            matched = _matched_spin_off(row, coverage, holding_actions, spin_offs)
+            if matched is not None:
+                spin_off, record = matched
+                child = spin_off.child
+                child_security = record["child_issuer_cik"], record["child_permno"], child
+                child_sessions = holding_sessions[holding_sessions >= spin_off.ex_day]
+                child_marks = _spin_off_child_marks(record, child_sessions)
+                if child_sessions.empty or child_sessions[0] != spin_off.ex_day:
+                    raise ValueError("Spin-off ex-day must be an exact session during the holding")
+                if securities.setdefault(child, child_security) != child_security:
+                    raise ValueError(f"Conflicting security identity for spin-off child {child}")
+                ticker_marks = all_marks.setdefault(child, {})
+                if any(
+                    day in ticker_marks and ticker_marks[day] != mark
+                    for day, mark in child_marks.items()
+                ):
+                    raise ValueError(f"Conflicting marks for spin-off child {child}")
+                ticker_marks.update(child_marks)
+                for payment in record["child_distributions"]:
+                    child_cash.append({**payment, "kind": "cash", "symbol": child})
+                resolved_day = record["ex_day"]
+                issues.remove(record["resolved_blocker"])
+                accepted_spin_offs.append(spin_off)
+                accepted_records.append(record)
             if key not in captures:
                 for proof in (capture["file"], capture["raw_response"]):
                     _pinned_file(Path(proof["path"]), proof)
@@ -1398,10 +1574,11 @@ def verified_stock_inputs(
             bars, adjustments = captures[key]
             marks, observations, cash_observations = _verify_holding(
                 row,
-                sessions[(sessions >= _day(start)) & (sessions <= _day(finish))],
+                holding_sessions,
                 bars,
                 adjustments,
                 holding_actions,
+                resolved_day,
             )
             ticker_marks = all_marks.setdefault(symbol, {})
             for day, mark in marks.items():
@@ -1430,11 +1607,21 @@ def verified_stock_inputs(
         closes[symbol] = pd.Series([mark[1] for mark in marks.values()], index=indexed)
     unresolved = sum(row["disposition"] == "unresolved_exit" for row in exclusions)
     passed = sum(not row["failed_checks"] for row in checks)
+    spin_off_evidence = {}
+    if spin_off_bundle is not None:
+        if not spin_off_error and len(accepted_spin_offs) != len(spin_offs):
+            spin_off_error = "Spin-off records did not match the corroborated holding actions"
+        spin_off_evidence = {
+            "spin_off_bundle": spin_off_proof,
+            "spin_off_bundle_error": spin_off_error,
+            "spin_offs": accepted_records,
+        }
     return VerifiedStockInputs(
         pd.DataFrame(opens).reindex(sessions),
         pd.DataFrame(closes).reindex(sessions),
         rows,
-        [action for group in actions.values() for action in group if action["kind"] == "cash"],
+        [action for group in actions.values() for action in group if action["kind"] == "cash"]
+        + child_cash,
         {
             "price_evidence": price_proof,
             "action_bundle": bundle_proof,
@@ -1452,8 +1639,11 @@ def verified_stock_inputs(
             "passed": len(rows) >= MINIMUM_VERIFIED
             and not unresolved
             and not bundle_error
+            and not spin_off_error
             and passed == len(rows),
+            **spin_off_evidence,
         },
+        tuple(accepted_spin_offs),
     )
 
 

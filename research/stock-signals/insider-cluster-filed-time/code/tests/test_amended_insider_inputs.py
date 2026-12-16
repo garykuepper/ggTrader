@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, TextIO
@@ -12,6 +13,8 @@ import insider_amended_inputs as inputs
 import insider_stock_sources as sources
 import pandas as pd
 import pytest
+
+from ggTrader.utils.manifest import file_record
 
 pytestmark = pytest.mark.study
 
@@ -329,6 +332,203 @@ def test_spin_off_corroboration_requires_the_pinned_parent_close() -> None:
     assert not inputs._independent_adjustment(row, {**action, "ratio": 1.34}, records)[
         "corroborated"
     ]
+
+
+@pytest.fixture
+def spin_off_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, dict[str, Any], pd.DatetimeIndex]:
+    """Build an offline holding with a corroborated spin-off and bound source files."""
+    folder = inputs.STUDY
+    pinned = json.loads((folder / "_stock_price_gap_recovery.json").read_text())
+    row = pinned["events"][57]
+    sessions = pd.bdate_range(row["entry_day"], row["exit_day"], tz="UTC")
+    adjustment = row["yahoo_later_share_adjustments"][0]
+    ex_day = adjustment["date"]
+    dates = sessions.strftime("%Y-%m-%d")
+    bars = {
+        day: {
+            "open": 100.0,
+            "close": 100.0,
+            "adjusted_close": 99.0 if day == dates[0] else 100.0,
+            "cash_dividend": 1.0 if day == dates[1] else 0.0,
+            "chart_cash_dividend": 1.0 if day == dates[1] else 0.0,
+        }
+        for day in dates
+    }
+    for side, day in (("entry", dates[0]), ("exit", dates[-1])):
+        endpoint = row[side]
+        factor = endpoint["share_adjustment_factor"]
+        bars[day]["chart_timestamp"] = endpoint["yahoo_chart_timestamp"]
+        endpoint.update(
+            yahoo_open=100.0,
+            yahoo_close=100.0,
+            crsp_close=100.0 * factor,
+            yahoo_close_in_candidate_traded_units=100.0 * factor,
+            candidate_as_traded_open=100.0 * factor,
+        )
+    source = tmp_path / "source.txt"
+    source.write_text("Issuer distribution, NYSE ex-date and child dividend")
+    citation = {**file_record(source), "url": "https://example.org/issuer", "locator": "Notice"}
+    for field in ("file", "raw_response"):
+        row["yahoo_capture"][field] = file_record(source)
+    monkeypatch.setattr(inputs, "_price_rows", lambda *_: ([row], []))
+    monkeypatch.setattr(
+        inputs, "_endpoint_prices", lambda *_, **__: (bars, row["yahoo_later_share_adjustments"])
+    )
+    monkeypatch.setattr(inputs, "MINIMUM_VERIFIED", 1)
+    pinned["minimum_verified"] = 1
+    price_path = tmp_path / "_stock_price_gap_recovery.json"
+    price_path.write_text(json.dumps(pinned))
+    monkeypatch.setattr(
+        inputs, "PRICE_RECOVERY_SHA256", sha256(price_path.read_bytes()).hexdigest()
+    )
+    (tmp_path / "_event_coverage.json").write_bytes((folder / "_event_coverage.json").read_bytes())
+    mark_path = tmp_path / "marks.json"
+    child_ex = "2019-05-09"
+    mark_path.write_text(
+        json.dumps(
+            {
+                "symbol": "WAB",
+                "permno": 81677,
+                "yahoo_actions": {"dividends": {child_ex: {"amount": 0.12}}},
+                "marks": [
+                    {"date": day, "yahoo_open": 76.0, "yahoo_close": 74.0}
+                    for day in dates
+                    if ex_day <= day
+                ],
+            }
+        )
+    )
+    security = {key: row[key] for key in ("issuer_cik", "crsp_permno", "symbol")}
+    description = "The independently identified spin-off needs a sourced accounting record."
+    cash_bundle = {
+        "price_recovery_sha256": inputs.PRICE_RECOVERY_SHA256,
+        "sources": [{**citation, "id": "issuer"}],
+        "holdings": [
+            {
+                **security,
+                "entry_index": row["index"],
+                "entry_day": row["entry_day"],
+                "exit_day": row["exit_day"],
+                "coverage": "unresolved",
+                "blockers": [description],
+                "source_ids": ["issuer"],
+            }
+        ],
+        "actions": [
+            {
+                **security,
+                "source_id": "issuer",
+                "locator": "Notice",
+                "ex_day": dates[1],
+                "kind": "cash",
+                "pay_day": dates[2],
+                "per_share": 1.0,
+            },
+            {
+                **security,
+                "source_id": "issuer",
+                "locator": "Notice",
+                "ex_day": ex_day,
+                "kind": "unsupported",
+                "description": description,
+            },
+        ],
+    }
+    (tmp_path / "cash.json").write_text(json.dumps(cash_bundle))
+    return (
+        tmp_path / "spin-offs.json",
+        {
+            **security,
+            "child": "WAB",
+            "child_issuer_cik": 943452,
+            "child_permno": 81677,
+            "ex_day": ex_day,
+            "ratio": 0.005371,
+            "value_per_child": 78.06,
+            "cash_per_child": 72.77,
+            "cash_pay_day": "2019-03-01",
+            "evidence_level": "modeled_assumption",
+            "cash_assumption_url": "https://example.org/reported-settlement",
+            "resolved_blocker": description,
+            "sources": [citation],
+            "child_marks": {
+                **file_record(mark_path),
+                "url": "https://example.org/crsp",
+                "locator": "Verified child marks",
+            },
+            "child_distributions": [
+                {"ex_day": child_ex, "pay_day": "2019-05-24", "per_share": 0.12, "source": citation}
+            ],
+        },
+        sessions,
+    )
+
+
+def test_spin_off_record_clears_the_matching_holding(
+    spin_off_bundle: tuple[Path, dict[str, Any], pd.DatetimeIndex],
+) -> None:
+    """A sourced spin-off clears the holding and supplies child quotes and late cash."""
+    path, record, sessions = spin_off_bundle
+    cash = path.parent / "cash.json"
+    baseline = inputs.verified_stock_inputs(path.parent, [], sessions, {}, cash)
+    assert baseline.evidence["unverified_holding_action_coverage"] == 1
+    assert "spin_offs" not in baseline.evidence
+    assert "WAB" not in baseline.opens
+
+    path.write_text(json.dumps([record]))
+    (action,) = inputs.load_spin_offs(path)
+    verified = inputs.verified_stock_inputs(path.parent, [], sessions, {}, cash, path)
+    assert verified.evidence["passed"]
+    assert verified.evidence["holding_checks"][0]["failed_checks"] == []
+    assert (
+        verified.evidence["holding_checks"][0]["provider_cash_observations"][0][
+            "provider_cash_basis"
+        ]
+        == "as_traded"
+    )
+    assert verified.spin_offs == (action,)
+    assert verified.opens["WAB"].first_valid_index() == action.ex_day
+    assert verified.closes.at[sessions[-1], "WAB"] == 74.0
+    child_cash = next(payment for payment in verified.distributions if payment["symbol"] == "WAB")
+    assert (child_cash["per_share"], child_cash["pay_day"]) == (0.12, "2019-05-24")
+
+
+@pytest.mark.parametrize("field", ["ratio", "ex_day", "sha256"])
+def test_spin_off_record_with_wrong_ratio_date_or_fingerprint_stays_blocked(
+    spin_off_bundle: tuple[Path, dict[str, Any], pd.DatetimeIndex], field: str
+) -> None:
+    """Wrong entitlement terms or tampered evidence cannot clear GE."""
+    path, record, sessions = spin_off_bundle
+    if field == "sha256":
+        record["sources"][0]["sha256"] = "0" * 64
+    else:
+        record[field] = 0.02 if field == "ratio" else "2019-02-27"
+    path.write_text(json.dumps([record]))
+    verified = inputs.verified_stock_inputs(
+        path.parent, [], sessions, {}, path.parent / "cash.json", path
+    )
+    assert not verified.evidence["passed"]
+    assert verified.evidence["unverified_holding_action_coverage"] == 1
+    assert not verified.spin_offs
+    if field == "sha256":
+        assert "Retained source fingerprint differs" in verified.evidence["spin_off_bundle_error"]
+
+
+def test_spin_off_record_for_another_issuer_clears_nothing(
+    spin_off_bundle: tuple[Path, dict[str, Any], pd.DatetimeIndex],
+) -> None:
+    """The same date, ratio and ticker cannot transfer proof between issuers."""
+    path, record, sessions = spin_off_bundle
+    path.write_text(json.dumps([{**record, "issuer_cik": 42}]))
+    verified = inputs.verified_stock_inputs(
+        path.parent, [], sessions, {}, path.parent / "cash.json", path
+    )
+    assert not verified.evidence["passed"]
+    assert verified.evidence["unverified_holding_action_coverage"] == 1
+    assert not verified.spin_offs
+    assert "WAB" not in verified.opens
 
 
 def test_recovery_carries_only_dated_archive_diagnostics_from_the_pinned_baseline() -> None:

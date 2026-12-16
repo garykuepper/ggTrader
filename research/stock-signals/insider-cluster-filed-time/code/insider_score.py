@@ -62,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="independent corporate action evidence for the registered stock holdings",
     )
+    parser.add_argument("--spin-offs", type=Path, help="sourced stock spin-off accounting bundle")
     parser.add_argument(
         "--preflight-only", action="store_true", help="check inputs without scoring"
     )
@@ -223,6 +224,7 @@ def run_score(args: argparse.Namespace, folder: Path) -> dict[str, Any]:
             sessions.tz_localize("UTC"),
             last_days,
             args.cash_distribution_evidence,
+            args.spin_offs,
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         result["input_checks"]["verified_stock_inputs"] = {"passed": False, "error": str(exc)}
@@ -239,6 +241,8 @@ def run_score(args: argparse.Namespace, folder: Path) -> dict[str, Any]:
             failures.append(f"{checks['unresolved_exits']} verified opens have no verified exit.")
         if checks["action_bundle_error"]:
             failures.append(f"Stock action evidence failed: {checks['action_bundle_error']}")
+        if spin_off_error := checks.get("spin_off_bundle_error"):
+            failures.append(f"Stock spin-off evidence failed: {spin_off_error}")
         if checks["unverified_holding_action_coverage"]:
             failures.append(
                 f"{checks['unverified_holding_action_coverage']} price-verified holdings have "
@@ -300,6 +304,7 @@ def _score_verified(
         closes,
         {symbol: pd.Timestamp(day, tz="UTC") for symbol, day in ended.items()},
         tuple(Distribution(*action) for action in [*actions, *spy_actions]),
+        spin_offs=verified.spin_offs,
     )
     identities = {
         (row["issuer_cik"], row["filing_accession"], row["entry_day"]) for row in verified.rows

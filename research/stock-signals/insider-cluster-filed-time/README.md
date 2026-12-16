@@ -8,8 +8,9 @@ The targeted standard yfinance capture and independent corporate-action
 checks brought the study to **120 of 146 verified opening and exit price
 pairs**, exactly the registered minimum. SPY passed its earlier price
 check. The accounting follow-up cleared **119 of 120 holdings** and verified
-all **213 cash payments**. The GE–Wabtec spin-off remains the sole accounting
-blocker.
+all **213 cash payments**. GE–Wabtec was the sole blocker in that preflight.
+The score book and [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
+passed targeted checks. The evidence-only preflight with the bundle is pending.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
