@@ -1,0 +1,13 @@
+[Unit]
+Wants=network-online.target
+After=network-online.target
+Description=ggTrader C8 Dec 18 SPY and SSO Q4 declaration one-shot Telegram reminder
+
+[Service]
+Type=oneshot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/ggTrader/src
+WorkingDirectory=%h/ggTrader
+ExecStart=%h/ggTrader/.venv/bin/python -c "from ggTrader.paper.notifier import TelegramNotifier; nl = chr(10); msg = nl.join(['<b>C8 Q4 SPY/SSO Declaration Check (Dec 18)</b>', 'SPY normally goes ex-dividend for Q4 on the 3rd Friday of December (check SSO as well).', '', '- Check that the captured SPY and SSO records in the C8 ledger have <code>declaration_date</code> and <code>record_date</code>.', '- If Massive omits them, attach an attested State Street (SPY) or ProShares (SSO) declaration record to <code>data/c8_option_a/prospective-c8-2026-12-10</code> before year end.', '- Ask the agent to run this check.']); assert TelegramNotifier().send(msg)"
+StandardOutput=journal
+StandardError=journal

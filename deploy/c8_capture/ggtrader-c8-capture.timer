@@ -1,0 +1,10 @@
+[Unit]
+Description=Run ggTrader C8 Option A daily capture after Massive 20:15 ET release
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 20:30:00 America/New_York
+Persistent=false
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,22 @@
 # Changelog
 
+- 2026-12-16 UTC. C8 daily ledger check, dual lock helper, and deploy unit copies built (Forward
+  operations plan, Task 1 Steps 1 to 4). Added
+  `research/allocation/sso-allocation-review/code/c8_ledger_check.py`, `c8_capture_lock.py`,
+  `code/tests/test_c8_ledger_check.py` (18 targeted tests passing, covering all 9 required checks
+  plus edge cases), and `deploy/c8_capture/` unit copies (`ggtrader-c8-capture.service` with
+  `OnFailure=`, `ggtrader-c8-capture.timer`, `ggtrader-c8-ledger-check.service/.timer`, and
+  `ggtrader-c8-ledger-check-alert.service`). Zero pinned files were modified by this change;
+  all 3 C8 study files (`option_a_pilot.py`, `run.py`, `metrics.py`) match the registration
+  SHA-256 hashes, while the 4 shared `src/ggTrader/lab/` files already differed on `main` from
+  C8's 2026-12-10 registration after later B5 completion commits (`382e3f6a` through `2dc12121`),
+  which the check will report on live runs until amended or acknowledged. Self-reviewed; live
+  systemd install, first live ledger run, independent review and merge remain pending manager
+  action.
+- 2026-12-16 UTC. C8 Q4 declaration reminder staged (Forward operations plan, Task 4 Step 1). Added
+  `deploy/c8_capture/ggtrader-c8-q4-reminder.service` and `.timer` (`2026-12-18 21:00:00
+  America/New_York`, after the 20:30 Eastern capture) with SPY and SSO wording matching B5's
+  reminder pattern. Live systemd install and reload remain pending manager review and deployment.
 - 2026-12-15 UTC. B5 and C8 forward operations plan written (no code changed). C8 has only a capture
   timer, while B5 has a daily ledger check, alerts, ledger backups and receipt intake. The
   [plan](superpowers/plans/2026-12-15-b5-c8-forward-operations.md) brings C8 to B5's standard, adds a
