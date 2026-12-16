@@ -40,7 +40,7 @@ Both registrations stand. Changing a value needs a written, dated owner amendmen
 | Stage | Covers | Calendar | Status |
 |---|---|---|---|
 | Stage 1 (Collect daily) | Timers append prices and dividends | `2026-12-10` to `2027-09-30` | Running |
-| Stage 2 (Bring C8 to B5's standard) | Tasks 1 to 3 | Before the first C8 payout is due | Planned |
+| Stage 2 (Bring C8 to B5's standard) | Tasks 1 to 3 | Before the first C8 payout is due | Running |
 | Stage 3 (Stay healthy) | Daily check, monthly plumbing replays | Through `2027-09-30` | Planned |
 | Stage 4 (Score window ends) | Last capture, ledger frozen | `2027-09-30` | Planned |
 | Stage 5 (Settle taxes) | Receipts, tax-character rows | `2027-10-01` to `2028-06-30` | Planned |
@@ -75,10 +75,10 @@ Both registrations stand. Changing a value needs a written, dated owner amendmen
 - Produces: `check_ledger(ledger_root: Path, pin_file: Path, registration: dict, repo_root: Path, today: date, *, acknowledged: list[str] | None = None) -> list[str]` (empty list means healthy) and `main(argv: list[str]) -> int` (exit `0` healthy, `1` problems). `c8_capture_lock.capture_lock(ledger_root: Path)` takes both locks.
 - Checks, for every NYSE session from `2026-12-09` (the signal baseline) to the day before `today`, capped at the terminal cutoff date: SPY and SSO prices stamped at or after the close; evening action coverage (`split` and `distribution`); pin and hash chain; every pinned file hash in the C8 registration; payouts past their pay date with no receipt; live unit files equal to the `deploy/c8_capture/` copies. A lock held by a running capture prints `skipped: capture in progress` and exits `0`.
 
-- [ ] **Step 1 (Planned) — Write the failing tests.** `test_healthy_ledger_returns_empty`, `test_missing_session_is_named`, `test_price_before_close_is_rejected`, `test_holiday_and_early_close_are_not_gaps`, `test_split_without_action_coverage_fails`, `test_unit_drift_is_reported`, `test_acknowledged_problem_is_reported_not_failed`, `test_busy_lock_skips_with_exit_zero`, `test_pinned_file_hash_change_is_reported`. Build fixtures by copying the B5 check's test helpers.
-- [ ] **Step 2 (Planned) — Run them and confirm they fail.** Run `scripts/run_tests.sh research/allocation/sso-allocation-review/code/tests/test_c8_ledger_check.py`. Expected: failures naming `check_ledger` as undefined.
-- [ ] **Step 3 (Planned) — Implement the module, lock helper and unit files.** Use B5's rules for what counts as late, skipped or acknowledged. Telegram alerts go through `OnFailure` units, not the script.
-- [ ] **Step 4 (Planned) — Run the tests, Ruff and `scripts/study.py check research/allocation/sso-allocation-review`.** Expected: all pass.
+- [x] **Step 1 (Done) — Write the failing tests.** `test_healthy_ledger_returns_empty`, `test_missing_session_is_named`, `test_price_before_close_is_rejected`, `test_holiday_and_early_close_are_not_gaps`, `test_split_without_action_coverage_fails`, `test_unit_drift_is_reported`, `test_acknowledged_problem_is_reported_not_failed`, `test_busy_lock_skips_with_exit_zero`, `test_pinned_file_hash_change_is_reported`. Build fixtures by copying the B5 check's test helpers.
+- [x] **Step 2 (Done) — Run them and confirm they fail.** Run `scripts/run_tests.sh research/allocation/sso-allocation-review/code/tests/test_c8_ledger_check.py`. Expected: failures naming `check_ledger` as undefined.
+- [x] **Step 3 (Done) — Implement the module, lock helper and unit files.** Use B5's rules for what counts as late, skipped or acknowledged. Telegram alerts go through `OnFailure` units, not the script.
+- [x] **Step 4 (Done) — Run the tests, Ruff and `scripts/study.py check research/allocation/sso-allocation-review`.** Expected: all pass.
 - [ ] **Step 5 (Planned) — Install and run once by hand.** Copy the units to `~/.config/systemd/user/`, run `systemctl --user daemon-reload`, enable the check timer, and run `c8_ledger_check.py` against the live ledger. Expected: exit `0`. Do not run it between `20:15` and `20:45` Eastern, when the capture may hold the lock.
 - [ ] **Step 6 (Planned) — One independent review, then merge to the owner's checkout.** The timers run files from `/home/flynn/ggTrader`, so the script must be there first.
 
