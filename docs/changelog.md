@@ -4946,3 +4946,7 @@ question in milliseconds.
 
 - Merged `ac569c11` and installed the C8 daily ledger check (Mon to Fri 08:00 Eastern), its failure alert and the corrected Dec 18 reminder (now 21:00 Eastern, after the capture). The live capture unit now alerts on failure.
 - First live run: chain, sessions, prices and coverage pass. It fails on four shared files (`etf_provider_adapter.py`, `massive_c8_client.py`, `research_accounting.py`, `research_accounting_journal.py`) whose hashes differ from the registration, because B5 commits landed after C8 registered. Needs a dated owner amendment. One independent review (Claude, read only) found no Critical or Important issues.
+
+## 2026-12-16: C8 amendment for four shared files
+
+- Owner approved a dated amendment (`_sso_allocation_prospective_amendments.json`) recording the new fingerprints of four shared files changed by B5 after C8 registered. The registration is unchanged. Evidence: all 86 changed sections compared (0 change C8 results) and 130 C8 tests passed. The daily check accepts each amended fingerprint only for its exact registered value.

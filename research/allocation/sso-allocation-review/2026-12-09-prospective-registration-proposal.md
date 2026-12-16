@@ -182,3 +182,11 @@ Final prospective registration was approved on `2026-12-10T02:26:26+00:00` and r
   deferred unless attested opening lots are separately supplied.
 - Operational reminder: attach an attested October–December issuer `declaration` record for
   upcoming December `SPY` Q4 ex-dates (~`2026-12-18`).
+
+## Owner-approved amendment: four shared files changed by B5 — 2026-12-16
+
+After C8 registered on 2026-12-09, B5 work changed four shared files that the C8 capture and replay also use: `etf_provider_adapter.py`, `massive_c8_client.py`, `research_accounting.py` and `research_accounting_journal.py`. The registered fingerprints (SHA-256 hashes) no longer matched, and the daily check began failing.
+
+A read-only comparison of all 86 changed sections found 64 that only add B5 behaviour, 22 that keep C8 behaviour the same, and none that change what C8 captures or how it scores. The C8 study tests and the two shared C8 test files then passed on the new code (130 passed), including the test that compares the frozen C8 result with the stored fixture. The comparison was by reading and by those tests; it was not a replay of the live ledger.
+
+The owner approved recording the new fingerprints on 2026-12-16. The registration file is not edited. The old and new fingerprints are in `_sso_allocation_prospective_amendments.json`, and the daily check accepts each new fingerprint only for the exact registered value it replaces. Any further change to these files is flagged again. `etf_provider_contract.py` also changed and is recorded there for the record.

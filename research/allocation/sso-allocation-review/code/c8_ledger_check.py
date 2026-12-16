@@ -36,6 +36,7 @@ SYMBOLS = ("SPY", "SSO")
 SESSION_CUTOFF_HMS = (23, 59, 59)
 DEPLOY_SUBDIR = Path("deploy") / "c8_capture"
 UNIT_SUFFIXES = (".service", ".timer")
+AMENDMENTS_FILENAME = "_sso_allocation_prospective_amendments.json"
 # The one-shot reminder is removed after use, so its absence is not drift.
 ONE_SHOT_UNIT_MARKER = "q4-reminder"
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
@@ -93,6 +94,26 @@ def _load_registration(registration: Path | Mapping[str, Any]) -> Mapping[str, A
     if isinstance(registration, Mapping):
         return registration
     raise TypeError("registration must be a dict or Path")
+
+
+def _amended_hashes(registration: Path | Mapping[str, Any]) -> dict[str, set[str]]:
+    """Read owner-approved hash amendments that sit beside the registration file.
+
+    An amendment only counts for a file whose registered hash it names, so it cannot
+    hide a change to some other version of that file.
+    """
+    if not isinstance(registration, Path):
+        return {}
+    path = registration.with_name(AMENDMENTS_FILENAME)
+    if not path.exists():
+        return {}
+    registered = _load_registration(registration)["provenance"]["code_sha256"]
+    accepted: dict[str, set[str]] = {}
+    for amendment in json.loads(path.read_text())["amendments"]:
+        for name, entry in amendment["files"].items():
+            if registered.get(name) == entry["registered"]:
+                accepted.setdefault(name, set()).add(entry["amended"])
+    return accepted
 
 
 def _check_unit_drift(repo_root: Path, systemd_user_dir: Path) -> list[str]:
@@ -393,13 +414,14 @@ def check_ledger(  # noqa: PLR0913
         hashes = registered["provenance"]["code_sha256"]
         if not isinstance(hashes, dict) or not hashes:
             raise ValueError("empty code hash map")
+        amended = _amended_hashes(registration)
         for name, expected in hashes.items():
             try:
                 actual = hashlib.sha256((repo_root / name).read_bytes()).hexdigest()
             except OSError as exc:
                 problems.append(f"Pinned file {name} cannot be read: {exc}")
                 continue
-            if actual != expected:
+            if actual != expected and actual not in amended.get(name, set()):
                 problems.append(f"Pinned file hash changed: {name}")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raw_problems = [f"Invalid registration: {exc}"]

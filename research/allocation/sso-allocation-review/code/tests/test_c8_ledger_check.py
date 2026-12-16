@@ -314,6 +314,39 @@ def test_pinned_file_hash_change_is_reported(ledger: dict[str, Any]) -> None:
     assert any("pinned.py" in issue for issue in issues)
 
 
+def _write_amendment(ledger: dict[str, Any], registered: str, amended: str) -> None:
+    """Write an amendments file beside the registration for the fixture's pinned file."""
+    entry = {"registered": registered, "amended": amended}
+    amendments = {"amendments": [{"id": "test", "files": {"pinned.py": entry}}]}
+    (ledger["registration_file"].with_name(check_module.AMENDMENTS_FILENAME)).write_text(
+        json.dumps(amendments)
+    )
+
+
+def test_amended_pinned_hash_is_accepted_but_later_change_is_not(ledger: dict[str, Any]) -> None:
+    """An approved amendment accepts exactly its new hash; any further edit is reported."""
+    registered = ledger["registration"]["provenance"]["code_sha256"]["pinned.py"]
+    pinned = ledger["repo_root"] / "pinned.py"
+    pinned.write_text("amended")
+    amended = hashlib.sha256(b"amended").hexdigest()
+    registration = ledger["registration_file"]
+    args = (ledger["ledger_root"], ledger["pin_file"], registration, ledger["repo_root"])
+    assert any("pinned.py" in i for i in check_module.check_ledger(*args, ledger["today"]))
+    _write_amendment(ledger, registered, amended)
+    assert check_module.check_ledger(*args, ledger["today"]) == []
+    pinned.write_text("amended again")
+    assert any("pinned.py" in i for i in check_module.check_ledger(*args, ledger["today"]))
+
+
+def test_amendment_for_another_registered_hash_is_ignored(ledger: dict[str, Any]) -> None:
+    """An amendment naming a different registered hash does not excuse the file."""
+    (ledger["repo_root"] / "pinned.py").write_text("amended")
+    _write_amendment(ledger, "0" * 64, hashlib.sha256(b"amended").hexdigest())
+    args = (ledger["ledger_root"], ledger["pin_file"], ledger["registration_file"])
+    issues = check_module.check_ledger(*args, ledger["repo_root"], ledger["today"])
+    assert any("pinned.py" in issue for issue in issues)
+
+
 def test_pin_mismatch_is_reported(ledger: dict[str, Any]) -> None:
     """A mismatched sidecar ledger pin fails the check."""
     ledger["pin_file"].write_text(json.dumps(ledger_pin([])))

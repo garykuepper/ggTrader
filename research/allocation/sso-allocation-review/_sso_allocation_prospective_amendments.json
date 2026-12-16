@@ -1,0 +1,47 @@
+{
+  "study": "sso-allocation-review",
+  "amendments": [
+    {
+      "id": "2026-12-16-shared-lab-files-after-b5",
+      "date": "2026-12-16",
+      "approved_by": "owner, in plain words, 2026-12-16",
+      "reason": "B5 commits 382e3f6a, a8bb2f6a, 89b8cec2, 2b15df9e and 2dc12121 changed four shared files after C8 registered (2026-12-09). The live C8 capture and the final replay run the new versions.",
+      "evidence": {
+        "method": "Read-only comparison of all 86 changed sections from commit b5b4d4c7 to the amendment commit, tracing the C8 capture and replay call paths; then the C8 study tests and the two shared C8 test files were run on the new code (130 passed, including the frozen-result fixture test).",
+        "sections_b5_only": 64,
+        "sections_behaviour_preserving": 22,
+        "sections_changing_c8_results": 0,
+        "comparison_was_by_reading_only_plus_tests": true
+      },
+      "files": {
+        "src/ggTrader/lab/etf_provider_adapter.py": {
+          "registered": "a4f71101e679a562ba0c00e4bdb3a7f87bc68d560067cfcd00f79bfdf1e3e3c6",
+          "amended": "031623d5a370099ab47423e7cd9e3e824c7a04a56166e89edd3c452c080d5c4c"
+        },
+        "src/ggTrader/lab/massive_c8_client.py": {
+          "registered": "694c728cf75b9917a4b00574999c6cfa43838909e06abecd178a5d10bf7ad226",
+          "amended": "f02135b82ce30a33a9eb79877882ca3715c097a60a36c33247cd5746a1d6223c"
+        },
+        "src/ggTrader/lab/research_accounting.py": {
+          "registered": "631975c9a644d50eae58ee2faf6c9a43552edcb72b8dc7cc3c240de3183dfe7e",
+          "amended": "c1916f0f4838ebfa57274a83ced3c2b9bcf0daca56f438684ea7737bbbb6efdc"
+        },
+        "src/ggTrader/lab/research_accounting_journal.py": {
+          "registered": "4a30847af36441006e02cf26d92cc245cf3890c57f15e6335d2df386aefeaecc",
+          "amended": "e44e59d8205c2eef2c6a126fba01d50d420966f4ca926e1bdb1e98ace68ab3ec"
+        }
+      },
+      "unregistered_dependency_hash": {
+        "src/ggTrader/lab/etf_provider_contract.py": "8650212fe45f209d5fb39953781b9f1a7ba38b7fb67d4d8293be91ff4ec15477",
+        "note": "Also changed after registration (BIL parsing, SPY parsing unchanged); not in the registered list, recorded for the record."
+      }
+    }
+  ],
+  "provenance": {
+    "kind": "owner-approved amendment record",
+    "created": "2026-12-16",
+    "base_git_sha": "36aaa456d75f9c31ca73f9ac21c56fc7983a1018",
+    "registration_file": "_sso_allocation_prospective_registration.json",
+    "registration_edited": false
+  }
+}
