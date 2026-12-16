@@ -1,9 +1,66 @@
 # Changelog
 
+- 2026-12-15 UTC. The insider GE–Wabtec evidence-only preflight for 2015-01-02
+  through 2024-12-31 cleared **120 of 120 price-verified holdings** (all 213
+  stock cash observations and the GE–Wabtec spin-off, with no remaining
+  dividend blockers on GE rows 3, 39 or 112 or Wabtec row 66) and SPY, with
+  `scoring_runs = 0`. Two review fixes preceded the clean run at `25dcd869`:
+  binding spin-off child marks to child symbol/PERMNO, ex-day eve CRSP
+  reference close (within `1e-6`) and 1% Yahoo/CRSP close agreement, and
+  gating spin-off tax-reserve funding sales to the strategy arm (95 targeted
+  insider study tests passed; 7 added). The Wabtec fractional-cash rate
+  ($72.77 on 2019-03-01) is labeled as a modeled assumption. Review was one
+  independent reviewer on the score-book change plus self-review of the rest.
+  The registered score remains unused pending lead recount, full tests, merge
+  and owner go-ahead.
+  [Preflight evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md).
+
+- 2026-12-15 UTC. The insider score book now carries whole Wabtec shares
+  with GE, reserves 20% tax on the reporting value, and keeps fractional
+  cash unavailable until the modeled payment date. The 35 targeted score
+  tests passed. The optional `--spin-offs` bundle verifies the retained
+  sources and supplies 59 Wabtec sessions and the May dividend. The
+  evidence-only preflight for 2015-01-02 through 2024-12-31 is pending.
+  [Accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md).
+
+- 2026-12-15 UTC. The GE–Wabtec fractional-payment search found reports of
+  a March 1, 2019, brokerage credit and different implied cash rates.
+  Exchange-agent settlement terms remain unverified. The 2015-01-02 through
+  2024-12-31 insider comparison remains unscored.
+  [Search evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-ge-wabtec-followup.md#follow-up-search-for-fractional-proceeds).
+
+- 2026-12-15 UTC. The insider accounting follow-up for 2015-01-02 through
+  2024-12-31 verified all 213 cash payments and cleared 119 of 120 holdings.
+  The GE–Wabtec spin-off still blocks scoring.
+  [Follow-up](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-followup.md).
+
+- 2026-12-15 UTC. The insider accounting preflight cleared 30 of 120
+  price-verified holdings for 2015-01-02 through 2024-12-31. Stock cash
+  evidence and the GE spin-off blocked scoring. The SPY checks passed.
+  [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-preflight.md).
+
+- 2026-12-15 UTC. The insider stock price check verified 120 of 146 entries
+  from 2015-01-02 through 2024-12-31. Independent corporate-action records and
+  one targeted standard yfinance capture recovered 19 price pairs. Accounting
+  is pending and the study remains unscored. [Price evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-price-gap-recovery.md).
+
+- 2026-12-15 UTC. The standard yfinance capture can select the six tickers with
+  missing quotes and linked CRSP closes from the pinned insider verification.
+  [Recovery plan](superpowers/plans/2026-12-14-insider-price-gap-recovery.md).
+
+- 2026-12-14. The insider price check rehashed the retained capture and linked
+  20 additional pairs of CRSP closing prices using dated issuer and security
+  evidence. Across 2015-01-02 through 2024-12-31, 115 pairs matched both closes
+  within 1% after restoring share units and 101 verified the exact opening and
+  exit prices. The study fell 19 short of the price gate and remains unscored.
+  A clean rerun bound the evidence to the verifier revision and reproduced the counts.
+  [Feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md).
+
 - 2026-12-14. The insider input capture now uses the locked yfinance release
   with its default HTTP client. The capture returned prices for 85 tickers.
   The linked closing-price comparison matched at both dates for 82 possible entries
   with an opening price. Scoring remains blocked. [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md).
+  Published at `e31898dc` with green [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903).
 
 - 2026-12-14 UTC. The single authorized Yahoo capture for insider cluster buying stopped at
   17:01:38 UTC on HTTP 429 (rate limit) during setup for AAP, the first ticker. Zero stock rows

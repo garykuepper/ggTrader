@@ -1,0 +1,191 @@
+[
+  {
+    "ticker": "FAST",
+    "issuer_cik": 815556,
+    "permno": 11618,
+    "date": "2025-05-22",
+    "security_class": "common stock",
+    "event_type": "split",
+    "scope": "archived_quote_price_basis",
+    "factor": 2.0,
+    "method": "Two shares for each old share under Form 8-K Item 5.03.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/FAST-2025-8k.pdf",
+        "sha256": "f1f94205a5d6f1059ddc01f2478a0717e8f6c0859aeaa338b61311e2dbb35152",
+        "bytes": 141814,
+        "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000815556/fb01dc40-90ed-45c2-9e76-dfd84311e439.pdf",
+        "locator": "Form 8-K Item 5.03, PDF page 2. SEC accession 0000815556-25-000087.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "ticker": "GE",
+    "issuer_cik": 40545,
+    "permno": 12060,
+    "date": "2019-02-26",
+    "security_class": "common stock",
+    "event_type": "spin_off",
+    "scope": "archived_quote_price_basis",
+    "factor": 1.0403106192906235,
+    "parent_prior_close": 10.82,
+    "child_price": 78.06,
+    "child_shares_per_parent": 0.005371,
+    "method": "CRSP pre-distribution parent close / (parent close - child price × distribution ratio). Child price uses WAB regular close on 2019-02-25.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2019-exdate-box.pdf",
+        "sha256": "c364e82abe37bd7588a507524ce8ea98de33303e026010a56bb2cf9da67ded4e",
+        "bytes": 2221917,
+        "url": "https://boxoptions.com/assets/BOXOnnMemo204441.pdf",
+        "locator": "BOX Memo 19-015, page 1, NYSE ex-distribution date.",
+        "captured_date_utc": "2026-12-15"
+      },
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2019-final-ratio.html",
+        "sha256": "0b4c177648218c12d54ad5127d97cee16102265d302ae97aabcd862014b7e087",
+        "bytes": 112673,
+        "url": "https://www.ge.com/investor-relations/shareholder-services",
+        "locator": "GE Transportation Spin-off & Merger with Wabtec; final ratio.",
+        "captured_date_utc": "2026-12-15"
+      },
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2019-WAB-close.json",
+        "sha256": "2ef0aa29f3d54f537738c0edbd7826a352d1e7e7c1229a317a8a743f7e0d9d8a",
+        "bytes": 1079,
+        "url": "https://www.crsp.org/research/crsp-us-stock-databases/",
+        "locator": "Held daily load 1, PERMNO 81677, 2019-02-25. McGill load 2 maps WAB and CUSIP 92974010.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "ticker": "GE",
+    "issuer_cik": 40545,
+    "permno": 12060,
+    "date": "2023-01-04",
+    "security_class": "common stock",
+    "event_type": "spin_off",
+    "scope": "archived_quote_price_basis",
+    "factor": 1.2814919071076707,
+    "parent_prior_close": 84.98,
+    "child_price": 56.0,
+    "child_shares_per_parent": 0.3333333333333333,
+    "method": "CRSP pre-distribution parent close / (parent close - child price × distribution ratio). Child price uses GEHCV last when-issued close on 2023-01-03.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2023-ratio.pdf",
+        "sha256": "a3a291a7a5d6bf4ec1e3e1526a74adf78cf9caea900d18854ed4ce0bdfaf6d90",
+        "bytes": 143815,
+        "url": "https://www.ge.com/sites/default/files/ge-healthcare-distribution-ratio-faqs.pdf",
+        "locator": "GE HealthCare distribution FAQ, page 1, one GEHC share per three GE shares and first regular trading date.",
+        "captured_date_utc": "2026-12-15"
+      },
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2023-GEHCV-price.html",
+        "sha256": "7c11a4867010b54515b1a57df37e7b8721e3846ae8384156bec1a12a0be1c0d2",
+        "bytes": 83214,
+        "url": "https://chartexchange.com/symbol/nasdaq-gehcv/historical/",
+        "locator": "GEHCV historical prices, January 3, 2023 close.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "ticker": "GE",
+    "issuer_cik": 40545,
+    "permno": 12060,
+    "date": "2024-04-02",
+    "security_class": "common stock",
+    "event_type": "spin_off",
+    "scope": "archived_quote_price_basis",
+    "factor": 1.2557331853416638,
+    "parent_prior_close": 175.36,
+    "child_price": 142.85,
+    "child_shares_per_parent": 0.25,
+    "method": "CRSP pre-distribution parent close / (parent close - child price × distribution ratio). Child price uses GEV first NYSE regular-way open on 2024-04-02.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2024-form-8937.pdf",
+        "sha256": "245126b0d010219c0a26dc85532f84c7c3c9f2d0e1391039a0a1315d8993c8ad",
+        "bytes": 179657,
+        "url": "https://www.geaerospace.com/sites/default/files/ge-form-8937-attachment.pdf",
+        "locator": "Attachment to Form 8937 lines 14–16, shares and NYSE opening price.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "ticker": "IBM",
+    "issuer_cik": 51143,
+    "permno": 12490,
+    "date": "2021-11-04",
+    "security_class": "common stock",
+    "event_type": "spin_off",
+    "scope": "archived_quote_price_basis",
+    "factor": 1.0432977169399444,
+    "parent_prior_close": 127.13,
+    "child_price": 26.38,
+    "child_shares_per_parent": 0.2,
+    "method": "CRSP pre-distribution parent close / (parent close - child price × distribution ratio). Child price uses KD first NYSE regular-way close on 2021-11-04.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/IBM-2021-form-8937.pdf",
+        "sha256": "aada3febcf00d07666140160f5ef5ed43684089f60d62e0b6acc8b717c1f93f3",
+        "bytes": 1698562,
+        "url": "https://www.ibm.com/investor/att/pdf/Form-8937-Report-of-Organizational-Actions-Affecting-Basis-of-Securities.pdf",
+        "locator": "Attachment to Form 8937 lines 15–16, NYSE close and one-for-five distribution.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "ticker": "T",
+    "issuer_cik": 732717,
+    "permno": 66093,
+    "date": "2022-04-11",
+    "security_class": "common stock",
+    "event_type": "spin_off",
+    "scope": "archived_quote_price_basis",
+    "factor": 1.3241932410687667,
+    "parent_prior_close": 24.14,
+    "child_price": 24.43,
+    "child_shares_per_parent": 0.241917,
+    "method": "CRSP pre-distribution parent close / (parent close - child price × distribution ratio). Child price uses WBD first regular-way session mean of opening and closing prices on 2022-04-11.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/T-2022-issuer.html",
+        "sha256": "7420bf169b876e4d5b2cae004bdcf517ac2ebc929d74a0117f381f8e91f20eb1",
+        "bytes": 41279,
+        "url": "https://investors.att.com/stockholder-services/cost-basis-guide/worksheet/atandt-inc-wbd",
+        "locator": "AT&T Inc. / WBD worksheet, merger exchange ratio and April 11 average trading prices.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "ticker": "ZBH",
+    "issuer_cik": 1136869,
+    "permno": 89070,
+    "date": "2022-03-01",
+    "security_class": "common stock",
+    "event_type": "spin_off",
+    "scope": "archived_quote_price_basis",
+    "factor": 1.0235219326128417,
+    "parent_prior_close": 127.19,
+    "child_price": 29.23,
+    "child_shares_per_parent": 0.1,
+    "method": "CRSP pre-distribution parent close / (parent close - child price × distribution ratio). Child price uses ZIMV first regular-way session high/low midpoint on 2022-03-01.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/ZBH-2022-issuer.pdf",
+        "sha256": "7ef4b6aad6dfa08a143871b5984ef2b1b8b7ab547f453903af6879e91e64fe2e",
+        "bytes": 341778,
+        "url": "https://investor.zimmerbiomet.com/~/media/Files/Z/ZimmerBiomet-IR/documents/zb-zimvie-separation-form-8937-final-03-28-22.pdf",
+        "locator": "Attachment to Form 8937 questions 14, 15 and 16, distribution ratio and first-day valuation.",
+        "captured_date_utc": "2026-12-15"
+      }
+    ]
+  }
+]

@@ -180,3 +180,28 @@ session hit a rate limit during setup. Use the session selected by the
 locked yfinance release, with fresh in-memory setup data. The capture
 observes provider responses and stops on the first access refusal. The
 dates, price verification and 120-entry scoring threshold above still apply.
+
+## Owner-approved GE–Wabtec accounting amendment, 2026-12-15
+
+The owner approved these three rules on December 15, 2026, before any score.
+They apply only to a held General Electric (GE) position on the Wabtec (WAB)
+spin-off of February 25, 2019, which is the one holding the accounting check
+still blocks. The registered signal, dates, costs and every other rule are
+unchanged. Equiniti, the exchange agent, had not been shown to reply when the
+rules were approved, so rule 3 is a modeled assumption until a dated notice or
+broker statement replaces it.
+
+1. **Holding rule.** Whole Wabtec shares received stay with the GE position
+   and are sold at the same close as GE, with the registered fee and
+   slippage. They use no position slot and add no second entry.
+2. **Tax rule.** The reporting value of $78.06 per Wabtec share is dividend
+   income taxed at the same 20% as every other dividend. The shares bring no
+   cash, so the tax is paid from other account money. The Wabtec lot starts
+   at $78.06 per share with its own acquisition date.
+3. **Fractional cash rule.** The fraction of a Wabtec share left over after
+   whole shares is paid in cash on March 1, 2019 at $72.77 per Wabtec share.
+   This is a modeled assumption taken from a public brokerage statement
+   account; the report labels it as such. The fraction is valued at $78.06
+   when received, so the cash creates a short-term gain or loss. If Equiniti
+   or a broker statement later gives the real rate and date, a rerun is a
+   new amendment and the earlier result stays on record.

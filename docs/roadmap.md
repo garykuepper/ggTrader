@@ -275,6 +275,21 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Check the standard yfinance client for the registered insider study | Done | Yahoo returned prices for 85 tickers. Both CRSP closing-price comparisons matched for 82 possible entries with a Yahoo open. Scoring remains blocked. [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md) |
 | Small scoreboard fixes. The CRSP file matches the publisher copy | Done | [Task 4](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-4-small-fixes) and [addendum](../research/audits/data-source-verification/phases/2026-12-11-small-fixes.md) |
 
+## Insider price verification
+
+| Milestone | Status | Plan |
+|---|---|---|
+| Publish the reviewed Yahoo capture | Done | `origin/main` advanced to `e31898dc`. [CI](https://github.com/garykuepper/ggTrader/actions/runs/49391241903) and the [image build](https://github.com/garykuepper/ggTrader/actions/runs/49391241830) passed. |
+| Verify insider stock price coverage | Done | 101 of 146 entries verified for 2015-01-02 through 2024-12-31. The minimum is 120. [Task 2](superpowers/plans/2026-12-14-insider-price-verification.md#task-2--verify-the-stock-price-coverage) and [feasibility note](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-14-insider-cluster-filed-time-amendment.md) |
+| Verify the Fastenal split against the four held price pairs | Done | Four verified. [Price gap recovery Task 1](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-1--verify-the-fastenal-split) |
+| Recover ten missing Yahoo price pairs across six tickers | Done | Eight pairs verified from five tickers. [Price gap recovery Task 2](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-2--recover-ten-missing-yahoo-price-pairs) |
+| Verify the remaining price adjustments and recheck the 120-entry gate | Done | Seven more held pairs verified. The price gate passed at 120 of 146. [Price gap recovery Task 3](superpowers/plans/2026-12-14-insider-price-gap-recovery.md#task-3--verify-the-remaining-price-adjustments) |
+| Verify insider stock corporate actions | Done | 120 of 120 price-verified holdings and SPY cleared the evidence-only preflight for 2015-01-02 through 2024-12-31 with 0 scoring runs. Wabtec fractional cash is a modeled assumption. [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md) |
+| Corroborate remaining insider cash distributions | Done | All 213 payments reconciled and all 13 holdings with no payments checked. [Task 3 follow-up](superpowers/plans/2026-12-14-insider-price-verification.md#task-3-follow-up--close-the-remaining-accounting-checks) |
+| Establish the GE spin-off holding treatment | Done | The score book implements the three rules approved December 15. The sourced action includes 59 Wabtec sessions, the February 25 reference close and the May cash dividend. 95 targeted study tests passed after review fixes. [Plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md) |
+| Review the spin-off accounting and rerun the evidence-only preflight | Running | One independent review of the score-book change and the clean preflight at `25dcd869` passed (120 of 120 holdings and SPY cleared, 0 scoring runs; rest self-reviewed). Lead recount, `STUDIES_MIN_COLLECTED` update, full test tiers and merge remain pending. [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md) |
+| Run the registered comparison if the input checks pass | Waiting | Preflight passed for 2015-01-02 through 2024-12-31 (0 scoring runs). Waits on lead recount, merge and the owner's go-ahead. [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
+
 ## B5 and C8 blocker resolution
 
 | Milestone | Status | Plan |

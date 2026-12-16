@@ -1,0 +1,57 @@
+[
+  {
+    "issuer_cik": 40545,
+    "crsp_permno": 12060,
+    "symbol": "GE",
+    "child": "WAB",
+    "child_issuer_cik": 943452,
+    "child_permno": 81677,
+    "ex_day": "2019-02-26",
+    "ratio": 0.005371,
+    "value_per_child": 78.06,
+    "cash_per_child": 72.77,
+    "cash_pay_day": "2019-03-01",
+    "evidence_level": "modeled_assumption",
+    "cash_assumption_url": "https://www.bogleheads.org/forum/viewtopic.php?p=4411351",
+    "resolved_blocker": "GE holders received 0.005371 Wabtec shares per GE share with cash in lieu of fractional shares. The current score book cannot carry or value that child holding, allocate basis, or account for cash in lieu.",
+    "sources": [
+      {
+        "path": "/media/thesix/ggTrader-data/insider-ge-wabtec-accounting-evidence-2026-12-15/ge-2019-02-25-completion.html",
+        "sha256": "1e73a946af08b82d988c8f8515455e240c1705f5ac789b78fc135fbf0ba2881e",
+        "url": "https://www.sec.gov/Archives/edgar/data/40545/000120677419000569/ge3551581-ex991.htm",
+        "locator": "Exhibit 99.1, closing announcement and final distribution ratio."
+      },
+      {
+        "path": "/media/thesix/ggTrader-data/insider-ge-wabtec-accounting-evidence-2026-12-15/ge-shareholder-services.html",
+        "sha256": "527597d120a2922d1a993ec1683f7edefeae64658598afbb14903670d3bd742e",
+        "url": "https://www.ge.com/investor-relations/shareholder-services",
+        "locator": "Wabtec Corporation Stock Distribution, reporting value and cash in lieu."
+      },
+      {
+        "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/GE-WAB-notice.pdf",
+        "sha256": "226142573955e90a0efee39335c43bded65a7c9e9175a112a8b328fdc26c7b5c",
+        "url": "https://infomemo.theocc.com/infomemos?number=44621",
+        "locator": "OCC memo 44621, pp. 1\u20132, distribution ratio and NYSE ex-date."
+      }
+    ],
+    "child_marks": {
+      "path": "/media/thesix/ggTrader-data/insider-ge-wabtec-accounting-evidence-2026-12-15/wab-2019-02-25-to-2019-05-20-marks.json",
+      "sha256": "5bc47e03f2bbed5e15d3aa42715af4c3e72985dd781526d1530e2c39d0f6bbd9",
+      "url": "https://www.crsp.org/research/crsp-us-stock-databases/",
+      "locator": "Retained Yahoo session marks, closes checked against CRSP daily load 1, PERMNO 81677."
+    },
+    "child_distributions": [
+      {
+        "ex_day": "2019-05-09",
+        "pay_day": "2019-05-24",
+        "per_share": 0.12,
+        "source": {
+          "path": "/media/thesix/ggTrader-data/insider-ge-wabtec-accounting-evidence-2026-12-15/wabtec-2019-04-10-dividend.html",
+          "sha256": "2707681bbe206559eb369d4794dc5902558e4e40b38997443e8cee8a79f8d920",
+          "url": "https://www.wabteccorp.com/newsroom/press-releases/wabtec-declares-regular-quarterly-common-dividend-announces-earnings-release-date",
+          "locator": "April 10, 2019 declaration, 12 cents per common share and May 24 payable date."
+        }
+      }
+    ]
+  }
+]

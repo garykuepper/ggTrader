@@ -13,6 +13,12 @@ reports = [
     "2026-12-13-insider-cluster-filed-time.md",
     "2026-12-14-insider-cluster-filed-time.md",
     "2026-12-14-insider-cluster-filed-time-amendment.md",
+    "evidence/2026-12-14-insider-cluster-filed-time-amendment.md",
+    "evidence/2026-12-15-insider-price-gap-recovery.md",
+    "evidence/2026-12-15-insider-accounting-preflight.md",
+    "evidence/2026-12-15-insider-accounting-followup.md",
+    "evidence/2026-12-15-ge-wabtec-followup.md",
+    "evidence/2026-12-15-insider-ge-wabtec-preflight.md",
 ]
 results = [
     "_event_coverage.json",
@@ -22,6 +28,9 @@ results = [
     "_direct_yahoo_retry_input_check.json",
     "_direct_yahoo_retry2_input_check.json",
     "_standard_yahoo_input_check.json",
+    "_stock_price_verification.json",
+    "_stock_price_gap_recovery.json",
+    "_stock_accounting_preflight.json",
 ]
 uses_lib = []
 allow_paper_imports = false

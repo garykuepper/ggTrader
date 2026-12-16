@@ -1,0 +1,2467 @@
+{
+  "price_recovery_sha256": "96b92c886dc361224257f1eec69d0c2c780bb5c83b32c1088798e3b74ce7cc77",
+  "sources": [
+    {
+      "id": "ED",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/ED-web-extract.json",
+      "url": "https://investor.conedison.com/stock-information/dividend-history",
+      "sha256": "f5fa69d011bd5e0b0a9ab4c7ce513f984a14752d0791bf4a28f121bfb9fa394e",
+      "bytes": 7424,
+      "retained_as": "normalized issuer table facts"
+    },
+    {
+      "id": "FAST",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/FAST-web-extract.json",
+      "url": "https://investor.fastenal.com/stock-info/dividend-history/default.aspx",
+      "sha256": "30b2d1c7f85c279b2e29ef5a51c5f06ad8eadfa4c54b4646444351d4f6ad004f",
+      "bytes": 5342,
+      "retained_as": "normalized issuer table facts"
+    },
+    {
+      "id": "GE-BOX",
+      "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2019-exdate-box.pdf",
+      "url": "https://boxoptions.com/assets/BOXOnnMemo204441.pdf",
+      "sha256": "c364e82abe37bd7588a507524ce8ea98de33303e026010a56bb2cf9da67ded4e",
+      "bytes": 2221917,
+      "retained_as": "pinned price-phase source"
+    },
+    {
+      "id": "GE-Dec2018",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/GE-cash.html",
+      "url": "https://www.ge.com/news/press-releases/ge-board-directors-authorizes-regular-quarterly-dividend-0",
+      "sha256": "e6b9820e71ed654fb75e7c4d5294acd16c1529a51c5e01c1a10fc62061402c9b",
+      "bytes": 43490,
+      "retained_as": "issuer release"
+    },
+    {
+      "id": "GE-Mar2019",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/GE-Mar2019-web-extract.json",
+      "url": "https://www.ge.com/news/press-releases/ge-board-directors-authorizes-regular-quarterly-dividend",
+      "sha256": "694b1cec125844aad41115b22149c080ef6277f982722f8da9148b7306c37933",
+      "bytes": 292,
+      "retained_as": "public source fact extract"
+    },
+    {
+      "id": "GE-WAB-final",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/GE-WAB-notice.pdf",
+      "url": "https://www.rns-pdf.londonstockexchange.com/rns/0750R_1-2019-2-25.pdf",
+      "sha256": "226142573955e90a0efee39335c43bded65a7c9e9175a112a8b328fdc26c7b5c",
+      "bytes": 128702,
+      "retained_as": "issuer Form 8-K on London Stock Exchange"
+    },
+    {
+      "id": "GE-WAB-price",
+      "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2019-WAB-close.json",
+      "url": "https://www.crsp.org/research/crsp-us-stock-databases/",
+      "sha256": "2ef0aa29f3d54f537738c0edbd7826a352d1e7e7c1229a317a8a743f7e0d9d8a",
+      "bytes": 1079,
+      "retained_as": "pinned price-phase source"
+    },
+    {
+      "id": "GE-issuer",
+      "path": "/media/thesix/ggTrader-data/insider-price-gap-issuer-evidence-2026-12-15/GE-2019-final-ratio.html",
+      "url": "https://www.ge.com/investor-relations/shareholder-services",
+      "sha256": "0b4c177648218c12d54ad5127d97cee16102265d302ae97aabcd862014b7e087",
+      "bytes": 112673,
+      "retained_as": "pinned price-phase source"
+    },
+    {
+      "id": "NEE",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/NEE.html",
+      "url": "https://www.investor.nexteraenergy.com/stock-information/dividend-history",
+      "sha256": "75dc5619e0b2fae06f4cf3be03cb5d87502f26734f6103544eb1a1b413957630",
+      "bytes": 51023,
+      "retained_as": "issuer-hosted history page"
+    },
+    {
+      "id": "NSC",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/NSC.html",
+      "url": "https://norfolksouthern.investorroom.com/dividend-history",
+      "sha256": "9b303b7f9bd724cbc04a21db142d3dd6b11de81e515ef83fedb8cfaca6088792",
+      "bytes": 240791,
+      "retained_as": "issuer-hosted history page"
+    },
+    {
+      "id": "PWR-2019",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/PWR-2019-10q-dividends-web-extract.json",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050915/000105091519000074/pwr6-30x201910xq.htm",
+      "bytes": 661,
+      "sha256": "640bec25d0f1de9dd422d5c748b86b8a06c6dd5229e63a750188c0a0b16d16d2",
+      "retained_as": "public filing and ex-date fact extract"
+    },
+    {
+      "id": "T-ex-date",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/T-ex-date-web-extract.json",
+      "url": "https://finabase.io/symbol/t/dividends",
+      "sha256": "ef33da678628fc9bda482d326cf0f6858993a2e15b3288c978e593cf73f751b2",
+      "bytes": 637,
+      "retained_as": "public source fact extract"
+    },
+    {
+      "id": "T-issuer",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/T.html",
+      "url": "https://investors.att.com/stock-information/historical-stock-information/historical-common-dividends/att-inc",
+      "sha256": "f0c29247e72644ffe9168d6291225c3d0bb05fa8f318139b6e30748b5c9da389",
+      "bytes": 48245,
+      "retained_as": "issuer history page"
+    },
+    {
+      "id": "TDG-special",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/TDG-special-web-extract.json",
+      "url": "https://www.miaxglobal.com/sites/default/files/alert-files/TDG_Dividend__55249.pdf",
+      "sha256": "6039dfa05fe2994474297593d84e80e0abd468ee194881d4a07f9ce399823195",
+      "bytes": 511,
+      "retained_as": "public source fact extract"
+    },
+    {
+      "id": "WMB",
+      "path": "/media/thesix/ggTrader-data/insider-accounting-source-evidence-2026-12-15/WMB-web-extract.json",
+      "url": "https://investor.williams.com/stock-information/dividend-history",
+      "sha256": "4dd4b42c6177ec971370d56992d8d9edea3d36359f854b14d97567dae3c1a20e",
+      "bytes": 3037,
+      "retained_as": "normalized issuer table facts"
+    }
+  ],
+  "holdings": [
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 0,
+      "entry_day": "2015-01-08",
+      "exit_day": "2015-07-09",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 715957,
+      "crsp_permno": 64936,
+      "symbol": "D",
+      "entry_index": 1,
+      "entry_day": "2015-02-25",
+      "exit_day": "2015-08-24",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for D on 2015-05-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 49196,
+      "crsp_permno": 42906,
+      "symbol": "HBAN",
+      "entry_index": 2,
+      "entry_day": "2015-04-30",
+      "exit_day": "2015-10-27",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for HBAN on 2015-06-15.",
+        "Independent ex-date, payment date and amount remain unverified for HBAN on 2015-09-15."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "entry_index": 3,
+      "entry_day": "2015-05-04",
+      "exit_day": "2015-10-29",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for GE on 2015-06-18.",
+        "Independent ex-date, payment date and amount remain unverified for GE on 2015-09-17."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1130310,
+      "crsp_permno": 21792,
+      "symbol": "CNP",
+      "entry_index": 4,
+      "entry_day": "2015-05-19",
+      "exit_day": "2015-11-13",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CNP on 2015-08-12.",
+        "Independent ex-date, payment date and amount remain unverified for CNP on 2015-11-10."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1467858,
+      "crsp_permno": 12369,
+      "symbol": "GM",
+      "entry_index": 5,
+      "entry_day": "2015-05-20",
+      "exit_day": "2015-11-16",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for GM on 2015-06-08.",
+        "Independent ex-date, payment date and amount remain unverified for GM on 2015-09-10."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 804328,
+      "crsp_permno": 77178,
+      "symbol": "QCOM",
+      "entry_index": 6,
+      "entry_day": "2015-07-30",
+      "exit_day": "2016-01-28",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for QCOM on 2015-08-31.",
+        "Independent ex-date, payment date and amount remain unverified for QCOM on 2015-11-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 9,
+      "entry_day": "2015-08-06",
+      "exit_day": "2016-02-04",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1013871,
+      "crsp_permno": 90071,
+      "symbol": "NRG",
+      "entry_index": 10,
+      "entry_day": "2015-08-07",
+      "exit_day": "2016-02-05",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for NRG on 2015-10-29.",
+        "Independent ex-date, payment date and amount remain unverified for NRG on 2016-01-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1506307,
+      "crsp_permno": 12558,
+      "symbol": "KMI",
+      "entry_index": 12,
+      "entry_day": "2015-11-02",
+      "exit_day": "2016-05-03",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for KMI on 2016-01-28.",
+        "Independent ex-date, payment date and amount remain unverified for KMI on 2016-04-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 7084,
+      "crsp_permno": 10516,
+      "symbol": "ADM",
+      "entry_index": 14,
+      "entry_day": "2015-12-01",
+      "exit_day": "2016-06-01",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for ADM on 2016-02-11.",
+        "Independent ex-date, payment date and amount remain unverified for ADM on 2016-05-16."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 91576,
+      "crsp_permno": 64995,
+      "symbol": "KEY",
+      "entry_index": 15,
+      "entry_day": "2016-01-28",
+      "exit_day": "2016-07-27",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for KEY on 2016-02-26.",
+        "Independent ex-date, payment date and amount remain unverified for KEY on 2016-05-26.",
+        "Independent ex-date, payment date and amount remain unverified for KEY on 2016-07-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 49196,
+      "crsp_permno": 42906,
+      "symbol": "HBAN",
+      "entry_index": 16,
+      "entry_day": "2016-02-02",
+      "exit_day": "2016-08-01",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for HBAN on 2016-03-16.",
+        "Independent ex-date, payment date and amount remain unverified for HBAN on 2016-06-15."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1067701,
+      "crsp_permno": 85663,
+      "symbol": "URI",
+      "entry_index": 17,
+      "entry_day": "2016-02-05",
+      "exit_day": "2016-08-04",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 109380,
+      "crsp_permno": 84129,
+      "symbol": "ZION",
+      "entry_index": 18,
+      "entry_day": "2016-02-09",
+      "exit_day": "2016-08-08",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for ZION on 2016-02-16.",
+        "Independent ex-date, payment date and amount remain unverified for ZION on 2016-05-17."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 831001,
+      "crsp_permno": 70519,
+      "symbol": "C",
+      "entry_index": 19,
+      "entry_day": "2016-02-16",
+      "exit_day": "2016-08-12",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for C on 2016-04-28.",
+        "Independent ex-date, payment date and amount remain unverified for C on 2016-07-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1285785,
+      "crsp_permno": 90386,
+      "symbol": "MOS",
+      "entry_index": 20,
+      "entry_day": "2016-02-18",
+      "exit_day": "2016-08-16",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2016-03-01.",
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2016-05-31."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1324404,
+      "crsp_permno": 90829,
+      "symbol": "CF",
+      "entry_index": 21,
+      "entry_day": "2016-03-03",
+      "exit_day": "2016-08-30",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CF on 2016-05-11.",
+        "Independent ex-date, payment date and amount remain unverified for CF on 2016-08-11."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 22,
+      "entry_day": "2016-05-06",
+      "exit_day": "2016-11-02",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 92380,
+      "crsp_permno": 58683,
+      "symbol": "LUV",
+      "entry_index": 24,
+      "entry_day": "2016-08-05",
+      "exit_day": "2017-02-03",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for LUV on 2016-08-16.",
+        "Independent ex-date, payment date and amount remain unverified for LUV on 2016-12-06."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1163165,
+      "crsp_permno": 13928,
+      "symbol": "COP",
+      "entry_index": 25,
+      "entry_day": "2016-08-16",
+      "exit_day": "2017-02-14",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for COP on 2016-10-13.",
+        "Independent ex-date, payment date and amount remain unverified for COP on 2017-02-10."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1158449,
+      "crsp_permno": 89217,
+      "symbol": "AAP",
+      "entry_index": 26,
+      "entry_day": "2016-08-24",
+      "exit_day": "2017-02-23",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for AAP on 2016-09-21.",
+        "Independent ex-date, payment date and amount remain unverified for AAP on 2016-12-21."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 27,
+      "entry_day": "2016-11-04",
+      "exit_day": "2017-05-08",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 313927,
+      "crsp_permno": 23393,
+      "symbol": "CHD",
+      "entry_index": 29,
+      "entry_day": "2016-11-22",
+      "exit_day": "2017-05-24",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CHD on 2017-02-16.",
+        "Independent ex-date, payment date and amount remain unverified for CHD on 2017-05-12."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1024305,
+      "crsp_permno": 13983,
+      "symbol": "COTY",
+      "entry_index": 30,
+      "entry_day": "2017-02-21",
+      "exit_day": "2017-08-18",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2017-02-24.",
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2017-05-26."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1137774,
+      "crsp_permno": 89258,
+      "symbol": "PRU",
+      "entry_index": 31,
+      "entry_day": "2017-03-08",
+      "exit_day": "2017-09-05",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for PRU on 2017-05-19.",
+        "Independent ex-date, payment date and amount remain unverified for PRU on 2017-08-18."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 27419,
+      "crsp_permno": 49154,
+      "symbol": "TGT",
+      "entry_index": 32,
+      "entry_day": "2017-03-10",
+      "exit_day": "2017-09-07",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for TGT on 2017-05-15.",
+        "Independent ex-date, payment date and amount remain unverified for TGT on 2017-08-14."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "entry_index": 33,
+      "entry_day": "2017-05-02",
+      "exit_day": "2017-10-27",
+      "source_ids": [
+        "FAST"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1285785,
+      "crsp_permno": 90386,
+      "symbol": "MOS",
+      "entry_index": 34,
+      "entry_day": "2017-05-09",
+      "exit_day": "2017-11-03",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2017-05-30.",
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2017-09-06."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1158449,
+      "crsp_permno": 89217,
+      "symbol": "AAP",
+      "entry_index": 35,
+      "entry_day": "2017-06-01",
+      "exit_day": "2017-11-28",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for AAP on 2017-06-21.",
+        "Independent ex-date, payment date and amount remain unverified for AAP on 2017-09-21."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 36,
+      "entry_day": "2017-06-07",
+      "exit_day": "2017-12-04",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 814453,
+      "crsp_permno": 60986,
+      "symbol": "NWL",
+      "entry_index": 37,
+      "entry_day": "2017-06-09",
+      "exit_day": "2017-12-06",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for NWL on 2017-08-29.",
+        "Independent ex-date, payment date and amount remain unverified for NWL on 2017-11-29."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "entry_index": 39,
+      "entry_day": "2017-07-27",
+      "exit_day": "2018-01-25",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for GE on 2017-09-15.",
+        "Independent ex-date, payment date and amount remain unverified for GE on 2017-12-26."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1024305,
+      "crsp_permno": 13983,
+      "symbol": "COTY",
+      "entry_index": 40,
+      "entry_day": "2017-08-29",
+      "exit_day": "2018-02-28",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2017-08-30.",
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2017-11-29.",
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2018-02-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 42,
+      "entry_day": "2017-12-06",
+      "exit_day": "2018-06-07",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1058090,
+      "crsp_permno": 91068,
+      "symbol": "CMG",
+      "entry_index": 44,
+      "entry_day": "2018-03-05",
+      "exit_day": "2018-08-30",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "entry_index": 46,
+      "entry_day": "2018-05-02",
+      "exit_day": "2018-10-29",
+      "source_ids": [
+        "FAST"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1413329,
+      "crsp_permno": 92602,
+      "symbol": "PM",
+      "entry_index": 47,
+      "entry_day": "2018-05-16",
+      "exit_day": "2018-11-12",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for PM on 2018-06-21.",
+        "Independent ex-date, payment date and amount remain unverified for PM on 2018-09-25."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1501585,
+      "crsp_permno": 12623,
+      "symbol": "HII",
+      "entry_index": 48,
+      "entry_day": "2018-05-16",
+      "exit_day": "2018-11-12",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for HII on 2018-05-24.",
+        "Independent ex-date, payment date and amount remain unverified for HII on 2018-08-30."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 49,
+      "entry_day": "2018-06-08",
+      "exit_day": "2018-12-06",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 935703,
+      "crsp_permno": 81481,
+      "symbol": "DLTR",
+      "entry_index": 50,
+      "entry_day": "2018-06-20",
+      "exit_day": "2018-12-18",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 732717,
+      "crsp_permno": 66093,
+      "symbol": "T",
+      "entry_index": 51,
+      "entry_day": "2018-07-30",
+      "exit_day": "2019-01-29",
+      "source_ids": [
+        "T-ex-date",
+        "T-issuer"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1601712,
+      "crsp_permno": 14776,
+      "symbol": "SYF",
+      "entry_index": 52,
+      "entry_day": "2018-07-31",
+      "exit_day": "2019-01-30",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for SYF on 2018-08-03.",
+        "Independent ex-date, payment date and amount remain unverified for SYF on 2018-11-02."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 814453,
+      "crsp_permno": 60986,
+      "symbol": "NWL",
+      "entry_index": 53,
+      "entry_day": "2018-08-09",
+      "exit_day": "2019-02-08",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for NWL on 2018-08-30.",
+        "Independent ex-date, payment date and amount remain unverified for NWL on 2018-11-29."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 23217,
+      "crsp_permno": 56274,
+      "symbol": "CAG",
+      "entry_index": 54,
+      "entry_day": "2018-10-15",
+      "exit_day": "2019-04-16",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CAG on 2018-10-16.",
+        "Independent ex-date, payment date and amount remain unverified for CAG on 2019-01-29."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1067701,
+      "crsp_permno": 85663,
+      "symbol": "URI",
+      "entry_index": 55,
+      "entry_day": "2018-10-29",
+      "exit_day": "2019-05-01",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "entry_index": 56,
+      "entry_day": "2018-11-05",
+      "exit_day": "2019-05-08",
+      "source_ids": [
+        "WMB"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "entry_index": 57,
+      "entry_day": "2018-11-15",
+      "exit_day": "2019-05-20",
+      "source_ids": [
+        "GE-BOX",
+        "GE-Dec2018",
+        "GE-Mar2019",
+        "GE-WAB-final",
+        "GE-WAB-price",
+        "GE-issuer"
+      ],
+      "blockers": [
+        "GE holders received 0.005371 Wabtec shares per GE share with cash in lieu of fractional shares. The current score book cannot carry or value that child holding, allocate basis, or account for cash in lieu."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1024305,
+      "crsp_permno": 13983,
+      "symbol": "COTY",
+      "entry_index": 58,
+      "entry_day": "2018-11-19",
+      "exit_day": "2019-05-22",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2018-11-29.",
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2019-02-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 59,
+      "entry_day": "2018-12-07",
+      "exit_day": "2019-06-10",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1050915,
+      "crsp_permno": 85792,
+      "symbol": "PWR",
+      "entry_index": 60,
+      "entry_day": "2019-01-03",
+      "exit_day": "2019-07-03",
+      "source_ids": [
+        "PWR-2019"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1136869,
+      "crsp_permno": 89070,
+      "symbol": "ZBH",
+      "entry_index": 61,
+      "entry_day": "2019-02-07",
+      "exit_day": "2019-08-07",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for ZBH on 2019-03-28.",
+        "Independent ex-date, payment date and amount remain unverified for ZBH on 2019-06-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 63276,
+      "crsp_permno": 39538,
+      "symbol": "MAT",
+      "entry_index": 62,
+      "entry_day": "2019-02-26",
+      "exit_day": "2019-08-23",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 64803,
+      "crsp_permno": 17005,
+      "symbol": "CVS",
+      "entry_index": 63,
+      "entry_day": "2019-03-12",
+      "exit_day": "2019-09-09",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CVS on 2019-04-22.",
+        "Independent ex-date, payment date and amount remain unverified for CVS on 2019-07-24."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1285785,
+      "crsp_permno": 90386,
+      "symbol": "MOS",
+      "entry_index": 64,
+      "entry_day": "2019-05-13",
+      "exit_day": "2019-11-07",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2019-06-05.",
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2019-09-04."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 943452,
+      "crsp_permno": 81677,
+      "symbol": "WAB",
+      "entry_index": 66,
+      "entry_day": "2019-05-28",
+      "exit_day": "2019-11-21",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for WAB on 2019-08-08.",
+        "Independent ex-date, payment date and amount remain unverified for WAB on 2019-11-14."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 794367,
+      "crsp_permno": 77462,
+      "symbol": "M",
+      "entry_index": 67,
+      "entry_day": "2019-05-29",
+      "exit_day": "2019-11-22",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for M on 2019-06-13.",
+        "Independent ex-date, payment date and amount remain unverified for M on 2019-09-12."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 797468,
+      "crsp_permno": 34833,
+      "symbol": "OXY",
+      "entry_index": 69,
+      "entry_day": "2019-06-12",
+      "exit_day": "2019-12-09",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for OXY on 2019-09-09.",
+        "Independent ex-date, payment date and amount remain unverified for OXY on 2019-12-09."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 70,
+      "entry_day": "2019-07-08",
+      "exit_day": "2020-01-03",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "entry_index": 71,
+      "entry_day": "2019-08-09",
+      "exit_day": "2020-02-07",
+      "source_ids": [
+        "WMB"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1024305,
+      "crsp_permno": 13983,
+      "symbol": "COTY",
+      "entry_index": 72,
+      "entry_day": "2019-09-05",
+      "exit_day": "2020-03-05",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2019-09-06.",
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2019-11-15.",
+        "Independent ex-date, payment date and amount remain unverified for COTY on 2020-02-14."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1137774,
+      "crsp_permno": 89258,
+      "symbol": "PRU",
+      "entry_index": 73,
+      "entry_day": "2019-09-11",
+      "exit_day": "2020-03-11",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for PRU on 2019-11-25.",
+        "Independent ex-date, payment date and amount remain unverified for PRU on 2020-02-14."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 63908,
+      "crsp_permno": 43449,
+      "symbol": "MCD",
+      "entry_index": 74,
+      "entry_day": "2019-11-13",
+      "exit_day": "2020-05-14",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for MCD on 2019-11-29.",
+        "Independent ex-date, payment date and amount remain unverified for MCD on 2020-02-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1324424,
+      "crsp_permno": 90808,
+      "symbol": "EXPE",
+      "entry_index": 75,
+      "entry_day": "2019-12-10",
+      "exit_day": "2020-06-10",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for EXPE on 2020-03-09."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 797468,
+      "crsp_permno": 34833,
+      "symbol": "OXY",
+      "entry_index": 76,
+      "entry_day": "2019-12-10",
+      "exit_day": "2020-06-10",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for OXY on 2020-03-09."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 77,
+      "entry_day": "2020-01-08",
+      "exit_day": "2020-07-08",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1701605,
+      "crsp_permno": 75034,
+      "symbol": "BKR",
+      "entry_index": 78,
+      "entry_day": "2020-02-27",
+      "exit_day": "2020-08-25",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for BKR on 2020-05-22.",
+        "Independent ex-date, payment date and amount remain unverified for BKR on 2020-08-07."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 814453,
+      "crsp_permno": 60986,
+      "symbol": "NWL",
+      "entry_index": 79,
+      "entry_day": "2020-03-09",
+      "exit_day": "2020-09-03",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for NWL on 2020-05-28.",
+        "Independent ex-date, payment date and amount remain unverified for NWL on 2020-08-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1285785,
+      "crsp_permno": 90386,
+      "symbol": "MOS",
+      "entry_index": 80,
+      "entry_day": "2020-03-11",
+      "exit_day": "2020-09-08",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2020-06-03.",
+        "Independent ex-date, payment date and amount remain unverified for MOS on 2020-09-02."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "entry_index": 81,
+      "entry_day": "2020-03-11",
+      "exit_day": "2020-09-08",
+      "source_ids": [
+        "WMB"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 759944,
+      "crsp_permno": 14889,
+      "symbol": "CFG",
+      "entry_index": 83,
+      "entry_day": "2020-03-13",
+      "exit_day": "2020-09-10",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CFG on 2020-04-28.",
+        "Independent ex-date, payment date and amount remain unverified for CFG on 2020-07-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 916076,
+      "crsp_permno": 80204,
+      "symbol": "MLM",
+      "entry_index": 85,
+      "entry_day": "2020-07-13",
+      "exit_day": "2021-01-08",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for MLM on 2020-08-31.",
+        "Independent ex-date, payment date and amount remain unverified for MLM on 2020-11-30."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 86,
+      "entry_day": "2020-08-06",
+      "exit_day": "2021-02-04",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1032208,
+      "crsp_permno": 86136,
+      "symbol": "SRE",
+      "entry_index": 87,
+      "entry_day": "2020-08-13",
+      "exit_day": "2021-02-11",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for SRE on 2020-09-24.",
+        "Independent ex-date, payment date and amount remain unverified for SRE on 2020-12-17."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 51143,
+      "crsp_permno": 12490,
+      "symbol": "IBM",
+      "entry_index": 88,
+      "entry_day": "2020-10-30",
+      "exit_day": "2021-05-03",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for IBM on 2020-11-09.",
+        "Independent ex-date, payment date and amount remain unverified for IBM on 2021-02-09."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 101829,
+      "crsp_permno": 17830,
+      "symbol": "RTX",
+      "entry_index": 89,
+      "entry_day": "2020-10-30",
+      "exit_day": "2021-05-03",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for RTX on 2020-11-12.",
+        "Independent ex-date, payment date and amount remain unverified for RTX on 2021-02-25."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 277948,
+      "crsp_permno": 62148,
+      "symbol": "CSX",
+      "entry_index": 90,
+      "entry_day": "2020-11-09",
+      "exit_day": "2021-05-11",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CSX on 2020-11-27.",
+        "Independent ex-date, payment date and amount remain unverified for CSX on 2021-02-25."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "entry_index": 91,
+      "entry_day": "2021-02-04",
+      "exit_day": "2021-08-04",
+      "source_ids": [
+        "FAST"
+      ],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for FAST on 2021-04-23."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 92,
+      "entry_day": "2021-02-08",
+      "exit_day": "2021-08-06",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1094285,
+      "crsp_permno": 87445,
+      "symbol": "TDY",
+      "entry_index": 93,
+      "entry_day": "2021-03-05",
+      "exit_day": "2021-09-01",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 732717,
+      "crsp_permno": 66093,
+      "symbol": "T",
+      "entry_index": 95,
+      "entry_day": "2021-05-25",
+      "exit_day": "2021-11-19",
+      "source_ids": [
+        "T-ex-date",
+        "T-issuer"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 935703,
+      "crsp_permno": 81481,
+      "symbol": "DLTR",
+      "entry_index": 96,
+      "entry_day": "2021-06-11",
+      "exit_day": "2021-12-08",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1123360,
+      "crsp_permno": 88873,
+      "symbol": "GPN",
+      "entry_index": 97,
+      "entry_day": "2021-08-11",
+      "exit_day": "2022-02-08",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for GPN on 2021-09-09.",
+        "Independent ex-date, payment date and amount remain unverified for GPN on 2021-12-15."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 98,
+      "entry_day": "2021-09-07",
+      "exit_day": "2022-03-07",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 37785,
+      "crsp_permno": 19166,
+      "symbol": "FMC",
+      "entry_index": 99,
+      "entry_day": "2021-09-08",
+      "exit_day": "2022-03-08",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for FMC on 2021-09-29.",
+        "Independent ex-date, payment date and amount remain unverified for FMC on 2021-12-30."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1711269,
+      "crsp_permno": 24053,
+      "symbol": "EVRG",
+      "entry_index": 100,
+      "entry_day": "2021-09-27",
+      "exit_day": "2022-03-25",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for EVRG on 2021-11-18.",
+        "Independent ex-date, payment date and amount remain unverified for EVRG on 2022-03-04."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 50863,
+      "crsp_permno": 59328,
+      "symbol": "INTC",
+      "entry_index": 102,
+      "entry_day": "2021-10-27",
+      "exit_day": "2022-04-27",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for INTC on 2021-11-04.",
+        "Independent ex-date, payment date and amount remain unverified for INTC on 2022-02-04."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 715957,
+      "crsp_permno": 64936,
+      "symbol": "D",
+      "entry_index": 103,
+      "entry_day": "2021-11-30",
+      "exit_day": "2022-05-31",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for D on 2021-12-02.",
+        "Independent ex-date, payment date and amount remain unverified for D on 2022-03-03."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 798354,
+      "crsp_permno": 10696,
+      "symbol": "FISV",
+      "entry_index": 104,
+      "entry_day": "2021-12-01",
+      "exit_day": "2022-06-01",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1506307,
+      "crsp_permno": 12558,
+      "symbol": "KMI",
+      "entry_index": 105,
+      "entry_day": "2021-12-13",
+      "exit_day": "2022-06-13",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for KMI on 2022-01-28.",
+        "Independent ex-date, payment date and amount remain unverified for KMI on 2022-04-29."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 753308,
+      "crsp_permno": 24205,
+      "symbol": "NEE",
+      "entry_index": 106,
+      "entry_day": "2022-02-01",
+      "exit_day": "2022-08-02",
+      "source_ids": [
+        "NEE"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1633917,
+      "crsp_permno": 15488,
+      "symbol": "PYPL",
+      "entry_index": 107,
+      "entry_day": "2022-02-10",
+      "exit_day": "2022-08-11",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 109,
+      "entry_day": "2022-04-07",
+      "exit_day": "2022-10-06",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 49196,
+      "crsp_permno": 42906,
+      "symbol": "HBAN",
+      "entry_index": 111,
+      "entry_day": "2022-04-29",
+      "exit_day": "2022-10-27",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for HBAN on 2022-06-16.",
+        "Independent ex-date, payment date and amount remain unverified for HBAN on 2022-09-16."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "entry_index": 112,
+      "entry_day": "2022-05-04",
+      "exit_day": "2022-11-01",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for GE on 2022-06-27.",
+        "Independent ex-date, payment date and amount remain unverified for GE on 2022-09-26."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "entry_index": 113,
+      "entry_day": "2022-06-21",
+      "exit_day": "2022-12-16",
+      "source_ids": [
+        "FAST"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 20286,
+      "crsp_permno": 23473,
+      "symbol": "CINF",
+      "entry_index": 114,
+      "entry_day": "2022-08-08",
+      "exit_day": "2023-02-06",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for CINF on 2022-09-15.",
+        "Independent ex-date, payment date and amount remain unverified for CINF on 2022-12-15."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 78239,
+      "crsp_permno": 13936,
+      "symbol": "PVH",
+      "entry_index": 115,
+      "entry_day": "2022-09-08",
+      "exit_day": "2023-03-09",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for PVH on 2022-11-29.",
+        "Independent ex-date, payment date and amount remain unverified for PVH on 2023-03-07."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 117,
+      "entry_day": "2022-10-07",
+      "exit_day": "2023-04-10",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1097149,
+      "crsp_permno": 88860,
+      "symbol": "ALGN",
+      "entry_index": 118,
+      "entry_day": "2022-11-04",
+      "exit_day": "2023-05-08",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 18926,
+      "crsp_permno": 60599,
+      "symbol": "LUMN",
+      "entry_index": 119,
+      "entry_day": "2022-11-09",
+      "exit_day": "2023-05-11",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 103379,
+      "crsp_permno": 43553,
+      "symbol": "VFC",
+      "entry_index": 120,
+      "entry_day": "2022-12-16",
+      "exit_day": "2023-06-20",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for VFC on 2023-03-09.",
+        "Independent ex-date, payment date and amount remain unverified for VFC on 2023-06-09."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1013871,
+      "crsp_permno": 90071,
+      "symbol": "NRG",
+      "entry_index": 121,
+      "entry_day": "2022-12-19",
+      "exit_day": "2023-06-21",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for NRG on 2023-01-31.",
+        "Independent ex-date, payment date and amount remain unverified for NRG on 2023-04-28."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 753308,
+      "crsp_permno": 24205,
+      "symbol": "NEE",
+      "entry_index": 122,
+      "entry_day": "2023-02-07",
+      "exit_day": "2023-08-08",
+      "source_ids": [
+        "NEE"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1071739,
+      "crsp_permno": 89269,
+      "symbol": "CNC",
+      "entry_index": 123,
+      "entry_day": "2023-02-13",
+      "exit_day": "2023-08-14",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1136893,
+      "crsp_permno": 89003,
+      "symbol": "FIS",
+      "entry_index": 124,
+      "entry_day": "2023-02-21",
+      "exit_day": "2023-08-21",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for FIS on 2023-03-09.",
+        "Independent ex-date, payment date and amount remain unverified for FIS on 2023-06-08."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 316709,
+      "crsp_permno": 75186,
+      "symbol": "SCHW",
+      "entry_index": 125,
+      "entry_day": "2023-03-15",
+      "exit_day": "2023-09-13",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for SCHW on 2023-05-11.",
+        "Independent ex-date, payment date and amount remain unverified for SCHW on 2023-08-10."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 109380,
+      "crsp_permno": 84129,
+      "symbol": "ZION",
+      "entry_index": 126,
+      "entry_day": "2023-05-04",
+      "exit_day": "2023-11-01",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for ZION on 2023-05-17.",
+        "Independent ex-date, payment date and amount remain unverified for ZION on 2023-08-16."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 127,
+      "entry_day": "2023-05-05",
+      "exit_day": "2023-11-02",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 1336920,
+      "crsp_permno": 91547,
+      "symbol": "LDOS",
+      "entry_index": 128,
+      "entry_day": "2023-05-09",
+      "exit_day": "2023-11-06",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for LDOS on 2023-06-14.",
+        "Independent ex-date, payment date and amount remain unverified for LDOS on 2023-09-14."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 100493,
+      "crsp_permno": 77730,
+      "symbol": "TSN",
+      "entry_index": 129,
+      "entry_day": "2023-05-15",
+      "exit_day": "2023-11-10",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for TSN on 2023-05-31.",
+        "Independent ex-date, payment date and amount remain unverified for TSN on 2023-08-31."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 877212,
+      "crsp_permno": 76795,
+      "symbol": "ZBRA",
+      "entry_index": 131,
+      "entry_day": "2023-08-08",
+      "exit_day": "2024-02-06",
+      "source_ids": [],
+      "blockers": [
+        "No independent cash-action inventory confirms this zero-distribution holding."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 50863,
+      "crsp_permno": 59328,
+      "symbol": "INTC",
+      "entry_index": 132,
+      "entry_day": "2023-08-11",
+      "exit_day": "2024-02-09",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for INTC on 2023-11-06.",
+        "Independent ex-date, payment date and amount remain unverified for INTC on 2024-02-06."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 73124,
+      "crsp_permno": 58246,
+      "symbol": "NTRS",
+      "entry_index": 135,
+      "entry_day": "2023-10-26",
+      "exit_day": "2024-04-26",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for NTRS on 2023-12-07.",
+        "Independent ex-date, payment date and amount remain unverified for NTRS on 2024-03-07."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "entry_index": 136,
+      "entry_day": "2023-11-07",
+      "exit_day": "2024-05-08",
+      "source_ids": [
+        "ED"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 32604,
+      "crsp_permno": 22103,
+      "symbol": "EMR",
+      "entry_index": 137,
+      "entry_day": "2023-11-14",
+      "exit_day": "2024-05-15",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for EMR on 2023-11-16.",
+        "Independent ex-date, payment date and amount remain unverified for EMR on 2024-02-15."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 818479,
+      "crsp_permno": 11600,
+      "symbol": "XRAY",
+      "entry_index": 139,
+      "entry_day": "2023-11-28",
+      "exit_day": "2024-05-29",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for XRAY on 2023-12-28.",
+        "Independent ex-date, payment date and amount remain unverified for XRAY on 2024-03-27."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 320335,
+      "crsp_permno": 62308,
+      "symbol": "GL",
+      "entry_index": 143,
+      "entry_day": "2024-04-29",
+      "exit_day": "2024-10-25",
+      "source_ids": [],
+      "blockers": [
+        "Independent ex-date, payment date and amount remain unverified for GL on 2024-07-05.",
+        "Independent ex-date, payment date and amount remain unverified for GL on 2024-10-04."
+      ],
+      "coverage": "unresolved"
+    },
+    {
+      "issuer_cik": 1260221,
+      "crsp_permno": 91152,
+      "symbol": "TDG",
+      "entry_index": 144,
+      "entry_day": "2024-05-10",
+      "exit_day": "2024-11-07",
+      "source_ids": [
+        "TDG-special"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    },
+    {
+      "issuer_cik": 702165,
+      "crsp_permno": 64311,
+      "symbol": "NSC",
+      "entry_index": 145,
+      "entry_day": "2024-06-03",
+      "exit_day": "2024-11-29",
+      "source_ids": [
+        "NSC"
+      ],
+      "blockers": [],
+      "coverage": "complete"
+    }
+  ],
+  "actions": [
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2015-02-13",
+      "pay_day": "2015-03-15",
+      "per_share": 0.65,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2015-02-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2015-05-18",
+      "pay_day": "2015-06-15",
+      "per_share": 0.65,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2015-05-18.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2015-08-17",
+      "pay_day": "2015-09-15",
+      "per_share": 0.65,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2015-08-17.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2015-11-16",
+      "pay_day": "2015-12-15",
+      "per_share": 0.65,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2015-11-16.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2016-05-16",
+      "pay_day": "2016-06-15",
+      "per_share": 0.67,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2016-05-16.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2016-08-15",
+      "pay_day": "2016-09-15",
+      "per_share": 0.67,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2016-08-15.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2016-11-14",
+      "pay_day": "2016-12-15",
+      "per_share": 0.67,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2016-11-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2017-02-13",
+      "pay_day": "2017-03-15",
+      "per_share": 0.69,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2017-02-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2017-08-14",
+      "pay_day": "2017-09-15",
+      "per_share": 0.69,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2017-08-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2017-11-14",
+      "pay_day": "2017-12-15",
+      "per_share": 0.69,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2017-11-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2018-02-13",
+      "pay_day": "2018-03-15",
+      "per_share": 0.715,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2018-02-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2018-05-15",
+      "pay_day": "2018-06-15",
+      "per_share": 0.715,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2018-05-15.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2018-08-14",
+      "pay_day": "2018-09-17",
+      "per_share": 0.715,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2018-08-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2018-11-13",
+      "pay_day": "2018-12-17",
+      "per_share": 0.715,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2018-11-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2019-02-12",
+      "pay_day": "2019-03-15",
+      "per_share": 0.74,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2019-02-12.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2019-05-14",
+      "pay_day": "2019-06-17",
+      "per_share": 0.74,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2019-05-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2019-08-13",
+      "pay_day": "2019-09-16",
+      "per_share": 0.74,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2019-08-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2019-11-12",
+      "pay_day": "2019-12-16",
+      "per_share": 0.74,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2019-11-12.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2020-02-18",
+      "pay_day": "2020-03-16",
+      "per_share": 0.765,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2020-02-18.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2020-05-12",
+      "pay_day": "2020-06-15",
+      "per_share": 0.765,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2020-05-12.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2020-08-18",
+      "pay_day": "2020-09-15",
+      "per_share": 0.765,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2020-08-18.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2020-11-17",
+      "pay_day": "2020-12-15",
+      "per_share": 0.765,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2020-11-17.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2021-02-16",
+      "pay_day": "2021-03-15",
+      "per_share": 0.775,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2021-02-16.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2021-05-18",
+      "pay_day": "2021-06-15",
+      "per_share": 0.775,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2021-05-18.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2021-11-16",
+      "pay_day": "2021-12-15",
+      "per_share": 0.775,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2021-11-16.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2022-02-15",
+      "pay_day": "2022-03-15",
+      "per_share": 0.79,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2022-02-15.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2022-05-17",
+      "pay_day": "2022-06-15",
+      "per_share": 0.79,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2022-05-17.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2022-08-16",
+      "pay_day": "2022-09-15",
+      "per_share": 0.79,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2022-08-16.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2022-11-15",
+      "pay_day": "2022-12-15",
+      "per_share": 0.79,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2022-11-15.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2023-02-14",
+      "pay_day": "2023-03-15",
+      "per_share": 0.81,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2023-02-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2023-05-16",
+      "pay_day": "2023-06-15",
+      "per_share": 0.81,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2023-05-16.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2023-08-15",
+      "pay_day": "2023-09-15",
+      "per_share": 0.81,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2023-08-15.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2023-11-14",
+      "pay_day": "2023-12-15",
+      "per_share": 0.81,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2023-11-14.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1047862,
+      "crsp_permno": 11404,
+      "symbol": "ED",
+      "ex_day": "2024-02-13",
+      "pay_day": "2024-03-15",
+      "per_share": 0.83,
+      "source_id": "ED",
+      "locator": "Dividend history table, ex-date 2024-02-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2017-07-24",
+      "pay_day": "2017-08-23",
+      "per_share": 0.32,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2017-07-24, split-adjusted display amount \u00d7 4; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2017-10-24",
+      "pay_day": "2017-11-22",
+      "per_share": 0.32,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2017-10-24, split-adjusted display amount \u00d7 4; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2018-07-24",
+      "pay_day": "2018-08-22",
+      "per_share": 0.4,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2018-07-24, split-adjusted display amount \u00d7 4; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2018-10-23",
+      "pay_day": "2018-11-21",
+      "per_share": 0.4,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2018-10-23, split-adjusted display amount \u00d7 4; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2021-07-26",
+      "pay_day": "2021-08-24",
+      "per_share": 0.28,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2021-07-26, split-adjusted display amount \u00d7 2; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2022-07-26",
+      "pay_day": "2022-08-24",
+      "per_share": 0.31,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2022-07-26, split-adjusted display amount \u00d7 2; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 815556,
+      "crsp_permno": 11618,
+      "symbol": "FAST",
+      "ex_day": "2022-10-26",
+      "pay_day": "2022-11-23",
+      "per_share": 0.31,
+      "source_id": "FAST",
+      "locator": "Dividend history table, ex-date 2022-10-26, split-adjusted display amount \u00d7 2; issuer 2019 and 2025 split notices.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "ex_day": "2018-12-19",
+      "pay_day": "2019-01-25",
+      "per_share": 0.01,
+      "source_id": "GE-Dec2018",
+      "locator": "Opening paragraph, December 2018 dividend release.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "ex_day": "2019-02-26",
+      "kind": "unsupported",
+      "source_id": "GE-WAB-final",
+      "locator": "GE Form 8-K exhibit 99.1, February 25, 2019; BOX Memo 19-015 for NYSE ex-date; final GE ratio.",
+      "description": "GE holders received 0.005371 Wabtec shares per GE share with cash in lieu of fractional shares. The current score book cannot carry or value that child holding, allocate basis, or account for cash in lieu."
+    },
+    {
+      "issuer_cik": 40545,
+      "crsp_permno": 12060,
+      "symbol": "GE",
+      "ex_day": "2019-03-08",
+      "pay_day": "2019-04-25",
+      "per_share": 0.01,
+      "source_id": "GE-Mar2019",
+      "locator": "GE board announcement on February 15, 2019, cash dividend ex-date and payable date.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 753308,
+      "crsp_permno": 24205,
+      "symbol": "NEE",
+      "ex_day": "2022-02-28",
+      "pay_day": "2022-03-15",
+      "per_share": 0.425,
+      "source_id": "NEE",
+      "locator": "Dividend history, ex-date 2022-02-28.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 753308,
+      "crsp_permno": 24205,
+      "symbol": "NEE",
+      "ex_day": "2022-05-27",
+      "pay_day": "2022-06-15",
+      "per_share": 0.425,
+      "source_id": "NEE",
+      "locator": "Dividend history, ex-date 2022-05-27.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 753308,
+      "crsp_permno": 24205,
+      "symbol": "NEE",
+      "ex_day": "2023-02-27",
+      "pay_day": "2023-03-15",
+      "per_share": 0.4675,
+      "source_id": "NEE",
+      "locator": "Dividend history, ex-date 2023-02-27.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 753308,
+      "crsp_permno": 24205,
+      "symbol": "NEE",
+      "ex_day": "2023-05-26",
+      "pay_day": "2023-06-15",
+      "per_share": 0.4675,
+      "source_id": "NEE",
+      "locator": "Dividend history, ex-date 2023-05-26.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 702165,
+      "crsp_permno": 64311,
+      "symbol": "NSC",
+      "ex_day": "2024-08-02",
+      "pay_day": "2024-08-20",
+      "per_share": 1.35,
+      "source_id": "NSC",
+      "locator": "Dividend history, ex-date 2024-08-02.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 702165,
+      "crsp_permno": 64311,
+      "symbol": "NSC",
+      "ex_day": "2024-11-01",
+      "pay_day": "2024-11-20",
+      "per_share": 1.35,
+      "source_id": "NSC",
+      "locator": "Dividend history, ex-date 2024-11-01.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1050915,
+      "crsp_permno": 85792,
+      "symbol": "PWR",
+      "ex_day": "2019-04-04",
+      "pay_day": "2019-04-19",
+      "per_share": 0.04,
+      "kind": "cash",
+      "source_id": "PWR-2019",
+      "locator": "Quanta 2019 Q2 Form 10-Q, cash dividends and dividend equivalents table and corroborating dates in the archived extract."
+    },
+    {
+      "issuer_cik": 1050915,
+      "crsp_permno": 85792,
+      "symbol": "PWR",
+      "ex_day": "2019-06-28",
+      "pay_day": "2019-07-15",
+      "per_share": 0.04,
+      "kind": "cash",
+      "source_id": "PWR-2019",
+      "locator": "Quanta 2019 Q2 Form 10-Q, cash dividends and dividend equivalents table and corroborating dates in the archived extract."
+    },
+    {
+      "issuer_cik": 732717,
+      "crsp_permno": 66093,
+      "symbol": "T",
+      "ex_day": "2018-10-09",
+      "pay_day": "2018-11-01",
+      "per_share": 0.5,
+      "source_id": "T-ex-date",
+      "locator": "Finabase ex-date series at Oct 9 2018, Jan 9 2019, Jul 8 2021 and Oct 7 2021. Match nominal amounts and payable dates to retained AT&T common dividend history.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 732717,
+      "crsp_permno": 66093,
+      "symbol": "T",
+      "ex_day": "2019-01-09",
+      "pay_day": "2019-02-01",
+      "per_share": 0.51,
+      "source_id": "T-ex-date",
+      "locator": "Finabase ex-date series at Oct 9 2018, Jan 9 2019, Jul 8 2021 and Oct 7 2021. Match nominal amounts and payable dates to retained AT&T common dividend history.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 732717,
+      "crsp_permno": 66093,
+      "symbol": "T",
+      "ex_day": "2021-07-08",
+      "pay_day": "2021-08-02",
+      "per_share": 0.52,
+      "source_id": "T-ex-date",
+      "locator": "Finabase ex-date series at Oct 9 2018, Jan 9 2019, Jul 8 2021 and Oct 7 2021. Match nominal amounts and payable dates to retained AT&T common dividend history.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 732717,
+      "crsp_permno": 66093,
+      "symbol": "T",
+      "ex_day": "2021-10-07",
+      "pay_day": "2021-11-01",
+      "per_share": 0.52,
+      "source_id": "T-ex-date",
+      "locator": "Finabase ex-date series at Oct 9 2018, Jan 9 2019, Jul 8 2021 and Oct 7 2021. Match nominal amounts and payable dates to retained AT&T common dividend history.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 1260221,
+      "crsp_permno": 91152,
+      "symbol": "TDG",
+      "ex_day": "2024-10-04",
+      "pay_day": "2024-10-18",
+      "per_share": 75.0,
+      "source_id": "TDG-special",
+      "locator": "OCC memo 55249 and issuer release identify the special cash distribution, its ex-date and October 18 payment.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "ex_day": "2018-12-13",
+      "pay_day": "2018-12-31",
+      "per_share": 0.34,
+      "source_id": "WMB",
+      "locator": "Dividend history table, ex-date 2018-12-13.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "ex_day": "2019-03-07",
+      "pay_day": "2019-03-25",
+      "per_share": 0.38,
+      "source_id": "WMB",
+      "locator": "Dividend history table, ex-date 2019-03-07.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "ex_day": "2019-09-12",
+      "pay_day": "2019-09-30",
+      "per_share": 0.38,
+      "source_id": "WMB",
+      "locator": "Dividend history table, ex-date 2019-09-12.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "ex_day": "2019-12-12",
+      "pay_day": "2019-12-30",
+      "per_share": 0.38,
+      "source_id": "WMB",
+      "locator": "Dividend history table, ex-date 2019-12-12.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "ex_day": "2020-03-12",
+      "pay_day": "2020-03-30",
+      "per_share": 0.4,
+      "source_id": "WMB",
+      "locator": "Dividend history table, ex-date 2020-03-12.",
+      "kind": "cash"
+    },
+    {
+      "issuer_cik": 107263,
+      "crsp_permno": 38156,
+      "symbol": "WMB",
+      "ex_day": "2020-06-11",
+      "pay_day": "2020-06-29",
+      "per_share": 0.4,
+      "source_id": "WMB",
+      "locator": "Dividend history table, ex-date 2020-06-11.",
+      "kind": "cash"
+    }
+  ]
+}

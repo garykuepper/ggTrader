@@ -226,6 +226,15 @@ The planned held-source measurements are complete, with six sources assessed fro
 
 ## Running phases
 
+The [GE–Wabtec accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md)
+is Running. One independent review of the score-book change and two review
+fixes passed 95 targeted study tests (rest self-reviewed), and the clean
+evidence-only preflight at `25dcd869` cleared 120 of 120 price-verified
+holdings and SPY for 2015-01-02 through 2024-12-31 (`scoring_runs = 0`;
+Wabtec fractional cash is a modeled assumption). Lead recount,
+`STUDIES_MIN_COLLECTED` update, `--studies`/`--full` tiers and merge are
+pending. [Preflight evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md).
+
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
 The audit produced no load plan. The scoreboard gives the supported uses and the dates or other evidence still needed for historical tests. [Scoreboard](../research/audits/data-source-verification/2026-12-11-data-source-verification.md).
@@ -330,12 +339,19 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
-12. Insider cluster buying. The standard yfinance capture returned prices for 85 of
-    92 planned tickers before HTTP 400 on WBD. Yahoo prices were present on both
-    required dates for 134 of 146 possible entries. Of those, 82 matched both
-    linked CRSP closes and had an opening price. The study remains unscored for
-    2015-01-02 through 2024-12-31, with 120 verified entries required.
-    [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md).
+12. Insider cluster buying. The price check passed with 120 of 146 entries
+    for 2015-01-02 through 2024-12-31. The owner approved holding whole
+    Wabtec shares with GE, taxing their $78.06 reporting value at 20%, and
+    modeling March 1 fractional cash at $72.77 per Wabtec share (a modeled
+    assumption). After one independent review of the score-book change and
+    two review fixes (95 targeted study tests passed; rest self-reviewed),
+    the clean evidence-only preflight at `25dcd869` cleared **120 of 120
+    price-verified holdings** (all 213 stock cash observations plus the GE
+    spin-off) and SPY with `scoring_runs = 0`. Lead recount, full test tiers
+    and merge remain pending before asking for the owner's go-ahead to run
+    the single registered comparison.
+    [Preflight evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md),
+    [GE–Wabtec accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 

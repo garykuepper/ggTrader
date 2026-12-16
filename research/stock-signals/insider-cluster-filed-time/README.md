@@ -4,17 +4,26 @@ Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
 The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
-The standard yfinance capture returned price files for 85 of 92 planned
-tickers before an HTTP 400 on WBD. It received no HTTP 429 responses.
-Of 146 possible entries, 134 had both Yahoo prices present and 82 also
-passed both closing-price checks against CRSP. The threshold is 120
-verified entries. SPY passed its earlier price check.
+The targeted standard yfinance capture and independent corporate-action
+checks brought the study to **120 of 146 verified opening and exit price
+pairs**, exactly the registered minimum. SPY passed its price check across
+all 2,515 independent sessions. With the [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
+and two review fixes at `25dcd869`, the evidence-only preflight cleared
+**120 of 120 price-verified holdings** (all **213 cash payments** plus the
+GE–Wabtec spin-off) with `scoring_runs = 0`. The Wabtec fractional-cash
+rate ($72.77 on 2019-03-01) is a modeled assumption. The single registered
+comparison awaits the lead's recount, merge and the owner's go-ahead.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [GE–Wabtec preflight (120 of 120 cleared)](evidence/2026-12-15-insider-ge-wabtec-preflight.md) and [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
+- [Accounting follow-up](evidence/2026-12-15-insider-accounting-followup.md)
+- [Initial accounting preflight](evidence/2026-12-15-insider-accounting-preflight.md) and [raw evidence](_stock_accounting_preflight.json)
+- [Price recovery and gate decision](evidence/2026-12-15-insider-price-gap-recovery.md) and [entry-level evidence](_stock_price_gap_recovery.json)
+- [Prior stock price verification](evidence/2026-12-14-insider-cluster-filed-time-amendment.md) and [baseline entry-level evidence](_stock_price_verification.json)
 - [Standard yfinance capture](2026-12-14-insider-cluster-filed-time-amendment.md) and [its raw evidence](_standard_yahoo_input_check.json)
 - [2026-12-14 Yahoo retry report](2026-12-14-insider-cluster-filed-time.md)
 - [2026-12-14 raw retry evidence](_direct_yahoo_retry2_input_check.json)
@@ -26,6 +35,7 @@ analysis remains in its original study.
 - [Raw coverage and event records](_event_coverage.json)
 - [Study card](study.toml)
 - [Read-only measurement driver](code/run.py)
+- [Retained stock price verification driver](code/insider_amended_inputs.py)
 - [Scoring driver](code/insider_score.py)
 - [Direct Yahoo capture driver](code/capture_yahoo_stock_inputs.py)
 
