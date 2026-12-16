@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use superpowers:subagent-driven-development or superpowers:executing-plans for implementation. Track each step with its checkbox and status word.
 
-**Status** Blocked on the owner. Task 1 (Owner decision on the three GE–Wabtec rules) must be answered before any code changes.
+**Status** Running. The owner approved the recommended rules on 2026-12-15 (Task 1, Owner decision on the three GE–Wabtec rules). Task 2 (Spin-off support in the score book) is next.
 
 **Goal** Clear the one holding that still blocks the registered insider cluster-buying comparison, the GE position that received Wabtec shares in the February 2019 spin-off, so all 120 price-verified holdings pass the accounting check.
 
@@ -45,9 +45,9 @@
 
 Wabtec means the company GE merged its transportation business into; GE's holders received Wabtec shares (a spin-off) on February 25, 2019. The study may hold GE through that date. These are the owner's rules, set before any return is seen.
 
-- [ ] **Step 1 (Blocked) — Check for the exchange agent's reply.** Equiniti (the company that handled the cash for fractional shares) was emailed on 2026-12-15 from the owner's Gmail. Ask the owner whether a reply arrived. Do not read the mailbox unasked. A dated Equiniti notice or a redacted broker statement showing the fraction, the net cash and the credit date settles rule 3 with evidence. Save any such file under a new dated folder in `/media/thesix/ggTrader-data/` with its SHA-256.
-- [ ] **Step 2 (Planned) — Ask the owner the three rules in plain words, with a recommendation.** (1) What happens to the Wabtec shares: keep them with the GE position and sell at the same May 20, 2019 close (recommended), or sell at the first chance after the spin-off. (2) Tax on receiving them: treat the $78.06 per share reporting value as a dividend taxed at 20% like every other dividend, paid from other cash because the shares bring none (recommended). (3) The cash for the leftover fraction: use the Equiniti figure if it arrives; otherwise a modeled March 1, 2019 credit at $72.77 per Wabtec share, labelled as an assumption (recommended).
-- [ ] **Step 3 (Planned) — Register the answer.** Add a dated "Owner-approved GE–Wabtec accounting amendment" section to the [brief](../../../research/stock-signals/insider-cluster-filed-time/2026-12-12-insider-cluster-filed-time-brief.md) with the three rules and the evidence level for rule 3, before any code or score. Update the evidence note, the roadmap row "Establish the GE spin-off holding treatment" and [next steps](../next_steps.md) in the same commit.
+- [x] **Step 1 (Done) — Check for the exchange agent's reply.** Equiniti (the company that handled the cash for fractional shares) was emailed on 2026-12-15 from the owner's Gmail. Ask the owner whether a reply arrived. Do not read the mailbox unasked. Result: no reply was reported, so rule 3 uses the modeled assumption. A dated Equiniti notice or a redacted broker statement showing the fraction, the net cash and the credit date settles rule 3 with evidence. Save any such file under a new dated folder in `/media/thesix/ggTrader-data/` with its SHA-256.
+- [x] **Step 2 (Done) — Ask the owner the three rules in plain words, with a recommendation.** The owner chose all three recommendations. (1) What happens to the Wabtec shares: keep them with the GE position and sell at the same May 20, 2019 close (recommended), or sell at the first chance after the spin-off. (2) Tax on receiving them: treat the $78.06 per share reporting value as a dividend taxed at 20% like every other dividend, paid from other cash because the shares bring none (recommended). (3) The cash for the leftover fraction: use the Equiniti figure if it arrives; otherwise a modeled March 1, 2019 credit at $72.77 per Wabtec share, labelled as an assumption (recommended).
+- [x] **Step 3 (Done) — Register the answer.** Add a dated "Owner-approved GE–Wabtec accounting amendment" section to the [brief](../../../research/stock-signals/insider-cluster-filed-time/2026-12-12-insider-cluster-filed-time-brief.md) with the three rules and the evidence level for rule 3, before any code or score. Update the evidence note, the roadmap row "Establish the GE spin-off holding treatment" and [next steps](../next_steps.md) in the same commit.
 
 ### Task 2 — Spin-off support in the score book
 
