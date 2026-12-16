@@ -18,6 +18,7 @@ reports = [
     "evidence/2026-12-15-insider-accounting-preflight.md",
     "evidence/2026-12-15-insider-accounting-followup.md",
     "evidence/2026-12-15-ge-wabtec-followup.md",
+    "evidence/2026-12-15-insider-ge-wabtec-preflight.md",
 ]
 results = [
     "_event_coverage.json",

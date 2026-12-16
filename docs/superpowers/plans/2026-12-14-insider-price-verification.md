@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes and a status word.
 
-**Status** Price gate passed in the [recovery plan](2026-12-14-insider-price-gap-recovery.md). Accounting is Blocked on GE–Wabtec after the cash follow-up.
+**Status** Price gate passed in the [recovery plan](2026-12-14-insider-price-gap-recovery.md) and the GE–Wabtec accounting preflight cleared 120 of 120 holdings and SPY (`scoring_runs = 0`). Task 4 (scoring) waits on lead recount, merge and the owner's go-ahead.
 
 **Goal** Publish the reviewed Yahoo capture and establish whether the registered insider rule has enough verified data for its one approved historical score.
 
@@ -69,7 +69,10 @@ fractional cash accounting. [Accounting preflight](../../../research/stock-signa
 #### Task 3 follow-up — Close the remaining accounting checks
 
 - [x] **Step 1 (Done) — Corroborate remaining cash distributions and absence of payouts.** Preserve the prior preflight and action bundle. Use independent records for the exact security, ex-date, amount and payable date. Leave conflicts unresolved and rerun the evidence-only gate on the new bundle.
-- [ ] **Step 2 (Blocked) — Establish GE–Wabtec holding treatment.** Verify distribution value, parent and child basis, child holdings and fractional settlement. Apply the registered treatment when the evidence determines it. Record any owner decision needed to handle the new shares faithfully.
+- [x] **Step 2 (Done) — Establish GE–Wabtec holding treatment.** The owner approved holding whole Wabtec shares with GE, taxing the $78.06 reporting value at 20%, and modeling March 1 fractional cash at $72.77 per Wabtec share. The score book, sourced spin-off bundle and review fixes passed 95 targeted study tests, and the clean evidence-only preflight at `25dcd869` cleared 120 of 120 holdings and SPY with `scoring_runs = 0`.
+
+**Preflight result (2026-12-15)** The clean rerun with `evidence/stock_spin_offs.json` cleared all 120 of 120 price-verified holdings (including GE rows 3, 39, 57 and 112 and Wabtec row 66) and SPY for `2015-01-02` through `2024-12-31`, with `failed_checks = []` and `scoring_runs = 0`. The Wabtec fractional-cash rate is labeled as a modeled assumption. Review was one independent reviewer on the score-book change plus self-review of the rest.
+[GE–Wabtec preflight evidence](../../../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md).
 
 **Follow-up result (2026-12-15)** The rerun corroborated all 213 stock cash
 observations and the 13 holdings with no payouts. It cleared 119 of 120

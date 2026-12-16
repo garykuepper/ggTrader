@@ -1,5 +1,20 @@
 # Changelog
 
+- 2026-12-15 UTC. The insider GE–Wabtec evidence-only preflight for 2015-01-02
+  through 2024-12-31 cleared **120 of 120 price-verified holdings** (all 213
+  stock cash observations and the GE–Wabtec spin-off, with no remaining
+  dividend blockers on GE rows 3, 39 or 112 or Wabtec row 66) and SPY, with
+  `scoring_runs = 0`. Two review fixes preceded the clean run at `25dcd869`:
+  binding spin-off child marks to child symbol/PERMNO, ex-day eve CRSP
+  reference close (within `1e-6`) and 1% Yahoo/CRSP close agreement, and
+  gating spin-off tax-reserve funding sales to the strategy arm (95 targeted
+  insider study tests passed; 7 added). The Wabtec fractional-cash rate
+  ($72.77 on 2019-03-01) is labeled as a modeled assumption. Review was one
+  independent reviewer on the score-book change plus self-review of the rest.
+  The registered score remains unused pending lead recount, full tests, merge
+  and owner go-ahead.
+  [Preflight evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md).
+
 - 2026-12-15 UTC. The insider score book now carries whole Wabtec shares
   with GE, reserves 20% tax on the reporting value, and keeps fractional
   cash unavailable until the modeled payment date. The 35 targeted score

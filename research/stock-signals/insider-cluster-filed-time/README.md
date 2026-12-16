@@ -6,17 +6,20 @@ third insider's filing becomes public?
 The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
 The targeted standard yfinance capture and independent corporate-action
 checks brought the study to **120 of 146 verified opening and exit price
-pairs**, exactly the registered minimum. SPY passed its earlier price
-check. The accounting follow-up cleared **119 of 120 holdings** and verified
-all **213 cash payments**. GE–Wabtec was the sole blocker in that preflight.
-The score book and [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
-passed targeted checks. The evidence-only preflight with the bundle is pending.
+pairs**, exactly the registered minimum. SPY passed its price check across
+all 2,515 independent sessions. With the [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
+and two review fixes at `25dcd869`, the evidence-only preflight cleared
+**120 of 120 price-verified holdings** (all **213 cash payments** plus the
+GE–Wabtec spin-off) with `scoring_runs = 0`. The Wabtec fractional-cash
+rate ($72.77 on 2019-03-01) is a modeled assumption. The single registered
+comparison awaits the lead's recount, merge and the owner's go-ahead.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
 
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
+- [GE–Wabtec preflight (120 of 120 cleared)](evidence/2026-12-15-insider-ge-wabtec-preflight.md) and [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
 - [Accounting follow-up](evidence/2026-12-15-insider-accounting-followup.md)
 - [Initial accounting preflight](evidence/2026-12-15-insider-accounting-preflight.md) and [raw evidence](_stock_accounting_preflight.json)
 - [Price recovery and gate decision](evidence/2026-12-15-insider-price-gap-recovery.md) and [entry-level evidence](_stock_price_gap_recovery.json)
