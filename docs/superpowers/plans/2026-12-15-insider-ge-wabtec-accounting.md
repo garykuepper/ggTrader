@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use superpowers:subagent-driven-development or superpowers:executing-plans for implementation. Track each step with its checkbox and status word.
 
-**Status** Running. The owner approved the recommended rules on 2026-12-15 (Task 1, Owner decision on the three GE–Wabtec rules). Task 2 (Spin-off support in the score book) is next.
+**Status** Running. The owner approved the recommended rules on 2026-12-15 (Task 1, Owner decision on the three GE–Wabtec rules). The score-book implementation passed its targeted tests. Task 3 is next, and independent review of Task 2 is pending.
 
 **Goal** Clear the one holding that still blocks the registered insider cluster-buying comparison, the GE position that received Wabtec shares in the February 2019 spin-off, so all 120 price-verified holdings pass the accounting check.
 
@@ -63,7 +63,7 @@ Wabtec means the company GE merged its transportation business into; GE's holder
 
 Hand-check numbers for every test: `ratio=0.02`, `value_per_child=80.0`, `cash_per_child=72.0`, tax 20% on dividends, 37% short-term.
 
-- [ ] **Step 1 (Planned) — Write the failing tests.**
+- [x] **Step 1 (Done) — Write the failing tests.**
   - `test_spin_off_whole_shares_open_a_lot_and_add_income_without_cash`: parent quantity 100.0 gives 2.0 child shares at basis 80.0; income 160.0; cash unchanged; `reserve()` rises by 32.0.
   - `test_fraction_cash_is_a_receivable_until_its_pay_day`: parent quantity 130.0 gives 2.0 whole shares and a 0.6-share fraction. Income is 2.6 × 80.0 = 208.0. Cash of 0.6 × 72.0 = 43.20 arrives only on `cash_pay_day`, appears as a receivable in daily capital before then, and realizes a short-term loss of 0.6 × (80.0 − 72.0) = 4.80.
   - `test_unopened_parent_position_gets_nothing`: no parent shares on `ex_day`, so no child lot, income or cash.
@@ -71,10 +71,10 @@ Hand-check numbers for every test: `ratio=0.02`, `value_per_child=80.0`, `cash_p
   - `test_child_dividend_after_exit_arrives_once`: a child distribution with ex-day before the exit and pay-day after it adds cash once, on its pay day.
   - `test_wash_sale_defers_loss_for_a_child_buy_eight_days_after_exit`: a loss sale of the child lot followed by an independent child buy eight calendar days later leaves `reserve()` equal to the no-loss reserve.
   - `test_child_value_is_not_counted_before_the_ex_day`: daily marks on the day before `ex_day` exclude the child.
-- [ ] **Step 2 (Planned) — Run them and confirm they fail.** Run `scripts/run_tests.sh --studies research/stock-signals/insider-cluster-filed-time/code/tests/test_insider_score.py -k spin_off`. Expected: failures naming `SpinOff` as undefined.
-- [ ] **Step 3 (Planned) — Implement the signatures above.** `Account` applies spin-offs at each session's start with the same entitlement-before-open rule as distributions, delivers `floor(parent_qty * ratio)` child shares, queues the fraction cash as a receivable paid on `cash_pay_day`, and sells every child lot when its parent position exits. Use the rule answers from Task 1; if rule 1 or 3 changes, change only the exit hook or the receivable date and rate.
-- [ ] **Step 4 (Planned) — Run the score tests and confirm they pass.** Run the same command without `-k`, then Ruff check and format, then `.venv/bin/python scripts/study.py check research/stock-signals/insider-cluster-filed-time`. Expected: all pass, no new Ruff errors.
-- [ ] **Step 5 (Planned) — One independent review, then commit.** One reviewer reads the diff and the hand-check arithmetic. The lead verifies each fix. Commit with the test count in the message.
+- [x] **Step 2 (Done) — Run them and confirm they fail.** The targeted wrapper run selected all seven tests by name. All seven failed on missing `SpinOff` or `receive_in_kind`.
+- [x] **Step 3 (Done) — Implement the signatures above.** `Account` applies spin-offs at each session's start with the same entitlement-before-open rule as distributions, delivers `floor(parent_qty * ratio)` child shares, queues the fraction cash as a receivable paid on `cash_pay_day`, and sells every child lot when its parent position exits. Use the rule answers from Task 1; if rule 1 or 3 changes, change only the exit hook or the receivable date and rate.
+- [x] **Step 4 (Done) — Run the score tests and confirm they pass.** All 35 targeted score tests passed. Ruff and the study structure check passed.
+- [ ] **Step 5 (Waiting) — Independent review.** The implementation commit records the 35 passing score tests and was self-reviewed. The lead owns the independent review of the diff and hand calculations.
 
 ### Task 3 — Sourced spin-off record in the verified bundle
 

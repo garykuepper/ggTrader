@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from argparse import Namespace
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -240,6 +241,133 @@ def test_distribution_entitlement_survives_sale_without_early_cash_or_double_cre
     assert income[0].payload["amount"] == pytest.approx(entry["quantity"] * 2)
     assert result["daily"][126]["cash_receivable"] == pytest.approx(income[0].payload["amount"])
     assert result["daily"][128]["cash_receivable"] == 0.0
+
+
+def _spin_off_market(parent_qty: float = 100.0) -> Market:
+    """Set the initial target to a known GE quantity and the WAB tape to $80."""
+    market = _market("GE", "WAB")
+    days = market.opens.index
+    market.opens.at[days[0], "GE"] = 10_000.0 / parent_qty
+    market.closes["GE"] = market.opens.at[days[0], "GE"]
+    market.opens["WAB"] = market.closes["WAB"] = 80.0
+    action = score_book.SpinOff("GE", "WAB", days[5], 0.02, 80.0, 72.0, days[8])
+    return replace(market, spin_offs=(action,))
+
+
+def test_spin_off_whole_shares_open_a_lot_and_add_income_without_cash() -> None:
+    """Receive two shares at $80 basis and reserve $32 tax without a cash receipt."""
+    day = pd.Timestamp("2020-01-09", tz="UTC")
+    book = StudyBook(TaxParams(0.37, 0.20), cash=10.0)
+    book.receive_in_kind("WAB", 2.0, 80.0, day)
+    assert book.quantity("WAB") == 2.0
+    assert book.cash == 10.0
+    assert book.reserve() == pytest.approx(32.0)
+    income = [event for event in book.events if event.kind == "qualified_dividend"]
+    assert [event.payload["amount"] for event in income] == [160.0]
+    (sale,) = book.sell("WAB", 2.0, 80.0, day + pd.Timedelta(days=1))
+    assert sale.basis == 160.0
+    assert sale.gain == 0.0
+
+
+def test_fraction_cash_is_a_receivable_until_its_pay_day() -> None:
+    """Count the fraction in capital before payment and record its $4.80 loss at payment."""
+    market = _spin_off_market(130.0)
+    days = market.opens.index
+    account = Account(market, strategy=True)
+    result = account.run([_event(days[0], "GE", 1)])
+    daily = result["daily"]
+    for idx in range(5, 8):
+        assert daily[idx]["cash_receivable"] == pytest.approx(43.20)
+        assert daily[idx]["exposure_capital"] - daily[idx]["insider_value"] == pytest.approx(
+            daily[idx]["spy_value"] + 41.60 + 43.20
+        )
+        assert daily[idx]["tax_reserve"] == pytest.approx(41.60)
+    assert daily[8]["cash_receivable"] == 0.0
+    income = [event for event in account.book.events if event.kind == "qualified_dividend"]
+    assert sum(event.payload["amount"] for event in income) == pytest.approx(208.0)
+    (cash_sale,) = [
+        event for event in account.book.events if event.kind == "sell" and event.date == days[8]
+    ]
+    assert cash_sale.payload["proceeds"] == pytest.approx(43.20)
+    assert cash_sale.payload["gain"] == pytest.approx(-4.80)
+    assert cash_sale.payload["term"] == "ST"
+
+
+def test_unopened_parent_position_gets_nothing() -> None:
+    """A missing GE open cancels the signal and earns no Wabtec entitlement."""
+    market = _spin_off_market()
+    days = market.opens.index
+    market.opens.at[days[0], "GE"] = float("nan")
+    account = Account(market, strategy=True)
+    result = account.run([_event(days[0], "GE", 1)])
+    baseline = Account(replace(market, spin_offs=()), strategy=True).run([])
+    assert result["decisions_summary"] == {"missing_entry_open": 1}
+    assert result["daily"] == baseline["daily"]
+    assert result["tax_ledger_events"] == baseline["tax_ledger_events"]
+
+
+def test_child_shares_leave_with_the_parent_exit_and_use_no_slot() -> None:
+    """Sell exactly two delivered shares at the same close as GE with both charges."""
+    market = _spin_off_market()
+    days = market.opens.index
+    account = Account(market, strategy=True)
+    result = account.run([_event(days[0], "GE", 1)])
+    (child,) = [fill for fill in result["fills"] if fill["symbol"] == "WAB"]
+    (parent,) = [
+        fill for fill in result["fills"] if fill["symbol"] == "GE" and fill["side"] == "sell"
+    ]
+    assert child["side"] == "sell"
+    assert child["day"] == parent["day"] == days[125]
+    assert child["quantity"] == 2.0
+    assert child["cost"] == pytest.approx(0.15996)
+    assert result["daily"][4]["positions"] == result["daily"][5]["positions"] == 1
+    assert account.book.quantity("WAB") == 0.0
+
+
+def test_child_dividend_after_exit_arrives_once() -> None:
+    """Earn $0.24 on the two shares and collect it once after their exit."""
+    market = _spin_off_market()
+    days = market.opens.index
+    action = Distribution("WAB", days[123], days[128], 0.12, True)
+    account = Account(replace(market, distributions=(action,)), strategy=True)
+    result = account.run([_event(days[0], "GE", 1)])
+    (cash,) = [
+        event
+        for event in account.book.events
+        if event.kind == "qualified_dividend" and event.date >= days[123]
+    ]
+    assert cash.date == days[128]
+    assert cash.payload["amount"] == pytest.approx(0.24)
+    assert result["daily"][127]["cash_receivable"] == pytest.approx(0.24)
+    assert result["daily"][128]["cash_receivable"] == 0.0
+
+
+def test_wash_sale_defers_loss_for_a_child_buy_eight_days_after_exit() -> None:
+    """A $20 loss offsets short-term gains until a replacement purchase restores the tax."""
+    day = pd.Timestamp("2020-02-06", tz="UTC")
+    book = StudyBook(TaxParams(0.37, 0.20), cash=1_000.0)
+    book.buy("SPY", 1.0, 100.0, day)
+    book.sell("SPY", 1.0, 200.0, day + pd.Timedelta(days=1))
+    book.receive_in_kind("WAB", 2.0, 80.0, day + pd.Timedelta(days=2))
+    assert book.reserve() == pytest.approx(69.0)
+    exit_day = day + pd.Timedelta(days=60)
+    book.sell("WAB", 2.0, 70.0, exit_day)
+    assert book.reserve() == pytest.approx(61.60)
+    book.buy("WAB", 2.0, 70.0, exit_day + pd.Timedelta(days=8))
+    assert book.reserve() == pytest.approx(69.0)
+    (wash,) = [event for event in book.events if event.kind == "wash_adjustment"]
+    assert wash.payload["disallowed"] == pytest.approx(20.0)
+
+
+def test_child_value_is_not_counted_before_the_ex_day() -> None:
+    """The prior GE close carries the entitlement and the ex-day close adds $160 of WAB."""
+    market = _spin_off_market()
+    days = market.opens.index
+    market.closes.loc[: days[4], "WAB"] = 999.0
+    account = Account(market, strategy=True)
+    result = account.run([_event(days[0], "GE", 1)])
+    assert result["daily"][4]["insider_value"] == pytest.approx(10_000.0)
+    assert result["daily"][5]["insider_value"] == pytest.approx(10_160.0)
 
 
 def test_final_value_includes_preclose_entitlement_paid_after_last_sale() -> None:

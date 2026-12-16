@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import asdict, dataclass
-from math import isfinite
+from math import floor, isfinite
 from typing import Any
 
 import pandas as pd
@@ -53,6 +53,29 @@ class Distribution:
 
 
 @dataclass(frozen=True)
+class SpinOff:
+    """Taxable share distribution with cash in lieu of an undelivered fraction."""
+
+    parent: str
+    child: str
+    ex_day: pd.Timestamp
+    ratio: float
+    value_per_child: float
+    cash_per_child: float
+    cash_pay_day: pd.Timestamp
+
+
+@dataclass(frozen=True)
+class FractionalCash:
+    """Cash settlement of the undelivered share right."""
+
+    symbol: str
+    pay_day: pd.Timestamp
+    quantity: float
+    price: float
+
+
+@dataclass(frozen=True)
 class Market:
     """Verified prices excluding distributions, benchmark sessions and ended tickers."""
 
@@ -60,6 +83,7 @@ class Market:
     closes: pd.DataFrame
     ended: dict[str, pd.Timestamp]
     distributions: tuple[Distribution, ...] = ()
+    spin_offs: tuple[SpinOff, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -90,6 +114,22 @@ class StudyBook(TaxLotBook):
         self.cash += amount
         self._append(
             kind, day, {"symbol": action.symbol, "amount": amount, "ex_day": action.ex_day}
+        )
+        self._refresh_assessments(day)
+
+    def receive_in_kind(self, symbol: str, qty: float, value: float, day: pd.Timestamp) -> None:
+        """Open a lot with reporting-value basis and recognize income without adding cash."""
+        qty, value, day = self._fill_inputs(qty, value, day)
+        amount = qty * value
+        if not symbol or not isfinite(amount):
+            raise ValueError("In-kind income requires a symbol and a finite reporting amount")
+        cash = self.cash
+        self.cash += amount
+        self.buy(symbol, qty, value, day)
+        self.cash = cash
+        self._income.append((day, "qualified_dividend", amount))
+        self._append(
+            "qualified_dividend", day, {"symbol": symbol, "amount": amount, "in_kind": True}
         )
         self._refresh_assessments(day)
 
@@ -157,7 +197,8 @@ class Account:
         self.strategy = strategy
         self.book = StudyBook(TaxParams(ST_RATE, LT_RATE), cash=START_CASH)
         self.positions: dict[int, Position] = {}
-        self.receivables: list[tuple[Distribution, float]] = []
+        self.children: dict[int, list[str]] = defaultdict(list)
+        self.receivables: list[tuple[Distribution | FractionalCash, float]] = []
         self.fills: list[dict[str, Any]] = []
         self.decisions: list[dict[str, Any]] = []
         self.days: list[dict[str, Any]] = []
@@ -209,6 +250,30 @@ class Account:
             self.book = staged
             self._record(day, BENCHMARK, quantity, quote, "idle_cash", buy=True)
 
+    def _spin_off(self, action: SpinOff) -> None:
+        """Deliver whole shares and register the undelivered right for later settlement."""
+        for issuer, position in self.positions.items():
+            if position.entry.symbol != action.parent:
+                continue
+            entitlement = self.book.quantity(action.parent) * action.ratio
+            whole = floor(entitlement)
+            if whole:
+                if self.book.quantity(action.child):
+                    raise ValueError(f"Ambiguous concurrent spin-off holding for {action.child}")
+                self.book.receive_in_kind(
+                    action.child, whole, action.value_per_child, action.ex_day
+                )
+                self.children[issuer].append(action.child)
+            fraction = entitlement - whole
+            if fraction:
+                # The pooled cash right cannot replace or be replaced by delivered shares.
+                symbol = f"{action.parent}/{action.child} cash in lieu {action.ex_day.date()}"
+                self.book.receive_in_kind(symbol, fraction, action.value_per_child, action.ex_day)
+                receivable = FractionalCash(
+                    symbol, action.cash_pay_day, fraction, action.cash_per_child
+                )
+                self.receivables.append((receivable, fraction * action.cash_per_child))
+
     def _distributions(self, day: pd.Timestamp, actions: Iterable[Distribution]) -> None:
         """Capture pre-open entitlements and make payable cash available once."""
         for action in actions:
@@ -218,7 +283,10 @@ class Account:
         remaining = []
         for action, amount in sorted(self.receivables, key=lambda item: item[0].pay_day):
             if action.pay_day <= day:
-                self.book.receive(action, amount, action.pay_day)
+                if isinstance(action, FractionalCash):
+                    self.book.sell(action.symbol, action.quantity, action.price, action.pay_day)
+                else:
+                    self.book.receive(action, amount, action.pay_day)
             else:
                 remaining.append((action, amount))
         self.receivables = remaining
@@ -228,14 +296,19 @@ class Account:
         frame = self.market.opens if opening else self.market.closes
         spy = self.book.quantity(BENCHMARK) * float(frame.at[day, BENCHMARK])
         stocks = 0.0
-        for position in self.positions.values():
-            symbol = position.entry.symbol
-            quote = _quote(frame, day, symbol)
-            if quote is None:
-                raise ValueError(
-                    f"Missing {'open' if opening else 'close'} mark for {symbol} {day}"
+        for issuer, position in self.positions.items():
+            for symbol in (position.entry.symbol, *self.children.get(issuer, ())):
+                quote = _quote(frame, day, symbol)
+                if quote is None:
+                    raise ValueError(
+                        f"Missing {'open' if opening else 'close'} mark for {symbol} {day}"
+                    )
+                quantity = (
+                    position.quantity
+                    if symbol == position.entry.symbol
+                    else self.book.quantity(symbol)
                 )
-            stocks += position.quantity * quote
+                stocks += quantity * quote
         return stocks, spy
 
     def _enter(self, event: Entry, planned: pd.Timestamp | None, target: float, spy: float) -> str:
@@ -276,10 +349,20 @@ class Account:
                 symbol = position.entry.symbol
                 close = float(self.market.closes.at[day, symbol])
                 quote = close * (1 - DEAD_STOCK_LOSS) if position.ended else close
-                qty = self.book.quantity(symbol)
-                self.book.sell(symbol, qty, _fill_price(quote, buy=False), day)
                 reason = "ended_series" if position.ended else "scheduled_exit"
-                self._record(day, symbol, qty, quote, reason, buy=False)
+                sales = [(symbol, quote, reason)]
+                for child in self.children.get(issuer, ()):
+                    child_quote = _quote(self.market.closes, day, child)
+                    if child_quote is None:
+                        raise ValueError(
+                            f"Missing required spin-off exit close for {child} on {day}"
+                        )
+                    sales.append((child, child_quote, "spin_off_exit"))
+                for ticker, price, exit_reason in sales:
+                    qty = self.book.quantity(ticker)
+                    self.book.sell(ticker, qty, _fill_price(price, buy=False), day)
+                    self._record(day, ticker, qty, price, exit_reason, buy=False)
+                self.children.pop(issuer, None)
                 del self.positions[issuer]
 
     def _close_year(self, day: pd.Timestamp, spy: float, *, final: bool) -> None:
@@ -343,11 +426,25 @@ class Account:
         actions = defaultdict(list)
         for action in self.market.distributions:
             actions[action.ex_day].append(action)
+        spin_offs = defaultdict(list)
+        for action in self.market.spin_offs:
+            spin_offs[action.ex_day].append(action)
         for idx, day in enumerate(sessions):
             spy_open = float(self.market.opens.at[day, BENCHMARK])
             spy_close = float(self.market.closes.at[day, BENCHMARK])
             final = idx == len(sessions) - 1
             self._distributions(day, actions[day])
+            for action in spin_offs[day]:
+                self._spin_off(action)
+            if spin_offs[day]:
+                self._distributions(day, ())
+            if spin_offs[day] and self.book.cash + CASH_TOLERANCE < self.book.reserve():
+                funding = _fund(self.book, day, spy_open, None)
+                if funding is None:
+                    raise ValueError(f"Unfunded spin-off tax reserve on {day}")
+                self.book, qty = funding
+                if qty:
+                    self._record(day, BENCHMARK, qty, spy_open, "fund_tax", buy=False)
             if by_day[day]:
                 stocks, spy = self._marks(day, opening=True)
                 receivable = sum(amount for _, amount in self.receivables)

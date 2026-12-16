@@ -1,5 +1,11 @@
 # Changelog
 
+- 2026-12-15 UTC. The insider score book now carries whole Wabtec shares
+  with GE, reserves 20% tax on the reporting value, and keeps fractional
+  cash unavailable until the modeled payment date. The 35 targeted score
+  tests passed. The registered comparison remains unscored.
+  [Accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md).
+
 - 2026-12-15 UTC. The GE–Wabtec fractional-payment search found reports of
   a March 1, 2019, brokerage credit and different implied cash rates.
   Exchange-agent settlement terms remain unverified. The 2015-01-02 through

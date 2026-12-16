@@ -333,14 +333,12 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 12. Insider cluster buying. The price check passed with 120 of 146 entries
     for 2015-01-02 through 2024-12-31. The [accounting follow-up](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-accounting-followup.md)
     verified every stock cash payment and cleared 119 of 120 holdings. SPY
-    passed. **Blocked on the GE–Wabtec holding.** Define when to sell the Wabtec
-    shares, how they count toward position limits and how to tax the shares
-    received. A Vanguard statement account points to March 1, 2019, and public
-    reports imply different cash rates. Obtain the exchange agent's actual
-    terms or approve an explicit model before scoring. The
-    [GE–Wabtec accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md)
-    starts with the owner's three rules, approved 2026-12-15 (see the brief's amendment), and now moves to the score-book code.
-    [Fractional-payment search](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-ge-wabtec-followup.md#follow-up-search-for-fractional-proceeds).
+    passed. The owner approved holding the Wabtec shares with GE, taxing
+    their $78.06 reporting value at 20%, and modeling March 1 fractional
+    cash at $72.77 per Wabtec share. The score book passed its targeted
+    tests. The sourced bundle, independent accounting review and evidence-only
+    preflight are pending.
+    [GE–Wabtec accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
