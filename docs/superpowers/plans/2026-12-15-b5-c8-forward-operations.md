@@ -120,7 +120,7 @@ Receipts wait for Gate 1 (C8 receipt rule). Tax-character files wait for Gate 2 
 
 Time-critical: SPY's Q4 payout is expected to go ex-dividend on Friday `2026-12-18`. B5 already has a one-shot reminder timer (`ggtrader-b5-q4-reminder`); C8 has none.
 
-- [ ] **Step 1 (Planned) — Add a one-shot C8 reminder** `deploy/c8_capture/ggtrader-c8-q4-reminder.service` and `.timer` (`OnCalendar=2026-12-18 21:00:00 America/New_York`, after the 20:30 capture), copied from B5's pair with SPY and SSO wording.
+- [x] **Step 1 (Done) — Add a one-shot C8 reminder** `deploy/c8_capture/ggtrader-c8-q4-reminder.service` and `.timer` (`OnCalendar=2026-12-18 21:00:00 America/New_York`, after the 20:30 capture), copied from B5's pair with SPY and SSO wording.
 - [ ] **Step 2 (Planned) — After each study's 2026-12-18 capture, check that the captured SPY record carries `declaration_date` and `record_date`.** Read the ledger only. If Massive omits them, attach an attested declaration record from the issuer (State Street for SPY and BIL, ProShares for SSO) before year end, using each study's supplement tool, and say so in the changelog.
 - [ ] **Step 3 (Planned) — Record the result for both studies** in next steps and the changelog.
 

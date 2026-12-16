@@ -365,6 +365,7 @@ Each decision stands alone, so answering one does not answer the others. The rea
 | Membership check (is our list of S&P 500 members still current) | Saturdays, 06:00 Pacific. Look for its heartbeat message. |
 | B5 ledger backup copies (`ggtrader-b5-ledger-backup.timer`, read-only on the ledger) | Weekdays, 09:10 and 20:50 Eastern (06:10 and 17:50 Pacific). Enabled 2026-12-10. Writes verified dated copies to `~/b5-ledger-backups/` and `/media/thesix/ggTrader-data/b5-ledger-backups/` (about 600 KB each; nothing is pruned). A failure sends the Telegram alert. |
 | B5 SPY Q4 declaration reminder (`ggtrader-b5-q4-reminder.timer`, one-shot) | Friday 2026-12-18, 09:20 Eastern (06:20 Pacific), after the 08:40 capture. |
+| C8 SPY/SSO Q4 declaration reminder (`ggtrader-c8-q4-reminder.timer`, one-shot) | Staged in `deploy/c8_capture/` for Friday 2026-12-18, 21:00 Eastern (18:00 Pacific), after the 20:30 capture; pending live install (replaces the older 2026-12-09 unit scheduled at 09:00 Pacific). |
 | Database dump (a full backup copy) | Sundays, 04:30 Pacific. |
 | Intraday observer (four recording timers that keep a pretend journal and place no orders) | Running. Last slot 2027-11-03. Its supervision job is paused (since 2026-11-06, reason unknown), so the manual checks under calendar actions below apply. |
 | C8 Option A SPY/SSO daily capture (`ggtrader-c8-capture.timer`, read-only ledger append into `data/c8_option_a/prospective-c8-2026-12-10`, no orders) | Weekdays, 20:30 Eastern (17:30 Pacific). Enabled 2026-12-09. |

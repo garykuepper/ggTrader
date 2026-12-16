@@ -1,0 +1,10 @@
+[Unit]
+Description=One-shot Telegram reminder on Fri 2026-12-18 after the 20:30 ET capture for C8 Q4 SPY/SSO declaration
+
+[Timer]
+OnCalendar=2026-12-18 21:00:00 America/New_York
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-16 UTC. C8 Q4 declaration reminder staged (Forward operations plan, Task 4 Step 1). Added
+  `deploy/c8_capture/ggtrader-c8-q4-reminder.service` and `.timer` (`2026-12-18 21:00:00
+  America/New_York`, after the 20:30 Eastern capture) with SPY and SSO wording matching B5's
+  reminder pattern. Live systemd install and reload remain pending manager review and deployment.
 - 2026-12-15 UTC. B5 and C8 forward operations plan written (no code changed). C8 has only a capture
   timer, while B5 has a daily ledger check, alerts, ledger backups and receipt intake. The
   [plan](superpowers/plans/2026-12-15-b5-c8-forward-operations.md) brings C8 to B5's standard, adds a
