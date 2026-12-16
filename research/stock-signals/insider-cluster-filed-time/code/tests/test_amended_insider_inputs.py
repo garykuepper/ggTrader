@@ -386,6 +386,7 @@ def spin_off_bundle(
     (tmp_path / "_event_coverage.json").write_bytes((folder / "_event_coverage.json").read_bytes())
     mark_path = tmp_path / "marks.json"
     child_ex = "2019-05-09"
+    eve_day = dates[dates < ex_day][-1]
     mark_path.write_text(
         json.dumps(
             {
@@ -393,9 +394,22 @@ def spin_off_bundle(
                 "permno": 81677,
                 "yahoo_actions": {"dividends": {child_ex: {"amount": 0.12}}},
                 "marks": [
-                    {"date": day, "yahoo_open": 76.0, "yahoo_close": 74.0}
-                    for day in dates
-                    if ex_day <= day
+                    {
+                        "date": eve_day,
+                        "yahoo_open": 73.45,
+                        "yahoo_close": 78.06,
+                        "crsp_close": 78.06,
+                    },
+                    *[
+                        {
+                            "date": day,
+                            "yahoo_open": 76.0,
+                            "yahoo_close": 74.0,
+                            "crsp_close": 74.0,
+                        }
+                        for day in dates
+                        if ex_day <= day
+                    ],
                 ],
             }
         )
@@ -529,6 +543,52 @@ def test_spin_off_record_for_another_issuer_clears_nothing(
     assert verified.evidence["unverified_holding_action_coverage"] == 1
     assert not verified.spin_offs
     assert "WAB" not in verified.opens
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        "child_symbol",
+        "child_permno",
+        "missing_eve",
+        "wrong_eve_date",
+        "eve_crsp_mismatch",
+        "mark_crsp_divergence",
+    ],
+)
+def test_spin_off_child_identity_and_marks_reconciliation_are_required(
+    spin_off_bundle: tuple[Path, dict[str, Any], pd.DatetimeIndex], tamper: str
+) -> None:
+    """Right ratio and value still stay blocked on mismatched child identity or marks."""
+    path, record, sessions = spin_off_bundle
+    mark_path = Path(record["child_marks"]["path"])
+    marks_doc = json.loads(mark_path.read_text())
+    if tamper == "child_symbol":
+        record["child"] = "OTHER"
+    elif tamper == "child_permno":
+        record["child_permno"] = 99999
+    else:
+        if tamper == "missing_eve":
+            marks_doc["marks"] = marks_doc["marks"][1:]
+        elif tamper == "wrong_eve_date":
+            marks_doc["marks"][0]["date"] = "2019-02-22"
+        elif tamper == "eve_crsp_mismatch":
+            marks_doc["marks"][0]["crsp_close"] = 78.06001
+        else:
+            marks_doc["marks"][1]["crsp_close"] = 73.0
+        mark_path.write_text(json.dumps(marks_doc))
+        record["child_marks"].update(file_record(mark_path))
+    path.write_text(json.dumps([record]))
+    if tamper != "wrong_eve_date":
+        with pytest.raises(ValueError):
+            inputs.load_spin_offs(path)
+    verified = inputs.verified_stock_inputs(
+        path.parent, [], sessions, {}, path.parent / "cash.json", path
+    )
+    assert not verified.evidence["passed"]
+    assert verified.evidence["unverified_holding_action_coverage"] == 1
+    assert not verified.spin_offs
+    assert record["child"] not in verified.opens
 
 
 def test_recovery_carries_only_dated_archive_diagnostics_from_the_pinned_baseline() -> None:

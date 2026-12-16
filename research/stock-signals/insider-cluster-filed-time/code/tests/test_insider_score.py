@@ -370,6 +370,21 @@ def test_child_value_is_not_counted_before_the_ex_day() -> None:
     assert result["daily"][5]["insider_value"] == pytest.approx(10_160.0)
 
 
+def test_spy_arm_never_sells_spy_for_spin_off_reserve_funding() -> None:
+    """Buy-and-hold SPY never triggers a spin-off tax-funding sale even if reserve exceeds cash."""
+    market = _market("GE", "WAB", size=10)
+    days = market.opens.index
+    action = score_book.SpinOff("GE", "WAB", days[5], 0.02, 80.0, 72.0, days[8])
+    market = replace(market, spin_offs=(action,))
+    account = Account(market, strategy=False)
+    prior = days[0] - pd.Timedelta(days=1)
+    account.book.buy("SPY", 1000.0, 100.0, prior)
+    account.book.receive_in_kind("PRE", 1.0, 100.0, prior)
+    result = account.run(())
+    assert [fill for fill in result["fills"] if fill["reason"] == "fund_tax"] == []
+    assert [fill["reason"] for fill in result["fills"]] == ["terminal_sale"]
+
+
 def test_final_value_includes_preclose_entitlement_paid_after_last_sale() -> None:
     """Settle an earned distribution without adding a price or fill beyond the end."""
     market = _market(size=2)

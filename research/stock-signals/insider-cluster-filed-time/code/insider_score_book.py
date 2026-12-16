@@ -438,7 +438,11 @@ class Account:
                 self._spin_off(action)
             if spin_offs[day]:
                 self._distributions(day, ())
-            if spin_offs[day] and self.book.cash + CASH_TOLERANCE < self.book.reserve():
+            if (
+                self.strategy
+                and spin_offs[day]
+                and self.book.cash + CASH_TOLERANCE < self.book.reserve()
+            ):
                 funding = _fund(self.book, day, spy_open, None)
                 if funding is None:
                     raise ValueError(f"Unfunded spin-off tax reserve on {day}")

@@ -1175,6 +1175,7 @@ def _read_spin_offs(path: Path) -> list[tuple[SpinOff, dict[str, Any]]]:
                 raise ValueError("Modeled fractional cash requires a source citation")
         for source in [*record["sources"], record["child_marks"]]:
             _spin_off_source(source)
+        _validated_child_marks(record)
         for payment in record["child_distributions"]:
             _spin_off_source(payment["source"])
             if (
@@ -1193,19 +1194,56 @@ def load_spin_offs(path: Path) -> tuple[SpinOff, ...]:
     return tuple(action for action, _ in _read_spin_offs(path))
 
 
-def _spin_off_child_marks(
-    record: dict[str, Any], sessions: pd.DatetimeIndex
-) -> dict[str, tuple[float, float]]:
-    """Require exact child session marks and reconcile the issuer's cash events."""
+def _validated_child_marks(record: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Validate child security identity, reference close, and Yahoo/CRSP close agreement."""
     path = ROOT / record["child_marks"]["path"]
     document = json.loads(path.read_text(encoding="utf-8"))
     if document["symbol"] != record["child"] or document["permno"] != record["child_permno"]:
         raise ValueError("Retained spin-off child marks have a different security identity")
-    days = sessions.strftime("%Y-%m-%d").tolist()
-    marks = [mark for mark in document["marks"] if record["ex_day"] <= mark["date"]]
-    if [mark["date"] for mark in marks] != days or any(
-        not _positive(mark["yahoo_open"]) or not _positive(mark["yahoo_close"]) for mark in marks
+    marks = document["marks"]
+    if not isinstance(marks, list) or not marks:
+        raise ValueError("Retained spin-off child marks are empty")
+    dates: list[str] = []
+    for mark in marks:
+        day = mark["date"]
+        _day(day)
+        if dates and day <= dates[-1]:
+            raise ValueError("Retained spin-off child marks must be strictly ordered by date")
+        dates.append(day)
+        for field in ("yahoo_open", "yahoo_close", "crsp_close"):
+            value = mark[field]
+            if type(value) not in (int, float) or not _positive(value):
+                raise ValueError(f"Spin-off child mark missing positive {field} on {day}")
+        diff = _compare_close(mark["yahoo_close"], mark["crsp_close"])
+        if diff is None or diff > CLOSE_RELATIVE_TOLERANCE:
+            raise ValueError(f"Spin-off child Yahoo and CRSP closes disagree on {day}")
+    prior = [mark for mark in marks if mark["date"] < record["ex_day"]]
+    if not prior or not isclose(
+        prior[-1]["crsp_close"], record["value_per_child"], rel_tol=0.0, abs_tol=1e-6
     ):
+        raise ValueError("Spin-off child reference close does not match value_per_child")
+    return document, marks
+
+
+def _spin_off_child_marks(
+    record: dict[str, Any], holding_sessions: pd.DatetimeIndex
+) -> dict[str, tuple[float, float]]:
+    """Require exact child session marks and reconcile the issuer's cash events."""
+    document, all_marks = _validated_child_marks(record)
+    ex_day = _day(record["ex_day"])
+    prior_sessions = holding_sessions[holding_sessions < ex_day]
+    child_sessions = holding_sessions[holding_sessions >= ex_day]
+    if prior_sessions.empty or child_sessions.empty or child_sessions[0] != ex_day:
+        raise ValueError("Spin-off ex-day must follow an active holding session")
+    eve_day = prior_sessions[-1].strftime("%Y-%m-%d")
+    eve = [mark for mark in all_marks if mark["date"] == eve_day]
+    if len(eve) != 1 or not isclose(
+        eve[0]["crsp_close"], record["value_per_child"], rel_tol=0.0, abs_tol=1e-6
+    ):
+        raise ValueError(f"Spin-off child reference mark missing or mismatched for {eve_day}")
+    days = child_sessions.strftime("%Y-%m-%d").tolist()
+    marks = [mark for mark in all_marks if record["ex_day"] <= mark["date"]]
+    if [mark["date"] for mark in marks] != days:
         raise ValueError("Spin-off child marks must cover each session through the parent exit")
     declared = record["child_distributions"]
     payouts = {item["ex_day"]: item["per_share"] for item in declared}
@@ -1548,10 +1586,7 @@ def verified_stock_inputs(
                 spin_off, record = matched
                 child = spin_off.child
                 child_security = record["child_issuer_cik"], record["child_permno"], child
-                child_sessions = holding_sessions[holding_sessions >= spin_off.ex_day]
-                child_marks = _spin_off_child_marks(record, child_sessions)
-                if child_sessions.empty or child_sessions[0] != spin_off.ex_day:
-                    raise ValueError("Spin-off ex-day must be an exact session during the holding")
+                child_marks = _spin_off_child_marks(record, holding_sessions)
                 if securities.setdefault(child, child_security) != child_security:
                     raise ValueError(f"Conflicting security identity for spin-off child {child}")
                 ticker_marks = all_marks.setdefault(child, {})
