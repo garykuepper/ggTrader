@@ -79,8 +79,8 @@ Both registrations stand. Changing a value needs a written, dated owner amendmen
 - [x] **Step 2 (Done) — Run them and confirm they fail.** Run `scripts/run_tests.sh research/allocation/sso-allocation-review/code/tests/test_c8_ledger_check.py`. Expected: failures naming `check_ledger` as undefined.
 - [x] **Step 3 (Done) — Implement the module, lock helper and unit files.** Use B5's rules for what counts as late, skipped or acknowledged. Telegram alerts go through `OnFailure` units, not the script.
 - [x] **Step 4 (Done) — Run the tests, Ruff and `scripts/study.py check research/allocation/sso-allocation-review`.** Expected: all pass.
-- [ ] **Step 5 (Planned) — Install and run once by hand.** Copy the units to `~/.config/systemd/user/`, run `systemctl --user daemon-reload`, enable the check timer, and run `c8_ledger_check.py` against the live ledger. Expected: exit `0`. Do not run it between `20:15` and `20:45` Eastern, when the capture may hold the lock.
-- [ ] **Step 6 (Planned) — One independent review, then merge to the owner's checkout.** The timers run files from `/home/flynn/ggTrader`, so the script must be there first.
+- [ ] **Step 5 (Running) — Install and run once by hand.** Installed and run on 2026-12-16: the ledger chain, sessions, prices and coverage pass; exit `1` only for four shared files whose hashes differ from the 2026-12-09 registration (B5 commits after registration). Waits for the owner's amendment decision. Copy the units to `~/.config/systemd/user/`, run `systemctl --user daemon-reload`, enable the check timer, and run `c8_ledger_check.py` against the live ledger. Expected: exit `0`. Do not run it between `20:15` and `20:45` Eastern, when the capture may hold the lock.
+- [ ] **Step 6 (Running) — One independent review, then merge to the owner's checkout.** Review done (no Critical or Important findings, two Minor fixed); merged as `ac569c11`. The timers run files from `/home/flynn/ggTrader`, so the script must be there first.
 
 ### Task 2: C8 ledger backups
 

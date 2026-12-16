@@ -445,7 +445,7 @@ Put real money behind a rule. This is the owner's decision alone.
 ## Two things that are not phases
 
 - Writing the test down before running it is a rule that runs through Phase 3: Fast screen.
-- Independent review is a requirement. Before anything is merged, two reviews from different vendors are needed, and every figure that reaches a report is checked. An exploratory screen is not held up by it.
+- Independent review is a requirement. Before anything is merged, one review by a different model of the builder's family is needed, and every figure that reaches a report is checked. An exploratory screen is not held up by it.
 
 The shared accounting owner passed its targeted synthetic checks at `c97a1926`; source verification and accounting acceptance remain open. See the [verification record](../research/audits/b5-c8-accounting/evidence/2026-12-03-shared-owner-verification.md).
 
