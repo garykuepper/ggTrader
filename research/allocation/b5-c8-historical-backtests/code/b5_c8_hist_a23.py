@@ -26,6 +26,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
+import b5_c8_hist_fast_replay as fast_replay  # noqa: E402
 import b5_c8_hist_ledger as hist  # noqa: E402
 
 REQUIRED_SYMBOLS: tuple[str, ...] = ("SPY", "SSO", "BIL")
@@ -88,14 +89,15 @@ def _require_nonnegative_finite(value: float, label: str) -> float:
     return float(value)
 
 
-def _dividend_tax_terms(symbol: str) -> tuple[float, str]:
+def _dividend_tax_terms(symbol: str, *, spy_eligible_fraction: float = 1.0) -> tuple[float, str]:
     """Return modeled (eligible_fraction, tax_basis) for an A23 ETF distribution.
 
     Note: 2008-2009 BIL rows are explicitly tagged ``historical_unqualified_ordinary``
     with ``eligible_fraction=0.0`` and ``ordinary=cash_amount`` as a conservative model.
     """
     if symbol == "SPY":
-        return 1.0, "historical_spy_qdi"
+        frac = float(spy_eligible_fraction)
+        return frac, ("historical_spy_qdi" if frac > 0.0 else "historical_spy_unqualified")
     return 0.0, "historical_unqualified_ordinary"
 
 
@@ -147,13 +149,19 @@ def _modeled_a23_pay_date(ex_date: date) -> date:
 
 
 def _parse_a23_csv(
-    csv_path: Path, symbol: str, manifest_entry: dict[str, Any]
+    csv_path: Path,
+    symbol: str,
+    manifest_entry: dict[str, Any],
+    *,
+    spy_eligible_fraction: float = 1.0,
 ) -> tuple[list[hist.HistoricalBar], list[hist.HistoricalDividend]]:
     """Parse one verified A23 CSV into split-normalized close-only bars and dividends."""
     bars: list[hist.HistoricalBar] = []
     dividends: list[hist.HistoricalDividend] = []
     issuer = hist.DEFAULT_ISSUERS[symbol]
-    eligible_fraction, tax_basis = _dividend_tax_terms(symbol)
+    eligible_fraction, tax_basis = _dividend_tax_terms(
+        symbol, spy_eligible_fraction=spy_eligible_fraction
+    )
     previous_day: date | None = None
 
     with csv_path.open("r", encoding="utf-8", newline="") as handle:
@@ -218,6 +226,8 @@ def _parse_a23_csv(
 
 def load_a23_verified_inputs(
     a23_dir: Path,
+    *,
+    spy_eligible_fraction: float = 1.0,
 ) -> tuple[
     dict[str, list[hist.HistoricalBar]],
     dict[str, list[hist.HistoricalDividend]],
@@ -236,7 +246,12 @@ def load_a23_verified_inputs(
 
     for symbol in REQUIRED_SYMBOLS:
         filename = f"{symbol}.csv"
-        bars, divs = _parse_a23_csv(a23_dir / filename, symbol, verified_manifest[filename])
+        bars, divs = _parse_a23_csv(
+            a23_dir / filename,
+            symbol,
+            verified_manifest[filename],
+            spy_eligible_fraction=spy_eligible_fraction,
+        )
         prices[symbol] = bars
         dividends[symbol] = divs
         symbol_summary[symbol] = {
@@ -335,17 +350,20 @@ def _resolve_requested_eval_end(
     return chosen
 
 
-def prepare_a23_ledgers(
+def prepare_a23_ledgers(  # noqa: PLR0913
     a23_dir: Path,
     work_dir: Path,
     *,
     b5_eval_end: date | None = None,
     c8_eval_end: date | None = None,
     rebuild: bool = False,
+    spy_eligible_fraction: float = 1.0,
 ) -> A23ReplaySpec:
     """Build verified split-free B5 and C8 historical ledgers and SPY prefix from A23 inputs."""
     safe_work = hist.validate_safe_historical_path(work_dir)
-    prices, dividends, metadata = load_a23_verified_inputs(a23_dir)
+    prices, dividends, metadata = load_a23_verified_inputs(
+        a23_dir, spy_eligible_fraction=spy_eligible_fraction
+    )
 
     spy_bars = prices["SPY"]
     sso_bars = prices["SSO"]
@@ -558,9 +576,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="optional YYYY-MM-DD override for C8 eval_end (must settle by last A23 session)",
     )
     parser.add_argument(
+        "--spy-eligible-fraction",
+        type=float,
+        default=0.0,
+        help="modeled QDI eligible fraction for A23 SPY dividends (default 0.0 conservative)",
+    )
+    parser.add_argument(
+        "--opening-wealth",
+        type=float,
+        default=1000.0,
+        help="opening cash per arm for B5 fast replay (default 1000.0)",
+    )
+    parser.add_argument(
+        "--engine",
+        choices=("fast", "pinned-cli"),
+        default="fast",
+        help="execution engine: fast in-memory ResearchAccounting v26 or pinned subprocess CLIs",
+    )
+    parser.add_argument(
         "--prepare-only",
         action="store_true",
-        help="build and verify historical ledgers without running B5/C8 replay subprocesses",
+        help="build and verify historical ledgers without running B5/C8 replay",
     )
     parser.add_argument(
         "--rebuild",
@@ -587,7 +623,7 @@ def _compact_b5_payload(raw_payload: dict[str, Any] | None) -> dict[str, Any] | 
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Build A23 historical ledgers and optionally execute B5 and C8 CLI replays."""
+    """Build A23 historical ledgers and optionally execute B5 and C8 replays."""
     args = build_parser().parse_args(argv)
     safe_out = hist.validate_safe_historical_path(args.out)
     spec = prepare_a23_ledgers(
@@ -596,15 +632,51 @@ def main(argv: list[str] | None = None) -> int:
         b5_eval_end=args.b5_eval_end,
         c8_eval_end=args.c8_eval_end,
         rebuild=args.rebuild,
+        spy_eligible_fraction=args.spy_eligible_fraction,
     )
     prefix_payload = json.loads(spec.b5_prefix_file.read_text(encoding="utf-8"))
     b5_raw_path = spec.work_dir / "_b5_raw.json"
     c8_raw_path = spec.work_dir / "_c8_raw.json"
-    b5_result = None if args.prepare_only else run_b5_subprocess(spec, b5_raw_path)
-    c8_result = None if args.prepare_only else run_c8_subprocess(spec, c8_raw_path)
+    b5_10k_sensitivity = None
+    if args.prepare_only:
+        b5_result = None
+        c8_result = None
+    elif args.engine == "fast":
+        b5_pin = json.loads(spec.b5_flat_pin_file.read_text(encoding="utf-8"))
+        c8_pin_sidecar = json.loads(spec.c8_pin_file.read_text(encoding="utf-8"))
+        c8_pin = c8_pin_sidecar.get("ledger_pin", c8_pin_sidecar)
+        b5_result = fast_replay.run_fast_b5_replay(
+            spec.b5_ledger_root,
+            prefix_file=spec.b5_prefix_file,
+            eval_start=spec.b5_eval_start,
+            eval_end=spec.b5_eval_end,
+            settlement_cutoff=spec.b5_last_session,
+            pin=b5_pin,
+            opening_wealth=args.opening_wealth,
+        )
+        b5_10k_sensitivity = fast_replay.run_fast_b5_replay(
+            spec.b5_ledger_root,
+            prefix_file=spec.b5_prefix_file,
+            eval_start=spec.b5_eval_start,
+            eval_end=spec.b5_eval_end,
+            settlement_cutoff=spec.b5_last_session,
+            pin=b5_pin,
+            opening_wealth=10_000.0,
+        )
+        c8_result = fast_replay.run_fast_c8_replay(
+            spec.c8_ledger_root,
+            eval_start=spec.c8_first_traded_session,
+            eval_end=spec.c8_eval_end,
+            pin=c8_pin,
+        )
+    else:
+        b5_result = _compact_b5_payload(run_b5_subprocess(spec, b5_raw_path))
+        c8_result = run_c8_subprocess(spec, c8_raw_path)
     payload = {
         "study": "b5-c8-historical-backtests",
         "dataset": "a23_2007_2026",
+        "engine": "prepare_only" if args.prepare_only else args.engine,
+        "spy_eligible_fraction": float(args.spy_eligible_fraction),
         "fill_convention": A23_FILL_CONVENTION,
         "seen_dates_diagnostic": True,
         "a23_metadata": spec.metadata,
@@ -625,7 +697,8 @@ def main(argv: list[str] | None = None) -> int:
                 "ledger_last_session": spec.c8_last_session.isoformat(),
             },
         },
-        "b5": _compact_b5_payload(b5_result),
+        "b5": b5_result,
+        "b5_10k_sensitivity": b5_10k_sensitivity,
         "c8": c8_result,
         "provenance": binding(ROOT),
     }

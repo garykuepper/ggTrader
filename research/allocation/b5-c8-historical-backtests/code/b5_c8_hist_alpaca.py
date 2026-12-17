@@ -37,6 +37,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
+import b5_c8_hist_fast_replay as fast_replay  # noqa: E402
 import b5_c8_hist_ledger as hist  # noqa: E402
 
 ALPACA_BARS_URL = "https://data.alpaca.markets/v2/stocks/bars"
@@ -1249,6 +1250,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="re-download Alpaca bars and ProShares issuer files instead of reusing raw_cache",
     )
     parser.add_argument(
+        "--engine",
+        choices=("fast", "pinned-cli"),
+        default="fast",
+        help="execution engine: fast in-memory ResearchAccounting v26 or pinned subprocess CLIs",
+    )
+    parser.add_argument(
         "--out",
         type=Path,
         default=DEFAULT_OUT,
@@ -1276,6 +1283,207 @@ def _compact_replay_for_summary(replay: dict[str, Any]) -> dict[str, Any]:
             payload_copy["result"] = result_copy
             compact[key] = {**section, "payload": payload_copy}
     return compact
+
+
+def run_alpaca_fast_replay(  # noqa: PLR0913
+    bundle: AlpacaLedgerBundle,
+    *,
+    bars: Mapping[str, Sequence[hist.HistoricalBar]],
+    ssga_workbook_path: Path | None,
+    cache_dir: Path,
+    refresh_cache: bool,
+    opening_wealth: float | None = None,
+    try_full_b5: bool = True,
+) -> dict[str, Any]:
+    """Run C8 (11y) and B5 (post-split 8y + sensitivity) using parity-verified fast replay."""
+    wealth = 1000.0 if opening_wealth is None else float(opening_wealth)
+    c8_payload = fast_replay.run_fast_c8_replay(
+        bundle.c8_ledger_root,
+        eval_start=bundle.c8_eval_start,
+        eval_end=bundle.c8_eval_end,
+        pin=bundle.c8_pin,
+    )
+
+    b5_full_result: dict[str, Any]
+    b5_full_block_reason: str | None = None
+    if try_full_b5:
+        try:
+            full_payload = fast_replay.run_fast_b5_replay(
+                bundle.b5_full_ledger_root,
+                prefix_file=bundle.b5_full_prefix_file,
+                eval_start=bundle.b5_full_eval_start,
+                eval_end=bundle.b5_full_eval_end,
+                settlement_cutoff=bundle.last_captured_session,
+                pin=bundle.b5_full_pin,
+                opening_wealth=wealth,
+            )
+            b5_full_result = {
+                "status": "ok",
+                "eval_start": bundle.b5_full_eval_start.isoformat(),
+                "eval_end": bundle.b5_full_eval_end.isoformat(),
+                "settlement_cutoff": bundle.last_captured_session.isoformat(),
+                "payload": full_payload,
+            }
+        except ValueError as exc:
+            if "fractional" in str(exc).lower():
+                b5_full_block_reason = str(exc)
+                b5_full_result = {
+                    "status": "blocked_fractional_reverse_split",
+                    "eval_start": bundle.b5_full_eval_start.isoformat(),
+                    "eval_end": bundle.b5_full_eval_end.isoformat(),
+                    "settlement_cutoff": bundle.last_captured_session.isoformat(),
+                    "block_reason": b5_full_block_reason,
+                }
+            else:
+                raise
+    else:
+        b5_full_result = {
+            "status": "skipped",
+            "eval_start": bundle.b5_full_eval_start.isoformat(),
+            "eval_end": bundle.b5_full_eval_end.isoformat(),
+        }
+
+    b5_qdi1_block_reason: str | None = None
+    b5_post_split_result: dict[str, Any] = {
+        "status": "unavailable_insufficient_post_split_sessions"
+    }
+    b5_post_split_10k: dict[str, Any] | None = None
+
+    if (
+        bundle.b5_post_split_ledger_root is not None
+        and bundle.b5_post_split_pin is not None
+        and bundle.b5_post_split_prefix_file is not None
+        and bundle.b5_post_split_eval_start is not None
+        and bundle.b5_post_split_eval_end is not None
+    ):
+        run_qdi0_fallback = bundle.spy_eligible_fraction == 0.0
+        if bundle.spy_eligible_fraction > 0.0:
+            try:
+                qdi_payload = fast_replay.run_fast_b5_replay(
+                    bundle.b5_post_split_ledger_root,
+                    prefix_file=bundle.b5_post_split_prefix_file,
+                    eval_start=bundle.b5_post_split_eval_start,
+                    eval_end=bundle.b5_post_split_eval_end,
+                    settlement_cutoff=bundle.last_captured_session,
+                    pin=bundle.b5_post_split_pin,
+                    opening_wealth=wealth,
+                )
+                b5_post_split_result = {
+                    "status": "ok",
+                    "warmup_start": POST_BIL_SPLIT_START.isoformat(),
+                    "eval_start": bundle.b5_post_split_eval_start.isoformat(),
+                    "eval_end": bundle.b5_post_split_eval_end.isoformat(),
+                    "settlement_cutoff": bundle.last_captured_session.isoformat(),
+                    "spy_eligible_fraction": bundle.spy_eligible_fraction,
+                    "payload": qdi_payload,
+                }
+                b5_post_split_10k = fast_replay.run_fast_b5_replay(
+                    bundle.b5_post_split_ledger_root,
+                    prefix_file=bundle.b5_post_split_prefix_file,
+                    eval_start=bundle.b5_post_split_eval_start,
+                    eval_end=bundle.b5_post_split_eval_end,
+                    settlement_cutoff=bundle.last_captured_session,
+                    pin=bundle.b5_post_split_pin,
+                    opening_wealth=10_000.0,
+                )
+            except ValueError as exc:
+                if "holding-period review" in str(exc).lower() or "wash" in str(exc).lower():
+                    b5_qdi1_block_reason = str(exc)
+                    run_qdi0_fallback = True
+                else:
+                    raise
+
+        if run_qdi0_fallback:
+            qdi0_divs, _, _ = load_issuer_actions(
+                start=POST_BIL_SPLIT_START,
+                end=bundle.last_captured_session,
+                ssga_workbook_path=ssga_workbook_path,
+                cache_dir=cache_dir,
+                refresh_cache=refresh_cache,
+                spy_eligible_fraction=0.0,
+            )
+            post_sessions, post_bars = _aligned_pair_bars(
+                bars, ("SPY", "BIL"), start_floor=POST_BIL_SPLIT_START
+            )
+            qdi0_divs_pair = {
+                "SPY": [d for d in qdi0_divs["SPY"] if d.ex_date >= POST_BIL_SPLIT_START],
+                "BIL": [d for d in qdi0_divs["BIL"] if d.ex_date >= POST_BIL_SPLIT_START],
+            }
+            qdi0_eval_start = post_sessions[CALIBRATION_PREFIX_COUNT]
+            qdi0_eval_end = select_settled_eval_end(
+                post_sessions,
+                qdi0_divs_pair,
+                eval_start=qdi0_eval_start,
+                require_60d_for_qualified=False,
+            )
+            qdi0_root = _reset_derived_dir(bundle.work_dir / "b5_post_split_qdi0_ledger")
+            qdi0_pin_file = hist.validate_safe_historical_path(
+                bundle.work_dir / "b5_post_split_qdi0_pin.json"
+            )
+            qdi0_prefix_file = hist.validate_safe_historical_path(
+                bundle.work_dir / "b5_post_split_qdi0_prefix.json"
+            )
+            qdi0_pin = hist.build_historical_ledger(
+                qdi0_root,
+                qdi0_pin_file,
+                prices=post_bars,
+                dividends=qdi0_divs_pair,
+                splits={"SPY": [], "BIL": []},
+                source_name="alpaca_sip_raw_b5_post_bil_split_qdi0",
+                instruments=("SPY", "BIL"),
+                include_settlements=True,
+            )
+            hist.build_spy_calibration_prefix(
+                post_bars["SPY"],
+                qdi0_divs_pair["SPY"],
+                [],
+                eval_start=qdi0_eval_start,
+                out_path=qdi0_prefix_file,
+                count=CALIBRATION_PREFIX_COUNT,
+            )
+            qdi0_payload = fast_replay.run_fast_b5_replay(
+                qdi0_root,
+                prefix_file=qdi0_prefix_file,
+                eval_start=qdi0_eval_start,
+                eval_end=qdi0_eval_end,
+                settlement_cutoff=bundle.last_captured_session,
+                pin=qdi0_pin,
+                opening_wealth=wealth,
+            )
+            b5_post_split_result = {
+                "status": "ok",
+                "warmup_start": POST_BIL_SPLIT_START.isoformat(),
+                "eval_start": qdi0_eval_start.isoformat(),
+                "eval_end": qdi0_eval_end.isoformat(),
+                "settlement_cutoff": bundle.last_captured_session.isoformat(),
+                "spy_eligible_fraction": 0.0,
+                "payload": qdi0_payload,
+            }
+            b5_post_split_10k = fast_replay.run_fast_b5_replay(
+                qdi0_root,
+                prefix_file=qdi0_prefix_file,
+                eval_start=qdi0_eval_start,
+                eval_end=qdi0_eval_end,
+                settlement_cutoff=bundle.last_captured_session,
+                pin=qdi0_pin,
+                opening_wealth=10_000.0,
+            )
+
+    return {
+        "engine": "fast_in_memory_v26",
+        "c8": {
+            "status": "ok",
+            "signal_session": bundle.c8_signal_session.isoformat(),
+            "eval_start": bundle.c8_eval_start.isoformat(),
+            "eval_end": bundle.c8_eval_end.isoformat(),
+            "payload": c8_payload,
+        },
+        "b5_full_2016": b5_full_result,
+        "b5_full_2016_block_reason": b5_full_block_reason,
+        "b5_qdi1_block_reason": b5_qdi1_block_reason,
+        "b5_post_split": b5_post_split_result,
+        "b5_post_split_10k_sensitivity": b5_post_split_10k,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1346,11 +1554,22 @@ def main(argv: list[str] | None = None) -> int:
         splits=splits,
         spy_eligible_fraction=args.spy_eligible_fraction,
     )
-    replay = run_alpaca_replay(
-        bundle,
-        opening_wealth=args.opening_wealth,
-        try_full_b5=not args.skip_full_b5,
-    )
+    if args.engine == "fast":
+        replay = run_alpaca_fast_replay(
+            bundle,
+            bars=bars,
+            ssga_workbook_path=ssga_path if ssga_path.is_file() else None,
+            cache_dir=cache_dir,
+            refresh_cache=args.refresh_cache,
+            opening_wealth=args.opening_wealth,
+            try_full_b5=not args.skip_full_b5,
+        )
+    else:
+        replay = run_alpaca_replay(
+            bundle,
+            opening_wealth=args.opening_wealth,
+            try_full_b5=not args.skip_full_b5,
+        )
 
     payload: dict[str, Any] = {
         "study": "b5-c8-historical-backtests",
