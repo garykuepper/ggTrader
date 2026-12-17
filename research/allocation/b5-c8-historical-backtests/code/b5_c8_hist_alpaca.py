@@ -369,15 +369,38 @@ def _cached_bytes(
 
 
 def _snap_pay_date_to_nyse(
-    pay_date: date, nyse_sessions: tuple[date, ...], nyse_set: set[date]
+    pay_date: date,
+    nyse_sessions: tuple[date, ...],
+    nyse_set: set[date],
+    *,
+    ex_date: date | None = None,
 ) -> tuple[date, bool]:
-    """Keep NYSE-session pay dates unchanged and advance non-session pay dates to next open."""
+    """Keep NYSE-session pay dates unchanged and advance invalid or year-turn-first pay dates.
+
+    Cross-year RIC distributions paying exactly on the first NYSE session of year+1 violate
+    v25 ``close_and_fund`` pre-settlement ordering (``earliest_cash > payment``); advance such
+    cross-year payouts by one trading session as a conservative +1 session cash lag.
+    """
+    adjusted = False
     if pay_date in nyse_set:
-        return pay_date, False
-    idx = bisect_left(nyse_sessions, pay_date)
-    if idx >= len(nyse_sessions):
-        raise ValueError(f"pay_date {pay_date} exceeds NYSE calendar horizon")
-    return nyse_sessions[idx], True
+        snapped = pay_date
+    else:
+        idx = bisect_left(nyse_sessions, pay_date)
+        if idx >= len(nyse_sessions):
+            raise ValueError(f"pay_date {pay_date} exceeds NYSE calendar horizon")
+        snapped = nyse_sessions[idx]
+        adjusted = True
+    if ex_date is not None and snapped.year != ex_date.year:
+        first_in_year = next((day for day in nyse_sessions if day.year == snapped.year), None)
+        if first_in_year is not None and snapped <= first_in_year:
+            idx = bisect_left(nyse_sessions, first_in_year)
+            if idx + 1 >= len(nyse_sessions):
+                raise ValueError(
+                    f"pay_date {pay_date} lacks following NYSE session after year turn"
+                )
+            snapped = nyse_sessions[idx + 1]
+            adjusted = True
+    return snapped, adjusted
 
 
 def load_issuer_actions(  # noqa: PLR0913
@@ -474,7 +497,7 @@ def load_issuer_actions(  # noqa: PLR0913
             continue
         ex_day = date.fromisoformat(row["ex_date"])
         raw_pay = date.fromisoformat(row["pay_date"])
-        pay_day, snapped = _snap_pay_date_to_nyse(raw_pay, nyse_sessions, nyse_set)
+        pay_day, snapped = _snap_pay_date_to_nyse(raw_pay, nyse_sessions, nyse_set, ex_date=ex_day)
         if snapped:
             snapped_pay_dates.append(
                 {
@@ -509,7 +532,7 @@ def load_issuer_actions(  # noqa: PLR0913
             continue
         ex_day = date.fromisoformat(row["ex_date"])
         raw_pay = date.fromisoformat(row["pay_date"])
-        pay_day, snapped = _snap_pay_date_to_nyse(raw_pay, nyse_sessions, nyse_set)
+        pay_day, snapped = _snap_pay_date_to_nyse(raw_pay, nyse_sessions, nyse_set, ex_date=ex_day)
         if snapped:
             snapped_pay_dates.append(
                 {
@@ -576,7 +599,9 @@ def load_issuer_actions(  # noqa: PLR0913
                     continue
                 raise ValueError(f"conflicting duplicate ProShares SSO distribution on {ex_day}")
             sso_seen[ex_day] = signature
-            pay_day, snapped = _snap_pay_date_to_nyse(raw_pay, nyse_sessions, nyse_set)
+            pay_day, snapped = _snap_pay_date_to_nyse(
+                raw_pay, nyse_sessions, nyse_set, ex_date=ex_day
+            )
             if snapped:
                 snapped_pay_dates.append(
                     {

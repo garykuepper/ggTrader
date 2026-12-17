@@ -297,8 +297,8 @@ def test_proshares_sso_dividends_unadjusted_across_future_splits(tmp_path: Path)
                 {
                     "Symbol": "SSO",
                     "ExDate": "2019-12-24T00:00:00",
-                    "RecordDate": "2019-12-26T00:00:00",
-                    "PayableDate": "12/31/2019",
+                    "RecordDate": "2019-12-24T00:00:00",
+                    "PayableDate": "01/02/2020",
                     "CashDividendPerShare": "0.05",
                 }
             ]
@@ -346,8 +346,10 @@ def test_proshares_sso_dividends_unadjusted_across_future_splits(tmp_path: Path)
     ]
 
     sso_by_ex = {d.ex_date: d for d in divs["SSO"]}
-    # 2019-12-24 precedes three 2:1 splits (2 * 2 * 2 = 8x raw nominal cash per share).
+    # 2019-12-24 precedes three 2:1 splits (2 * 2 * 2 = 8x raw nominal cash per share),
+    # and its 2020-01-02 year-turn payable advances to 2020-01-03 for v25 close_and_fund.
     assert sso_by_ex[date(2019, 12, 24)].cash_amount == pytest.approx(0.40, abs=1e-12)
+    assert sso_by_ex[date(2019, 12, 24)].pay_date == date(2020, 1, 3)
     # 2025-09-24 precedes one 2:1 split (2x raw nominal cash per share).
     assert sso_by_ex[date(2025, 9, 24)].cash_amount == pytest.approx(0.20, abs=1e-12)
     # 2025-12-24 is after all splits (1x).

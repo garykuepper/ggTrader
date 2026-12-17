@@ -132,6 +132,20 @@ def _verify_manifest_sha256(a23_dir: Path) -> dict[str, dict[str, Any]]:
     return verified
 
 
+def _modeled_a23_pay_date(ex_date: date) -> date:
+    """Compute conservative ex_date + 7d pay_date, strictly after year-turn funding session."""
+    candidate = ex_date + timedelta(days=DEFAULT_PAY_LAG_DAYS)
+    if candidate.year != ex_date.year:
+        year_sessions = _nyse_sessions_between(
+            date(candidate.year, 1, 1), date(candidate.year, 1, 15)
+        )
+        if year_sessions and candidate <= year_sessions[0]:
+            if len(year_sessions) < 2:
+                raise ValueError(f"no post-year-turn NYSE session for {candidate}")
+            return year_sessions[1]
+    return candidate
+
+
 def _parse_a23_csv(
     csv_path: Path, symbol: str, manifest_entry: dict[str, Any]
 ) -> tuple[list[hist.HistoricalBar], list[hist.HistoricalDividend]]:
@@ -174,7 +188,7 @@ def _parse_a23_csv(
                 dividends.append(
                     hist.HistoricalDividend(
                         ex_date=session_date,
-                        pay_date=session_date + timedelta(days=DEFAULT_PAY_LAG_DAYS),
+                        pay_date=_modeled_a23_pay_date(session_date),
                         cash_amount=div_amount,
                         issuer=issuer,
                         eligible_fraction=eligible_fraction,
