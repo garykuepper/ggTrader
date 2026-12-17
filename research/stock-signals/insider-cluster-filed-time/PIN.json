@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "study": {
+    "id": "insider-cluster-filed-time",
+    "category": "stock-signals",
+    "path": "research/stock-signals/insider-cluster-filed-time"
+  },
+  "engine": {
+    "git_sha": "fe581f0be1f6672419d07619b54b612ee8d06c92",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "tag": null,
+    "uv_lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "vectorbt": null,
+    "vectorbt_rust": null,
+    "contract_version": null,
+    "baseline_epoch": null
+  },
+  "data": {
+    "tape": null,
+    "inputs": [
+      {
+        "path": "research/stock-signals/insider-cluster-filed-time/_event_coverage.json",
+        "sha256": "b55d151657d12ee13d0090b5c1fbc19fe9162f81030906b3e85a7bc655bff7af"
+      },
+      {
+        "path": "research/stock-signals/insider-cluster-filed-time/_stock_price_gap_recovery.json",
+        "sha256": "96b92c886dc361224257f1eec69d0c2c780bb5c83b32c1088798e3b74ce7cc77"
+      },
+      {
+        "path": "research/stock-signals/insider-cluster-filed-time/evidence/stock_spin_offs.json",
+        "sha256": "1fcb11d88f1dcec269929f5ec9cef2077f0cc161ad14bb3aae6f32f3df2ee0b6"
+      },
+      {
+        "path": "data/external/a23_inputs/SPY.csv",
+        "sha256": "83c63d73d2d2e5b17bd4a2d484248175ff71a282c501a6eef6ead72b9bd6264d"
+      }
+    ]
+  },
+  "code": [
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/capture_yahoo_stock_inputs.py",
+      "sha256": "a7a001520c358b5e64cc4bb8b3000e7e5721e59fe06e3be8f4897803a455f268"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_amended_inputs.py",
+      "sha256": "1dd8bd831c1cd75ebea8ec6c173a36fc71e71688222fc7ba0f1e61d504f81e37"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_cluster_filed_time.py",
+      "sha256": "532ac05efdccf863a46a4e7085eb6aefb3bdcb33416f5466bd623b9d1124b3e8"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_filing_inputs.py",
+      "sha256": "369d72836f0d4aff036183520f3a8bd39a7132a970c1038291de3eb7f9f42f8b"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_price_coverage.py",
+      "sha256": "8bbcc38245dc85705222de670b1f40e4e65d4ee91bbde20b0507398da2528594"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_score.py",
+      "sha256": "141d682046082e473eccbe14fcdff880df63fe3ca43bc432c42d8833ef5c4e2b"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_score_book.py",
+      "sha256": "88257e5e1de6b8fa21c9f8a7050b7a9bb98402485e40f7775d15a4dea52cc975"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/insider_stock_sources.py",
+      "sha256": "9fd8d6dbbda89c3adc70c3c300508858a518cbc894d5165be1081ae9b20718f3"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/run.py",
+      "sha256": "dd3da10fbc58d89848317574e6011aa56cc32489e5a5ed5f525ca7f8bd4f0b6e"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/tests/conftest.py",
+      "sha256": "80615f8fbb048a65d8d5199e985b2af2eb8745059ff46e5d8dfbdb6a29342e00"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/tests/test_amended_insider_inputs.py",
+      "sha256": "6b124bf51ab2363ab88cf221f37ab2d8b322506062563bbbee9c6880473a4130"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/tests/test_capture_yahoo_stock_inputs.py",
+      "sha256": "55ac875215d064f144f3350e29c06753330652a707efbf5231b0aba0df7ed207"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/tests/test_insider_cluster_filed_time.py",
+      "sha256": "f444e8764d3965f20328939ce4c52142ad6eef15d5a53eea232ca6e3ad65f7dd"
+    },
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/code/tests/test_insider_score.py",
+      "sha256": "56b539547d8c1d38973d50f0027cc4c2bae57c7ad209f53557e236e59214bc2e"
+    }
+  ],
+  "command": {
+    "argv": [
+      "scripts/run_capped.sh",
+      ".venv/bin/python",
+      "research/stock-signals/insider-cluster-filed-time/code/insider_score.py",
+      "--eval-start",
+      "2015-01-02",
+      "--eval-end",
+      "2024-12-31",
+      "--membership",
+      "db:4",
+      "--expect-membership-sha",
+      "0d1cfd8f45f2fdea430b1edcd081c68ee7a5ed589bfbbb7c7aab289a8069e7c5",
+      "--release-id",
+      "1",
+      "--dead-stock-loss",
+      "1.0",
+      "--spy-distributions",
+      "/home/flynn/ggTrader/data/b5_option_a/prospective-b5-2026-12-11/issuer/ssga-8a040bab43d2.xlsx",
+      "--cash-distribution-evidence",
+      "/media/thesix/ggTrader-data/insider-cash-accounting-followup-2026-12-15/stock_accounting_actions_followup.json",
+      "--spin-offs",
+      "research/stock-signals/insider-cluster-filed-time/evidence/stock_spin_offs.json",
+      "--out",
+      "research/stock-signals/insider-cluster-filed-time/_registered_score.json"
+    ],
+    "cwd": "."
+  },
+  "windows": {
+    "eval_start": "2015-01-02",
+    "eval_end": "2024-12-31"
+  },
+  "seed": null,
+  "results": [
+    {
+      "path": "research/stock-signals/insider-cluster-filed-time/_registered_score.json",
+      "sha256": "f7de805229970fdc23a59ffd496a920f018777506c317516d7033de660f6ad95"
+    }
+  ],
+  "reproducible": {
+    "status": "PARTLY",
+    "note": "Code, in-repo inputs, and _registered_score.json are hash-pinned from clean commit fe581f0b (git_dirty=false); read-only TimescaleDB (membership db:4, combined release 1), the State Street SPY workbook, the verified stock cash-action bundle, and retained Yahoo/CRSP evidence files live outside git. The single registered score ran once and the study is closed; the study.toml verdict field uses UNRESOLVED under the closed-study schema."
+  },
+  "created_utc": "2026-12-17T16:48:00Z"
+}

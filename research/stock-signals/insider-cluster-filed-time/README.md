@@ -3,20 +3,23 @@
 Does a cluster of three insider purchases identify stocks worth buying after the
 third insider's filing becomes public?
 
-The rule is registered and **unscored** for 2015-01-02 through 2024-12-31.
-The targeted standard yfinance capture and independent corporate-action
-checks brought the study to **120 of 146 verified opening and exit price
-pairs**, exactly the registered minimum. SPY passed its price check across
-all 2,515 independent sessions. With the [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)
-and two review fixes at `25dcd869`, the evidence-only preflight cleared
-**120 of 120 price-verified holdings** (all **213 cash payments** plus the
-GE–Wabtec spin-off) with `scoring_runs = 0`. The Wabtec fractional-cash
-rate ($72.77 on 2019-03-01) is a modeled assumption. The single registered
-comparison awaits the lead's recount, merge and the owner's go-ahead.
+The study is **closed and scored** (one registered run on clean commit
+`fe581f0b`, `scoring_runs = 1`, `git_dirty = false`) for `2015-01-02` through
+`2024-12-31`. The registered rule **did not beat SPY after costs and taxes, by
+2.53 percentage points a year, on 2015-01-02 to 2024-12-31** (7.86% a year,
+$212,907 final, -47.0% worst fall, 0.460 Sharpe versus SPY 10.39% a year,
+$268,298 final, -31.9% worst fall, 0.666 Sharpe; registered hurdle +0.50
+percentage points not met). It trailed SPY even before costs and taxes (10.25%
+versus 12.03%). This is a re-score on dates already seen by the July 2026
+study, whose original report and numbers stay in the record unchanged. The
+Wabtec fractional-cash rate ($72.77 on 2019-03-01) is a modeled assumption.
 
 This study covers individual stock selection (placement row 9). The July 2026
 analysis remains in its original study.
 
+- [Registered score report (2026-12-17)](2026-12-17-insider-cluster-filed-time.md)
+- [Plain-English reading summary](evidence/2026-12-17-insider-cluster-filed-time-reading.md) and [reference sheet](evidence/reference-sheet.md)
+- [Raw registered score JSON](_registered_score.json) and [reproducibility pin](PIN.json)
 - [Registered rule](2026-12-12-insider-cluster-filed-time-brief.md)
 - [Filing and price coverage](2026-12-12-insider-cluster-filed-time.md)
 - [GE–Wabtec preflight (120 of 120 cleared)](evidence/2026-12-15-insider-ge-wabtec-preflight.md) and [sourced GE–Wabtec bundle](evidence/stock_spin_offs.json)

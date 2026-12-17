@@ -4,8 +4,8 @@ category = "stock-signals"
 placement_rule = 9
 question = "Does a three-insider purchase cluster identify stocks worth buying after its Form 4 acceptance?"
 kind = "event"
-status = "open"
-verdict = ""
+status = "closed"
+verdict = "UNRESOLVED"
 aliases = []
 brief = "2026-12-12-insider-cluster-filed-time-brief.md"
 reports = [
@@ -13,12 +13,14 @@ reports = [
     "2026-12-13-insider-cluster-filed-time.md",
     "2026-12-14-insider-cluster-filed-time.md",
     "2026-12-14-insider-cluster-filed-time-amendment.md",
+    "2026-12-17-insider-cluster-filed-time.md",
     "evidence/2026-12-14-insider-cluster-filed-time-amendment.md",
     "evidence/2026-12-15-insider-price-gap-recovery.md",
     "evidence/2026-12-15-insider-accounting-preflight.md",
     "evidence/2026-12-15-insider-accounting-followup.md",
     "evidence/2026-12-15-ge-wabtec-followup.md",
     "evidence/2026-12-15-insider-ge-wabtec-preflight.md",
+    "evidence/2026-12-17-insider-cluster-filed-time-reading.md",
 ]
 results = [
     "_event_coverage.json",
@@ -31,6 +33,7 @@ results = [
     "_stock_price_verification.json",
     "_stock_price_gap_recovery.json",
     "_stock_accounting_preflight.json",
+    "_registered_score.json",
 ]
 uses_lib = []
 allow_paper_imports = false

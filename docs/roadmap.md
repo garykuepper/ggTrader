@@ -277,7 +277,7 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Check the standard yfinance client for the registered insider study | Done | Yahoo returned prices for 85 tickers. Both CRSP closing-price comparisons matched for 82 possible entries with a Yahoo open. Scoring remains blocked. [Capture report](../research/stock-signals/insider-cluster-filed-time/2026-12-14-insider-cluster-filed-time-amendment.md) |
 | Small scoreboard fixes. The CRSP file matches the publisher copy | Done | [Task 4](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-4-small-fixes) and [addendum](../research/audits/data-source-verification/phases/2026-12-11-small-fixes.md) |
 
-## Insider price verification
+## Insider price verification (Done)
 
 | Milestone | Status | Plan |
 |---|---|---|
@@ -289,8 +289,8 @@ Done: the [investigation plan](superpowers/plans/2026-12-02-b5-c8-triage-investi
 | Verify insider stock corporate actions | Done | 120 of 120 price-verified holdings and SPY cleared the evidence-only preflight for 2015-01-02 through 2024-12-31 with 0 scoring runs. Wabtec fractional cash is a modeled assumption. [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md) |
 | Corroborate remaining insider cash distributions | Done | All 213 payments reconciled and all 13 holdings with no payments checked. [Task 3 follow-up](superpowers/plans/2026-12-14-insider-price-verification.md#task-3-follow-up--close-the-remaining-accounting-checks) |
 | Establish the GE spin-off holding treatment | Done | The score book implements the three rules approved December 15. The sourced action includes 59 Wabtec sessions, the February 25 reference close and the May cash dividend. 95 targeted study tests passed after review fixes. [Plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md) |
-| Review the spin-off accounting and rerun the evidence-only preflight | Running | One independent review of the score-book change and the clean preflight at `25dcd869` passed (120 of 120 holdings and SPY cleared, 0 scoring runs; rest self-reviewed). Lead recount, `STUDIES_MIN_COLLECTED` update, full test tiers and merge remain pending. [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md) |
-| Run the registered comparison if the input checks pass | Waiting | Preflight passed for 2015-01-02 through 2024-12-31 (0 scoring runs). Waits on lead recount, merge and the owner's go-ahead. [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
+| Review the spin-off accounting and rerun the evidence-only preflight | Done | One independent review of the score-book change and the clean preflight at `25dcd869` cleared 120 of 120 holdings and SPY (0 scoring runs; rest self-reviewed), then merged to `main` (`fe581f0b`). [Preflight](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md) |
+| Run the registered comparison if the input checks pass | Done | Scored once on clean `fe581f0b` (`scoring_runs = 1`, seen dates re-score). Insider rule did not beat SPY after costs and taxes, by 2.53 percentage points a year, on 2015-01-02 to 2024-12-31 (7.86% vs 10.39% a year, $212,907 vs $268,298 final, -47.0% vs -31.9% worst fall, 0.460 vs 0.666 Sharpe; +0.50 hurdle not met; trailed 10.25% vs 12.03% before frictions). Study closed and pinned. [Score report](../research/stock-signals/insider-cluster-filed-time/2026-12-17-insider-cluster-filed-time.md) and [Task 4](superpowers/plans/2026-12-14-insider-price-verification.md#task-4--run-the-registered-comparison-once) |
 
 ## B5 and C8 blocker resolution
 

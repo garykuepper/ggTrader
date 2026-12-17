@@ -1,5 +1,32 @@
 # Changelog
 
+- 2026-12-17 UTC. Closed and scored the registered insider cluster-buying study
+  (`research/stock-signals/insider-cluster-filed-time/`, single run at clean commit
+  `fe581f0be1f6672419d07619b54b612ee8d06c92`, `git_dirty = false`, `scoring_runs = 1`,
+  `--eval-start 2015-01-02 --eval-end 2024-12-31`, membership `db:4` SHA-256 `0d1cfd8f...`,
+  combined release 1, `--dead-stock-loss 1.0`, 0.05% fee + 0.05% slippage per side, illustrative
+  37% short-term / 20% long-term / 20% cash-distribution tax rates, and the three owner-approved
+  GE–Wabtec spin-off rules). Result: **did not beat SPY after costs and taxes, by 2.53 percentage
+  points a year, on 2015-01-02 to 2024-12-31** (insider rule 7.86% CAGR, $212,907.06 final,
+  -47.01% max drawdown, 0.460 Sharpe vs SPY 10.39% CAGR, $268,297.63 final, -31.86% max drawdown,
+  0.666 Sharpe; gap -2.53 pp/yr vs +0.50 pp/yr hurdle, `cagr_hurdle_met = false`). Before taxes:
+  9.97% vs 12.01%; before costs and taxes: 10.25% vs 12.03% (trailed SPY even before frictions).
+  Costs paid $6,661.08 vs $383.55; tax paid $45,277.89 vs $42,074.41. Of 343 S&P 500 clusters
+  (295 carrying the unverifiable 10b5-1 flag), 146 qualified as possible entries (126 issuer held,
+  54 position cap, 8 missing combined series for `BLL` and `CTL` — the 2 unloaded symbols of 124
+  requested, 2 missing `ARNC` opens, 7 holds past window), 120 cleared price/action verification,
+  and 118 entered (2 skipped for insufficient funding: `URI`, `ED`); average 5.86 insider
+  positions, 58.9% of invested capital in insider stocks and 41.1% in SPY. The GE–Wabtec spin-off
+  (`spin_off_exit = 1`) used the modeled $72.77/share fractional-cash assumption on 2019-03-01.
+  This is a re-score on dates seen by the July 2026 study, whose original report and numbers stay
+  unchanged in history. Copied raw score byte-for-byte to `_registered_score.json` (5,005,919
+  bytes, SHA-256 `f7de805229970fdc23a59ffd496a920f018777506c317516d7033de660f6ad95`), wrote
+  `PIN.json` via `scripts/study.py close`, updated `study.toml`, plans, roadmap, next steps,
+  history, research index, snapshot, and prompt contexts. Self-reviewed; independent review
+  pending before merge.
+  [Score report](../research/stock-signals/insider-cluster-filed-time/2026-12-17-insider-cluster-filed-time.md),
+  [plain-English summary](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-17-insider-cluster-filed-time-reading.md),
+  [PIN.json](../research/stock-signals/insider-cluster-filed-time/PIN.json).
 - 2026-12-17 UTC. Completed zero-dollar historical after-cost, after-tax backtests of C8
   (`SPY`/`SSO`) and B5 (`SPY`/`BIL`) across all three free datasets (`Massive 2y`, `Alpaca 10y`
   SIP raw + State Street/ProShares issuer actions, and saved `A23 20y` close-to-close
