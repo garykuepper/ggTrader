@@ -1015,7 +1015,7 @@ def run_alpaca_replay(
         "--ledger-pin",
         str(bundle.c8_pin_file),
         "--dry-run-start",
-        bundle.c8_signal_session.isoformat(),
+        bundle.c8_eval_start.isoformat(),
         "--dry-run-end",
         bundle.c8_eval_end.isoformat(),
         "--historical-market-clock",

@@ -498,7 +498,7 @@ def run_c8_subprocess(spec: A23ReplaySpec, out_json: Path) -> dict[str, Any]:
         "--ledger-pin",
         str(spec.c8_pin_file),
         "--dry-run-start",
-        spec.c8_signal_session.isoformat(),
+        spec.c8_first_traded_session.isoformat(),
         "--dry-run-end",
         spec.c8_eval_end.isoformat(),
         "--historical-market-clock",
