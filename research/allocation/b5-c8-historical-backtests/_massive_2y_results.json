@@ -1,0 +1,173 @@
+{
+  "study": "b5-c8-historical-backtests",
+  "dataset": "massive_2y",
+  "seen_dates_only": true,
+  "tax_assumptions": {
+    "SPY": "historical_spy_qualified_assumed (eligible_fraction=1.0)",
+    "BIL": "historical_unqualified_ordinary (eligible_fraction=0.0)",
+    "SSO": "historical_unqualified_ordinary (eligible_fraction=0.0)"
+  },
+  "windows": {
+    "b5": {
+      "eval_start": "2026-01-14",
+      "eval_end": "2026-12-09",
+      "settlement_cutoff": "2026-12-09"
+    },
+    "c8": {
+      "eval_start": "2024-12-10",
+      "eval_end": "2026-12-08"
+    }
+  },
+  "raw_outputs": {
+    "b5_raw_out": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/b5_c8_historical/massive-2024-2026/b5_raw_results.json",
+    "c8_raw_out": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/b5_c8_historical/massive-2024-2026/c8_raw_results.json"
+  },
+  "c8": {
+    "eval_start": "2024-12-10",
+    "eval_end": "2026-12-08",
+    "signal_session": "2024-12-09",
+    "sessions": 500,
+    "checks": {
+      "reopened_journals": true,
+      "wealth_bridge": true,
+      "conservative_settlements": true
+    },
+    "event_counts": {
+      "sessions": 500,
+      "splits": 1,
+      "distributions": 16,
+      "year_turns": 2
+    },
+    "arms": {
+      "spy": {
+        "net_return": 0.18560600964632903,
+        "cagr": 0.08959714739873581,
+        "terminal_cash": 11856.06009646329,
+        "max_drawdown": -0.18676761694771027,
+        "sharpe": 0.5771056777587606,
+        "taxes_paid": 353.4877066398845,
+        "costs": 0.9910802775014865,
+        "excess_vs_spy": 0.0,
+        "switches": 0,
+        "conservative_settlements": true
+      },
+      "70_30": {
+        "net_return": 0.1948265888475693,
+        "cagr": 0.09385979177452763,
+        "terminal_cash": 11948.265888475693,
+        "max_drawdown": -0.23604600303367318,
+        "sharpe": 0.5136978532771799,
+        "taxes_paid": 367.61891480417853,
+        "costs": 3.4173029698826753,
+        "excess_vs_spy": 0.009220579201240253,
+        "switches": 0,
+        "conservative_settlements": true
+      },
+      "85_15": {
+        "net_return": 0.19019794983558805,
+        "cagr": 0.09172203410320501,
+        "terminal_cash": 11901.97949835588,
+        "max_drawdown": -0.2113099156070365,
+        "sharpe": 0.5406366402178087,
+        "taxes_paid": 360.52518891471567,
+        "costs": 2.1993633198225737,
+        "excess_vs_spy": 0.004591940189259014,
+        "switches": 0,
+        "conservative_settlements": true
+      },
+      "static_125": {
+        "net_return": 0.19328370917690862,
+        "cagr": 0.09314766302315403,
+        "terminal_cash": 11932.837091769086,
+        "max_drawdown": -0.22780090307588208,
+        "sharpe": 0.5217679517764768,
+        "taxes_paid": 365.25433950769064,
+        "costs": 3.0113230865293077,
+        "excess_vs_spy": 0.00767769953057959,
+        "switches": 0,
+        "conservative_settlements": true
+      },
+      "static_150": {
+        "net_return": 0.20099810753021083,
+        "cagr": 0.09670375594200031,
+        "terminal_cash": 12009.981075302108,
+        "max_drawdown": -0.26902377797980703,
+        "sharpe": 0.488644748118198,
+        "taxes_paid": 377.0772159901287,
+        "costs": 5.041222503296142,
+        "excess_vs_spy": 0.015392097883881795,
+        "switches": 0,
+        "conservative_settlements": true
+      },
+      "sso": {
+        "net_return": 0.21642690423681452,
+        "cagr": 0.10378211461399989,
+        "terminal_cash": 12164.269042368145,
+        "max_drawdown": -0.35144984553637737,
+        "sharpe": 0.4594353274651533,
+        "taxes_paid": 400.72296895500415,
+        "costs": 9.10102133682981,
+        "excess_vs_spy": 0.03082089459048548,
+        "switches": 0,
+        "conservative_settlements": true
+      }
+    }
+  },
+  "b5": {
+    "eval_start": "2026-01-14",
+    "eval_end": "2026-12-09",
+    "settlement_cutoff": "2026-12-09T23:59:59-05:00",
+    "sessions": 228,
+    "opening_wealth": 1000.0,
+    "descriptive_only": true,
+    "exposure_mismatch_pp": -16.39619116161186,
+    "arms": {
+      "overlay": {
+        "net_return": -0.025659139305249656,
+        "cagr": -0.028321504844985634,
+        "terminal_cash": 973.6092836347503,
+        "max_drawdown": -0.06210951348020732,
+        "sharpe": -0.28196596438526866,
+        "taxes_paid": 2.40662658,
+        "costs": 9.04097678525,
+        "excess_vs_spy": -0.06318944575524954,
+        "mean_spy_exposure": 0.5347798130695434,
+        "exposure_mismatch_pp": -16.39619116161186,
+        "descriptive_only": true
+      },
+      "monthly_75_25": {
+        "net_return": 0.041078486040000195,
+        "cagr": 0.04549951888495385,
+        "terminal_cash": 1028.364945146175,
+        "max_drawdown": -0.08126905640695037,
+        "sharpe": 0.46302830577530507,
+        "taxes_paid": 15.15054027632501,
+        "costs": 1.7816815775000001,
+        "excess_vs_spy": 0.003548179590000311,
+        "mean_spy_exposure": 0.698741724685662,
+        "exposure_mismatch_pp": null,
+        "descriptive_only": false
+      },
+      "spy_buy_hold": {
+        "net_return": 0.037530306449999884,
+        "cagr": 0.041561900142305985,
+        "terminal_cash": 1024.842062015625,
+        "max_drawdown": -0.08208553440906696,
+        "sharpe": 0.4279489900359116,
+        "taxes_paid": 13.081545421875003,
+        "costs": 1.4157415625,
+        "excess_vs_spy": 0.0,
+        "mean_spy_exposure": 0.7005688590481198,
+        "exposure_mismatch_pp": null,
+        "descriptive_only": false
+      }
+    }
+  },
+  "provenance": {
+    "git_sha": "96cca5217878915b358aed84aee76cac839d7490",
+    "git_dirty": true,
+    "diff_sha256": null,
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}

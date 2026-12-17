@@ -1,14 +1,18 @@
-# Study card. Read by scripts/study.py check; edit by hand.
 id = "b5-c8-historical-backtests"
 category = "allocation"
 placement_rule = 7
 question = "How do C8 (SPY + SSO) and B5 (SPY + BIL) perform after costs and taxes across all three free ($0) historical datasets (Massive 2y, Alpaca 10y, and saved A23 20y) compared with SPY?"
 kind = "audit"
-status = "open"
-verdict = ""
+status = "closed"
+verdict = "UNRESOLVED"
 aliases = []
 brief = "2026-12-16-b5-c8-historical-backtests-brief.md"
-reports = []
-results = []
+reports = ["2026-12-17-b5-c8-historical-backtests.md"]
+results = [
+    "_summary.json",
+    "_massive_2y_results.json",
+    "_alpaca_10y_results.json",
+    "_a23_20y_results.json",
+]
 uses_lib = []
 allow_paper_imports = false

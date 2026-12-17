@@ -1,0 +1,1356 @@
+{
+  "study": "b5-c8-historical-backtests",
+  "seen_dates_disclosure": "All three historical replays evaluate already-seen market dates and do not substitute for registered prospective scoring.",
+  "windows": {
+    "overall_eval_start": "2006-06-22",
+    "overall_eval_end": "2026-12-15"
+  },
+  "source_artifacts": {
+    "massive_2y": {
+      "path": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/research/allocation/b5-c8-historical-backtests/_massive_2y_results.json",
+      "sha256": "9a956fea66b77ffa401f07ddaf68b99d45c400248118b627ab4c6a354f5b2dc0"
+    },
+    "alpaca_10y": {
+      "path": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/research/allocation/b5-c8-historical-backtests/_alpaca_10y_results.json",
+      "sha256": "f6dc6578b2d5a240ec0f8f2b193d3e20ee84099c72ca67b7343b4476e3a5414e"
+    },
+    "a23_20y": {
+      "path": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/research/allocation/b5-c8-historical-backtests/_a23_20y_results.json",
+      "sha256": "e54a9f79fdcd654d7f7c37cd3ceadb6b3b8baf5bce3d6fd6a1267c51c0f4cd9f"
+    }
+  },
+  "datasets": {
+    "massive_2y": {
+      "dataset": "massive_2y",
+      "seen_dates_only": true,
+      "tax_assumptions": {
+        "SPY": "historical_spy_qualified_assumed (eligible_fraction=1.0)",
+        "BIL": "historical_unqualified_ordinary (eligible_fraction=0.0)",
+        "SSO": "historical_unqualified_ordinary (eligible_fraction=0.0)"
+      },
+      "c8": {
+        "eval_start": "2024-12-10",
+        "eval_end": "2026-12-08",
+        "signal_session": "2024-12-09",
+        "sessions": 500,
+        "checks": {
+          "reopened_journals": true,
+          "wealth_bridge": true,
+          "conservative_settlements": true
+        },
+        "event_counts": {
+          "sessions": 500,
+          "splits": 1,
+          "distributions": 16,
+          "year_turns": 2
+        },
+        "arms": {
+          "spy": {
+            "net_return": 0.18560600964632903,
+            "cagr": 0.08959714739873581,
+            "terminal_cash": 11856.06009646329,
+            "max_drawdown": -0.18676761694771027,
+            "sharpe": 0.5771056777587606,
+            "taxes_paid": 353.4877066398845,
+            "costs": 0.9910802775014865,
+            "excess_vs_spy": 0.0,
+            "switches": 0
+          },
+          "85_15": {
+            "net_return": 0.19019794983558805,
+            "cagr": 0.09172203410320501,
+            "terminal_cash": 11901.97949835588,
+            "max_drawdown": -0.2113099156070365,
+            "sharpe": 0.5406366402178087,
+            "taxes_paid": 360.52518891471567,
+            "costs": 2.1993633198225737,
+            "excess_vs_spy": 0.004591940189259014,
+            "switches": 0
+          },
+          "static_125": {
+            "net_return": 0.19328370917690862,
+            "cagr": 0.09314766302315403,
+            "terminal_cash": 11932.837091769086,
+            "max_drawdown": -0.22780090307588208,
+            "sharpe": 0.5217679517764768,
+            "taxes_paid": 365.25433950769064,
+            "costs": 3.0113230865293077,
+            "excess_vs_spy": 0.00767769953057959,
+            "switches": 0
+          },
+          "70_30": {
+            "net_return": 0.1948265888475693,
+            "cagr": 0.09385979177452763,
+            "terminal_cash": 11948.265888475693,
+            "max_drawdown": -0.23604600303367318,
+            "sharpe": 0.5136978532771799,
+            "taxes_paid": 367.61891480417853,
+            "costs": 3.4173029698826753,
+            "excess_vs_spy": 0.009220579201240253,
+            "switches": 0
+          },
+          "static_150": {
+            "net_return": 0.20099810753021083,
+            "cagr": 0.09670375594200031,
+            "terminal_cash": 12009.981075302108,
+            "max_drawdown": -0.26902377797980703,
+            "sharpe": 0.488644748118198,
+            "taxes_paid": 377.0772159901287,
+            "costs": 5.041222503296142,
+            "excess_vs_spy": 0.015392097883881795,
+            "switches": 0
+          },
+          "sso": {
+            "net_return": 0.21642690423681452,
+            "cagr": 0.10378211461399989,
+            "terminal_cash": 12164.269042368145,
+            "max_drawdown": -0.35144984553637737,
+            "sharpe": 0.4594353274651533,
+            "taxes_paid": 400.72296895500415,
+            "costs": 9.10102133682981,
+            "excess_vs_spy": 0.03082089459048548,
+            "switches": 0
+          }
+        }
+      },
+      "b5": {
+        "eval_start": "2026-01-14",
+        "eval_end": "2026-12-09",
+        "settlement_cutoff": "2026-12-09T23:59:59-05:00",
+        "sessions": 228,
+        "opening_wealth": 1000.0,
+        "descriptive_only": true,
+        "exposure_mismatch_pp": -16.39619116161186,
+        "arms": {
+          "overlay": {
+            "net_return": -0.025659139305249656,
+            "cagr": -0.028321504844985634,
+            "terminal_cash": 973.6092836347503,
+            "max_drawdown": -0.06210951348020732,
+            "sharpe": -0.28196596438526866,
+            "taxes_paid": 2.40662658,
+            "costs": 9.04097678525,
+            "excess_vs_spy": -0.06318944575524954,
+            "mean_spy_exposure": 0.5347798130695434,
+            "exposure_mismatch_pp": -16.39619116161186,
+            "descriptive_only": true
+          },
+          "monthly_75_25": {
+            "net_return": 0.041078486040000195,
+            "cagr": 0.04549951888495385,
+            "terminal_cash": 1028.364945146175,
+            "max_drawdown": -0.08126905640695037,
+            "sharpe": 0.46302830577530507,
+            "taxes_paid": 15.15054027632501,
+            "costs": 1.7816815775000001,
+            "excess_vs_spy": 0.003548179590000311,
+            "mean_spy_exposure": 0.698741724685662,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false
+          },
+          "spy_buy_hold": {
+            "net_return": 0.037530306449999884,
+            "cagr": 0.041561900142305985,
+            "terminal_cash": 1024.842062015625,
+            "max_drawdown": -0.08208553440906696,
+            "sharpe": 0.4279489900359116,
+            "taxes_paid": 13.081545421875003,
+            "costs": 1.4157415625,
+            "excess_vs_spy": 0.0,
+            "mean_spy_exposure": 0.7005688590481198,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false
+          }
+        }
+      }
+    },
+    "alpaca_10y": {
+      "dataset": "alpaca_sip_raw_2016_2026",
+      "fill_convention": "raw_open_close_with_issuer_actions",
+      "capture": {
+        "symbols": [
+          "SPY",
+          "SSO",
+          "BIL"
+        ],
+        "requested_start": "2016-01-04",
+        "requested_end": "2026-12-15",
+        "first_captured_session": "2016-01-04",
+        "last_captured_session": "2026-12-15",
+        "bar_counts": {
+          "SPY": 2754,
+          "SSO": 2754,
+          "BIL": 2754
+        },
+        "bars_from_cache": true,
+        "issuer_actions": {
+          "ssga_source": "/home/flynn/ggTrader/data/b5_option_a/pilot-2024-12-10-2026-12-09/issuer/ssga-8a040bab43d2.xlsx",
+          "spy_eligible_fraction": 1.0,
+          "spy_distribution_count": 43,
+          "bil_distribution_count": 98,
+          "sso_distribution_count": 35,
+          "sso_split_count": 3,
+          "bil_split_count": 1,
+          "snapped_non_session_pay_dates": [
+            {
+              "symbol": "SSO",
+              "ex_date": "2019-12-24",
+              "raw_pay_date": "2020-01-02",
+              "snapped_pay_date": "2020-01-03"
+            }
+          ]
+        }
+      },
+      "overlap_vs_massive": {
+        "massive_b5_pilot": {
+          "massive_ledger": "/home/flynn/ggTrader/data/b5_option_a/pilot-2024-12-10-2026-12-09",
+          "tolerance": 0.02,
+          "overlap_days": 501,
+          "overlap_pair_count": 1002,
+          "max_abs_close_diff": 0.0,
+          "mean_abs_close_diff": 0.0,
+          "within_tolerance": true,
+          "exceedances": [],
+          "by_symbol": {
+            "BIL": {
+              "overlap_days": 501,
+              "first_overlap_date": "2024-12-10",
+              "last_overlap_date": "2026-12-09",
+              "max_abs_close_diff": 0.0,
+              "mean_abs_close_diff": 0.0,
+              "max_abs_open_diff": 0.0,
+              "within_tolerance": true,
+              "exceedances": []
+            },
+            "SPY": {
+              "overlap_days": 501,
+              "first_overlap_date": "2024-12-10",
+              "last_overlap_date": "2026-12-09",
+              "max_abs_close_diff": 0.0,
+              "mean_abs_close_diff": 0.0,
+              "max_abs_open_diff": 0.0,
+              "within_tolerance": true,
+              "exceedances": []
+            }
+          }
+        },
+        "massive_c8_pilot": {
+          "massive_ledger": "/home/flynn/ggTrader/data/c8_option_a/pilot-2024-12-09-2026-12-08",
+          "tolerance": 0.02,
+          "overlap_days": 501,
+          "overlap_pair_count": 1002,
+          "max_abs_close_diff": 0.0,
+          "mean_abs_close_diff": 0.0,
+          "within_tolerance": true,
+          "exceedances": [],
+          "by_symbol": {
+            "SPY": {
+              "overlap_days": 501,
+              "first_overlap_date": "2024-12-09",
+              "last_overlap_date": "2026-12-08",
+              "max_abs_close_diff": 0.0,
+              "mean_abs_close_diff": 0.0,
+              "max_abs_open_diff": 0.0,
+              "within_tolerance": true,
+              "exceedances": []
+            },
+            "SSO": {
+              "overlap_days": 501,
+              "first_overlap_date": "2024-12-09",
+              "last_overlap_date": "2026-12-08",
+              "max_abs_close_diff": 0.0,
+              "mean_abs_close_diff": 0.0,
+              "max_abs_open_diff": 0.0,
+              "within_tolerance": true,
+              "exceedances": []
+            }
+          }
+        }
+      },
+      "engine": "fast_in_memory_v26",
+      "c8": {
+        "mode": "in_memory_research_accounting_v26",
+        "eval_start": "2016-01-05",
+        "eval_end": "2026-12-15",
+        "signal_session": "2016-01-04",
+        "sessions": 2753,
+        "opening_cash": 10000.0,
+        "checks": {
+          "wealth_bridge": true,
+          "conservative_settlements": true
+        },
+        "event_counts": {
+          "sessions": 2753,
+          "splits": 3,
+          "distributions": 78,
+          "year_turns": 10
+        },
+        "arms": {
+          "spy": {
+            "net_return": 2.298271012880269,
+            "cagr": 0.11542948486425697,
+            "terminal_cash": 32982.71012880269,
+            "max_drawdown": -0.32309268262654944,
+            "sharpe": 0.7292817500912946,
+            "recovery_days": 142,
+            "taxes_paid": 4394.070122864025,
+            "costs": 2.978628341645692,
+            "excess_vs_spy": 0.0,
+            "gap_vs_static_125": -0.7595420656372918,
+            "switches": 0,
+            "settlement_date": "2026-12-15"
+          },
+          "85_15": {
+            "net_return": 2.773551762343781,
+            "cagr": 0.1292593839212175,
+            "terminal_cash": 37735.51762343781,
+            "max_drawdown": -0.37901634604792955,
+            "sharpe": 0.7016119845024461,
+            "recovery_days": 154,
+            "taxes_paid": 5234.8968817065725,
+            "costs": 7.9722406006967566,
+            "excess_vs_spy": 0.47528074946351184,
+            "gap_vs_static_125": -0.2842613161737799,
+            "switches": 1,
+            "settlement_date": "2026-12-15"
+          },
+          "static_125": {
+            "net_return": 3.057813078517561,
+            "cagr": 0.13679178764265698,
+            "terminal_cash": 40578.13078517561,
+            "max_drawdown": -0.4040656191097489,
+            "sharpe": 0.6913809777297805,
+            "recovery_days": 155,
+            "taxes_paid": 5728.78857625368,
+            "costs": 11.219332551714869,
+            "excess_vs_spy": 0.7595420656372918,
+            "gap_vs_static_125": 0.0,
+            "switches": 2,
+            "settlement_date": "2026-12-15"
+          },
+          "70_30": {
+            "net_return": 3.199694144849905,
+            "cagr": 0.14037363254455593,
+            "terminal_cash": 41996.94144849905,
+            "max_drawdown": -0.4190666129885007,
+            "sharpe": 0.6857040715011897,
+            "recovery_days": 156,
+            "taxes_paid": 5975.289812859235,
+            "costs": 13.141115764606687,
+            "excess_vs_spy": 0.901423131969636,
+            "gap_vs_static_125": 0.1418810663323442,
+            "switches": 2,
+            "settlement_date": "2026-12-15"
+          },
+          "static_150": {
+            "net_return": 3.844047029092493,
+            "cagr": 0.15537130750834938,
+            "terminal_cash": 48440.47029092493,
+            "max_drawdown": -0.4701873277436268,
+            "sharpe": 0.6763336447287026,
+            "recovery_days": 158,
+            "taxes_paid": 7091.6840149688205,
+            "costs": 21.827306426090363,
+            "excess_vs_spy": 1.545776016212224,
+            "gap_vs_static_125": 0.7862339505749323,
+            "switches": 2,
+            "settlement_date": "2026-12-15"
+          },
+          "sso": {
+            "net_return": 5.426771548392165,
+            "cagr": 0.18566184185524381,
+            "terminal_cash": 64267.71548392165,
+            "max_drawdown": -0.586073122355044,
+            "sharpe": 0.6613174746288282,
+            "recovery_days": 163,
+            "taxes_paid": 9812.483474855975,
+            "costs": 43.923865300102484,
+            "excess_vs_spy": 3.128500535511896,
+            "gap_vs_static_125": 2.3689584698746042,
+            "switches": 0,
+            "settlement_date": "2026-12-15"
+          }
+        }
+      },
+      "b5_full_2016": {
+        "status": "blocked_qdi_holding_history",
+        "eval_start": "2017-02-02",
+        "eval_end": "2026-12-15",
+        "settlement_cutoff": "2026-12-15",
+        "block_reason": "Unsupported qualification lot history"
+      },
+      "b5_qdi1_block_reason": "Post-entitlement wash adjustment requires holding-period review",
+      "b5_post_split": {
+        "mode": "in_memory_research_accounting_v26",
+        "eval_start": "2019-01-04",
+        "eval_end": "2026-12-15",
+        "settlement_cutoff": "2026-12-15T23:59:59-05:00",
+        "sessions": 1998,
+        "opening_wealth": 1000.0,
+        "descriptive_only": false,
+        "exposure_mismatch_pp": -3.08577271596643,
+        "arms": {
+          "overlay": {
+            "net_return": 0.496794527428873,
+            "cagr": 0.052186022062785,
+            "terminal_cash": 1496.4657977911227,
+            "max_drawdown": -0.1096107895600007,
+            "sharpe": 0.6145619890656494,
+            "taxes_paid": 222.8519182018022,
+            "costs": 91.186367007075,
+            "excess_vs_spy": -1.3919272497411272,
+            "turnover": 91.1865403,
+            "mean_spy_exposure": 0.5776888329315948,
+            "exposure_mismatch_pp": -3.08577271596643,
+            "descriptive_only": false,
+            "settlement_day": "2026-12-15"
+          },
+          "monthly_75_25": {
+            "net_return": 1.0272766843301748,
+            "cagr": 0.09322549424441351,
+            "terminal_cash": 1849.7146849106746,
+            "max_drawdown": -0.18913891527652527,
+            "sharpe": 0.8469402173762404,
+            "taxes_paid": 261.945897646825,
+            "costs": 4.7526744425,
+            "excess_vs_spy": -0.8614450928398254,
+            "turnover": 4.75291,
+            "mean_spy_exposure": 0.6085465600912591,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-12-15"
+          },
+          "spy_buy_hold": {
+            "net_return": 1.8887217771700002,
+            "cagr": 0.1431600194908489,
+            "terminal_cash": 2533.9330255440004,
+            "max_drawdown": -0.33205570331304146,
+            "sharpe": 0.8195446076082711,
+            "taxes_paid": 425.91322743599994,
+            "costs": 3.74419902,
+            "excess_vs_spy": 0.0,
+            "turnover": 3.7446400000000004,
+            "mean_spy_exposure": 0.9656686950812164,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-12-15"
+          }
+        }
+      },
+      "b5_post_split_10k_sensitivity": {
+        "mode": "in_memory_research_accounting_v26",
+        "eval_start": "2019-01-04",
+        "eval_end": "2026-12-15",
+        "settlement_cutoff": "2026-12-15T23:59:59-05:00",
+        "sessions": 1998,
+        "opening_wealth": 10000.0,
+        "descriptive_only": false,
+        "exposure_mismatch_pp": 1.50128235635431,
+        "arms": {
+          "overlay": {
+            "net_return": 0.7811007781296926,
+            "cagr": 0.07551969723879326,
+            "terminal_cash": 17721.870136680103,
+            "max_drawdown": -0.15329224840893485,
+            "sharpe": 0.7193708498583945,
+            "taxes_paid": 2948.0703687634245,
+            "costs": 1010.3608005564749,
+            "excess_vs_spy": -1.1076209990403076,
+            "turnover": 101.03633203,
+            "mean_spy_exposure": 0.7488942797526188,
+            "exposure_mismatch_pp": 1.50128235635431,
+            "descriptive_only": false,
+            "settlement_day": "2026-12-15"
+          },
+          "monthly_75_25": {
+            "net_return": 1.306687907093107,
+            "cagr": 0.11117478071034803,
+            "terminal_cash": 20933.399418793066,
+            "max_drawdown": -0.25647511644901533,
+            "sharpe": 0.827868737961825,
+            "taxes_paid": 3273.1105443909673,
+            "costs": 52.033222815975,
+            "excess_vs_spy": -0.5820338700768932,
+            "turnover": 5.20362239,
+            "mean_spy_exposure": 0.7338814561890757,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-12-15"
+          },
+          "spy_buy_hold": {
+            "net_return": 1.8887217771700002,
+            "cagr": 0.14316001949085,
+            "terminal_cash": 25339.33025544,
+            "max_drawdown": -0.33205570331304146,
+            "sharpe": 0.8195446076082735,
+            "taxes_paid": 4259.132274360001,
+            "costs": 37.4419902,
+            "excess_vs_spy": 0.0,
+            "turnover": 3.74464,
+            "mean_spy_exposure": 0.9656686950812166,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-12-15"
+          }
+        }
+      }
+    },
+    "a23_20y": {
+      "dataset": "a23_2007_2026",
+      "engine": "fast",
+      "spy_eligible_fraction": 0.0,
+      "fill_convention": "close_to_close_split_normalized",
+      "seen_dates_diagnostic": true,
+      "a23_metadata": {
+        "a23_dir": "/home/flynn/ggTrader/data/external/a23_inputs",
+        "fill_convention": "close_to_close_split_normalized",
+        "seen_dates_diagnostic": true,
+        "splits_emitted": 0,
+        "pay_lag_calendar_days": 7,
+        "bil_2008_2009_tax_basis": "historical_unqualified_ordinary",
+        "manifest": {
+          "SPY.csv": {
+            "sha256": "83c63d73d2d2e5b17bd4a2d484248175ff71a282c501a6eef6ead72b9bd6264d",
+            "rows": 8492,
+            "first": "1993-01-29",
+            "last": "2026-10-23"
+          },
+          "SSO.csv": {
+            "sha256": "7244c846d9475d00565054cd9637a84a596974699347fe2ede4a94ed67a20cac",
+            "rows": 5118,
+            "first": "2006-06-21",
+            "last": "2026-10-23"
+          },
+          "BIL.csv": {
+            "sha256": "53dc5451b3e2eb95ebec594416d2b17cdd99d6373fb1b9918d714c2b1d990331",
+            "rows": 4883,
+            "first": "2007-05-30",
+            "last": "2026-10-23"
+          }
+        },
+        "symbols": {
+          "SPY": {
+            "rows": 8492,
+            "first": "1993-01-29",
+            "last": "2026-10-23",
+            "nonzero_dividends": 136
+          },
+          "SSO": {
+            "rows": 5118,
+            "first": "2006-06-21",
+            "last": "2026-10-23",
+            "nonzero_dividends": 70
+          },
+          "BIL": {
+            "rows": 4883,
+            "first": "2007-05-30",
+            "last": "2026-10-23",
+            "nonzero_dividends": 128
+          }
+        }
+      },
+      "c8": {
+        "mode": "in_memory_research_accounting_v26",
+        "eval_start": "2006-06-22",
+        "eval_end": "2026-10-23",
+        "signal_session": "2006-06-21",
+        "sessions": 5117,
+        "opening_cash": 10000.0,
+        "checks": {
+          "wealth_bridge": true,
+          "conservative_settlements": true
+        },
+        "event_counts": {
+          "sessions": 5117,
+          "splits": 0,
+          "distributions": 151,
+          "year_turns": 20
+        },
+        "arms": {
+          "spy": {
+            "net_return": 4.884078277276519,
+            "cagr": 0.09120116418413415,
+            "terminal_cash": 58840.78277276519,
+            "max_drawdown": -0.5373639727561506,
+            "sharpe": 0.5761652937302439,
+            "recovery_days": 1397,
+            "taxes_paid": 9403.83439196241,
+            "costs": 4.799615948699417,
+            "excess_vs_spy": 0.0,
+            "gap_vs_static_125": -3.0104616897326375,
+            "switches": 0,
+            "settlement_date": "2026-10-23"
+          },
+          "85_15": {
+            "net_return": 7.601018677323875,
+            "cagr": 0.11179404829615658,
+            "terminal_cash": 86010.18677323875,
+            "max_drawdown": -0.5841012898357694,
+            "sharpe": 0.5990056604723113,
+            "recovery_days": 1106,
+            "taxes_paid": 14370.831528936478,
+            "costs": 55.44427778773995,
+            "excess_vs_spy": 2.7169404000473563,
+            "gap_vs_static_125": -0.29352128968528124,
+            "switches": 4,
+            "settlement_date": "2026-10-23"
+          },
+          "static_125": {
+            "net_return": 7.894539967009156,
+            "cagr": 0.11363291781904805,
+            "terminal_cash": 88945.39967009156,
+            "max_drawdown": -0.6349425598579133,
+            "sharpe": 0.5764022848885919,
+            "recovery_days": 1425,
+            "taxes_paid": 14824.865923132702,
+            "costs": 60.98903420760983,
+            "excess_vs_spy": 3.0104616897326375,
+            "gap_vs_static_125": 0.0,
+            "switches": 4,
+            "settlement_date": "2026-10-23"
+          },
+          "70_30": {
+            "net_return": 8.38061781469308,
+            "cagr": 0.11655487230519146,
+            "terminal_cash": 93806.1781469308,
+            "max_drawdown": -0.6510618957932883,
+            "sharpe": 0.5737696428140321,
+            "recovery_days": 1443,
+            "taxes_paid": 15672.873683628937,
+            "costs": 70.64115527127667,
+            "excess_vs_spy": 3.4965395374165613,
+            "gap_vs_static_125": 0.4860778476839238,
+            "switches": 4,
+            "settlement_date": "2026-10-23"
+          },
+          "static_150": {
+            "net_return": 10.320269160347683,
+            "cagr": 0.12693773731270253,
+            "terminal_cash": 113202.69160347684,
+            "max_drawdown": -0.7108163776177676,
+            "sharpe": 0.5679791721066871,
+            "recovery_days": 1493,
+            "taxes_paid": 19068.24743817511,
+            "costs": 105.71587990828102,
+            "excess_vs_spy": 5.4361908830711645,
+            "gap_vs_static_125": 2.425729193338527,
+            "switches": 4,
+            "settlement_date": "2026-10-23"
+          },
+          "sso": {
+            "net_return": 12.592122620440545,
+            "cagr": 0.13713410642650192,
+            "terminal_cash": 135921.22620440545,
+            "max_drawdown": -0.7931007425677561,
+            "sharpe": 0.54729876367109,
+            "recovery_days": 1711,
+            "taxes_paid": 22794.447701229925,
+            "costs": 134.26573426573427,
+            "excess_vs_spy": 7.708044343164026,
+            "gap_vs_static_125": 4.697582653431389,
+            "switches": 0,
+            "settlement_date": "2026-10-23"
+          }
+        }
+      },
+      "b5": {
+        "mode": "in_memory_research_accounting_v26",
+        "eval_start": "2007-05-31",
+        "eval_end": "2026-10-23",
+        "settlement_cutoff": "2026-10-23T23:59:59-04:00",
+        "sessions": 4882,
+        "opening_wealth": 1000.0,
+        "descriptive_only": false,
+        "exposure_mismatch_pp": 0.97903830259585,
+        "arms": {
+          "overlay": {
+            "net_return": 1.6780605896115999,
+            "cagr": 0.052163699721556656,
+            "terminal_cash": 2637.3733504141073,
+            "max_drawdown": -0.2240036669291453,
+            "sharpe": 0.5590624280027561,
+            "taxes_paid": 611.659650691647,
+            "costs": 232.17885637715722,
+            "excess_vs_spy": -2.3039275806378807,
+            "turnover": 232.17936023712159,
+            "mean_spy_exposure": 0.6849783796999559,
+            "exposure_mismatch_pp": 0.97903830259585,
+            "descriptive_only": false,
+            "settlement_day": "2026-10-23"
+          },
+          "monthly_75_25": {
+            "net_return": 2.610785579334457,
+            "cagr": 0.06851934696458084,
+            "terminal_cash": 3226.982904399398,
+            "max_drawdown": -0.41879336215785334,
+            "sharpe": 0.5741810151058303,
+            "taxes_paid": 677.9587828997387,
+            "costs": 9.756201006526947,
+            "excess_vs_spy": -1.3712025909150234,
+            "turnover": 9.756799911499023,
+            "mean_spy_exposure": 0.6751879966739974,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-10-23"
+          },
+          "spy_buy_hold": {
+            "net_return": 3.9819881702494806,
+            "cagr": 0.08642228187434853,
+            "terminal_cash": 4250.545300304174,
+            "max_drawdown": -0.5052641265211297,
+            "sharpe": 0.5699000788865733,
+            "taxes_paid": 928.3336500760437,
+            "costs": 5.478829893218994,
+            "excess_vs_spy": 0.0,
+            "turnover": 5.479739868164063,
+            "mean_spy_exposure": 0.8801400080886993,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-10-23"
+          }
+        }
+      },
+      "b5_10k_sensitivity": {
+        "mode": "in_memory_research_accounting_v26",
+        "eval_start": "2007-05-31",
+        "eval_end": "2026-10-23",
+        "settlement_cutoff": "2026-10-23T23:59:59-04:00",
+        "sessions": 4882,
+        "opening_wealth": 10000.0,
+        "descriptive_only": false,
+        "exposure_mismatch_pp": 2.96442146476839,
+        "arms": {
+          "overlay": {
+            "net_return": 2.2219723169220766,
+            "cagr": 0.06225388344896143,
+            "terminal_cash": 31317.496265489863,
+            "max_drawdown": -0.24943526413464046,
+            "sharpe": 0.6003510511153075,
+            "taxes_paid": 7669.807962640381,
+            "costs": 2679.4019424020044,
+            "excess_vs_spy": -2.0254817313440365,
+            "turnover": 267.9408451904297,
+            "mean_spy_exposure": 0.768557244578026,
+            "exposure_mismatch_pp": 2.96442146476839,
+            "descriptive_only": false,
+            "settlement_day": "2026-10-23"
+          },
+          "monthly_75_25": {
+            "net_return": 3.1296531245313393,
+            "cagr": 0.07595062815484255,
+            "terminal_cash": 36247.48733910353,
+            "max_drawdown": -0.44367215329567977,
+            "sharpe": 0.5817847185856568,
+            "taxes_paid": 7934.189340739844,
+            "costs": 106.25258340128136,
+            "excess_vs_spy": -1.117800923734774,
+            "turnover": 10.625965880584717,
+            "mean_spy_exposure": 0.7389130299303421,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-10-23"
+          },
+          "spy_buy_hold": {
+            "net_return": 4.247454048266113,
+            "cagr": 0.0893374776174034,
+            "terminal_cash": 44672.483203244534,
+            "max_drawdown": -0.5381336825922312,
+            "sharpe": 0.5616513659138571,
+            "taxes_paid": 9902.225600811133,
+            "costs": 58.44085219433593,
+            "excess_vs_spy": 0.0,
+            "turnover": 5.845055859375,
+            "mean_spy_exposure": 0.920982686746521,
+            "exposure_mismatch_pp": null,
+            "descriptive_only": false,
+            "settlement_day": "2026-10-23"
+          }
+        }
+      }
+    }
+  },
+  "c8_comparison": {
+    "massive_2y": {
+      "eval_start": "2024-12-10",
+      "eval_end": "2026-12-08",
+      "signal_session": "2024-12-09",
+      "sessions": 500,
+      "checks": {
+        "reopened_journals": true,
+        "wealth_bridge": true,
+        "conservative_settlements": true
+      },
+      "event_counts": {
+        "sessions": 500,
+        "splits": 1,
+        "distributions": 16,
+        "year_turns": 2
+      },
+      "arms": {
+        "spy": {
+          "net_return": 0.18560600964632903,
+          "cagr": 0.08959714739873581,
+          "terminal_cash": 11856.06009646329,
+          "max_drawdown": -0.18676761694771027,
+          "sharpe": 0.5771056777587606,
+          "taxes_paid": 353.4877066398845,
+          "costs": 0.9910802775014865,
+          "excess_vs_spy": 0.0,
+          "switches": 0
+        },
+        "85_15": {
+          "net_return": 0.19019794983558805,
+          "cagr": 0.09172203410320501,
+          "terminal_cash": 11901.97949835588,
+          "max_drawdown": -0.2113099156070365,
+          "sharpe": 0.5406366402178087,
+          "taxes_paid": 360.52518891471567,
+          "costs": 2.1993633198225737,
+          "excess_vs_spy": 0.004591940189259014,
+          "switches": 0
+        },
+        "static_125": {
+          "net_return": 0.19328370917690862,
+          "cagr": 0.09314766302315403,
+          "terminal_cash": 11932.837091769086,
+          "max_drawdown": -0.22780090307588208,
+          "sharpe": 0.5217679517764768,
+          "taxes_paid": 365.25433950769064,
+          "costs": 3.0113230865293077,
+          "excess_vs_spy": 0.00767769953057959,
+          "switches": 0
+        },
+        "70_30": {
+          "net_return": 0.1948265888475693,
+          "cagr": 0.09385979177452763,
+          "terminal_cash": 11948.265888475693,
+          "max_drawdown": -0.23604600303367318,
+          "sharpe": 0.5136978532771799,
+          "taxes_paid": 367.61891480417853,
+          "costs": 3.4173029698826753,
+          "excess_vs_spy": 0.009220579201240253,
+          "switches": 0
+        },
+        "static_150": {
+          "net_return": 0.20099810753021083,
+          "cagr": 0.09670375594200031,
+          "terminal_cash": 12009.981075302108,
+          "max_drawdown": -0.26902377797980703,
+          "sharpe": 0.488644748118198,
+          "taxes_paid": 377.0772159901287,
+          "costs": 5.041222503296142,
+          "excess_vs_spy": 0.015392097883881795,
+          "switches": 0
+        },
+        "sso": {
+          "net_return": 0.21642690423681452,
+          "cagr": 0.10378211461399989,
+          "terminal_cash": 12164.269042368145,
+          "max_drawdown": -0.35144984553637737,
+          "sharpe": 0.4594353274651533,
+          "taxes_paid": 400.72296895500415,
+          "costs": 9.10102133682981,
+          "excess_vs_spy": 0.03082089459048548,
+          "switches": 0
+        }
+      }
+    },
+    "alpaca_10y": {
+      "mode": "in_memory_research_accounting_v26",
+      "eval_start": "2016-01-05",
+      "eval_end": "2026-12-15",
+      "signal_session": "2016-01-04",
+      "sessions": 2753,
+      "opening_cash": 10000.0,
+      "checks": {
+        "wealth_bridge": true,
+        "conservative_settlements": true
+      },
+      "event_counts": {
+        "sessions": 2753,
+        "splits": 3,
+        "distributions": 78,
+        "year_turns": 10
+      },
+      "arms": {
+        "spy": {
+          "net_return": 2.298271012880269,
+          "cagr": 0.11542948486425697,
+          "terminal_cash": 32982.71012880269,
+          "max_drawdown": -0.32309268262654944,
+          "sharpe": 0.7292817500912946,
+          "recovery_days": 142,
+          "taxes_paid": 4394.070122864025,
+          "costs": 2.978628341645692,
+          "excess_vs_spy": 0.0,
+          "gap_vs_static_125": -0.7595420656372918,
+          "switches": 0,
+          "settlement_date": "2026-12-15"
+        },
+        "85_15": {
+          "net_return": 2.773551762343781,
+          "cagr": 0.1292593839212175,
+          "terminal_cash": 37735.51762343781,
+          "max_drawdown": -0.37901634604792955,
+          "sharpe": 0.7016119845024461,
+          "recovery_days": 154,
+          "taxes_paid": 5234.8968817065725,
+          "costs": 7.9722406006967566,
+          "excess_vs_spy": 0.47528074946351184,
+          "gap_vs_static_125": -0.2842613161737799,
+          "switches": 1,
+          "settlement_date": "2026-12-15"
+        },
+        "static_125": {
+          "net_return": 3.057813078517561,
+          "cagr": 0.13679178764265698,
+          "terminal_cash": 40578.13078517561,
+          "max_drawdown": -0.4040656191097489,
+          "sharpe": 0.6913809777297805,
+          "recovery_days": 155,
+          "taxes_paid": 5728.78857625368,
+          "costs": 11.219332551714869,
+          "excess_vs_spy": 0.7595420656372918,
+          "gap_vs_static_125": 0.0,
+          "switches": 2,
+          "settlement_date": "2026-12-15"
+        },
+        "70_30": {
+          "net_return": 3.199694144849905,
+          "cagr": 0.14037363254455593,
+          "terminal_cash": 41996.94144849905,
+          "max_drawdown": -0.4190666129885007,
+          "sharpe": 0.6857040715011897,
+          "recovery_days": 156,
+          "taxes_paid": 5975.289812859235,
+          "costs": 13.141115764606687,
+          "excess_vs_spy": 0.901423131969636,
+          "gap_vs_static_125": 0.1418810663323442,
+          "switches": 2,
+          "settlement_date": "2026-12-15"
+        },
+        "static_150": {
+          "net_return": 3.844047029092493,
+          "cagr": 0.15537130750834938,
+          "terminal_cash": 48440.47029092493,
+          "max_drawdown": -0.4701873277436268,
+          "sharpe": 0.6763336447287026,
+          "recovery_days": 158,
+          "taxes_paid": 7091.6840149688205,
+          "costs": 21.827306426090363,
+          "excess_vs_spy": 1.545776016212224,
+          "gap_vs_static_125": 0.7862339505749323,
+          "switches": 2,
+          "settlement_date": "2026-12-15"
+        },
+        "sso": {
+          "net_return": 5.426771548392165,
+          "cagr": 0.18566184185524381,
+          "terminal_cash": 64267.71548392165,
+          "max_drawdown": -0.586073122355044,
+          "sharpe": 0.6613174746288282,
+          "recovery_days": 163,
+          "taxes_paid": 9812.483474855975,
+          "costs": 43.923865300102484,
+          "excess_vs_spy": 3.128500535511896,
+          "gap_vs_static_125": 2.3689584698746042,
+          "switches": 0,
+          "settlement_date": "2026-12-15"
+        }
+      }
+    },
+    "a23_20y": {
+      "mode": "in_memory_research_accounting_v26",
+      "eval_start": "2006-06-22",
+      "eval_end": "2026-10-23",
+      "signal_session": "2006-06-21",
+      "sessions": 5117,
+      "opening_cash": 10000.0,
+      "checks": {
+        "wealth_bridge": true,
+        "conservative_settlements": true
+      },
+      "event_counts": {
+        "sessions": 5117,
+        "splits": 0,
+        "distributions": 151,
+        "year_turns": 20
+      },
+      "arms": {
+        "spy": {
+          "net_return": 4.884078277276519,
+          "cagr": 0.09120116418413415,
+          "terminal_cash": 58840.78277276519,
+          "max_drawdown": -0.5373639727561506,
+          "sharpe": 0.5761652937302439,
+          "recovery_days": 1397,
+          "taxes_paid": 9403.83439196241,
+          "costs": 4.799615948699417,
+          "excess_vs_spy": 0.0,
+          "gap_vs_static_125": -3.0104616897326375,
+          "switches": 0,
+          "settlement_date": "2026-10-23"
+        },
+        "85_15": {
+          "net_return": 7.601018677323875,
+          "cagr": 0.11179404829615658,
+          "terminal_cash": 86010.18677323875,
+          "max_drawdown": -0.5841012898357694,
+          "sharpe": 0.5990056604723113,
+          "recovery_days": 1106,
+          "taxes_paid": 14370.831528936478,
+          "costs": 55.44427778773995,
+          "excess_vs_spy": 2.7169404000473563,
+          "gap_vs_static_125": -0.29352128968528124,
+          "switches": 4,
+          "settlement_date": "2026-10-23"
+        },
+        "static_125": {
+          "net_return": 7.894539967009156,
+          "cagr": 0.11363291781904805,
+          "terminal_cash": 88945.39967009156,
+          "max_drawdown": -0.6349425598579133,
+          "sharpe": 0.5764022848885919,
+          "recovery_days": 1425,
+          "taxes_paid": 14824.865923132702,
+          "costs": 60.98903420760983,
+          "excess_vs_spy": 3.0104616897326375,
+          "gap_vs_static_125": 0.0,
+          "switches": 4,
+          "settlement_date": "2026-10-23"
+        },
+        "70_30": {
+          "net_return": 8.38061781469308,
+          "cagr": 0.11655487230519146,
+          "terminal_cash": 93806.1781469308,
+          "max_drawdown": -0.6510618957932883,
+          "sharpe": 0.5737696428140321,
+          "recovery_days": 1443,
+          "taxes_paid": 15672.873683628937,
+          "costs": 70.64115527127667,
+          "excess_vs_spy": 3.4965395374165613,
+          "gap_vs_static_125": 0.4860778476839238,
+          "switches": 4,
+          "settlement_date": "2026-10-23"
+        },
+        "static_150": {
+          "net_return": 10.320269160347683,
+          "cagr": 0.12693773731270253,
+          "terminal_cash": 113202.69160347684,
+          "max_drawdown": -0.7108163776177676,
+          "sharpe": 0.5679791721066871,
+          "recovery_days": 1493,
+          "taxes_paid": 19068.24743817511,
+          "costs": 105.71587990828102,
+          "excess_vs_spy": 5.4361908830711645,
+          "gap_vs_static_125": 2.425729193338527,
+          "switches": 4,
+          "settlement_date": "2026-10-23"
+        },
+        "sso": {
+          "net_return": 12.592122620440545,
+          "cagr": 0.13713410642650192,
+          "terminal_cash": 135921.22620440545,
+          "max_drawdown": -0.7931007425677561,
+          "sharpe": 0.54729876367109,
+          "recovery_days": 1711,
+          "taxes_paid": 22794.447701229925,
+          "costs": 134.26573426573427,
+          "excess_vs_spy": 7.708044343164026,
+          "gap_vs_static_125": 4.697582653431389,
+          "switches": 0,
+          "settlement_date": "2026-10-23"
+        }
+      }
+    }
+  },
+  "b5_comparison": {
+    "massive_2y": {
+      "eval_start": "2026-01-14",
+      "eval_end": "2026-12-09",
+      "settlement_cutoff": "2026-12-09T23:59:59-05:00",
+      "sessions": 228,
+      "opening_wealth": 1000.0,
+      "descriptive_only": true,
+      "exposure_mismatch_pp": -16.39619116161186,
+      "arms": {
+        "overlay": {
+          "net_return": -0.025659139305249656,
+          "cagr": -0.028321504844985634,
+          "terminal_cash": 973.6092836347503,
+          "max_drawdown": -0.06210951348020732,
+          "sharpe": -0.28196596438526866,
+          "taxes_paid": 2.40662658,
+          "costs": 9.04097678525,
+          "excess_vs_spy": -0.06318944575524954,
+          "mean_spy_exposure": 0.5347798130695434,
+          "exposure_mismatch_pp": -16.39619116161186,
+          "descriptive_only": true
+        },
+        "monthly_75_25": {
+          "net_return": 0.041078486040000195,
+          "cagr": 0.04549951888495385,
+          "terminal_cash": 1028.364945146175,
+          "max_drawdown": -0.08126905640695037,
+          "sharpe": 0.46302830577530507,
+          "taxes_paid": 15.15054027632501,
+          "costs": 1.7816815775000001,
+          "excess_vs_spy": 0.003548179590000311,
+          "mean_spy_exposure": 0.698741724685662,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false
+        },
+        "spy_buy_hold": {
+          "net_return": 0.037530306449999884,
+          "cagr": 0.041561900142305985,
+          "terminal_cash": 1024.842062015625,
+          "max_drawdown": -0.08208553440906696,
+          "sharpe": 0.4279489900359116,
+          "taxes_paid": 13.081545421875003,
+          "costs": 1.4157415625,
+          "excess_vs_spy": 0.0,
+          "mean_spy_exposure": 0.7005688590481198,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false
+        }
+      }
+    },
+    "alpaca_10y_post_split": {
+      "mode": "in_memory_research_accounting_v26",
+      "eval_start": "2019-01-04",
+      "eval_end": "2026-12-15",
+      "settlement_cutoff": "2026-12-15T23:59:59-05:00",
+      "sessions": 1998,
+      "opening_wealth": 1000.0,
+      "descriptive_only": false,
+      "exposure_mismatch_pp": -3.08577271596643,
+      "arms": {
+        "overlay": {
+          "net_return": 0.496794527428873,
+          "cagr": 0.052186022062785,
+          "terminal_cash": 1496.4657977911227,
+          "max_drawdown": -0.1096107895600007,
+          "sharpe": 0.6145619890656494,
+          "taxes_paid": 222.8519182018022,
+          "costs": 91.186367007075,
+          "excess_vs_spy": -1.3919272497411272,
+          "turnover": 91.1865403,
+          "mean_spy_exposure": 0.5776888329315948,
+          "exposure_mismatch_pp": -3.08577271596643,
+          "descriptive_only": false,
+          "settlement_day": "2026-12-15"
+        },
+        "monthly_75_25": {
+          "net_return": 1.0272766843301748,
+          "cagr": 0.09322549424441351,
+          "terminal_cash": 1849.7146849106746,
+          "max_drawdown": -0.18913891527652527,
+          "sharpe": 0.8469402173762404,
+          "taxes_paid": 261.945897646825,
+          "costs": 4.7526744425,
+          "excess_vs_spy": -0.8614450928398254,
+          "turnover": 4.75291,
+          "mean_spy_exposure": 0.6085465600912591,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-12-15"
+        },
+        "spy_buy_hold": {
+          "net_return": 1.8887217771700002,
+          "cagr": 0.1431600194908489,
+          "terminal_cash": 2533.9330255440004,
+          "max_drawdown": -0.33205570331304146,
+          "sharpe": 0.8195446076082711,
+          "taxes_paid": 425.91322743599994,
+          "costs": 3.74419902,
+          "excess_vs_spy": 0.0,
+          "turnover": 3.7446400000000004,
+          "mean_spy_exposure": 0.9656686950812164,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-12-15"
+        }
+      }
+    },
+    "a23_20y": {
+      "mode": "in_memory_research_accounting_v26",
+      "eval_start": "2007-05-31",
+      "eval_end": "2026-10-23",
+      "settlement_cutoff": "2026-10-23T23:59:59-04:00",
+      "sessions": 4882,
+      "opening_wealth": 1000.0,
+      "descriptive_only": false,
+      "exposure_mismatch_pp": 0.97903830259585,
+      "arms": {
+        "overlay": {
+          "net_return": 1.6780605896115999,
+          "cagr": 0.052163699721556656,
+          "terminal_cash": 2637.3733504141073,
+          "max_drawdown": -0.2240036669291453,
+          "sharpe": 0.5590624280027561,
+          "taxes_paid": 611.659650691647,
+          "costs": 232.17885637715722,
+          "excess_vs_spy": -2.3039275806378807,
+          "turnover": 232.17936023712159,
+          "mean_spy_exposure": 0.6849783796999559,
+          "exposure_mismatch_pp": 0.97903830259585,
+          "descriptive_only": false,
+          "settlement_day": "2026-10-23"
+        },
+        "monthly_75_25": {
+          "net_return": 2.610785579334457,
+          "cagr": 0.06851934696458084,
+          "terminal_cash": 3226.982904399398,
+          "max_drawdown": -0.41879336215785334,
+          "sharpe": 0.5741810151058303,
+          "taxes_paid": 677.9587828997387,
+          "costs": 9.756201006526947,
+          "excess_vs_spy": -1.3712025909150234,
+          "turnover": 9.756799911499023,
+          "mean_spy_exposure": 0.6751879966739974,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-10-23"
+        },
+        "spy_buy_hold": {
+          "net_return": 3.9819881702494806,
+          "cagr": 0.08642228187434853,
+          "terminal_cash": 4250.545300304174,
+          "max_drawdown": -0.5052641265211297,
+          "sharpe": 0.5699000788865733,
+          "taxes_paid": 928.3336500760437,
+          "costs": 5.478829893218994,
+          "excess_vs_spy": 0.0,
+          "turnover": 5.479739868164063,
+          "mean_spy_exposure": 0.8801400080886993,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-10-23"
+        }
+      }
+    }
+  },
+  "b5_10k_sensitivity_comparison": {
+    "alpaca_10y_post_split_10k": {
+      "mode": "in_memory_research_accounting_v26",
+      "eval_start": "2019-01-04",
+      "eval_end": "2026-12-15",
+      "settlement_cutoff": "2026-12-15T23:59:59-05:00",
+      "sessions": 1998,
+      "opening_wealth": 10000.0,
+      "descriptive_only": false,
+      "exposure_mismatch_pp": 1.50128235635431,
+      "arms": {
+        "overlay": {
+          "net_return": 0.7811007781296926,
+          "cagr": 0.07551969723879326,
+          "terminal_cash": 17721.870136680103,
+          "max_drawdown": -0.15329224840893485,
+          "sharpe": 0.7193708498583945,
+          "taxes_paid": 2948.0703687634245,
+          "costs": 1010.3608005564749,
+          "excess_vs_spy": -1.1076209990403076,
+          "turnover": 101.03633203,
+          "mean_spy_exposure": 0.7488942797526188,
+          "exposure_mismatch_pp": 1.50128235635431,
+          "descriptive_only": false,
+          "settlement_day": "2026-12-15"
+        },
+        "monthly_75_25": {
+          "net_return": 1.306687907093107,
+          "cagr": 0.11117478071034803,
+          "terminal_cash": 20933.399418793066,
+          "max_drawdown": -0.25647511644901533,
+          "sharpe": 0.827868737961825,
+          "taxes_paid": 3273.1105443909673,
+          "costs": 52.033222815975,
+          "excess_vs_spy": -0.5820338700768932,
+          "turnover": 5.20362239,
+          "mean_spy_exposure": 0.7338814561890757,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-12-15"
+        },
+        "spy_buy_hold": {
+          "net_return": 1.8887217771700002,
+          "cagr": 0.14316001949085,
+          "terminal_cash": 25339.33025544,
+          "max_drawdown": -0.33205570331304146,
+          "sharpe": 0.8195446076082735,
+          "taxes_paid": 4259.132274360001,
+          "costs": 37.4419902,
+          "excess_vs_spy": 0.0,
+          "turnover": 3.74464,
+          "mean_spy_exposure": 0.9656686950812166,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-12-15"
+        }
+      }
+    },
+    "a23_20y_10k": {
+      "mode": "in_memory_research_accounting_v26",
+      "eval_start": "2007-05-31",
+      "eval_end": "2026-10-23",
+      "settlement_cutoff": "2026-10-23T23:59:59-04:00",
+      "sessions": 4882,
+      "opening_wealth": 10000.0,
+      "descriptive_only": false,
+      "exposure_mismatch_pp": 2.96442146476839,
+      "arms": {
+        "overlay": {
+          "net_return": 2.2219723169220766,
+          "cagr": 0.06225388344896143,
+          "terminal_cash": 31317.496265489863,
+          "max_drawdown": -0.24943526413464046,
+          "sharpe": 0.6003510511153075,
+          "taxes_paid": 7669.807962640381,
+          "costs": 2679.4019424020044,
+          "excess_vs_spy": -2.0254817313440365,
+          "turnover": 267.9408451904297,
+          "mean_spy_exposure": 0.768557244578026,
+          "exposure_mismatch_pp": 2.96442146476839,
+          "descriptive_only": false,
+          "settlement_day": "2026-10-23"
+        },
+        "monthly_75_25": {
+          "net_return": 3.1296531245313393,
+          "cagr": 0.07595062815484255,
+          "terminal_cash": 36247.48733910353,
+          "max_drawdown": -0.44367215329567977,
+          "sharpe": 0.5817847185856568,
+          "taxes_paid": 7934.189340739844,
+          "costs": 106.25258340128136,
+          "excess_vs_spy": -1.117800923734774,
+          "turnover": 10.625965880584717,
+          "mean_spy_exposure": 0.7389130299303421,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-10-23"
+        },
+        "spy_buy_hold": {
+          "net_return": 4.247454048266113,
+          "cagr": 0.0893374776174034,
+          "terminal_cash": 44672.483203244534,
+          "max_drawdown": -0.5381336825922312,
+          "sharpe": 0.5616513659138571,
+          "taxes_paid": 9902.225600811133,
+          "costs": 58.44085219433593,
+          "excess_vs_spy": 0.0,
+          "turnover": 5.845055859375,
+          "mean_spy_exposure": 0.920982686746521,
+          "exposure_mismatch_pp": null,
+          "descriptive_only": false,
+          "settlement_day": "2026-10-23"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "git_sha": "d50af050ca04b1ec058b9cb40927e9764245fdda",
+    "git_dirty": true,
+    "diff_sha256": "6b4f33b563e692739e26e274ed6e92d5158d133116dbe469f7af04bb4425ec17",
+    "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13"
+  }
+}

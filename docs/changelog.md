@@ -1,5 +1,27 @@
 # Changelog
 
+- 2026-12-17 UTC. Completed zero-dollar historical after-cost, after-tax backtests of C8
+  (`SPY`/`SSO`) and B5 (`SPY`/`BIL`) across all three free datasets (`Massive 2y`, `Alpaca 10y`
+  SIP raw + State Street/ProShares issuer actions, and saved `A23 20y` close-to-close
+  diagnostic) under `research/allocation/b5-c8-historical-backtests/` (`UNRESOLVED` seen-dates
+  audit; live Option A / Option A-B5 collectors, `src/`, and database untouched). Built the
+  O(N) in-memory `ResearchAccounting` v26 runner (`code/b5_c8_hist_fast_replay.py`) verified to
+  `+0.000e+00` bit parity across all 9 Massive 2y arms (`v25` `observe_ric` trips on float dust
+  in `unpaid_tax` across multi-year turns and `DurableCaller` JSON replay scales as `O(N^2)`),
+  plus unified driver `code/run.py` and 27 passing study tests. Measured seen-dates results:
+  cross-source `501`-day Alpaca vs Massive close difference `0.0`; C8 `85_15` (`1.15x`) beat
+  both `SPY` (`1.00x`) and `70_30` (`1.30x`) on Sharpe (`0.599` vs `0.576` SPY and `0.574`
+  `70_30`) and recovery duration (`1,106` vs `1,397` and `1,443` days) over 20y A23
+  (`2006-06-22` to `2026-10-23`, `$86,010.19` vs `$58,840.78` SPY), while `sso` (`2.00x`)
+  reached `$135,921.23` with `-79.31%` max drawdown; B5 halved max drawdown (`-10.96%` vs
+  `-33.21%` SPY on 8y post-split Alpaca `2019-01-04` to `2026-12-15`; `-22.40%` vs `-50.53%`
+  SPY on 19y A23 `$1k`) yet trailed both `monthly_75_25` and `SPY` on CAGR and ending wealth in
+  every window (`5.22%` vs `6.85%` `75/25` vs `8.64%` SPY on 19y A23 `$1k`; `-2.83%` vs `4.55%`
+  and `4.16%` on Massive 2y with `descriptive_only = true`) due to `91x-268x` daily turnover
+  and forced `qdi=0.0` classification after failing v26's 60-day `RIC` wash/holding-period
+  check (and pre-2018 raw `BIL` blocked by the `2017-11-30` `1-for-2` reverse split).
+  [Report](../research/allocation/b5-c8-historical-backtests/2026-12-17-b5-c8-historical-backtests.md),
+  [summary JSON](../research/allocation/b5-c8-historical-backtests/_summary.json).
 - 2026-12-16 UTC. C8 daily ledger check, dual lock helper, and deploy unit copies built (Forward
   operations plan, Task 1 Steps 1 to 4). Added
   `research/allocation/sso-allocation-review/code/c8_ledger_check.py`, `c8_capture_lock.py`,
