@@ -202,6 +202,30 @@ def test_receipt_before_payable_date_rejected(ledger: tuple[Path, Path]) -> None
         _append(ledger, actual_date=date(2027, 1, 3))
 
 
+def test_receipt_observed_before_its_actual_date_rejected(ledger: tuple[Path, Path]) -> None:
+    """A receipt dated after the observation day is rejected before any payable lookup."""
+    with pytest.raises(CaptureError, match="before its actual date"):
+        _append(ledger, actual_date=date(2027, 1, 5))
+
+
+def test_payable_from_the_wrong_issuer_is_ignored(ledger: tuple[Path, Path]) -> None:
+    """An SSO payable tagged with the SPY issuer (state_street) is not approved evidence."""
+    records = verify_ledger(ledger[0], expected_pin=json.loads(ledger[1].read_text())["ledger_pin"])
+    at = datetime(2026, 12, 18, 20, 31, tzinfo=ET)
+    for kind, row, source in (
+        ("payable", {"event_id": "sso-1", "pay_date": str(DAY)}, "state_street"),
+        (
+            "distribution",
+            {"event_id": "sso-1", "cash_amount": 0.5, "pay_date": str(DAY)},
+            "massive",
+        ),
+    ):
+        records.append(_record(ledger[0], "SSO", kind, "sso-1", row, at, source=source))
+    ledger[1].write_text(json.dumps({"ledger_pin": ledger_pin(records)}))
+    with pytest.raises(CaptureError, match="payable"):
+        _append(ledger, instrument="SSO", event_id="sso-1", observed_per_share=0.5)
+
+
 def test_receipt_for_unknown_event_rejected(ledger: tuple[Path, Path]) -> None:
     """A receipt for an event without captured payable evidence is rejected."""
     with pytest.raises(CaptureError, match="payable"):
@@ -618,6 +642,9 @@ def test_corrected_payable_revision_allows_intake(
         )
     )
     ledger[1].write_text(json.dumps({"ledger_pin": ledger_pin(records)}))
+    assert intake._candidates(ledger[0], records, AT) == []
+    with pytest.raises(CaptureError, match="payable"):
+        _append(ledger, actual_date=DAY)
     next_day = datetime(2027, 1, 5, 12, tzinfo=ET)
     candidates = intake._candidates(ledger[0], records, next_day)
     assert candidates[0]["actual_date"] == date(2027, 1, 5)

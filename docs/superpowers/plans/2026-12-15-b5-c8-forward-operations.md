@@ -126,6 +126,9 @@ Time-critical: SPY's Q4 payout is expected to go ex-dividend on Friday `2026-12-
 
 ### Task 5: Shared calendar and monthly plumbing replays
 
+
+Open risk found in the Task 3 review (2026-12-17): C8's pinned `option_a_pilot.py` and `etf_provider_adapter.py` read a payout receipt's amount from `observed_amount` and only use `observed_per_share` for B5. A payout that is declared in one year and paid in the next (SPY's Q4 payout, paid in January 2027) may therefore need an owner-approved amendment to those two pinned files before the January replay accepts a C8 receipt. Test this on a scratch copy before the first January payable date and ask the owner before changing any pinned file.
+
 - [ ] **Step 1 (Planned) — Add one combined calendar** to [next steps](../next_steps.md) listing both studies' dates from the table below, replacing the two separate paragraphs' scattered dates. Keep each study's fixed values in its own registration.
 - [ ] **Step 2 (Planned) — Each last session of the month, run both plumbing replays** to a scratch path and read only the exit code and error text. Check ledger disk use and that no pinned file hash changed. A failure is reported the same day.
 

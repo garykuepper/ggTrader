@@ -4,7 +4,7 @@
   Task 3 Steps 2 and 3). Added
   `research/allocation/sso-allocation-review/code/c8_settlement_supplements.py`
   (`append_c8_receipt` and `main` with `--mode receipt` and `--auto-from-payable`) and
-  `research/allocation/sso-allocation-review/code/tests/test_c8_settlement_supplements.py` (45
+  `research/allocation/sso-allocation-review/code/tests/test_c8_settlement_supplements.py` (47
   targeted tests covering sidecar pin updates, State Street SPY and ProShares SSO issuer sources,
   pre-payable-date / unknown-event / duplicate-ID rejections, C8 capture lock and directory lock
   enforcement, `resolve_c8_session_bundle` replay visibility, dry-run default vs explicit
