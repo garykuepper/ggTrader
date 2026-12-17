@@ -19,8 +19,8 @@
     }
   },
   "raw_outputs": {
-    "b5_raw_out": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/b5_c8_historical/massive-2024-2026/b5_raw_results.json",
-    "c8_raw_out": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/b5_c8_historical/massive-2024-2026/c8_raw_results.json"
+    "b5_raw_out": "data/b5_c8_historical/massive-2024-2026/b5_raw_results.json",
+    "c8_raw_out": "data/b5_c8_historical/massive-2024-2026/c8_raw_results.json"
   },
   "c8": {
     "eval_start": "2024-12-10",
@@ -164,8 +164,8 @@
     }
   },
   "provenance": {
-    "git_sha": "96cca5217878915b358aed84aee76cac839d7490",
-    "git_dirty": true,
+    "git_sha": "31fb2aed48014bd0bd1b850baa3f950e6ed0466b",
+    "git_dirty": false,
     "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13"
