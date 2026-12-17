@@ -969,3 +969,30 @@ The gaps table has no index beginning with symbol or day; per-symbol gap counts 
 inserts may slow as it grows. A grouped query, bulk inserts and a `(symbol, day)` index are deferred;
 the index requires a live schema change. Catch-up retains each day's source object for request and
 error totals, so its raw responses can use an estimated 50–100 MB until the run ends.
+
+## C8 modeled payout receipt intake
+
+`research/allocation/sso-allocation-review/code/c8_settlement_supplements.py` records modeled cash
+dividend receipts for the prospective C8 (`SPY` and `SSO`) study under the owner-approved Gate 1
+rule (a payout counts as arrived on the issuer's published payable date at the published per-share
+amount, labelled `"modeled receipt, not a bank deposit"`). It uses no network, places no orders,
+and holds the C8 capture lock so it cannot race the 20:30 Eastern collector. Tax-character
+classification (splitting ordinary income from lower-taxed qualified dividends) is blocked on
+Gate 2 and is not part of this command.
+
+```bash
+# Preview due payouts without writing (default is a dry run)
+.venv/bin/python research/allocation/sso-allocation-review/code/c8_settlement_supplements.py \
+  --mode receipt --auto-from-payable \
+  --ledger-root data/c8_option_a/prospective-c8-2026-12-10 \
+  --ledger-pin data/c8_option_a/prospective-c8-2026-12-10-latest.json
+
+# Append due modeled receipts and refresh the sidecar pin atomically
+.venv/bin/python research/allocation/sso-allocation-review/code/c8_settlement_supplements.py \
+  --mode receipt --auto-from-payable --commit \
+  --ledger-root data/c8_option_a/prospective-c8-2026-12-10 \
+  --ledger-pin data/c8_option_a/prospective-c8-2026-12-10-latest.json
+```
+
+Use `--help` for manual receipt flags (`--instrument`, `--event-id`, `--actual-date`,
+`--observed-per-share`, `--receipt-id`, `--revision`) and dry-run `--as-of` validation.

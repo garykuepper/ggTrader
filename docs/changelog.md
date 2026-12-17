@@ -1,5 +1,21 @@
 # Changelog
 
+- 2026-12-17 UTC. C8 modeled payout receipt intake tool and tests built (Forward operations plan,
+  Task 3 Steps 2 and 3). Added
+  `research/allocation/sso-allocation-review/code/c8_settlement_supplements.py`
+  (`append_c8_receipt` and `main` with `--mode receipt` and `--auto-from-payable`) and
+  `research/allocation/sso-allocation-review/code/tests/test_c8_settlement_supplements.py` (45
+  targeted tests covering sidecar pin updates, State Street SPY and ProShares SSO issuer sources,
+  pre-payable-date / unknown-event / duplicate-ID rejections, C8 capture lock and directory lock
+  enforcement, `resolve_c8_session_bundle` replay visibility, dry-run default vs explicit
+  `--commit`, and `c8_ledger_check` overdue-receipt clearance). Every appended receipt row carries
+  `"basis": "modeled_receipt"` and `"label": "modeled receipt, not a bank deposit"` per the
+  2026-12-17 Gate 1 owner decision, holds `c8_capture_lock.capture_lock`, and uses no network or
+  broker calls. Dry-run of `--auto-from-payable` against a scratch copy of the live 52-record C8
+  ledger (`48d694e3...`) exited `0` with `No due receipts.` and left the scratch copy unchanged.
+  Tax-character classification intake (Task 3 Steps 4 and 5) remains blocked on Gate 2 and was not
+  built. Zero pinned study files or registration records were edited. Self-reviewed; independent
+  review and merge remain pending.
 - 2026-12-17 UTC. Gate 1 (C8 receipt rule) decided by the owner: C8 counts a dividend as arrived
   on the published payable date at the published amount, labelled "modeled receipt, not a bank
   deposit", the same as B5. Recorded in the C8 prospective proposal, the Forward operations plan
