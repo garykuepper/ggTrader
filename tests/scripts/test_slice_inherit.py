@@ -54,14 +54,8 @@ def test_capped_nested_launches_inherit_slice(fake_env: dict[str, str]) -> None:
     assert len(calls) == 2
     for args in calls:
         assert args[:5] == ["--user", "--scope", "-q", "--collect", "--slice-inherit"]
-        assert args[5:11] == [
-            "-p",
-            "MemoryMax=6G",
-            "-p",
-            "MemorySwapMax=0",
-            "-p",
-            "RuntimeMaxSec=7200",
-        ]
+        assert args[5:7] == ["-p", "RuntimeMaxSec=7200"]
+        assert not any("Memory" in a for a in args)
 
 
 def test_capped_scope_failure_does_not_run_payload(
@@ -134,7 +128,7 @@ def test_scope_failure_aborts_later_phase(
         args[:5] == ["--user", "--scope", "-q", "--collect", "--slice-inherit"] for args in calls
     )
     assert all(
-        args[5:11] == ["-p", "MemoryMax=4G", "-p", "MemorySwapMax=0", "-p", "RuntimeMaxSec=1800"]
+        args[5:7] == ["-p", "RuntimeMaxSec=1800"] and not any("Memory" in a for a in args)
         for args in calls
     )
 

@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Run any command inside a memory-capped transient cgroup with swap disabled.
+# Run any command inside a transient systemd scope (no memory cap) with a time limit.
 #
-# Wraps investigation backtest re-runs so a runaway cannot wedge the host
-# (31 GB RAM; a past incident reached ~10 GB and froze the machine, see
-# scripts/run_tests.sh). MemorySwapMax=0 matters most: swap thrashing, not the
-# allocation itself, is what made the box unreachable.
+# Wraps investigation backtest re-runs. Memory limits were removed on Encom on 2026-12-16;
+# GGT_RUN_MEM_MAX is only the free-memory the preflight wants before it starts.
 # The scope inherits the caller's slice (systemd >= 246); direct commands do not.
 #
 # Usage:
@@ -13,7 +11,7 @@
 #   scripts/run_capped.sh --help
 #
 # Environment:
-#   GGT_RUN_MEM_MAX      cgroup MemoryMax for the command (default 6G)
+#   GGT_RUN_MEM_MAX      free memory the preflight wants for the command (default 6G)
 #   GGT_RUN_MAX_SECONDS  wall-clock limit for the command (default 7200)
 #   GGT_HEAVY_WAIT       seconds to wait for another heavy job to finish (default 1800)
 #   GGT_HEAVY_MARGIN     free memory required beyond the cap (default 4G)
@@ -35,13 +33,12 @@ usage() {
     cat <<EOF
 Usage: scripts/run_capped.sh [--help] <command...>
 
-Run <command...> in a transient systemd scope with MemoryMax=\$GGT_RUN_MEM_MAX
-(default 6G), MemorySwapMax=0 and a wall-clock limit of \$GGT_RUN_MAX_SECONDS
+Run <command...> in a transient systemd scope with no memory cap and a wall-clock limit of \$GGT_RUN_MAX_SECONDS
 (default 7200), with the repo .venv/bin first on PATH. Only one heavy ggTrader job
 runs at a time (see scripts/_heavy_job.sh).
 
 Environment:
-  GGT_RUN_MEM_MAX      memory cap for the command (default 6G)
+  GGT_RUN_MEM_MAX      free memory the preflight wants for the command (default 6G)
   GGT_RUN_MAX_SECONDS  wall-clock limit for the command (default 7200)
   GGT_HEAVY_WAIT       seconds to wait for another heavy job (default 1800)
   GGT_HEAVY_MARGIN     free memory required beyond the cap (default 4G)
@@ -68,12 +65,10 @@ cd "$REPO"
 source "$REPO/scripts/_heavy_job.sh"
 heavy_job_enter run_capped "$MEM_MAX"
 
-echo "running under MemoryMax=$MEM_MAX (no swap), time limit ${MAX_SECONDS}s" >&2
+echo "running with no memory cap, time limit ${MAX_SECONDS}s" >&2
 
 set +e
 systemd-run --user --scope -q --collect --slice-inherit \
-    -p MemoryMax="$MEM_MAX" \
-    -p MemorySwapMax=0 \
     -p RuntimeMaxSec="$MAX_SECONDS" \
     env "PATH=$REPO/.venv/bin:$PATH" "$@"
 status=$?

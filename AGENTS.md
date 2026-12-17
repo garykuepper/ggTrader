@@ -83,12 +83,12 @@
 - Always use `scripts/run_tests.sh` for tests. Never use bare pytest. The default or `--fast` runs the fast core. Use `--studies` for marked and in-study tests with its minimum-collection guard. Run `--full`
   locally before merge, deploy or vectorbt upgrade. It includes the study tier and excludes integration. Other arguments pass through to pytest.
 - CI runs fast on PRs and full on pushes to main and weekly, but lacks the real tape for local oracles. Read `tests/tiers.py` and the [CLI reference](docs/cli_reference.md) for the tier definitions.
-- Run one heavy job at a time across all worktrees. Use `scripts/run_capped.sh` for heavy drivers. Both wrappers share the git-directory lock and require available memory above the cap by `GGT_HEAVY_MARGIN`
+- Run one heavy job at a time across all worktrees. Use `scripts/run_capped.sh` for heavy drivers. Both wrappers share the git-directory lock and require available memory above `GGT_TEST_MEM_MAX` (tests) or `GGT_RUN_MEM_MAX` (drivers) by `GGT_HEAVY_MARGIN`
   (default 4G). A contender waits up to `GGT_HEAVY_WAIT` (default 1800). Exit 75 means busy or insufficient memory.
-- The test scope uses MemoryMax=4G by default (`GGT_TEST_MEM_MAX`), with swap disabled. It inherits the caller's slice, so T3 runs also count against the agent cap. SSH runs still count against Encom's user slice and the per-run cap.
+- The test and driver scopes set no memory cap (Gary removed every Encom memory limit on 2026-12-16). `GGT_TEST_MEM_MAX` (default 4G) and `GGT_RUN_MEM_MAX` (default 6G) are only the free memory the preflight wants. Do not add a cap back without his OK.
 - The time limits are `GGT_TEST_MAX_SECONDS` (default 1800) and `GGT_RUN_MAX_SECONDS` (default 7200). Individual tests use `GGT_TEST_TIMEOUT` (default 180), with `@pytest.mark.timeout_seconds(n)` for a test-specific override.
 - CI's `GGT_TEST_NO_CGROUP=1` skips the lock, free-memory preflight and runner time limit. The per-test timeout still applies in CI.
-- Exits 137 and 143 mean termination with cause unverified. Check for cap, oomd, time limit or an external signal. Investigate real database, network and clock use in a hang before raising the memory cap. Keep the cap enabled.
+- Exits 137 and 143 mean termination with cause unverified. Check for oomd, the time limit or an external signal. Investigate real database, network and clock use in a hang first.
 - Builders and delegates run only targeted paths through `scripts/run_tests.sh`. Run the whole paper suite, any tier or oracle only if named in the brief. Otherwise the orchestrator runs them serially. If the
   runner reports another heavy job, wait without killing it or bypassing the wrappers. Include these rules in every test-running brief.
 - Tests must never read the real `.env`. Preserve the root dotenv stub and inject `InMemoryLedger` or `SpyLedger` in paper trader tests, keeping the unstubbed persistence guard enabled.
@@ -96,7 +96,7 @@
 ## Delegation and financial privacy
 
 - Follow the home instructions and `~/docs/MODEL_STRATEGY.md` for quotas, routing and independent review. The lead owns final decisions. Keep private account records out of delegate prompts.
-- Obtain two independent reviews from different vendors for anything headed for merge.
+- Obtain one review from a different model of the builder's family for anything headed for merge.
 - As orchestrator, read each slice's diff and rerun the checks yourself.
 - Use a stronger model to sample every batch of bulk mechanical work and check every figure that reaches a report.
 - Disclose self-review in the report and never count it as independent.

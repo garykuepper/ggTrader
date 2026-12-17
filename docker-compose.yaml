@@ -20,11 +20,6 @@ services:
       - TZ=America/Los_Angeles
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 16G
     stop_grace_period: 10s
     # Container stays up for one-shot paper trading runs via:
     #   docker compose run --rm ggtrader_live python -u ggt.py paper

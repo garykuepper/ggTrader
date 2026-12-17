@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Run the ggTrader test suite inside a memory-capped transient cgroup.
+# Run the ggTrader test suite inside a transient systemd scope (no memory cap).
 #
-# The suite's memory grows monotonically with test count rather than
-# plateauing: a full `pytest tests/` run reached ~10 GB on 2026-09-16 and
-# exhausted both RAM and the 8 GB swap file, wedging the whole host for
-# minutes at a time until the OOM killer landed. The cap bounds a runaway
-# run to this scope so it dies alone instead of taking Encom with it.
-#
-# MemorySwapMax=0 is the important half: swap-file thrashing, not the
-# allocation itself, is what made the box unreachable.
+# Gary removed every memory limit on Encom on 2026-12-16, so the scope has a time limit only.
+# GGT_TEST_MEM_MAX is now only the free-memory the preflight wants before it starts a run.
 # Scopes inherit the caller's slice (systemd >= 246); direct pytest and older wrappers do not.
 #
 # Tiers (the marker expression of each lives in tests/tiers.py, the one source CI uses too):
@@ -121,8 +115,6 @@ run_pytest() (
         trap 'exit 130' INT
         trap 'exit 143' TERM
         systemd-run --user --scope -q --collect --slice-inherit \
-            -p MemoryMax="$MEM_MAX" \
-            -p MemorySwapMax=0 \
             -p RuntimeMaxSec="$MAX_SECONDS" \
             bash -c 'printf started > "$1" || exit 125; shift; exec "$@"' _ \
             "$marker_dir/started" env PYTHONPATH=src "$PYTHON" -m pytest "$@" \
@@ -178,9 +170,9 @@ done
 heavy_job_enter run_tests "$MEM_MAX"
 
 if [[ -n "$TIER" ]]; then
-    echo "running the $TIER test tier under MemoryMax=$MEM_MAX (no swap), time limit ${MAX_SECONDS}s per run" >&2
+    echo "running the $TIER test tier with no memory cap, time limit ${MAX_SECONDS}s per run" >&2
 else
-    echo "running pytest under MemoryMax=$MEM_MAX (no swap), time limit ${MAX_SECONDS}s per run" >&2
+    echo "running pytest with no memory cap, time limit ${MAX_SECONDS}s per run" >&2
 fi
 
 # The tests/ run (the whole run for fast, targeted and pass-through calls).

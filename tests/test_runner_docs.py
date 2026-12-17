@@ -19,7 +19,7 @@ def _default(script: str, name: str) -> str:
 
 
 def test_the_rules_state_the_runner_defaults() -> None:
-    assert f"MemoryMax={_default(RUN_TESTS, 'GGT_TEST_MEM_MAX')}" in RULES
+    assert "MemoryMax" not in RULES
     test_limit = _default(RUN_TESTS, "GGT_TEST_MAX_SECONDS")
     run_limit = _default(CAPPED, "GGT_RUN_MAX_SECONDS")
     assert f"`GGT_TEST_MAX_SECONDS` (default {test_limit})" in RULES

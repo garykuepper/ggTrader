@@ -240,7 +240,7 @@ def test_dry_run_takes_no_lock(tmp_path: Path, holder: _Holder) -> None:
     assert "waiting for another heavy ggTrader job" not in result.stderr
 
 
-def test_run_tests_default_cap_is_4g(tmp_path: Path) -> None:
+def test_run_tests_has_no_memory_cap(tmp_path: Path) -> None:
     result = subprocess.run(
         [str(TESTS)],
         capture_output=True,
@@ -249,7 +249,7 @@ def test_run_tests_default_cap_is_4g(tmp_path: Path) -> None:
         timeout=60,
     )
     assert result.returncode == 0, result.stderr
-    assert "MemoryMax=4G" in result.stderr
+    assert "no memory cap" in result.stderr
 
 
 @needs_flock
