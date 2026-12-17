@@ -15,7 +15,7 @@ from ggTrader.utils.study import bootstrap, study_dir
 
 ROOT = bootstrap(__file__)
 
-from b5_c8_hist_ledger import validate_safe_historical_path  # noqa: E402
+from b5_c8_hist_ledger import portable_path, validate_safe_historical_path  # noqa: E402
 
 STUDY_DIR = study_dir(__file__)
 DEFAULT_MASSIVE_OUT = STUDY_DIR / "_massive_2y_results.json"
@@ -163,9 +163,18 @@ def summarize_datasets(
             "overall_eval_end": eval_end,
         },
         "source_artifacts": {
-            "massive_2y": {"path": str(massive_path), "sha256": _sha256_file(massive_path)},
-            "alpaca_10y": {"path": str(alpaca_path), "sha256": _sha256_file(alpaca_path)},
-            "a23_20y": {"path": str(a23_path), "sha256": _sha256_file(a23_path)},
+            "massive_2y": {
+                "path": portable_path(massive_path, ROOT),
+                "sha256": _sha256_file(massive_path),
+            },
+            "alpaca_10y": {
+                "path": portable_path(alpaca_path, ROOT),
+                "sha256": _sha256_file(alpaca_path),
+            },
+            "a23_20y": {
+                "path": portable_path(a23_path, ROOT),
+                "sha256": _sha256_file(a23_path),
+            },
         },
         "datasets": {
             "massive_2y": {

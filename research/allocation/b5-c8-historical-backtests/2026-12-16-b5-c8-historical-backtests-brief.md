@@ -30,7 +30,7 @@ Fixed arms evaluated (`family_size = 9`):
 All inputs are zero-dollar (`$0`) read-only sources verified before simulation:
 
 1. **Massive 2y (pinned prospective pilot capture):** On-disk hash-chained ledgers under `data/b5_option_a/pilot-2024-12-10-2026-12-09` and `data/c8_option_a/pilot-2024-12-09-2026-12-08`, replayed read-only into isolated scratch ledgers under `data/b5_c8_historical/`.
-2. **Alpaca 10y + issuer actions (`2016-01-04` to `2026-12-15`):** Alpaca SIP raw unadjusted daily bars cached in `data/b5_c8_historical/alpaca-2016-2026/raw_cache`, paired with verified State Street `SPY`/`BIL` (`ssga-8a040bab43d2.xlsx`, raw nominal distributions) and ProShares `SSO` distributions/splits (`2-for-1` splits `2017-01-12`, `2021-01-14`, `2025-11-20`; `BIL 1-for-2` reverse split `2017-11-30`).
+2. **Alpaca 10y + issuer actions (`2016-01-04` to `2026-12-15`):** Alpaca SIP raw unadjusted daily bars cached in `data/b5_c8_historical/alpaca-2016-2026/raw_cache`, paired with verified State Street `SPY`/`BIL` (`ssga-8a040bab43d2.xlsx`, raw nominal distributions) and ProShares `SSO` distributions/splits (`2-for-1` splits `2020-08-18`, `2022-01-13`, `2025-11-20`; `BIL 1-for-2` reverse split `2017-11-30`).
 3. **A23 20y (`data/external/a23_inputs`):** SHA-256 manifest-verified `SPY.csv` (`1993-01-29`..`2026-10-23`), `SSO.csv` (`2006-06-21`..`2026-10-23`), and `BIL.csv` (`2007-05-30`..`2026-10-23`). Because A23 CSVs are split-normalized closes, A23 runs use explicit `close_to_close_split_normalized` convention with `splits_emitted = 0` and modeled `+7`-calendar-day payout lag, clearly labeled `seen_dates_diagnostic = true`.
 
 ## 3. Registered model

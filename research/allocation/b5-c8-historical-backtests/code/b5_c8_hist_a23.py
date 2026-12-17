@@ -680,7 +680,10 @@ def main(argv: list[str] | None = None) -> int:
         "fill_convention": A23_FILL_CONVENTION,
         "seen_dates_diagnostic": True,
         "a23_metadata": spec.metadata,
-        "raw_outputs": {"b5_raw_out": str(b5_raw_path), "c8_raw_out": str(c8_raw_path)},
+        "raw_outputs": {
+            "b5_raw_out": hist.portable_path(b5_raw_path, ROOT),
+            "c8_raw_out": hist.portable_path(c8_raw_path, ROOT),
+        },
         "windows": {
             "b5": {
                 "prefix_start": prefix_payload["sessions"][0],

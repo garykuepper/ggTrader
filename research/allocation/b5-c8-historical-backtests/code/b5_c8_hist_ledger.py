@@ -115,6 +115,15 @@ def validate_safe_historical_path(path: Path) -> Path:
     return candidate
 
 
+def portable_path(path: Path, root: Path) -> str:
+    """Return a repo-relative POSIX path when inside root, else the raw string."""
+    resolved = path.resolve()
+    root_resolved = root.resolve()
+    if resolved.is_relative_to(root_resolved):
+        return resolved.relative_to(root_resolved).as_posix()
+    return str(path)
+
+
 @lru_cache(maxsize=1)
 def _nyse_calendar() -> mcal.MarketCalendar:
     """Return the cached NYSE calendar instance."""

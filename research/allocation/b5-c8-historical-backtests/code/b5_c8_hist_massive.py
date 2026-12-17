@@ -29,6 +29,7 @@ from b5_c8_hist_ledger import (  # noqa: E402
     HistoricalSplit,
     build_historical_ledger,
     build_spy_calibration_prefix,
+    portable_path,
     validate_safe_historical_path,
 )
 
@@ -443,8 +444,8 @@ def _summarize_massive_outputs(
             },
         },
         "raw_outputs": {
-            "b5_raw_out": str(spec.b5_raw_out),
-            "c8_raw_out": str(spec.c8_raw_out),
+            "b5_raw_out": portable_path(spec.b5_raw_out, repo_root or ROOT),
+            "c8_raw_out": portable_path(spec.c8_raw_out, repo_root or ROOT),
         },
         "c8": {
             "eval_start": str(cons["eval_start"]),

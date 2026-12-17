@@ -43,7 +43,7 @@ The first rule, **C8**, mixes SPY with **SSO** (a fund targeting twice SPY's dai
 
 Massive 2y B5 triggered a mismatch flag (`descriptive_only`) because the overlay held `53.48%` SPY versus `69.87%` in the `75/25` mix. Both Alpaca 8y and A23 19y cleared that exposure-matching check (`-3.09 pp` and `+0.98 pp` differences at `$1k`).
 
-Pre-2018 Alpaca B5 failed an accounting safety check because BIL had a `1-for-2` reverse stock split in 2017 (`Unsupported qualification lot history`). Post-split B5 also failed when assuming qualified dividend tax rates due to frequent trading wash rules, so conservative ordinary income tax rates (`qdi=0.0`) apply.
+Pre-2018 Alpaca B5 stops on two checks: QDI lot-history rules block `qdi=1.0` in 2017 (`Unsupported qualification lot history`), while BIL's 2017 `1-for-2` reverse split breaks whole-share rules under `qdi=0.0`. Post-split B5 also hit wash rules at `qdi=1.0`, so `qdi=0.0` applies.
 
 On the 20-year A23 file, prices are split-adjusted daily closes (`close_to_close_split_normalized`), which omits real opening-bell trading spreads. On `2016-01-04` to `2026-12-15`, free Alpaca SIP prices matched Massive prices to `0.0` cents across all `501` shared days, so `$19.99` monthly vendor data is unnecessary unless pre-2016 open prices become critical.
 
