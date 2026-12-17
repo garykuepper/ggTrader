@@ -45,7 +45,7 @@
     },
     {
       "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_alpaca.py",
-      "sha256": "96f49ed78f61be33477891d260dcb3f763e52cb36d6f4430d18acca82836032d"
+      "sha256": "5a3d7b64e9118a01bf1e3c4ff8b03c9b18dfa1cafa74f519b1f48f5a8a5a7836"
     },
     {
       "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_fast_replay.py",
@@ -73,7 +73,7 @@
     },
     {
       "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_alpaca.py",
-      "sha256": "8de94e577eb67c901cc82cd98ef106e57934a6708d99683732e20330d83ec3ff"
+      "sha256": "dbf7dcbb154e0473b40472ae7c67b22b29515007947236dc833d72becec72a2c"
     },
     {
       "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_fast_replay.py",
@@ -127,5 +127,5 @@
     "status": "PARTLY",
     "note": "Code, A23 CSVs, and all four _*.json outputs are hash-pinned; Massive pilot ledgers and Alpaca SIP cache live outside git."
   },
-  "created_utc": "2026-12-17T09:55:12Z"
+  "created_utc": "2026-12-17T10:13:32Z"
 }
