@@ -44,10 +44,14 @@ from ggTrader.lab.etf_capture import (
 )
 from ggTrader.lab.research_accounting import (
     ResearchAccounting,
+    _check_cost_cash,
+    _check_cost_precision,
     _check_share_totals,
+    _check_tax_totals,
 )
 from ggTrader.lab.research_tax_lots_v1 import (
     PAYMENT_TOLERANCE,
+    REL_TOL,
     TaxLotBook,
     TaxParams,
 )
@@ -277,6 +281,69 @@ class _FastResearchAccounting(ResearchAccounting):
         ) or any(not math.isfinite(sale.remaining) for sale in book._sales):
             raise ValueError("Split would produce nonfinite account state")
         self._book, self._date = book, parsed
+
+    def terminal_liquidate(
+        self,
+        prices: dict[str, float],
+        day: str,
+        source_pin: str,
+        *,
+        costs: dict[str, float] | None = None,
+    ) -> float:
+        """Liquidate all positions, allowing 1e-12 IEEE-754 dust on 20y fractional C8 lots."""
+        if not self._allow_fractional_splits:
+            return super().terminal_liquidate(prices, day, source_pin, costs=costs)
+        try:
+            return super().terminal_liquidate(prices, day, source_pin, costs=costs)
+        except ValueError as exc:
+            if "Terminal sale underfill is unsupported" not in str(exc):
+                raise
+        parsed = self._check(day, source_pin, settlement=True)
+        symbols = {lot.symbol for lot in self._book._lots}
+        book = self._staged(parsed)
+        for symbol in sorted(symbols):
+            sym_lots = [lot for lot in book._lots if lot.symbol == symbol]
+            quantity = sum(lot.qty for lot in sym_lots)
+            price = prices[symbol]
+            cost = costs[symbol] if costs is not None else 0.0
+            gross = quantity * price
+            if costs is not None:
+                price = (gross - cost) / quantity
+                _check_cost_precision(quantity, prices[symbol], cost, price, "sell")
+            cash_before = book.cash
+            sales = book.sell(symbol, quantity, price, pd.Timestamp(parsed))
+            if costs is not None:
+                _check_cost_cash(cash_before, book.cash, quantity, prices[symbol], cost, "sell")
+                book._append(
+                    "execution_cost",
+                    pd.Timestamp(parsed),
+                    {
+                        "side": "sell",
+                        "symbol": symbol,
+                        "qty": quantity,
+                        "gross": gross,
+                        "cost": cost,
+                    },
+                )
+            sold_qty = sum(sale.qty for sale in sales)
+            if not math.isclose(sold_qty, quantity, rel_tol=REL_TOL, abs_tol=1e-12):
+                raise ValueError("Terminal sale underfill is unsupported")
+            # Clear IEEE-754 residual below REL_TOL left in TaxLotBook.sell after full exit.
+            book._lots = [
+                lot
+                for lot in book._lots
+                if not (lot.symbol == symbol and lot.qty <= REL_TOL * quantity)
+            ]
+        _check_tax_totals(book)
+        book.year_end(parsed.year, pd.Timestamp(parsed))
+        _check_tax_totals(book)
+        book.pay_tax(book.unpaid_tax, pd.Timestamp(parsed))
+        if not math.isfinite(book.cash):
+            raise ValueError("Nonfinite terminal cash")
+        self._book, self._date, self._closed = book, parsed, True
+        if self._terminal_sale_date is None:
+            self._terminal_sale_date = parsed
+        return book.cash
 
 
 @lru_cache(maxsize=1)

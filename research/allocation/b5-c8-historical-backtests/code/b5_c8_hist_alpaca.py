@@ -1270,7 +1270,10 @@ def _compact_replay_for_summary(replay: dict[str, Any]) -> dict[str, Any]:
     for key in ("b5_full_2016", "b5_post_split"):
         section = compact.get(key)
         if isinstance(section, dict) and isinstance(section.get("payload"), dict):
-            payload_copy = dict(section["payload"])
+            payload = section["payload"]
+            if "result" not in payload:
+                continue
+            payload_copy = dict(payload)
             result_copy = dict(payload_copy.get("result", {}))
             result_copy.pop("price_cutoffs", None)
             result_copy["arms"] = {
@@ -1325,10 +1328,18 @@ def run_alpaca_fast_replay(  # noqa: PLR0913
                 "payload": full_payload,
             }
         except ValueError as exc:
-            if "fractional" in str(exc).lower():
+            msg = str(exc).lower()
+            if any(
+                token in msg
+                for token in ("fractional", "qualification lot", "holding-period", "wash")
+            ):
                 b5_full_block_reason = str(exc)
                 b5_full_result = {
-                    "status": "blocked_fractional_reverse_split",
+                    "status": (
+                        "blocked_fractional_reverse_split"
+                        if "fractional" in msg
+                        else "blocked_qdi_holding_history"
+                    ),
                     "eval_start": bundle.b5_full_eval_start.isoformat(),
                     "eval_end": bundle.b5_full_eval_end.isoformat(),
                     "settlement_cutoff": bundle.last_captured_session.isoformat(),
@@ -1387,7 +1398,8 @@ def run_alpaca_fast_replay(  # noqa: PLR0913
                     opening_wealth=10_000.0,
                 )
             except ValueError as exc:
-                if "holding-period review" in str(exc).lower() or "wash" in str(exc).lower():
+                msg = str(exc).lower()
+                if any(token in msg for token in ("holding-period", "wash", "qualification lot")):
                     b5_qdi1_block_reason = str(exc)
                     run_qdi0_fallback = True
                 else:
