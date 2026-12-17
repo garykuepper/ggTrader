@@ -94,8 +94,8 @@ Both registrations stand. Changing a value needs a written, dated owner amendmen
 
 - [x] **Step 1 (Done) — Write the failing tests.** `test_backup_copies_and_verifies_chain`, `test_backup_waits_for_capture_lock`, `test_corrupt_copy_is_rejected_and_removed`, `test_existing_backup_is_never_overwritten`.
 - [x] **Step 2 (Done) — Run them, confirm failure, then implement `backup_ledger`.** Copy under both locks to a new timestamped folder per destination, rehash, and verify the copy's chain. Timer: Monday to Friday `20:50` Eastern, matching B5's second backup slot. Destinations: `~/c8-ledger-backups` and `/media/thesix/ggTrader-data/c8-ledger-backups` (the owner said on 2026-12-10 that any number of copies is allowed).
-- [ ] **Step 3 (Planned) — Run tests, Ruff and the study check; install and enable the timer; confirm the first copy verifies.** Expected: new folders in both destinations.
-- [ ] **Step 4 (Planned) — Commit after the Task 1 review covers it.**
+- [x] **Step 3 (Done) — Run tests, Ruff and the study check; install and enable the timer; confirm the first copy verifies.** Installed 2026-12-17; the first run wrote 42 verified files to `~/c8-ledger-backups/20261217T165348Z` and `/media/thesix/ggTrader-data/c8-ledger-backups/20261217T165348Z`.
+- [x] **Step 4 (Done) — Commit after the Task 1 review covers it.** One independent review (different Gemini model, reading only): no Critical or Important findings; two Minor fixed; merged.
 
 ### Task 3: C8 payout receipts and tax-character intake
 

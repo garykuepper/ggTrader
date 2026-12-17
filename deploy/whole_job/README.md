@@ -144,8 +144,8 @@ runner fixes from the same review (below) are also untested in a guest. Covered 
 
 ## Not tested or not covered
 
-- **Not run on Encom** and not reviewed: a cross-vendor security review (Sol for a Claude
-  build, per the project's delegation rules) is required before any install.
+- **Not run on Encom** and not reviewed: a security review by a different model of the
+  builder's family (per the project's delegation rules) is required before any install.
 - In the guest: the fail-closed restart stop (a released or plain-held job killed after a
   broker restart, the inferred intent written before the kill, an exhausted budget kept across
   a restart), the durable stop intent and its retry budget, a release whose directory sync

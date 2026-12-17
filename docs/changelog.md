@@ -4988,3 +4988,8 @@ question in milliseconds.
 ## 2026-12-16: C8 amendment for four shared files
 
 - Owner approved a dated amendment (`_sso_allocation_prospective_amendments.json`) recording the new fingerprints of four shared files changed by B5 after C8 registered. The registration is unchanged. Evidence: all 86 changed sections compared (0 change C8 results) and 130 C8 tests passed. The daily check accepts each amended fingerprint only for its exact registered value.
+
+## 2026-12-17: C8 backup timer installed
+
+- Merged and installed `ggtrader-c8-ledger-backup.timer` (Mon to Fri 20:50 Eastern). The first run wrote 42 verified files to both `~/c8-ledger-backups` and `/media/thesix/ggTrader-data/c8-ledger-backups`. One independent review found no Critical or Important issues.
+- The daily check had been failing since 2026-12-16 because the live capture and check units lost `MemoryMax=1G` in the owner's memory-limit removal while the repo copies still had it. The repo copies now match the live units.
