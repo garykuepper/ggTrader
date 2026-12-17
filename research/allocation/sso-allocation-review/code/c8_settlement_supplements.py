@@ -33,7 +33,7 @@ from c8_ledger_check import _read_pin_payload  # noqa: E402
 EASTERN = ZoneInfo("America/New_York")
 MODELED_RECEIPT_BASIS = "modeled_receipt"
 MODELED_RECEIPT_LABEL = "modeled receipt, not a bank deposit"
-MAX_OBSERVATION_AGE = timedelta(minutes=5)
+MAX_OBSERVATION_AGE_SECONDS = 300
 
 
 def _now() -> datetime:
@@ -173,7 +173,7 @@ def _validate_receipt(  # noqa: PLR0913
     records = verify_ledger(ledger_root, expected_pin=_read_pin_payload(pin_file))
     if records and observed_at < max(datetime.fromisoformat(r["observed_at_utc"]) for r in records):
         raise CaptureError("receipt observation predates the latest ledger record")
-    if now - observed_at > MAX_OBSERVATION_AGE:
+    if now - observed_at > timedelta(seconds=MAX_OBSERVATION_AGE_SECONDS):
         raise CaptureError("receipt observation is more than 5 minutes old")
     payables = [
         (rec, row)
