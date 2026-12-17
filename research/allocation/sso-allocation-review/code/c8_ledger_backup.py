@@ -165,7 +165,9 @@ class LedgerBackup:
         ledger or a busy lock raises, because nothing may be copied then.
         """
         report = BackupReport()
-        mounts = required_mounts or []
+        # An explicit empty list opts out; None means the safe default, so a caller that names a
+        # /media/thesix path can never write into an unmounted mountpoint by omission.
+        mounts = [DEFAULT_MEDIA_MOUNT] if required_mounts is None else required_mounts
         # Write only to the paths that were checked, never to a path re-resolved later.
         checked: list[tuple[Path, Path | None, str]] = []
         for destination in destinations:
@@ -176,7 +178,10 @@ class LedgerBackup:
         with capture_lock(self.ledger_root, timeout=lock_timeout):
             # Verify the live ledger first so a damaged ledger is never copied as a good backup.
             verify_ledger(self.ledger_root, expected_pin=_read_pin_payload(self.pin_file))
-            stamp = (now or datetime.now(timezone.utc)).strftime(STAMP_FORMAT)
+            moment = now or datetime.now(timezone.utc)
+            if moment.tzinfo is None:
+                raise ValueError("now must be timezone-aware")
+            stamp = moment.astimezone(timezone.utc).strftime(STAMP_FORMAT)
             # Read the live files once so every destination gets the same snapshot.
             with tempfile.TemporaryDirectory(prefix="c8-backup-") as scratch:
                 snapshot = Path(scratch) / "snapshot"
@@ -287,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     else:
         destinations = args.destination
-        required_mounts = args.require_mounted or []
+        required_mounts = args.require_mounted
 
     backup = LedgerBackup(args.ledger_root, args.ledger_pin)
     try:

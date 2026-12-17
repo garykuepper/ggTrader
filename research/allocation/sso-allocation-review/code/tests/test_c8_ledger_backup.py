@@ -9,7 +9,7 @@ import os
 import shutil
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -508,3 +508,22 @@ def test_cli_help_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert "c8-ledger-backups" in out
+
+
+def test_backup_stamp_is_utc_and_naive_time_is_rejected(
+    ledger: dict[str, Any], tmp_path: Path
+) -> None:
+    """A non-UTC aware time is converted to UTC for the folder name; a naive time is refused."""
+    eastern = timezone(timedelta(hours=-5))
+    moment = datetime(2026, 12, 10, 20, 50, tzinfo=eastern)
+    copies = backup_module.backup_ledger(
+        ledger["ledger_root"], ledger["pin_file"], [tmp_path / "bk"], now=moment
+    )
+    assert copies[0].name == "20261211T015000Z"
+    with pytest.raises(ValueError, match="timezone-aware"):
+        backup_module.backup_ledger(
+            ledger["ledger_root"],
+            ledger["pin_file"],
+            [tmp_path / "bk2"],
+            now=datetime(2026, 12, 10, 20, 50),
+        )
