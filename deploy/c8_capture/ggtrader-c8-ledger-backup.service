@@ -1,0 +1,15 @@
+[Unit]
+Wants=network-online.target
+After=network-online.target ggtrader-c8-capture.service
+Description=ggTrader C8 ledger backup copy (read-only on the ledger, verified)
+OnFailure=ggtrader-c8-ledger-check-alert.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/ggTrader/src
+WorkingDirectory=%h/ggTrader
+TimeoutStartSec=900
+ExecStart=%h/ggTrader/.venv/bin/python %h/ggTrader/research/allocation/sso-allocation-review/code/c8_ledger_backup.py --ledger-root %h/ggTrader/data/c8_option_a/prospective-c8-2026-12-10 --ledger-pin %h/ggTrader/data/c8_option_a/prospective-c8-2026-12-10-latest.json --destination %h/c8-ledger-backups --destination /media/thesix/ggTrader-data/c8-ledger-backups --require-mounted /media/thesix
+StandardOutput=journal
+StandardError=journal

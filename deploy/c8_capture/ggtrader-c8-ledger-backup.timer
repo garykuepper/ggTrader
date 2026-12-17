@@ -1,0 +1,10 @@
+[Unit]
+Description=Run ggTrader C8 ledger backup after the daily capture
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 20:50:00 America/New_York
+Persistent=false
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
