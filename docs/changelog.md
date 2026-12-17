@@ -1,5 +1,21 @@
 # Changelog
 
+- 2026-12-17 UTC. C8 ledger backup script, tests and staged systemd units built (Forward
+  operations plan, Task 2 Steps 1 and 2). Added
+  `research/allocation/sso-allocation-review/code/c8_ledger_backup.py` (`backup_ledger` and
+  `main`), `research/allocation/sso-allocation-review/code/tests/test_c8_ledger_backup.py`
+  (13 targeted tests covering verified copies, capture-lock waiting and timeout, corrupt-copy
+  rejection and cleanup, non-overwrite guarantees, unchanged-copy reuse, mount checks and
+  destination isolation), and `deploy/c8_capture/ggtrader-c8-ledger-backup.service` and `.timer`
+  (weekdays 20:50 Eastern, `Persistent=false`, `OnFailure=ggtrader-c8-ledger-check-alert.service`,
+  copying to `~/c8-ledger-backups` and `/media/thesix/ggTrader-data/c8-ledger-backups` with
+  `--require-mounted /media/thesix` and no memory cap). Reads the live ledger once under both C8
+  capture locks without writing to it, writes each new backup into a timestamped folder with
+  `SHA256SUMS.txt`, rehashes every copied file and verifies the copy's hash chain against the
+  pin before publishing. No pinned study file or amendment record was modified. Self-reviewed;
+  independent review, merge, live systemd install and first live copy remain pending manager
+  action (once merged, `c8_ledger_check.py` will report `Live unit missing` for the two new
+  backup units until installed).
 - 2026-12-17 UTC. Completed zero-dollar historical after-cost, after-tax backtests of C8
   (`SPY`/`SSO`) and B5 (`SPY`/`BIL`) across all three free datasets (`Massive 2y`, `Alpaca 10y`
   SIP raw + State Street/ProShares issuer actions, and saved `A23 20y` close-to-close
