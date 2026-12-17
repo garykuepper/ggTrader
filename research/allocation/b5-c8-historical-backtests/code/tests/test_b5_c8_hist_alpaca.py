@@ -434,7 +434,7 @@ def test_run_alpaca_replay_records_fractional_split_block_and_runs_post_split(
         ],
     }
     divs: dict[str, list[hist.HistoricalDividend]] = {"SPY": [], "SSO": [], "BIL": []}
-    splits = {"SPY": [], "SSO": [], "BIL": [alpaca.BIL_REVERSE_SPLIT]}
+    splits = {"SPY": [], "SSO": [], "BIL": [alpaca.bil_reverse_split()]}
 
     invocations: list[list[str]] = []
 

@@ -61,13 +61,18 @@ DEFAULT_MASSIVE_C8_LEDGER = Path("data/c8_option_a/pilot-2024-12-09-2026-12-08")
 DEFAULT_OUT = study_dir(__file__) / "_alpaca_10y_results.json"
 
 BIL_REVERSE_SPLIT_DATE = date(2017, 11, 30)
-BIL_REVERSE_SPLIT = hist.HistoricalSplit(
-    effective_date=BIL_REVERSE_SPLIT_DATE,
-    split_from=2.0,
-    split_to=1.0,
-    issuer="state_street",
-)
 POST_BIL_SPLIT_START = date(2017, 12, 1)
+
+
+def bil_reverse_split() -> hist.HistoricalSplit:
+    """Return the documented 2017-11-30 State Street BIL 1-for-2 reverse split record."""
+    return hist.HistoricalSplit(
+        effective_date=BIL_REVERSE_SPLIT_DATE,
+        split_from=2.0,
+        split_to=1.0,
+        issuer="state_street",
+    )
+
 
 C8_PILOT_SCRIPT = ROOT / "research/allocation/sso-allocation-review/code/option_a_pilot.py"
 B5_RUN_SCRIPT = ROOT / "research/allocation/b5-volatility-overlay/code/run.py"
@@ -474,7 +479,7 @@ def load_issuer_actions(  # noqa: PLR0913
         )
     all_sso_splits.sort(key=lambda item: item.effective_date)
     in_window_sso_splits = [s for s in all_sso_splits if start <= s.effective_date <= end]
-    bil_splits = [BIL_REVERSE_SPLIT] if start <= BIL_REVERSE_SPLIT_DATE <= end else []
+    bil_splits = [bil_reverse_split()] if start <= BIL_REVERSE_SPLIT_DATE <= end else []
 
     nyse_sessions = hist._nyse_sessions_between(start, end + timedelta(days=90))
     nyse_set = set(nyse_sessions)
