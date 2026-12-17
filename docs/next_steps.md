@@ -218,7 +218,7 @@ Review fixes seal a successfully terminally liquidated book against further econ
 
 The study-local synthetic accounting interface now combines guarded opening history, close and funding, and exact-lot atomic terminal liquidation. Six new integration checks and 83 existing targeted checks passed. Direct actions can bypass the funding operation, inputs remain attestations, and independent review and accounting acceptance remain open; no production use is authorized.
 
-What needs a decision or a date right now. Last updated 2026-12-10. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
+What needs a decision or a date right now. Last updated 2026-12-17. The plan is in the [roadmap](roadmap.md), finished work is in the [history](history.md), and the older, longer version of this page is kept at [archive/next-steps-2026-11-29.md](archive/next-steps-2026-11-29.md).
 
 ## Where are we?
 
@@ -227,15 +227,6 @@ The lab can now test an idea quickly on better price histories, including stocks
 The planned held-source measurements are complete, with six sources assessed from the Phase 1 (Source inventory) measurements only. The provisional verdicts name the intended use for each source. The publication-date check documents three local capture dates, three scoped examples and 32 sources without a matched example. Predictor publication dates remain unverified and candidate 7 is still blocked. [Timing evidence](../research/audits/data-source-verification/phases/2026-12-10-phase2-publication-date-supplement.md) The estimate files have one or two observation dates with unverified publication timing. [Held-data report](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md)
 
 ## Running phases
-
-The [GE–Wabtec accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md)
-is Running. One independent review of the score-book change and two review
-fixes passed 95 targeted study tests (rest self-reviewed), and the clean
-evidence-only preflight at `25dcd869` cleared 120 of 120 price-verified
-holdings and SPY for 2015-01-02 through 2024-12-31 (`scoring_runs = 0`;
-Wabtec fractional cash is a modeled assumption). Lead recount,
-`STUDIES_MIN_COLLECTED` update, `--studies`/`--full` tiers and merge are
-pending. [Preflight evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md).
 
 The data source verification programme is Running. Phase 1 (Source inventory) is Done. Phase 2 (Held data checks) remains Running because Gate 2 (Held data known) requires earliest usable dates that some sources cannot yet establish. [Gate evidence and provisional verdicts](../research/audits/data-source-verification/phases/2026-12-10-phase2-held-data.md#gate-2-held-data-known)
 
@@ -341,19 +332,19 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
 
-12. Insider cluster buying. The price check passed with 120 of 146 entries
-    for 2015-01-02 through 2024-12-31. The owner approved holding whole
-    Wabtec shares with GE, taxing their $78.06 reporting value at 20%, and
-    modeling March 1 fractional cash at $72.77 per Wabtec share (a modeled
-    assumption). After one independent review of the score-book change and
-    two review fixes (95 targeted study tests passed; rest self-reviewed),
-    the clean evidence-only preflight at `25dcd869` cleared **120 of 120
-    price-verified holdings** (all 213 stock cash observations plus the GE
-    spin-off) and SPY with `scoring_runs = 0`. Lead recount, full test tiers
-    and merge remain pending before asking for the owner's go-ahead to run
-    the single registered comparison.
-    [Preflight evidence](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-15-insider-ge-wabtec-preflight.md),
-    [GE–Wabtec accounting plan](superpowers/plans/2026-12-15-insider-ge-wabtec-accounting.md).
+12. Insider cluster buying. **Closed and scored 2026-12-17** (single
+    registered comparison on clean commit `fe581f0b`, `scoring_runs = 1`,
+    re-score on seen dates). The insider rule did not beat SPY after costs
+    and taxes, by 2.53 percentage points a year, on 2015-01-02 to
+    2024-12-31 (7.86% a year, $212,907 final, -47.0% worst fall, 0.460
+    Sharpe versus SPY 10.39% a year, $268,298 final, -31.9% worst fall,
+    0.666 Sharpe; +0.50 hurdle not met; trailed 10.25% versus 12.03% before
+    frictions). The Wabtec fractional-cash rate ($72.77 on 2019-03-01) is a
+    modeled assumption, and the July 2026 study remains on record unchanged.
+    No further owner action is needed for this study.
+    [Score report](../research/stock-signals/insider-cluster-filed-time/2026-12-17-insider-cluster-filed-time.md),
+    [plain-English summary](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-17-insider-cluster-filed-time-reading.md),
+    [history](history.md#2026-12-17-insider-cluster-buying-scored).
 
 Each decision stands alone, so answering one does not answer the others. The readiness and engineering follow-ups are in [Before a restart](phases/paper-trade.md#before-a-restart). The engineering ones block no deploy or restart. A restart that places orders needs a written clean-start decision and a dry-run comparison first, as set out under [Restart](phases/paper-trade.md#restart).
 
@@ -401,7 +392,7 @@ Each item says what it waits for.
 - When a study proposes walk-forward runs, review how they fall back when a fold fails, before that study runs. A walk-forward run tunes a rule on an earlier slice of history and scores it on the next slice. A fold is one such pair of slices.
 - Design the two-symbol paper sweep (parking idle cash in two funds) only after paper trading has restarted and its orders have been compared with the backtest. Building it is a separate owner decision. Design: [cash-sweep note](../research/paper-system/cash-sweep/2026-11-02-two-symbol-sweep-design.md).
 - Before any branch or stash cleanup, look at what each holds. Never delete `data/`.
-- The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The insider-trade and post-earnings-drift studies, and crypto, stay parked.
+- The [insider-trade timestamp amendment](../research/audits/event-timing/2026-10-23-insider-acceptance-time-amendment.md) is still a draft. Leaving it unapproved blocks nothing now. The separate filed-time insider cluster rule (`insider-cluster-filed-time`) was scored and closed on 2026-12-17; the older insider-trade audit, post-earnings-drift study, and crypto stay parked.
 - Backlog entry 6 still needs a dated Form 144 source for its comparison with Form 4.
   [Filing-time plan](superpowers/plans/2026-12-11-parallel-fixes-and-first-tests.md#task-3-insider-and-sec-filing-timestamps).
 - After the next finished study closes, whatever its result, refresh the [research snapshot](../research/RESEARCH_SNAPSHOT.md).

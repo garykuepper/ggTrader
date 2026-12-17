@@ -8,7 +8,7 @@ anything, or assume access to any codebase. Your job is research and
 recommendation only; someone else will implement and test whatever you find.
 
 Refresh the context below from the current research record whenever it is
-materially out of date — last context refresh 2026-12-11.
+materially out of date — last context refresh 2026-12-17.
 
 ---
 
@@ -139,7 +139,7 @@ without a genuinely different mechanism:**
   buying and holding the same leveraged ETF; leveraged-instrument decay in
   choppy markets is a real, hard-to-time cost.
 - **Correlated equity diversification.** Blending several U.S. equity universes trailed the stock core in the historical tests, even with risk-based weights. Other diversification sleeves failed because of shared market exposure, mismatched evaluation dates or weak signals at the available data quality.
-- **Prior equity sleeves and the fixed-default book.** Earlier event and stock signals did not establish a reliable incremental sleeve; some results have missing raw data, timing flaws or unmatched windows. The fixed-default stock-plus-index model also trailed SPY on the dates and pretax assumptions above. These findings do not rule out a small edge from a distinct stock-selection mechanism.
+- **Prior equity sleeves and the fixed-default book.** Earlier event and stock signals did not establish a reliable incremental sleeve; some results have missing raw data, timing flaws or unmatched windows. A separate filed-time S&P 500 three-insider SEC Form 4 purchase-cluster test on 2015-01-02 to 2024-12-31 (re-score on seen dates, point-in-time index membership, verified as-traded prices and corporate actions, idle cash in SPY, after trading costs and taxable-account taxes) did not beat SPY after costs and taxes, by 2.53 percentage points a year: 7.86% versus 10.39% compound annual growth, -47.0% versus -31.9% worst fall, 0.460 versus 0.666 Sharpe ratio, trailing 10.25% versus 12.03% even before trading costs and taxes (118 entered trades; 295 of 343 clusters carried unverifiable prearranged trading-plan flags). The fixed-default stock-plus-index model also trailed SPY on the dates and pretax assumptions above. These findings do not rule out a small edge from a distinct stock-selection mechanism.
 - **Data and history flaws.** Historical results can be distorted by survivors-only universes, event dates used before disclosure, reused ticker symbols and bad price histories. Corrected data do not guarantee a rerun will fail; check availability and identity before drawing a conclusion.
 - Holding intermediate Treasuries (e.g. a 7–10 year Treasury ETF) only over
   the last few trading days of each month, a published month-end Treasury

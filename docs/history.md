@@ -4,6 +4,10 @@ This page tells, in short paragraphs, what happened from 2026-11-06 on, after on
 
 SPY is the fund that tracks the S&P 500. A dead stock is a stock that later stopped trading, for example after a takeover or a bankruptcy. A holdout is a stretch of dates set aside until one final scoring.
 
+## 2026-12-17: Insider cluster buying scored
+
+The single registered comparison for buying S&P 500 stocks after three company insiders file purchases (SEC Form 4 acceptance timing) ran once on clean commit `fe581f0b` for 2015-01-02 through 2024-12-31. The insider rule did not beat SPY after costs and taxes, by 2.53 percentage points a year, on 2015-01-02 to 2024-12-31. Starting with $100,000, the insider rule returned 7.86% a year to finish at $212,907 (-47.0% worst fall, 0.460 Sharpe) versus SPY's 10.39% a year to finish at $268,298 (-31.9% worst fall, 0.666 Sharpe), missing the +0.50 percentage-point hurdle. It trailed SPY even before costs and taxes (10.25% versus 12.03%). Out of 343 clusters, 146 qualified as possible entries, 120 cleared price and corporate-action checks, and 118 were entered (2 skipped for insufficient funding); 295 of 343 clusters carried an unverifiable prearranged trading-plan flag, and the GE–Wabtec fractional-cash rate ($72.77 on 2019-03-01) is a modeled assumption. Because these dates overlap the July 2026 study, this is a re-score on seen dates and preserves the earlier report unchanged. The study is closed and pinned, with the paper trader still stopped. [Score report](../research/stock-signals/insider-cluster-filed-time/2026-12-17-insider-cluster-filed-time.md), [plain-English summary](../research/stock-signals/insider-cluster-filed-time/evidence/2026-12-17-insider-cluster-filed-time-reading.md).
+
 ## 2026-12-15 — Insider cash evidence reconciled
 
 All 213 stock cash payments and 13 holdings with no payments were verified.
