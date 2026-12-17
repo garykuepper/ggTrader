@@ -190,3 +190,7 @@ After C8 registered on 2026-12-09, B5 work changed four shared files that the C8
 A read-only comparison of all 86 changed sections found 64 that only add B5 behaviour, 22 that keep C8 behaviour the same, and none that change what C8 captures or how it scores. The C8 study tests and the two shared C8 test files then passed on the new code (130 passed), including the test that compares the frozen C8 result with the stored fixture. The comparison was by reading and by those tests; it was not a replay of the live ledger.
 
 The owner approved recording the new fingerprints on 2026-12-16. The registration file is not edited. The old and new fingerprints are in `_sso_allocation_prospective_amendments.json`, and the daily check accepts each new fingerprint only for the exact registered value it replaces. Any further change to these files is flagged again. `etf_provider_contract.py` also changed and is recorded there for the record.
+
+## Owner decision: Gate 1 (C8 receipt rule) — 2026-12-17
+
+The six C8 arms are pretend accounts, so no bank deposit exists to observe. On 2026-12-17 the owner chose the same rule as B5. When SPY or SSO pays a dividend, the study counts the cash as arrived on the issuer's published payable date at the published per-share amount, and every report labels it "modeled receipt, not a bank deposit". The registration file is not edited. The receipt tool (Forward operations plan, Task 3 Steps 2 and 3) can now be built; tax-character files still wait for Gate 2 (First C8 tax-character files).

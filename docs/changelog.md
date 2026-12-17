@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-17 UTC. Gate 1 (C8 receipt rule) decided by the owner: C8 counts a dividend as arrived
+  on the published payable date at the published amount, labelled "modeled receipt, not a bank
+  deposit", the same as B5. Recorded in the C8 prospective proposal, the Forward operations plan
+  (Task 3 Step 1 Done) and next steps. No code or data changed.
 - 2026-12-17 UTC. C8 ledger backup script, tests and staged systemd units built (Forward
   operations plan, Task 2 Steps 1 and 2). Added
   `research/allocation/sso-allocation-review/code/c8_ledger_backup.py` (`backup_ledger` and

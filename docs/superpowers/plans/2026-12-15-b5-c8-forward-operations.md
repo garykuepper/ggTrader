@@ -48,7 +48,7 @@ Both registrations stand. Changing a value needs a written, dated owner amendmen
 
 | Gate | Who clears it | Why it matters |
 |---|---|---|
-| Gate 1 (C8 receipt rule) | Owner, in plain words | Decides what "cash arrived" means for pretend accounts. B5's answer (2026-12-10) was the modeled receipt on the published payable date. Recommend the same for C8, so the two studies are comparable. |
+| Gate 1 (C8 receipt rule) | Owner, in plain words | Decides what "cash arrived" means for pretend accounts. B5's answer (2026-12-10) was the modeled receipt on the published payable date. Recommend the same for C8, so the two studies are comparable. **Decided 2026-12-17:** the owner chose the same modeled receipt as B5. |
 | Gate 2 (First C8 tax-character files) | Evidence: State Street and ProShares publish a file covering a payout in the window | Task 3 cannot be built against a real file before then |
 | Gate 3 (Close review) | One independent reviewer | Nothing closes on self-review alone |
 
@@ -109,7 +109,7 @@ Receipts wait for Gate 1 (C8 receipt rule). Tax-character files wait for Gate 2 
 - Consumes: `etf_capture.capture_raw`, `c8_capture_lock.capture_lock`, B5's `b5_settlement_supplements.py` as the pattern.
 - Produces: `append_c8_receipt(ledger_root: Path, pin_file: Path, *, instrument: str, event_id: str, actual_date: date, observed_at: datetime, observed_per_share: float, receipt_id: str, revision: str) -> dict`; later `append_c8_classification(ledger_root: Path, pin_file: Path, *, instrument: str, event_id: str, tax_year: int, facts: dict, source_file: Path, available_at: datetime) -> dict`; `main(argv: list[str]) -> int` with `--mode receipt` and `--mode classification`, `--auto-from-payable`.
 
-- [ ] **Step 1 (Planned) — Ask the owner Gate 1 (C8 receipt rule) in plain words.** The six C8 arms are pretend accounts, so no bank deposit exists to observe. Recommendation: record each receipt on the published payable date at the published per-share amount, labelled "modeled receipt, not a bank deposit", exactly as for B5. Record the answer as a dated section in the C8 prospective proposal.
+- [x] **Step 1 (Done) — Ask the owner Gate 1 (C8 receipt rule) in plain words.** Answered 2026-12-17: same modeled receipt as B5. The six C8 arms are pretend accounts, so no bank deposit exists to observe. Recommendation: record each receipt on the published payable date at the published per-share amount, labelled "modeled receipt, not a bank deposit", exactly as for B5. Record the answer as a dated section in the C8 prospective proposal.
 - [ ] **Step 2 (Planned) — Write the failing receipt tests.** `test_receipt_appends_and_updates_sidecar`, `test_receipt_before_payable_date_rejected`, `test_receipt_for_unknown_event_rejected`, `test_duplicate_receipt_id_rejected`, `test_append_holds_capture_lock`, `test_replayed_bundle_contains_receipt`.
 - [ ] **Step 3 (Planned) — Implement `append_c8_receipt`, run tests, dry-run `--auto-from-payable` on a scratch copy of the live ledger.** Expected: nothing proposed until a payable date passes.
 - [ ] **Step 4 (Blocked) — Save the first State Street (SPY) and ProShares (SSO) tax-character files with SHA-256 and first-seen time**, then write fixtures from them. If no file exists, this step stays Blocked; do not invent one.

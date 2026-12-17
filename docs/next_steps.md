@@ -331,6 +331,7 @@ The [capture-to-accounting assessment](../research/audits/b5-c8-programme/2026-1
     tax-character workbooks remain separate follow-up supplements before payout-date settlement.
 
 11. B5 receipts (Gate 1 (Receipt rule) in the [close-out plan](superpowers/plans/2026-12-10-b5-close-out.md#gates)). **Decided 2026-12-10:** the owner accepted the recommendation. When SPY or BIL pays a dividend, the study counts it as arrived on State Street's published payable date at the published amount, and the report labels it "modeled receipt, not a bank deposit". Nothing more is needed from the owner. The agent runs the receipt intake by hand when a payable date passes (the first are expected in January 2027); the daily check flags it if that is missed.
+    C8 receipts (Gate 1 (C8 receipt rule)). **Decided 2026-12-17:** the owner chose the same modeled receipt as B5: a dividend counts as arrived on the issuer's published payable date at the published amount, labelled "modeled receipt, not a bank deposit". The agent now builds the C8 receipt tool ([Forward operations plan, Task 3](superpowers/plans/2026-12-15-b5-c8-forward-operations.md)); no owner action is needed.
 
 12. Insider cluster buying. **Closed and scored 2026-12-17** (single
     registered comparison on clean commit `fe581f0b`, `scoring_runs = 1`,
