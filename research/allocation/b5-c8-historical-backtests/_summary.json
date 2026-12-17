@@ -7,16 +7,16 @@
   },
   "source_artifacts": {
     "massive_2y": {
-      "path": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/research/allocation/b5-c8-historical-backtests/_massive_2y_results.json",
-      "sha256": "9a956fea66b77ffa401f07ddaf68b99d45c400248118b627ab4c6a354f5b2dc0"
+      "path": "research/allocation/b5-c8-historical-backtests/_massive_2y_results.json",
+      "sha256": "ced2914ed5522d1b49ab4b5ac2c611b6fd603a6a45b0efc64f4297fe2b47aa62"
     },
     "alpaca_10y": {
-      "path": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/research/allocation/b5-c8-historical-backtests/_alpaca_10y_results.json",
-      "sha256": "f6dc6578b2d5a240ec0f8f2b193d3e20ee84099c72ca67b7343b4476e3a5414e"
+      "path": "research/allocation/b5-c8-historical-backtests/_alpaca_10y_results.json",
+      "sha256": "540de7b7329d1a5b1374ff427fe8c643eacfae9ba2dddb24ecff283265fd3fff"
     },
     "a23_20y": {
-      "path": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/research/allocation/b5-c8-historical-backtests/_a23_20y_results.json",
-      "sha256": "e54a9f79fdcd654d7f7c37cd3ceadb6b3b8baf5bce3d6fd6a1267c51c0f4cd9f"
+      "path": "research/allocation/b5-c8-historical-backtests/_a23_20y_results.json",
+      "sha256": "3de8a531bdb6b554b0cc3149020dda170d6b0778f2cd503c60e259dc4329a1ad"
     }
   },
   "datasets": {
@@ -184,7 +184,7 @@
         },
         "bars_from_cache": true,
         "issuer_actions": {
-          "ssga_source": "/home/flynn/ggTrader/data/b5_option_a/pilot-2024-12-10-2026-12-09/issuer/ssga-8a040bab43d2.xlsx",
+          "ssga_source": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/b5_c8_historical/alpaca-2016-2026/raw_cache/ssga_distributions.xlsx",
           "spy_eligible_fraction": 1.0,
           "spy_distribution_count": 43,
           "bil_distribution_count": 98,
@@ -203,68 +203,12 @@
       },
       "overlap_vs_massive": {
         "massive_b5_pilot": {
-          "massive_ledger": "/home/flynn/ggTrader/data/b5_option_a/pilot-2024-12-10-2026-12-09",
-          "tolerance": 0.02,
-          "overlap_days": 501,
-          "overlap_pair_count": 1002,
-          "max_abs_close_diff": 0.0,
-          "mean_abs_close_diff": 0.0,
-          "within_tolerance": true,
-          "exceedances": [],
-          "by_symbol": {
-            "BIL": {
-              "overlap_days": 501,
-              "first_overlap_date": "2024-12-10",
-              "last_overlap_date": "2026-12-09",
-              "max_abs_close_diff": 0.0,
-              "mean_abs_close_diff": 0.0,
-              "max_abs_open_diff": 0.0,
-              "within_tolerance": true,
-              "exceedances": []
-            },
-            "SPY": {
-              "overlap_days": 501,
-              "first_overlap_date": "2024-12-10",
-              "last_overlap_date": "2026-12-09",
-              "max_abs_close_diff": 0.0,
-              "mean_abs_close_diff": 0.0,
-              "max_abs_open_diff": 0.0,
-              "within_tolerance": true,
-              "exceedances": []
-            }
-          }
+          "status": "skipped_missing_ledger",
+          "massive_ledger": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/b5_option_a/pilot-2024-12-10-2026-12-09"
         },
         "massive_c8_pilot": {
-          "massive_ledger": "/home/flynn/ggTrader/data/c8_option_a/pilot-2024-12-09-2026-12-08",
-          "tolerance": 0.02,
-          "overlap_days": 501,
-          "overlap_pair_count": 1002,
-          "max_abs_close_diff": 0.0,
-          "mean_abs_close_diff": 0.0,
-          "within_tolerance": true,
-          "exceedances": [],
-          "by_symbol": {
-            "SPY": {
-              "overlap_days": 501,
-              "first_overlap_date": "2024-12-09",
-              "last_overlap_date": "2026-12-08",
-              "max_abs_close_diff": 0.0,
-              "mean_abs_close_diff": 0.0,
-              "max_abs_open_diff": 0.0,
-              "within_tolerance": true,
-              "exceedances": []
-            },
-            "SSO": {
-              "overlap_days": 501,
-              "first_overlap_date": "2024-12-09",
-              "last_overlap_date": "2026-12-08",
-              "max_abs_close_diff": 0.0,
-              "mean_abs_close_diff": 0.0,
-              "max_abs_open_diff": 0.0,
-              "within_tolerance": true,
-              "exceedances": []
-            }
-          }
+          "status": "skipped_missing_ledger",
+          "massive_ledger": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/c8_option_a/pilot-2024-12-09-2026-12-08"
         }
       },
       "engine": "fast_in_memory_v26",
@@ -502,7 +446,7 @@
       "fill_convention": "close_to_close_split_normalized",
       "seen_dates_diagnostic": true,
       "a23_metadata": {
-        "a23_dir": "/home/flynn/ggTrader/data/external/a23_inputs",
+        "a23_dir": "/home/flynn/.t3/worktrees/ggTrader/b5-c8-free-historical-backtests/data/external/a23_inputs",
         "fill_convention": "close_to_close_split_normalized",
         "seen_dates_diagnostic": true,
         "splits_emitted": 0,
@@ -1347,9 +1291,9 @@
     }
   },
   "provenance": {
-    "git_sha": "d50af050ca04b1ec058b9cb40927e9764245fdda",
-    "git_dirty": true,
-    "diff_sha256": "6b4f33b563e692739e26e274ed6e92d5158d133116dbe469f7af04bb4425ec17",
+    "git_sha": "8da5b46e3f2c9bb7e9fcecd91f5375321bcebcd5",
+    "git_dirty": false,
+    "diff_sha256": null,
     "lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
     "python": "3.12.13"
   }
