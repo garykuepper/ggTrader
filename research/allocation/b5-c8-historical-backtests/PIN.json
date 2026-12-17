@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "study": {
+    "id": "b5-c8-historical-backtests",
+    "category": "allocation",
+    "path": "research/allocation/b5-c8-historical-backtests"
+  },
+  "engine": {
+    "git_sha": "31fb2aed48014bd0bd1b850baa3f950e6ed0466b",
+    "git_dirty": false,
+    "diff_sha256": null,
+    "tag": null,
+    "uv_lock_sha256": "ccc50b23c38e97ef46b31a6ada23de5c0d054cea58e2ce0173a09c1be8409753",
+    "python": "3.12.13",
+    "vectorbt": null,
+    "vectorbt_rust": null,
+    "contract_version": null,
+    "baseline_epoch": null
+  },
+  "data": {
+    "tape": null,
+    "inputs": [
+      {
+        "path": "data/external/a23_inputs/MANIFEST.json",
+        "sha256": "c92b010b494e78dacb19715da26f9d8bfc1f221468d03cc191d5391d10913b0f"
+      },
+      {
+        "path": "data/external/a23_inputs/SPY.csv",
+        "sha256": "83c63d73d2d2e5b17bd4a2d484248175ff71a282c501a6eef6ead72b9bd6264d"
+      },
+      {
+        "path": "data/external/a23_inputs/SSO.csv",
+        "sha256": "7244c846d9475d00565054cd9637a84a596974699347fe2ede4a94ed67a20cac"
+      },
+      {
+        "path": "data/external/a23_inputs/BIL.csv",
+        "sha256": "53dc5451b3e2eb95ebec594416d2b17cdd99d6373fb1b9918d714c2b1d990331"
+      }
+    ]
+  },
+  "code": [
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_a23.py",
+      "sha256": "64835ecb15c724153de99dcd9058a643ff35be49864c6a5db4ea88779eaa043b"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_alpaca.py",
+      "sha256": "96f49ed78f61be33477891d260dcb3f763e52cb36d6f4430d18acca82836032d"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_fast_replay.py",
+      "sha256": "950f6b26782419ab8e4f836926f45eb6e9ec5999169176a451d7c58c1eeaa58d"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_ledger.py",
+      "sha256": "bdd6029c271ec0d627369b5e52afb4a321e77fd02b8859a8f8c00a1baaec00b4"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/b5_c8_hist_massive.py",
+      "sha256": "1822bbad8292eb9e7734cd5fcfd2e21f147a724b9dd22d45385cb5cd643ba064"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/run.py",
+      "sha256": "a077ee0c430dae5162060c234d9218e627ad68f69345c756857c0f295ab41717"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/conftest.py",
+      "sha256": "80615f8fbb048a65d8d5199e985b2af2eb8745059ff46e5d8dfbdb6a29342e00"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_a23.py",
+      "sha256": "c976b98592c8b2ebf676d0c64ab90ea0547e4f6301f36f4ada3de08a6def92c5"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_alpaca.py",
+      "sha256": "8de94e577eb67c901cc82cd98ef106e57934a6708d99683732e20330d83ec3ff"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_fast_replay.py",
+      "sha256": "6636fdb9c1fd5914586c45bdbd8a2c890d8a40adcbefb0fe82d7e472aa9b2b96"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_ledger.py",
+      "sha256": "c277391f899e866474557e215d4d53ea12807967731479f6b2c47b94c99064a0"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_b5_c8_hist_massive.py",
+      "sha256": "adfddbffea99bdaa3ea29d48b7fe845c0adfc522f8aa087ea2348237d73822ec"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/code/tests/test_run.py",
+      "sha256": "a2de708c71692f51561834c885f9ddcceed4cbb2d93b7b0c093a147b1bf564cf"
+    }
+  ],
+  "command": {
+    "argv": [
+      ".venv/bin/python",
+      "research/allocation/b5-c8-historical-backtests/code/run.py",
+      "--summarize-existing"
+    ],
+    "cwd": "."
+  },
+  "windows": {
+    "eval_start": "2006-06-22",
+    "eval_end": "2026-12-15"
+  },
+  "seed": null,
+  "results": [
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/_a23_20y_results.json",
+      "sha256": "3de8a531bdb6b554b0cc3149020dda170d6b0778f2cd503c60e259dc4329a1ad"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/_alpaca_10y_results.json",
+      "sha256": "540de7b7329d1a5b1374ff427fe8c643eacfae9ba2dddb24ecff283265fd3fff"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/_massive_2y_results.json",
+      "sha256": "ced2914ed5522d1b49ab4b5ac2c611b6fd603a6a45b0efc64f4297fe2b47aa62"
+    },
+    {
+      "path": "research/allocation/b5-c8-historical-backtests/_summary.json",
+      "sha256": "67e119656e77c20352593f1110e0ee2bdcd13babc4fc82c90431ea12f2c44801"
+    }
+  ],
+  "reproducible": {
+    "status": "PARTLY",
+    "note": "Code, A23 CSVs, and all four _*.json outputs are hash-pinned; Massive pilot ledgers and Alpaca SIP cache live outside git."
+  },
+  "created_utc": "2026-12-17T09:55:12Z"
+}
